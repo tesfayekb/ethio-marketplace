@@ -1,0 +1,163 @@
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { Suspense, useState } from "react";
+
+import { Section } from "@/components/layout/section";
+import { FailureNotice } from "@/components/shell/failure-notice";
+import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
+import { STANDING_KEY } from "@/features/messages/message-keys";
+import {
+  readStanding,
+  type StandingTrack,
+  type Strike,
+} from "@/features/messages/messages-service";
+import { useI18n, type MessageKey } from "@/i18n";
+import { offered } from "@/i18n/read-with-values";
+import { formatDate } from "@/lib/format";
+import { refreshAfterWrite } from "@/lib/refresh-after-write";
+
+import { LazyStrikeAppealDialog } from "./strike-appeal-dialog-lazy";
+import { strikeReason } from "./strike-reason";
+
+const TRACK_LABEL: Readonly<Record<StandingTrack, MessageKey>> = {
+  posting: "standing.track.posting",
+  messaging: "standing.track.messaging",
+};
+const LIMIT_WORDS: Readonly<Record<StandingTrack, MessageKey>> = {
+  posting: "standing.limit.posting",
+  messaging: "standing.limit.messaging",
+};
+const TRACKS: readonly StandingTrack[] = ["posting", "messaging"];
+
+/**
+ * LX1 part 3 — "YOUR ACCOUNT STANDING", on Account under the profile: the caller's own strikes
+ * (`my_standing`), each with its track, its rule and its date; each track's limit with its end;
+ * and the freeze. A Messages strike that is not severe offers Appeal (one sentence, fetched when
+ * opened); a Posting strike is appealed from its ad, in My listings. The door's rows carry no
+ * appeal state (INC-1704), so "Appeal sent" lasts for this visit; a second appeal is the door's
+ * to refuse.
+ */
+export function StandingCard() {
+  const { t, tv, language } = useI18n();
+  const client = useQueryClient();
+  const standing = useQuery({ queryKey: STANDING_KEY, queryFn: readStanding, retry: false });
+  const [appealing, setAppealing] = useState<Readonly<{ strike: Strike; n: number }> | null>(null);
+  const [open, setOpen] = useState(false);
+  const [sent, setSent] = useState<readonly string[]>([]);
+  const data = standing.data;
+  const limits =
+    data === undefined
+      ? []
+      : TRACKS.flatMap((track) => {
+          const ends = data[track].limitEnds;
+          return ends === null ? [] : [{ track, ends }];
+        });
+  const clear = data !== undefined && data.list.length === 0 && limits.length === 0 && !data.frozen;
+  return (
+    <Section title={t("standing.title")} testid="account-standing-card">
+      <div className="mt-3 min-w-0 space-y-3 text-sm">
+        {standing.isPending ? (
+          <LoadingState
+            label={t("common.loading")}
+            shape="rows"
+            testid="account-standing-loading"
+          />
+        ) : standing.isError || data === undefined ? (
+          <FailureNotice
+            error={standing.error}
+            onRetry={() => void standing.refetch()}
+            subject={t("standing.loadError")}
+            testid="account-standing-failed"
+          />
+        ) : clear ? (
+          <p data-testid="account-standing-clear" className="text-muted-foreground">
+            {t("standing.clear")}
+          </p>
+        ) : (
+          <>
+            {data.frozen ? (
+              <p data-testid="account-standing-frozen" className="font-medium text-foreground">
+                {t("standing.frozen")}
+              </p>
+            ) : null}
+            {limits.map(({ track, ends }) => (
+              <p
+                key={track}
+                data-testid="account-standing-limit"
+                data-track={track}
+                className="text-foreground"
+              >
+                {tv(LIMIT_WORDS[track], offered({ date: formatDate("day", ends, language) }))}
+              </p>
+            ))}
+            {data.list.length === 0 ? null : (
+              <ul data-testid="account-standing-strikes" className="flex min-w-0 flex-col gap-3">
+                {data.list.map((strike) => (
+                  <li
+                    key={strike.id}
+                    data-testid="account-standing-strike"
+                    data-track={strike.track}
+                    className="min-w-0 border-b border-border pb-3 last:border-b-0 last:pb-0"
+                  >
+                    <p className="min-w-0 text-foreground">
+                      <span className="font-medium">{t(TRACK_LABEL[strike.track])}</span>
+                      {" · "}
+                      <span className="break-words">{t(strikeReason(strike.code))}</span>
+                    </p>
+                    <p className="text-xs text-muted-foreground">
+                      <time dateTime={strike.at}>{formatDate("day", strike.at, language)}</time>
+                    </p>
+                    {strike.track === "posting" ? (
+                      <Link
+                        to="/my-listings"
+                        data-testid="account-standing-ad-appeal"
+                        className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+                      >
+                        {t("standing.adAppeal")}
+                      </Link>
+                    ) : strike.severe ? null : sent.includes(strike.id) ? (
+                      <p role="status" data-testid="account-standing-appeal-sent" className="mt-1">
+                        {t("standing.appeal.sent")}
+                      </p>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="touch"
+                        className="mt-1"
+                        aria-haspopup="dialog"
+                        data-testid="account-standing-appeal"
+                        onClick={() => {
+                          setAppealing((now) => ({ strike, n: (now?.n ?? 0) + 1 }));
+                          setOpen(true);
+                        }}
+                      >
+                        {t("standing.appeal.open")}
+                      </Button>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </>
+        )}
+      </div>
+      {appealing === null ? null : (
+        <Suspense fallback={null}>
+          <LazyStrikeAppealDialog
+            key={appealing.n}
+            strike={appealing.strike.id}
+            rule={t(strikeReason(appealing.strike.code))}
+            open={open}
+            onOpenChange={setOpen}
+            onSent={() => setSent((now) => [...now, appealing.strike.id])}
+            onReread={() => void refreshAfterWrite(client, { queryKey: STANDING_KEY })}
+          />
+        </Suspense>
+      )}
+    </Section>
+  );
+}
+
+export default StandingCard;

@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 import { CHANNEL_LABELS, savedChannels } from "./saved-channels";
+import { StandingCard } from "./standing-card";
 import {
   GROUP_LABEL,
   LISTING_GROUPS,
@@ -68,6 +69,7 @@ const initialState: State = {
 const GUIDE: BlockGuideSpec = { prefix: "account", next: { to: "/settings" } };
 const GUIDE_PARTS: readonly GuidePart[] = [
   { key: "profile" },
+  { key: "standing" },
   { key: "channels" },
   { key: "counts" },
   { key: "legal" },
@@ -270,6 +272,8 @@ export function AccountOverview() {
               <Link to="/settings">{t("account.overview.editProfile")}</Link>
             </Button>
           </Section>
+          {/* LX1 part 3 — the caller's standing, its own read and its own failure. */}
+          <StandingCard />
           <Section title={t("account.overview.listings")} testid="account-listings-card">
             {state.counts === null || totalOf(state.counts) === 0 ? (
               <p className="mt-3 text-sm text-muted-foreground">

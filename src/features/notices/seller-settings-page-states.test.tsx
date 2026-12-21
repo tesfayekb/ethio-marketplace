@@ -25,6 +25,11 @@ vi.mock("./notice-settings", () => ({
     />
   ),
 }));
+// LX1 part 3 — the Saved replies section has its own states test (saved-replies.test.tsx); here,
+// only its place.
+vi.mock("@/features/messages/saved-replies-section", () => ({
+  SavedRepliesSection: () => <section data-testid="saved-replies-section" />,
+}));
 vi.mock("@/components/layout/page-shell", () => ({
   PageShell: ({ children, ...rest }: { children: ReactNode }) => <main {...rest}>{children}</main>,
 }));
@@ -48,6 +53,20 @@ describe("the Seller Centre's Settings page (LS3B, INC-1658)", () => {
       // The Seller panel has kinds today: its section draws its loading, never waits unseen.
       expect(section).toHaveAttribute("data-quiet", "false");
     });
+
+  it("SSET-3 the section Saved replies sits below the Notifications section uf:S23.7", () => {
+    render(<SellerSettingsPage />);
+    const notifications = screen.getByTestId("notice-settings-stub");
+    const saved = screen.getByTestId("saved-replies-section");
+    expect(screen.getByTestId("seller-settings-page")).toContainElement(saved);
+    expect(notifications.nextElementSibling).toBe(saved);
+    expect(enGuide["sellerSettings.guide.part.savedReplies"]).toBe(
+      "Short answers you keep for buyers' common questions.",
+    );
+    expect(enGuide["sellerSettings.guide.how"]).toBe(
+      "A switch saves as soon as you change it; a saved reply saves with its Save button.",
+    );
+  });
 
   it("SSET-2 the Guide has its words: what the page is, the page, the Notifications part, how, and the next step uf:S23.2", () => {
     for (const key of ["what", "part.page", "part.notifications", "how", "next"])

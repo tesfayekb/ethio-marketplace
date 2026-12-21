@@ -260,6 +260,8 @@ export interface ListingDetailView {
   /** Bundle 3 step 20 — "previously" (365 days) and member since; absent = unknown. */
   sellerPreviousAlias?: string | null;
   sellerMemberSince?: string | null;
+  /** LX1 part 3 — the buyer's page only: the seller's usual reply time in minutes, from its public read; absent or null = no line. */
+  sellerReplyMinutes?: number | null;
   /** N1b-2c (INC-977) — the owner's own surfaces only: true while their name is held for review. */
   sellerUnderReview?: boolean;
   /**
@@ -1110,6 +1112,7 @@ export function ListingDetail(view: ListingDetailView) {
                   businessName={view.sellerBusinessName}
                   previousAlias={view.sellerPreviousAlias ?? null}
                   memberSince={view.sellerMemberSince ?? null}
+                  replyMinutes={view.actor === "buyer" ? (view.sellerReplyMinutes ?? null) : null}
                   testId="listing-detail-seller"
                 />
               </div>

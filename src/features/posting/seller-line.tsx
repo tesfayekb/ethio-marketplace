@@ -1,3 +1,4 @@
+import { replySpeedKey } from "@/features/messages/reply-speed";
 import { useI18n } from "@/i18n";
 import { fill } from "./refusal-text";
 import { dateFormatter } from "@/lib/format";
@@ -9,7 +10,8 @@ import { dateFormatter } from "@/lib/format";
  * it), a person by the public name. For 365 days after a change it adds
  * "previously <old name>"; it always adds "Member since <month year>". The facts
  * come from `my_seller_line()` (`readSellerLine`); this component only draws.
- * Used by the review summary and the buyer's-eye preview.
+ * Used by the review summary and the buyer's-eye preview. LX1 part 3: under "Member since",
+ * the seller's usual reply time in its band (reply-speed.ts), only where the ad page gives one.
  */
 export interface SellerLineProps {
   alias: string | null;
@@ -19,6 +21,8 @@ export interface SellerLineProps {
   memberSince: string | null;
   /** Test id prefix, so each surface keeps its own markers. */
   testId: string;
+  /** The seller's usual reply time in minutes, from the public read; absent or null draws no line. */
+  replyMinutes?: number | null;
 }
 
 export function SellerLine({
@@ -27,6 +31,7 @@ export function SellerLine({
   previousAlias,
   memberSince,
   testId,
+  replyMinutes = null,
 }: SellerLineProps) {
   const { t, tv, language } = useI18n();
   const business = businessName !== null && businessName !== "" ? businessName : null;
@@ -36,6 +41,7 @@ export function SellerLine({
     since === null || Number.isNaN(since.getTime())
       ? null
       : dateFormatter("monthYear", language).format(since);
+  const replyKey = replySpeedKey(replyMinutes);
   return (
     <>
       {/* N1b-2c (INC-977, SPA-8) — a name missing from the data (held, or never given)
@@ -56,6 +62,11 @@ export function SellerLine({
       {sinceText !== null && (
         <p className="text-xs text-muted-foreground" data-testid={`${testId}-since`}>
           {tv("post.seller.memberSince", { date: sinceText })}
+        </p>
+      )}
+      {replyKey !== null && (
+        <p className="text-xs text-muted-foreground" data-testid={`${testId}-reply`}>
+          {t(replyKey)}
         </p>
       )}
     </>

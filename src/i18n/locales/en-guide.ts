@@ -228,6 +228,7 @@ export const enGuide = {
   "auth.guide.next": "Browse without signing in",
   "account.guide.what": "Your profile as sellers and buyers see it, and your listings at a glance.",
   "account.guide.part.profile": "Your name, seller name and member date.",
+  "account.guide.part.standing": "Any limit on your account, and how to appeal.",
   "account.guide.part.channels":
     "The ways buyers can reach you; each is shown or hidden on your ads.",
   "account.guide.part.counts": "How many ads you have live, waiting or ended.",
@@ -268,7 +269,9 @@ export const enGuide = {
   "sellerSettings.guide.what": "The settings of your Seller Centre.",
   "sellerSettings.guide.part.page": "One section for each thing you can set in Seller Centre.",
   "sellerSettings.guide.part.notifications": "Which notifications reach you, and how.",
-  "sellerSettings.guide.how": "A switch saves as soon as you change it.",
+  "sellerSettings.guide.part.savedReplies": "Short answers you keep for buyers' common questions.",
+  "sellerSettings.guide.how":
+    "A switch saves as soon as you change it; a saved reply saves with its Save button.",
   "sellerSettings.guide.next": "Open Notifications",
   "myListings.guide.what": "Every ad you posted and where each one stands.",
   "myListings.guide.col.photo": "The cover photo.",

@@ -1,8 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { Fragment, useCallback, useRef, useState, type ReactNode } from "react";
+import { Fragment, Suspense, useCallback, useRef, useState, type ReactNode } from "react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { goneReading } from "@/components/shell/failure-reason";
+import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { canonicalSegment } from "@/features/ad-page/address";
 import { useIsMobile } from "@/hooks/use-mobile";
@@ -10,13 +11,31 @@ import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { refusalCode } from "@/lib/refusal";
 
+import { ActionFailure } from "./action-failure";
+import { ConversationMenu, type MenuAction } from "./conversation-menu";
 import type { MessagesPath } from "./conversation-row";
 import { FirstMessageNotice } from "./first-message-notice";
 import { MessageBubble } from "./message-bubble";
 import { MessageComposer, type ComposerFailure } from "./message-composer";
 import { sendRefusal } from "./message-refusals";
-import { newClientId, sendMessage, type ConversationRow } from "./messages-service";
+import {
+  archiveConversation,
+  newClientId,
+  sendMessage,
+  type ConversationRole,
+  type ConversationRow,
+} from "./messages-service";
+import {
+  LazyConversationConfirm,
+  LazyReportMessageDialog,
+  LazySavedRepliesPicker,
+} from "./safety-dialogs-lazy";
+import { reportable } from "./reportable";
+import { ARCHIVE_REFUSALS } from "./safety-refusals";
 import { useConversationPoll } from "./use-conversation-poll";
+
+/** A dialog the menu opened; `n` keys a fresh mount for each opening. */
+type Opened = Readonly<{ kind: "report" | "block" | "end"; n: number }>;
 
 const STEP_LINK =
   "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4";
@@ -28,17 +47,25 @@ const STEP_LINK =
  * days, and the composer. A conversation the caller cannot write in draws no composer: one closed
  * line with the way to the ad, or the blocker's own line. A failed send keeps its words and, when
  * it is sent again unchanged, its client id, so the route stores it once.
+ *
+ * LX1 part 3 — the head ends with the menu "Conversation options": Archive or Move to inbox (when
+ * the inbox's row says which), Report (when the other person has a delivered message), Block
+ * (unless the caller blocked them already) and End conversation (while the caller can write). The
+ * report dialog, the Block and End confirm and the seller's saved replies arrive when opened.
  */
 export function ConversationView({
   conversation,
   head,
   listPath,
+  role,
   onChanged,
 }: {
   conversation: string;
   /** The inbox's loaded row of this conversation, or null when none holds it. */
   head: ConversationRow | null;
   listPath: MessagesPath;
+  /** The panel's side: the seller's composer offers the saved replies. */
+  role: ConversationRole;
   /** A message was sent or the conversation was marked seen: the inbox reads again. */
   onChanged: () => void;
 }) {
@@ -49,6 +76,53 @@ export function ConversationView({
   const attempt = useRef<{ clientId: string; words: string } | null>(null);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [archiveFailure, setArchiveFailure] = useState<
+    Readonly<{ error: unknown; on: boolean }> | undefined
+  >(undefined);
+  const [archiving, setArchiving] = useState(false);
+  const [picker, setPicker] = useState(0);
+  const [pickerOpen, setPickerOpen] = useState(false);
+
+  /** An action landed: the conversation and the inbox read again. */
+  const acted = useCallback(() => {
+    void refresh();
+    onChanged();
+  }, [onChanged, refresh]);
+
+  const archive = useCallback(
+    async (on: boolean) => {
+      setArchiving(true);
+      setArchiveFailure(undefined);
+      try {
+        await archiveConversation(conversation, on);
+      } catch (error) {
+        setArchiveFailure({ error, on });
+        setArchiving(false);
+        return;
+      }
+      setArchiving(false);
+      onChanged();
+    },
+    [conversation, onChanged],
+  );
+
+  const canReport = reportable(poll.messages).length > 0;
+  const ready = poll.status === "ready";
+  const actions: MenuAction[] = [];
+  if (head !== null && !archiving) actions.push(head.archived ? "unarchive" : "archive");
+  if (ready && canReport) actions.push("report");
+  if (ready && !poll.blockedByMe) actions.push("block");
+  if (ready && poll.open && !poll.blockedByMe) actions.push("end");
+  const onAction = (action: MenuAction) => {
+    if (action === "archive" || action === "unarchive") {
+      void archive(action === "archive");
+      return;
+    }
+    setOpened((now) => ({ kind: action, n: (now?.n ?? 0) + 1 }));
+    setDialogOpen(true);
+  };
 
   const send = useCallback(
     async (words: string): Promise<boolean> => {
@@ -124,33 +198,64 @@ export function ConversationView({
   let day = "";
   return (
     <div data-testid="conversation" className="flex min-w-0 flex-col gap-3">
-      <header data-testid="conversation-head" className="min-w-0 border-b border-border pb-3">
-        {head === null ? (
-          <h2 className="truncate text-base font-semibold text-foreground">
-            {t("messages.head.fallback")}
-          </h2>
-        ) : (
-          <>
-            <h2 className="min-w-0 text-base font-semibold text-foreground">
-              {adLink(
-                "conversation-head-ad",
-                <span className="truncate">
-                  {head.title === "" ? t("messages.head.fallback") : head.title}
-                </span>,
-                "inline-flex min-h-11 max-w-full items-center underline-offset-4 hover:underline",
-              )}
+      <header
+        data-testid="conversation-head"
+        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-b border-border pb-3"
+      >
+        <div className="min-w-0">
+          {head === null ? (
+            <h2 className="truncate text-base font-semibold text-foreground">
+              {t("messages.head.fallback")}
             </h2>
-            {head.otherName === null ? null : (
-              <p
-                data-testid="conversation-head-name"
-                className="truncate text-sm text-muted-foreground"
-              >
-                {head.otherName}
-              </p>
-            )}
-          </>
-        )}
+          ) : (
+            <>
+              <h2 className="min-w-0 text-base font-semibold text-foreground">
+                {adLink(
+                  "conversation-head-ad",
+                  <span className="truncate">
+                    {head.title === "" ? t("messages.head.fallback") : head.title}
+                  </span>,
+                  "inline-flex min-h-11 max-w-full items-center underline-offset-4 hover:underline",
+                )}
+              </h2>
+              {head.otherName === null ? null : (
+                <p
+                  data-testid="conversation-head-name"
+                  className="truncate text-sm text-muted-foreground"
+                >
+                  {head.otherName}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+        <ConversationMenu actions={actions} phone={phone} onAction={onAction} />
       </header>
+      {archiveFailure === undefined ? null : (
+        <ActionFailure
+          failure={archiveFailure.error}
+          family={ARCHIVE_REFUSALS}
+          testid="conversation-archive-failed"
+          onRetry={() => void archive(archiveFailure.on)}
+          steps={{
+            nothingChanged: (
+              <Button
+                type="button"
+                variant="outline"
+                size="touch"
+                data-testid="conversation-archive-reread"
+                onClick={() => {
+                  setArchiveFailure(undefined);
+                  onChanged();
+                }}
+              >
+                {t("common.retry")}
+              </Button>
+            ),
+            conversationNotFound: allMessages,
+          }}
+        />
+      )}
       {poll.status === "loading" ? (
         <LoadingState label={t("common.loading")} shape="rows" testid="conversation-loading" />
       ) : poll.status === "failed" ? (
@@ -211,10 +316,68 @@ export function ConversationView({
               enterSends={!phone}
               failure={composerFailure}
               onSend={send}
+              {...(role === "seller"
+                ? {
+                    tools: (put: (words: string) => void) => (
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="touch"
+                          aria-haspopup="dialog"
+                          data-testid="saved-replies-open"
+                          onClick={() => {
+                            setPicker((n) => n + 1);
+                            setPickerOpen(true);
+                          }}
+                        >
+                          {t("messages.saved.open")}
+                        </Button>
+                        {picker > 0 ? (
+                          <Suspense fallback={null}>
+                            <LazySavedRepliesPicker
+                              open={pickerOpen}
+                              onOpenChange={setPickerOpen}
+                              onPick={put}
+                            />
+                          </Suspense>
+                        ) : null}
+                      </>
+                    ),
+                  }
+                : {})}
             />
           )}
         </>
       )}
+      {opened?.kind === "report" ? (
+        <Suspense fallback={null}>
+          <LazyReportMessageDialog
+            key={opened.n}
+            conversation={conversation}
+            messages={poll.messages}
+            blocked={poll.blockedByMe}
+            listPath={listPath}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            onDone={acted}
+          />
+        </Suspense>
+      ) : null}
+      {opened?.kind === "block" || opened?.kind === "end" ? (
+        <Suspense fallback={null}>
+          <LazyConversationConfirm
+            key={opened.n}
+            kind={opened.kind}
+            conversation={conversation}
+            name={head?.otherName ?? null}
+            listPath={listPath}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            onDone={acted}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

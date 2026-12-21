@@ -8,6 +8,11 @@ import { rpc } from "@/lib/supabase-door";
  * sent (`POST /api/messages/send`), each a typed read or write. Every failure is a ReaderError made
  * at the call (`readFailed`, `routeFailure`), and an answer out of shape is one too, so a screen
  * never draws a half-read row. Screens read and write messages only through here.
+ *
+ * LX1 part 3 — the safety doors and the seller's tools join it: `conversation_archive`,
+ * `conversation_block`, `conversation_end`, `conversation_report`, `my_standing`, `appeal_strike`,
+ * `my_seller_tools`, `saved_reply_set` and `saved_reply_delete`. The ad page's reply time is read
+ * by reply-speed.ts, so the ad page never carries this service.
  */
 
 /** The side of a conversation a panel shows: Account reads as the buyer, Seller Centre as the seller. */
@@ -46,6 +51,8 @@ export type ConversationMessage = Readonly<{
   body: string | null;
   state: MessageState;
   at: string | null;
+  /** True on the other person's delivered message the judge marked as risky; never on the caller's own. */
+  warn?: true;
 }>;
 export type ConversationRead = Readonly<{
   messages: readonly ConversationMessage[];
@@ -155,12 +162,15 @@ function message(raw: Raw, door: string): ConversationMessage {
   // The other person's hidden message is a stub: its number and its state alone.
   if (raw["mine"] === undefined) return { seq, mine: false, body: null, state, at: null };
   if (typeof raw["body"] !== "string") throw malformed(door);
+  const mine = flag(raw["mine"], door);
   return {
     seq,
-    mine: flag(raw["mine"], door),
+    mine,
     body: raw["body"],
     state,
     at: text(raw["at"], door),
+    // The door gives `warn` only on the other person's delivered message.
+    ...(!mine && raw["warn"] === true ? { warn: true as const } : {}),
   };
 }
 
@@ -238,4 +248,156 @@ export async function sendMessage(
     state: stateOf(payload["state"], SEND_PATH),
     replay: payload["replay"] === true,
   };
+}
+
+/** A write door's answer: its record, or the refusal it returned (`{ ok: false, … }`) as a failure. */
+function written(data: unknown, door: string): Raw {
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  if (answer["ok"] !== true) throw malformed(door);
+  return answer;
+}
+
+/** Sets a conversation aside for the caller alone, or brings it back to the inbox. */
+export async function archiveConversation(conversation: string, archived: boolean): Promise<void> {
+  const door = "conversation_archive";
+  const { data, error } = await rpc(door, { p_conversation: conversation, p_archived: archived });
+  if (error) throw readFailed(error);
+  written(data, door);
+}
+
+/** Blocks the other person of a conversation: neither can write to the other until staff lift it. */
+export async function blockConversation(conversation: string): Promise<void> {
+  const door = "conversation_block";
+  const { data, error } = await rpc(door, { p_conversation: conversation });
+  if (error) throw readFailed(error);
+  written(data, door);
+}
+
+/** Ends a conversation for both people, without a penalty. */
+export async function endConversation(conversation: string): Promise<void> {
+  const door = "conversation_end";
+  const { data, error } = await rpc(door, { p_conversation: conversation });
+  if (error) throw readFailed(error);
+  written(data, door);
+}
+
+/** The reasons a message is reported for, as this screen offers them (the door's own codes). */
+export const REPORT_REASONS = ["scam", "harassment", "spam", "other"] as const;
+export type ReportReason = (typeof REPORT_REASONS)[number];
+
+/** Reports one delivered message of the other person: its number and a reason code, no text. */
+export async function reportMessage(
+  conversation: string,
+  seq: number,
+  reason: ReportReason,
+): Promise<void> {
+  const door = "conversation_report";
+  const { data, error } = await rpc(door, {
+    p_conversation: conversation,
+    p_seq: seq,
+    p_reason: reason,
+  });
+  if (error) throw readFailed(error);
+  written(data, door);
+}
+
+/** The two tracks a strike and a limit belong to: the standing table's own words. */
+export type StandingTrack = "posting" | "messaging";
+const TRACKS: readonly StandingTrack[] = ["posting", "messaging"];
+
+export type Strike = Readonly<{
+  id: string;
+  track: StandingTrack;
+  /** The policy code the strike was given for. */
+  code: string;
+  severe: boolean;
+  at: string;
+}>;
+export type TrackStanding = Readonly<{ strikes: number; limitEnds: string | null }>;
+/** The caller's own standing, as `standing_state` answers it. */
+export type Standing = Readonly<{
+  posting: TrackStanding;
+  messaging: TrackStanding;
+  frozen: boolean;
+  list: readonly Strike[];
+}>;
+
+function trackStanding(value: unknown, door: string): TrackStanding {
+  const raw = record(value, door);
+  const ends = raw["limit_ends"];
+  if (ends !== null && ends !== undefined && typeof ends !== "string") throw malformed(door);
+  return { strikes: count(raw["strikes"], door), limitEnds: ends ?? null };
+}
+
+function strike(value: unknown, door: string): Strike {
+  const raw = record(value, door);
+  const track = raw["track"];
+  if (track !== "posting" && track !== "messaging") throw malformed(door);
+  return {
+    id: text(raw["id"], door),
+    track,
+    code: text(raw["code"], door),
+    severe: flag(raw["severe"], door),
+    at: text(raw["at"], door),
+  };
+}
+
+/** The caller's standing: each track's live strikes and limit, the freeze, and the strikes. */
+export async function readStanding(): Promise<Standing> {
+  const door = "my_standing";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  const list = answer["list"];
+  if (!Array.isArray(list)) throw malformed(door);
+  const [posting, messaging] = TRACKS.map((track) => trackStanding(answer[track], door));
+  if (posting === undefined || messaging === undefined) throw malformed(door);
+  return {
+    posting,
+    messaging,
+    frozen: flag(answer["frozen"], door),
+    list: list.map((item) => strike(item, door)),
+  };
+}
+
+/** Appeals one strike a message or a question gave, with one sentence. */
+export async function appealStrike(strikeId: string, sentence: string): Promise<void> {
+  const door = "appeal_strike";
+  const { data, error } = await rpc(door, { p_strike: strikeId, p_sentence: sentence });
+  if (error) throw readFailed(error);
+  written(data, door);
+}
+
+export type SavedReply = Readonly<{ reply: string; text: string }>;
+/** The seller's own tools this part draws: the saved replies, oldest first. */
+export type SellerTools = Readonly<{ replies: readonly SavedReply[] }>;
+
+export async function readSellerTools(): Promise<SellerTools> {
+  const door = "my_seller_tools";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  const replies = record(data, door)["replies"];
+  if (!Array.isArray(replies)) throw malformed(door);
+  return {
+    replies: replies.map((item) => {
+      const raw = record(item, door);
+      return { reply: text(raw["reply"], door), text: text(raw["text"], door) };
+    }),
+  };
+}
+
+/** Saves a reply: a new one with `reply` null, or a change to one of the caller's own. */
+export async function saveReply(reply: string | null, words: string): Promise<string> {
+  const door = "saved_reply_set";
+  const { data, error } = await rpc(door, { p_reply: reply, p_text: words });
+  if (error) throw readFailed(error);
+  return text(written(data, door)["reply"], door);
+}
+
+export async function deleteReply(reply: string): Promise<void> {
+  const door = "saved_reply_delete";
+  const { data, error } = await rpc(door, { p_reply: reply });
+  if (error) throw readFailed(error);
+  written(data, door);
 }

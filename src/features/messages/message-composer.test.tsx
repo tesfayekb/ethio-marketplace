@@ -121,4 +121,30 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
       "/settings",
     );
   });
+
+  it("MCMP-7 a control beside Send may put words into the box: they replace what is there, stay editable and are not sent; with no such control none is drawn uf:S25.4", () => {
+    const first = render(
+      <MessageComposer
+        sending={false}
+        enterSends
+        failure={null}
+        onSend={onSend}
+        tools={(put) => (
+          <button type="button" onClick={() => put("A saved reply.")}>
+            {en["messages.saved.open"]}
+          </button>
+        )}
+      />,
+    );
+    fireEvent.click(screen.getByRole("button", { name: en["messages.saved.open"] }));
+    expect(box()).toHaveValue("A saved reply.");
+    expect(onSend).not.toHaveBeenCalled();
+    fireEvent.change(box(), { target: { value: "A saved reply. And more." } });
+    expect(box()).toHaveValue("A saved reply. And more.");
+    expect(send()).toBeEnabled();
+    expect(onSend).not.toHaveBeenCalled();
+    first.unmount();
+    draw();
+    expect(screen.queryByRole("button", { name: en["messages.saved.open"] })).toBeNull();
+  });
 });

@@ -52,6 +52,7 @@ S2.20 | - | Owner's own page: no Save/Report (l.$slug.tsx:315, :329); name-under
 S2.21 | AP-32,STG-4 | Similar ads `listing-similar` (similar-ads.tsx:69)
 S2.22 | - | Owner's edit or manage controls on this page
 S2.23 | - | Amharic; 768
+S2.24 | - | The seller block's reply time under "Member since": `adPage.seller.reply.hour`, `.hours` or `.day` by the bands 60, 360 and 1440 minutes (`seller_reply_speed`, read after the first paint); no line when the figure is null, longer than a day, or its read fails; none where no figure is given, as the seller's own previews draw the block; 360 / 768 / 1280
 screen S3 | /$name | Screen 3 — a seller's page: `src/routes/$name.tsx` (72 lines)
 S3.1 | SPA-E2E-1 | Gone page `sellerPage.notFound` "This seller was not found." / "ሻጩ አልተገኘም።" (en:266, am:246) + `adPage.gone.home` link ($name.tsx:60-63)
 S3.2 | AP-35,SL-4 | Title `sellerPage.title` "Ads by {name}" / "የ{name} ማስታወቂያዎች" (en:264, am:244), seller-page.tsx:88-91
@@ -313,6 +314,8 @@ S11.6 | LGH-1 | Legal card, Open `account.legal.open` "Open" (en-member:144), :2
 S11.7 | - | Quick actions `nav.postListing`, `nav.signInSecurity` (:260-266)
 S11.8 | - | Seller review notice (`SellerReviewNotice`, :24-25)
 S11.9 | - | Amharic; 360 / 768 / 1280
+S11.10 | - | The standing card `account-standing-card` ("Your account standing", `my_standing`), right under the profile card: loading; no live strike, `standing.clear`; each strike's row (its track, its policy's name `screening.policy.<code>` or `standing.reason.general`, its date); each track's limit end; the freeze; a failed read with its failure notice and Retry; 360 / 768 / 1280
+S11.11 | - | The appeal of a Messages strike that is not severe (`appeal_strike`): the dialog with the strike's rule, its sentence box (at most 500 characters), sending, sent ("Appeal sent" in the dialog and on the row, for the visit), and each refusal with one next step (the five that end the appeal with Close, which reads the standing again; a refused sentence with the box; a failure with Retry); a Posting strike's row links to /my-listings (`standing.adAppeal`); a severe strike offers neither
 screen S12 | /account/saved | Screen 12 — Saved: `src/routes/account_.saved.tsx` (29 lines, `requireSignedIn` :9) → saved-page.tsx (155 lines)
 S12.1 | - | Loading / failed `account.saved.failed` "Your saved ads could not be loaded — try again." (en-member:80, am-member:81), :88-93
 S12.2 | SAVED-2 | Empty `account.saved.empty` (en-member:76), :96-97
@@ -438,6 +441,7 @@ S23.3 | - | The section Notifications (`notice-settings`, id `notifications`): l
 S23.4 | - | A row for every kind of notice of the Seller panel: its name, one line of what it tells, and "In the app" with the lock and Required, never a switch
 S23.5 | - | No channel on for the site: each row with the in-app cell alone, and no sentence in place of the rows
 S23.6 | - | A channel on for the site: its cell on each row, a switch where the notice may be muted (`my_notice_pref_set`), the lock and Required where it may not; every switch disabled while one saves; a refusal's words through the one refusal reader, the switch keeping the door's state
+S23.7 | - | The section Saved replies `saved-replies-section` (`my_seller_tools`), below Notifications: loading, a failed read with Retry, empty (`savedReplies.empty`), the list with Edit and Delete on each, Add saved reply and Edit in one box bound by the message limit with Save reply (`saved_reply_set`), Delete with its confirm (`saved_reply_delete`), the limit's refusal `savedReplies.refused.limit`, a reply no longer there with Close, and a failed save that keeps the words with Retry
 screen S24 | /account/messages | Screen 24 — Messages (Account): `src/routes/account_.messages.tsx` (`requireSignedIn`) → messages/account-messages-page.tsx → messages/messages-page.tsx as buyer (LX1 part 1, INC-1689)
 S24.1 | - | Signed out: the sign-in return to /account/messages; the page is drawn on the client, with the member strings, and asks not to be indexed
 S24.2 | - | Loading, the rows newest message first, and a failed read with the failure notice and Retry
@@ -453,10 +457,15 @@ S24.11 | - | The composer: its label, Send, Sending…, the character limit and 
 S24.12 | - | Each refusal of a send draws its own sentence and one next step (blocked, conversationEnded, conversationNotFound, frozen, messagingClosed, messagingLimited with its date, noPublicName, rateLimited); any other failure draws `messages.refused.generic` with Try again
 S24.13 | - | The poll: a new message arrives while visible, none is asked while hidden, a refusal stops it, and a seen mark is sent once per newest message of the other person (a refused one changes nothing)
 S24.14 | - | A closed conversation: no composer, the closed line with "View ad", and blocked by me its own line
+S24.15 | - | The conversation menu "Conversation options" at the end of the head: Archive (or Move to inbox on an archived row; `conversation_archive`, then the inbox reads again, each refusal with one next step), Report, Block and End conversation on an open conversation; Archive, Report and Block on a closed one; Archive and Report on one blocked by me; no Report without a delivered message of the other person and no Archive without a loaded row; a sheet on a phone and a menu from 768 px
+S24.16 | - | The report dialog "Report a message": the other person's delivered messages newest first with the newest chosen, the four reasons (scam, harassment, spam, other), sending, the block that follows (none when already blocked by me; `nothingChanged` is no error), the thanks, a failed block with "Block again" (the block alone), and each refusal with its next step (already reported with Close, a removed message with the choices, a conversation gone with All messages, the dial, a session that ended, a failure with Retry)
+S24.17 | - | The Block and End confirms (the person's name or "this person"; what each does), Cancel, each done (the conversation reads again), `nothingChanged` with Close, a conversation gone with All messages, the dial and a failure with Retry; the composer's place after a block ("You blocked this person.") and after an end (the closed line)
+S24.18 | - | The warning `messages.warn` joined to the other person's message whose `warn` is true; none on a message not marked, never on my own
 screen S25 | /my-listings/messages | Screen 25 — Messages (Seller Centre): `src/routes/my-listings_.messages.tsx` (`requireSignedIn`) → messages/seller-messages-page.tsx → messages/messages-page.tsx as seller (LX1 part 1, INC-1689)
 S25.1 | - | Signed out: the sign-in return to /my-listings/messages
 S25.2 | - | The rows as seller, and empty: `messages.empty.selling` with the one step `nav.myListings` to /my-listings
 S25.3 | - | The conversation as seller: every state of S24.7 to S24.14 drawn by the same page, one test opening a conversation with the seller's role
+S25.4 | - | Saved replies beside the seller's composer: the button, the picker's list, a tap fills the box without sending and the words stay editable, none saved with its link to Seller settings, a failed read with Retry; absent from Account's conversations
 
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin

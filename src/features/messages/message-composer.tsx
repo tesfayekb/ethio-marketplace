@@ -4,7 +4,7 @@ import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
-import { SEND_TEXT_HARD_MAX } from "@/lib/schemas/messages";
+import { SEND_TEXT_HARD_MAX } from "@/lib/message-limits";
 
 /** A failed send as the composer draws it: its sentence, Try again when that can work, one step. */
 export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: ReactNode }>;
@@ -13,18 +13,22 @@ export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: Re
  * LX1 part 1 (INC-1689) — THE COMPOSER: one box and Send. The words stay in the box until the send
  * answers (a failed send keeps them); Enter sends where `enterSends` (never on a phone, where it is
  * a new line), Shift+Enter is always a new line. A text over the route's limit says so and keeps
- * Send closed. `onSend` answers whether the message went.
+ * Send closed. `onSend` answers whether the message went. `tools` draws beside Send and may put
+ * words into the box: they stay editable and are never sent by themselves.
  */
 export function MessageComposer({
   sending,
   enterSends,
   failure,
   onSend,
+  tools,
 }: {
   sending: boolean;
   enterSends: boolean;
   failure: ComposerFailure | null;
   onSend: (words: string) => Promise<boolean>;
+  /** LX1 part 3 — a control beside Send that may put words into the box (the saved replies). */
+  tools?: (put: (words: string) => void) => ReactNode;
 }) {
   const { t, tv } = useI18n();
   const id = useId();
@@ -104,7 +108,8 @@ export function MessageComposer({
           {failure.step}
         </div>
       )}
-      <div className="flex justify-end">
+      <div className="flex flex-wrap items-center justify-end gap-2">
+        {tools === undefined ? null : tools(setWords)}
         <Button
           type="submit"
           size="touch"
