@@ -1,0 +1,4 @@
+# Cursor rules turn 4 (lane CRULES, DEC-712): THE RED LAW in rule 00 and rule 40 with the CI check that counts red pushes (INC-1681); the push judge reads the pushed branch and the report's review line is committed before the push (INC-1607); one amend rule for rule 00 and the hook (INC-1613); the rulebook names only files that exist (INC-1624). Base: dev f62e51cc2 — report
+
+Base: e1cef1edf (the re-land's `origin/dev`; the brief's own line is `Base: dev f62e51cc2`) · Final commit: 1cf77087e · Brief: docs/governance/briefs/cursor-rules-4.md (sha256 4a8fa4d4be48de80de60e5b2e73153b443c57324532cdf113003249aee599207) · Ruling 1: docs/governance/briefs/cursor-rules-4-ruling-1.md (sha256 b2bf1e1eaa02d001824bc71501af1c14638c6ccc67462782b0ffa663bffd6121)
+Review: READY · 0 BLOCKER · 0 MAJOR · 3 MINOR · on 1cf7708 · tree 866d51f91a35ace9dae82f5048abab08f0f1720e
