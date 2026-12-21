@@ -113,24 +113,8 @@ export async function plantMarketDial(
   if (planted.error) fail(`the ${dial} row of ${market.code}`, planted.error.message);
 }
 
-/**
- * A scratch policy code of a scratch market: its name starts `e2e_`, so the reaper reads it too. A code
- * that `refuses` something has a meaning, so the worker's claim lists it for the judges; one with none
- * (the default) is only a code.
- */
-export async function plantPolicyCode(
-  market: PipelineMarket,
-  kind: "severe" | "rule" | "fixable",
-  active = true,
-  refuses = "",
-): Promise<string> {
-  const code = `${SCRATCH_PREFIXES.underscore}${kind}_${Math.random().toString(36).slice(2, 8)}`;
-  const planted = await adminClient()
-    .from("screening_policy")
-    .insert({ code, kind, country_code: market.code, active, refuses });
-  if (planted.error) fail(`the policy code ${code}`, planted.error.message);
-  return code;
-}
+// The scratch policy code lives beside the moves that need one (INC-1642); its callers keep importing it from here.
+export { plantPolicyCode } from "./screening-moves";
 
 async function fingerprintOf(listingId: string): Promise<string> {
   const read = await adminClient().rpc("screening_fingerprint", {

@@ -30,6 +30,7 @@ import {
   testPhotoBytes,
   testRowsOf,
 } from "./helpers/screening-test-sets";
+import { SCRATCH_PREFIXES } from "./helpers/scratch";
 import { adminClient, leaseUser } from "./helpers/users";
 import {
   PERMISSION,
@@ -83,12 +84,13 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
 
   /**
    * The test's judge, by the item's own role (no script goes by the order of its calls): the role
-   * `held` is flagged with the severe code at the first pass; any other item is answered clean, at a
-   * risk the marks cannot be under, and a `doubted` item's second answer carries the photos word (it
-   * is the one call that carries images). An item that is not this test's is not answered.
+   * `held` is flagged with the severe code at the first pass; any other item is answered clean at the
+   * first pass, at a risk the marks cannot be under, and at the second pass names the market's scratch
+   * `rule` code, so a refusal names its rule (INC-1642); a `doubted` item's second answer carries the
+   * photos word (it is the one call that carries images). An item that is not this test's is not answered.
    */
   const sptScript =
-    (tag: string, severe: string): JudgeScript =>
+    (tag: string, severe: string, rule: string): JudgeScript =>
     (judge, material) => {
       const role = roleIn(tag, material);
       if (role === null) return { kind: "failed", reason: "unavailable", gate: false };
@@ -97,7 +99,7 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
       return {
         kind: "answer",
         value: {
-          codes: [],
+          codes: [{ code: rule, box: "title", evidence: SCRATCH_PREFIXES.stem }],
           risk: 0.9,
           language: "en",
           fit: role === "doubted" ? { category: "yes", photos: "yes" } : { category: "yes" },
@@ -128,6 +130,7 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
     const market = await sealedMarket();
     markets.push(market);
     const severe = await plantPolicyCode(market, "severe", true, SPT_RULE);
+    const rule = await plantPolicyCode(market, "rule", true, SPT_RULE);
     const holder = await scratchStaffer(roles, [["screening", "policy"]]);
     const viewer = await scratchStaffer(roles, [["screening", "view"]]);
     const tag = setTag();
@@ -174,7 +177,7 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
     ]);
 
     // The worker over the three test doors, with a judge that answers by the item's own text.
-    const worked = await runTestWorkerUntil(sptScript(tag, severe), runEnded(market.code), {
+    const worked = await runTestWorkerUntil(sptScript(tag, severe, rule), runEnded(market.code), {
       set: await onlySetOf(market.code),
     });
     expect(worked.ended, `SPT-1: the run did not end (${worked.logs.length} log lines)`).toBe(true);
@@ -248,11 +251,12 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
   });
 
   test("SPT-4 the four staff doors of the test sets refuse a visitor, a member, other staff and a session with no fresh second factor; each refusal of the writers follows every earlier one, answers its code, counts once on the dial and writes no set, item, photo, run or audit row; the reader answers counts and never an item", async () => {
+    // About ninety door calls, each group with its own reads of the queue, the audit rows and the dial: the
+    // chain exceeds the default budget on a loaded run; the assertions are unchanged. Set before inOneWindow,
+    // which adds its own wait to this budget (INC-1900: set after it, this line threw that wait away).
+    test.setTimeout(120_000);
     // The dial counts in clock-hour windows: every counted call below is made in one.
     await inOneWindow(3600, 150_000, "SPT-4");
-    // About ninety door calls, each group with its own reads of the queue, the audit rows and the dial: the
-    // chain exceeds the default budget on a loaded run; the assertions are unchanged.
-    test.setTimeout(120_000);
     // A market with no mark of its own reads the site's, which are unsealed: no claim ever opens a run of it
     // until the one refusal that needs sealed marks, the last.
     const market = await scratchMarket();
@@ -646,6 +650,7 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
     const market = await sealedMarket();
     markets.push(market);
     const severe = await plantPolicyCode(market, "severe", true, SPT_RULE);
+    const rule = await plantPolicyCode(market, "rule", true, SPT_RULE);
     const holder = await scratchStaffer(roles, [["screening", "policy"]]);
     const viewer = await scratchStaffer(roles, [["screening", "view"]]);
     const tag = setTag();
@@ -695,7 +700,7 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
 
     // The worker over the three test doors, with a judge that answers by the item's own text.
     const roleOf = (call: JudgeCall): string | null => roleIn(tag, call.material);
-    const worked = await runTestWorkerUntil(sptScript(tag, severe), runEnded(market.code), {
+    const worked = await runTestWorkerUntil(sptScript(tag, severe, rule), runEnded(market.code), {
       set: await onlySetOf(market.code),
     });
     expect(worked.ended, `SPT-5: the run did not end (${worked.logs.length} log lines)`).toBe(true);

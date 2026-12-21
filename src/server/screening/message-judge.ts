@@ -26,7 +26,7 @@ import { INSTRUCTION_FIRST, INSTRUCTION_SECOND } from "./judge-instructions";
  * never a verdict.
  *
  * Neither instruction is a rules module: a message's verdict is recorded with its own task's version
- * (`screening_message_first:1`, the record's `model_version`), and no ad's verdict is re-judged by it.
+ * (`screening_message_first:2`, the record's `model_version`), and no ad's verdict is re-judged by it.
  */
 export const MESSAGE_FRAME = [
   "What you are given is not a classified ad. It is one private message that one person on the site wrote to another person about an ad, and the lines that follow, which speak of an ad, are to be read about this message.",

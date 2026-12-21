@@ -34,6 +34,7 @@ import {
   scratchReviewer,
   type PipelineMarket,
 } from "./helpers/screening-moves";
+import { SCRATCH_PREFIXES } from "./helpers/scratch";
 import { removeScratchMarketRows } from "./helpers/scratch-market-rows";
 import { asStaff } from "./helpers/staff-factor";
 import { pooledSuperAdmin } from "./helpers/ui";
@@ -197,7 +198,11 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   test("SCP-4 claim, record and apply in shadow leave the ad in review with its verdicts and its job shadow", async () => {
     const seller = await scratchSeller(reap);
     const ad = await seedAd(reap, seller, "screening");
-    // Its home market is a real one, whose switch is off: the worker judges and decides nothing.
+    // Its home market is a scratch one with no switch row of its own: it reads the site's switch, which is
+    // off, so the worker judges and decides nothing; a scratch market takes the rule the refusal names (INC-1642).
+    const market = await scratchMarket();
+    markets.push(market);
+    await homeIn(ad, market);
     const moved = await pipelineMove(ad, "refuse");
     expect(moved.error).toBeNull();
     expect(moved.applied).toBe(false);
@@ -208,6 +213,14 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
     const verdicts = await verdictsOf(ad);
     expect(verdicts.map((verdict) => verdict.pass)).toEqual(["rules", "first", "second"]);
     expect(verdicts.at(-1)?.decision).toBe("refuse");
+    // INC-1642: the refusal names its rule, one scratch rule code of the ad's market.
+    const last = verdicts.at(-1)?.codes;
+    const named = Array.isArray(last) ? last : [];
+    expect(named, "SCP-4: the refusal names one code").toHaveLength(1);
+    expect(
+      String(Reflect.get(Object(named[0]), "code")).startsWith(SCRATCH_PREFIXES.underscore),
+      "SCP-4: the code is a scratch rule of the ad's market",
+    ).toBe(true);
   });
 
   test("SCP-5 in a market whose switch is on, a recorded refuse and a recorded hold move the ad; the service role's move with no verdict is refused and changes nothing", async () => {
@@ -241,6 +254,10 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
   test("SCP-6 a verdict is final: an update or a delete of one is refused", async () => {
     const seller = await scratchSeller(reap);
     const ad = await seedAd(reap, seller, "screening");
+    // A scratch market (it reads the site's switch, off): the refusal names a rule planted there (INC-1642).
+    const market = await scratchMarket();
+    markets.push(market);
+    await homeIn(ad, market);
     await pipelineMove(ad, "refuse");
     const [verdict] = await verdictsOf(ad);
     expect(verdict, "SCP-6: the move left a verdict").toBeDefined();
