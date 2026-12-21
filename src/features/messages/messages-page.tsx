@@ -7,6 +7,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
 import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useI18n, type MessageKey } from "@/i18n";
+import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { cn } from "@/lib/utils";
 
 import { ConversationList } from "./conversation-list";
@@ -76,7 +77,7 @@ export function MessagesPage({
   );
   const client = useQueryClient();
   const onChanged = useCallback(() => {
-    void client.invalidateQueries({ queryKey: MESSAGES_KEY });
+    void refreshAfterWrite(client, { queryKey: MESSAGES_KEY });
   }, [client]);
   const head =
     conversation === null
