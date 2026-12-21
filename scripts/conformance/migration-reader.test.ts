@@ -14,6 +14,8 @@ import {
   markFindings,
   randomTexts,
   rawBodyMd5s,
+  rawJsonCasts,
+  rawSearches,
   spanningLiterals,
   sqlCodeOf,
   staleComputedByHand,
@@ -440,5 +442,88 @@ describe("a proof never judges an index by the text of an EXPLAIN (cursor-stage3
     expect(explainTextProofs("EXPLAIN SELECT 1 WHERE 'a' LIKE 'a';\n" + proof("  NULL;"))).toEqual(
       [],
     );
+  });
+});
+
+describe("a caller's JSON value and a typed search each have one reader in SQL (cursor-s5-c2, CF-SQLC-1, CF-SQLC-2)", () => {
+  const fixture = (name: string) => readFileSync(join("scripts/fixtures", name), "utf8");
+  const fn = (body: string, name = "e2e_probe") =>
+    `CREATE OR REPLACE FUNCTION public.${name}(p_changes jsonb, p_search text)\nRETURNS text\nLANGUAGE plpgsql\nAS $f$\nBEGIN\n${body}\nEND\n$f$;\n`;
+
+  it("MGR-35 each raw cast of a p_ argument's JSON key to a number, a whole number, a boolean or a code is found on its line, with its function; a helper call, a uuid cast, a variable's key, a comment and a proof block are not", () => {
+    expect(rawJsonCasts(fixture("bad-sql-cast-example.sql"))).toEqual([
+      { line: 10, fn: "e2e_fixture_cast" },
+      { line: 11, fn: "e2e_fixture_cast" },
+      { line: 12, fn: "e2e_fixture_cast" },
+      { line: 13, fn: "e2e_fixture_cast" },
+      { line: 14, fn: "e2e_fixture_cast" },
+    ]);
+    expect(rawJsonCasts(fixture("good-sql-cast-example.sql"))).toEqual([]);
+    // each helper type and each spelling is a raw cast; the line is the cast's own
+    for (const cast of [
+      "(p_changes->>'a')::numeric",
+      "(p_changes ->> 'a') :: integer",
+      "(p_changes->>'a')::int",
+      "(p_changes->>'a')::boolean",
+      "(p_changes->>'a')::bool",
+      "(p_changes->>'a')::char(3)",
+      "(p_changes->>'a')::character( 3 )",
+      "(p_changes->>'a')::numeric(12,2)",
+      "(p_changes->'o'->>'a')::numeric",
+      "CAST(p_changes->>'a' AS numeric)",
+      "cast ( p_changes ->> 'a' as boolean )",
+    ])
+      expect(rawJsonCasts(fn(`  PERFORM ${cast};`)), cast).toEqual([{ line: 6, fn: "e2e_probe" }]);
+    for (const clean of [
+      "(p_changes->>'a')::uuid",
+      "(p_changes->>'a')::text",
+      "(p_changes->>'a')::timestamptz",
+      "(v_row->>'a')::numeric",
+      "(p_changes->>v_key)::numeric",
+      "(p_changes->>'a')::integers_table",
+      "public.json_numeric(p_changes, 'a')",
+    ])
+      expect(rawJsonCasts(fn(`  PERFORM ${clean};`)), clean).toEqual([]);
+    // the four helpers read the JSON themselves; a comment and a DO block name the form and are not found
+    expect(
+      rawJsonCasts(
+        fn("  RETURN (p_changes->>'a')::numeric;", "json_numeric") +
+          fn("  RETURN (p_changes->>'a')::boolean;", "json_boolean") +
+          "-- (p_changes->>'a')::numeric\n" +
+          "DO $p$ BEGIN PERFORM (p_changes->>'a')::numeric; END $p$;\n",
+      ),
+    ).toEqual([]);
+  });
+
+  it("MGR-36 each LIKE '%' || p_… search is found on its line, with its function; the escaped pattern, a fixed word, a prefix search, a comment and a proof block are not", () => {
+    expect(rawSearches(fixture("bad-raw-search-example.sql"))).toEqual([
+      { line: 8, fn: "e2e_fixture_search" },
+      { line: 9, fn: "e2e_fixture_search" },
+      { line: 10, fn: "e2e_fixture_search" },
+    ]);
+    expect(rawSearches(fixture("good-raw-search-example.sql"))).toEqual([]);
+    for (const search of [
+      "x ILIKE '%' || p_search || '%'",
+      "x LIKE '%'||p_search||'%'",
+      "x ilike '%' || lower(p_search) || '%'",
+      "x ILIKE '%' || btrim(lower(p_search)) || '%'",
+    ])
+      expect(rawSearches(fn(`  PERFORM 1 WHERE ${search};`)), search).toEqual([
+        { line: 6, fn: "e2e_probe" },
+      ]);
+    for (const clean of [
+      "x ILIKE public.like_contains(p_search)",
+      "x LIKE '%' || 'word' || '%'",
+      "x LIKE p_search || '%'",
+      "x = p_search",
+    ])
+      expect(rawSearches(fn(`  PERFORM 1 WHERE ${clean};`)), clean).toEqual([]);
+    expect(
+      rawSearches(
+        fn("  PERFORM 1 WHERE x ILIKE '%' || p_search || '%';", "like_contains") +
+          "-- x ILIKE '%' || p_search || '%'\n" +
+          "DO $p$ BEGIN PERFORM 1 WHERE x ILIKE '%' || p_search || '%'; END $p$;\n",
+      ),
+    ).toEqual([]);
   });
 });

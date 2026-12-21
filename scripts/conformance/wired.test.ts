@@ -252,6 +252,8 @@ describe("every guard script is wired to a caller (INC-563)", () => {
       "--spanning",
       "--random-text",
       "--raw-md5",
+      "--json-casts",
+      "--raw-searches",
       "--explain-text",
       "--marks",
       "--table-creates",

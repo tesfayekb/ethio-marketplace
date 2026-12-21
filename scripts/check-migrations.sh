@@ -1058,6 +1058,84 @@ if [ -n "$raw_md5_found" ]; then
 fi
 echo "Raw-md5 guard OK (floor $RAW_MD5_FLOOR)."
 
+# CF-SQLC-1 and CF-SQLC-2 (cursor-s5-c2) — a value of a caller's JSON and a typed
+# search each have one reader in SQL. In a migration at or after SQL_CAST_FLOOR (the
+# first file of the turn that made them), a function body never casts an `->>` of
+# one of its `p_` arguments to a number, a whole number, a boolean or a three-letter
+# code itself (json_numeric, json_integer, json_boolean, json_currency answer
+# badShape:<field> for a malformed value), and never writes LIKE '%' || p_… (the one
+# escaped pattern is public.like_contains). Files below the floor are judged by their
+# result. A function body only: a proof block is no function (scripts/conformance/
+# migration-reader.ts rawJsonCasts, rawSearches).
+SQL_CAST_FLOOR="${SQL_CAST_FLOOR:-20261221061500}"
+
+json_casts() {
+  bun "$MIGRATION_READER" --json-casts "$@"
+}
+
+raw_searches() {
+  bun "$MIGRATION_READER" --raw-searches "$@"
+}
+
+sql_readers_in() {
+  # $1 = reader function, $2 = migrations dir. The reader's lines for the files at or after the floor.
+  local reader="$1" dir="$2" file base stamp files=()
+  while IFS= read -r -d '' file; do
+    base="$(basename "$file")"
+    stamp="${base%%_*}"
+    if ! [[ "$stamp" =~ ^[0-9]{14}$ ]] || [[ "$stamp" < "$SQL_CAST_FLOOR" ]]; then
+      continue
+    fi
+    files+=("$file")
+  done < <(find "$dir" -type f -name '*.sql' -print0)
+  [ "${#files[@]}" -eq 0 ] || "$reader" "${files[@]}"
+}
+
+for sqlc in "json_casts:bad-sql-cast-example.sql:good-sql-cast-example.sql:CF-SQLC-1:5" \
+  "raw_searches:bad-raw-search-example.sql:good-raw-search-example.sql:CF-SQLC-2:3"; do
+  IFS=: read -r sqlc_mode sqlc_bad sqlc_good sqlc_law sqlc_count <<<"$sqlc"
+  sqlc_bad_found="$("$sqlc_mode" "$FIXTURE_DIR/$sqlc_bad")"
+  sqlc_bad_count="$(printf '%s\n' "$sqlc_bad_found" | wc -l | tr -d ' ')"
+  if [ "$sqlc_bad_count" != "$sqlc_count" ]; then
+    echo "$sqlc_law guard self-test FAILED: the bad fixture was not refused $sqlc_count times."
+    exit 1
+  fi
+  if [ -n "$("$sqlc_mode" "$FIXTURE_DIR/$sqlc_good")" ]; then
+    echo "$sqlc_law guard self-test FAILED: the good fixture was refused."
+    exit 1
+  fi
+  SQLC_DIR="$(mktemp -d)"
+  cp "$FIXTURE_DIR/$sqlc_good" "$SQLC_DIR/29990101000000_sqlc1111.sql"
+  if (MIGRATION_READER="$NO_READER"; sql_readers_in "$sqlc_mode" "$SQLC_DIR") >/dev/null 2>&1; then
+    echo "$sqlc_law guard self-test FAILED: the guard passed when its reader did not finish (INC-1207)."
+    rm -rf "$SQLC_DIR"; exit 1
+  fi
+  cp "$FIXTURE_DIR/$sqlc_bad" "$SQLC_DIR/29990101000100_sqlc2222.sql"
+  cp "$FIXTURE_DIR/$sqlc_bad" "$SQLC_DIR/20200101000000_sqlc3333.sql"
+  sqlc_judged="$(sql_readers_in "$sqlc_mode" "$SQLC_DIR")"
+  if [ -z "$sqlc_judged" ]; then
+    echo "$sqlc_law guard self-test FAILED: a bad file above the floor passed."
+    rm -rf "$SQLC_DIR"; exit 1
+  fi
+  if [[ "$sqlc_judged" == *20200101000000* ]]; then
+    echo "$sqlc_law guard self-test FAILED: a file below the floor was judged."
+    rm -rf "$SQLC_DIR"; exit 1
+  fi
+  rm -rf "$SQLC_DIR"
+  echo "$sqlc_law guard self-test OK (the bad fixture is refused, the good one passes, a file below the floor is not judged, a reader that does not finish fails)."
+
+  if ! sqlc_found="$(sql_readers_in "$sqlc_mode" "$MIGRATIONS_DIR")"; then
+    echo "$sqlc_law guard FAILED: the migration reader did not finish (INC-1207)."
+    exit 1
+  fi
+  if [ -n "$sqlc_found" ]; then
+    echo "$sqlc_law guard FAILED:"
+    printf '%s\n' "$sqlc_found"
+    exit 1
+  fi
+  echo "$sqlc_law guard OK (floor $SQL_CAST_FLOOR)."
+done
+
 # INC-1202 — a proof's verdict never depends on its random draw. A door's content
 # rules read the text a proof sends (ten digits read as a phone number), so in a
 # migration at or after RANDOM_TEXT_FLOOR no proof sends a random draw's digits

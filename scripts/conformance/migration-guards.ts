@@ -105,6 +105,28 @@ const REAL_ROW_WITH_SECRET = realRowPatterns(
   /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features|screening_words|screening_secret))\b/,
 );
 
+/**
+ * Cursor stage 5, lane C-2 (INC-1442): seven more tables hold the operator's real settings, so a proof
+ * never reads or writes one: the pause switches, the permission grants of a role, a market's settings,
+ * the listing packages, the level overrides, the package prices and the level ranks. They join the lint
+ * for the files stamped AFTER this stamp (the newest file landed when the list grew, `20261221020000`).
+ * A landed file is judged by its result, as INC-1522 ruled, so no allowlist line is made for one; a later
+ * proof that names one of the tables carries a scratch key (`e2e-mig-`) or is refused.
+ */
+export const PROOF_HYGIENE_AFTER = "20261221020000";
+export const PROOF_HYGIENE_TABLES = [
+  "pause_switches",
+  "role_permissions",
+  "market_settings",
+  "listing_packages",
+  "level_overrides",
+  "package_prices",
+  "level_ranks",
+] as const;
+const REAL_ROW_WITH_HYGIENE = realRowPatterns(
+  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features|screening_words|screening_secret|pause_switches|role_permissions|market_settings|listing_packages|level_overrides|package_prices|level_ranks))\b/,
+);
+
 /** The tables the real-row lint judges for a file stamped `stamp` (the names the park census reads). */
 export function realRowTables(stamp: string): string[] {
   const names = [
@@ -118,11 +140,13 @@ export function realRowTables(stamp: string): string[] {
   if (stamp > AI_FEATURES_AFTER) names.push("ai_features");
   if (stamp > SCREENING_WORDS_AFTER) names.push("screening_words");
   if (stamp > SCREENING_SECRET_AFTER) names.push("screening_secret");
+  if (stamp > PROOF_HYGIENE_AFTER) names.push(...PROOF_HYGIENE_TABLES);
   return names;
 }
 
 /** The lint's patterns for a file stamped `stamp`: the original list, or the list grown for newer files. */
 function realRowPatternsFor(stamp: string): RegExp[] {
+  if (stamp > PROOF_HYGIENE_AFTER) return REAL_ROW_WITH_HYGIENE;
   if (stamp > SCREENING_SECRET_AFTER) return REAL_ROW_WITH_SECRET;
   if (stamp > SCREENING_WORDS_AFTER) return REAL_ROW_WITH_WORDS;
   return stamp > AI_FEATURES_AFTER ? REAL_ROW_WITH_FEATURES : REAL_ROW;

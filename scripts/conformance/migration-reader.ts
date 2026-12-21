@@ -103,6 +103,54 @@ export function rawBodyMd5s(sql: string): Array<{ line: number }> {
   return [...lines].sort((a, b) => a - b).map((line) => ({ line }));
 }
 
+/**
+ * CF-SQLC-1 (cursor-s5-c2, INC-447's casts): the four helpers of a typed value from a caller's JSON
+ * (`json_numeric`, `json_integer`, `json_boolean`, `json_currency`) and the one escaped pattern of a typed
+ * search (`like_contains`) are the only readers of those values; a function body that casts an `->>` of one
+ * of its `p_` arguments to a helper's type itself (a number, a whole number, a boolean, a three-letter
+ * code) answers a raw database sentence for a malformed value. A cast to a type no helper reads (a uuid) is
+ * not judged: no helper exists for it.
+ */
+const HELPER_TYPE = String.raw`(?:numeric|integer|int|int4|boolean|bool|char\s*\(\s*3\s*\)|character\s*\(\s*3\s*\))(?![\w])`;
+const JSON_PATH = String.raw`p_\w+(?:\s*->\s*'[^']*')*\s*->>\s*'[^']*'`;
+const RAW_JSON_CAST = new RegExp(
+  String.raw`\(\s*${JSON_PATH}\s*\)\s*::\s*${HELPER_TYPE}|\bcast\s*\(\s*${JSON_PATH}\s+as\s+${HELPER_TYPE}`,
+  "gi",
+);
+/** CF-SQLC-2: a search that puts a `p_` argument between two percent signs without escaping it. */
+const RAW_SEARCH = /\bI?LIKE\s+'%'\s*\|\|\s*(?:\w+\s*\(\s*)*p_\w+/gi;
+const SQL_HELPERS = new Set([
+  "json_numeric",
+  "json_integer",
+  "json_boolean",
+  "json_currency",
+  "like_contains",
+]);
+
+function declaredHits(sql: string, pattern: RegExp): Array<{ line: number; fn: string }> {
+  const found: Array<{ line: number; fn: string }> = [];
+  for (const declaration of declarationsOf(sql)) {
+    if (SQL_HELPERS.has(declaration.fn)) continue;
+    for (const hit of declaration.body.matchAll(pattern))
+      found.push({
+        line:
+          declaration.bodyLine + declaration.body.slice(0, hit.index ?? 0).split("\n").length - 1,
+        fn: declaration.fn,
+      });
+  }
+  return found;
+}
+
+/** Every raw cast of a caller's JSON in a function body of the file (CF-SQLC-1), with the function's name. */
+export function rawJsonCasts(sql: string): Array<{ line: number; fn: string }> {
+  return declaredHits(sql, RAW_JSON_CAST);
+}
+
+/** Every unescaped search of a typed argument in a function body of the file (CF-SQLC-2), with the function's name. */
+export function rawSearches(sql: string): Array<{ line: number; fn: string }> {
+  return declaredHits(sql, RAW_SEARCH);
+}
+
 const DO_BLOCK = /\bDO\s+(\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)[\s\S]*?\1\s*;/gi;
 const DO_BLOCK_PARTS = /\bDO\s+(\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)([\s\S]*?)\1\s*;/gi;
 
@@ -883,16 +931,28 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     (mode !== "--spanning" &&
       mode !== "--random-text" &&
       mode !== "--raw-md5" &&
+      mode !== "--json-casts" &&
+      mode !== "--raw-searches" &&
       mode !== "--explain-text") ||
     files.length === 0
   )
     throw new Error(
-      `migration reader: use --spanning, --random-text, --raw-md5, --explain-text, --marks <floor> or ${GUARD_MODES.join(", ")} with their arguments`,
+      `migration reader: use --spanning, --random-text, --raw-md5, --json-casts, --raw-searches, --explain-text, --marks <floor> or ${GUARD_MODES.join(", ")} with their arguments`,
     );
   else
     for (const file of files) {
       const sql = readFileSync(file, "utf8");
-      if (mode === "--explain-text")
+      if (mode === "--json-casts")
+        for (const { line, fn } of rawJsonCasts(sql))
+          console.log(
+            `${file}:${line}: ${fn} casts a value of its caller's JSON itself — read it through json_numeric, json_integer, json_boolean or json_currency, which refuse a malformed value as badShape:<field> and never answer a raw database sentence (CF-SQLC-1)`,
+          );
+      else if (mode === "--raw-searches")
+        for (const { line, fn } of rawSearches(sql))
+          console.log(
+            `${file}:${line}: ${fn} puts a typed argument between two percent signs unescaped — read it as ILIKE public.like_contains(<argument>), so a typed % or _ is text and not a pattern (CF-SQLC-2)`,
+          );
+      else if (mode === "--explain-text")
         for (const { line } of explainTextProofs(sql))
           console.log(
             `${file}:${line}: a proof reads an EXPLAIN and compares text with a pattern — a plan's text is the planner's choice on scratch rows, not the file's promise: judge the index by its existence (a read of pg_index), never by the plan text (cursor-stage3-b2)`,
