@@ -126,6 +126,42 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: bun scripts/ci/check-lovable-guard-ran.ts
 
+  # INC-1681 (cursor-rules-4, DEC-712) — THE RED LAW (rule 00): after a red push a `cursor/…` branch
+  # may make one fix push; a second red push is a STOP with a stop report, never a third fix. This
+  # job reads the head branch's completed `ci.yml` runs from the Actions API (data only; the one
+  # thing of the pull request that runs is this script, from the head commit) and fails when two of
+  # the head's commits since its newest brief, ruling or stop report ended red and the head adds no
+  # stop report (scripts/ci/check-red-law.ts, CF-REDLAW). It judges a pull request, so it never runs
+  # on a push to dev and `promote` does not need it (scripts/check-promote-needs.sh SIGNAL_ONLY).
+  red-law:
+    name: "Red law: no third push after two reds (INC-1681)"
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@v5
+        timeout-minutes: 5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+      - uses: oven-sh/setup-bun@v2
+        timeout-minutes: 5
+        with:
+          bun-version: 1.3.14
+      - name: Count the red pushes (INC-1681)
+        timeout-minutes: 5
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          HEAD_REF: ${{ github.head_ref }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          BASE_REF: ${{ github.base_ref }}
+        run: bun scripts/ci/check-red-law.ts
+
   build-and-check:
     name: Build, typecheck, lint
     runs-on: ubuntu-24.04

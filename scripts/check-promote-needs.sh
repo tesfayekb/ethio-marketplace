@@ -13,7 +13,9 @@
 set -euo pipefail
 FILE="${1:-.github/workflows/ci.yml}"
 # DEC-023-B's fast lane was retired by turn 16 (D228); every CI job now gates main.
-SIGNAL_ONLY=()
+# DEC-712 (INC-1681): `red-law` judges a `cursor/…` pull request and never runs on a push to dev
+# (its `if:` is pull_request only), so it is signal-only: promote cannot need a job dev never runs.
+SIGNAL_ONLY=(red-law)
 DOCS_SKIPPABLE=(e2e-lanes bundle-budget)
 DOCS_ONLY_OUTPUT="needs.scope.outputs.docs_only"
 

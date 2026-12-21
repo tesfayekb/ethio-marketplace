@@ -17,7 +17,7 @@ it (rule 40).
 ```
 # <brief title> — report
 Base: <BASE sha> · Final commit: <sha of the last code commit> · Brief: docs/governance/briefs/<stem>.md (sha256 <value, when the task gave one>)
-Review: <the self-review's last line, word for word — READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <the last code commit>>
+Review: <the self-review's last line, word for word — READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <the last code commit> · tree <its tree id>>
 
 ## 1. Done / not done, by part and step
 ## 2. Files changed  (verbatim `git diff --name-only <BASE>`; new files with `git ls-files` proof)
