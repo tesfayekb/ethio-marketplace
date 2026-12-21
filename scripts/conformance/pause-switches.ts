@@ -118,12 +118,15 @@ export function storeProblems(fn: string, body: string, gateBody: string | undef
 /**
  * A governed door's body: the switch's check, after `door_context` and before the body's first write,
  * with `paused` and the switch refused — in the plain form, or conditioned on the body's own review
- * flag (`IF v_review AND (public.pause_state() ->> 'posting')::boolean THEN …`).
+ * flag (`IF v_review AND (public.pause_state() ->> 'posting')::boolean THEN …`). The refusal is
+ * `PERFORM public.door_refuse('paused', '<switch>')`, or (cursor-s5-c2, INC-1451) the door's own
+ * returned refusal `RETURN public.door_refused('<door>', '<dial>', 'paused:<switch>')`, which keeps
+ * the dial the gate spent.
  */
 export function doorProblems(fn: string, body: string, switchName: string): string[] {
   const gate = body.indexOf("door_context(");
   const ask =
-    pattern`IF\\s*(?:v_[a-z_]+\\s+AND\\s+)?\\(public\\.pause_state\\(\\)\\s*->>\\s*'${switchName}'\\)::boolean\\s+THEN\\s+PERFORM\\s+public\\.door_refuse\\('paused',\\s*'${switchName}'\\)`.exec(
+    pattern`IF\\s*(?:v_[a-z_]+\\s+AND\\s+)?\\(public\\.pause_state\\(\\)\\s*->>\\s*'${switchName}'\\)::boolean\\s+THEN\\s+(?:PERFORM\\s+public\\.door_refuse\\('paused',\\s*'${switchName}'\\)|RETURN\\s+public\\.door_refused\\('${fn}',\\s*'[a-z_]+',\\s*'paused:${switchName}'\\))`.exec(
       body,
     );
   if (gate < 0) return [`${fn}: no door_context gate`];

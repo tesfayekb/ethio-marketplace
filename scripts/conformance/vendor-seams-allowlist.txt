@@ -49,3 +49,4 @@ src/features/auth/sign-out.ts | DEC-268's sign-out body, moved verbatim out of a
 src/features/auth/email-verification.ts | the email-verification landing, moved verbatim out of auth-service.ts (INC-1153); the same direct vendor use before DEC-250 | INC-877
 scripts/e2e-local.ts | the local run's launcher unsets the two variables the hosting platform sets, as its package script did (moved out of package.json by INC-1423); the same direct vendor use before DEC-250 | INC-877
 scripts/ci/check-lovable-guard-ran.ts | names the branch guard's workflow and its pull requests' branch prefix to read the guard's own run from the Actions API (INC-1460); it reaches no Lovable package, identifier or host | INC-877
+src/server/site-origin.ts | the site's own host list names the published site's and the preview's addresses as the hosts a written address may carry (data, no Lovable package, call or import; the list moves to ethio.com at the domain cutover, ACT-036) | INC-1440

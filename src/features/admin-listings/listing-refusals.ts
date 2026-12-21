@@ -76,6 +76,7 @@ export const EDIT_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "admin_edit_listing";
   unreachable: {
+    badShape: "the edit's form sends typed numbers, booleans and codes (editChanges), never a text the door cannot read as one";
     badValue: "handled elsewhere: EDIT_BAD_VALUES words the reason; every other key is one editChanges writes from the door's list";
     photoNotFound: "the edit never sends remove_photos: the photo removal reads its own family";
   };

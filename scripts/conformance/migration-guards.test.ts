@@ -32,6 +32,8 @@ import {
   LOCK_ORDER,
   LOCK_TABLE,
   newRuleLines,
+  PROOF_HYGIENE_AFTER,
+  PROOF_HYGIENE_TABLES,
   parkCensusHeads,
   parkHeads,
   realPickHeads,
@@ -616,6 +618,55 @@ describe("the migration guard's proof rules (INC-1207)", () => {
         realRowHeads(
           bytes(proof(`  SELECT 1 INTO v FROM public.${table} WHERE true;`)),
           "20261209050701_a.sql",
+        ),
+        table,
+      ).toHaveLength(1);
+  });
+
+  it("MGR-34 a proof statement that reads or writes one of the seven tables of INC-1442 in a file stamped after 20261221020000 is refused; the same text in that file, in an older one or with no file named passes, and a scratch key sets it aside", () => {
+    expect(PROOF_HYGIENE_AFTER).toBe("20261221020000");
+    expect([...PROOF_HYGIENE_TABLES]).toEqual([
+      "pause_switches",
+      "role_permissions",
+      "market_settings",
+      "listing_packages",
+      "level_overrides",
+      "package_prices",
+      "level_ranks",
+    ]);
+    for (const table of PROOF_HYGIENE_TABLES) {
+      const read = proof(`  SELECT 1 INTO v FROM public.${table} WHERE true;`);
+      const head = `BEGIN SELECT 1 INTO v FROM public.${table} WHERE true`;
+      for (const file of ["20261221020001_a.sql", "supabase/migrations/20261222000000_a.sql"])
+        expect(realRowHeads(bytes(read), file), `${table} ${file}`).toEqual([head]);
+      for (const file of ["20261221020000_a.sql", "20261209050701_a.sql", ""])
+        expect(realRowHeads(bytes(read), file), `${table} ${file}`).toEqual([]);
+      for (const sql of [
+        proof(`  UPDATE public.${table} SET x = 1 WHERE true;`),
+        proof(`  DELETE FROM public.${table} WHERE true;`),
+      ])
+        expect(realRowHeads(bytes(sql), "20261221020001_a.sql"), table).toHaveLength(1);
+      const scratch = proof(`  UPDATE public.${table} SET x = 1 WHERE name_en LIKE 'e2e-mig-%';`);
+      expect(realRowHeads(bytes(scratch), "20261221020001_a.sql"), table).toEqual([]);
+    }
+    // an insert of a scratch row is no read, and the list for each stamp grows once
+    expect(
+      realRowHeads(
+        bytes(proof("  INSERT INTO public.market_settings (country_code) VALUES ('XZ');")),
+        "20261221020001_a.sql",
+      ),
+    ).toEqual([]);
+    expect(realRowTables("20261221020000")).toEqual(realRowTables("20261209050701"));
+    expect(realRowTables("20261221020001")).toEqual([
+      ...realRowTables("20261209050701"),
+      ...PROOF_HYGIENE_TABLES,
+    ]);
+    // every table of the list is still judged in a newer file
+    for (const table of realRowTables("20261221020001"))
+      expect(
+        realRowHeads(
+          bytes(proof(`  SELECT 1 INTO v FROM public.${table} WHERE true;`)),
+          "20261221020001_a.sql",
         ),
         table,
       ).toHaveLength(1);

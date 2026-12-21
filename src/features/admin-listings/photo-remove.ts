@@ -28,6 +28,7 @@ const PHOTO_REMOVE_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "admin_edit_listing";
   unreachable: {
+    badShape: "the photo removal sends only remove_photos, never a typed field the door reads as a number, a boolean or a code";
     badValue: "handled elsewhere: EDIT_BAD_VALUES words the reason, and remove_photos is always the one photo's list";
     categoryFixed: "the photo removal sends only remove_photos, never category_id";
   };

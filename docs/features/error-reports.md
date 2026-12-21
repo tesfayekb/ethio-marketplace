@@ -78,6 +78,14 @@ computes the message's shape (a uuid, a quoted value, a long hex id and each run
 replaced) and the group key, `md5(kind, code, shape, place)`. Two indexes: `(seen_at, id)` for a
 window and the erase, and `(group_key, seen_at, id)` for one group's reports.
 
+**The site-wide ceiling** (cursor stage 5 C-2, INC-1440's sibling): besides the per-address meter,
+`record_error_report` spends `consume_rate_limit('error_report_site', 'site', …)`, the dial
+`error_report_site` (2000 reports per hour, `rate_dials`). Over it nothing is stored and the door
+answers NULL, which `writeReport` (`src/server/error-reports.ts`) takes as written: the sender is
+told success and never retries (ERSV-8). A missing dial row is an error, never a default. The
+file's proof moves the dial only inside its rolled-back block (DEC-927) and judges the third report
+refused with the dial at two; no browser test reaches the ceiling (ERRO-9 is that proof line).
+
 The three staff doors (`supabase/migrations/20261126233100_…sql`) gate through
 `door_context('staff-reader', 'errors', 'view', …)` and refuse through `door_refuse`, each with its
 manifest line. The `errors:view` permission is granted to the `admin` role:

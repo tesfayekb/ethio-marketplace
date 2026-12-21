@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { readFailure, notModified, xml } from "@/server/answer";
 import { defineRoute, type RouteContext } from "@/server/route";
+import { siteOrigin } from "@/server/site-origin";
 import { categoryPath, FIXED_PAGES, urlSetXml } from "@/server/sitemap";
 import { versionCache } from "@/server/version-cache";
 import { readAllPages } from "@/lib/read-all-pages";
@@ -17,8 +18,9 @@ import { readFailed } from "@/lib/reader-failure";
  * publishable client, RLS as anon — only rows a signed-out read returns), the one `versionCache`
  * on `get_category_tree_version` (ttl 0: the version is asked on every request and the held
  * slugs are reused only while it stands), `readAllPages` (keyset), and the conditional answer.
- * The held value is the slugs, never the document: every address is built on the request's own
- * origin. A failed read answers the boundary's error, never an empty file (F4). The ads' and the
+ * The held value is the slugs, never the document: every address is built on the site's origin
+ * (`siteOrigin`: the request's own when its host is one of the site's, else the canonical one;
+ * INC-1440). A failed read answers the boundary's error, never an empty file (F4). The ads' and the
  * sellers' files are not here: a signed-out read cannot list them (INC-848 stays open).
  */
 
@@ -68,10 +70,12 @@ async function handler(ctx: RouteContext): Promise<Response> {
       },
     );
     if (held === null) return notModified(etagOf(seen), CACHE);
-    const origin = new URL(ctx.request.url).origin;
     return xml(ctx.request, {
       etag: etagOf(held.version),
-      body: urlSetXml(origin, [...FIXED_PAGES, ...held.value.slugs.map(categoryPath)]),
+      body: urlSetXml(siteOrigin(ctx.request), [
+        ...FIXED_PAGES,
+        ...held.value.slugs.map(categoryPath),
+      ]),
       cache: CACHE,
     });
   } catch (error) {

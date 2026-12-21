@@ -44,6 +44,7 @@ const UNDO_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "admin_undo_listing_edit";
   unreachable: {
+    badShape: "the undo door replays the typed values an earlier accepted edit stored, never a text typed by the caller";
     badValue: "the undo door replays a revision's stored keys with its own reason, undo";
     categoryFixed: "the undo door turns app.listing_undo on for its own call, which lets a category back";
     photoNotFound: "a photo removal is never offered for undo, and its door refuses it as photoRemovalFinal";

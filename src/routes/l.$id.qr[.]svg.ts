@@ -5,11 +5,14 @@ import { publicId } from "@/lib/schemas/primitives";
 import { bytes, plain } from "@/server/answer";
 import { qrSvg } from "@/server/qr";
 import { defineRoute, type RouteContext } from "@/server/route";
+import { siteOrigin } from "@/server/site-origin";
 
 /**
  * D201 §2 — the short address `/l/<id>` is what the QR carries. No database,
  * auth or rate dial. Foundations turn 10 (INC-862): on `defineRoute`; the id is
- * `publicId`-shaped first; the SVG is immutable.
+ * `publicId`-shaped first; the SVG is immutable. Cursor stage 5, lane C-2
+ * (INC-1440): the address is built on `siteOrigin`: the request's own origin when its
+ * host is one of the site's, the canonical origin otherwise.
  */
 
 const Params = z.object({ id: publicId });
@@ -24,9 +27,7 @@ export const Route = createFileRoute("/l/$id/qr.svg")({
         badShape: () => plain("not found", 404),
         handler: async (ctx: RouteContext<unknown, z.infer<typeof Params>>) =>
           bytes(
-            new TextEncoder().encode(
-              qrSvg(`${new URL(ctx.request.url).origin}/l/${ctx.params.id}`),
-            ),
+            new TextEncoder().encode(qrSvg(`${siteOrigin(ctx.request)}/l/${ctx.params.id}`)),
             "image/svg+xml; charset=utf-8",
             {
               headers: {

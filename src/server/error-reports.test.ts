@@ -119,4 +119,17 @@ describe("the server's own error report (DEC-474 Part F)", () => {
     expect(mocks.abort.mock.calls[0]?.[0]).toBeInstanceOf(AbortSignal);
     timeout.mockRestore();
   });
+
+  it("ERSV-8 the intake's NULL answer (the site-wide ceiling of an hour reached, nothing stored) is taken as written and logs nothing (INC-1438)", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // the fixture's `data` is already null; a stored report answers its id, and is taken the same way
+    writes({ error: null });
+    expect(await reportServerFailure("route", "/api/x", new Error("over the ceiling"))).toBe(true);
+    mocks.rpc.mockImplementation(() => ({
+      abortSignal: () => Promise.resolve({ data: "a-stored-report-id", error: null }),
+    }));
+    expect(await reportServerFailure("route", "/api/y", new Error("stored"))).toBe(true);
+    expect(log).not.toHaveBeenCalled();
+    log.mockRestore();
+  });
 });

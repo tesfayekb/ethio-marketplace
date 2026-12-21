@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { clientError, readFailure, xml } from "@/server/answer";
 import { defineRoute, type RouteContext } from "@/server/route";
+import { siteOrigin } from "@/server/site-origin";
 import {
   adsFileCount,
   adsUrlSetXml,
@@ -21,9 +22,10 @@ import { readFailed } from "@/lib/reader-failure";
  *                                    from `updated_at`) per ad a signed-out visitor can open,
  *                                    50,000 a page (the sitemaps.org limit), in `id` order
  *
- * The form of `/sitemap-pages.xml`: `defineRoute` with `auth: "anon"` (RLS as anon — only what
- * `sitemap_listing_page` returns, the ads the public ad page opens), the keyset read in pages of
- * 5000 (`ADS_READ_SIZE`), every address built on the request's own origin. `page` is a strict
+ * The form of `/sitemap-pages.xml`: `defineRoute` with `auth: "anon"`, the keyset read in pages of
+ * 5000 (`ADS_READ_SIZE`) of `sitemap_listing_page` (only the ads the public ad page opens), made
+ * with the server's own client — the browser roles hold no grant on the two readers (INC-846) —
+ * and every address built on the site's origin (`siteOrigin`; INC-1440). `page` is a strict
  * shape, 1 or more (absent reads as 1); a page past the last answers `noSuchPage` 404. The
  * pages before the asked one are walked for their last id only, so a file is the same rows
  * whichever file is asked first. A failed read answers the boundary's error, never a shorter
@@ -48,11 +50,13 @@ type AdRow = { id: string; public_id: string; title: string; updated_at: string 
 
 /** One keyset read of `sitemap_listing_page` after `after` (null: from the start). */
 async function readAds(
-  supabase: NonNullable<RouteContext["supabase"]>,
+  admin: Awaited<ReturnType<RouteContext["service"]>>,
   after: string | null,
 ): Promise<AdRow[]> {
-  const read = await supabase.rpc("sitemap_listing_page", {
-    p_after: (after ?? undefined) as never,
+  const read = await admin.rpc("sitemap_listing_page", {
+    // The reader has no default for `p_after`: a call that leaves it out finds no function. The first
+    // page asks from the start with a JSON null (the function reads NULL as "from the start").
+    p_after: after as never,
     p_limit: ADS_READ_SIZE,
   });
   if (read.error) throw readFailed(read.error, read.status);
@@ -74,8 +78,6 @@ const HELD = versionCache<number, { ads: AdEntry[] }>({ ttlMs: 0, max: 4 });
 async function handler(
   ctx: RouteContext<unknown, unknown, z.infer<typeof AdsQuery>>,
 ): Promise<Response> {
-  const supabase = ctx.supabase;
-  if (supabase === null) throw new Error("anonymous client missing");
   const page = ctx.query.page ?? 1;
   let beyond = false;
   try {
@@ -83,7 +85,8 @@ async function handler(
       page,
       async () => String(Math.floor(Date.now() / WINDOW_MS)),
       async () => {
-        const counted = await supabase.rpc("sitemap_listing_count");
+        const admin = await ctx.service();
+        const counted = await admin.rpc("sitemap_listing_count");
         if (counted.error) throw readFailed(counted.error, counted.status);
         if (typeof counted.data !== "number")
           throw new Error("sitemap_listing_count answered no number");
@@ -97,7 +100,7 @@ async function handler(
         let after: string | null = null;
         // The count bounds the walk, so no read comes back empty.
         for (let seen = 0; seen < Math.min(last, counted.data); seen += ADS_READ_SIZE) {
-          const rows: AdRow[] = await readAds(supabase, after);
+          const rows: AdRow[] = await readAds(admin, after);
           for (const [at, row] of rows.entries())
             if (seen + at >= first)
               ads.push({ title: row.title, publicId: row.public_id, updatedAt: row.updated_at });
@@ -112,7 +115,7 @@ async function handler(
       if (beyond) return clientError("noSuchPage", 404);
       throw new Error("the held ads page answered nothing");
     }
-    const body = adsUrlSetXml(new URL(ctx.request.url).origin, held.value.ads);
+    const body = adsUrlSetXml(siteOrigin(ctx.request), held.value.ads);
     return xml(ctx.request, { etag: digestEtag("sitemap-ads", body), body, cache: CACHE });
   } catch (error) {
     return readFailure(PATH, "sitemap ads read", error);
