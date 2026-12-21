@@ -187,6 +187,22 @@ describe("the conversations store's area (cursor stage 3 b1)", () => {
   });
 });
 
+describe("the public readers' area (cursor stage 5 c2)", () => {
+  it("SEL-10 a change to a sitemap route, the QR route or the site origin selects the public readers spec, and a change to the spec selects itself", () => {
+    const spec = "e2e/public-readers.spec.ts";
+    expect(selectSpecs(["src/server/site-origin.ts"])).toEqual([spec]);
+    // A route file is also in the `routes` area (src/routes/**), which selects its own specs.
+    for (const file of [
+      "src/routes/sitemap[.]xml.ts",
+      "src/routes/sitemap-ads[.]xml.ts",
+      "src/routes/sitemap-pages[.]xml.ts",
+      "src/routes/l.$id.qr[.]svg.ts",
+    ])
+      expect(selectSpecs([file]), file).toContain(spec);
+    expect(selectSpecs([spec])).toEqual([spec]);
+  });
+});
+
 describe("the areas' source globs (cursor stage 2 b12, INC-1500, INC-1492)", () => {
   it("SEL-5 every area's source glob matches a file at the tree's head; a planted tree names every glob that matches none", () => {
     expect(deadSourceGlobs()).toEqual([]);

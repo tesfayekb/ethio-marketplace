@@ -332,6 +332,13 @@ export const AREAS: Area[] = [
     specs: ["e2e/error-reports.spec.ts", "e2e/admin-errors.spec.ts"],
   },
   {
+    // Cursor stage 5, lane C-2 (INC-846, INC-1440) — the public routes that read the database with the
+    // server's own client (the three sitemaps) or write an address on the site's origin (they and the QR route).
+    name: "public-readers",
+    src: ["src/routes/sitemap*", "src/routes/l.$id.qr*", "src/server/site-origin.ts"],
+    specs: ["e2e/public-readers.spec.ts"],
+  },
+  {
     name: "components",
     src: ["src/components/**"],
     specs: ["e2e/primitives-law.spec.ts"],
