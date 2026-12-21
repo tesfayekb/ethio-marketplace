@@ -763,7 +763,6 @@ export type DoorCodeMap = {
     | "notEditable"
     | "notYourListing"
     | "nothingChanged"
-    | "paused"
     | "postingHeld"
     | "renewFirst"
     | "streetTooLong"
