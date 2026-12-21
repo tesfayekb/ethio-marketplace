@@ -196,8 +196,7 @@ cannot prove. A STOP is never a reason to guess, widen scope, skip a check or "d
 
 You change only the files your scope names (globs and areas allowed), plus the standing allowance:
 `docs/governance/briefs/**`, `docs/governance/reports/**`, line 3 of `roadmap.md`,
-`docs/features/**`, `docs/tracking/intentional-deletions.txt`, `scripts/conformance/*-allowlist.txt`,
-`docs/generated/i18n-usage.json`, `public/i18n-usage.json`.
+`docs/features/**`, `docs/tracking/intentional-deletions.txt`, `scripts/conformance/*-allowlist.txt`.
 A file you need that your scope does not cover is a STOP naming the file and why. A sibling with the
 same concern outside scope is REPORTED (K2), never touched. A FLAG forbids its change outright.
 

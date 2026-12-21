@@ -86,7 +86,7 @@ gates (permission → step-up → scope) → capture (old → new) → mutate; a
 trace. Step-up freshness comes from the token (aal2 + totp amr), never a client hint. Listing status
 is mutated only inside its state machine (`submit_listing` / `transition_listing`), never by
 scattered `if`s. Guards: `scripts/check-listing-writes.sh`, `scripts/check-acceptance-doors.ts`,
-`scripts/check-caller-gates.ts`.
+the door guard `scripts/doors/check-doors.ts`.
 
 ## Strings
 
