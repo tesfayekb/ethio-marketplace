@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const service = vi.hoisted(() => ({
@@ -307,7 +308,7 @@ describe("one conversation (LX1 part 1, INC-1689)", () => {
     service.readMessages.mockReset().mockRejectedValue(readFailed("conversationNotFound", 400));
     draw();
     const gone = await screen.findByTestId("conversation-failed");
-    await waitFor(() => expect(gone).toHaveAttribute("data-failure-reason", "gone"));
+    expect(await failureReasonOf(gone)).toBe("gone");
     expect(within(gone).getByRole("link", { name: en["messages.back"] })).toHaveAttribute(
       "href",
       "/account/messages",

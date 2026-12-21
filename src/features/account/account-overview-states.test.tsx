@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
@@ -252,8 +253,7 @@ describe("AOV the account overview's reads fail one by one (INC-1692)", () => {
     maybeSingle.mockResolvedValue({ data: profile, error: null });
     session.mockResolvedValue({ failed: true, session: null });
     draw();
-    expect(await screen.findByTestId("account-overview-failed")).toHaveAttribute(
-      "data-failure-reason",
+    expect(await failureReasonOf(await screen.findByTestId("account-overview-failed"))).toBe(
       "network",
     );
   });

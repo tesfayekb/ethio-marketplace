@@ -47,6 +47,7 @@ export function MessageComposer({
   return (
     <form
       data-testid="message-composer"
+      noValidate
       className="space-y-2"
       onSubmit={(event) => {
         event.preventDefault();

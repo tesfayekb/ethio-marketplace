@@ -5,10 +5,10 @@ import { cn } from "@/lib/utils";
 import type { ConversationMessage } from "./messages-service";
 
 /** My message's state line: waiting for its check, removed, seen by the other person, or sent. */
-function stateKey(message: ConversationMessage, seenSeq: number | null): MessageKey {
-  if (message.state === "pending") return "messages.state.pending";
-  if (message.state === "hidden") return "messages.state.hidden";
-  return seenSeq !== null && message.seq <= seenSeq ? "messages.state.seen" : "messages.state.sent";
+function stateKey(sent: ConversationMessage, seenSeq: number | null): MessageKey {
+  if (sent.state === "pending") return "messages.state.pending";
+  if (sent.state === "hidden") return "messages.state.hidden";
+  return seenSeq !== null && sent.seq <= seenSeq ? "messages.state.seen" : "messages.state.sent";
 }
 
 /**

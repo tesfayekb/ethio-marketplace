@@ -108,7 +108,14 @@ export function AccountOverview() {
       // INC-1692 — each of the four reads is caught to its own failure, so nothing rejects out of
       // this effect and the notice gets the first read that failed, with that read's reason.
       const [read, profile, listings, review] = await Promise.all([
-        caught(currentSession()),
+        // A session the door could not read is this read's failure: unknown, never signed out.
+        currentSession().then(
+          (read): Caught<typeof read.session> =>
+            read.failed
+              ? { ok: false, error: new TypeError("Failed to fetch") }
+              : { ok: true, value: read.session },
+          (error: unknown): Caught<never> => ({ ok: false, error }),
+        ),
         caught(
           supabase
             .from("profiles")
@@ -129,17 +136,15 @@ export function AccountOverview() {
       if (!review.ok) console.error("[seller-review] my_seller_line", review.error);
       const failed = !read.ok
         ? read.error
-        : read.value.failed
-          ? new TypeError("Failed to fetch")
-          : !profile.ok
-            ? profile.error
-            : profile.value.error !== null
-              ? profile.value.error
-              : !listings.ok
-                ? listings.error
-                : !review.ok
-                  ? review.error
-                  : undefined;
+        : !profile.ok
+          ? profile.error
+          : profile.value.error !== null
+            ? profile.value.error
+            : !listings.ok
+              ? listings.error
+              : !review.ok
+                ? review.error
+                : undefined;
       if (failed !== undefined || !read.ok || !profile.ok || !listings.ok || !review.ok) {
         setFailure(failed);
         setState((current) => ({ ...current, error: true }));
@@ -148,7 +153,7 @@ export function AccountOverview() {
       }
       setState({
         profile: profile.value.data,
-        memberSince: read.value.session?.user.created_at ?? null,
+        memberSince: read.value?.user.created_at ?? null,
         counts: listings.value.counts,
         underReview: review.value,
         error: false,
