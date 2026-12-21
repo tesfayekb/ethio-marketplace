@@ -1196,6 +1196,73 @@ const harnessFiles = (files: string[]) =>
   );
 const specs = () => e2eFiles().filter((file) => /^e2e\/[^/]+\.spec\.ts$/.test(file));
 
+/**
+ * CF-HELPERS-20 (INC-1900) — A HELPER THAT GROWS A TEST'S BUDGET KEEPS ITS GROWTH. A helper that
+ * waits on the test's behalf adds the wait to the running test's budget (`inOneWindow`,
+ * `withinPreviewBudget` and `afterTotpStep`: `info.setTimeout(info.timeout + …)`, their named cause
+ * under G38). A fixed `test.setTimeout(n)` after the call in the same test replaces that budget and
+ * throws the wait away: SPT-4 set 120 s after `inOneWindow`, and timed out three times in seven days
+ * when it began in the last 150 s of a clock hour. The growers are read by definition: every function
+ * an e2e/helpers module exports whose body calls `.setTimeout(` with an argument that reads
+ * `.timeout`. A test that calls one sets any fixed limit before the call; a limit that reads the
+ * running budget (`test.info().timeout + …`) may follow it.
+ */
+const GROWS_BUDGET = /\.setTimeout\(\s*[^)]*\.timeout\b/;
+export function budgetGrowers(files: Array<{ file: string; text: string }>): Set<string> {
+  const growers = new Set<string>();
+  for (const { file, text } of files)
+    visitTs(
+      file,
+      (node, tree) => {
+        if (!ts.isFunctionDeclaration(node) || node.name === undefined || node.body === undefined)
+          return;
+        if (!node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword)) return;
+        if (GROWS_BUDGET.test(codeOf(node.body.getText(tree)))) growers.add(node.name.text);
+      },
+      text,
+    );
+  return growers;
+}
+const FIXED_LIMIT = /\b(?:test|testInfo|test\.info\(\))\.setTimeout\(([^;\n]*)/g;
+export function budgetOrderFindings(
+  files: Array<{ file: string; text: string }>,
+  growers: Set<string>,
+): HelperFinding[] {
+  const findings: HelperFinding[] = [];
+  if (growers.size === 0) return findings;
+  const call = new RegExp(`\\b(?:${[...growers].join("|")})\\(`);
+  for (const { file, text: source } of files) {
+    if (![...growers].some((name) => source.includes(`${name}(`))) continue;
+    visitTs(
+      file,
+      (node, tree) => {
+        if (
+          !ts.isCallExpression(node) ||
+          !/^test(?:\.(?:only|fixme|slow|fail))?$/.test(node.expression.getText(tree))
+        )
+          return;
+        const fn = node.arguments.find((a) => ts.isArrowFunction(a) || ts.isFunctionExpression(a));
+        if (fn === undefined) return;
+        const body = codeOf(fn.getText(tree));
+        const grown = call.exec(body);
+        if (grown === null) return;
+        const start = tree.getLineAndCharacterOfPosition(fn.getStart(tree)).line;
+        for (const limit of body.matchAll(FIXED_LIMIT)) {
+          if ((limit.index ?? 0) < grown.index || /\.timeout\b/.test(limit[1] ?? "")) continue;
+          findings.push({
+            file,
+            line: start + lineAt(body, limit.index ?? 0),
+            what: `sets a fixed time limit after ${grown[0].slice(0, -1)} grew the test's budget, which throws the helper's wait away: set it before the call (INC-1900)`,
+            key: `${file} budget-order`,
+          });
+        }
+      },
+      source,
+    );
+  }
+  return findings;
+}
+
 describe("a test does one thing one way, through the shared e2e helper", () => {
   it(
     "CF-HELPERS-1 → CF-HELPERS-3, CF-HELPERS-5 → CF-HELPERS-17 no spec declares a helper's copy, no file disables rules-of-hooks, no spec writes preferred_language but through the language module, no spec arms the language watch and only the homes name the settled attribute, no harness file writes a scratch prefix or sweeps but through the list, no harness file builds a RegExp by hand, every spec naming a picture screen measures its pictures, no spec names a project, no e2e file reads an answer's data and never its error but on the allowlist, the node mint verifies at once, no sign-out through the screen is followed by a session write before the store cleared, only the setup's one body posts the factor enrolment, only the legal helper seeds or removes the scratch legal chain, only the layout helper defines the card twin, only gotoStyle opens /dev/style, and only the one audit runs axe",
@@ -1222,6 +1289,14 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
         ...styleOpenFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
         ...axeBuilderFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
         ...stopPressFindings(files.map((file) => ({ file, text: readFileSync(file, "utf8") }))),
+        ...budgetOrderFindings(
+          files.map((file) => ({ file, text: readFileSync(file, "utf8") })),
+          budgetGrowers(
+            files
+              .filter((file) => file.includes("/helpers/"))
+              .map((file) => ({ file, text: readFileSync(file, "utf8") })),
+          ),
+        ),
       ];
       const allowances = readAllowlist(
         ALLOWLIST,
@@ -1824,6 +1899,50 @@ describe("a test does one thing one way, through the shared e2e helper", () => {
       expect(queueSweepFindings(setup, planted).map((f) => f.key)).toEqual([
         `${setup} storage_purges`,
       ]);
+  });
+
+  it("planted: CF-HELPERS-20 finds a fixed time limit set after a helper grew the test's budget, passes one set before it or one that reads the running budget, and reads the three growers from the helpers", () => {
+    const helper = [
+      'import { test } from "../fixtures";',
+      "export async function waitAWindow(): Promise<void> {",
+      "  const info = test.info();",
+      "  if (info.timeout > 0) info.setTimeout(info.timeout + 5_000);",
+      "}",
+      "export function fixedOnly(): void {",
+      "  test.setTimeout(5_000);",
+      "}",
+    ].join("\n");
+    const growers = budgetGrowers([{ file: "e2e/helpers/planted.ts", text: helper }]);
+    expect([...growers]).toEqual(["waitAWindow"]);
+    const spec = (body: string) =>
+      ['import { test } from "./fixtures";', 'test("S a", async () => {', body, "});"].join("\n");
+    const read = (body: string) =>
+      budgetOrderFindings([{ file: "e2e/planted.spec.ts", text: spec(body) }], growers).map((f) => [
+        f.line,
+        f.key,
+      ]);
+    // SPT-4's order before INC-1900's fix
+    expect(read("await waitAWindow();\ntest.setTimeout(120_000);")).toEqual([
+      [4, "e2e/planted.spec.ts budget-order"],
+    ]);
+    expect(read("await waitAWindow();\ntest.info().setTimeout(90_000);")).toEqual([
+      [4, "e2e/planted.spec.ts budget-order"],
+    ]);
+    expect(read("test.setTimeout(120_000);\nawait waitAWindow();")).toEqual([]);
+    expect(read("await waitAWindow();\ntest.setTimeout(test.info().timeout + 60_000);")).toEqual(
+      [],
+    );
+    expect(read("await waitAWindow();\n// test.setTimeout(120_000);")).toEqual([]);
+    expect(read("await fixedOnly();\ntest.setTimeout(120_000);")).toEqual([]);
+    // the growers by definition, read from the real helpers
+    const real = budgetGrowers(
+      walkFiles(["e2e/helpers"], { ext: ["ts"] }).map((file) => ({
+        file,
+        text: readFileSync(file, "utf8"),
+      })),
+    );
+    for (const name of ["inOneWindow", "withinPreviewBudget", "afterTotpStep"])
+      expect(real.has(name), name).toBe(true);
   });
 
   it("CF-HELPERS-19 a test that presses the emergency stop is @global-state and runs in one layout; a list of doors it only sees refused, and a commented press, are none", () => {
