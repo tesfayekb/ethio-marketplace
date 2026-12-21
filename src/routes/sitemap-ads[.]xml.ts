@@ -54,7 +54,9 @@ async function readAds(
   after: string | null,
 ): Promise<AdRow[]> {
   const read = await admin.rpc("sitemap_listing_page", {
-    p_after: (after ?? undefined) as never,
+    // The reader has no default for `p_after`: a call that leaves it out finds no function. The first
+    // page asks from the start with a JSON null (the function reads NULL as "from the start").
+    p_after: after as never,
     p_limit: ADS_READ_SIZE,
   });
   if (read.error) throw readFailed(read.error, read.status);

@@ -25,6 +25,8 @@ const state = {
   countError: null as { message: string } | null,
   pageError: null as { message: string } | null,
   pageCalls: [] as { after: string | undefined; limit: number }[],
+  // the arguments of each page read, as the database receives them (a missing key is no argument)
+  pageArgs: [] as Record<string, unknown>[],
   countCalls: 0,
   // the readers asked of the anonymous client, which the database refuses (INC-846)
   anonReaderCalls: 0,
@@ -41,6 +43,7 @@ function sitemapReader(name: string, args: Record<string, unknown> | undefined) 
   const after = typeof args?.p_after === "string" ? args.p_after : undefined;
   const limit = typeof args?.p_limit === "number" ? args.p_limit : 0;
   state.pageCalls.push({ after, limit });
+  state.pageArgs.push({ ...args });
   if (state.pageError !== null) return { data: null, error: state.pageError, status: 503 };
   const rows = state.ads.filter((ad) => after === undefined || ad.id > after).slice(0, limit);
   return { data: rows, error: null, status: 200 };
@@ -173,6 +176,7 @@ beforeEach(() => {
   state.countError = null;
   state.pageError = null;
   state.pageCalls = [];
+  state.pageArgs = [];
   state.countCalls = 0;
   state.anonReaderCalls = 0;
 });
@@ -427,5 +431,12 @@ describe("the sitemap routes (INC-848)", () => {
     expect(state.countCalls).toBeGreaterThan(0);
     expect(state.pageCalls.length).toBeGreaterThan(0);
     expect(state.anonReaderCalls).toBe(0);
+  });
+
+  it("SMP-12 the ads' reader is asked with both arguments it has no default for: the first page's `p_after` is a null, never left out", async () => {
+    state.ads = [adOf(1), adOf(2)];
+    const get = await loadGet("ads");
+    expect((await ask(get, "https://ethio.com/sitemap-ads.xml")).status).toBe(200);
+    expect(state.pageArgs).toEqual([{ p_after: null, p_limit: 5000 }]);
   });
 });
