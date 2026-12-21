@@ -679,10 +679,10 @@ describe("a command that prints an environment is refused before it runs (INC-13
     expect(judged()).toEqual(NO_REVIEW);
     const bare = mkdtempSync(join(tmpdir(), "pushreview-none-"));
     try {
-      expect(readPushReview(bare)()).toBe(false);
-      expect(readPushReview(join(bare, "missing"))()).toBe(false);
+      expect(readPushReview(bare)("HEAD", "cursor/y")).toBe(false);
+      expect(readPushReview(join(bare, "missing"))("HEAD", "cursor/y")).toBe(false);
       spawnSync("git", ["init", "-q", "-b", "cursor/y"], { cwd: bare });
-      expect(readPushReview(bare)()).toBe(false);
+      expect(readPushReview(bare)("HEAD", "cursor/y")).toBe(false);
     } finally {
       rmSync(bare, { recursive: true, force: true });
     }
@@ -720,6 +720,85 @@ describe("a command that prints an environment is refused before it runs (INC-13
       "git log --first-parent -1 --abbrev=7 --format='%h %T' -- . ':(exclude)docs/governance/reports'",
     );
   });
+
+  it("CF-ENVHOOK-13 the push is judged at the branch it sends, never at HEAD: with HEAD on another branch the pushed branch's own report and tree decide, in both directions; the commit read is the refspec's source and the report's name comes from its destination; a source that resolves to no commit refuses; every refspec is asked once with its source and destination (INC-1607)", () => {
+    const lane = scratchLane("cursor/p");
+    lane.commit("the shared base", ["src/base.txt", "base\n"]);
+    // q: code and no report; p: code and a report naming its tree; HEAD is moved between them
+    lane.git("switch", "-q", "-c", "cursor/q");
+    lane.commit("code of q", ["src/q.txt", "q\n"]);
+    lane.git("switch", "-q", "cursor/p");
+    const treeP = lane.commit("code of p", ["src/p.txt", "p\n"]);
+    lane.commit("the report of p", [`${REPORT_DIR}/cursor-p.report.md`, reviewLine(treeP)]);
+    const judged = (command: string) => judgeCommand(command, null, readPushReview(lane.dir));
+    const pushP = "git push -u origin cursor/p";
+    const pushQ = "git push -u origin cursor/q";
+    const PASSES = { refused: false };
+
+    // HEAD on cursor/p: p passes, and q, which holds no report, is refused although HEAD's branch is reviewed
+    expect(lane.git("rev-parse", "--abbrev-ref", "HEAD")).toBe("cursor/p");
+    expect(judged(pushP)).toEqual(PASSES);
+    expect(judged(pushQ)).toEqual(NO_REVIEW);
+    // HEAD on cursor/q, which holds no report: p, reviewed, still passes; q still refuses
+    lane.git("switch", "-q", "cursor/q");
+    expect(lane.git("rev-parse", "--abbrev-ref", "HEAD")).toBe("cursor/q");
+    expect(judged(pushP)).toEqual(PASSES);
+    expect(judged(pushQ)).toEqual(NO_REVIEW);
+
+    // the commit read is the refspec's source (a branch, its full name or HEAD), the report's name the destination's
+    for (const command of [
+      "git push origin cursor/p:cursor/p",
+      "git push origin refs/heads/cursor/p:refs/heads/cursor/p",
+      "git push origin refs/heads/cursor/p",
+    ])
+      expect(judged(command), command).toEqual(PASSES);
+    for (const command of [
+      "git push origin HEAD:cursor/p", // HEAD is q's tip, which holds no report of p
+      "git push origin cursor/q:cursor/p",
+      "git push origin cursor/p:cursor/q", // p's tip holds no report of q
+    ])
+      expect(judged(command), command).toEqual(NO_REVIEW);
+    lane.git("switch", "-q", "cursor/p");
+    expect(judged("git push origin HEAD:cursor/p")).toEqual(PASSES);
+    // a source that resolves to no commit refuses, whatever the destination's report holds
+    expect(judged("git push origin cursor/nope")).toEqual(NO_REVIEW);
+    expect(judged("git push origin nowhere:cursor/p")).toEqual(NO_REVIEW);
+    // every refspec of one push must hold: the second one decides here
+    expect(judged("git push origin cursor/p cursor/q")).toEqual(NO_REVIEW);
+    expect(judged("git push origin cursor/p cursor/p:cursor/p")).toEqual(PASSES);
+    // the reader itself: stems from the destination, the commit from the source
+    const review = readPushReview(lane.dir);
+    expect(review("cursor/p", "cursor/p")).toBe(true);
+    expect(review("HEAD", "cursor/p")).toBe(true);
+    expect(review("cursor/p", "cursor/q")).toBe(false);
+    expect(review("cursor/p", "dev")).toBe(false);
+    expect(review("cursor/p", "")).toBe(false);
+
+    // every refspec is asked once, with its source and destination, and only after every form passed its own test
+    const asked: Array<[string, string]> = [];
+    const record = (source: string, destination: string) => {
+      asked.push([source, destination]);
+      return true;
+    };
+    expect(
+      judgeCommand(
+        "git push origin cursor/p HEAD:cursor/q refs/heads/cursor/r:refs/heads/cursor/s",
+        null,
+        record,
+      ),
+    ).toEqual(PASSES);
+    expect(asked).toEqual([
+      ["cursor/p", "cursor/p"],
+      ["HEAD", "cursor/q"],
+      ["refs/heads/cursor/r", "cursor/s"],
+    ]);
+    asked.length = 0;
+    expect(judgeCommand("git push origin cursor/p HEAD:main", null, record)).toEqual({
+      refused: true,
+      rule: "git-push",
+    });
+    expect(asked).toEqual([]);
+  }, 60_000);
 
   function runHook(stdin: string, cwd = ROOT) {
     const result = spawnSync("bun", [join(ROOT, ".cursor/hooks/refuse-env-print.ts")], {
