@@ -18,7 +18,7 @@ door#clear_seller_place() | no-content | clears a place
 door#conversation_archive(uuid,boolean) | no-content | sets or clears the caller's own archive time on a conversation; it stores a time and no text of a person (cursor-stage3-b1)
 door#conversation_block(uuid) | no-content | writes the caller's own block of the other person of a conversation; it stores ids and no text of a person (cursor-stage3-x1)
 door#conversation_end(uuid) | no-content | sets the caller's own end time on a conversation; it stores a time and no text of a person (cursor-stage3-x1)
-door#conversation_report(uuid,bigint,text) | own-path | stores a reason from a short list, no text; the reported message is read again by the pipeline's second judge through its own job (DEC-682)
+door#conversation_report(uuid,bigint,text,text) | own-path | stores a reason from a short list and, with other alone, the reporter's note, which staff alone read and no judge is given (DEC-715); the reported message is read again by the pipeline's second judge through its own job (DEC-682)
 door#conversation_seen(uuid,bigint) | no-content | marks the caller's own read position in a conversation; it stores a number and no text of a person (cursor-stage3-b1)
 door#copy_my_listing(uuid) | at-publish | copies an ad into a draft; a draft is judged when it is published
 door#edit_my_listing(uuid,jsonb,uuid[],text) | hook | an edit of typed text sends the ad to review
@@ -45,7 +45,7 @@ door#save_posting_identity(text,text,text,text,text,jsonb,character) | own-path 
 door#save_seller_place(uuid) | no-content | stores a place id
 door#saved_reply_delete(uuid) | no-content | deletes one of the caller's own saved texts (cursor-stage3-x1)
 door#saved_reply_set(uuid,text) | no-content | stores a saved text only its writer reads; sent, it is an ordinary message the pipeline judges (cursor-stage3-x1)
-door#seller_away_set(timestamp with time zone,text) | own-path | the Away text, judged in each Away reply message_store writes from it, pending with its own job until screening_apply delivers or hides it (DEC-706)
+door#seller_away_set(timestamp with time zone,text,boolean) | own-path | the Away text, judged in each Away reply message_store writes from it, pending with its own job until screening_apply delivers or hides it (DEC-706)
 door#set_cover_photo(uuid,uuid) | no-content | a choice among the ad's photos
 door#set_listing_level(uuid,text) | no-content | a level
 door#set_listing_photos_soon(uuid,boolean) | no-content | a flag

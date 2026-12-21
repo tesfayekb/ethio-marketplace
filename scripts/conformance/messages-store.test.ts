@@ -259,13 +259,14 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
         )
         .map((entry) => entry.name)
         .sort();
-      // not vacuous: the two read doors, the report door and the strike's appeal door (cursor-stage3-x1)
-      // read messages, and the tree passes
+      // not vacuous: the two read doors, the report door, the strike's appeal door (cursor-stage3-x1) and
+      // the panels' unread counts (cursor-stage3-x1b) read messages, and the tree passes
       expect(readers).toEqual([
         "appeal_strike",
         "conversation_messages",
         "conversation_report",
         "my_conversations",
+        "my_unseen",
       ]);
       expect(storeFindings(real)).toEqual([]);
 

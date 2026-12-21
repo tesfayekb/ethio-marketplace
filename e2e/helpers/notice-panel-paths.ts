@@ -192,10 +192,10 @@ export function controlOf(event: string): EventControl {
 
 // ------------------------------------------------------------------ the panels' count and list
 
-/** The three counts of `my_unseen`: each at most 100; `admin` is null for a caller who reads no staff notice. */
+/** The three notice counts of `my_unseen`: each at most 100; `admin` is null for a caller who reads no staff notice. */
 export type PanelCounts = { account: number; selling: number; admin: number | null };
 
-/** `my_unseen`'s answer, every key of it judged. */
+/** `my_unseen`'s answer, every key of it judged; the member panels carry a count of unread messages beside the notices (INC-1693). */
 export function panelCounts(call: DoorCall, what: string): PanelCounts {
   const answer = answerOf(call, what);
   keysOf(answer, ["panels"], what);
@@ -203,7 +203,8 @@ export function panelCounts(call: DoorCall, what: string): PanelCounts {
   keysOf(panels, PANEL_WORDS, `${what} panels`);
   const counted = (name: string, value: unknown): number => {
     const entry = objectIn(value, `${what} ${name}`);
-    keysOf(entry, ["notices"], `${what} ${name}`);
+    keysOf(entry, name === "admin" ? ["notices"] : ["notices", "messages"], `${what} ${name}`);
+    if (name !== "admin") whole(entry["messages"], `${what} ${name} messages`);
     return whole(entry["notices"], `${what} ${name} notices`);
   };
   const admin = panels["admin"];

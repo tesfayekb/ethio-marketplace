@@ -25,8 +25,10 @@ import { type Finding } from "./messages-store";
 /** The browser doors of the conversations, by name: a prefix each (door-words.ts's `doors` are the same names). */
 export const MESSAGING_DOORS = [
   "conversation_",
+  "listing_messaging",
   "listing_question",
   "my_conversations",
+  "my_listing_questions",
   "my_seller_tools",
   "my_standing",
   "saved_reply_",

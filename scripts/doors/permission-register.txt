@@ -124,7 +124,7 @@ screening_words | screening | the forcing word list: typed, retired and brought 
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
-seller_tools | none | a person's Away mode and reply speed, written only by seller_away_set and reply_speed_core (the minute run)
+seller_tools | none | a person's Away mode and reply speed, written only by seller_away_set, seller_away_return_core (the job seller-away-return) and reply_speed_core (the minute run)
 site_words | none | reference data set by migration
 staff_cases | none | a case for staff about one person (a fourth strike, a report the second judge did not settle), written only by the ladder and the report doors until bundle 2's desks
 standing_limits | none | a person's limits on a track, written only by standing_apply

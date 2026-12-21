@@ -793,6 +793,7 @@ export type DoorCodeMap = {
   readonly listing_counts: "notSignedIn" | "notYourListing";
   readonly listing_history: "notSignedIn" | "notYourListing";
   readonly listing_is_public: never;
+  readonly listing_messaging: never;
   readonly listing_question_answer:
     | "acceptanceRequired"
     | "accountDeactivated"
@@ -837,6 +838,7 @@ export type DoorCodeMap = {
   readonly my_listing: "notSignedIn" | "notYourListing";
   readonly my_listing_certification: "notSignedIn" | "notYourListing";
   readonly my_listing_private: "notSignedIn" | "notYourListing";
+  readonly my_listing_questions: "badValue" | "notSignedIn";
   readonly my_listing_result: "badValue" | "notSignedIn" | "notYourListing" | "unknownDial";
   readonly my_listings: "badValue" | "notSignedIn";
   readonly my_notice_pref_set: "badValue" | "notEditable" | "notSignedIn";

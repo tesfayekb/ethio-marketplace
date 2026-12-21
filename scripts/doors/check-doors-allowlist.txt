@@ -159,3 +159,6 @@ filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) |
 filter-off-helper admin_set_screening_word(text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_start_screening_test(text,character,text,text) | the one market the door asks a run for (a value it names), never a list filter | 2027-05-31
 # cursor-stage3-x1 (DEC-704): doors the migration stop grants before their first caller; each line goes with the first src or e2e caller (STEP 5 to 7), and a line left past it fails as stale.
+# cursor-stage3-x1b (contracts 1 and 4): the same two-chat order; each line goes with the test of STEP 6 that calls its door (MRD-2, QTA-1).
+grant-without-caller listing_messaging(text) | granted at the migration stop before its first caller, the browser test MRD-2 of the same lane (then the ad page's message sheet) | 2027-01-31
+grant-without-caller my_listing_questions(timestamp with time zone,uuid,integer) | granted at the migration stop before its first caller, the browser test QTA-1 of the same lane (then the seller's questions list) | 2027-01-31
