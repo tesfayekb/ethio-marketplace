@@ -11,8 +11,8 @@ import { siteOrigin } from "@/server/site-origin";
  * D201 §2 — the short address `/l/<id>` is what the QR carries. No database,
  * auth or rate dial. Foundations turn 10 (INC-862): on `defineRoute`; the id is
  * `publicId`-shaped first; the SVG is immutable. Cursor stage 5, lane C-2
- * (INC-1440): the address is built on the site's origin (`siteOrigin`), never on
- * a host a request merely claims — a QR code is the address a person carries away.
+ * (INC-1440): the address is built on `siteOrigin`: the request's own origin when its
+ * host is one of the site's, the canonical origin otherwise.
  */
 
 const Params = z.object({ id: publicId });
