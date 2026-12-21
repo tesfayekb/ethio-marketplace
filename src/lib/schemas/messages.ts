@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { SEND_TEXT_HARD_MAX } from "@/lib/message-limits";
+
 import { publicId, uuid } from "./primitives";
 
 /**
@@ -18,8 +20,8 @@ import { publicId, uuid } from "./primitives";
 /** The route's byte ceiling: a message's words are at most 4,000 characters, 16 KiB is generous. */
 export const SEND_MESSAGE_BYTES = 16_384;
 
-/** The longest `text` the schema lets through to the rules: the table's own hard ceiling. */
-export const SEND_TEXT_HARD_MAX = 4_000;
+/** The longest `text` the schema lets through to the rules: the table's own hard ceiling (src/lib/message-limits.ts). */
+export { SEND_TEXT_HARD_MAX };
 
 export const SendMessageBody = z
   .object({

@@ -19,7 +19,7 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 import { formatNumber } from "@/lib/format";
-import { SEND_TEXT_HARD_MAX } from "@/lib/schemas/messages";
+import { SEND_TEXT_HARD_MAX } from "@/lib/message-limits";
 import { readRefusal, refusalCode } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
@@ -248,7 +248,7 @@ export function SavedRepliesSection() {
                           </Button>
                           <Button
                             type="button"
-                            variant="outline"
+                            variant="destructiveOutline"
                             size="touch"
                             data-testid="saved-reply-delete"
                             disabled={saving}
@@ -329,6 +329,7 @@ export function SavedRepliesSection() {
                 {t("common.cancel")}
               </AlertDialogCancel>
               <AlertDialogAction
+                tone="destructive"
                 data-testid="saved-reply-delete-yes"
                 disabled={deleting}
                 onClick={(event) => {

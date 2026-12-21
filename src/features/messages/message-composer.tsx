@@ -4,7 +4,7 @@ import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
-import { SEND_TEXT_HARD_MAX } from "@/lib/schemas/messages";
+import { SEND_TEXT_HARD_MAX } from "@/lib/message-limits";
 
 /** A failed send as the composer draws it: its sentence, Try again when that can work, one step. */
 export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: ReactNode }>;

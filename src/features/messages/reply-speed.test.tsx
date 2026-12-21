@@ -1,4 +1,6 @@
 import { render, renderHook, screen, waitFor } from "@testing-library/react";
+import { readFileSync } from "node:fs";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { en } from "@/i18n/locales/en";
@@ -18,8 +20,8 @@ vi.mock("@/i18n", async (original) => ({
 
 import { SellerLine } from "@/features/posting/seller-line";
 
-import { REPLY_BANDS, readReplySpeed, replySpeedKey } from "./reply-speed";
-import { useReplySpeed } from "./use-reply-speed";
+import { REPLY_BANDS, replySpeedKey } from "./reply-speed";
+import { readReplySpeed, useReplySpeed } from "./use-reply-speed";
 
 const ok = (data: unknown) => ({ data, error: null });
 const PUBLIC_ID = "ab23cd45ef";
@@ -138,5 +140,13 @@ describe("the seller's reply time on the ad page (LX1 part 3)", () => {
     expect(none.result.current).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();
     none.unmount();
+  });
+});
+
+describe("RSP — the bands stay light", () => {
+  it("RSP-6 reply-speed.ts imports nothing but types, so every page that draws the seller line carries no read", () => {
+    const text = readFileSync("src/features/messages/reply-speed.ts", "utf8");
+    const valueImports = [...text.matchAll(/^import\s+(?!type\b)[^;]*;/gm)].map((m) => m[0]);
+    expect(valueImports).toEqual([]);
   });
 });
