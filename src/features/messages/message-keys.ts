@@ -9,3 +9,9 @@ export const MESSAGES_KEY = [AUTH_DERIVED_ROOT, "messages"] as const;
 export function conversationsKey(role: ConversationRole, archived: boolean) {
   return [...MESSAGES_KEY, "list", role, archived ? "archived" : "kept"] as const;
 }
+
+/** The seller's own tools (the saved replies), read by Seller settings and the composer's picker. */
+export const SELLER_TOOLS_KEY = [AUTH_DERIVED_ROOT, "seller-tools"] as const;
+
+/** The caller's own standing, read by Account's card. */
+export const STANDING_KEY = [AUTH_DERIVED_ROOT, "standing"] as const;

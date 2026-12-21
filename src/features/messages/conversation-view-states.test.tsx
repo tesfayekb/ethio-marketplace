@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -13,6 +14,11 @@ const service = vi.hoisted(() => ({
   markConversationSeen: vi.fn(),
   sendMessage: vi.fn(),
   newClientId: vi.fn(),
+  archiveConversation: vi.fn(),
+  blockConversation: vi.fn(),
+  endConversation: vi.fn(),
+  reportMessage: vi.fn(),
+  readSellerTools: vi.fn(),
 }));
 const phone = vi.hoisted(() => ({ value: false }));
 
@@ -49,7 +55,13 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 
 import { ConversationView } from "./conversation-view";
-import { CONVERSATION_A, conversationMessages, conversationRows } from "./message-fixture";
+import {
+  CONVERSATION_A,
+  conversationMessages,
+  conversationRows,
+  REPLY_A,
+  warnedMessages,
+} from "./message-fixture";
 import type { ConversationMessage, ConversationRead, ConversationRow } from "./messages-service";
 
 const HEAD = conversationRows[0] ?? null;
@@ -63,13 +75,18 @@ function draw(
   head: ConversationRow | null = HEAD,
   listPath: "/account/messages" | "/my-listings/messages" = "/account/messages",
 ) {
+  // LX1 part 3 — the seller's saved replies are read through react-query: each draw gets its own client.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
-    <ConversationView
-      conversation={CONVERSATION_A}
-      head={head}
-      listPath={listPath}
-      onChanged={onChanged}
-    />,
+    <QueryClientProvider client={client}>
+      <ConversationView
+        conversation={CONVERSATION_A}
+        head={head}
+        listPath={listPath}
+        role={listPath === "/my-listings/messages" ? "seller" : "buyer"}
+        onChanged={onChanged}
+      />
+    </QueryClientProvider>,
   );
 }
 const box = () => screen.getByRole("textbox", { name: en["messages.composer.label"] });
@@ -86,6 +103,13 @@ beforeEach(() => {
   service.sendMessage.mockReset();
   let made = 0;
   service.newClientId.mockReset().mockImplementation(() => `client-${++made}`);
+  service.archiveConversation.mockReset().mockResolvedValue(undefined);
+  service.blockConversation.mockReset().mockResolvedValue(undefined);
+  service.endConversation.mockReset().mockResolvedValue(undefined);
+  service.reportMessage.mockReset().mockResolvedValue(undefined);
+  service.readSellerTools.mockReset().mockResolvedValue({
+    replies: [{ reply: REPLY_A, text: "Yes, it is still available." }],
+  });
 });
 
 describe("one conversation (LX1 part 1, INC-1689)", () => {
@@ -358,5 +382,237 @@ describe("one conversation (LX1 part 1, INC-1689)", () => {
       "href",
       "/my-listings/messages",
     );
+  });
+});
+
+/** Opens the menu as a person does and answers its items' names, in order. */
+async function menuItems(): Promise<string[]> {
+  const trigger = await screen.findByRole("button", { name: "Conversation options" });
+  await screen.findByTestId("conversation-messages");
+  if (phone.value) {
+    fireEvent.click(trigger);
+    const sheet = await screen.findByRole("dialog", { name: "Conversation options" });
+    return within(sheet)
+      .getAllByRole("button")
+      .filter((button) =>
+        (button.getAttribute("data-testid") ?? "").startsWith("conversation-menu-"),
+      )
+      .map((button) => button.textContent ?? "");
+  }
+  fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false, pointerType: "mouse" });
+  const menu = await screen.findByRole("menu");
+  return within(menu)
+    .getAllByRole("menuitem")
+    .map((item) => item.textContent ?? "");
+}
+async function choose(name: string) {
+  await menuItems();
+  const item = phone.value
+    ? within(screen.getByRole("dialog", { name: "Conversation options" })).getByRole("button", {
+        name,
+      })
+    : screen.getByRole("menuitem", { name });
+  fireEvent.click(item);
+}
+const ARCHIVED: ConversationRow | null = HEAD === null ? null : { ...HEAD, archived: true };
+
+describe("the conversation's menu, the warning and the saved replies (LX1 part 3)", () => {
+  it("MMNU-1 the head ends with Conversation options; on an open conversation it offers Archive, Report, Block and End conversation, in that order; on an archived one, Move to inbox uf:S24.15", async () => {
+    const first = draw();
+    const head = within(screen.getByTestId("conversation-head"));
+    expect(await head.findByRole("button", { name: "Conversation options" })).toBeInTheDocument();
+    expect(await menuItems()).toEqual(["Archive", "Report", "Block", "End conversation"]);
+    first.unmount();
+    draw(ARCHIVED);
+    expect(await menuItems()).toEqual(["Move to inbox", "Report", "Block", "End conversation"]);
+  });
+
+  it("MMNU-2 a closed conversation keeps Archive, Report and Block; one I blocked keeps Archive and Report; with no delivered message of the other person there is no Report; with no loaded row there is no Archive uf:S24.15", async () => {
+    service.readMessages.mockResolvedValue(read(conversationMessages, { open: false }));
+    const closed = draw();
+    expect(await menuItems()).toEqual(["Archive", "Report", "Block"]);
+    closed.unmount();
+    service.readMessages.mockResolvedValue(
+      read(conversationMessages, { open: false, blockedByMe: true }),
+    );
+    const blocked = draw();
+    expect(await menuItems()).toEqual(["Archive", "Report"]);
+    blocked.unmount();
+    service.readMessages.mockResolvedValue(
+      read(conversationMessages.filter((message) => message.mine || message.body === null)),
+    );
+    const mineOnly = draw();
+    expect(await menuItems()).toEqual(["Archive", "Block", "End conversation"]);
+    mineOnly.unmount();
+    service.readMessages.mockResolvedValue(read(conversationMessages));
+    draw(null);
+    expect(await menuItems()).toEqual(["Report", "Block", "End conversation"]);
+  });
+
+  it("MMNU-3 on a phone the menu opens as a sheet with the same items; from 768 px it is a menu uf:S24.15", async () => {
+    phone.value = true;
+    const small = draw();
+    expect(await menuItems()).toEqual(["Archive", "Report", "Block", "End conversation"]);
+    expect(screen.getByTestId("conversation-menu-sheet")).toHaveAttribute("data-phone", "sheet");
+    expect(screen.queryByRole("menu")).toBeNull();
+    small.unmount();
+    phone.value = false;
+    draw();
+    expect(await menuItems()).toEqual(["Archive", "Report", "Block", "End conversation"]);
+    expect(screen.getByRole("menu")).toHaveAttribute("data-testid", "conversation-menu");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("MMNU-4 Archive sets the conversation aside and Move to inbox brings it back; after either the inbox is told to read again uf:S24.15", async () => {
+    const first = draw();
+    await choose("Archive");
+    await waitFor(() =>
+      expect(service.archiveConversation).toHaveBeenCalledWith(CONVERSATION_A, true),
+    );
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    expect(screen.queryByTestId("conversation-archive-failed")).toBeNull();
+    first.unmount();
+    onChanged.mockReset();
+    draw(ARCHIVED);
+    await choose("Move to inbox");
+    await waitFor(() =>
+      expect(service.archiveConversation).toHaveBeenLastCalledWith(CONVERSATION_A, false),
+    );
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+  });
+
+  it("MMNU-5 each refusal of Archive draws its sentence and one next step: already there with Retry, which reads the inbox again; a conversation that is gone with All messages; a call that did not arrive with Retry, which sends it again uf:S24.15", async () => {
+    service.archiveConversation
+      .mockRejectedValueOnce(readFailed("nothingChanged", 400))
+      .mockRejectedValueOnce(readFailed("conversationNotFound", 400))
+      .mockRejectedValueOnce(readFailed(new TypeError("Failed to fetch")))
+      .mockResolvedValueOnce(undefined);
+    draw();
+    await choose("Archive");
+    const already = await screen.findByTestId("conversation-archive-failed");
+    expect(already).toHaveTextContent(
+      "This conversation is already there. Read your messages again.",
+    );
+    onChanged.mockReset();
+    fireEvent.click(within(already).getByRole("button", { name: en["common.retry"] }));
+    expect(onChanged).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("conversation-archive-failed")).toBeNull();
+
+    await choose("Archive");
+    const gone = await screen.findByTestId("conversation-archive-failed");
+    expect(gone).toHaveTextContent(en["failure.gone"]);
+    expect(within(gone).getByRole("link", { name: en["messages.back"] })).toHaveAttribute(
+      "href",
+      "/account/messages",
+    );
+
+    await choose("Archive");
+    await waitFor(async () =>
+      expect(await failureReasonOf(screen.getByTestId("conversation-archive-failed"))).toBe(
+        "network",
+      ),
+    );
+    const failed = screen.getByTestId("conversation-archive-failed");
+    expect(failed).toHaveTextContent("The conversation could not be moved.");
+    fireEvent.click(within(failed).getByRole("button", { name: en["common.retry"] }));
+    await waitFor(() => expect(service.archiveConversation).toHaveBeenCalledTimes(4));
+    await waitFor(() => expect(screen.queryByTestId("conversation-archive-failed")).toBeNull());
+  });
+
+  it("MMNU-6 Block from the menu asks first; after Yes the conversation reads again and the composer's place says You blocked this person uf:S24.17", async () => {
+    draw();
+    await choose("Block");
+    const confirm = await screen.findByRole("alertdialog", { name: "Block Abebe Motors?" });
+    expect(screen.getByTestId("message-composer")).toBeInTheDocument();
+    service.readMessages.mockResolvedValue(
+      read(conversationMessages, { open: false, blockedByMe: true }),
+    );
+    fireEvent.click(within(confirm).getByRole("button", { name: "Block" }));
+    await waitFor(() => expect(service.blockConversation).toHaveBeenCalledWith(CONVERSATION_A));
+    expect(await screen.findByTestId("conversation-blocked")).toHaveTextContent(
+      "You blocked this person.",
+    );
+    expect(screen.queryByTestId("message-composer")).toBeNull();
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+  });
+
+  it("MMNU-7 End conversation from the menu asks first; after Yes the conversation reads again and draws the closed line in the composer's place uf:S24.17", async () => {
+    draw();
+    await choose("End conversation");
+    const confirm = await screen.findByRole("alertdialog", { name: "End this conversation?" });
+    service.readMessages.mockResolvedValue(read(conversationMessages, { open: false }));
+    fireEvent.click(within(confirm).getByRole("button", { name: "End conversation" }));
+    await waitFor(() => expect(service.endConversation).toHaveBeenCalledWith(CONVERSATION_A));
+    expect(await screen.findByTestId("conversation-closed")).toHaveTextContent(
+      en["messages.closed"],
+    );
+    expect(screen.queryByTestId("message-composer")).toBeNull();
+  });
+
+  it("MMNU-8 Report from the menu opens Report a message with the conversation's messages; a sent report tells the conversation and the inbox to read again uf:S24.16", async () => {
+    draw();
+    await choose("Report");
+    const dialog = await screen.findByRole("dialog", { name: "Report a message" });
+    expect(within(dialog).getByRole("radio", { name: /Is it still available\?/ })).toBeChecked();
+    fireEvent.click(within(dialog).getByRole("radio", { name: "Spam" }));
+    const reads = service.readMessages.mock.calls.length;
+    fireEvent.click(within(dialog).getByRole("button", { name: "Send report" }));
+    await waitFor(() =>
+      expect(service.reportMessage).toHaveBeenCalledWith(CONVERSATION_A, 1, "spam"),
+    );
+    await waitFor(() => expect(service.blockConversation).toHaveBeenCalledWith(CONVERSATION_A));
+    await waitFor(() => expect(onChanged).toHaveBeenCalled());
+    await waitFor(() => expect(service.readMessages.mock.calls.length).toBeGreaterThan(reads));
+  });
+
+  it("MMNU-9 the other person's message the door marks as risky carries the warning joined to it; one not marked carries none, and my own never does uf:S24.18", async () => {
+    service.readMessages.mockResolvedValue(
+      read([
+        ...warnedMessages,
+        // The door never marks the caller's own message; were one marked, it still draws none.
+        {
+          seq: 4,
+          mine: true,
+          body: "I will not pay first.",
+          state: "delivered",
+          at: "2026-12-19T10:07:00+00:00",
+          warn: true,
+        },
+      ]),
+    );
+    draw();
+    const messages = await screen.findAllByTestId("message");
+    expect(messages).toHaveLength(4);
+    const warned = messages[2] as HTMLElement;
+    expect(warned).toHaveTextContent("Send the deposit first and I will hold it for you.");
+    expect(within(warned).getByRole("note")).toHaveTextContent(
+      "Be careful: never send money before you see the item.",
+    );
+    expect(within(messages[0] as HTMLElement).queryByRole("note")).toBeNull();
+    expect(within(messages[1] as HTMLElement).queryByRole("note")).toBeNull();
+    expect(within(messages[3] as HTMLElement).queryByRole("note")).toBeNull();
+    expect(screen.getAllByTestId("message-warning")).toHaveLength(1);
+  });
+
+  it("MMNU-10 in Seller Centre the composer offers Saved replies: a tap on one puts its text into the box, still editable, and sends nothing; Account's conversation offers none uf:S25.4", async () => {
+    const seller = draw(HEAD, "/my-listings/messages");
+    await screen.findByTestId("conversation-messages");
+    const composer = within(screen.getByTestId("message-composer"));
+    fireEvent.click(composer.getByRole("button", { name: "Saved replies" }));
+    const picker = await screen.findByRole("dialog", { name: "Saved replies" });
+    fireEvent.click(
+      await within(picker).findByRole("button", { name: /Yes, it is still available\./ }),
+    );
+    await waitFor(() => expect(box()).toHaveValue("Yes, it is still available."));
+    expect(service.sendMessage).not.toHaveBeenCalled();
+    fireEvent.change(box(), { target: { value: "Yes, it is still available. Come at 5." } });
+    expect(box()).toHaveValue("Yes, it is still available. Come at 5.");
+    expect(service.sendMessage).not.toHaveBeenCalled();
+    seller.unmount();
+    draw();
+    await screen.findByTestId("conversation-messages");
+    expect(screen.getByTestId("message-composer")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Saved replies" })).toBeNull();
+    expect(screen.queryByTestId("saved-replies-open")).toBeNull();
   });
 });

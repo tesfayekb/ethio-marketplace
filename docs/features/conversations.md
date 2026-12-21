@@ -234,14 +234,56 @@ again; a refusal stops it until Retry. The conversation is marked seen once per 
 message of the other person drawn while visible; a refused mark is logged and changes nothing.
 
 Not drawn yet: the ad page's "Message seller" button and sheet (part 2, once a door says whether
-messaging is open in the ad's market and whether a conversation about the ad exists), the
-conversation menu, report, standing and the seller's tools (phases 2 and 3), the other person's
-`warn` and the safety page's link. The reveal door's `contactHeld` has its words
-(`adPage.contact.held`, `CONTACT_REFUSALS`).
+messaging is open in the ad's market and whether a conversation about the ad exists) and the
+safety page's link. The reveal door's `contactHeld` has its words (`adPage.contact.held`,
+`CONTACT_REFUSALS`).
+
+## The screens, phase 2 (LX1 part 3)
+
+`messages-service.ts` gains the calls of this part: `conversation_archive`, `conversation_block`,
+`conversation_end`, `conversation_report`, `my_standing`, `appeal_strike`, `my_seller_tools`,
+`saved_reply_set`, `saved_reply_delete`. The ad page's reply time is read by `reply-speed.ts`
+(`seller_reply_speed`), apart from the service, so the ad page never carries it. The refusal words
+are typed families in `safety-refusals.ts`, one per door where `nothingChanged` says a different
+thing (already archived, reported, blocked, ended). A failed action draws through
+`action-failure.tsx`: a refusal its family words draws that sentence with one next step; every
+other failure (the dial, a session that ended, a call that did not arrive) draws the one failure
+notice under the family's "could not" sentence.
+
+- **The menu** (`conversation-menu.tsx`, "Conversation options", at the end of the head; a sheet on
+  a phone, a menu from 768 px): Archive or Move to inbox (when the inbox's loaded row says which),
+  Report (when the other person has a delivered message), Block (unless `blocked_by_me`), End
+  conversation (while `open`). The door answers no "ended", so a closed conversation keeps Archive,
+  Report and Block, and after an end the screen draws the closed line.
+- **Report** (`report-message-dialog.tsx`, on demand): the other person's delivered messages newest
+  first, the newest chosen, and one of four reasons (`scam`, `harassment`, `spam`, `other`; the
+  door also admits `offensive`). It sends the message's number and the reason's code, then the
+  block (DEC-682), unless the conversation already reads as blocked by the caller; the block's
+  `nothingChanged` is no error. A block that fails after a sent report says so and offers the block
+  alone again.
+- **Block and End** (`conversation-confirm.tsx`, on demand): a confirm each; done, the conversation
+  reads again.
+- **The warning**: `messages.warn` under the other person's message whose `warn` is true.
+- **The standing card** (`account/standing-card.tsx`, on Account under the profile): each strike's
+  track, its policy's short name (`policyName`, `screening.policy.<code>`; `standing.reason.general`
+  for a code with no name, never the raw code), its date; each track's limit end; the freeze. A
+  Messages strike that is not severe offers Appeal (`strike-appeal-dialog.tsx`, on demand, one
+  sentence of at most 500 characters); a Posting strike links to My listings. The door's rows carry
+  no item kind, no ad and no appeal state (INC-1704): "Appeal sent" lasts for the visit and a second
+  appeal is the door's to refuse.
+- **Saved replies**: Seller settings' section (`saved-replies-section.tsx`: the list, Add, Edit,
+  Delete with its confirm; the box is bound by `SEND_TEXT_HARD_MAX`; the site's allowed number
+  comes back as `savedReplyLimit`), and the picker beside the seller's composer
+  (`saved-replies-picker.tsx`, on demand, Seller Centre only): a tap puts the text into the box,
+  never sent by itself.
+- **The reply time** (`reply-speed.ts`, `use-reply-speed.ts`, `posting/seller-line.tsx`): on the ad
+  page's seller block under "Member since", in the bands 60, 360 and 1440 minutes; no line for a
+  null figure, one longer than a day, a failed read, or the seller's own previews.
 
 ## Not here
 
 The staff desks that work cases and reports and lift blocks (bundle 2), shops, an appeal judge for a
 hidden message or question (the appeal is opened and read back, and an overturn ends the strike, but
 the message judges answer a call of the appeal pass as a failed try, `messageJudgesWith`), and every
-screen but phase 1's above.
+screen but phases 1 and 2's above (the ad page's "Message the seller" sheet, the starters, the
+questions on the ad page and Away mode come later).

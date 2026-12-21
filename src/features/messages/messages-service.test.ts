@@ -13,12 +13,32 @@ vi.mock("@/lib/route-client", async (original) => ({
   callRoute: (path: string, init: unknown) => state.callRoute(path, init),
 }));
 
-import { CONVERSATION_A, CONVERSATION_B } from "./message-fixture";
 import {
+  CONVERSATION_A,
+  CONVERSATION_B,
+  rawSellerTools,
+  rawStanding,
+  REPLY_A,
+  REPLY_B,
+  STRIKE_AD,
+  STRIKE_MESSAGE,
+  STRIKE_SEVERE,
+} from "./message-fixture";
+import {
+  appealStrike,
+  archiveConversation,
+  blockConversation,
+  deleteReply,
+  endConversation,
   markConversationSeen,
   newClientId,
   readConversations,
   readMessages,
+  readSellerTools,
+  readStanding,
+  REPORT_REASONS,
+  reportMessage,
+  saveReply,
   sendMessage,
 } from "./messages-service";
 
@@ -244,5 +264,219 @@ describe("the messages' service (LX1 part 1, INC-1689)", () => {
     const first = newClientId();
     expect(first).toMatch(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/);
     expect(newClientId()).not.toBe(first);
+  });
+});
+
+/** A refusal a write door returns: `door_refused`'s own shape. */
+const returned = (reason: string, detail?: string) =>
+  ok({
+    ok: false,
+    code: "P0D01",
+    message: detail === undefined ? reason : `${reason}:${detail}`,
+    refusals: [detail === undefined ? { reason } : { reason, detail }],
+  });
+
+describe("the safety doors and the seller's tools (LX1 part 3)", () => {
+  beforeEach(() => {
+    state.rpc.mockReset();
+  });
+
+  it("MSGS-9 archive, block and end each send their own door with the conversation, and a refusal the door returns is thrown with its code", async () => {
+    state.rpc.mockResolvedValue(ok({ ok: true, archived: true }));
+    await expect(archiveConversation(CONVERSATION_A, true)).resolves.toBeUndefined();
+    expect(state.rpc).toHaveBeenLastCalledWith("conversation_archive", {
+      p_conversation: CONVERSATION_A,
+      p_archived: true,
+    });
+    await archiveConversation(CONVERSATION_A, false);
+    expect(state.rpc).toHaveBeenLastCalledWith("conversation_archive", {
+      p_conversation: CONVERSATION_A,
+      p_archived: false,
+    });
+    state.rpc.mockResolvedValue(ok({ ok: true, blocked: true }));
+    await expect(blockConversation(CONVERSATION_A)).resolves.toBeUndefined();
+    expect(state.rpc).toHaveBeenLastCalledWith("conversation_block", {
+      p_conversation: CONVERSATION_A,
+    });
+    state.rpc.mockResolvedValue(ok({ ok: true, ended: true }));
+    await expect(endConversation(CONVERSATION_B)).resolves.toBeUndefined();
+    expect(state.rpc).toHaveBeenLastCalledWith("conversation_end", {
+      p_conversation: CONVERSATION_B,
+    });
+    for (const call of [
+      () => archiveConversation(CONVERSATION_A, true),
+      () => blockConversation(CONVERSATION_A),
+      () => endConversation(CONVERSATION_A),
+    ]) {
+      state.rpc.mockResolvedValue(returned("nothingChanged"));
+      expect(refusalCode(await call().catch((error: unknown) => error))).toBe("nothingChanged");
+      state.rpc.mockResolvedValue(refused("conversationNotFound"));
+      expect(refusalCode(await call().catch((error: unknown) => error))).toBe(
+        "conversationNotFound",
+      );
+      // An answer that is neither done nor a refusal is never taken for done.
+      state.rpc.mockResolvedValue(ok({}));
+      await expect(call()).rejects.toMatchObject({ failure: { class: "malformed" } });
+    }
+  });
+
+  it("MSGS-10 reportMessage sends the message's number and a reason code, never a text; the four reasons are the door's own codes", async () => {
+    expect(REPORT_REASONS).toEqual(["scam", "harassment", "spam", "other"]);
+    state.rpc.mockResolvedValue(ok({ ok: true, case: "88888888-8888-4888-8888-888888888888" }));
+    await expect(reportMessage(CONVERSATION_A, 3, "scam")).resolves.toBeUndefined();
+    expect(state.rpc).toHaveBeenCalledWith("conversation_report", {
+      p_conversation: CONVERSATION_A,
+      p_seq: 3,
+      p_reason: "scam",
+    });
+    state.rpc.mockResolvedValue(returned("badValue", "seq"));
+    expect(
+      refusalCode(await reportMessage(CONVERSATION_A, 9, "spam").catch((error: unknown) => error)),
+    ).toBe("badValue");
+    state.rpc.mockResolvedValue(returned("rateLimited", "message_report"));
+    expect(
+      refusalCode(await reportMessage(CONVERSATION_A, 3, "spam").catch((error: unknown) => error)),
+    ).toBe("rateLimited");
+  });
+
+  it("MSGS-11 readStanding reads each track's strikes and limit, the freeze and the strikes; an answer out of shape is a malformed failure", async () => {
+    state.rpc.mockResolvedValue(ok(rawStanding));
+    const standing = await readStanding();
+    expect(state.rpc).toHaveBeenCalledWith("my_standing", undefined);
+    expect(standing).toEqual({
+      posting: { strikes: 1, limitEnds: null },
+      messaging: { strikes: 2, limitEnds: "2027-01-03T00:00:00+00:00" },
+      frozen: false,
+      list: [
+        {
+          id: STRIKE_AD,
+          track: "posting",
+          code: "weapons",
+          severe: false,
+          at: "2026-12-10T08:00:00+00:00",
+        },
+        {
+          id: STRIKE_MESSAGE,
+          track: "messaging",
+          code: "scam",
+          severe: false,
+          at: "2026-12-18T09:00:00+00:00",
+        },
+        {
+          id: STRIKE_SEVERE,
+          track: "messaging",
+          code: "child_safety",
+          severe: true,
+          at: "2026-12-12T09:00:00+00:00",
+        },
+      ],
+    });
+    for (const broken of [
+      { ...rawStanding, list: null },
+      { ...rawStanding, frozen: "no" },
+      { ...rawStanding, messaging: undefined },
+      { ...rawStanding, list: [{ ...rawStanding.list[0], track: "shop" }] },
+    ]) {
+      state.rpc.mockResolvedValue(ok(broken));
+      await expect(readStanding()).rejects.toMatchObject({ failure: { class: "malformed" } });
+    }
+    state.rpc.mockResolvedValue(refused("notSignedIn"));
+    await expect(readStanding()).rejects.toBeInstanceOf(ReaderError);
+  });
+
+  it("MSGS-12 appealStrike sends the strike and the sentence, and each refusal the door returns is thrown with its code", async () => {
+    state.rpc.mockResolvedValue(ok({ ok: true, level: 1 }));
+    await expect(appealStrike(STRIKE_MESSAGE, "It was a joke.")).resolves.toBeUndefined();
+    expect(state.rpc).toHaveBeenCalledWith("appeal_strike", {
+      p_strike: STRIKE_MESSAGE,
+      p_sentence: "It was a joke.",
+    });
+    for (const code of [
+      "alreadyAppealed",
+      "appealWindowClosed",
+      "severeNoAppeal",
+      "notRefused",
+      "personDecided",
+      "badValue",
+    ]) {
+      state.rpc.mockResolvedValue(returned(code));
+      expect(
+        refusalCode(await appealStrike(STRIKE_MESSAGE, "x").catch((error: unknown) => error)),
+      ).toBe(code);
+    }
+  });
+
+  it("MSGS-13 readSellerTools reads the saved replies oldest first; saveReply adds with a null id and changes with the reply's own; deleteReply sends the reply; the limit is the door's refusal", async () => {
+    state.rpc.mockResolvedValue(ok(rawSellerTools));
+    await expect(readSellerTools()).resolves.toEqual({
+      replies: [
+        { reply: REPLY_A, text: "Yes, it is still available." },
+        { reply: REPLY_B, text: "You can see it any day after 5 pm." },
+      ],
+    });
+    expect(state.rpc).toHaveBeenCalledWith("my_seller_tools", undefined);
+    state.rpc.mockResolvedValue(ok({ away: {}, replies: "none" }));
+    await expect(readSellerTools()).rejects.toMatchObject({ failure: { class: "malformed" } });
+
+    state.rpc.mockResolvedValue(ok({ ok: true, reply: REPLY_A }));
+    await expect(saveReply(null, "Still available.")).resolves.toBe(REPLY_A);
+    expect(state.rpc).toHaveBeenLastCalledWith("saved_reply_set", {
+      p_reply: null,
+      p_text: "Still available.",
+    });
+    await saveReply(REPLY_A, "Sold, sorry.");
+    expect(state.rpc).toHaveBeenLastCalledWith("saved_reply_set", {
+      p_reply: REPLY_A,
+      p_text: "Sold, sorry.",
+    });
+    state.rpc.mockResolvedValue(returned("savedReplyLimit"));
+    expect(refusalCode(await saveReply(null, "x").catch((error: unknown) => error))).toBe(
+      "savedReplyLimit",
+    );
+    state.rpc.mockResolvedValue(ok({ ok: true }));
+    await expect(deleteReply(REPLY_B)).resolves.toBeUndefined();
+    expect(state.rpc).toHaveBeenLastCalledWith("saved_reply_delete", { p_reply: REPLY_B });
+    state.rpc.mockResolvedValue(returned("nothingChanged"));
+    expect(refusalCode(await deleteReply(REPLY_B).catch((error: unknown) => error))).toBe(
+      "nothingChanged",
+    );
+  });
+
+  it("MSGS-14 readMessages carries the warning only on the other person's delivered message", async () => {
+    state.rpc.mockResolvedValue(
+      ok({
+        messages: [
+          {
+            seq: 1,
+            mine: false,
+            body: "Pay first.",
+            state: "delivered",
+            at: "2026-12-19T10:00:00+00:00",
+            warn: true,
+          },
+          {
+            seq: 2,
+            mine: false,
+            body: "Hello.",
+            state: "delivered",
+            at: "2026-12-19T10:01:00+00:00",
+            warn: false,
+          },
+          {
+            seq: 3,
+            mine: true,
+            body: "No.",
+            state: "delivered",
+            at: "2026-12-19T10:02:00+00:00",
+            warn: true,
+          },
+        ],
+        open: true,
+        blocked_by_me: false,
+        seen_seq: null,
+      }),
+    );
+    const read = await readMessages(CONVERSATION_A, 0);
+    expect(read.messages.map((message) => message.warn)).toEqual([true, undefined, undefined]);
   });
 });

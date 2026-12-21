@@ -14,7 +14,8 @@ function stateKey(sent: ConversationMessage, seenSeq: number | null): MessageKey
 /**
  * LX1 part 1 — one message: mine on the end side with its state, the other person's on the start
  * side; the other person's hidden message is a stub that says it was removed. The words are drawn
- * as text, never as markup and never as a link the page builds.
+ * as text, never as markup and never as a link the page builds. LX1 part 3: a message of the other
+ * person the door marks `warn` carries the safety warning under it.
  */
 export function MessageBubble({
   message,
@@ -30,7 +31,7 @@ export function MessageBubble({
       data-testid="message"
       data-mine={message.mine ? "true" : "false"}
       data-state={message.state}
-      className={cn("flex min-w-0", message.mine ? "justify-end" : "justify-start")}
+      className={cn("flex min-w-0 flex-col", message.mine ? "items-end" : "items-start")}
     >
       <div
         className={cn(
@@ -58,6 +59,16 @@ export function MessageBubble({
           </p>
         )}
       </div>
+      {message.warn === true && !message.mine ? (
+        // REQ-028 — the warning is joined to the risky message; only its receiver is given `warn`.
+        <p
+          role="note"
+          data-testid="message-warning"
+          className="mt-1 max-w-[85%] min-w-0 rounded-lg border border-warning-line bg-warning-soft px-3 py-2 text-sm break-words text-warning"
+        >
+          {t("messages.warn")}
+        </p>
+      ) : null}
     </li>
   );
 }

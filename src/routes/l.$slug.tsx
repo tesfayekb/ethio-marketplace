@@ -16,6 +16,7 @@ import { adJsonLd } from "@/features/ad-page/json-ld";
 import { saveListing, unsaveListing } from "@/features/ad-page/save";
 import { revealContact, type ContactState } from "@/features/ad-page/contact";
 import { countView } from "@/features/ad-page/count-view";
+import { useReplySpeed } from "@/features/messages/use-reply-speed";
 import { readSellerReview } from "@/features/seller/seller-review";
 import { useShell } from "@/components/shell-context";
 import { fill } from "@/features/posting/refusal-text";
@@ -267,6 +268,9 @@ function AdPage() {
     countedId.current = doc.public_id;
     void countView(doc.public_id);
   }, [doc.public_id]);
+  // LX1 part 3 — the seller's usual reply time: one small public read after the first paint. A
+  // failed read draws no line (a wrong line is worse than none); null draws none.
+  const replyMinutes = useReplySpeed(doc.public_id, !doc.is_sold);
   const { t, tv, language } = useI18n();
   // INC-958 — one view (and one pin) per document and language, so the map effects run once.
   // Stage 2 C2 (screen law 10) — a translation into the page's language is drawn in place of the
@@ -344,6 +348,7 @@ function AdPage() {
         publicCounts={{ views: doc.counts.views, shares: doc.counts.shares }}
         sellerAdsKey={doc.seller.alias === null ? null : doc.seller.alias.toLowerCase()}
         sellerUnderReview={underReview}
+        sellerReplyMinutes={replyMinutes}
         ribbon={ribbonKey ? t(ribbonKey) : null}
         soldBadge={doc.is_sold && soldKey !== undefined ? t(soldKey) : null}
         save={

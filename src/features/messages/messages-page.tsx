@@ -154,6 +154,7 @@ export function MessagesPage({
                 conversation={conversation}
                 head={head}
                 listPath={panel.path}
+                role={role}
                 onChanged={onChanged}
               />
             </>

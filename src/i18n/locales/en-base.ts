@@ -235,6 +235,9 @@ export const enBase = {
   "adPage.contact.held":
     "You can't see contact details while your account has a warning about messages.",
   "adPage.contact.whatsappText": "I'm interested in your ethio.com ad: {url}",
+  "adPage.seller.reply.hour": "Usually replies within an hour",
+  "adPage.seller.reply.hours": "Usually replies within a few hours",
+  "adPage.seller.reply.day": "Usually replies within a day",
   "adPage.contact.link": "Contact seller",
   "adPage.save.add": "Save",
   "adPage.save.remove": "Remove from saved",

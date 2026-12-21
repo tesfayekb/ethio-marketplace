@@ -53,6 +53,11 @@ vi.mock("@/features/my-listings/my-listings", async (original) => ({
   readMyListings,
 }));
 vi.mock("@/features/seller/seller-review", () => ({ readSellerReview }));
+// LX1 part 3 — the standing card has its own read and its own states test (standing-card.test.tsx);
+// here, only its place.
+vi.mock("./standing-card", () => ({
+  StandingCard: () => <section data-testid="account-standing-card" />,
+}));
 vi.mock("@/features/notices/notices-service", async (original) => ({
   ...(await original<typeof import("@/features/notices/notices-service")>()),
   readPanelNotices,
@@ -256,5 +261,18 @@ describe("AOV the account overview's reads fail one by one (INC-1692)", () => {
     expect(await failureReasonOf(await screen.findByTestId("account-overview-failed"))).toBe(
       "network",
     );
+  });
+
+  it("AOV-4 the standing card sits right under the profile card, and a failed overview draws neither uf:S11.10", async () => {
+    const first = draw();
+    const profileCard = await screen.findByTestId("account-profile-card");
+    const standing = screen.getByTestId("account-standing-card");
+    expect(profileCard.nextElementSibling).toBe(standing);
+    first.unmount();
+    session.mockReset().mockResolvedValue({ failed: true, session: null });
+    draw();
+    expect(await screen.findByTestId("account-overview-failed")).toBeInTheDocument();
+    expect(screen.queryByTestId("account-standing-card")).toBeNull();
+    expect(screen.queryByTestId("account-profile-card")).toBeNull();
   });
 });
