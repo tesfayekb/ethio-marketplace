@@ -15,9 +15,6 @@ BEGIN
   IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222010400') THEN
     RAISE EXCEPTION 'cursor-stage3-x1b file 5: a mark at or past 20261222010400 is already recorded';
   END IF;
-  IF false THEN
-    RAISE EXCEPTION 'cursor-stage3-x1b file 5: an object of this file already exists';
-  END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.standing_state(uuid,timestamptz)'))
        IS DISTINCT FROM '07b74362f2149dc42b699869847ccd11' THEN
     RAISE EXCEPTION 'cursor-stage3-x1b file 5: a live body this file redeclares is not the one it was written from';
