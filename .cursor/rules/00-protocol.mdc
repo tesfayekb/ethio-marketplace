@@ -132,19 +132,22 @@ equality; a difference, or a ruling with no stated sha256, is a STOP. Never rety
    task allows, otherwise listed under Departures. A fix the review makes is followed by the checks
    that fix can affect (typecheck, lint, its unit tests, the laws when it touched a test, a guard or
    an allowlist, its test ids by `--grep`), then the push; the gate (step 6) is not run again for
-   it. Its last line goes into the report word for word.
+   it. Its last line goes into the report's `Review:` header word for word, in rule 80's form with
+   `tree <id>`, and the report is committed alone before the push: the push judge refuses a push
+   whose report does not hold that line (rule 80, THE LINE AND THE PUSH).
 9. **PUSH AND OPEN THE PULL REQUEST.** `git push -u origin cursor/<stem>` (never `--force`), once,
    after step 8. `gh pr create --base dev --title "<the task's title line>" --body "<the brief's
    path; the report follows at docs/governance/reports/<stem>.report.md>"`, or `gh pr ready
    <number>` when a stop opened it as a draft.
 10. **THE REPORT WHILE CI RUNS, AND CI GREEN.** While the pull request's CI runs, open
-    `.cursor/rules/60-report.mdc` and write `docs/governance/reports/<stem>.report.md`. Wait for the
-    CI with `gh pr checks <number> --watch --interval 60` (about 12 minutes; run it again if the wait
-    times out). Read every red as rule 40 says and obey THE RED LAW below; a fix is a new commit and
-    one push. When every check is green on your last code commit, complete the report's CI section,
-    commit it on its own (`<stem>: report`) and push it: it changes records only, so its run reuses
-    the proven code tree (DEC-375 a) and runs no browser lane. You are done only when every check on
-    the pull request is green on your last commit. Then add one comment to the pull request with
+    `.cursor/rules/60-report.mdc` and complete `docs/governance/reports/<stem>.report.md` under the
+    header step 8 committed. Wait for the CI with `gh pr checks <number> --watch --interval 60`
+    (about 12 minutes; run it again if the wait times out). Read every red as rule 40 says and obey
+    THE RED LAW below; a fix is a new commit and one push. When every check is green on your last
+    code commit, complete the report's CI section, commit it on its own (`<stem>: report`) and push
+    it: it changes records only, so its run reuses the proven code tree (DEC-375 a) and runs no
+    browser lane. You are done only when every check on the pull request is green on your last
+    commit. Then add one comment to the pull request with
     `gh pr comment <number> --body "Every check green on <sha>"` (no commit, so no new run), and say
     in the chat: the pull request's link, its last commit, and "every check green". You never merge
     it: the supervisor reviews it, and the operator merges it ("Create a merge commit", never squash
@@ -174,6 +177,7 @@ DONE: parts <letters>, steps <numbers>
 LEFT: parts <letters>
 CI: <the first six lines of ci-status.md for the last commit you read, or "not yet run">
 FILES: <git diff --name-only <BASE>, one per line>
+Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>   (rule 80: the tree of the last commit that changes more than reports)
 <the question, the conflict with the rule you quote, or the migration's apply pairing line>
 ```
 
