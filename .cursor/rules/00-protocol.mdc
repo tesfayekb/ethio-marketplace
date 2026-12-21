@@ -231,8 +231,9 @@ before the turn ends; a stash is never pushed and never named in a report as a c
 of merge: `merge --ff-only origin/<your cursor/… branch>`, to take your own branch's remote commits
 when the operator has merged `dev` into your pull request on GitHub (it fast-forwards or refuses;
 it never creates a commit). Never: a push to `dev` or `main`, `--force` in any form, `rebase`,
-`checkout`, `restore`, `switch` to any branch but your own new one, `commit --amend` after a push,
-`reset --hard`, any other `merge`, `pull`, `cherry-pick`, tags, deleting branches, rewriting history.
+`checkout`, `restore`, `switch` to any branch but your own new one, `commit --amend` in any form (a
+fix is its own commit; the hook refuses every amend), `reset --hard`, any other `merge`, `pull`,
+`cherry-pick`, tags, deleting branches, rewriting history.
 To put a file back to a commit's version (a red-first
 check, a restore), write it from `git show <sha>:<path>` with a redirect, never `checkout`. A copy
 of the tree you make for a comparison (a base build) lives under `/tmp/ethio-scratch/<stem>/`, is
