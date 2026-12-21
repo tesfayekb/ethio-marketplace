@@ -3,7 +3,13 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { migrationSurfaceOffenders, parseSurface } from "./public-surface";
+import { lastDeclarations, sqlCodeOf } from "./conformance/migration-reader";
+import {
+  classProblems,
+  migrationSurfaceOffenders,
+  parseSurface,
+  type DeclaredBody,
+} from "./public-surface";
 
 describe("shared public-surface parser", () => {
   it("SLB-6 the migration CLI and lint parse the planted roles line identically", () => {
@@ -149,5 +155,87 @@ describe("shared public-surface parser", () => {
         parseSurface("known | authenticated | read"),
       ),
     ).toEqual(["known (anon)"]);
+  });
+});
+
+/**
+ * Cursor stage 5, lane C-2 (INC-846, INC-1439) — THE CLASS OF WHAT A SIGNED-OUT CALLER MAY RUN
+ * (SLB-11, SLB-12). The real allowlist is read against the newest declarations of the migrations;
+ * each rule is also proven on planted lines through the same function.
+ */
+const real = () => parseSurface(readFileSync("scripts/public-surface-allowlist.txt", "utf8"));
+const declaredByMigrations = (): ((name: string) => DeclaredBody) => {
+  const last = lastDeclarations(process.cwd());
+  return (name) => {
+    const found = last.get(name);
+    if (found === undefined) return { kind: "none" };
+    return found.computed === true
+      ? { kind: "computed" }
+      : { kind: "body", code: sqlCodeOf(found.body) };
+  };
+};
+const plantedFunctions = (bodies: Record<string, string>): ((name: string) => DeclaredBody) => {
+  return (name) => {
+    const text = Object.hasOwn(bodies, name) ? bodies[name] : undefined;
+    return text === undefined ? { kind: "none" } : { kind: "body", code: sqlCodeOf(text) };
+  };
+};
+
+describe("the class of an anon function (INC-846, INC-1439)", () => {
+  it("SLB-11 every allowlist line that grants a function to anon names its class; a table, a retired line and an authenticated-only line need none", () => {
+    expect(classProblems(real(), declaredByMigrations())).toEqual([]);
+    const declared = plantedFunctions({
+      no_class_fn: "SELECT 1",
+      zero_bound_fn: "SELECT 1",
+      public_fn: "SELECT 1",
+      classed_fn: "SELECT 1",
+      pure_fn: "SELECT 1",
+      auth_fn: "SELECT 1",
+      old_fn: "SELECT 1",
+    });
+    const planted = parseSurface(
+      [
+        "no_class_fn | anon,authenticated | a read",
+        "zero_bound_fn | anon | class: bounded 0; a read",
+        "public_fn | public | a read",
+        "classed_fn | anon | class: bounded 50; a read",
+        "pure_fn | anon | class: pure; a read",
+        "auth_fn | authenticated | a read",
+        "old_fn | anon,authenticated | RETIRED (planted): browser EXECUTE revoked",
+        "some_table | anon | column grants",
+      ].join("\n"),
+    );
+    expect(classProblems(planted, declared)).toEqual([
+      "no_class_fn: an anon function line names no class",
+      "zero_bound_fn: an anon function line names no class",
+      "public_fn: an anon function line names no class",
+    ]);
+  });
+
+  it("SLB-12 a metered line's function calls door_context or rate_gate in its newest body; a call named only in a comment does not count", () => {
+    expect(classProblems(real(), declaredByMigrations())).toEqual([]);
+    const declared = plantedFunctions({
+      gated_fn: "BEGIN PERFORM public.door_context('x'); RETURN 1; END",
+      limited_fn: "BEGIN PERFORM public.rate_gate('x', 'y'); RETURN 1; END",
+      bare_fn: "BEGIN RETURN 1; END",
+      commented_fn: "BEGIN -- PERFORM public.door_context('x');\n RETURN 1; END",
+    });
+    const planted = parseSurface(
+      [
+        "gated_fn | anon | class: metered; a read",
+        "limited_fn | anon | class: metered; a read",
+        "bare_fn | anon | class: metered; a read",
+        "commented_fn | anon | class: metered; a read",
+      ].join("\n"),
+    );
+    expect(classProblems(planted, declared)).toEqual([
+      "bare_fn: class: metered, but its newest declaration calls neither door_context nor rate_gate",
+      "commented_fn: class: metered, but its newest declaration calls neither door_context nor rate_gate",
+    ]);
+    expect(
+      classProblems(parseSurface("late_fn | anon | class: metered; a read"), () => ({
+        kind: "computed",
+      })),
+    ).toEqual(["late_fn: class: metered, but its newest declaration is computed"]);
   });
 });

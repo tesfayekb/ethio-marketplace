@@ -11,6 +11,7 @@ import { runScreeningTestJob } from "@/server/jobs/screening-test-run";
 import { runStoragePurge } from "@/server/jobs/storage-purge";
 import { jobSignatureVerdict, type JobRefusal } from "@/server/jobs/signature";
 import { log } from "@/server/log";
+import { siteOrigin } from "@/server/site-origin";
 
 /**
  * N1b-1 (INC-977, concern A) — THE SCHEDULED JOBS' ONE HANDLER, for every route
@@ -30,9 +31,10 @@ import { log } from "@/server/log";
  * (INC-981: pg_net's response table is readable at the SQL level).
  */
 /**
- * Stage 3 a2 — a core is also handed the request's own origin (`new URL(request.url).origin`, the
- * address the database called, as the sitemap's is): a job that writes a link to the site uses it;
- * no stored origin exists and none is invented.
+ * Stage 3 a2 — a core is also handed the site's origin (`siteOrigin(request)`, as the sitemap's
+ * is: the address the database called when its host is one of the site's, else the canonical
+ * origin; INC-1440): a job that writes a link to the site uses it; no stored origin exists and
+ * none is invented.
  */
 type Core = (
   admin: Awaited<ReturnType<RouteContext["service"]>>,
@@ -94,7 +96,7 @@ export async function jobHandler(
     return upstreamUnavailable(ctx.path, "job_run_claim", claim.status ?? 0);
   }
   const run = claim.data;
-  const result = await core(admin, run, new URL(ctx.request.url).origin);
+  const result = await core(admin, run, siteOrigin(ctx.request));
   return ok({
     outcome: result.outcome,
     asked: result.asked,

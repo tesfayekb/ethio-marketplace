@@ -1,0 +1,5 @@
+# Cursor stage 5, lane C-2 (INC-1440): `<file> | reason | until` — a file under src/routes/ or src/server/ that reads
+# the `.origin` of the request's URL without going through src/server/site-origin.ts. Kit grammar; a line whose file
+# no longer reads it, or whose date has passed, fails.
+src/routes/__root.tsx | the page's canonical, alternate and og:url links are written from the request's URL; Lovable's next lane moves them onto siteOrigin (the one reader of the request's origin) | 2027-01-04
+src/server/first-screen.ts | in-process calls to the site's own routes (the markets and category tree read for the first feed page): no address is written into anything a person or a crawler receives | permanent

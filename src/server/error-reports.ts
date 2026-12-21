@@ -45,7 +45,12 @@ export type ReportFields = {
 
 export const WRITE_DEADLINE_MS = 3000;
 
-/** The one write. Resolves whether the row was written; never throws. */
+/**
+ * The one write. Resolves whether the intake took the report; never throws. The intake answers
+ * NULL, and writes nothing, while the site-wide ceiling of an hour is reached (INC-1438): that is
+ * taken as written, as the route's answer is the same either way and a reporter is never told.
+ * Only an error the database or the call reports is a failed write.
+ */
 export async function writeReport(fields: ReportFields): Promise<boolean> {
   try {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

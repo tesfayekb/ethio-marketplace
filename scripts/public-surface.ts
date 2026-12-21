@@ -44,6 +44,51 @@ export function coversRole(entry: SurfaceEntry, role: BrowserRole): boolean {
   return entry.roles.includes(role) || entry.roles.includes("public");
 }
 
+/**
+ * Cursor stage 5, lane C-2 (INC-846, INC-1439; SLB-11, SLB-12) — THE CLASS OF WHAT A SIGNED-OUT
+ * CALLER MAY RUN. A function a browser role may execute is `pure` (reads no table), `metered`
+ * (its newest body calls `door_context` or `rate_gate`) or `bounded <n>` (one call answers at
+ * most n rows, or one value for n = 1); anything larger is read only by the server. Each allowlist
+ * line that grants a FUNCTION to `anon` names its class in its reason. A line whose reason begins
+ * `RETIRED (` holds no grant any more (an older file's grant is revoked) and names none; a line
+ * for a table names none either.
+ */
+const CLASS = /\bclass: (pure|metered|bounded [1-9][0-9]*)(?![\w])/;
+const METER_CALL = /\b(?:door_context|rate_gate)\s*\(/;
+
+/** What the newest declaration of a name is, as the census of the migrations reads it. */
+export type DeclaredBody = { kind: "none" } | { kind: "computed" } | { kind: "body"; code: string };
+
+/** The class a line's reason names, or null. */
+export function surfaceClass(entry: SurfaceEntry): string | null {
+  return CLASS.exec(entry.reason)?.[1] ?? null;
+}
+
+export function classProblems(
+  entries: readonly SurfaceEntry[],
+  declared: (name: string) => DeclaredBody,
+): string[] {
+  const problems: string[] = [];
+  for (const entry of entries) {
+    if (!coversRole(entry, "anon") || entry.reason.startsWith("RETIRED (")) continue;
+    const body = declared(entry.name);
+    if (body.kind === "none") continue;
+    const named = surfaceClass(entry);
+    if (named === null) {
+      problems.push(`${entry.name}: an anon function line names no class`);
+      continue;
+    }
+    if (named !== "metered") continue;
+    if (body.kind === "computed")
+      problems.push(`${entry.name}: class: metered, but its newest declaration is computed`);
+    else if (!METER_CALL.test(body.code))
+      problems.push(
+        `${entry.name}: class: metered, but its newest declaration calls neither door_context nor rate_gate`,
+      );
+  }
+  return problems;
+}
+
 /** The browser roles a grant or revoke clause names (anything else is no browser role). */
 function rolesIn(text: string): BrowserRole[] {
   const roles: BrowserRole[] = [];
