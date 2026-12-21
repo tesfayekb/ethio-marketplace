@@ -253,7 +253,7 @@ Browser tests (local, `bun run e2e:local -- <files> --grep "<ids>" --retries=0`,
 
 J-audit (`e2e/**` changed): `e2e/public-readers.spec.ts` — signed-out reads only, no identity, scratch row, mutable fixture or cleanup (the file says so); `e2e/my-listings-doors.spec.ts` EDC-1…4 — each makes its scratch seller and ad through the file's own helpers (`scratchSeller`, `seed`), reads the ad and its revision count back by the ad's id (`listingTruth`, `revisionCount`), and the file's `test.afterEach` removes what the file made (J1, J3, J4).
 
-What CI on the pull request proves instead: every test in its lane, the repeat lane's repeats of the changed specs, gitleaks, actionlint, the dependency audit, the SARIF upload, the cloudflare parity smoke (nightly) and the full browser lanes. The E2E lanes' preflight will wait for file 7's mark and end red until the supervisor applies it (ruling decision 4), as the stop's did for files 1 to 6.
+What CI on the pull request proves instead: every test in its lane, the repeat lane's repeats of the changed specs, gitleaks, actionlint, the dependency audit, the SARIF upload, the cloudflare parity smoke (nightly) and the full browser lanes. The E2E lanes' preflight waited for file 7's mark and ended red on the first final push, until the supervisor applied it (ruling decision 4), as the stop's did for files 1 to 6; on the fix push's run it passed (section 11).
 
 ## 6. K2 — siblings that bypass the mechanism
 
@@ -409,7 +409,7 @@ This branch's own evidence, before the final push (`docs/tracking/branches/curso
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50755147560
 ```
 
-Reds of an earlier turn: none to fix. This branch's stop push (run 50755147560, lanes skipped, draft) failed on one job only, `E2E preflight (migration parity, staging)`: class (a), `STAGING BEHIND` before the operator applied files 1 to 6; every other job succeeded; the ruling confirms it, and files 1 to 6 are on staging now. The final push carries the same class (a) red once more, for file 7's mark (ruling decision 4; not re-run, and no re-run is allowed for it).
+Reds of an earlier turn: none to fix. This branch's stop push (run 50755147560, lanes skipped, draft) failed on one job only, `E2E preflight (migration parity, staging)`: class (a), `STAGING BEHIND` before the operator applied files 1 to 6; every other job succeeded; the ruling confirms it, and files 1 to 6 are on staging now. The first final push carried the same class (a) red once more, for file 7's mark (ruling decision 4; not re-run, and no re-run is allowed for it); the fix push's run found it applied.
 
 This pull request's first run of the final push (head `ff608d897`, the pull request made ready for review; run https://github.com/tesfayekb/ethio-marketplace/actions/runs/50816495550; `docs/tracking/branches/cursor/s5-c2/ci-status.md`: `Conclusion: FAILURE`). `gh pr checks 245`, read after it: 49 lines: 4 failed (Component tests; E2E lanes / Lane smoke on temporary Supabase; E2E preflight (migration parity, staging); E2E (Playwright, ethio-staging)), 3 skipping (Promote to main, and two checks that belong to other runs of the same push), 42 passed, among them Build typecheck lint, Changed test files, Migration linter, Semgrep, Gitleaks, Red law, the bundle budget (`First-paint bundle budget (gzipped ceiling)`), and E2E lanes 1 to 16, email, webkit and repeat. `e2e-last-failure.md` of the branch for that run: `Passed: 3328 · Skipped: 435 · Failed: 0`, "Sources without results: smoke". Each red, classified by rule 40 from its own body before any change:
 
@@ -422,7 +422,18 @@ This pull request's first run of the final push (head `ff608d897`, the pull requ
 
 The earlier run of the same push, https://github.com/tesfayekb/ethio-marketplace/actions/runs/50816494710 (lanes skipped), was cancelled by the ready-for-review run that superseded it: class (d), no action, no re-run. No `gh run rerun` was made. The red law's count: this is the first red push since the ruling; the fix is the one push it allows.
 
-The fix push's own run is read by the closing commit of this report, which replaces this sentence with `gh pr checks` of the last code commit, each red's class, cause and fixing commit, and the preflight's class (a) line.
+THE FIX PUSH (head `5477a9e7f`, the report commit on the last code commit `113b718dd`; one push, after the whole `bun run checks` of section 5; run https://github.com/tesfayekb/ethio-marketplace/actions/runs/50828255695, completed 2026-12-21T15:25:14Z). `docs/tracking/branches/cursor/s5-c2/ci-status.md` after it:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `5477a9e7f3ba7217a6352622aa1500dbdb1006d2` (short `5477a9e`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-21T15:25:14Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50828255695
+```
+
+`gh pr checks 245` after it: 48 lines, 46 pass, 2 skipping (`Promote to main (fast-forward on green)`, which runs on dev only, and `Lovable branch guard (DEC-413)`), 0 failing, 0 pending. The four reds of the first run, each now: Component tests pass (12m47s) — `113b718dd` departure 18 (b); E2E lanes / Lane smoke on temporary Supabase pass (10m34s), its `door-guard` step and the lane's other steps included — `113b718dd` departure 18 (a); E2E preflight (migration parity, staging) pass (12s) — staging held every migration file's mark by then (I did not apply it and have no way to); E2E (Playwright, ethio-staging) pass (20s). Also pass: Build typecheck lint, Migration linter, the bundle budget (17s), Red law, E2E lanes 1 to 16, email, webkit and repeat (the repeat lane repeated 22 of 22 tests; `e2e-last-failure.md`: `last E2E run 50828255695 passed`). No `gh run rerun` was made; the red law's count stands at one red push and one fix push.
 
 ## 12. Limits
 
@@ -432,7 +443,7 @@ The fix push's own run is read by the closing commit of this report, which repla
 - The failure-crawl specs (`e2e/failure-crawl-*.spec.ts`), which use `e2e/helpers/failure-crawl.ts`, did not run locally.
 - EDC-1…4 have no red-first run (they prove doors applied on staging; the old raw cast cannot be run).
 - The first-download comparison is the Base's cached sizes against this tree's local build (one decimal); CI measures about 0.1 KiB above a local build, and CI's bundle-budget job is the judge.
-- The `[ssr-error]` counts of the local runs in section 5 are 2, then 0, then 0. Of the first CI run I read the branch's `e2e-last-failure.md` (19 of 20 lane logs; the smoke lane has none) and the smoke lane's log; not the shards' full logs. The smoke lane's steps after `door-guard` (`Seller-name judge, live`, `Outbound-calls guard`, the browser run) did not run in that run: until the fix push's run they are unproven for this tree.
+- The `[ssr-error]` counts of the local runs in section 5 are 2, then 0, then 0. Of the first CI run I read the branch's `e2e-last-failure.md` (19 of 20 lane logs; the smoke lane has none) and the smoke lane's log; not the shards' full logs. The smoke lane's steps after `door-guard` (`Seller-name judge, live`, `Outbound-calls guard`, the browser run) did not run in that run; they ran, and passed, in the fix push's run (the lane is green). Of that second run I read the check list, `ci-status.md` and `e2e-last-failure.md`, not its lane logs.
 - The live half of the door guard cannot run here (it needs `psql` on the temporary backend, which rule 50 refuses me); the fix to its one finding is read from CI's log line, and CI's smoke lane proves it.
 - Scratch: `/tmp/ethio-scratch/cursor-s5-c2/` (the migration builder, bodies, logs, the aside copy of file 7) is the operator's to remove; this tool refuses `rm`.
 - I do not hold a Supabase MCP and wrote nothing to any database; the only database this turn touched is `bun run db:proof`'s throwaway stack and the browser tests' own scratch rows on ethio-staging (EDC-1…4's scratch seller and ad, removed by the file's `test.afterEach`).
