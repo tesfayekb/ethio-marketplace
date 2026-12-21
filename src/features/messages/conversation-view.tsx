@@ -350,33 +350,34 @@ export function ConversationView({
           )}
         </>
       )}
-      {opened === null ? null : (
+      {opened?.kind === "report" ? (
         <Suspense fallback={null}>
-          {opened.kind === "report" ? (
-            <LazyReportMessageDialog
-              key={opened.n}
-              conversation={conversation}
-              messages={poll.messages}
-              blocked={poll.blockedByMe}
-              listPath={listPath}
-              open={dialogOpen}
-              onOpenChange={setDialogOpen}
-              onDone={acted}
-            />
-          ) : (
-            <LazyConversationConfirm
-              key={opened.n}
-              kind={opened.kind}
-              conversation={conversation}
-              name={head?.otherName ?? null}
-              listPath={listPath}
-              open={dialogOpen}
-              onOpenChange={setDialogOpen}
-              onDone={acted}
-            />
-          )}
+          <LazyReportMessageDialog
+            key={opened.n}
+            conversation={conversation}
+            messages={poll.messages}
+            blocked={poll.blockedByMe}
+            listPath={listPath}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            onDone={acted}
+          />
         </Suspense>
-      )}
+      ) : null}
+      {opened?.kind === "block" || opened?.kind === "end" ? (
+        <Suspense fallback={null}>
+          <LazyConversationConfirm
+            key={opened.n}
+            kind={opened.kind}
+            conversation={conversation}
+            name={head?.otherName ?? null}
+            listPath={listPath}
+            open={dialogOpen}
+            onOpenChange={setDialogOpen}
+            onDone={acted}
+          />
+        </Suspense>
+      ) : null}
     </div>
   );
 }

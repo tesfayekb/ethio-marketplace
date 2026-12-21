@@ -2,7 +2,7 @@ import { Archive, ArchiveRestore, Ban, CircleSlash, EllipsisVertical, Flag } fro
 import { useState, type ReactNode } from "react";
 
 import { ActionRow, PanelBody, PanelHeader } from "@/components/ui/dialog-parts-facade";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -66,14 +66,10 @@ export function ConversationMenu({
         />
         <Dialog open={open} onOpenChange={setOpen}>
           {open ? (
-            <DialogContent
-              bands
-              phone="sheet"
-              aria-describedby={undefined}
-              data-testid="conversation-menu-sheet"
-            >
+            <DialogContent bands phone="sheet" data-testid="conversation-menu-sheet">
               <PanelHeader>
                 <DialogTitle>{label}</DialogTitle>
+                <DialogDescription>{t("messages.menu.description")}</DialogDescription>
               </PanelHeader>
               <PanelBody end>
                 <div className="flex min-w-0 flex-col gap-1">

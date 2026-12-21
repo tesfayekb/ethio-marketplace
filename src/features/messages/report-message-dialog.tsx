@@ -3,6 +3,7 @@ import { Flag } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Field } from "@/components/forms/field";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { LIST_CHOICE_ON, LIST_ROW, LIST_ROW_WRAP } from "@/components/shell/menu-row";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
@@ -22,7 +23,7 @@ import {
   type ReportReason,
 } from "./messages-service";
 import { reportable } from "./reportable";
-import { BLOCK_REFUSALS, REPORT_REFUSALS } from "./safety-refusals";
+import { REPORT_REFUSALS } from "./safety-refusals";
 
 const REASON_KEY: Readonly<Record<ReportReason, MessageKey>> = {
   scam: "messages.report.reason.scam",
@@ -257,24 +258,14 @@ export function ReportMessageDialog({
                 {t("messages.report.thanks")}
               </p>
               {state === "blockFailed" ? (
-                <div data-testid="message-report-block-failed" className="space-y-2">
-                  <p role="alert" className="text-sm text-destructive">
-                    {t("messages.report.blockFailed")}
-                  </p>
-                  <ActionFailure
-                    failure={blockFailure}
-                    family={BLOCK_REFUSALS}
-                    testid="message-report-block-reason"
-                    onRetry={() => void block()}
-                    steps={{
-                      conversationNotFound: (
-                        <Link to={listPath} data-testid="message-report-all" className={STEP_LINK}>
-                          {t("messages.back")}
-                        </Link>
-                      ),
-                    }}
-                  />
-                </div>
+                <FailureNotice
+                  error={blockFailure}
+                  subject={t("messages.report.blockFailed")}
+                  onRetry={() => void block()}
+                  exit={{ label: "messages.back", to: listPath }}
+                  size="line"
+                  testid="message-report-block-failed"
+                />
               ) : null}
             </>
           )}

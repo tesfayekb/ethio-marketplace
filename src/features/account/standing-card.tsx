@@ -13,6 +13,7 @@ import {
   type Strike,
 } from "@/features/messages/messages-service";
 import { useI18n, type MessageKey } from "@/i18n";
+import { offered } from "@/i18n/read-with-values";
 import { formatDate } from "@/lib/format";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
@@ -87,7 +88,7 @@ export function StandingCard() {
                 data-track={track}
                 className="text-foreground"
               >
-                {tv(LIMIT_WORDS[track], { date: formatDate("day", ends, language) })}
+                {tv(LIMIT_WORDS[track], offered({ date: formatDate("day", ends, language) }))}
               </p>
             ))}
             {data.list.length === 0 ? null : (

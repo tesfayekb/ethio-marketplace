@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { MessageSquareText } from "lucide-react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
-import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { ActionRow, PanelBody, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
@@ -30,14 +30,10 @@ export function SavedRepliesPicker({
   const replies = tools.data?.replies ?? [];
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        bands
-        phone="sheet"
-        aria-describedby={undefined}
-        data-testid="saved-replies-picker"
-      >
+      <DialogContent bands phone="sheet" data-testid="saved-replies-picker">
         <PanelHeader icon={<MessageSquareText />}>
           <DialogTitle>{t("messages.saved.open")}</DialogTitle>
+          <DialogDescription>{t("messages.saved.description")}</DialogDescription>
         </PanelHeader>
         <PanelBody end>
           {tools.isPending ? (

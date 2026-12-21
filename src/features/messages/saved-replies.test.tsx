@@ -233,6 +233,7 @@ describe("the saved replies picker beside the seller's composer (LX1 part 3)", (
   it("SRPK-1 the picker lists the seller's saved replies; a tap hands that text to the composer and closes, and sends nothing uf:S25.4", async () => {
     picker();
     const dialog = await screen.findByRole("dialog", { name: "Saved replies" });
+    expect(dialog).toHaveTextContent("Tap a reply to put it in your message.");
     const rows = await within(dialog).findAllByTestId("saved-replies-pick");
     expect(rows.map((row) => row.textContent)).toEqual([
       "Yes, it is still available.",

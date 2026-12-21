@@ -63,7 +63,7 @@ beforeEach(() => {
 describe("the confirm before a block or an end (LX1 part 3)", () => {
   it("MCFM-1 Block asks by the person's name and says what a block does; with no name it asks about this person; Cancel sends nothing uf:S24.17", async () => {
     const first = draw("block");
-    const dialog = await screen.findByRole("alertdialog", { name: "Block Abebe Motors?" });
+    const dialog = await screen.findByRole("dialog", { name: "Block Abebe Motors?" });
     expect(dialog).toHaveTextContent(
       "They can't message you about any ad. You can still read this conversation. Only ethio.com support can undo a block.",
     );
@@ -73,14 +73,12 @@ describe("the confirm before a block or an end (LX1 part 3)", () => {
     expect(onDone).not.toHaveBeenCalled();
     first.unmount();
     draw("block", null);
-    expect(
-      await screen.findByRole("alertdialog", { name: "Block this person?" }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole("dialog", { name: "Block this person?" })).toBeInTheDocument();
   });
 
   it("MCFM-2 End asks to end this conversation and says neither can send more and no one is penalised uf:S24.17", async () => {
     draw("end");
-    const dialog = await screen.findByRole("alertdialog", { name: "End this conversation?" });
+    const dialog = await screen.findByRole("dialog", { name: "End this conversation?" });
     expect(dialog).toHaveTextContent(
       "Neither of you can send more messages here. No one is penalised.",
     );
@@ -90,7 +88,7 @@ describe("the confirm before a block or an end (LX1 part 3)", () => {
   for (const { kind, call, yes } of KINDS)
     it(`MCFM-3 ${kind}: Yes sends the door with the conversation; done, the dialog closes and the conversation is told to read again uf:S24.17`, async () => {
       draw(kind);
-      const dialog = await screen.findByRole("alertdialog");
+      const dialog = await screen.findByRole("dialog");
       fireEvent.click(within(dialog).getByRole("button", { name: yes }));
       await waitFor(() => expect(call()).toHaveBeenCalledWith(CONVERSATION_A));
       await waitFor(() => expect(onDone).toHaveBeenCalledTimes(1));
@@ -102,7 +100,7 @@ describe("the confirm before a block or an end (LX1 part 3)", () => {
     it(`MCFM-4 ${kind}: nothing left to change says so with Close, which reads the conversation again; a conversation that is gone says so with All messages; both keep the dialog open uf:S24.17`, async () => {
       call().mockRejectedValueOnce(readFailed("nothingChanged", 400));
       const first = draw(kind);
-      const dialog = await screen.findByRole("alertdialog");
+      const dialog = await screen.findByRole("dialog");
       fireEvent.click(within(dialog).getByRole("button", { name: yes }));
       const already = await screen.findByTestId(`conversation-${kind}-failed`);
       expect(already).toHaveTextContent(
@@ -119,9 +117,7 @@ describe("the confirm before a block or an end (LX1 part 3)", () => {
       onOpenChange.mockReset();
       call().mockRejectedValueOnce(readFailed("conversationNotFound", 400));
       draw(kind);
-      fireEvent.click(
-        within(await screen.findByRole("alertdialog")).getByRole("button", { name: yes }),
-      );
+      fireEvent.click(within(await screen.findByRole("dialog")).getByRole("button", { name: yes }));
       const gone = await screen.findByTestId(`conversation-${kind}-failed`);
       expect(gone).toHaveTextContent(en["failure.gone"]);
       expect(within(gone).getByRole("link", { name: en["messages.back"] })).toHaveAttribute(
@@ -138,7 +134,7 @@ describe("the confirm before a block or an end (LX1 part 3)", () => {
         .mockRejectedValueOnce(readFailed(`rateLimited:${until}`, 429, until))
         .mockRejectedValueOnce(readFailed(new TypeError("Failed to fetch")));
       draw(kind);
-      const dialog = await screen.findByRole("alertdialog");
+      const dialog = await screen.findByRole("dialog");
       fireEvent.click(within(dialog).getByRole("button", { name: yes }));
       const limited = await screen.findByTestId(`conversation-${kind}-failed`);
       expect(await failureReasonOf(limited)).toBe("rateLimited");

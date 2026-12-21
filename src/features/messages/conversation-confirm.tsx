@@ -2,15 +2,8 @@ import { Link } from "@tanstack/react-router";
 import { Ban, CircleSlash } from "lucide-react";
 import { useState } from "react";
 
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { useI18n } from "@/i18n";
 
@@ -26,7 +19,8 @@ const STEP_LINK =
  * LX1 part 3 — THE CONFIRM BEFORE A BLOCK OR AN END. Block: the other person cannot message the
  * caller about any ad, and only support undoes it. End: neither can send more here, with no
  * penalty. Yes sends the door; a refusal or a failure keeps the dialog open with its words and
- * its one next step; done closes it and the conversation reads again.
+ * its one next step; done closes it and the conversation reads again. Fetched when first opened,
+ * so it draws through Dialog, the top layer a late part may take (INC-1200).
  */
 export function ConversationConfirm({
   kind,
@@ -70,25 +64,25 @@ export function ConversationConfirm({
     onDone();
   };
   return (
-    <AlertDialog
+    <Dialog
       open={open}
       onOpenChange={(next) => {
         if (!next && !busy) onOpenChange(false);
       }}
     >
       {open ? (
-        <AlertDialogContent bands size="narrow" data-testid={`conversation-${kind}-confirm`}>
+        <DialogContent bands size="narrow" data-testid={`conversation-${kind}-confirm`}>
           <PanelHeader tone="confirm" icon={block ? <Ban /> : <CircleSlash />}>
-            <AlertDialogTitle>
+            <DialogTitle>
               {block
                 ? name === null
                   ? t("messages.block.titleNoName")
                   : tv("messages.block.title", { name })
                 : t("messages.end.title")}
-            </AlertDialogTitle>
-            <AlertDialogDescription>
+            </DialogTitle>
+            <DialogDescription>
               {t(block ? "messages.block.body" : "messages.end.body")}
-            </AlertDialogDescription>
+            </DialogDescription>
           </PanelHeader>
           {failure === undefined ? null : (
             <PanelBody>
@@ -123,23 +117,29 @@ export function ConversationConfirm({
             </PanelBody>
           )}
           <PanelFooter>
-            <AlertDialogCancel data-testid={`conversation-${kind}-cancel`} disabled={busy}>
+            <Button
+              type="button"
+              variant="outline"
+              size="touch"
+              data-testid={`conversation-${kind}-cancel`}
+              disabled={busy}
+              onClick={() => onOpenChange(false)}
+            >
               {t("common.cancel")}
-            </AlertDialogCancel>
-            <AlertDialogAction
+            </Button>
+            <Button
+              type="button"
+              size="touch"
               data-testid={`conversation-${kind}-yes`}
               disabled={busy}
-              onClick={(event) => {
-                event.preventDefault();
-                void run();
-              }}
+              onClick={() => void run()}
             >
               {t(block ? "messages.block.yes" : "messages.end.yes")}
-            </AlertDialogAction>
+            </Button>
           </PanelFooter>
-        </AlertDialogContent>
+        </DialogContent>
       ) : null}
-    </AlertDialog>
+    </Dialog>
   );
 }
 

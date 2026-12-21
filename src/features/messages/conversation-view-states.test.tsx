@@ -454,6 +454,9 @@ describe("the conversation's menu, the warning and the saved replies (LX1 part 3
     const small = draw();
     expect(await menuItems()).toEqual(["Archive", "Report", "Block", "End conversation"]);
     expect(screen.getByTestId("conversation-menu-sheet")).toHaveAttribute("data-phone", "sheet");
+    expect(screen.getByTestId("conversation-menu-sheet")).toHaveTextContent(
+      "Choose what to do with this conversation.",
+    );
     expect(screen.queryByRole("menu")).toBeNull();
     small.unmount();
     phone.value = false;
@@ -522,7 +525,7 @@ describe("the conversation's menu, the warning and the saved replies (LX1 part 3
   it("MMNU-6 Block from the menu asks first; after Yes the conversation reads again and the composer's place says You blocked this person uf:S24.17", async () => {
     draw();
     await choose("Block");
-    const confirm = await screen.findByRole("alertdialog", { name: "Block Abebe Motors?" });
+    const confirm = await screen.findByRole("dialog", { name: "Block Abebe Motors?" });
     expect(screen.getByTestId("message-composer")).toBeInTheDocument();
     service.readMessages.mockResolvedValue(
       read(conversationMessages, { open: false, blockedByMe: true }),
@@ -539,7 +542,7 @@ describe("the conversation's menu, the warning and the saved replies (LX1 part 3
   it("MMNU-7 End conversation from the menu asks first; after Yes the conversation reads again and draws the closed line in the composer's place uf:S24.17", async () => {
     draw();
     await choose("End conversation");
-    const confirm = await screen.findByRole("alertdialog", { name: "End this conversation?" });
+    const confirm = await screen.findByRole("dialog", { name: "End this conversation?" });
     service.readMessages.mockResolvedValue(read(conversationMessages, { open: false }));
     fireEvent.click(within(confirm).getByRole("button", { name: "End conversation" }));
     await waitFor(() => expect(service.endConversation).toHaveBeenCalledWith(CONVERSATION_A));
