@@ -57,9 +57,8 @@ describe("the site origin in written addresses (INC-1440)", () => {
       );
       expect(found.filter(({ file }) => !allowances.has(file))).toEqual([]);
       // the two lines stand for files that read it: with nothing found, both are stale
-      expect(() => readAllowlist(ALLOWLIST, found.slice(0, 0), { permanent: true })).toThrow(
-        "stale allowance",
-      );
+      const none = found.map(({ file }) => file).slice(0, 0);
+      expect(() => readAllowlist(ALLOWLIST, none, { permanent: true })).toThrow("stale allowance");
     },
   );
 
