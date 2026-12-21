@@ -132,7 +132,7 @@ Browser runs, locally, from this computer's shell, against ethio-staging through
 
 J-audit (`e2e/**` changed): J1 every planted row is a scratch row (the market from `scratchMarket()`, the code starts `e2e_`); J3 SCP-4's and SCP-6's markets are pushed to the file's `markets`, which `reapScreening` removes in `afterEach` with the market's policy rows; J4 SCP-4 reads the verdict's codes from the database (`verdictsOf`); J5 no locator; J6 no global list; J7 no `waitForTimeout`; J2, J8, J9 not touched; no `.first()`, no `test.only`, no new `skip`.
 
-What CI proves instead: every lane and the repeat lane run all the specs that import `e2e/helpers/screening-moves.ts` (directly or through another helper) and those that import `e2e/helpers/screening-paths.ts`, and the specs that import `e2e/helpers/rate-window.ts`; and SJA-13 and SST-12, which need the lane seed. The brief's COUNT commands give 19, 15 and 16 at its base (`git grep` at `5b734e704`: 19, 15, 16, equal to the brief); on the final tree they give 21, 17 and 16, because #237 added two importing specs, `e2e/messages-safety.spec.ts` and `e2e/messages-seller-tools.spec.ts` (`diff` of the two lists). I did not run those two specs.
+What CI proves instead: every lane and the repeat lane run all the specs that import `e2e/helpers/screening-moves.ts` (directly or through another helper) and those that import `e2e/helpers/screening-paths.ts`, and the specs that import `e2e/helpers/rate-window.ts`; and SJA-13 and SST-12, which need the lane seed. The brief's COUNT commands give 19, 15 and 16 at its base (`git grep` at `5b734e704`: 19, 15, 16, equal to the brief); on the final tree they give 21, 17 and 16, because #237 added two importing specs, `e2e/messages-safety.spec.ts` and `e2e/messages-seller-tools.spec.ts` (`diff` of the two lists). I did not run those two specs locally; CI's lanes ran them (§11).
 
 ## 6. K2 — siblings that bypass the mechanism
 
@@ -182,7 +182,72 @@ The base's CI (`git show origin/ci-evidence:docs/tracking/ci-status.md | head -6
 
 Two-step check: (1) the conclusion is SUCCESS; (2) the reported commit `f62e51cc29ad9686f9c6ae7afcb45d8e06cf1301` equals `git rev-parse origin/dev` at orient, so the line is current, not stale. Its lanes were skipped (the code tree was proven by run 50672740112); `e2e-last-failure.md` and `guards-last-failure.md` name no failure. `local-backend-proof.md` is the old non-gating file for `8ede104b9` (read, not judged). No red of an earlier turn to fix.
 
-This pull request's runs: PENDING at the time of the push; completed below.
+This pull request's run, [#240](https://github.com/tesfayekb/ethio-marketplace/pull/240), on the pushed head `a11f1cb45ae94a2a13504a591cb85e2a10805d07` (the code is unchanged since `fa5449001`; the report commit rides on it; it was pushed once, so this is the run of the last code commit). `gh pr checks 240 --watch --interval 60` exited 0; the list afterwards, pasted (`gh pr checks 240`, name — state (duration)), 47 lines: 45 `pass`, 2 `skipping`:
+
+```
+Analyze (actions) — pass (44s)
+Analyze (javascript-typescript) — pass (1m49s)
+Analyze (python) — pass (56s)
+Browse-path guard (no RBAC seam on the marketplace path, with self-test) — pass (10s)
+Build, typecheck, lint — pass (2m23s)
+Changed test files, each alone — pass (14s)
+CodeQL — pass (1s)
+Component tests — pass (11m34s)
+Dependency vulnerability audit (enforcing on high/critical) — pass (9s)
+E2E (Playwright, ethio-staging) — pass (30s)
+E2E lanes / Backend images (DEC-309) — pass (18s)
+E2E lanes / Lane 1 on temporary Supabase — pass (19m16s)
+E2E lanes / Lane 10 on temporary Supabase — pass (14m16s)
+E2E lanes / Lane 11 on temporary Supabase — pass (16m15s)
+E2E lanes / Lane 12 on temporary Supabase — pass (13m50s)
+E2E lanes / Lane 13 on temporary Supabase — pass (13m57s)
+E2E lanes / Lane 14 on temporary Supabase — pass (15m7s)
+E2E lanes / Lane 15 on temporary Supabase — pass (15m43s)
+E2E lanes / Lane 16 on temporary Supabase — pass (15m16s)
+E2E lanes / Lane 2 on temporary Supabase — pass (12m24s)
+E2E lanes / Lane 3 on temporary Supabase — pass (13m54s)
+E2E lanes / Lane 4 on temporary Supabase — pass (13m4s)
+E2E lanes / Lane 5 on temporary Supabase — pass (13m14s)
+E2E lanes / Lane 6 on temporary Supabase — pass (15m42s)
+E2E lanes / Lane 7 on temporary Supabase — pass (13m11s)
+E2E lanes / Lane 8 on temporary Supabase — pass (15m50s)
+E2E lanes / Lane 9 on temporary Supabase — pass (14m43s)
+E2E lanes / Lane email on temporary Supabase — pass (4m35s)
+E2E lanes / Lane repeat on temporary Supabase — pass (21m6s)
+E2E lanes / Lane smoke on temporary Supabase — pass (8m56s)
+E2E lanes / Lane webkit on temporary Supabase — pass (16m34s)
+E2E lanes / Summarize temporary backend lanes — pass (13s)
+E2E preflight (migration parity, staging) — pass (16s)
+First-paint bundle budget (gzipped ceiling) — pass (24s)
+Gitleaks secrets scan — pass (12s)
+Hardcoded string scan (enforcing) — pass (8s)
+Import gate guard (with self-test) — pass (10s)
+Listing-write seam guard (with self-test) — pass (8s)
+Lovable branch guard (DEC-413) — skipping (0)
+Lovable branch guard ran (INC-1460) — pass (8s)
+Marketplace weight guard (no heavy deps on the first-paint path) — pass (6s)
+Migration linter (with self-test) — pass (1m18s)
+Promote to main (fast-forward on green) — skipping (0)
+Scope (docs-only push, DEC-365) — pass (10s)
+Semgrep (enforcing on ERROR) — pass (4m24s)
+Semgrep OSS — pass (4s)
+i18n used-on map is fresh (U4i ②) — pass (26s)
+```
+
+The two `skipping` are the Lovable branch guard (it judges Lovable's branch; `Lovable branch guard ran (INC-1460)` passes) and `Promote to main`, which runs only on `dev`. All sixteen numbered lanes, smoke, email, webkit and the repeat lane ran and passed, so the 21 specs on this tree that import the changed helpers (the brief's COUNT command), SJA-13 and SST-12 (the lane-seed tests) and the two specs I did not run locally, `e2e/messages-safety.spec.ts` and `e2e/messages-seller-tools.spec.ts`, were run by CI. `Component tests` (the whole unit suite) passed on this tree, without the unhandled error my local whole-suite run printed (§13, finding 1). The bundle budget job passed, so the `/admin/notices` NOTE did not become a failure. No red; no re-run.
+
+`git show origin/ci-evidence:docs/tracking/branches/cursor/stage2-1642/ci-status.md | head -6`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `a11f1cb45ae94a2a13504a591cb85e2a10805d07` (short `a11f1cb`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-21T00:17:40Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50697458360
+```
+
+Two-step check: (1) the conclusion is SUCCESS; (2) the reported commit equals `git rev-parse HEAD` of the branch (`a11f1cb45ae94a2a13504a591cb85e2a10805d07`), so it is current. The next line of that file reads `Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-c85b1fc4fa20… (0 read)`: the lanes were not skipped, they ran. That branch's `e2e-last-failure.md` reads `last E2E run 50697458360 passed` with `Commit: 2d32e544bf8ae2dbc7a8d0dae5dc7c154cf2c895`, a sha that is not on the branch: it is the pull request's test-merge commit (`git fetch origin refs/pull/240/merge` gives that sha; its parents are `f62e51cc2…` (dev) and `a11f1cb45…` (the head) and its tree `4acd13718ffbdddcfaef97dcc0ca86616de53bb6` equals the head's tree), so the browser lanes ran on exactly the tree this report's review line names, with dev as it was. `guards-last-failure.md` for the branch: `No failed build/guard jobs in this run.`
 
 ## 12. Limits
 
@@ -190,14 +255,14 @@ This pull request's runs: PENDING at the time of the push; completed below.
 - That a refusal naming no rule is held for a person is the decision's database file, lane L1642 (Lovable); INC-1900's census CF-HELPERS-20 is lane L1642's. Neither is in this task.
 - The message judges' new version stamps the messages judged after the Publish (`screening_message_first:2`); no database row reads it.
 - No runtime red was made for INC-1900 (it needs a start in the last 150 s of a clock hour; the brief asks none). The census of the other 20 spec files' bodies for a fixed limit after a helper was not read line by line here (§4).
-- A whole-suite `bun run test:unit` run ended `Errors  1 error`, exit 1, from `src/features/posting/map/map-pin-dropper-offline.test.tsx` (§13). I did not run it again to see it go away (a local failure is fixed at its cause or named, never retried); I did run that one file alone twice (`2 passed`, no error). `bun run checks`' `component-tests`, on the same tree, passed. Whether `dev` shows the same error I did not prove (no base build of the unit suite was made).
+- A whole-suite `bun run test:unit` run ended `Errors  1 error`, exit 1, from `src/features/posting/map/map-pin-dropper-offline.test.tsx` (§13). I did not run it again to see it go away (a local failure is fixed at its cause or named, never retried); I did run that one file alone twice (`2 passed`, no error). `bun run checks`' `component-tests`, on the same tree, passed, and so did CI's `Component tests` job on this pull request (§11). Whether `dev` shows the same error I did not prove (no base build of the unit suite was made).
 - `bun run checks` printed `NOTE   NEAR /admin/notices 318.6 / 319 KiB, grew +0.3 since 5b734e70` (DEC-296's near band; the job passes locally). This diff reaches no client asset (§4 chunk-graph), so the growth is in code that arrived on `dev` since the base; I did not build the base to compare, and CI's `bundle-budget` job judges.
-- The browser runs went to ethio-staging from this computer's shell; CI's temporary backends run the same specs and the lane-seed tests (SJA-13, SST-12), which I could not run. The server's own log was not opened apart from each run's output.
+- The browser runs went to ethio-staging from this computer's shell; CI's temporary backends ran the same specs and the lane-seed tests (SJA-13, SST-12), which I could not run, and passed (§11). The server's own log was not opened apart from each run's output.
 - Scratch copies and logs this turn made are under `/tmp/ethio-scratch/cursor-stage2-1642/` (the red-first and green logs, the four whole-spec logs, `checks.log`, the two laws logs, `unit-all.log`, `rv.ts`, the pre-copied data file); they are the operator's to remove.
 
 ## 13. Findings
 
-1. `src/features/posting/map/map-pin-dropper-offline.test.tsx`: in a whole-suite run an unhandled `TypeError: Failed to execute 'dispatchEvent' on 'EventTarget': parameter 1 is not of type 'Event'` is raised from `node_modules/@radix-ui/react-focus-scope/dist/index.mjs:92` (a timer that fires after the test's jsdom window is gone) and makes `bun run test:unit` exit 1 with every test green. The file passes alone. Not in this lane's scope and not on a path it changed; to be tracked as its own item (rule 10: no known-error debt).
+1. `src/features/posting/map/map-pin-dropper-offline.test.tsx`: in a whole-suite run an unhandled `TypeError: Failed to execute 'dispatchEvent' on 'EventTarget': parameter 1 is not of type 'Event'` is raised from `node_modules/@radix-ui/react-focus-scope/dist/index.mjs:92` (a timer that fires after the test's jsdom window is gone) and makes `bun run test:unit` exit 1 with every test green. The file passes alone, and CI's `Component tests` job passed on this tree; so it shows under the local whole-suite command's load. Not in this lane's scope and not on a path it changed; to be tracked as its own item (rule 10: no known-error debt).
 2. `e2e/helpers/screening-paths.ts:134` and `:163` (`plantVerdict`, `plantRefusals`) and `e2e/screening-pipeline.spec.ts:868` (a second local `refusedAd`): §6. A plain duplicate and a fixture insert, not defects of this change.
 3. A rule that misled me: rule 00 forbids `commit --amend` only after a push, but the hook refuses it before one too (departure 4), so a subject over 72 characters cannot be repaired once committed. Either the rule should say amend is never available, or the hook should allow it before a push.
 4. The brief's STEP 3 "open the pull request … FIRST, then ONE push" cannot be done in that order (departure 5), and STEP 4's "no Publish" disagrees with LIMITS (departure 6).
