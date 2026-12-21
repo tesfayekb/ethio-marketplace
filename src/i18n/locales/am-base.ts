@@ -211,6 +211,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "adPage.contact.rateLimitedWhen": "ዛሬ ብዙ ግንኙነቶችን ተመልክተዋል። {when} እንደገና ይሞክሩ።",
   "adPage.contact.failed": "ግንኙነቱን መጫን አልተቻለም — እንደገና ይሞክሩ።",
   "adPage.contact.paused": "ግንኙነቶችን ማሳየት ለጊዜው ተዘግቷል — ትንሽ ቆይተው እንደገና ይሞክሩ።",
+  "adPage.contact.held": "አካውንትዎ ስለ መልእክቶች ማስጠንቀቂያ ሲኖረው የግንኙነት መረጃዎችን ማየት አይችሉም።",
   "adPage.contact.whatsappText": "በ ethio.com ማስታወቂያዎ ፍላጎት አለኝ፦ {url}",
   "adPage.contact.link": "ሻጩን ያግኙ",
   "adPage.save.add": "አስቀምጥ",

@@ -598,4 +598,18 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.notices.kinds.guide.how":
     "ቅድሚያ ይምረጡ ወይም ማብሪያ ይቀይሩ። እያንዳንዱ ለውጥ ባለ ሁለት ደረጃ ማረጋገጫዎን ይጠይቃል፣ በኦዲት መዝገብም ይቀመጣል። አንድ ቡድን ብቻ ለማሳየት ማጣሪያዎችን ይጠቀሙ። እዚህ ምንም አይጨመርም፣ አይወገድም።",
   "admin.notices.kinds.guide.next": "የሠራተኞችን ማሳወቂያዎች ለማንበብ ማሳወቂያዎችን ይክፈቱ።",
+  "accountMessages.guide.what": "ከሻጮች ጋር ያደረጓቸው ውይይቶች፣ አዲሱ መልእክት መጀመሪያ።",
+  "accountMessages.guide.part.row": "እያንዳንዱ ረድፍ ማስታወቂያውን፣ የሻጩን ስም እና ያላነበቧቸውን መልእክቶች ብዛት ያሳያል።",
+  "accountMessages.guide.part.conversation":
+    "ለማንበብ እና ለመጻፍ ረድፉን ይክፈቱ። ከላይ ያለው ማስታወሻ ደህንነትዎን እንዴት እንደሚጠብቁ ይነግርዎታል።",
+  "accountMessages.guide.part.archived": "«ማህደር» ወደ ጎን ያስቀመጧቸውን ውይይቶች ያሳያል።",
+  "accountMessages.guide.how": "ከመልእክቶቹ በታች ባለው ሳጥን ውስጥ ይጻፉ እና «ይላኩ»ን ይጫኑ።",
+  "accountMessages.guide.next": "ሁሉንም ማስታወቂያዎች ይመልከቱ።",
+  "sellerMessages.guide.what": "ስለ ማስታወቂያዎችዎ ከገዢዎች ጋር ያደረጓቸው ውይይቶች፣ አዲሱ መልእክት መጀመሪያ።",
+  "sellerMessages.guide.part.row": "እያንዳንዱ ረድፍ ማስታወቂያውን፣ የገዢውን ስም እና ያላነበቧቸውን መልእክቶች ብዛት ያሳያል።",
+  "sellerMessages.guide.part.conversation":
+    "ለማንበብ እና ለመመለስ ረድፉን ይክፈቱ። ከላይ ያለው ማስታወሻ ደህንነትዎን እንዴት እንደሚጠብቁ ይነግርዎታል።",
+  "sellerMessages.guide.part.archived": "«ማህደር» ወደ ጎን ያስቀመጧቸውን ውይይቶች ያሳያል።",
+  "sellerMessages.guide.how": "ከመልእክቶቹ በታች ባለው ሳጥን ውስጥ ይጻፉ እና «ይላኩ»ን ይጫኑ።",
+  "sellerMessages.guide.next": "«የእኔ ማስታወቂያዎች»ን ይክፈቱ።",
 };
