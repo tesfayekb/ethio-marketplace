@@ -106,9 +106,10 @@ function judgeText(command: string, depth: number): RefusalRule | null {
 }
 
 /**
- * The one function: a refusal with the rule that fired, or nothing. `review` answers whether the
- * report holds the self-review of the tree a push would send (INC-1513); the hook's entry passes
- * the repository's own (`readPushReview`), and it is asked only of a push that passed every other
+ * The one function: a refusal with the rule that fired, or nothing. `review` answers, for each
+ * refspec of a push (its source and its destination, INC-1607), whether the report holds the
+ * self-review of the tree that refspec would send (INC-1513); the hook's entry passes the
+ * repository's own (`readPushReview`), and it is asked only of a push that passed every other
  * form's test. The default, a review that always stands, is for the tests of the other families.
  */
 export function judgeCommand(

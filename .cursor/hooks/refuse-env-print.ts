@@ -31,9 +31,10 @@
  * project's scripts). Everything else passes. The hook judges the command typed, not what a
  * script it names runs.
  *
- * INC-1513 — the allowed push is one more test: the lane's report at HEAD must hold the
- * self-review line of the tree the push sends (rule 80), else the rule `push-unreviewed` refuses it
- * (`readPushReview`, judge-git.ts; the entry reads it from the repository here, the tests plant it).
+ * INC-1513 — the allowed push is one more test: the report of the pushed branch, read at the commit
+ * the push sends and never at HEAD (INC-1607), must hold the self-review line of the tree the push
+ * sends (rule 80), else the rule `push-unreviewed` refuses it (`readPushReview`, judge-git.ts; the
+ * entry reads it from the repository here, the tests plant it).
  */
 import { readFileSync } from "node:fs";
 import { hookAnswer } from "./answer";
