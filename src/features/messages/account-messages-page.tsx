@@ -1,11 +1,9 @@
-import { getRouteApi } from "@tanstack/react-router";
+import { useSearch } from "@tanstack/react-router";
 
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { useI18n } from "@/i18n";
 
 import { MessagesPage } from "./messages-page";
-
-const route = getRouteApi("/account_/messages");
 
 /** The page's Guide: a row and its unread count, a conversation and its note, Archived; texts under `accountMessages.guide.*`. */
 const GUIDE: BlockGuideSpec = { prefix: "accountMessages", next: { to: "/" } };
@@ -21,7 +19,7 @@ const GUIDE_PARTS: readonly GuidePart[] = [
  */
 export function AccountMessagesPage() {
   const { t } = useI18n();
-  const { c } = route.useSearch();
+  const { c } = useSearch({ from: "/account_/messages" });
   return (
     <MessagesPage
       role="buyer"
