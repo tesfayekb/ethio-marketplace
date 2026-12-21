@@ -55,6 +55,25 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(en["settings.seller"]).toBe("Seller settings");
   });
 
+  it("PNL-5 Account and Seller Centre each hold one Messages row at its own page, the page's one row, with no count beside it (LX1 part 1, INC-1689, INC-1693) uf:S6b.10", () => {
+    for (const [panel, id, path] of [
+      ["account", "ac-messages", "/account/messages"],
+      ["my-listings", "ml-messages", "/my-listings/messages"],
+    ] as const) {
+      const rows = PANELS[panel].items.filter((item) => item.labelKey === "nav.messages");
+      expect(rows).toEqual([expect.objectContaining({ id, path })]);
+      expect(rows[0]?.unseen).toBeUndefined();
+      expect(rows[0]?.alert).toBeUndefined();
+      // The address under `?c=` is the same pathname: the row is the page's one row.
+      expect(PANELS[panel].items.filter((item) => item.path === path)).toHaveLength(1);
+      expect(panelRowAt(path)?.id).toBe(id);
+    }
+    const account = PANELS.account.items.map((item) => item.id);
+    expect(account.indexOf("ac-messages")).toBeGreaterThan(account.indexOf("ac-saved"));
+    expect(account.indexOf("ac-notifications")).toBe(account.indexOf("ac-messages") + 1);
+    expect(en["nav.messages"]).toBe("Messages");
+  });
+
   it("PNL-3 a panel and its notice word map both ways; Marketplace has none", () => {
     expect(noticePanelOf("marketplace")).toBeNull();
     for (const [panel, word] of [

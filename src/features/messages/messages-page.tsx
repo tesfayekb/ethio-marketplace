@@ -1,0 +1,166 @@
+import { useQueryClient } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { useCallback, useState, type ReactNode } from "react";
+
+import { PageHeader } from "@/components/layout/page-header";
+import { PageShell } from "@/components/layout/page-shell";
+import { Button } from "@/components/ui/button";
+import { useNoticePages } from "@/features/notices/use-notice-pages";
+import { useI18n, type MessageKey } from "@/i18n";
+import { cn } from "@/lib/utils";
+
+import { ConversationList } from "./conversation-list";
+import type { MessagesPath } from "./conversation-row";
+import { ConversationView } from "./conversation-view";
+import { MESSAGES_KEY, conversationsKey } from "./message-keys";
+import { readConversations, type ConversationRole } from "./messages-service";
+
+type PanelWords = Readonly<{
+  path: MessagesPath;
+  testid: string;
+  empty: MessageKey;
+  /** The empty inbox's one next step, in its panel's own words. */
+  step: Readonly<{ to: "/" | "/my-listings"; label: MessageKey }>;
+}>;
+
+const PANELS: Readonly<Record<ConversationRole, PanelWords>> = {
+  buyer: {
+    path: "/account/messages",
+    testid: "account-messages-page",
+    empty: "messages.empty.account",
+    step: { to: "/", label: "nav.allListings" },
+  },
+  seller: {
+    path: "/my-listings/messages",
+    testid: "seller-messages-page",
+    empty: "messages.empty.selling",
+    step: { to: "/my-listings", label: "nav.myListings" },
+  },
+};
+
+/** Each inbox's reader, stable across renders: Show more depends on it. */
+const READERS = {
+  buyer: {
+    kept: (before: string | null) => readConversations("buyer", false, before),
+    archived: (before: string | null) => readConversations("buyer", true, before),
+  },
+  seller: {
+    kept: (before: string | null) => readConversations("seller", false, before),
+    archived: (before: string | null) => readConversations("seller", true, before),
+  },
+} as const;
+
+/**
+ * LX1 part 1 (INC-1689) — ONE PANEL'S MESSAGES PAGE, for Account (as the buyer) and Seller Centre
+ * (as the seller): the inbox and, when the address names one (`?c=`), its conversation. On a phone
+ * the conversation takes the list's place, with "All messages" back to the page without `c`; from
+ * 768 px the two sit side by side, and without `c` the conversation's place asks to choose one.
+ * Archived is a filter of the list; the inbox reads again when the window gets the focus back.
+ */
+export function MessagesPage({
+  role,
+  conversation,
+  guide,
+}: {
+  role: ConversationRole;
+  /** The conversation the address names, or null. */
+  conversation: string | null;
+  guide: ReactNode;
+}) {
+  const { t } = useI18n();
+  const panel = PANELS[role];
+  const [archived, setArchived] = useState(false);
+  const list = useNoticePages(
+    conversationsKey(role, archived),
+    READERS[role][archived ? "archived" : "kept"],
+  );
+  const client = useQueryClient();
+  const onChanged = useCallback(() => {
+    void client.invalidateQueries({ queryKey: MESSAGES_KEY });
+  }, [client]);
+  const head =
+    conversation === null
+      ? null
+      : (list.items.find((row) => row.conversation === conversation) ?? null);
+  const open = conversation !== null;
+  return (
+    <PageShell as="main" width="wide" data-testid={panel.testid}>
+      <PageHeader title={t("nav.messages")} guide={guide} />
+      <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:gap-6">
+        <section
+          data-testid="messages-inbox"
+          aria-label={t("nav.messages")}
+          className={cn("min-w-0", open && "hidden md:block")}
+        >
+          <Button
+            type="button"
+            variant={archived ? "default" : "outline"}
+            size="touch"
+            aria-pressed={archived}
+            data-testid="messages-archived"
+            className="mb-3"
+            onClick={() => setArchived((now) => !now)}
+          >
+            {t("messages.filter.archived")}
+          </Button>
+          <ConversationList
+            items={list.items}
+            next={list.next}
+            loading={list.loading}
+            error={list.error}
+            onRetry={list.onRetry}
+            onMore={list.onMore}
+            moreLoading={list.moreLoading}
+            to={panel.path}
+            current={conversation}
+            empty={
+              archived ? (
+                <p className="text-sm text-muted-foreground">{t("messages.empty.archived")}</p>
+              ) : (
+                <div className="space-y-2 text-sm">
+                  <p className="text-muted-foreground">{t(panel.empty)}</p>
+                  <Link
+                    to={panel.step.to}
+                    data-testid="messages-empty-step"
+                    className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+                  >
+                    {t(panel.step.label)}
+                  </Link>
+                </div>
+              )
+            }
+          />
+        </section>
+        <section
+          data-testid="messages-conversation"
+          className={cn("min-w-0", !open && "hidden md:block")}
+        >
+          {conversation === null ? (
+            <p data-testid="messages-pick" className="text-sm text-muted-foreground">
+              {t("messages.pick")}
+            </p>
+          ) : (
+            <>
+              <Link
+                to={panel.path}
+                data-testid="messages-back"
+                className="mb-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4 md:hidden"
+              >
+                {t("messages.back")}
+              </Link>
+              <ConversationView
+                key={conversation}
+                conversation={conversation}
+                head={head}
+                listPath={panel.path}
+                onChanged={onChanged}
+              />
+            </>
+          )}
+        </section>
+      </div>
+    </PageShell>
+  );
+}
+
+export default MessagesPage;

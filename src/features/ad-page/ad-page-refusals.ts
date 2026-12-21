@@ -52,6 +52,8 @@ export const CONTACT_REFUSALS = {
     listingNotAvailable: "failure.gone",
     // Cursor bundle C2a — staff paused contact reveals for now (`paused:reveals`).
     paused: "adPage.contact.paused",
+    // LX1 part 1 (DEC-710) — the viewer's own live strike on the messaging track holds contacts.
+    contactHeld: "adPage.contact.held",
   },
   when: { rateLimited: "adPage.contact.rateLimitedWhen" },
   generic: "adPage.contact.failed",
@@ -62,7 +64,6 @@ export const CONTACT_REFUSALS = {
     acceptanceRequired: "handled elsewhere: the ad page sends the person to the acceptance screen (certifyRefusal)";
     unknownDial: "met only when a screening dial's site row is missing from the dials list, a configuration fault the button words as not shown";
   };
-  owed: { contactHeld: "INC-1307" };
 }>;
 
 /**
@@ -106,6 +107,7 @@ export type ContactRefusal =
   | "listingNotAvailable"
   | "acceptanceRequired"
   | "paused"
+  | "contactHeld"
   | "failed";
 
 /** A reveal refused: an error from the shell or one of the two answers the body returns. */
@@ -116,6 +118,7 @@ export function contactRefusal(failure: unknown): ContactRefusal {
   if (key === CONTACT_REFUSALS.words.sellersCapReached) return "sellersCapReached";
   // INC-1390 (L5 Part C) — staff paused contact reveals (`paused:reveals`): its own words.
   if (key === CONTACT_REFUSALS.words.paused) return "paused";
+  if (key === CONTACT_REFUSALS.words.contactHeld) return "contactHeld";
   return key === CONTACT_REFUSALS.words.rateLimited ? "rateLimited" : "failed";
 }
 

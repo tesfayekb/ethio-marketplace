@@ -665,4 +665,21 @@ export const enGuide = {
   "admin.notices.kinds.guide.how":
     "Choose a priority or turn a switch. Each change asks for your second factor and is kept in the audit log. Use Filters to show one group. Nothing here is added or removed.",
   "admin.notices.kinds.guide.next": "Open Notifications to read the staff notices.",
+  "accountMessages.guide.what": "Your conversations with sellers, newest message first.",
+  "accountMessages.guide.part.row":
+    "Each row shows the ad, the seller's name and how many messages you have not read.",
+  "accountMessages.guide.part.conversation":
+    "Open a row to read and write. A note at the top says how to stay safe.",
+  "accountMessages.guide.part.archived": "Archived shows the conversations you set aside.",
+  "accountMessages.guide.how": "Write in the box under the messages and press Send.",
+  "accountMessages.guide.next": "Browse all listings",
+  "sellerMessages.guide.what":
+    "Your conversations with buyers about your ads, newest message first.",
+  "sellerMessages.guide.part.row":
+    "Each row shows the ad, the buyer's name and how many messages you have not read.",
+  "sellerMessages.guide.part.conversation":
+    "Open a row to read and reply. A note at the top says how to stay safe.",
+  "sellerMessages.guide.part.archived": "Archived shows the conversations you set aside.",
+  "sellerMessages.guide.how": "Write in the box under the messages and press Send.",
+  "sellerMessages.guide.next": "Open My listings",
 } as const;

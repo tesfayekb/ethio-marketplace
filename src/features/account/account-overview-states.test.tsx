@@ -209,3 +209,52 @@ describe("UF-1 the account overview", () => {
     }
   });
 });
+
+/**
+ * INC-1692 — each of the four reads is caught to its own failure: the notice says the reason of
+ * the read that failed, and nothing rejects out of the page (FCR-30's page error).
+ */
+describe("AOV the account overview's reads fail one by one (INC-1692)", () => {
+  it("AOV-1 only the seller line fails: the notice draws with that read's reason uf:S11.1", async () => {
+    readSellerReview.mockRejectedValue(readFailed("route 503", 503));
+    draw();
+    const notice = await screen.findByTestId("account-overview-failed");
+    expect(notice).toHaveTextContent(en["account.overview.loadError"]);
+    expect(notice).toHaveAttribute("data-failure-class", "server 503");
+    expect(screen.queryByTestId("account-profile-card")).toBeNull();
+  });
+
+  it("AOV-2 only the listings read fails: the notice draws with that read's reason and no rejection goes unhandled uf:S11.1", async () => {
+    const unhandled: unknown[] = [];
+    const onUnhandled = (reason: unknown) => unhandled.push(reason);
+    process.on("unhandledRejection", onUnhandled);
+    try {
+      readMyListings.mockRejectedValue(readFailed("route 503", 503));
+      draw();
+      const notice = await screen.findByTestId("account-overview-failed");
+      expect(notice).toHaveAttribute("data-failure-class", "server 503");
+      // A rejection out of the effect is reported a turn of the loop later.
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      expect(unhandled).toEqual([]);
+    } finally {
+      process.off("unhandledRejection", onUnhandled);
+    }
+  });
+
+  it("AOV-3 the session and the profile failing alone each draw their own reason uf:S11.1", async () => {
+    maybeSingle.mockResolvedValue({ data: null, error: readFailed("route 500", 500) });
+    const first = draw();
+    expect(await screen.findByTestId("account-overview-failed")).toHaveAttribute(
+      "data-failure-class",
+      "server 500",
+    );
+    first.unmount();
+    maybeSingle.mockResolvedValue({ data: profile, error: null });
+    session.mockResolvedValue({ failed: true, session: null });
+    draw();
+    expect(await screen.findByTestId("account-overview-failed")).toHaveAttribute(
+      "data-failure-reason",
+      "network",
+    );
+  });
+});

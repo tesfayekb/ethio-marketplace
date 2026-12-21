@@ -39,4 +39,3 @@ family src/features/admin-monetisation/monetisation-refusals.ts#MONETISATION_REF
 family src/features/admin/import-dialog.tsx#family | the merge at the call of three typed families: the consoles' shared words, the import's and the console's own | permanent
 # DOORS-23 (cursor-bundle-8c-2b, INC-1339) — a gone code (status 404 in refusalStatus) a family leaves to its generic words. Each is a family outside this lane's scope; its words are `failure.gone` (the notice's own, as Save's family words listingNotAvailable) and the fix is that family's own turn (listed in the report, §13).
 # cursor-stage3-x1 (DEC-704) — the ladder's refusal of a contact while a strike lasts; its words are the ad page's own turn (STEP 5).
-owed contactHeld reveal_listing_contact | words owed | INC-1307

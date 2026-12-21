@@ -25,6 +25,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as TermsRouteImport } from './routes/terms'
 import { Route as WhyRefusedRouteImport } from './routes/why-refused'
 import { Route as AccountLegalRouteImport } from './routes/account_.legal'
+import { Route as AccountMessagesRouteImport } from './routes/account_.messages'
 import { Route as AccountNotificationsRouteImport } from './routes/account_.notifications'
 import { Route as AccountSavedRouteImport } from './routes/account_.saved'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
@@ -68,6 +69,7 @@ import { Route as LegalKindRouteImport } from './routes/legal.$kind'
 import { Route as LegalAcceptRouteImport } from './routes/legal.accept'
 import { Route as LegalPublishingRouteImport } from './routes/legal.publishing'
 import { Route as MyListingsListingIdRouteImport } from './routes/my-listings_.$listingId'
+import { Route as MyListingsMessagesRouteImport } from './routes/my-listings_.messages'
 import { Route as MyListingsNotificationsRouteImport } from './routes/my-listings_.notifications'
 import { Route as MyListingsSettingsRouteImport } from './routes/my-listings_.settings'
 import { Route as PostListingIdRouteImport } from './routes/post_.$listingId'
@@ -206,6 +208,11 @@ const WhyRefusedRoute = WhyRefusedRouteImport.update({
 const AccountLegalRoute = AccountLegalRouteImport.update({
   id: '/account_/legal',
   path: '/account/legal',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountMessagesRoute = AccountMessagesRouteImport.update({
+  id: '/account_/messages',
+  path: '/account/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountNotificationsRoute = AccountNotificationsRouteImport.update({
@@ -421,6 +428,11 @@ const LegalPublishingRoute = LegalPublishingRouteImport.update({
 const MyListingsListingIdRoute = MyListingsListingIdRouteImport.update({
   id: '/my-listings_/$listingId',
   path: '/my-listings/$listingId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MyListingsMessagesRoute = MyListingsMessagesRouteImport.update({
+  id: '/my-listings_/messages',
+  path: '/my-listings/messages',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MyListingsNotificationsRoute = MyListingsNotificationsRouteImport.update({
@@ -745,6 +757,7 @@ export interface FileRoutesByFullPath {
   '/terms': typeof TermsRoute
   '/why-refused': typeof WhyRefusedRoute
   '/account/legal': typeof AccountLegalRoute
+  '/account/messages': typeof AccountMessagesRoute
   '/account/notifications': typeof AccountNotificationsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
@@ -787,6 +800,7 @@ export interface FileRoutesByFullPath {
   '/legal/accept': typeof LegalAcceptRoute
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
+  '/my-listings/messages': typeof MyListingsMessagesRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
   '/my-listings/settings': typeof MyListingsSettingsRoute
   '/post/$listingId': typeof PostListingIdRoute
@@ -864,6 +878,7 @@ export interface FileRoutesByTo {
   '/terms': typeof TermsRoute
   '/why-refused': typeof WhyRefusedRoute
   '/account/legal': typeof AccountLegalRoute
+  '/account/messages': typeof AccountMessagesRoute
   '/account/notifications': typeof AccountNotificationsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
@@ -906,6 +921,7 @@ export interface FileRoutesByTo {
   '/legal/accept': typeof LegalAcceptRoute
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings/$listingId': typeof MyListingsListingIdRoute
+  '/my-listings/messages': typeof MyListingsMessagesRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
   '/my-listings/settings': typeof MyListingsSettingsRoute
   '/post/$listingId': typeof PostListingIdRoute
@@ -985,6 +1001,7 @@ export interface FileRoutesById {
   '/terms': typeof TermsRoute
   '/why-refused': typeof WhyRefusedRoute
   '/account_/legal': typeof AccountLegalRoute
+  '/account_/messages': typeof AccountMessagesRoute
   '/account_/notifications': typeof AccountNotificationsRoute
   '/account_/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
@@ -1027,6 +1044,7 @@ export interface FileRoutesById {
   '/legal/accept': typeof LegalAcceptRoute
   '/legal/publishing': typeof LegalPublishingRoute
   '/my-listings_/$listingId': typeof MyListingsListingIdRoute
+  '/my-listings_/messages': typeof MyListingsMessagesRoute
   '/my-listings_/notifications': typeof MyListingsNotificationsRoute
   '/my-listings_/settings': typeof MyListingsSettingsRoute
   '/post_/$listingId': typeof PostListingIdRoute
@@ -1107,6 +1125,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-refused'
     | '/account/legal'
+    | '/account/messages'
     | '/account/notifications'
     | '/account/saved'
     | '/admin/ai'
@@ -1149,6 +1168,7 @@ export interface FileRouteTypes {
     | '/legal/accept'
     | '/legal/publishing'
     | '/my-listings/$listingId'
+    | '/my-listings/messages'
     | '/my-listings/notifications'
     | '/my-listings/settings'
     | '/post/$listingId'
@@ -1226,6 +1246,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-refused'
     | '/account/legal'
+    | '/account/messages'
     | '/account/notifications'
     | '/account/saved'
     | '/admin/ai'
@@ -1268,6 +1289,7 @@ export interface FileRouteTypes {
     | '/legal/accept'
     | '/legal/publishing'
     | '/my-listings/$listingId'
+    | '/my-listings/messages'
     | '/my-listings/notifications'
     | '/my-listings/settings'
     | '/post/$listingId'
@@ -1346,6 +1368,7 @@ export interface FileRouteTypes {
     | '/terms'
     | '/why-refused'
     | '/account_/legal'
+    | '/account_/messages'
     | '/account_/notifications'
     | '/account_/saved'
     | '/admin/ai'
@@ -1388,6 +1411,7 @@ export interface FileRouteTypes {
     | '/legal/accept'
     | '/legal/publishing'
     | '/my-listings_/$listingId'
+    | '/my-listings_/messages'
     | '/my-listings_/notifications'
     | '/my-listings_/settings'
     | '/post_/$listingId'
@@ -1467,6 +1491,7 @@ export interface RootRouteChildren {
   TermsRoute: typeof TermsRoute
   WhyRefusedRoute: typeof WhyRefusedRoute
   AccountLegalRoute: typeof AccountLegalRoute
+  AccountMessagesRoute: typeof AccountMessagesRoute
   AccountNotificationsRoute: typeof AccountNotificationsRoute
   AccountSavedRoute: typeof AccountSavedRoute
   ApiErrorReportsRoute: typeof ApiErrorReportsRoute
@@ -1487,6 +1512,7 @@ export interface RootRouteChildren {
   LegalAcceptRoute: typeof LegalAcceptRoute
   LegalPublishingRoute: typeof LegalPublishingRoute
   MyListingsListingIdRoute: typeof MyListingsListingIdRoute
+  MyListingsMessagesRoute: typeof MyListingsMessagesRoute
   MyListingsNotificationsRoute: typeof MyListingsNotificationsRoute
   MyListingsSettingsRoute: typeof MyListingsSettingsRoute
   PostListingIdRoute: typeof PostListingIdRoute
@@ -1638,6 +1664,13 @@ declare module '@tanstack/react-router' {
       path: '/account/legal'
       fullPath: '/account/legal'
       preLoaderRoute: typeof AccountLegalRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/messages': {
+      id: '/account_/messages'
+      path: '/account/messages'
+      fullPath: '/account/messages'
+      preLoaderRoute: typeof AccountMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account_/notifications': {
@@ -1939,6 +1972,13 @@ declare module '@tanstack/react-router' {
       path: '/my-listings/$listingId'
       fullPath: '/my-listings/$listingId'
       preLoaderRoute: typeof MyListingsListingIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/my-listings_/messages': {
+      id: '/my-listings_/messages'
+      path: '/my-listings/messages'
+      fullPath: '/my-listings/messages'
+      preLoaderRoute: typeof MyListingsMessagesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-listings_/notifications': {
@@ -2491,6 +2531,7 @@ const rootRouteChildren: RootRouteChildren = {
   TermsRoute: TermsRoute,
   WhyRefusedRoute: WhyRefusedRoute,
   AccountLegalRoute: AccountLegalRoute,
+  AccountMessagesRoute: AccountMessagesRoute,
   AccountNotificationsRoute: AccountNotificationsRoute,
   AccountSavedRoute: AccountSavedRoute,
   ApiErrorReportsRoute: ApiErrorReportsRoute,
@@ -2511,6 +2552,7 @@ const rootRouteChildren: RootRouteChildren = {
   LegalAcceptRoute: LegalAcceptRoute,
   LegalPublishingRoute: LegalPublishingRoute,
   MyListingsListingIdRoute: MyListingsListingIdRoute,
+  MyListingsMessagesRoute: MyListingsMessagesRoute,
   MyListingsNotificationsRoute: MyListingsNotificationsRoute,
   MyListingsSettingsRoute: MyListingsSettingsRoute,
   PostListingIdRoute: PostListingIdRoute,

@@ -232,6 +232,8 @@ export const enBase = {
   "adPage.contact.rateLimitedWhen": "You have looked up many contacts today. Try again {when}.",
   "adPage.contact.failed": "The contact could not be loaded — try again.",
   "adPage.contact.paused": "Showing contacts is closed for now — try again a little later.",
+  "adPage.contact.held":
+    "You can't see contact details while your account has a warning about messages.",
   "adPage.contact.whatsappText": "I'm interested in your ethio.com ad: {url}",
   "adPage.contact.link": "Contact seller",
   "adPage.save.add": "Save",

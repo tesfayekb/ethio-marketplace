@@ -1,9 +1,13 @@
 import { useQuery } from "@tanstack/react-query";
 import { useCallback, useRef, useState } from "react";
 
-import type { NoticePage } from "./notices-service";
+/**
+ * LX1 part 1 — the page this hook holds: its rows and the next page's mark. The notices' own page
+ * (with its unseen count) and a conversations page both fit it.
+ */
+export type ListPage<T> = Readonly<{ items: readonly T[]; next: string | null }>;
 
-type Held<T> = Readonly<{ stamp: number; pages: readonly NoticePage<T>[] }>;
+type Held<T> = Readonly<{ stamp: number; pages: readonly ListPage<T>[] }>;
 /** One shared empty list, so a render with no held page never builds a new array. */
 const NO_PAGES: readonly never[] = [];
 
@@ -21,7 +25,7 @@ const NO_PAGES: readonly never[] = [];
  */
 export function useNoticePages<T>(
   queryKey: readonly unknown[],
-  read: (before: string | null) => Promise<NoticePage<T>>,
+  read: (before: string | null) => Promise<ListPage<T>>,
   enabled = true,
 ) {
   const [held, setHeld] = useState<Held<T>>({ stamp: 0, pages: NO_PAGES });

@@ -146,3 +146,13 @@ it("ADRF-3 a reveal refused while staff paused reveals is its own answer, never 
     expect(contactRefusal({ message })).toBe("paused");
   }
 });
+
+it("ADRF-4 a reveal held by the viewer's own warning about messages reads its own words, never the generic line (LX1 part 1, DEC-710)", () => {
+  for (const message of ["contactHeld", "contactHeld:messaging"]) {
+    expect(readRefusal({ message }, CONTACT_REFUSALS).key).toBe("adPage.contact.held");
+    expect(contactRefusal({ message })).toBe("contactHeld");
+  }
+  expect(en["adPage.contact.held"]).toBe(
+    "You can't see contact details while your account has a warning about messages.",
+  );
+});

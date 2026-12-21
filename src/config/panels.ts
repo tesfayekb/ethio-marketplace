@@ -84,7 +84,13 @@ export const PANELS: Record<PanelId, Panel> = {
       },
       { id: "ml-dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
       { id: "ml-listings", labelKey: "nav.myListings", icon: ListChecks, path: "/my-listings" },
-      { id: "ml-messages", labelKey: "nav.messages", icon: MessageSquare },
+      // LX1 part 1 (INC-1689) — the seller's inbox; no count beside it until a door answers one (INC-1693).
+      {
+        id: "ml-messages",
+        labelKey: "nav.messages",
+        icon: MessageSquare,
+        path: "/my-listings/messages",
+      },
       // Stage 3 (LS3A, DEC-659) — the Seller panel's own notices, with its count.
       {
         id: "ml-notifications",
@@ -113,6 +119,13 @@ export const PANELS: Record<PanelId, Panel> = {
       { id: "ac-overview", labelKey: "nav.overview", icon: Gauge, path: "/account" },
       { id: "ac-saved", labelKey: "nav.saved", icon: Heart, path: "/account/saved" },
       { id: "ac-activity", labelKey: "nav.activity", icon: ScrollText },
+      // LX1 part 1 (INC-1689) — the buyer's inbox, after Saved and before Notifications.
+      {
+        id: "ac-messages",
+        labelKey: "nav.messages",
+        icon: MessageSquare,
+        path: "/account/messages",
+      },
       {
         id: "ac-notifications",
         labelKey: "nav.notifications",
