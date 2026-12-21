@@ -8745,6 +8745,10 @@ export type Database = {
       }
       job_runs_prune: { Args: never; Returns: number }
       job_runs_prune_core: { Args: { p_only: string[] }; Returns: number }
+      json_boolean: { Args: { p_json: Json; p_key: string }; Returns: boolean }
+      json_currency: { Args: { p_json: Json; p_key: string }; Returns: string }
+      json_integer: { Args: { p_json: Json; p_key: string }; Returns: number }
+      json_numeric: { Args: { p_json: Json; p_key: string }; Returns: number }
       language_code: { Args: { p_role: string }; Returns: string }
       legal_acceptance_pending: {
         Args: { p_listing_id: string; p_uid: string }
@@ -8796,6 +8800,7 @@ export type Database = {
         }
         Returns: Json
       }
+      like_contains: { Args: { p: string }; Returns: string }
       listing_caps: {
         Args: { p_country?: string; p_listing: string }
         Returns: Json
