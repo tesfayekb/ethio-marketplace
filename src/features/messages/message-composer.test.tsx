@@ -112,10 +112,13 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
       failure: {
         words: en["messages.refused.noPublicName"],
         retry: false,
-        step: <a href="/settings">step</a>,
+        step: <a href="/settings">{en["messages.refused.setName"]}</a>,
       },
     });
     expect(screen.queryByTestId("message-send-retry")).toBeNull();
-    expect(screen.getByRole("link", { name: "step" })).toHaveAttribute("href", "/settings");
+    expect(screen.getByRole("link", { name: en["messages.refused.setName"] })).toHaveAttribute(
+      "href",
+      "/settings",
+    );
   });
 });
