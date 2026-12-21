@@ -1091,4 +1091,39 @@ test.describe("MY LISTINGS — the seller's doors (bundle 16 turn 1)", () => {
     const street = await edit({ street_address: "call 0911223344" });
     expect(street.error).toBe("contactInNote");
   });
+
+  /**
+   * Cursor stage 5, lane C-2 (INC-447) — a field of the wrong shape is the door's own refusal,
+   * `badShape:<field>`, never a database sentence; the seller's own live ad is as it was.
+   */
+  async function editRefusedAsMalformed(field: string, value: unknown) {
+    const seller = await scratchSeller();
+    const ad = await seed(seller);
+    const me = await asPerson(seller);
+    const before = await listingTruth(ad.id);
+    const revisions = await revisionCount(ad.id);
+    const refused = await me.rpc("edit_my_listing", {
+      p_listing_id: ad.id,
+      p_changes: { [field]: value },
+    });
+    expect(refused.error, `${field} of the wrong shape`).toBe(`badShape:${field}`);
+    expect(await listingTruth(ad.id)).toEqual(before);
+    expect(await revisionCount(ad.id)).toBe(revisions);
+  }
+
+  test("EDC-1 edit_my_listing answers badShape:price_amount for an amount that is no number, and writes nothing (INC-447)", async () => {
+    await editRefusedAsMalformed("price_amount", "abc");
+  });
+
+  test("EDC-2 edit_my_listing answers badShape:price_bp for a share that is no whole number, and writes nothing (INC-447)", async () => {
+    await editRefusedAsMalformed("price_bp", "x");
+  });
+
+  test("EDC-3 edit_my_listing answers badShape:price_negotiable for a flag that is no boolean, and writes nothing (INC-447)", async () => {
+    await editRefusedAsMalformed("price_negotiable", "maybe");
+  });
+
+  test("EDC-4 edit_my_listing answers badShape:price_currency for a code that is not three letters, and writes nothing (INC-447)", async () => {
+    await editRefusedAsMalformed("price_currency", "toolong");
+  });
 });

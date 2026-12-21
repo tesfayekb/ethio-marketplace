@@ -10,6 +10,7 @@ import {
   dropsOf,
   explainTextProofs,
   functionDropsOf,
+  judgesUuid,
   lastDeclarations,
   markFindings,
   randomTexts,
@@ -450,14 +451,22 @@ describe("a caller's JSON value and a typed search each have one reader in SQL (
   const fn = (body: string, name = "e2e_probe") =>
     `CREATE OR REPLACE FUNCTION public.${name}(p_changes jsonb, p_search text)\nRETURNS text\nLANGUAGE plpgsql\nAS $f$\nBEGIN\n${body}\nEND\n$f$;\n`;
 
-  it("MGR-35 each raw cast of a p_ argument's JSON key to a number, a whole number, a boolean or a code is found on its line, with its function; a helper call, a uuid cast, a variable's key, a comment and a proof block are not", () => {
+  it("MGR-35 each raw cast of a p_ argument's JSON key to a number, a whole number, a boolean, a code or a uuid, and each uuid cast of an element of its arrays, is found on its line, with its function; a helper call, a variable's key, a comment and a proof block are not, and a file below the uuid floor is not judged for the uuid forms", () => {
     expect(rawJsonCasts(fixture("bad-sql-cast-example.sql"))).toEqual([
       { line: 10, fn: "e2e_fixture_cast" },
       { line: 11, fn: "e2e_fixture_cast" },
       { line: 12, fn: "e2e_fixture_cast" },
       { line: 13, fn: "e2e_fixture_cast" },
       { line: 14, fn: "e2e_fixture_cast" },
+      { line: 15, fn: "e2e_fixture_cast" },
+      { line: 16, fn: "e2e_fixture_cast" },
     ]);
+    // the uuid forms are the file's own floor: left out below it, the five others stay
+    expect(rawJsonCasts(fixture("bad-sql-cast-example.sql"), { uuid: false })).toHaveLength(5);
+    expect(judgesUuid("supabase/migrations/20261221061900_x.sql")).toBe(false);
+    expect(judgesUuid("supabase/migrations/20261221062100_x.sql")).toBe(true);
+    expect(judgesUuid("supabase/migrations/20270101000000_x.sql")).toBe(true);
+    expect(judgesUuid("scripts/fixtures/bad-sql-cast-example.sql")).toBe(true);
     expect(rawJsonCasts(fixture("good-sql-cast-example.sql"))).toEqual([]);
     // each helper type and each spelling is a raw cast; the line is the cast's own
     for (const cast of [
@@ -472,10 +481,21 @@ describe("a caller's JSON value and a typed search each have one reader in SQL (
       "(p_changes->'o'->>'a')::numeric",
       "CAST(p_changes->>'a' AS numeric)",
       "cast ( p_changes ->> 'a' as boolean )",
+      "(p_changes->>'a')::uuid",
+      "(p_changes ->> 'a') :: uuid",
+      "CAST(p_changes->'o'->>'a' AS uuid)",
+      "(SELECT array_agg(DISTINCT x::uuid) FROM jsonb_array_elements_text(p_changes->'a') x)",
+      "(SELECT array_agg(y ::uuid) FROM jsonb_array_elements_text ( p_changes ) y)",
     ])
       expect(rawJsonCasts(fn(`  PERFORM ${cast};`)), cast).toEqual([{ line: 6, fn: "e2e_probe" }]);
     for (const clean of [
-      "(p_changes->>'a')::uuid",
+      "(p_changes->>'a')::uuids_table",
+      "(SELECT array_agg(x::text) FROM jsonb_array_elements_text(p_changes->'a') x)",
+      "(SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(v_list) x)",
+      "(SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p_changes->'a') y)",
+      "(SELECT array_agg(x::uuid) FROM jsonb_array_elements(p_changes->'a') x)",
+      "public.json_uuid(p_changes, 'a')",
+      "public.json_uuid_array(p_changes, 'a')",
       "(p_changes->>'a')::text",
       "(p_changes->>'a')::timestamptz",
       "(v_row->>'a')::numeric",
@@ -489,6 +509,11 @@ describe("a caller's JSON value and a typed search each have one reader in SQL (
       rawJsonCasts(
         fn("  RETURN (p_changes->>'a')::numeric;", "json_numeric") +
           fn("  RETURN (p_changes->>'a')::boolean;", "json_boolean") +
+          fn("  RETURN (p_changes->>'a')::uuid;", "json_uuid") +
+          fn(
+            "  RETURN (SELECT array_agg(x::uuid) FROM jsonb_array_elements_text(p_changes) x);",
+            "json_uuid_array",
+          ) +
           "-- (p_changes->>'a')::numeric\n" +
           "DO $p$ BEGIN PERFORM (p_changes->>'a')::numeric; END $p$;\n",
       ),

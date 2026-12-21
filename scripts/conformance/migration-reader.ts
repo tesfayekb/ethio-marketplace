@@ -104,19 +104,31 @@ export function rawBodyMd5s(sql: string): Array<{ line: number }> {
 }
 
 /**
- * CF-SQLC-1 (cursor-s5-c2, INC-447's casts): the four helpers of a typed value from a caller's JSON
- * (`json_numeric`, `json_integer`, `json_boolean`, `json_currency`) and the one escaped pattern of a typed
- * search (`like_contains`) are the only readers of those values; a function body that casts an `->>` of one
- * of its `p_` arguments to a helper's type itself (a number, a whole number, a boolean, a three-letter
- * code) answers a raw database sentence for a malformed value. A cast to a type no helper reads (a uuid) is
- * not judged: no helper exists for it.
+ * CF-SQLC-1 (cursor-s5-c2, INC-447's casts): the readers of a typed value from a caller's JSON
+ * (`json_numeric`, `json_integer`, `json_boolean`, `json_currency`, and from file 7 on `json_uuid` and
+ * `json_uuid_array`) and the one escaped pattern of a typed search (`like_contains`) are the only readers
+ * of those values; a function body that casts an `->>` of one of its `p_` arguments to a helper's type
+ * itself (a number, a whole number, a boolean, a three-letter code, a uuid), or casts to a uuid the
+ * elements of one of its `p_` arguments' arrays (`SELECT … x::uuid … FROM jsonb_array_elements_text(p_…) x`),
+ * answers a raw database sentence for a malformed value. The uuid forms are judged in a file at or above
+ * UUID_CAST_FLOOR (the stamp of the file that made the two uuid readers; the older files' casts stand in
+ * functions it redeclares or inside a handler of their own), the others from the guard's own floor.
  */
+export const UUID_CAST_FLOOR = "20261221062100";
 const HELPER_TYPE =
   /(?:numeric|integer|int|int4|boolean|bool|char\s*\(\s*3\s*\)|character\s*\(\s*3\s*\))(?![\w])/;
 const JSON_PATH = /p_\w+(?:\s*->\s*'[^']*')*\s*->>\s*'[^']*'/;
+const JSON_ARRAY_PATH = /p_\w+(?:\s*->\s*'[^']*')*/;
 const RAW_JSON_CAST = flaggedPattern(
   "gi",
 )`\\(\\s*${JSON_PATH}\\s*\\)\\s*::\\s*${HELPER_TYPE}|\\bcast\\s*\\(\\s*${JSON_PATH}\\s+as\\s+${HELPER_TYPE}`;
+const RAW_UUID_CAST = flaggedPattern(
+  "gi",
+)`\\(\\s*${JSON_PATH}\\s*\\)\\s*::\\s*uuid(?![\\w])|\\bcast\\s*\\(\\s*${JSON_PATH}\\s+as\\s+uuid(?![\\w])`;
+/** The element form: `x::uuid` in a SELECT that reads `x` from `jsonb_array_elements_text(<a p_ argument's array>) x`. */
+const RAW_ELEMENT_CAST = flaggedPattern(
+  "gi",
+)`\\b(\\w+)\\s*::\\s*uuid\\b[^;]*?\\bFROM\\s+jsonb_array_elements_text\\s*\\(\\s*${JSON_ARRAY_PATH}\\s*\\)\\s*\\1(?![\\w])`;
 /** CF-SQLC-2: a search that puts a `p_` argument between two percent signs without escaping it. */
 const RAW_SEARCH = /\bI?LIKE\s+'%'\s*\|\|\s*(?:\w+\s*\(\s*)*p_\w+/gi;
 const SQL_HELPERS = new Set([
@@ -124,6 +136,8 @@ const SQL_HELPERS = new Set([
   "json_integer",
   "json_boolean",
   "json_currency",
+  "json_uuid",
+  "json_uuid_array",
   "like_contains",
 ]);
 
@@ -141,9 +155,24 @@ function declaredHits(sql: string, pattern: RegExp): Array<{ line: number; fn: s
   return found;
 }
 
-/** Every raw cast of a caller's JSON in a function body of the file (CF-SQLC-1), with the function's name. */
-export function rawJsonCasts(sql: string): Array<{ line: number; fn: string }> {
-  return declaredHits(sql, RAW_JSON_CAST);
+/** Whether a file's uuid casts are judged: a file with no 14-digit stamp (a fixture) always, else from UUID_CAST_FLOOR. */
+export function judgesUuid(file: string): boolean {
+  const stamp = nameStampOf(basename(file));
+  return !/^\d{14}$/.test(stamp) || stamp >= UUID_CAST_FLOOR;
+}
+
+/**
+ * Every raw cast of a caller's JSON in a function body of the file (CF-SQLC-1), with the function's name;
+ * `uuid: false` leaves the uuid forms out (a file below UUID_CAST_FLOOR).
+ */
+export function rawJsonCasts(
+  sql: string,
+  { uuid = true }: { uuid?: boolean } = {},
+): Array<{ line: number; fn: string }> {
+  return [
+    ...declaredHits(sql, RAW_JSON_CAST),
+    ...(uuid ? [...declaredHits(sql, RAW_UUID_CAST), ...declaredHits(sql, RAW_ELEMENT_CAST)] : []),
+  ].sort((a, b) => a.line - b.line);
 }
 
 /** Every unescaped search of a typed argument in a function body of the file (CF-SQLC-2), with the function's name. */
@@ -943,9 +972,9 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
     for (const file of files) {
       const sql = readFileSync(file, "utf8");
       if (mode === "--json-casts")
-        for (const { line, fn } of rawJsonCasts(sql))
+        for (const { line, fn } of rawJsonCasts(sql, { uuid: judgesUuid(file) }))
           console.log(
-            `${file}:${line}: ${fn} casts a value of its caller's JSON itself — read it through json_numeric, json_integer, json_boolean or json_currency, which refuse a malformed value as badShape:<field> and never answer a raw database sentence (CF-SQLC-1)`,
+            `${file}:${line}: ${fn} casts a value of its caller's JSON itself — read it through json_numeric, json_integer, json_boolean, json_currency, json_uuid or json_uuid_array, which refuse a malformed value as badShape:<field> and never answer a raw database sentence (CF-SQLC-1)`,
           );
       else if (mode === "--raw-searches")
         for (const { line, fn } of rawSearches(sql))

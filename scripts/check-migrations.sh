@@ -1064,9 +1064,11 @@ echo "Raw-md5 guard OK (floor $RAW_MD5_FLOOR)."
 # one of its `p_` arguments to a number, a whole number, a boolean or a three-letter
 # code itself (json_numeric, json_integer, json_boolean, json_currency answer
 # badShape:<field> for a malformed value), and never writes LIKE '%' || p_… (the one
-# escaped pattern is public.like_contains). Files below the floor are judged by their
-# result. A function body only: a proof block is no function (scripts/conformance/
-# migration-reader.ts rawJsonCasts, rawSearches).
+# escaped pattern is public.like_contains). The reader judges the uuid forms (a cast to
+# uuid of a key, or of the elements of an array argument; json_uuid and json_uuid_array
+# answer them) from its own UUID_CAST_FLOOR, the stamp of the file that made them.
+# Files below the floor are judged by their result. A function body only: a proof block
+# is no function (scripts/conformance/migration-reader.ts rawJsonCasts, rawSearches).
 SQL_CAST_FLOOR="${SQL_CAST_FLOOR:-20261221061500}"
 
 json_casts() {
@@ -1091,7 +1093,7 @@ sql_readers_in() {
   [ "${#files[@]}" -eq 0 ] || "$reader" "${files[@]}"
 }
 
-for sqlc in "json_casts:bad-sql-cast-example.sql:good-sql-cast-example.sql:CF-SQLC-1:5" \
+for sqlc in "json_casts:bad-sql-cast-example.sql:good-sql-cast-example.sql:CF-SQLC-1:7" \
   "raw_searches:bad-raw-search-example.sql:good-raw-search-example.sql:CF-SQLC-2:3"; do
   IFS=: read -r sqlc_mode sqlc_bad sqlc_good sqlc_law sqlc_count <<<"$sqlc"
   sqlc_bad_found="$("$sqlc_mode" "$FIXTURE_DIR/$sqlc_bad")"
