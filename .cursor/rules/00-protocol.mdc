@@ -132,23 +132,39 @@ equality; a difference, or a ruling with no stated sha256, is a STOP. Never rety
    task allows, otherwise listed under Departures. A fix the review makes is followed by the checks
    that fix can affect (typecheck, lint, its unit tests, the laws when it touched a test, a guard or
    an allowlist, its test ids by `--grep`), then the push; the gate (step 6) is not run again for
-   it. Its last line goes into the report word for word.
+   it. Its last line goes into the report's `Review:` header word for word, in rule 80's form with
+   `tree <id>`, and the report is committed alone before the push: the push judge refuses a push
+   whose report does not hold that line (rule 80, THE LINE AND THE PUSH).
 9. **PUSH AND OPEN THE PULL REQUEST.** `git push -u origin cursor/<stem>` (never `--force`), once,
    after step 8. `gh pr create --base dev --title "<the task's title line>" --body "<the brief's
    path; the report follows at docs/governance/reports/<stem>.report.md>"`, or `gh pr ready
    <number>` when a stop opened it as a draft.
 10. **THE REPORT WHILE CI RUNS, AND CI GREEN.** While the pull request's CI runs, open
-    `.cursor/rules/60-report.mdc` and write `docs/governance/reports/<stem>.report.md`. Wait for the
-    CI with `gh pr checks <number> --watch --interval 60` (about 12 minutes; run it again if the wait
-    times out). Read every red as rule 40 says, fix it at its root in a new commit, push, and wait
-    again. When every check is green on your last code commit, complete the report's CI section,
-    commit it on its own (`<stem>: report`) and push it: it changes records only, so its run reuses
-    the proven code tree (DEC-375 a) and runs no browser lane. You are done only when every check on
-    the pull request is green on your last commit. Then add one comment to the pull request with
+    `.cursor/rules/60-report.mdc` and complete `docs/governance/reports/<stem>.report.md` under the
+    header step 8 committed. Wait for the CI with `gh pr checks <number> --watch --interval 60`
+    (about 12 minutes; run it again if the wait times out). Read every red as rule 40 says and obey
+    THE RED LAW below; a fix is a new commit and one push. When every check is green on your last
+    code commit, complete the report's CI section, commit it on its own (`<stem>: report`) and push
+    it: it changes records only, so its run reuses the proven code tree (DEC-375 a) and runs no
+    browser lane. You are done only when every check on the pull request is green on your last
+    commit. Then add one comment to the pull request with
     `gh pr comment <number> --body "Every check green on <sha>"` (no commit, so no new run), and say
     in the chat: the pull request's link, its last commit, and "every check green". You never merge
     it: the supervisor reviews it, and the operator merges it ("Create a merge commit", never squash
     or rebase, so your commit titles stay true).
+
+THE RED LAW (DEC-712, INC-1681). (1) `bun run checks` runs whole before the turn's first push of
+code and again before any fix push after a red CI run, and its last line is in the report; a fix the
+self-review makes before a push is followed by the checks step 8 names; a push that adds only a
+report reuses the last line. (2) After a push whose CI is red you make at most one fix push; a
+second red push is a STOP with each failure's body, never a third push; a ruling saved on the branch
+starts the count again. (3) A test that existed at the task's BASE is not edited, skipped, retried
+or given a longer wait to turn it green: a red in such a test is a STOP naming the test and its
+body, unless the task or a ruling names the edit. (4) A red whose cause is in a migration file is a
+STOP: you do not work around the database in a test or a helper. (5) No retry loop, no planted row
+and no raised timeout stands in for a cause you have not named from the run's own rows and log. The
+CI job `red-law` fails a `cursor/…` pull request whose branch has two red runs since its newest
+brief, ruling or stop report and whose new push adds no stop report.
 
 ## Stopping before the end
 
@@ -162,6 +178,7 @@ DONE: parts <letters>, steps <numbers>
 LEFT: parts <letters>
 CI: <the first six lines of ci-status.md for the last commit you read, or "not yet run">
 FILES: <git diff --name-only <BASE>, one per line>
+Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>   (rule 80: the tree of the last commit that changes more than reports)
 <the question, the conflict with the rule you quote, or the migration's apply pairing line>
 ```
 
@@ -172,15 +189,15 @@ pastes into the same chat (or into a new chat that first reads the stop report).
 These are STOPs: a task that conflicts with a rule; a file outside scope; a caller the schema would
 refuse; a behaviour change beyond the task's numbered changes; a migration written; a census hit the
 task did not anticipate; an environment limit (no browser, no network) that blocks a required step;
-a test that cannot be shown red when the task asks for red-first; anything you cannot prove. A STOP
-is never a reason to guess, widen scope, skip a check or "do the safe half".
+a test that cannot be shown red when the task asks for red-first; a second red push, a red in a test
+that existed at the BASE, and a red whose cause is in a migration file (THE RED LAW); anything you
+cannot prove. A STOP is never a reason to guess, widen scope, skip a check or "do the safe half".
 
 ## Scope (A1)
 
 You change only the files your scope names (globs and areas allowed), plus the standing allowance:
 `docs/governance/briefs/**`, `docs/governance/reports/**`, line 3 of `roadmap.md`,
-`docs/features/**`, `docs/tracking/intentional-deletions.txt`, `scripts/conformance/*-allowlist.txt`,
-`docs/generated/i18n-usage.json`, `public/i18n-usage.json`.
+`docs/features/**`, `docs/tracking/intentional-deletions.txt`, `scripts/conformance/*-allowlist.txt`.
 A file you need that your scope does not cover is a STOP naming the file and why. A sibling with the
 same concern outside scope is REPORTED (K2), never touched. A FLAG forbids its change outright.
 
@@ -214,8 +231,9 @@ before the turn ends; a stash is never pushed and never named in a report as a c
 of merge: `merge --ff-only origin/<your cursor/… branch>`, to take your own branch's remote commits
 when the operator has merged `dev` into your pull request on GitHub (it fast-forwards or refuses;
 it never creates a commit). Never: a push to `dev` or `main`, `--force` in any form, `rebase`,
-`checkout`, `restore`, `switch` to any branch but your own new one, `commit --amend` after a push,
-`reset --hard`, any other `merge`, `pull`, `cherry-pick`, tags, deleting branches, rewriting history.
+`checkout`, `restore`, `switch` to any branch but your own new one, `commit --amend` in any form (a
+fix is its own commit; the hook refuses every amend), `reset --hard`, any other `merge`, `pull`,
+`cherry-pick`, tags, deleting branches, rewriting history.
 To put a file back to a commit's version (a red-first
 check, a restore), write it from `git show <sha>:<path>` with a redirect, never `checkout`. A copy
 of the tree you make for a comparison (a base build) lives under `/tmp/ethio-scratch/<stem>/`, is

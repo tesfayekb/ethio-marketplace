@@ -7,16 +7,22 @@ import type { RefusalRule } from "./hook-types";
  * INC-1513 — A PUSH CARRIES ITS SELF-REVIEW (rule 80). The tree a push sends is the tree of the
  * last commit whose changes lie outside `docs/governance/reports/**` (a commit that changes only
  * reports leaves it where it is, so the report that names it can be committed after it). The task's
- * report at HEAD (`<stem>.report.md`, or the newest `<stem>.stop-<n>.md`; the stem is the branch's
- * name, `cursor/x` → `x` or `cursor-x`, a re-land's `-2` dropped) must hold the line of rule 80,
- * word for word in its form:
+ * report at the commit the push sends (`<stem>.report.md`, or the newest `<stem>.stop-<n>.md`; the
+ * stem is the pushed branch's name, `cursor/x` → `x` or `cursor-x`, a re-land's `-2` dropped) must
+ * hold the line of rule 80, word for word in its form:
  *
  *   Review: READY · <n> BLOCKER · <n> MAJOR · <n> MINOR · on <sha> · tree <id>
  *
  * with `<id>` that tree's id. No report, no line, a NOT READY line, another tree's id and anything
- * unreadable all refuse (the hook is fail-closed). `PushReview` answers once per push judged.
+ * unreadable all refuse (the hook is fail-closed).
+ *
+ * INC-1607 — THE PUSH IS READ WHERE IT GOES, NEVER AT HEAD. A refspec `<src>:<dst>` sends `<src>`
+ * and a bare name sends that local branch; the commit is `git rev-parse <src>^{commit}`, the stems
+ * come from `<dst>`. HEAD's own files and HEAD's own branch name are never read, so a push of one
+ * branch while HEAD stands on another is judged by the pushed branch's report and tree.
+ * `PushReview` answers once per refspec of the push judged, with its source and destination.
  */
-export type PushReview = () => boolean;
+export type PushReview = (source: string, destination: string) => boolean;
 
 const REPORTS = "docs/governance/reports";
 const REVIEW_LINE =
@@ -61,30 +67,37 @@ export function reportFilesOf(names: readonly string[], stems: readonly string[]
   return files;
 }
 
-/** The push's review, read from the repository at `root` (HEAD's own files; what is pushed is what is read). */
+/**
+ * The push's review, read from the repository at `root` at the commit the push sends (`source`,
+ * resolved by `git rev-parse <source>^{commit}`), with the report's name taken from `destination`
+ * (INC-1607: what is pushed is what is read, never HEAD).
+ */
 export function readPushReview(root = "."): PushReview {
-  return () => {
-    const stems = reportStems(gitOut(root, ["rev-parse", "--abbrev-ref", "HEAD"])?.trim() ?? "");
+  return (source, destination) => {
+    const stems = reportStems(destination);
     if (stems.length === 0) return false;
+    const sent = gitOut(root, ["rev-parse", "--verify", "--quiet", `${source}^{commit}`])?.trim();
+    if (sent === undefined || !/^[0-9a-f]{40}$/.test(sent)) return false;
     const last = gitOut(root, [
       "log",
       "--first-parent",
       "-1",
       "--format=%H",
+      sent,
       "--",
       ".",
       `:(exclude)${REPORTS}`,
     ])?.trim();
     const tree = last ? gitOut(root, ["rev-parse", `${last}^{tree}`])?.trim() : undefined;
     if (tree === undefined || !/^[0-9a-f]{40}$/.test(tree)) return false;
-    const listing = gitOut(root, ["ls-tree", "-z", "--name-only", "HEAD", `${REPORTS}/`]);
+    const listing = gitOut(root, ["ls-tree", "-z", "--name-only", sent, `${REPORTS}/`]);
     if (listing === null) return false;
     const names = listing
       .split("\0")
       .filter((path) => path !== "")
       .map((path) => path.slice(REPORTS.length + 1));
     for (const name of reportFilesOf(names, stems)) {
-      const text = gitOut(root, ["show", `HEAD:${REPORTS}/${name}`]);
+      const text = gitOut(root, ["show", `${sent}:${REPORTS}/${name}`]);
       if (text !== null)
         for (const found of text.matchAll(REVIEW_LINE)) if (found[1] === tree) return true;
     }
@@ -99,7 +112,7 @@ export function setCurrentReview(review: PushReview): void {
   currentReview = review;
 }
 
-/** A push is allowed only to the lane's own `cursor/…` branch, named in the command, unforced, with its self-review in the report. */
+/** A push is allowed only to the lane's own `cursor/…` branch, named in the command, unforced, with its self-review in the report of each branch it sends. */
 function judgePush(args: string[]): RefusalRule | null {
   const values = new Set(["--repo", "-o", "--push-option", "--receive-pack", "--exec"]);
   const operands: string[] = [];
@@ -115,15 +128,19 @@ function judgePush(args: string[]): RefusalRule | null {
   }
   const refspecs = operands.slice(1);
   if (refspecs.length === 0) return "git-push";
+  const sends: Array<[source: string, destination: string]> = [];
   for (const spec of refspecs) {
     if (spec.startsWith("+") || spec.startsWith(":")) return "git-push";
-    const destination = (spec.includes(":") ? spec.slice(spec.lastIndexOf(":") + 1) : spec).replace(
-      /^refs\/heads\//,
-      "",
-    );
+    const colon = spec.lastIndexOf(":");
+    const source = colon === -1 ? spec : spec.slice(0, colon);
+    const destination = (colon === -1 ? spec : spec.slice(colon + 1)).replace(/^refs\/heads\//, "");
     if (!destination.startsWith("cursor/")) return "git-push";
+    sends.push([source, destination]);
   }
-  return currentReview() ? null : "push-unreviewed";
+  // INC-1607: the review is asked once per refspec, only after every refspec passed its own test.
+  return sends.every(([source, destination]) => currentReview(source, destination))
+    ? null
+    : "push-unreviewed";
 }
 
 export function judgeGit(args: string[]): RefusalRule | null {
