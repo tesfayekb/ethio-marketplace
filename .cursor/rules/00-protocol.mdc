@@ -140,8 +140,8 @@ equality; a difference, or a ruling with no stated sha256, is a STOP. Never rety
 10. **THE REPORT WHILE CI RUNS, AND CI GREEN.** While the pull request's CI runs, open
     `.cursor/rules/60-report.mdc` and write `docs/governance/reports/<stem>.report.md`. Wait for the
     CI with `gh pr checks <number> --watch --interval 60` (about 12 minutes; run it again if the wait
-    times out). Read every red as rule 40 says, fix it at its root in a new commit, push, and wait
-    again. When every check is green on your last code commit, complete the report's CI section,
+    times out). Read every red as rule 40 says and obey THE RED LAW below; a fix is a new commit and
+    one push. When every check is green on your last code commit, complete the report's CI section,
     commit it on its own (`<stem>: report`) and push it: it changes records only, so its run reuses
     the proven code tree (DEC-375 a) and runs no browser lane. You are done only when every check on
     the pull request is green on your last commit. Then add one comment to the pull request with
@@ -149,6 +149,18 @@ equality; a difference, or a ruling with no stated sha256, is a STOP. Never rety
     in the chat: the pull request's link, its last commit, and "every check green". You never merge
     it: the supervisor reviews it, and the operator merges it ("Create a merge commit", never squash
     or rebase, so your commit titles stay true).
+
+THE RED LAW (DEC-712, INC-1681). (1) `bun run checks` runs whole on the tree of every push that
+changes code, and its last line is in the report; a push that adds only a report reuses the last
+line. (2) After a push whose CI is red you make at most one fix push; a second red push is a STOP
+with each failure's body, never a third push; a ruling saved on the branch starts the count again.
+(3) A test that existed at the task's BASE is not edited, skipped, retried or given a longer wait to
+turn it green: a red in such a test is a STOP naming the test and its body, unless the task or a
+ruling names the edit. (4) A red whose cause is in a migration file is a STOP: you do not work
+around the database in a test or a helper. (5) No retry loop, no planted row and no raised timeout
+stands in for a cause you have not named from the run's own rows and log. The CI job `red-law` fails
+a `cursor/…` pull request whose branch has two red runs since its newest brief, ruling or stop
+report and whose new push adds no stop report.
 
 ## Stopping before the end
 
@@ -172,8 +184,9 @@ pastes into the same chat (or into a new chat that first reads the stop report).
 These are STOPs: a task that conflicts with a rule; a file outside scope; a caller the schema would
 refuse; a behaviour change beyond the task's numbered changes; a migration written; a census hit the
 task did not anticipate; an environment limit (no browser, no network) that blocks a required step;
-a test that cannot be shown red when the task asks for red-first; anything you cannot prove. A STOP
-is never a reason to guess, widen scope, skip a check or "do the safe half".
+a test that cannot be shown red when the task asks for red-first; a second red push, a red in a test
+that existed at the BASE, and a red whose cause is in a migration file (THE RED LAW); anything you
+cannot prove. A STOP is never a reason to guess, widen scope, skip a check or "do the safe half".
 
 ## Scope (A1)
 

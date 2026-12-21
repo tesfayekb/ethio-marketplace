@@ -71,6 +71,12 @@ evidence lines and tail, so read them when they name your commit.
 Only (b) and (d) may be re-run, once, with `gh run rerun <run-id> --failed`, and the re-run is named
 in the report with its reason. A second infrastructure red in a row is reported, not re-run.
 
+THE RED LAW (rule 00, after step 10) binds every red of class (e): after a red push at most one fix
+push; a second red push, a red in a test that existed at the task's BASE and a red whose cause is in
+a migration file are STOPs with their bodies; no retry loop, planted row or raised timeout stands in
+for a cause named from the run's own rows and log. A re-run of class (b) or (d) is no push and does
+not count.
+
 A flaky pass is ledgered; it is never your proof. Read `flake-ledger.md` whole: a test with three or
 more lines in seven days and no incident is a finding for your report.
 
@@ -80,10 +86,12 @@ more lines in seven days and no incident is a finding for your report.
 `component-tests` (vitest including every `scripts/conformance` census), `i18n-usage-map`,
 `migration-lint`, `string-scan`, `listing-write-seam`, `import-gate`, `browse-path-guard`,
 `marketplace-weight`, `bundle-budget` (the entry and every page against its ceiling),
-`secrets-scan` (gitleaks), `dependency-audit`, `semgrep`, `e2e-preflight` (migration parity with
-staging), the numbered E2E lanes + smoke + e-mail + the repeat lane (the specs your change touched,
-run again and again, retries 0), `e2e` (the merged verdict, the server-error census, accessibility),
-`promote` (dev → main, fast-forward on full green; it runs only on `dev`, never on a pull request).
+`secrets-scan` (gitleaks), `red-law` (a `cursor/…` pull request: two red runs since the branch's
+newest brief, ruling or stop report, and a new push that adds no stop report, fail it; INC-1681),
+`dependency-audit`, `semgrep`, `e2e-preflight` (migration parity with staging), the numbered E2E
+lanes + smoke + e-mail + the repeat lane (the specs your change touched, run again and again,
+retries 0), `e2e` (the merged verdict, the server-error census, accessibility), `promote` (dev →
+main, fast-forward on full green; it runs only on `dev`, never on a pull request).
 The pass bar: both viewport projects green at `retries: 0`; no secret in any log.
 
 ## What you may and may not say
