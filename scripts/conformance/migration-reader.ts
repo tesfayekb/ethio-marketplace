@@ -111,12 +111,12 @@ export function rawBodyMd5s(sql: string): Array<{ line: number }> {
  * code) answers a raw database sentence for a malformed value. A cast to a type no helper reads (a uuid) is
  * not judged: no helper exists for it.
  */
-const HELPER_TYPE = String.raw`(?:numeric|integer|int|int4|boolean|bool|char\s*\(\s*3\s*\)|character\s*\(\s*3\s*\))(?![\w])`;
-const JSON_PATH = String.raw`p_\w+(?:\s*->\s*'[^']*')*\s*->>\s*'[^']*'`;
-const RAW_JSON_CAST = new RegExp(
-  String.raw`\(\s*${JSON_PATH}\s*\)\s*::\s*${HELPER_TYPE}|\bcast\s*\(\s*${JSON_PATH}\s+as\s+${HELPER_TYPE}`,
+const HELPER_TYPE =
+  /(?:numeric|integer|int|int4|boolean|bool|char\s*\(\s*3\s*\)|character\s*\(\s*3\s*\))(?![\w])/;
+const JSON_PATH = /p_\w+(?:\s*->\s*'[^']*')*\s*->>\s*'[^']*'/;
+const RAW_JSON_CAST = flaggedPattern(
   "gi",
-);
+)`\\(\\s*${JSON_PATH}\\s*\\)\\s*::\\s*${HELPER_TYPE}|\\bcast\\s*\\(\\s*${JSON_PATH}\\s+as\\s+${HELPER_TYPE}`;
 /** CF-SQLC-2: a search that puts a `p_` argument between two percent signs without escaping it. */
 const RAW_SEARCH = /\bI?LIKE\s+'%'\s*\|\|\s*(?:\w+\s*\(\s*)*p_\w+/gi;
 const SQL_HELPERS = new Set([
