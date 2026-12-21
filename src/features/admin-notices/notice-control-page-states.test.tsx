@@ -390,13 +390,16 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
     });
   });
 
-  it("NCP-9 a refusal draws its own words through the one refusal reader and says nothing saved: nothing changed and always on read the page again; the rate gate and an unknown code read nothing", async () => {
-    for (const [reason, key, rereads] of [
-      ["nothingChanged", "admin.notices.refusal.nothingChanged", true],
-      ["notEditable", "admin.notices.refusal.notEditable", true],
-      ["rateLimited", "admin.error.rateLimited", false],
-      ["somethingNew", "common.error", false],
-    ] as const) {
+  // INC-1691: one refusal per test. The page draws a row for every notice kind, so four full draws
+  // in one test came within the slow-test line (4.2 s of 5 s on CI); each refusal gets its own test
+  // and its own time (role-query.census.test.ts, RQC-3, keeps a draw out of a loop inside a test).
+  for (const [reason, key, rereads] of [
+    ["nothingChanged", "admin.notices.refusal.nothingChanged", true],
+    ["notEditable", "admin.notices.refusal.notEditable", true],
+    ["rateLimited", "admin.error.rateLimited", false],
+    ["somethingNew", "common.error", false],
+  ] as const) {
+    it(`NCP-9 a refusal (${reason}) draws its own words through the one refusal reader and says nothing saved: nothing changed and always on read the page again; the rate gate and an unknown code read nothing`, async () => {
       answer(MATRIX_ANSWER, () => refusal(reason));
       draw();
       await ready();
@@ -407,10 +410,8 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
       // The switch keeps the state the door holds.
       await waitFor(() => expect(control("switch", siteName(FREE.event))).toBeEnabled());
       expect(control("switch", siteName(FREE.event))).toBeChecked();
-      cleanup();
-      state.rpc.mockReset();
-    }
-  });
+    });
+  }
 
   it("NCP-10 a cancelled second sign-in sends and says nothing; no second factor set up draws the shared hint and sends nothing", async () => {
     state.guard.mockRejectedValue(new StepUpCancelled());

@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import { describe, expect, it } from "vitest";
 import { readAllowlist, report, TREE_SCAN_MS, walkFiles } from "./kit";
@@ -23,7 +23,7 @@ type Finding = { file: string; line: number; what: string };
 export const AGENTS_BUDGET = 5_120;
 const END = "<!-- LOVABLE:END -->";
 const PATH =
-  /(?:^|[\s(`'"[])\/?((?:src|e2e|scripts|docs|supabase|public|\.claude|\.github)\/[^\s`'",;()[\]]*)/g;
+  /(?:^|[\s(`'"[])\/?((?:src|e2e|scripts|docs|supabase|public|\.claude|\.github|\.cursor)\/[^\s`'",;()[\]]*)/g;
 const BARE =
   /(?:^|[\s(`'"])([a-z0-9][\w.-]*\.(?:ts|tsx|mjs|sh|md|txt|css|json|sql|yml))(?=[\s)`'",;:]|$)/g;
 
@@ -58,6 +58,7 @@ export function agentsLineFindings(
 }
 
 const ALLOWLIST = "scripts/conformance/agents-lines-allowlist.txt";
+const RULES = ".cursor/rules";
 
 /**
  * Foundations turn A1 (the D1 follow-up) — a bare name AGENTS.md cites that lives only off this
@@ -147,4 +148,40 @@ describe("AGENTS.md stays inside its budget and points only to files that exist 
     expect(bytesAfterBlock(`x${END}${"é".repeat(2_561)}`)).toBe(5_122);
     expect(bytesAfterBlock(`x${END}${"é".repeat(2_561)}`)).toBeGreaterThan(AGENTS_BUDGET);
   });
+
+  it(
+    "AGL-4 every path and file name a .cursor/rules/*.mdc points to exists; a retired guard's name is found (INC-1624)",
+    () => {
+      const files = walkFiles(
+        ["src", "e2e", "scripts", "docs", "supabase", "public", ".claude", ".github", ".cursor"],
+        { ext: ["ts", "tsx", "mjs", "sh", "md", "txt", "css", "json", "sql", "yml", "mdc"] },
+      );
+      const names = new Set([...files.map((path) => basename(path)), "AGENTS.md", "package.json"]);
+      const rules = readdirSync(RULES)
+        .filter((name) => name.endsWith(".mdc"))
+        .map((name) => `${RULES}/${name}`)
+        .sort();
+      let pointers = 0;
+      const findings = rules.flatMap((file) => {
+        const text = readFileSync(file, "utf8");
+        pointers += [...text.matchAll(PATH)].length + [...text.matchAll(BARE)].length;
+        return agentsLineFindings(text, existsSync, names, file);
+      });
+      console.log(`[AGL-4] rule files: ${rules.length}; pointers read: ${pointers}`);
+      expect(rules.length).toBeGreaterThan(5);
+      expect(pointers).toBeGreaterThan(40);
+      expect(report(findings)).toBe("");
+      const retired =
+        "Doors pass the caller gate (`scripts/check-caller-gates.ts`, check-caller-gates.ts).";
+      expect(
+        report(agentsLineFindings(retired, existsSync, names, `${RULES}/10-code-laws.mdc`)),
+      ).toBe(
+        [
+          `${RULES}/10-code-laws.mdc:1 names check-caller-gates.ts, which no file in the repository is`,
+          `${RULES}/10-code-laws.mdc:1 points to scripts/check-caller-gates.ts, which does not exist`,
+        ].join("\n"),
+      );
+    },
+    TREE_SCAN_MS,
+  );
 });
