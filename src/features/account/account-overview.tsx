@@ -73,6 +73,16 @@ const GUIDE_PARTS: readonly GuidePart[] = [
   { key: "legal" },
 ];
 
+type Caught<T> = { ok: true; value: T } | { ok: false; error: unknown };
+
+/** INC-1692 — a read settled to its value or its own failure: it never rejects. */
+function caught<T>(read: PromiseLike<T>): Promise<Caught<T>> {
+  return Promise.resolve(read).then(
+    (value): Caught<T> => ({ ok: true, value }),
+    (error: unknown): Caught<T> => ({ ok: false, error }),
+  );
+}
+
 export function AccountOverview() {
   const { t, language } = useI18n();
   // LS2H Part 2, LS3A — the card's three newest notices of the Account panel (its own panel),
@@ -95,40 +105,57 @@ export function AccountOverview() {
     void (async () => {
       // Turn 34c-5 (INC-933) — the member-since date from the door's session read (local), not
       // a server round trip (`auth.getUser()` was one); a read that failed is the page's error.
-      const read = await currentSession();
-      const [profile, listings, review] = await Promise.all([
-        supabase
-          .from("profiles")
-          .select(
-            "seller_alias,seller_type,business_name,display_name,home_country_code,first_name,last_name,contact_prefs",
-          )
-          .eq("user_id", user.id)
-          .maybeSingle(),
+      // INC-1692 — each of the four reads is caught to its own failure, so nothing rejects out of
+      // this effect and the notice gets the first read that failed, with that read's reason.
+      const [read, profile, listings, review] = await Promise.all([
+        // A session the door could not read is this read's failure: unknown, never signed out.
+        currentSession().then(
+          (read): Caught<typeof read.session> =>
+            read.failed
+              ? { ok: false, error: new TypeError("Failed to fetch") }
+              : { ok: true, value: read.session },
+          (error: unknown): Caught<never> => ({ ok: false, error }),
+        ),
+        caught(
+          supabase
+            .from("profiles")
+            .select(
+              "seller_alias,seller_type,business_name,display_name,home_country_code,first_name,last_name,contact_prefs",
+            )
+            .eq("user_id", user.id)
+            .maybeSingle(),
+        ),
         // Bundle 16 turn 2 (INC-469) — the counts of the six groups come from the
         // door that serves My listings (one row asked for; the counts cover all),
         // so no status is mapped twice and none can fall through to a wrong word.
-        readMyListings("live", 1, 0),
+        caught(readMyListings("live", 1, 0)),
         // N1b-2c (INC-977) — a failed review read is the page's error, never "not held".
-        readSellerReview().then(
-          (held) => ({ held }),
-          (error: unknown) => {
-            console.error("[seller-review] my_seller_line", error);
-            return null;
-          },
-        ),
+        caught(readSellerReview()),
       ]);
       if (!active) return;
-      if (read.failed || profile.error || listings === null || review === null) {
-        setFailure(read.failed ? new TypeError("Failed to fetch") : (profile.error ?? null));
+      if (!review.ok) console.error("[seller-review] my_seller_line", review.error);
+      const failed = !read.ok
+        ? read.error
+        : !profile.ok
+          ? profile.error
+          : profile.value.error !== null
+            ? profile.value.error
+            : !listings.ok
+              ? listings.error
+              : !review.ok
+                ? review.error
+                : undefined;
+      if (failed !== undefined || !read.ok || !profile.ok || !listings.ok || !review.ok) {
+        setFailure(failed);
         setState((current) => ({ ...current, error: true }));
         setLoading(false);
         return;
       }
       setState({
-        profile: profile.data,
-        memberSince: read.session?.user.created_at ?? null,
-        counts: listings.counts,
-        underReview: review.held,
+        profile: profile.value.data,
+        memberSince: read.value?.user.created_at ?? null,
+        counts: listings.value.counts,
+        underReview: review.value,
         error: false,
       });
       setLoading(false);

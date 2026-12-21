@@ -101,6 +101,7 @@ S6b.4 | - | Loading skeleton (:680) / empty `shell.categoriesEmpty` "No categori
 S6b.5 | - | Tree read failed: `common.error` "Something went wrong" / "የሆነ ስህተት ተከስቷል" (en:34, am:32), :725-728
 S6b.6 | SO-4 | Rail sign-out `rail-sign-out` / `strip-sign-out` `auth.signOut` (:942-959)
 S6b.9 | - | Each panel's Notifications row (Account, Seller Centre, Admin) carries its panel's unseen count beside it (99+ at 100); the collapsed rail shows the dot; a failed count draws the failed mark. Admin's is a top row "Notifications" (`nav.notifications`) the menu places first, its address /admin/safety/notices. A row whose Notifications row is out of sight (a group that opens a side panel, a closed sub-menu) carries the dot `rail-group-dot` and names the panel and the count, or the failed mark, so the dot always leads to the notices. Admin's menu has no row of its own (ASF-6): every row is a section or a section's group, drawn once the person's permissions are read; its last row is the group "Admin settings" (`admin-group-settings`, `admin.nav.group.settings`), drawn only for a person who may open one of its areas
+S6b.10 | - | Account's Messages row `rail-item-ac-messages` opens /account/messages and the Seller Centre's `rail-item-ml-messages` opens /my-listings/messages; each is its menu's one current row on its page, `?c=` included; no count beside either until the unseen door answers one (INC-1693)
 screen S6c | - | 6c Search row, panel tabs, breadcrumbs, location row and its notice
 S6c.1 | BND-E1,PS-5,PS-7,PS-9 | Panel tabs `shell.panelLabel` "Section" / "ክፍል" (en:350, am:328), panel-tabs.tsx:45-70
 S6c.2 | BRC-4 | Breadcrumbs `shell.breadcrumbLabel` "Breadcrumb", Home `nav.home` "Home" / "መነሻ" (en:32, am:30); breadcrumbs.tsx:141-279 (home, ad, auth, account, admin crumbs)
@@ -303,7 +304,7 @@ S10.8 | SEB-1,SEB-2,SEB-3,SEB-4 | `?box=`: the five boxes kept, anything else dr
 S10.9 | SEB-3,SEB-5,SEB-6,SEB-7,SEB-8 | The move focuses the box's control: title and description their own; answers the first answer's control; price the first mode button; place the market select; a refusal's own focus is unchanged
 S10.10 | SPD-6 | A save that sends the ad to review starts its check at once: one post to `/api/listings/screen`, answered ok, drawing nothing (screen-start.ts); a save that goes live at once posts nothing
 screen S11 | /account | Screen 11 — Account: `src/routes/account.tsx` (30 lines, `requireSignedIn` :10) → account-overview.tsx (276 lines)
-S11.1 | - | Loading `common.loading` / failed `account.overview.loadError` "Your account overview couldn't be loaded." (en-member:55, am-member:56), :130-134
+S11.1 | - | Loading `common.loading`; the failed read `account.overview.loadError` "Your account overview couldn't be loaded." with its reason and Retry, and each of the four reads (the session, the profile, the listing counts, the seller line) failing alone draws it with that read's reason; nothing is thrown out of the page (INC-1692)
 S11.2 | PW-151 | Profile: alias, seller type, business, member since, home country, full name, channels (:138-194); `account.overview.notSet`
 S11.3 | - | Edit profile `account.overview.editProfile` (:216)
 S11.4 | MLP-4 | Listings counts `account-listings-counts` (:219-237); none `account.overview.noListings`; Open `account-open-listings`
@@ -437,6 +438,25 @@ S23.3 | - | The section Notifications (`notice-settings`, id `notifications`): l
 S23.4 | - | A row for every kind of notice of the Seller panel: its name, one line of what it tells, and "In the app" with the lock and Required, never a switch
 S23.5 | - | No channel on for the site: each row with the in-app cell alone, and no sentence in place of the rows
 S23.6 | - | A channel on for the site: its cell on each row, a switch where the notice may be muted (`my_notice_pref_set`), the lock and Required where it may not; every switch disabled while one saves; a refusal's words through the one refusal reader, the switch keeping the door's state
+screen S24 | /account/messages | Screen 24 — Messages (Account): `src/routes/account_.messages.tsx` (`requireSignedIn`) → messages/account-messages-page.tsx → messages/messages-page.tsx as buyer (LX1 part 1, INC-1689)
+S24.1 | - | Signed out: the sign-in return to /account/messages; the page is drawn on the client, with the member strings, and asks not to be indexed
+S24.2 | - | Loading, the rows newest message first, and a failed read with the failure notice and Retry
+S24.3 | - | Empty: `messages.empty.account` with the one step `nav.allListings` to /
+S24.4 | - | Each row: the ad's title, the other person's public name, when the last message came, the unread count when above 0, and the row opens its conversation (`?c=`)
+S24.5 | - | The Archived filter (a pressed button while on) with its own empty line `messages.empty.archived`
+S24.6 | - | Show more asks for the page after the last row's time and id and hides without one
+S24.7 | - | The conversation's place: on a phone in the list's place with "All messages", from 768 px beside the list, and `messages.pick` without `c`; a `c` that is not a conversation id's shape draws the list alone
+S24.8 | - | The head: the ad's title as its link and the other person's name from the loaded row, else the fallback `messages.head.fallback` with no link
+S24.9 | - | The messages oldest first, mine on the end side, a day line between days, my message's state (waiting for a safety check, sent, seen), a removed message, the other person's hidden message as a stub
+S24.10 | - | No message yet: the first-message notice (three lines, no link) and the composer; the notice sits above the first message of every conversation
+S24.11 | - | The composer: its label, Send, Sending…, the character limit and its sentence, Enter sends except on a phone, and a failed send keeps the text and offers Try again with the same client id
+S24.12 | - | Each refusal of a send draws its own sentence and one next step (blocked, conversationEnded, conversationNotFound, frozen, messagingClosed, messagingLimited with its date, noPublicName, rateLimited); any other failure draws `messages.refused.generic` with Try again
+S24.13 | - | The poll: a new message arrives while visible, none is asked while hidden, a refusal stops it, and a seen mark is sent once per newest message of the other person (a refused one changes nothing)
+S24.14 | - | A closed conversation: no composer, the closed line with "View ad", and blocked by me its own line
+screen S25 | /my-listings/messages | Screen 25 — Messages (Seller Centre): `src/routes/my-listings_.messages.tsx` (`requireSignedIn`) → messages/seller-messages-page.tsx → messages/messages-page.tsx as seller (LX1 part 1, INC-1689)
+S25.1 | - | Signed out: the sign-in return to /my-listings/messages
+S25.2 | - | The rows as seller, and empty: `messages.empty.selling` with the one step `nav.myListings` to /my-listings
+S25.3 | - | The conversation as seller: every state of S24.7 to S24.14 drawn by the same page, one test opening a conversation with the seller's role
 
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin

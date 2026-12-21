@@ -29,10 +29,12 @@ be dead weight. Selecting a non-Marketplace panel renders the
 - **Marketplace** — the LIVE category tree, read from `public.categories`
   (top level = not the child of any `category_tree_pointers` row). Selecting a
   category narrows the feed.
-- **My Listings** — Dashboard, Post a listing, My listings, Messages, Notifications, Featured,
+- **My Listings** — Dashboard, Post a listing, My listings, Messages (→ `/my-listings/messages`,
+  LX1 part 1, INC-1689; no count beside it until a door answers one, INC-1693), Notifications, Featured,
   Seller settings (→ `/my-listings/settings`, the Seller Centre's own page, `settings.seller`;
   LS3B, INC-1658, DEC-702: a top row, the group "Manage" is gone).
-- **Account** — Overview, Saved (→ `/account/saved`), My activity, Notifications, Addresses, Profile,
+- **Account** — Overview, Saved (→ `/account/saved`), My activity, Messages (→ `/account/messages`,
+  LX1 part 1), Notifications, Addresses, Profile,
   Sign-in and security (→ existing `/settings`, P1-f), My settings (→ `/settings`, DEC-702),
   Help.
 - **Admin** — sectioned: MENU (Dashboard), IDENTITY (Users, Verification),

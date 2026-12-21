@@ -363,6 +363,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
       ]);
       expect(census.pages.map((page) => page.prefix).sort()).toEqual([
         "account",
+        "accountMessages",
         "accountNotifications",
         "adPage",
         "auth",
@@ -372,11 +373,12 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "post",
         "post.edit",
         "saved",
+        "sellerMessages",
         "sellerPage",
         "sellerSettings",
         "settings",
       ]);
-      expect(census.routes.length).toBe(16);
+      expect(census.routes.length).toBe(18);
       for (const key of allowances.keys()) expect(key.startsWith("src/features/admin")).toBe(true);
     },
     TREE_SCAN_MS,

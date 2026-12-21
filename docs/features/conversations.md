@@ -203,9 +203,45 @@ CI's temporary backend only and the other specs make a passed item by a person's
 (`msgDecide`, `e2e/helpers/messages-scene.ts`); the scratch remover takes a market's message and
 question jobs and verdicts (`scratch-market-rows.ts`).
 
+## The screens, phase 1 (LX1 part 1, INC-1689)
+
+`src/features/messages/` draws reading and writing. `messages-service.ts` is the one place that
+calls the conversation doors this part draws (`my_conversations`, `conversation_messages`,
+`conversation_seen`) and the send route (`callRoute`, `routeFailure`); a failure is a typed
+ReaderError and an answer out of shape is one too. `message-refusals.ts` is the conversations'
+family for the one refusal reader (CF-MSG-8): `conversationNotFound` from the doors, and the gate's
+words the send route answers (`blocked`, `conversationEnded`, `frozen`, `messagingClosed`,
+`messagingLimited` with its end date, `noPublicName`), each with one next step; the dial draws the
+shared rate words. `savedReplyLimit` keeps its allowlist line until phase 3.
+
+One page per panel: `/account/messages` reads as the buyer and `/my-listings/messages` as the
+seller (`messages-page.tsx`, with `account-messages-page.tsx` and `seller-messages-page.tsx` for
+each panel's Guide). The conversation is the search parameter `c`, a uuid's shape or nothing. On a
+phone the conversation takes the list's place, with "All messages" back; from 768 px the two sit
+side by side. The list pages through `useNoticePages` (the next page starts after the last row's
+time and id), reads again on focus and keeps Archived as a filter. Each row draws its own `unread`;
+no count sits beside the panels' Messages rows, and no row says "Ended", until the doors answer
+those (INC-1693).
+
+`conversation-view.tsx` draws the head from the inbox's loaded row of the same id (the fallback
+with no link otherwise), the note above the first message, the messages oldest first with a day
+line between days, and the composer. `open: false` draws no composer and one closed line with
+"View ad"; `blocked_by_me` its own line; the exact reason shows only on a refused send. A failed
+send keeps its words, and the same words sent again carry the same client id.
+`use-conversation-poll.ts` reads every 5 seconds while the page is visible (from the caller's
+oldest message still pending, so its state follows), nothing while hidden and once when shown
+again; a refusal stops it until Retry. The conversation is marked seen once per newest delivered
+message of the other person drawn while visible; a refused mark is logged and changes nothing.
+
+Not drawn yet: the ad page's "Message seller" button and sheet (part 2, once a door says whether
+messaging is open in the ad's market and whether a conversation about the ad exists), the
+conversation menu, report, standing and the seller's tools (phases 2 and 3), the other person's
+`warn` and the safety page's link. The reveal door's `contactHeld` has its words
+(`adPage.contact.held`, `CONTACT_REFUSALS`).
+
 ## Not here
 
 The staff desks that work cases and reports and lift blocks (bundle 2), shops, an appeal judge for a
 hidden message or question (the appeal is opened and read back, and an overturn ends the strike, but
 the message judges answer a call of the appeal pass as a failed try, `messageJudgesWith`), and every
-screen.
+screen but phase 1's above.
