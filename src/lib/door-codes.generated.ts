@@ -152,6 +152,7 @@ export type DoorCodeMap = {
   readonly admin_discard_legal_draft: "notDraft" | "unknownVersion";
   readonly admin_edit_listing:
     | "accountDeactivated"
+    | "badShape"
     | "badValue"
     | "categoryFixed"
     | "listingNotFound"
@@ -598,6 +599,7 @@ export type DoorCodeMap = {
   readonly admin_undo_import: "permissionDenied" | "required" | "unknownBatch";
   readonly admin_undo_listing_edit:
     | "accountDeactivated"
+    | "badShape"
     | "badValue"
     | "categoryFixed"
     | "listingChanged"
@@ -959,8 +961,6 @@ export type DoorCodeMap = {
     | "sameReach"
     | "unknownReach";
   readonly set_listing_reserved: "badValue" | "notLive" | "notYourListing";
-  readonly sitemap_listing_count: never;
-  readonly sitemap_listing_page: never;
   readonly sold_cutoff: never;
   readonly sold_visible_days: never;
   readonly submit_listing:
