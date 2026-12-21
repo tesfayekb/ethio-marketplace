@@ -216,6 +216,43 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
     ).toEqual(["edit_my_listing: does not refuse paused:posting"]);
   });
 
+  it("CF-PAUSE-7b the door's own returned refusal is a check; one naming another door, switch or code, or after the first write, is named (cursor-s5-c2, INC-1451)", () => {
+    const door = (ask: string, write: string, extra = "") =>
+      [
+        "BEGIN",
+        "  PERFORM public.door_context('owner', NULL, NULL, 'revise');",
+        extra,
+        ask,
+        write,
+        "END",
+      ].join("\n");
+    const returned = (name: string, code: string) =>
+      `  IF v_review AND (public.pause_state() ->> 'posting')::boolean THEN RETURN public.door_refused('${name}', 'revise', '${code}'); END IF;`;
+    const write = "  UPDATE public.listings SET title = p_title WHERE id = p_id;";
+    expect(
+      doorProblems(
+        "edit_my_listing",
+        door(returned("edit_my_listing", "paused:posting"), write),
+        "posting",
+      ),
+    ).toEqual([]);
+    for (const [name, code] of [
+      ["publish_listing", "paused:posting"],
+      ["edit_my_listing", "paused:reveals"],
+      ["edit_my_listing", "paused"],
+    ] as const)
+      expect(doorProblems("edit_my_listing", door(returned(name, code), write), "posting")).toEqual(
+        ["edit_my_listing: does not refuse paused:posting"],
+      );
+    expect(
+      doorProblems(
+        "edit_my_listing",
+        door(returned("edit_my_listing", "paused:posting"), "", write),
+        "posting",
+      ),
+    ).toEqual(["edit_my_listing: asks the posting switch after its first write"]);
+  });
+
   it("CF-PAUSE-8 a door_refused whose gate codes lack paused is named", () => {
     const refused = (codes: string) =>
       `BEGIN IF p_dial IS NOT NULL AND auth.uid() IS NOT NULL AND v_code NOT IN (${codes}) THEN PERFORM public.rate_gate(p_dial); END IF; END`;
