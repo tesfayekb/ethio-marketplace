@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 
+import { listingPath } from "../src/features/ad-page/address";
 import { expect, test } from "./fixtures";
 import { asAnonymous, asPerson } from "./helpers/door-callers";
 import { doorAnswer } from "./helpers/door-answer";
@@ -22,13 +23,14 @@ import {
   reapMessaging,
   type MsgScene,
 } from "./helpers/messages-scene";
-import { plantMarketDial } from "./helpers/screening-paths";
+import { plantMarketDial, scratchFreshSeller, seedAd } from "./helpers/screening-paths";
 import { runWorkerOn } from "./helpers/screening-judge";
+import { gotoReady } from "./helpers/ui";
 import { adminClient, type TestUser } from "./helpers/users";
 
 /**
  * CURSOR STAGE 3 X1 — THE SELLER'S TOOLS AND THE AD'S PUBLIC QUESTIONS, ON SCRATCH ROWS
- * (SLT-1..3, MQS-1..3).
+ * (SLT-1..3, MQS-1..3; cursor-stage3-x1b: AWH-1, AWH-2 and QTA-1).
  *
  * Every test makes its own scratch market (open for messages), place, seller, buyer and ads (`msgScene`,
  * e2e/helpers/messages-scene.ts) and calls the doors as the people do: the browser's client over REST for
@@ -569,5 +571,151 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       p_limit: 1,
     });
     expect(other.error ?? "", "MQS-3: an id with no time").toContain("badValue");
+  });
+
+  /** The scene's ad with what its readers are asked by: title, place and the seller's public name. */
+  async function shownAd(scene: MsgScene) {
+    const publicId = String(scene.ads[0]);
+    const ad = await adminClient()
+      .from("listings")
+      .select("title, location_id")
+      .eq("public_id", publicId)
+      .single();
+    expect(ad.error, "reading the ad's title and place").toBeNull();
+    const profile = await adminClient()
+      .from("profiles")
+      .select("seller_alias")
+      .eq("user_id", scene.seller.id)
+      .single();
+    expect(profile.error, "reading the seller's public name").toBeNull();
+    return {
+      publicId,
+      title: String(ad.data?.title),
+      place: String(ad.data?.location_id),
+      sellerKey: String(profile.data?.seller_alias).toLowerCase(),
+    };
+  }
+
+  type ShownAd = Awaited<ReturnType<typeof shownAd>>;
+
+  /** Whether a visitor reads the ad in its place's feed and on its seller's page. */
+  async function readersOf(ad: ShownAd) {
+    const anonymous = await asAnonymous();
+    const holds = (call: { data: unknown; error: string | null }, what: string) =>
+      msgObjects(msgPayload(call, what)["cards"], what).some(
+        (card) => card["publicId"] === ad.publicId,
+      );
+    return {
+      feed: holds(
+        await anonymous.rpc("feed_page", {
+          p_category_id: null,
+          p_location_id: ad.place,
+          p_after: null,
+          p_size: 20,
+        }),
+        "the feed",
+      ),
+      sellerPage: holds(
+        await anonymous.rpc("seller_feed_page", {
+          p_seller_key: ad.sellerKey,
+          p_after: null,
+          p_size: 20,
+        }),
+        "the seller's page",
+      ),
+    };
+  }
+
+  /** Runs the index's queue, as its minute job does, until both readers answer `shown`. */
+  async function drainedTo(ad: ShownAd, shown: boolean, what: string) {
+    await expect
+      .poll(
+        async () => {
+          const swept = await adminClient().rpc("feed_reindex_sweep", { p_limit: 500 });
+          expect(swept.error, `${what}: draining the queue`).toBeNull();
+          return readersOf(ad);
+        },
+        { message: what },
+      )
+      .toEqual({ feed: shown, sellerPage: shown });
+  }
+
+  /** The seller switches Away on for three days; the ads are hidden unless said otherwise. */
+  async function goAway(scene: MsgScene, what: string) {
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    const answer = doorAnswer(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("seller_away_set", { p_until: until, p_text: `Away ${msgNonce()}` }),
+      what,
+    );
+    expect(answer, `${what}: the ads are hidden`).toMatchObject({ away: true, hide: true });
+  }
+
+  test("AWH-1 an away seller's ad leaves the feed and the seller's page, and its own link still opens", async ({
+    page,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const ad = await shownAd(scene);
+    // Positive control: before Away, both readers hold the ad.
+    await drainedTo(ad, true, "AWH-1: before Away");
+
+    await goAway(scene, "AWH-1: Away on");
+    await drainedTo(ad, false, "AWH-1: while away");
+
+    await gotoReady(page, listingPath(ad.title, ad.publicId));
+    await expect(page.getByTestId("listing-detail-title")).toHaveText(ad.title);
+  });
+
+  test("AWH-2 the ad is back in the feed and on the seller's page when Away is switched off", async () => {
+    const scene = await msgScene(reap, 1);
+    const ad = await shownAd(scene);
+    await goAway(scene, "AWH-2: Away on");
+    await drainedTo(ad, false, "AWH-2: while away");
+
+    expect(
+      doorAnswer(
+        await (
+          await asPerson(scene.seller)
+        ).rpc("seller_away_set", { p_until: null, p_text: null }),
+        "AWH-2: Away off",
+      ),
+    ).toMatchObject({ away: false });
+    await drainedTo(ad, true, "AWH-2: after Away");
+  });
+
+  test("QTA-1 the seller reads a waiting question and another seller does not", async () => {
+    const scene = await msgScene(reap, 1);
+    const listing = await listingIdOf(scene.ads[0]);
+    const other = await scratchFreshSeller(reap.screening);
+    await seedAd(reap.screening, other, "active");
+    const waitingOf = async (person: TestUser, what: string) =>
+      msgPayload(
+        await (
+          await asPerson(person)
+        ).rpc("my_listing_questions", { p_before: null, p_before_id: null, p_limit: 50 }),
+        what,
+      );
+    const none = { rows: [], more: false };
+
+    const words = `Is the box included? ${msgNonce()}`;
+    const question = await askQuestion(scene, listing, words);
+    expect(
+      await waitingOf(scene.seller, "QTA-1: before the judge"),
+      "QTA-1: a question the judge has not passed is not waiting",
+    ).toEqual(none);
+
+    await passQuestion(question, "QTA-1");
+    expect(
+      await waitingOf(scene.seller, "QTA-1: the seller reads"),
+      "QTA-1: the passed question waits for the seller's answer",
+    ).toMatchObject({
+      rows: [{ question, listing: scene.ads[0], text: words }],
+      more: false,
+    });
+    expect(
+      await waitingOf(other, "QTA-1: another seller reads"),
+      "QTA-1: another seller reads none of it",
+    ).toEqual(none);
   });
 });

@@ -2,12 +2,13 @@ import { randomBytes, randomUUID } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
+import { en } from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
 import { doorAnswer } from "./helpers/door-answer";
-import { asPerson } from "./helpers/door-callers";
+import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
 import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
 import { updateListingRow } from "./helpers/listing-seed";
-import { seedScratchChain } from "./helpers/locations";
+import { anchorOf, seedScratchChain } from "./helpers/locations";
 import { seedCategoryBranch } from "./helpers/posting";
 import {
   freshMember,
@@ -22,7 +23,7 @@ import { adminClient, type TestUser } from "./helpers/users";
 
 /**
  * CURSOR STAGE 3 B1 (DEC-661, DEC-685, DEC-690) — THE CONVERSATIONS STORE, REFUSALS AND ANSWERS, ON
- * SCRATCH ROWS (MSD-1..8).
+ * SCRATCH ROWS (MSD-1..8; cursor-stage3-x1b: MRD-1 to MRD-3).
  *
  * Every test makes its own scratch market (a country and its registry row, switched on for messages only
  * where the test says so), its own place in it, a seller, a buyer and the ads, all fresh accounts (a
@@ -676,5 +677,195 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
     );
     expect(restored).toEqual({ ok: true, archived: false });
     expect((await row(seller)).archived_at, "MSD-8: the caller's row is back").toBeNull();
+  });
+
+  /** Marks one message delivered on the scratch row, as the judge writes a pass. */
+  async function deliver(conversation: string, seq: number) {
+    const written = await adminClient()
+      .from("messages")
+      .update({ state: "delivered", delivered_at: new Date().toISOString() })
+      .eq("conversation_id", conversation)
+      .eq("seq", seq);
+    expect(written.error, `marking message ${seq} delivered`).toBeNull();
+  }
+
+  /** The unread messages `my_unseen` counts for a person, on the buying and the selling panel. */
+  async function unreadOf(person: TestUser, what: string) {
+    const answer = payloadOf(await (await asPerson(person)).rpc("my_unseen"), what);
+    const panels = rowOf(answer["panels"], `${what}: the panels`);
+    return {
+      buying: rowOf(panels["account"], `${what}: the account panel`)["messages"],
+      selling: rowOf(panels["selling"], `${what}: the selling panel`)["messages"],
+    };
+  }
+
+  test("MRD-1 the unread counts of both panels follow what was delivered and not yet seen", async ({
+    request,
+  }) => {
+    const { buyer, seller, ad } = await scene({ open: true });
+    const first = await send(request, buyer, {
+      listing: ad.publicId,
+      client_id: randomUUID(),
+      text: "Is it still available?",
+    });
+    expect(first.status, JSON.stringify(first.body)).toBe(200);
+    const conversation = text(first.body["conversation"], "MRD-1: the conversation");
+    expect(
+      await unreadOf(seller, "MRD-1 pending"),
+      "MRD-1: a waiting message counts no one",
+    ).toEqual({ buying: 0, selling: 0 });
+    await deliver(conversation, 1);
+    expect(await unreadOf(seller, "MRD-1 delivered"), "MRD-1: the seller's selling panel").toEqual({
+      buying: 0,
+      selling: 1,
+    });
+    expect(await unreadOf(buyer, "MRD-1 own"), "MRD-1: the sender's own message").toEqual({
+      buying: 0,
+      selling: 0,
+    });
+
+    const answer = await send(request, seller, {
+      conversation,
+      client_id: randomUUID(),
+      text: "Yes, it is.",
+    });
+    expect(answer.status, JSON.stringify(answer.body)).toBe(200);
+    await deliver(conversation, 2);
+    expect(await unreadOf(buyer, "MRD-1 answered"), "MRD-1: the buyer's account panel").toEqual({
+      buying: 1,
+      selling: 0,
+    });
+    expect(
+      await unreadOf(seller, "MRD-1 wrote"),
+      "MRD-1: the seller has seen what they read",
+    ).toEqual({ buying: 0, selling: 0 });
+    doorAnswer(
+      await (
+        await asPerson(buyer)
+      ).rpc("conversation_seen", {
+        p_conversation: conversation,
+        p_seq: 2,
+      }),
+      "MRD-1: the buyer reads",
+    );
+    expect(await unreadOf(buyer, "MRD-1 seen"), "MRD-1: nothing left unread").toEqual({
+      buying: 0,
+      selling: 0,
+    });
+  });
+
+  test("MRD-2 listing_messaging answers a visitor, the owner and a buyer each what is theirs", async ({
+    request,
+  }) => {
+    const { market, buyer, seller, ad } = await scene({ open: true });
+    const visitor = await asAnonymous();
+    const messagingOf = async (who: RestCaller, listing: string, what: string) =>
+      payloadOf(await who.rpc("listing_messaging", { p_listing: listing }), what);
+    const asSeller = await asPerson(seller);
+    const asBuyer = await asPerson(buyer);
+
+    expect(await messagingOf(visitor, ad.publicId, "MRD-2 visitor")).toEqual({ open: true });
+    expect(await messagingOf(asSeller, ad.publicId, "MRD-2 owner")).toEqual({
+      open: true,
+      own: true,
+      conversation: null,
+    });
+    expect(await messagingOf(asBuyer, ad.publicId, "MRD-2 buyer")).toEqual({
+      open: true,
+      own: false,
+      conversation: null,
+    });
+
+    const sent = await send(request, buyer, {
+      listing: ad.publicId,
+      client_id: randomUUID(),
+      text: "Hello",
+    });
+    expect(sent.status, JSON.stringify(sent.body)).toBe(200);
+    expect(await messagingOf(asBuyer, ad.publicId, "MRD-2 buyer after")).toEqual({
+      open: true,
+      own: false,
+      conversation: sent.body["conversation"],
+    });
+
+    // An ad that is not there, and a market whose messages are off, both answer closed.
+    expect(await messagingOf(visitor, "2345678923", "MRD-2 no ad")).toEqual({ open: false });
+    await switchMessages(market.code, false);
+    expect(await messagingOf(visitor, ad.publicId, "MRD-2 market off")).toEqual({ open: false });
+  });
+
+  /** The automatic messages of a conversation. */
+  async function autoOf(conversation: string, what: string) {
+    const read = await adminClient()
+      .from("messages")
+      .select("seq, sender_id, body, state, author_kind")
+      .eq("conversation_id", conversation)
+      .eq("author_kind", "auto")
+      .order("seq", { ascending: true });
+    expect(read.error, `${what}: reading the automatic messages`).toBeNull();
+    return read.data ?? [];
+  }
+
+  test("MRD-3 a starter on a first message is answered once, from the ad's own fields", async ({
+    request,
+  }) => {
+    const { market, buyer, seller, placed, ad } = await scene({ open: true });
+    const first = {
+      listing: ad.publicId,
+      client_id: randomUUID(),
+      text: "Is it still available?",
+      starter: "still_available",
+    };
+    const sent = await send(request, buyer, first);
+    expect(sent.status, `MRD-3: the first message ${JSON.stringify(sent.body)}`).toBe(200);
+    const conversation = text(sent.body["conversation"], "MRD-3: the conversation");
+    const answered = [
+      {
+        seq: 2,
+        sender_id: seller.id,
+        body: en["post.review.yes"],
+        state: "delivered",
+        author_kind: "auto",
+      },
+    ];
+    expect(await autoOf(conversation, "MRD-3"), "MRD-3: answered").toEqual(answered);
+
+    // The same message again, and a second message about the same ad, are answered no more.
+    expect((await send(request, buyer, first)).status, "MRD-3: the replay").toBe(200);
+    const later = await send(request, buyer, { ...first, client_id: randomUUID() });
+    expect(later.status, `MRD-3: a later message ${JSON.stringify(later.body)}`).toBe(200);
+    expect(await autoOf(conversation, "MRD-3 after"), "MRD-3: once").toEqual(answered);
+
+    // Where it is: the ad's city by name, about another ad of the seller's. The ad's public read names a
+    // place only where the country and its anchor are active, and a scratch market is born with neither.
+    const anchor = await anchorOf(market.code);
+    const openAnchor = await adminClient()
+      .from("locations")
+      .update({ is_active: true })
+      .eq("id", anchor.id);
+    expect(openAnchor.error, "MRD-3: opening the scratch anchor").toBeNull();
+    const openCountry = await adminClient()
+      .from("countries")
+      .update({ is_active: true })
+      .eq("code", market.code);
+    expect(openCountry.error, "MRD-3: opening the scratch country").toBeNull();
+    const other = await adOf(placed, market.code);
+    const where = await send(request, buyer, {
+      listing: other.publicId,
+      client_id: randomUUID(),
+      text: "Where is it?",
+      starter: "where_is_it",
+    });
+    expect(where.status, `MRD-3: where ${JSON.stringify(where.body)}`).toBe(200);
+    const city = await adminClient()
+      .from("locations")
+      .select("name_en")
+      .eq("id", placed.cityId)
+      .single();
+    expect(city.error, "MRD-3: reading the city's name").toBeNull();
+    expect(
+      await autoOf(text(where.body["conversation"], "MRD-3: where"), "MRD-3 where"),
+      "MRD-3: the city, never a pin",
+    ).toMatchObject([{ body: city.data?.name_en }]);
   });
 });

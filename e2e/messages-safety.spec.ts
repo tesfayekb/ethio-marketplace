@@ -27,7 +27,7 @@ import { adminClient, type TestUser } from "./helpers/users";
 
 /**
  * CURSOR STAGE 3 X1 — THE STRIKE LADDER, THE BLOCK, THE END AND THE REPORT, ON SCRATCH ROWS
- * (STL-1..4, BER-1..4).
+ * (STL-1..4, BER-1..4; cursor-stage3-x1b: RPM-1 and RPM-2).
  *
  * Every test makes its own scratch market (open for messages), place, seller, buyer and ad (`msgScene`,
  * e2e/helpers/messages-scene.ts), calls the send route over HTTP as a browser's client does, and walks a
@@ -507,5 +507,116 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     expect(JSON.stringify(told[0]?.facts), "BER-4: the notice names the decision").toContain(
       "confirmed",
     );
+  });
+
+  /** The conversation as the tables hold it: its row, the party rows, the messages and their jobs. */
+  async function heldOf(conversation: string, messages: string[], what: string) {
+    const db = adminClient();
+    const row = await db.from("conversations").select("*").eq("id", conversation).single();
+    const parties = await db
+      .from("conversation_parties")
+      .select("user_id, role, last_seen_seq, archived_at, ended_at")
+      .eq("conversation_id", conversation)
+      .order("role", { ascending: true });
+    const said = await db
+      .from("messages")
+      .select("seq, state, body, hidden_code")
+      .eq("conversation_id", conversation)
+      .order("seq", { ascending: true });
+    const jobs = await db
+      .from("screening_jobs")
+      .select("id")
+      .in("item_id", messages)
+      .order("id", { ascending: true });
+    expect(row.error, `${what}: reading the conversation`).toBeNull();
+    expect(parties.error, `${what}: reading its parties`).toBeNull();
+    expect(said.error, `${what}: reading its messages`).toBeNull();
+    expect(jobs.error, `${what}: reading their jobs`).toBeNull();
+    return { row: row.data, parties: parties.data, said: said.data, jobs: jobs.data };
+  }
+
+  /** The reporter's cases, as staff will read them. */
+  async function casesBy(reporter: TestUser, what: string) {
+    const found = await adminClient()
+      .from("staff_cases")
+      .select("kind, state, reason, note, person_id, message_id")
+      .eq("reporter_id", reporter.id);
+    expect(found.error, `${what}: reading the cases`).toBeNull();
+    return found.data ?? [];
+  }
+
+  test("RPM-1 a minor report opens a staff case, and neither person's standing or conversation changes", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const { conversation, first, second } = await bothWritten(request, scene);
+    const both = [first.id, second.id];
+    const before = await heldOf(conversation, both, "RPM-1 before");
+
+    doorAnswer(
+      await (
+        await asPerson(scene.buyer)
+      ).rpc("conversation_report", { p_conversation: conversation, p_seq: 2, p_reason: "minor" }),
+      "RPM-1: the report",
+    );
+
+    expect(
+      await casesBy(scene.buyer, "RPM-1"),
+      "RPM-1: a case open for staff at once, with no note",
+    ).toEqual([
+      {
+        kind: "report",
+        state: "open",
+        reason: "minor",
+        note: null,
+        person_id: scene.seller.id,
+        message_id: second.id,
+      },
+    ]);
+    expect(
+      await heldOf(conversation, both, "RPM-1 after"),
+      "RPM-1: the conversation, its parties and its messages as they were, and no job queued",
+    ).toEqual(before);
+    for (const [who, name] of [
+      [scene.buyer, "the reporter"],
+      [scene.seller, "the reported person"],
+    ] as const) {
+      expect(
+        (await standingOf(who, `RPM-1: ${name}`))["strikes"],
+        `RPM-1: ${name} has no strike`,
+      ).toBe(0);
+      expect(
+        (await conversationReadBy(who, conversation, `RPM-1: ${name} reads`)).open,
+        `RPM-1: the conversation stays open to ${name}`,
+      ).toBe(true);
+    }
+  });
+
+  test("RPM-2 a note with a reason other than other is refused and writes nothing; with other it is kept", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const { conversation, second } = await bothWritten(request, scene);
+    const buyer = await asPerson(scene.buyer);
+    const note = `Please look at this ${msgNonce()}`;
+    const report = { p_conversation: conversation, p_seq: 2, p_note: note };
+    for (const reason of ["scam", "harassment", "spam", "minor"]) {
+      await refusalOf(
+        scene.buyer,
+        "conversation_report",
+        { ...report, p_reason: reason },
+        "badValue:note",
+        `RPM-2: a note with ${reason}`,
+      );
+    }
+    expect(await casesBy(scene.buyer, "RPM-2 refused"), "RPM-2: no case").toEqual([]);
+
+    doorAnswer(
+      await buyer.rpc("conversation_report", { ...report, p_reason: "other" }),
+      "RPM-2: with other",
+    );
+    expect(await casesBy(scene.buyer, "RPM-2 other"), "RPM-2: the note is kept").toMatchObject([
+      { reason: "other", note, message_id: second.id },
+    ]);
   });
 });
