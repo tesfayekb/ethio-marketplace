@@ -284,7 +284,7 @@ test.describe("FIND ROUTES", () => {
     const wide = await ask(request, seed, "/api/feed", { sort: "new" });
     expect(wide.status).toBe(200);
     expect(idsOf(wide.body)).toEqual([near, far]);
-    expect(wide.body.ladder?.length ?? 0).toBeGreaterThan(1);
+    expect(wide.body.ladder).toContain(seed.chain.region.id);
     const here = await ask(request, seed, "/api/feed", { here: "1" });
     expect(here.status).toBe(200);
     expect(idsOf(here.body)).toEqual([near]);
