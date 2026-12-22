@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * INC-959 (Foundations turn C3) — a test reaches the browser's own database client one way
  * (e2e/helpers/browser-client.ts): after the app's hand-off, with a deadline and one message when the

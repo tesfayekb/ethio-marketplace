@@ -77,6 +77,9 @@ import {
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+/** The migrations' catalogue, read once for the file: every test reads it, none writes it (INC-1713). */
+let catalogue: ReturnType<typeof readCatalogue> | undefined;
+const realCatalogue = () => (catalogue ??= readCatalogue(ROOT));
 
 const FILE = "supabase/migrations/20990101000000_planted.sql";
 
@@ -155,7 +158,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-1 only message_store inserts into messages and conversations",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       const store = real.functions.get(
         [...real.functions.keys()].find((key) => key.startsWith(`${STORE_FUNCTION}(`)) ?? "",
       );
@@ -205,7 +208,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-2 no function that writes either table is executable by a browser role",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       const writers = [...real.functions.values()].filter(
         (entry) => writesOf(entry.body).length > 0,
       );
@@ -268,7 +271,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-3 a function a browser role runs that reads messages filters by the caller's party row",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       const readers = [...real.functions.values()]
         .filter(
           (entry) =>
@@ -355,7 +358,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-4 the working limit is one number, in the database and in the rules module",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       const sql = sqlLimitOf(real);
       const rules = ruleLimitOf(rulesText(ROOT));
       expect(sql).toBeGreaterThan(0);
@@ -393,7 +396,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-5 only screening_apply, message_fallback and the store's named rule set a message's state",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       const writers = [...real.functions.values()]
         .filter((entry) => setsMessageState(entry.body))
         .map((entry) => entry.name)
@@ -479,7 +482,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-6 while the message kind is built, every kind-switched screening function answers it",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       // not vacuous: the kind is built by the tree's migrations, every listed function is declared,
       // and the tree passes
       expect(builtKindsOf(migrationFiles(ROOT))).toContain("message");
@@ -577,7 +580,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-7 only standing_apply writes the strike and limit tables",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       // not vacuous: the writer is declared and writes both tables, and the tree passes
       const writer = [...real.functions.values()].find((entry) => entry.name === LADDER_WRITER);
       expect(writer).toBeDefined();
@@ -662,7 +665,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-9 every built kind but the ad's has its verdict remover",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       const files = migrationFiles(ROOT);
       const built = builtKindsOf(files);
       // not vacuous: the tree builds the message and the question kinds, both have their trigger,
@@ -754,7 +757,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-10 a reader of the standing names its track and never takes the total",
     () => {
-      const real = readCatalogue(ROOT);
+      const real = realCatalogue();
       const sources = serverSources(ROOT);
       const readers = standingTotalReaders(real, sources);
       // not vacuous: the one reader of the total on the tree is my_standing, which hands the answer
@@ -1078,7 +1081,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   it(
     "CF-MSG-12 every notice event that names a row to act on has a door its person may call",
     () => {
-      const tree = readCatalogue(ROOT);
+      const tree = realCatalogue();
       expect(eventDoorFindings(tree)).toEqual([]);
       // not vacuous: the events that need an act are classed with a door
       expect(EVENT_READS["questions.to_answer"]).toBe("my_listing_questions");
@@ -1112,7 +1115,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
     "CF-MSG-13 every reason the report sheet offers is one the report door accepts",
     () => {
       const client = clientReasons(serviceText(ROOT));
-      const door = doorReasons(readCatalogue(ROOT));
+      const door = doorReasons(realCatalogue());
       // not vacuous: both lists are read whole
       expect(client).toContain("scam");
       expect(door).toContain("minor");

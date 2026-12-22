@@ -140,6 +140,10 @@ function tempFile(text: string): string {
   return path;
 }
 
+/** The tree's own reading, taken once for the file; no test writes it (INC-1713). */
+let reading: ReturnType<typeof readSwitches> | undefined;
+const treeReading = () => (reading ??= readSwitches(typedProgram(ROOT), ROOT));
+
 const planted = () =>
   readSwitches(typedProgram(ROOT, { path: PLANTED_PATH, text: PLANTED }), ROOT, PLANTED_PATH);
 
@@ -147,7 +151,7 @@ describe("each switch names the door its control calls (INC-1310)", () => {
   it(
     "SWD-1 no switch gates a write it does not name, outside the allowlist",
     () => {
-      const reading = readSwitches(typedProgram(ROOT), ROOT);
+      const reading = treeReading();
       const allowed = readPlacedAllowlist(
         ALLOWLIST,
         reading.findings.map((finding) => `${finding.file}:${String(finding.line)}`),
@@ -164,7 +168,7 @@ describe("each switch names the door its control calls (INC-1310)", () => {
   it(
     "SWD-2 the reading finds the switches and regions the tree has (a floor)",
     () => {
-      const reading = readSwitches(typedProgram(ROOT), ROOT);
+      const reading = treeReading();
       expect(reading.switches).toBeGreaterThanOrEqual(SWITCH_FLOOR);
       expect(reading.regions).toBeGreaterThanOrEqual(REGION_FLOOR);
       expect(writingDoors(ROOT).has("admin_update_role")).toBe(true);

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { QueryObserver, type QueryClient } from "@tanstack/react-query";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 

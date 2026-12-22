@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { onlineManager } from "@tanstack/react-query";
 import { renderHook, waitFor } from "@testing-library/react";
 import { useLayoutEffect } from "react";

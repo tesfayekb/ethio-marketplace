@@ -533,12 +533,13 @@ test.describe("C2 categories console", () => {
       await gotoReady(page, "/admin/categories");
       const cardTwin = isCardTwin(page, TWIN_BOUNDARY);
       const twin = cardTwin ? page.getByTestId("data-table-cards") : page.getByRole("table");
-      await expect(twin).toBeVisible({ timeout: 20000 });
+      await expect(twin, `the roster at ${width}`).toBeVisible({ timeout: 20000 });
       await page.getByTestId("category-search").fill(slug);
       await expect(
         cardTwin
           ? page.getByTestId(`category-row-${slug}-card`)
           : page.getByTestId(`category-row-${slug}`),
+        `the searched row at ${width}`,
       ).toBeVisible({ timeout: 20000 });
 
       const doc = await page.evaluate(() => ({
@@ -558,8 +559,8 @@ test.describe("C2 categories console", () => {
       for (const verb of ["window", "exclusions", "pointer", "up", "down", "retire"]) {
         const button = action(page, slug, verb);
         await expect(button, `${verb} missing at ${width}`).toBeVisible();
-        await expect(button).toBeInViewport();
-        await expect(button).toBeEnabled();
+        await expect(button, `${verb} out of view at ${width}`).toBeInViewport();
+        await expect(button, `${verb} disabled at ${width}`).toBeEnabled();
         const box = await button.boundingBox();
         expect(box!.height, `${verb} target at ${width}`).toBeGreaterThanOrEqual(43);
       }
@@ -572,14 +573,29 @@ test.describe("C2 categories console", () => {
       ).toBeLessThanOrEqual(dialog.clientWidth + 1);
       await expectNoHorizontalOverflow(page);
       await page.keyboard.press("Escape");
-      await expect(page.getByTestId("category-edit-dialog")).toBeHidden();
+      await expect(
+        page.getByTestId("category-edit-dialog"),
+        `the editor after Escape at ${width}`,
+      ).toBeHidden();
     }
 
     // 1440 — the table twin, detail columns present, scroller inert.
     await page.setViewportSize({ width: 1440, height: 900 });
     await gotoReady(page, "/admin/categories");
-    await expect(page.getByRole("table")).toBeVisible({ timeout: 20000 });
-    await expect(page.getByTestId("data-table-col-order")).toBeVisible();
+    // INC-1712 — every retried pass on record failed here: the message says what stood in the table's place.
+    await expect
+      .poll(
+        async () =>
+          (await page.getByRole("table").isVisible())
+            ? "the table"
+            : (await page.locator("main").allInnerTexts()).join(" / ").slice(0, 400),
+        { message: "the roster at 1440", timeout: 20000 },
+      )
+      .toBe("the table");
+    await expect(
+      page.getByTestId("data-table-col-order"),
+      "the order column at 1440",
+    ).toBeVisible();
     await expectNoHorizontalOverflow(page);
     const geometry = await page
       .getByTestId("data-table-scroller")
