@@ -47,6 +47,7 @@ const PublicAd = z.object({
 const ConversationMarket = z.object({ country_code: z.string() });
 const MarketLanguage = z.object({ default_language: z.string().nullable() }).nullable();
 const StarterAnswer = z.object({ ok: z.boolean(), code: z.string().optional() });
+const Bundle = z.record(z.string(), z.unknown());
 
 const toPlace = (row: z.infer<typeof PlaceRow>): Place => ({
   id: row.id,
@@ -114,7 +115,9 @@ async function marketLanguageOf(service: Admin, conversation: string): Promise<s
 async function namesIn(language: string): Promise<EntityBundleMap> {
   const { data, error } = await visitorClient().rpc("get_entity_bundle", { p_lang: language });
   if (error) throw new Error(`get_entity_bundle: ${error.message}`);
-  return shapeEntityBundle(data).bundle ?? {};
+  const answer = Bundle.safeParse(data);
+  if (!answer.success) throw new Error("get_entity_bundle: answer out of shape");
+  return shapeEntityBundle(answer.data).bundle ?? {};
 }
 
 export type StarterCall = {
