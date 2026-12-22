@@ -90,7 +90,10 @@ stores it once per starter. An answer that cannot be made or stored is logged an
 `scripts/conformance/messages-store.ts` (CF-MSG-1 to CF-MSG-4): only `message_store` inserts into
 `messages` or `conversations`; no function that writes either is executable by a browser role; a
 browser-callable reader of `messages` filters by the caller's own party row; the body limit is one
-number in SQL and in the rules module. Unit tests: `src/server/messages/links.test.ts` (MSR-1 to 4),
+number in SQL and in the rules module. `messages-doors.ts`, tested in the same file: CF-MSG-12 (every
+notice event that names a row to act on has a reading door its person may call, classed in
+`EVENT_READS`) and CF-MSG-13 (every reason of `REPORT_REASONS` is one `conversation_report`
+accepts). Unit tests: `src/server/messages/links.test.ts` (MSR-1 to 4),
 `rules.test.ts` (MSR-5 to 12), `src/routes/api/messages/send.test.ts` (MSS-1 to 10). Browser tests
 `e2e/messages-deny.spec.ts` (MSD-1 to 8), area `messages` in `scripts/e2e-select.ts` (SEL-9), on
 scratch markets, places, people and ads only: the real `messages` pause switch and every real

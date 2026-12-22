@@ -915,6 +915,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     );
     expect(messagesStoreTest).toContain("CF-MSG-9");
     expect(messagesStoreTest).toContain("CF-MSG-10");
+    // CF-MSG-12 and CF-MSG-13 (cursor-stage3-x1b; messages-doors.ts), in the same file: every notice
+    // event that names a row to act on has a door its person may call, and every reason the report
+    // sheet offers is one conversation_report accepts.
+    expect(messagesStoreTest).toContain("CF-MSG-12");
+    expect(messagesStoreTest).toContain("CF-MSG-13");
     // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
     // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
     // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.

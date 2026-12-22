@@ -16,6 +16,14 @@ import {
   wordedCodes,
 } from "./messages-codes";
 import {
+  clientReasons,
+  doorReasons,
+  EVENT_READS,
+  eventDoorFindings,
+  reasonFindings,
+  serviceText,
+} from "./messages-doors";
+import {
   LADDER_TABLES,
   LADDER_WRITER,
   ladderFindings,
@@ -53,7 +61,9 @@ import {
  * Stage 3 b1 — THE CONVERSATIONS STORE'S CENSUS (CF-MSG-1 to CF-MSG-4; CF-MSG-5 and CF-MSG-6 of the
  * b1 follow-ups; CF-MSG-7 to CF-MSG-10 of cursor stage 3 x1: the ladder's one writer, the messaging
  * doors' codes read before they are shown, the built kind's verdict remover, the reader of the
- * standing that names its track — their readers are messages-ladder.ts and messages-codes.ts).
+ * standing that names its track — their readers are messages-ladder.ts and messages-codes.ts;
+ * CF-MSG-12 and CF-MSG-13 of x1b: a notice's row has its reading door, and the report sheet's
+ * reasons are the door's — messages-doors.ts).
  * Each rule is proven on the real tree (which must pass,
  * and must not pass vacuously) and on planted bypasses read by the same functions.
  */
@@ -986,6 +996,60 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-12 every notice event that names a row to act on has a door its person may call",
+    () => {
+      const tree = readCatalogue(ROOT);
+      expect(eventDoorFindings(tree)).toEqual([]);
+      // not vacuous: the events that need an act are classed with a door
+      expect(EVENT_READS["questions.to_answer"]).toBe("my_listing_questions");
+      expect(Object.values(EVENT_READS).filter((door) => door !== null).length).toBeGreaterThan(8);
+
+      // planted: the event without its door (contract 4's), and with the door closed to people
+      const reads = (grants: "browser" | "service" | "none") =>
+        eventDoorFindings(
+          planted(
+            ...(grants === "none"
+              ? []
+              : [fn("my_listing_questions", "p_limit integer", "  RETURN '{}';", grants)]),
+          ),
+          ["questions.to_answer"],
+        );
+      const NO_DOOR = [
+        "questions.to_answer names a row to act on and no signed-in person may call my_listing_questions",
+      ];
+      expect(reads("none")).toEqual(NO_DOOR);
+      expect(reads("service")).toEqual(NO_DOOR);
+      expect(reads("browser")).toEqual([]);
+      // an event nobody classed
+      expect(eventDoorFindings(planted(), ["planted.event"])).toEqual([
+        "planted.event has no line in EVENT_READS: name its reading door, or null",
+      ]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-13 every reason the report sheet offers is one the report door accepts",
+    () => {
+      const client = clientReasons(serviceText(ROOT));
+      const door = doorReasons(readCatalogue(ROOT));
+      // not vacuous: both lists are read whole
+      expect(client).toContain("scam");
+      expect(door).toContain("minor");
+      expect(reasonFindings(client, door)).toEqual([]);
+
+      // planted: a client reason the door refuses, and lists that cannot be read
+      const bad = clientReasons('export const REPORT_REASONS = ["scam", "offensive"] as const;');
+      expect(reasonFindings(bad, door)).toEqual([
+        "the client reports 'offensive', which conversation_report refuses",
+      ]);
+      expect(reasonFindings(clientReasons("const other = 1;"), door)).toHaveLength(1);
+      expect(reasonFindings(client, doorReasons(planted()))).toHaveLength(1);
     },
     TREE_SCAN_MS,
   );
