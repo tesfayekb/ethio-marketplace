@@ -102,8 +102,6 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
   }) =>
     open ? (
       <div
-        role="dialog"
-        aria-label="sheet"
         data-testid="message-sheet-stub"
         data-listing={listing}
         data-conversation={conversation ?? ""}

@@ -229,6 +229,7 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "sellerSettings.guide.what": "የሻጭ ማዕከልዎ ቅንብሮች።",
   "sellerSettings.guide.part.page": "በሻጭ ማዕከል ውስጥ ሊያስተካክሉት ለሚችሉት እያንዳንዱ ነገር አንድ ክፍል።",
   "sellerSettings.guide.part.notifications": "የትኞቹ ማሳወቂያዎች እንደሚደርሱዎት፣ እና በምን መንገድ።",
+  "sellerSettings.guide.part.away": "በሌሉበት ጊዜ ማስታወቂያዎችዎን ይደብቁ ወይም መልስ ይተዉ።",
   "sellerSettings.guide.part.savedReplies": "ለገዢዎች የተለመዱ ጥያቄዎች የሚያስቀምጧቸው አጫጭር መልሶች።",
   "sellerSettings.guide.how": "ማብሪያ ሲቀይሩት ወዲያውኑ ይቀመጣል፤ የተቀመጠ መልስ በ«አስቀምጥ» ቁልፉ ይቀመጣል።",
   "sellerSettings.guide.next": "ማሳወቂያዎችን ክፈት",

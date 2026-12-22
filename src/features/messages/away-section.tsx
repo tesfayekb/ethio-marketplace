@@ -21,9 +21,9 @@ import { AWAY_REFUSALS } from "./safety-refusals";
  * LX1 part 2 (DEC-713) — SELLER SETTINGS' SECTION "AWAY MODE", between Notifications and Saved
  * replies, out of the seller's own tools (`my_seller_tools`, the read Saved replies shares). Off:
  * what it does and "Set time away". On: until when and whether the ads are hidden, "Change" and
- * "I'm back". The form arrives when opened. "I'm back" turns Away off at one tap and says so;
- * when Away had ended already the section reads itself again and draws what is true. An Away
- * whose day has passed reads as off.
+ * "I'm back". The form arrives when opened, in its own sheet or dialog. "I'm back" turns Away off at
+ * one tap and says so; when Away had ended already the section reads itself again and draws what is
+ * true. An Away whose day has passed reads as off.
  */
 export function AwaySection() {
   const { t, tv, language } = useI18n();
@@ -68,22 +68,6 @@ export function AwaySection() {
             subject={t("away.loadError")}
             testid="away-read-failed"
           />
-        ) : form ? (
-          <Suspense
-            fallback={
-              <LoadingState label={t("common.loading")} shape="rows" testid="away-form-loading" />
-            }
-          >
-            <LazyAwayForm
-              current={away.on ? away : null}
-              onCancel={() => setForm(false)}
-              onDone={() => {
-                setForm(false);
-                setWelcome(null);
-                void reread();
-              }}
-            />
-          </Suspense>
         ) : (
           <>
             {welcome === null ? null : (
@@ -152,6 +136,19 @@ export function AwaySection() {
                 </Button>
               )}
             </div>
+            {form ? (
+              <Suspense fallback={null}>
+                <LazyAwayForm
+                  current={away.on ? away : null}
+                  onCancel={() => setForm(false)}
+                  onDone={() => {
+                    setForm(false);
+                    setWelcome(null);
+                    void reread();
+                  }}
+                />
+              </Suspense>
+            ) : null}
           </>
         )}
       </div>

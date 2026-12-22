@@ -60,7 +60,8 @@ const READERS = {
  * Archived is a filter of the list; the inbox reads again when the window gets the focus back.
  *
  * LX1 part 2 (INC-1693) — the panels' numbers count unread messages: the one unseen read is asked
- * again when a conversation is marked seen or changed, and when the inbox's own read answers.
+ * again once for each answer of the inbox's own read, which every seen mark and every change asks
+ * for; a re-render asks nothing.
  */
 export function MessagesPage({
   role,
@@ -82,13 +83,11 @@ export function MessagesPage({
   const client = useQueryClient();
   const onChanged = useCallback(() => {
     void refreshAfterWrite(client, { queryKey: MESSAGES_KEY });
-    void refreshAfterWrite(client, { queryKey: UNSEEN_NOTICES_KEY });
   }, [client]);
-  const answered = !list.loading && list.error === undefined;
-  const rows = list.items;
+  const { answeredAt } = list;
   useEffect(() => {
-    if (answered) void refreshAfterWrite(client, { queryKey: UNSEEN_NOTICES_KEY });
-  }, [answered, client, rows]);
+    if (answeredAt > 0) void refreshAfterWrite(client, { queryKey: UNSEEN_NOTICES_KEY });
+  }, [answeredAt, client]);
   const head =
     conversation === null
       ? null

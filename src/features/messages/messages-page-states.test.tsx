@@ -63,7 +63,10 @@ vi.mock("@tanstack/react-router", async (original) => ({
   ),
 }));
 
+import { UNSEEN_NOTICES_KEY } from "@/features/notices/notice-keys";
+
 import { CONVERSATION_A, CONVERSATION_B, conversationRows } from "./message-fixture";
+import { MESSAGES_KEY } from "./message-keys";
 import { MessagesPage } from "./messages-page";
 import type { ConversationRole } from "./messages-service";
 
@@ -233,6 +236,27 @@ describe("a panel's Messages page (LX1 part 1, INC-1689)", () => {
     expect(within(open).queryByTestId("conversation-row-ended")).toBeNull();
     expect(open).toHaveAttribute("data-ended", "false");
     expect(within(open).getByRole("link").className).not.toContain("text-muted-foreground");
+  });
+
+  it("MINB-10 the panels' counts are read again once for each answer of the inbox's read; a re-render asks nothing (LX1 part 2) uf:S6b.10", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const asked = vi.spyOn(client, "invalidateQueries");
+    const counts = () =>
+      asked.mock.calls.filter(([filter]) => filter?.queryKey === UNSEEN_NOTICES_KEY).length;
+    const tree = () => (
+      <QueryClientProvider client={client}>
+        <MessagesPage role="buyer" conversation={null} guide={guide} />
+      </QueryClientProvider>
+    );
+    const { rerender } = render(tree());
+    expect(counts()).toBe(0);
+    await screen.findByTestId("conversation-list");
+    expect(counts()).toBe(1);
+    rerender(tree());
+    rerender(tree());
+    expect(counts()).toBe(1);
+    await client.refetchQueries({ queryKey: MESSAGES_KEY });
+    await waitFor(() => expect(counts()).toBe(2));
   });
 
   it("MINB-7 a conversation no loaded row holds is opened with no head uf:S24.8", async () => {

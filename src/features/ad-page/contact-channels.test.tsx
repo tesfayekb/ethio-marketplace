@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
+import { PROVIDER_ERRORS } from "@/test/provider-errors";
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -116,7 +117,7 @@ describe("the one list of a seller's contact channels, and a refused reveal's li
     }
     rpc.mockResolvedValue({
       data: null,
-      error: { message: "canceling statement due to statement timeout", code: "57014" },
+      error: { message: PROVIDER_ERRORS.TypeError.message, code: "" },
     });
     await expect(readListingMessaging("ab12cd34ef")).rejects.toBeInstanceOf(Error);
   });

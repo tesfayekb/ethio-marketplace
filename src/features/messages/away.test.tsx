@@ -232,8 +232,8 @@ describe("Away mode's form (LX1 part 2)", () => {
     fireEvent.change(words, { target: { value: "Gone fishing." } });
     fireEvent.change(box, { target: { value: dayAhead(9) } });
     expect(words).toHaveValue("Gone fishing.");
-    expect(form.getByRole("button", { name: "Turn on" })).toBeEnabled();
-    expect(form.getByRole("button", { name: "Cancel" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Turn on" })).toBeEnabled();
+    expect(screen.getByRole("button", { name: "Cancel" })).toBeEnabled();
   });
 
   it("AWAY-7 Turn on sends the end of the chosen day in the reader's own time zone, the answer and the choice, then the section reads again and says what is set; Cancel closes the form and writes nothing uf:S23.9", async () => {
