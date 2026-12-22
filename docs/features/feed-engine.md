@@ -138,3 +138,10 @@ What a buyer asks for is read in one place and judged in one place:
 - Prices compare across currencies through `fx_rate` (the service's daily rate, staff's hand rate wins), applied by
   the job `fx-apply`; `fx_table()` publishes the rates, and the staff doors `admin_fx_rates`,
   `admin_fx_hand_set` and `admin_fx_hand_clear` read and set them.
+- A new service rate is refused when it moves more than 30% from the rate in force (`fx_store`), so a hand rate set
+  at a new level lets the service's rate in. `fx_table` answers the applied rate of each currency in use.
+- Every ad of a price-enabled category has a `$period` answer. A scope takes periods when the browsed category or one
+  below it does (`find_takes_periods`, DEC-929): a price bound then compares one period, the browsed category's unless
+  another is asked, and the panel offers the choice.
+- Undoing an attribute or category import gives each link its filter order back with its other columns
+  (`scripts/conformance/link-undo.test.ts`).
