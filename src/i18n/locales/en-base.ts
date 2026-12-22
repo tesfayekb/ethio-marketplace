@@ -234,6 +234,10 @@ export const enBase = {
   "adPage.contact.paused": "Showing contacts is closed for now — try again a little later.",
   "adPage.contact.held":
     "You can't see contact details while your account has a warning about messages.",
+  "adPage.contact.heldStep": "See your account standing",
+  // LX1 part 2 (DEC-658, DEC-718) — the message sheet's title and description, drawn at once on the ad page; its other words are the member layer's.
+  "adPage.message.title": "Message the seller",
+  "adPage.message.description": "Write to the seller about this ad.",
   "adPage.contact.whatsappText": "I'm interested in your ethio.com ad: {url}",
   "adPage.seller.reply.hour": "Usually replies within an hour",
   "adPage.seller.reply.hours": "Usually replies within a few hours",
@@ -769,14 +773,9 @@ export const enBase = {
     "Terms, Privacy and the publishing statement in named versions, final once published, and the facts they quote.",
   "admin.translations.ai.rateLimited":
     "Too many machine translations in the last hour. Try again later.",
-  // P-1c turn (b) (D315) — the Guide's own words: its control's label and its four part names
-  // (CF-SL-1 places them here: public pages draw the sheet).
+  // P-1c turn (b) (D315) — the Guide's control's label (public pages draw it). DEC-718: the
+  // sheet's part names are drawn by its body alone, inside the guide layer's gate (en-guide.ts).
   "prim.guide.open": "Guide",
-  "prim.guide.what": "What this is",
-  "prim.guide.columns": "Each column",
-  "prim.guide.parts": "Each part",
-  "prim.guide.how": "How to add, change or remove",
-  "prim.guide.next": "What to do next",
   // DEC-333 (F1-1) — the one generic refusal a screen renders for a door code it has no words of its own for (src/lib/door-codes.ts).
   "door.refused": "This request was refused. Please try again; if it keeps happening, tell us.",
   "post.refusal.levelNotAvailable":

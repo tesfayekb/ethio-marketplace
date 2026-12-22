@@ -101,7 +101,7 @@ beforeEach(() => {
 });
 
 describe("Report a message (LX1 part 3)", () => {
-  it("MRPT-1 the dialog lists the other person's delivered messages newest first with the newest chosen, then the four reasons; Send report waits for a reason uf:S24.16", async () => {
+  it("MRPT-1 the dialog lists the other person's delivered messages newest first with the newest chosen, then the five reasons; Send report waits for a reason uf:S24.16", async () => {
     expect(reportable(MESSAGES).map((message) => message.seq)).toEqual([6, 4, 1]);
     draw();
     const dialog = await screen.findByRole("dialog", { name: en["messages.report.title"] });
@@ -119,12 +119,14 @@ describe("Report a message (LX1 part 3)", () => {
       "scam",
       "harassment",
       "spam",
+      "minor",
       "other",
     ]);
     for (const [reason, words] of [
       ["scam", "Scam or fraud"],
       ["harassment", "Abusive or threatening"],
       ["spam", "Spam"],
+      ["minor", "Seems under 18"],
       ["other", "Something else"],
     ] as const)
       expect(within(dialog).getByRole("radio", { name: words })).toHaveAttribute("value", reason);
@@ -136,7 +138,7 @@ describe("Report a message (LX1 part 3)", () => {
     expect(send()).toBeEnabled();
   });
 
-  for (const reason of ["scam", "harassment", "spam", "other"] as const)
+  for (const reason of ["scam", "harassment", "spam", "minor", "other"] as const)
     it(`MRPT-2 the reason ${reason} and another message chosen are sent as the message's number and the reason's code; the block follows and the thanks are drawn uf:S24.16`, async () => {
       draw();
       fireEvent.click(await screen.findByTestId("message-report-message-4"));
@@ -274,5 +276,61 @@ describe("Report a message (LX1 part 3)", () => {
       ),
     );
     expect(service.blockConversation).not.toHaveBeenCalled();
+  });
+
+  it("MRPT-7 Something else alone offers the box Tell us in a few words, optional, and its words go as the note; any other reason draws no box and sends none; Seems under 18 says a person of the team reads it first uf:S24.16", async () => {
+    draw();
+    for (const reason of ["scam", "harassment", "spam", "minor"] as const) {
+      await choose(reason);
+      expect(screen.queryByTestId("message-report-note")).toBeNull();
+    }
+    expect(screen.getByTestId("message-report-minor")).toHaveTextContent(
+      "Our team reads this report. Nothing happens to their account before that.",
+    );
+    await choose("other");
+    expect(screen.queryByTestId("message-report-minor")).toBeNull();
+    const note = screen.getByRole("textbox", { name: /Tell us in a few words/ });
+    expect(note).not.toBeRequired();
+    // Words typed for Something else never go with another reason.
+    fireEvent.change(note, { target: { value: "  He asked for my address.  " } });
+    await choose("spam");
+    fireEvent.click(send());
+    await waitFor(() =>
+      expect(service.reportMessage).toHaveBeenLastCalledWith(CONVERSATION_A, 6, "spam"),
+    );
+  });
+
+  it("MRPT-8 the note goes with Something else, an empty one goes as no note, one over 280 characters keeps Send closed under its sentence, and the door's refusal of the note is said under the note uf:S24.16", async () => {
+    draw();
+    await choose("other");
+    const note = screen.getByTestId("message-report-note");
+    fireEvent.change(note, { target: { value: "x".repeat(281) } });
+    expect(screen.getByTestId("message-report-note-refused")).toHaveTextContent(
+      "Write up to 280 characters, or leave it empty.",
+    );
+    expect(send()).toBeDisabled();
+    fireEvent.change(note, { target: { value: "x".repeat(280) } });
+    expect(screen.queryByTestId("message-report-note-refused")).toBeNull();
+    service.reportMessage.mockRejectedValueOnce(readFailed("badValue:note", 400));
+    fireEvent.click(send());
+    await waitFor(() =>
+      expect(service.reportMessage).toHaveBeenLastCalledWith(
+        CONVERSATION_A,
+        6,
+        "other",
+        "x".repeat(280),
+      ),
+    );
+    expect(await screen.findByTestId("message-report-note-refused")).toHaveTextContent(
+      "Write up to 280 characters, or leave it empty.",
+    );
+    expect(screen.queryByTestId("message-report-failed")).toBeNull();
+    expect(service.blockConversation).not.toHaveBeenCalled();
+    fireEvent.change(note, { target: { value: "   " } });
+    fireEvent.click(send());
+    await waitFor(() =>
+      expect(service.reportMessage).toHaveBeenLastCalledWith(CONVERSATION_A, 6, "other"),
+    );
+    expect(await screen.findByTestId("message-report-thanks")).toBeInTheDocument();
   });
 });

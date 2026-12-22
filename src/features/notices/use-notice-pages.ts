@@ -62,6 +62,8 @@ export function useNoticePages<T>(
     loading: first.isPending,
     error: first.error ?? undefined,
     read: first.isSuccess,
+    /** When the first page last answered; 0 until it has. One number a read, whatever re-renders. */
+    answeredAt: stamp,
     onRetry: () => void first.refetch(),
     onMore,
     moreLoading,

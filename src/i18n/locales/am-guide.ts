@@ -229,6 +229,7 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "sellerSettings.guide.what": "የሻጭ ማዕከልዎ ቅንብሮች።",
   "sellerSettings.guide.part.page": "በሻጭ ማዕከል ውስጥ ሊያስተካክሉት ለሚችሉት እያንዳንዱ ነገር አንድ ክፍል።",
   "sellerSettings.guide.part.notifications": "የትኞቹ ማሳወቂያዎች እንደሚደርሱዎት፣ እና በምን መንገድ።",
+  "sellerSettings.guide.part.away": "በሌሉበት ጊዜ ማስታወቂያዎችዎን ይደብቁ ወይም መልስ ይተዉ።",
   "sellerSettings.guide.part.savedReplies": "ለገዢዎች የተለመዱ ጥያቄዎች የሚያስቀምጧቸው አጫጭር መልሶች።",
   "sellerSettings.guide.how": "ማብሪያ ሲቀይሩት ወዲያውኑ ይቀመጣል፤ የተቀመጠ መልስ በ«አስቀምጥ» ቁልፉ ይቀመጣል።",
   "sellerSettings.guide.next": "ማሳወቂያዎችን ክፈት",
@@ -614,4 +615,9 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "sellerMessages.guide.part.archived": "«ማህደር» ወደ ጎን ያስቀመጧቸውን ውይይቶች ያሳያል።",
   "sellerMessages.guide.how": "ከመልእክቶቹ በታች ባለው ሳጥን ውስጥ ይጻፉ እና «ይላኩ»ን ይጫኑ።",
   "sellerMessages.guide.next": "«የእኔ ማስታወቂያዎች»ን ይክፈቱ።",
+  "prim.guide.what": "ይህ ምንድን ነው",
+  "prim.guide.columns": "እያንዳንዱ ዓምድ",
+  "prim.guide.parts": "እያንዳንዱ ክፍል",
+  "prim.guide.how": "እንዴት እንደሚጨመር፣ እንደሚቀየር ወይም እንደሚወገድ",
+  "prim.guide.next": "ቀጥሎ ምን ይደረግ",
 };

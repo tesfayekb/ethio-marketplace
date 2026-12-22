@@ -1,4 +1,4 @@
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { Fragment, Suspense, useCallback, useRef, useState, type ReactNode } from "react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
@@ -6,6 +6,7 @@ import { goneReading } from "@/components/shell/failure-reason";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { canonicalSegment } from "@/features/ad-page/address";
+import { certifyRefusal } from "@/features/legal/certify-refusal";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
@@ -17,7 +18,7 @@ import type { MessagesPath } from "./conversation-row";
 import { FirstMessageNotice } from "./first-message-notice";
 import { MessageBubble } from "./message-bubble";
 import { MessageComposer, type ComposerFailure } from "./message-composer";
-import { sendRefusal } from "./message-refusals";
+import { closedWords, sendRefusal } from "./message-refusals";
 import {
   archiveConversation,
   newClientId,
@@ -52,10 +53,15 @@ const STEP_LINK =
  * the inbox's row says which), Report (when the other person has a delivered message), Block
  * (unless the caller blocked them already) and End conversation (while the caller can write). The
  * report dialog, the Block and End confirm and the seller's saved replies arrive when opened.
+ *
+ * LX1 part 2 — the head is the door's own (`head`: the ad, its title, the other person), so a
+ * conversation opened by its link, or not in the loaded list, has its title and "View ad"; the
+ * inbox's row answers only until the first read does. A closed conversation says why in the words
+ * a refused send draws (`closed`); a send refused for an owed acceptance goes to that screen.
  */
 export function ConversationView({
   conversation,
-  head,
+  head: row,
   listPath,
   role,
   onChanged,
@@ -70,8 +76,11 @@ export function ConversationView({
   onChanged: () => void;
 }) {
   const { t, language } = useI18n();
+  const navigate = useNavigate();
   const phone = useIsMobile();
   const poll = useConversationPoll(conversation, onChanged);
+  // The door's own head once a read gave it; the inbox's row until then.
+  const head = poll.head ?? row;
   const refresh = poll.refresh;
   const attempt = useRef<{ clientId: string; words: string } | null>(null);
   const [sending, setSending] = useState(false);
@@ -111,7 +120,7 @@ export function ConversationView({
   const canReport = reportable(poll.messages).length > 0;
   const ready = poll.status === "ready";
   const actions: MenuAction[] = [];
-  if (head !== null && !archiving) actions.push(head.archived ? "unarchive" : "archive");
+  if (row !== null && !archiving) actions.push(row.archived ? "unarchive" : "archive");
   if (ready && canReport) actions.push("report");
   if (ready && !poll.blockedByMe) actions.push("block");
   if (ready && poll.open && !poll.blockedByMe) actions.push("end");
@@ -137,8 +146,10 @@ export function ConversationView({
       try {
         await sendMessage(conversation, kept.clientId, words);
       } catch (error) {
-        setFailure(error);
         setSending(false);
+        // An owed acceptance is mended on its own screen, which brings the person back here.
+        if (certifyRefusal(refusalCode(error) ?? "", navigate)) return false;
+        setFailure(error);
         return false;
       }
       attempt.current = null;
@@ -147,7 +158,7 @@ export function ConversationView({
       onChanged();
       return true;
     },
-    [conversation, onChanged, refresh],
+    [conversation, navigate, onChanged, refresh],
   );
 
   const adLink = (testid: string, label: ReactNode, className: string) =>
@@ -179,7 +190,7 @@ export function ConversationView({
         <Link to="/settings" data-testid="message-step-name" className={STEP_LINK}>
           {t("messages.refused.setName")}
         </Link>
-      ) : refusal.step === "allMessages" ? (
+      ) : refusal.step === "allMessages" || refusal.step === "leave" ? (
         allMessages
       ) : refusal.step === "viewAd" ? (
         adLink("message-step-ad", t("messages.head.viewAd"), STEP_LINK)
@@ -307,8 +318,10 @@ export function ConversationView({
               data-testid="conversation-closed"
               className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
             >
-              <span>{t("messages.closed")}</span>
-              {adLink("conversation-closed-ad", t("messages.head.viewAd"), STEP_LINK)}
+              <span>{closedWords(poll.closed, t, language) ?? t("messages.closed")}</span>
+              {poll.closed === "listingNotAvailable"
+                ? null
+                : adLink("conversation-closed-ad", t("messages.head.viewAd"), STEP_LINK)}
             </p>
           ) : (
             <MessageComposer

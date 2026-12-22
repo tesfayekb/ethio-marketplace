@@ -1,6 +1,9 @@
 import { rateRead } from "@/components/shell/failure-reason";
 import type { MessageKey } from "@/i18n";
 import type { DoorFamily } from "@/lib/door-family";
+import { formatNumber } from "@/lib/format";
+import { MESSAGE_TEXT_MAX } from "@/lib/message-limits";
+import { ownValue } from "@/lib/own-key";
 import { readRefusal, refusalCode, refusalText } from "@/lib/refusal";
 
 /**
@@ -9,6 +12,11 @@ import { readRefusal, refusalCode, refusalText } from "@/lib/refusal";
  * gate's words (`blocked`, `conversationEnded`, `frozen`, `messagingClosed`, `messagingLimited`,
  * `noPublicName`), declared `also: route`. The dial (`rateLimited`, a gate code) draws the shared
  * rate words with its time. Every other code draws the family's generic.
+ *
+ * LX1 part 2 — the route's remaining answers have their words too: the ad gone, messaging paused,
+ * a deactivated account, and the five text rules (the limit, a link, a card number, a bank account,
+ * a code or password), each of which the person mends in the box. `acceptanceRequired` has no
+ * sentence here: every screen that sends a message goes to the acceptance screen with it.
  */
 export const MESSAGE_REFUSALS = {
   words: {
@@ -20,6 +28,14 @@ export const MESSAGE_REFUSALS = {
     messagingClosed: "messages.refused.messagingClosed",
     messagingLimited: "messages.refused.messagingLimited",
     noPublicName: "messages.refused.noPublicName",
+    listingNotAvailable: "messages.refused.listingNotAvailable",
+    paused: "messages.refused.paused",
+    accountDeactivated: "messages.refused.accountDeactivated",
+    badValue: "messages.refused.badValue",
+    linkNotAllowed: "messages.refused.linkNotAllowed",
+    cardNumber: "messages.refused.cardNumber",
+    bankAccount: "messages.refused.bankAccount",
+    secretCode: "messages.refused.secretCode",
   },
   // The limit's words that say WHEN, for an end still to come.
   when: { messagingLimited: "messages.refused.messagingLimitedWhen" },
@@ -33,15 +49,32 @@ export const MESSAGE_REFUSALS = {
     messagingClosed: "route";
     messagingLimited: "route";
     noPublicName: "route";
+    listingNotAvailable: "route";
+    paused: "route";
+    linkNotAllowed: "route";
+    cardNumber: "route";
+    bankAccount: "route";
+    secretCode: "route";
   };
   unreachable: {
-    badValue: "the service sends a role of the two, a fixed limit, a next pair the door answered, a conversation id the address check shaped as a uuid and a sequence number a read answered";
     unknownDial: "met only when the messaging dials' site row is missing from the dials list, a configuration fault the failure notice words as a server failure";
   };
 }>;
 
-/** The one next step a refused send offers. */
-export type SendStep = "notifications" | "setName" | "allMessages" | "viewAd" | "retry";
+/**
+ * The one next step a refused send offers. `mend`: the words stay in the box and the person
+ * changes them, no button beside Send. `leave`: nothing here can work any more (the sheet offers
+ * Close, a conversation the way back to its list). `none`: the sentence says the step itself.
+ */
+export type SendStep =
+  | "notifications"
+  | "setName"
+  | "allMessages"
+  | "viewAd"
+  | "retry"
+  | "mend"
+  | "leave"
+  | "none";
 
 const STEPS: Readonly<Record<string, SendStep>> = {
   blocked: "allMessages",
@@ -51,7 +84,18 @@ const STEPS: Readonly<Record<string, SendStep>> = {
   messagingLimited: "notifications",
   messagingClosed: "viewAd",
   noPublicName: "setName",
+  listingNotAvailable: "leave",
+  paused: "retry",
+  accountDeactivated: "none",
+  badValue: "mend",
+  linkNotAllowed: "mend",
+  cardNumber: "mend",
+  bankAccount: "mend",
+  secretCode: "mend",
 };
+
+/** The limit's number for `messages.refused.badValue`, as the reader's language writes it. */
+const values = (language: string) => ({ max: formatNumber(MESSAGE_TEXT_MAX, language) });
 
 export type SendRefusal = Readonly<{
   /** The family's code, `rateLimited`, or null for a failure that names none the family words. */
@@ -75,6 +119,22 @@ export function sendRefusal(failure: unknown): SendRefusal {
   return {
     code: step === undefined ? null : code,
     step: step ?? "retry",
-    words: (t, language) => refusalText(read, t, undefined, language),
+    words: (t, language) => refusalText(read, t, values(language), language),
   };
+}
+
+/**
+ * LX1 part 2 — why a conversation takes no message, in the same words a refused send draws: the
+ * door's `closed` code read through the family. Null for a code the family has no sentence for a
+ * closed conversation in (a text rule's, one it does not word): the screen draws its plain closed line.
+ */
+export function closedWords(
+  code: string | undefined,
+  t: (key: MessageKey) => string,
+  language: string,
+): string | null {
+  const step = code === undefined ? undefined : ownValue(STEPS, code);
+  if (code === undefined || step === undefined || step === "mend") return null;
+  const read = readRefusal(code, MESSAGE_REFUSALS);
+  return read.branch === "family" ? refusalText(read, t, values(language), language) : null;
 }

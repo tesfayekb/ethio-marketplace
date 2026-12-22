@@ -20,18 +20,30 @@ export type UnseenNoticesState = { kind: "counts"; counts: UnseenNotices } | Fai
 /** One panel's part of that read: its count, the failed reading, or undefined while unread. */
 export type PanelUnseenState = { kind: "count"; count: number } | FailedRead | undefined;
 
+/** A part of a panel's number: its notices, or its unread messages. */
+export type UnseenPart = "notices" | "messages";
+
 /**
  * Stage 3 (LS3A, DEC-659) — one panel's count out of the one read. A panel that holds no notice
  * (Marketplace: null) has no state; the Admin panel of a person who reads no staff notice counts 0.
  * A failed read is failed for every panel, never a zero.
+ *
+ * LX1 part 2 (INC-1693) — a panel's number is its notices plus its unread messages; `part` asks
+ * for one of the two alone (the Notifications row, the Messages row). Admin holds no messages.
  */
 export function panelUnseen(
   state: UnseenNoticesState,
   panel: NoticePanel | null,
+  part?: UnseenPart,
 ): PanelUnseenState {
   if (state === undefined || panel === null) return undefined;
   if (state.kind === "failed") return state;
-  return { kind: "count", count: state.counts[panel] ?? 0 };
+  const notices = state.counts[panel] ?? 0;
+  const messages = panel === "admin" ? 0 : state.counts.messages[panel];
+  return {
+    kind: "count",
+    count: part === "notices" ? notices : part === "messages" ? messages : notices + messages,
+  };
 }
 
 let current: UnseenNoticesState;
@@ -106,20 +118,43 @@ function UnseenQuery(): null {
   const account = read ? query.data.account : 0;
   const selling = read ? query.data.selling : 0;
   const admin = read ? query.data.admin : null;
-  // The tab's title carries the sum of the panels' counts (99+ from 100, as each panel's own).
+  const accountMessages = read ? query.data.messages.account : 0;
+  const sellingMessages = read ? query.data.messages.selling : 0;
+  // The tab's title carries the sum of the panels' numbers, each its notices and its unread
+  // messages (99+ from 100, as each panel's own).
   const title = read
-    ? (unseenMark(account + selling + (admin ?? 0), language)?.title ?? null)
+    ? (unseenMark(account + selling + (admin ?? 0) + accountMessages + sellingMessages, language)
+        ?.title ?? null)
     : null;
   useEffect(() => {
     publish(
       query.isError
         ? { kind: "failed", reason: failure.kind, diagnostic: failure.diagnostic }
         : read
-          ? { kind: "counts", counts: { account, selling, admin } }
+          ? {
+              kind: "counts",
+              counts: {
+                account,
+                selling,
+                admin,
+                messages: { account: accountMessages, selling: sellingMessages },
+              },
+            }
           : undefined,
     );
     setTitleMark(title);
-  }, [account, admin, failure.diagnostic, failure.kind, query.isError, read, selling, title]);
+  }, [
+    account,
+    accountMessages,
+    admin,
+    failure.diagnostic,
+    failure.kind,
+    query.isError,
+    read,
+    selling,
+    sellingMessages,
+    title,
+  ]);
   useEffect(
     () => () => {
       publish(undefined);

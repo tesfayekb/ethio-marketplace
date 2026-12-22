@@ -15,6 +15,7 @@ import {
 import { useI18n, type MessageKey } from "@/i18n";
 import { offered } from "@/i18n/read-with-values";
 import { formatDate } from "@/lib/format";
+import { ownValue } from "@/lib/own-key";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { LazyStrikeAppealDialog } from "./strike-appeal-dialog-lazy";
@@ -34,10 +35,17 @@ const TRACKS: readonly StandingTrack[] = ["posting", "messaging"];
  * LX1 part 3 — "YOUR ACCOUNT STANDING", on Account under the profile: the caller's own strikes
  * (`my_standing`), each with its track, its rule and its date; each track's limit with its end;
  * and the freeze. A Messages strike that is not severe offers Appeal (one sentence, fetched when
- * opened); a Posting strike is appealed from its ad, in My listings. The door's rows carry no
- * appeal state (INC-1704), so "Appeal sent" lasts for this visit; a second appeal is the door's
- * to refuse.
+ * opened); a Posting strike is appealed from its ad, in My listings.
+ *
+ * LX1 part 2 (INC-1704) — a strike's row carries the state of its appeal: `open` reads "Appeal
+ * sent" and `upheld` that the strike stands, on both tracks, with no Appeal button (an appeal of a
+ * Messages strike is one per strike); a Posting strike's link then reads "See the ad in My
+ * listings". Any other state leaves the row without its Appeal button and says nothing.
  */
+const APPEAL_LINE: Readonly<Partial<Record<string, MessageKey>>> = {
+  open: "standing.appeal.sent",
+  upheld: "standing.appeal.upheld",
+};
 export function StandingCard() {
   const { t, tv, language } = useI18n();
   const client = useQueryClient();
@@ -93,51 +101,79 @@ export function StandingCard() {
             ))}
             {data.list.length === 0 ? null : (
               <ul data-testid="account-standing-strikes" className="flex min-w-0 flex-col gap-3">
-                {data.list.map((strike) => (
-                  <li
-                    key={strike.id}
-                    data-testid="account-standing-strike"
-                    data-track={strike.track}
-                    className="min-w-0 border-b border-border pb-3 last:border-b-0 last:pb-0"
-                  >
-                    <p className="min-w-0 text-foreground">
-                      <span className="font-medium">{t(TRACK_LABEL[strike.track])}</span>
-                      {" · "}
-                      <span className="break-words">{t(strikeReason(strike.code))}</span>
-                    </p>
-                    <p className="text-xs text-muted-foreground">
-                      <time dateTime={strike.at}>{formatDate("day", strike.at, language)}</time>
-                    </p>
-                    {strike.track === "posting" ? (
-                      <Link
-                        to="/my-listings"
-                        data-testid="account-standing-ad-appeal"
-                        className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
-                      >
-                        {t("standing.adAppeal")}
-                      </Link>
-                    ) : strike.severe ? null : sent.includes(strike.id) ? (
-                      <p role="status" data-testid="account-standing-appeal-sent" className="mt-1">
-                        {t("standing.appeal.sent")}
-                      </p>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="touch"
+                {data.list.map((strike) => {
+                  const appealLine =
+                    strike.appeal === undefined ? undefined : ownValue(APPEAL_LINE, strike.appeal);
+                  const state =
+                    appealLine === undefined ? null : (
+                      <p
+                        role="status"
+                        data-testid="account-standing-appeal-state"
+                        data-state={strike.appeal}
                         className="mt-1"
-                        aria-haspopup="dialog"
-                        data-testid="account-standing-appeal"
-                        onClick={() => {
-                          setAppealing((now) => ({ strike, n: (now?.n ?? 0) + 1 }));
-                          setOpen(true);
-                        }}
                       >
-                        {t("standing.appeal.open")}
-                      </Button>
-                    )}
-                  </li>
-                ))}
+                        {t(appealLine)}
+                      </p>
+                    );
+                  return (
+                    <li
+                      key={strike.id}
+                      data-testid="account-standing-strike"
+                      data-track={strike.track}
+                      className="min-w-0 border-b border-border pb-3 last:border-b-0 last:pb-0"
+                    >
+                      <p className="min-w-0 text-foreground">
+                        <span className="font-medium">{t(TRACK_LABEL[strike.track])}</span>
+                        {" · "}
+                        <span className="break-words">{t(strikeReason(strike.code))}</span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        <time dateTime={strike.at}>{formatDate("day", strike.at, language)}</time>
+                      </p>
+                      {strike.track === "posting" ? (
+                        <>
+                          {state}
+                          <Link
+                            to="/my-listings"
+                            data-testid="account-standing-ad-appeal"
+                            className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+                          >
+                            {t(
+                              strike.appeal === undefined
+                                ? "standing.adAppeal"
+                                : "standing.adInMyListings",
+                            )}
+                          </Link>
+                        </>
+                      ) : strike.appeal !== undefined ? (
+                        state
+                      ) : strike.severe ? null : sent.includes(strike.id) ? (
+                        <p
+                          role="status"
+                          data-testid="account-standing-appeal-sent"
+                          className="mt-1"
+                        >
+                          {t("standing.appeal.sent")}
+                        </p>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="touch"
+                          className="mt-1"
+                          aria-haspopup="dialog"
+                          data-testid="account-standing-appeal"
+                          onClick={() => {
+                            setAppealing((now) => ({ strike, n: (now?.n ?? 0) + 1 }));
+                            setOpen(true);
+                          }}
+                        >
+                          {t("standing.appeal.open")}
+                        </Button>
+                      )}
+                    </li>
+                  );
+                })}
               </ul>
             )}
           </>

@@ -21,6 +21,7 @@ const service = vi.hoisted(() => ({
   readSellerTools: vi.fn(),
 }));
 const phone = vi.hoisted(() => ({ value: false }));
+const navigate = vi.hoisted(() => vi.fn());
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -38,6 +39,7 @@ vi.mock("./messages-service", async (original) => ({
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => phone.value }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
+  useNavigate: () => navigate,
   Link: ({
     to,
     params,
@@ -97,6 +99,7 @@ async function type(words: string) {
 
 beforeEach(() => {
   phone.value = false;
+  navigate.mockReset();
   onChanged.mockReset();
   service.readMessages.mockReset().mockResolvedValue(read(conversationMessages));
   service.markConversationSeen.mockReset().mockResolvedValue(undefined);
@@ -109,6 +112,7 @@ beforeEach(() => {
   service.reportMessage.mockReset().mockResolvedValue(undefined);
   service.readSellerTools.mockReset().mockResolvedValue({
     replies: [{ reply: REPLY_A, text: "Yes, it is still available." }],
+    away: { on: false, until: null, text: null, hide: false },
   });
 });
 
@@ -617,5 +621,76 @@ describe("the conversation's menu, the warning and the saved replies (LX1 part 3
     expect(screen.getByTestId("message-composer")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Saved replies" })).toBeNull();
     expect(screen.queryByTestId("saved-replies-open")).toBeNull();
+  });
+
+  it("MCNV-20 the head is the door's own once a read gave it: a conversation opened by its link, with no loaded row, has its title as the link to its ad and the other person's name; a closed one has View ad (LX1 part 2) uf:S24.20", async () => {
+    service.readMessages.mockResolvedValue(
+      read(conversationMessages, {
+        open: false,
+        closed: "conversationEnded",
+        head: { listing: "ef56gh78", title: "Two-bedroom flat", otherName: "Sara" },
+      }),
+    );
+    draw(null);
+    // Until the read answers there is no row to draw a head from.
+    expect(within(screen.getByTestId("conversation-head")).getByRole("heading")).toHaveTextContent(
+      en["messages.head.fallback"],
+    );
+    await screen.findByTestId("conversation-messages");
+    const head = within(screen.getByTestId("conversation-head"));
+    expect(head.getByRole("link", { name: "Two-bedroom flat" })).toHaveAttribute(
+      "href",
+      "/l/two-bedroom-flat-ef56gh78",
+    );
+    expect(head.getByTestId("conversation-head-name")).toHaveTextContent("Sara");
+    const closed = await screen.findByTestId("conversation-closed");
+    expect(within(closed).getByRole("link", { name: en["messages.head.viewAd"] })).toHaveAttribute(
+      "href",
+      "/l/two-bedroom-flat-ef56gh78",
+    );
+    // No row holds it, so the menu offers no Archive: the row alone says which.
+    expect(screen.queryByTestId("conversation-menu-archive")).toBeNull();
+  });
+
+  it.each([
+    ["conversationEnded", "This conversation has ended.", true],
+    ["blocked", "You can't write in this conversation.", true],
+    ["frozen", "Your account is on hold, so you can't send messages.", true],
+    ["messagingLimited", "You can't send messages for now.", true],
+    ["noPublicName", "Set a public name before you write.", true],
+    ["messagingClosed", en["messages.refused.messagingClosed"], true],
+    ["paused", "Messaging is paused for now. Try again a little later.", true],
+    ["accountDeactivated", "Your account is deactivated. Contact support.", true],
+    ["listingNotAvailable", "This ad is no longer available.", false],
+    ["acceptanceRequired", "You can't send messages here right now.", true],
+    ["somethingNew", "You can't send messages here right now.", true],
+  ] as const)(
+    "MCNV-21 a conversation closed as %s says so in the composer's place, in the words a refused send draws, and never who blocked whom; View ad unless the ad is gone (LX1 part 2) uf:S24.14",
+    async (code, words, viewAd) => {
+      service.readMessages.mockResolvedValue(
+        read(conversationMessages, { open: false, closed: code }),
+      );
+      draw();
+      const closed = await screen.findByTestId("conversation-closed");
+      expect(closed.textContent?.startsWith(words)).toBe(true);
+      expect(within(closed).queryAllByRole("link")).toHaveLength(viewAd ? 1 : 0);
+      expect(screen.queryByTestId("message-composer")).toBeNull();
+      expect(closed).not.toHaveTextContent("Abebe Motors");
+    },
+  );
+
+  it("MCNV-22 a send refused for an owed acceptance goes to the acceptance screen and draws no failure; the words stay in the box (LX1 part 2) uf:S24.12", async () => {
+    service.sendMessage.mockRejectedValue(
+      readFailed("acceptanceRequired", 422, undefined, "route"),
+    );
+    draw();
+    await type("Still there?");
+    await waitFor(() => expect(service.sendMessage).toHaveBeenCalledTimes(1));
+    await waitFor(() => expect(screen.getByTestId("message-send")).toBeEnabled());
+    expect(screen.queryByTestId("message-send-failed")).toBeNull();
+    expect(box()).toHaveValue("Still there?");
+    expect(navigate).toHaveBeenCalledWith(
+      expect.objectContaining({ to: "/legal/accept", replace: true }),
+    );
   });
 });

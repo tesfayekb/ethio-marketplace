@@ -1,10 +1,10 @@
-import { useId, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
-import { SEND_TEXT_HARD_MAX } from "@/lib/message-limits";
+import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
 
 /** A failed send as the composer draws it: its sentence, Try again when that can work, one step. */
 export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: ReactNode }>;
@@ -15,13 +15,20 @@ export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: Re
  * a new line), Shift+Enter is always a new line. A text over the route's limit says so and keeps
  * Send closed. `onSend` answers whether the message went. `tools` draws beside Send and may put
  * words into the box: they stay editable and are never sent by themselves.
+ *
+ * LX1 part 2 — `draft`: a holder of the words outside the composer (the ad page's message sheet),
+ * so words typed stay when the composer leaves the screen and comes back, and the holder can read
+ * what the box holds. Without it the composer keeps its own words, as before.
  */
+export type ComposerDraft = Readonly<{ words: string; onWords: (words: string) => void }>;
+
 export function MessageComposer({
   sending,
   enterSends,
   failure,
   onSend,
   tools,
+  draft,
 }: {
   sending: boolean;
   enterSends: boolean;
@@ -29,17 +36,23 @@ export function MessageComposer({
   onSend: (words: string) => Promise<boolean>;
   /** LX1 part 3 — a control beside Send that may put words into the box (the saved replies). */
   tools?: (put: (words: string) => void) => ReactNode;
+  /** LX1 part 2 — the words held outside the composer. */
+  draft?: ComposerDraft;
 }) {
   const { t, tv } = useI18n();
   const id = useId();
-  const [words, setWords] = useState("");
-  const tooLong = words.length > SEND_TEXT_HARD_MAX;
+  const [own, setOwn] = useState("");
+  const words = draft === undefined ? own : draft.words;
+  const setWords = draft === undefined ? setOwn : draft.onWords;
+  const latest = useRef(words);
+  latest.current = words;
+  const tooLong = messageLength(words) > MESSAGE_TEXT_MAX;
   const blank = words.trim() === "";
   const submit = () => {
     if (sending || blank || tooLong) return;
     void onSend(words).then((went) => {
       // Only the words that went are cleared: what was typed meanwhile stays.
-      if (went) setWords((now) => (now === words ? "" : now));
+      if (went && latest.current === words) setWords("");
     });
   };
   const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
@@ -69,7 +82,7 @@ export function MessageComposer({
         hint={
           tooLong ? (
             <p role="alert" data-testid="message-too-long" className="text-sm text-destructive">
-              {tv("messages.composer.tooLong", { max: SEND_TEXT_HARD_MAX })}
+              {tv("messages.composer.tooLong", { max: MESSAGE_TEXT_MAX })}
             </p>
           ) : null
         }

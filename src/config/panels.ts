@@ -84,12 +84,13 @@ export const PANELS: Record<PanelId, Panel> = {
       },
       { id: "ml-dashboard", labelKey: "nav.dashboard", icon: LayoutDashboard },
       { id: "ml-listings", labelKey: "nav.myListings", icon: ListChecks, path: "/my-listings" },
-      // LX1 part 1 (INC-1689) — the seller's inbox; no count beside it until a door answers one (INC-1693).
+      // LX1 part 1 (INC-1689) — the seller's inbox; LX1 part 2 (INC-1693): with its unread count.
       {
         id: "ml-messages",
         labelKey: "nav.messages",
         icon: MessageSquare,
         path: "/my-listings/messages",
+        unread: "selling",
       },
       // Stage 3 (LS3A, DEC-659) — the Seller panel's own notices, with its count.
       {
@@ -125,6 +126,7 @@ export const PANELS: Record<PanelId, Panel> = {
         labelKey: "nav.messages",
         icon: MessageSquare,
         path: "/account/messages",
+        unread: "account",
       },
       {
         id: "ac-notifications",

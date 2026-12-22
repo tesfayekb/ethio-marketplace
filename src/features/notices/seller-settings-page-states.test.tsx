@@ -30,6 +30,10 @@ vi.mock("./notice-settings", () => ({
 vi.mock("@/features/messages/saved-replies-section", () => ({
   SavedRepliesSection: () => <section data-testid="saved-replies-section" />,
 }));
+// LX1 part 2 — the Away mode section has its own states test (away.test.tsx); here, only its place.
+vi.mock("@/features/messages/away-section", () => ({
+  AwaySection: () => <section data-testid="away-section" />,
+}));
 vi.mock("@/components/layout/page-shell", () => ({
   PageShell: ({ children, ...rest }: { children: ReactNode }) => <main {...rest}>{children}</main>,
 }));
@@ -59,12 +63,23 @@ describe("the Seller Centre's Settings page (LS3B, INC-1658)", () => {
     const notifications = screen.getByTestId("notice-settings-stub");
     const saved = screen.getByTestId("saved-replies-section");
     expect(screen.getByTestId("seller-settings-page")).toContainElement(saved);
-    expect(notifications.nextElementSibling).toBe(saved);
+    // LX1 part 2 — Away mode sits between the two (SSET-4).
+    expect(notifications.nextElementSibling?.nextElementSibling).toBe(saved);
     expect(enGuide["sellerSettings.guide.part.savedReplies"]).toBe(
       "Short answers you keep for buyers' common questions.",
     );
     expect(enGuide["sellerSettings.guide.how"]).toBe(
       "A switch saves as soon as you change it; a saved reply saves with its Save button.",
+    );
+  });
+
+  it("SSET-4 the section Away mode sits between Notifications and Saved replies, and the Guide names it (LX1 part 2) uf:S23.8", () => {
+    render(<SellerSettingsPage />);
+    const away = screen.getByTestId("away-section");
+    expect(screen.getByTestId("notice-settings-stub").nextElementSibling).toBe(away);
+    expect(away.nextElementSibling).toBe(screen.getByTestId("saved-replies-section"));
+    expect(enGuide["sellerSettings.guide.part.away"]).toBe(
+      "Hide your ads, or leave an answer, while you are away.",
     );
   });
 

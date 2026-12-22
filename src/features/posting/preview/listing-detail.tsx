@@ -1,5 +1,6 @@
 import { CARD_SURFACE } from "@/components/layout/surface";
 import { rateText } from "@/features/ad-page/ad-page-refusals";
+import { ContactChannels, ContactRefusalLine } from "@/features/ad-page/contact-channels";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { logOnDemandFailure } from "@/lib/on-demand-failure";
 import { loadOnce } from "@/lib/load-once";
@@ -1550,7 +1551,11 @@ export function ListingDetail(view: ListingDetailView) {
   );
 }
 
-/** Bundle 19 turn 11 (D201 §6) — the buyer's contact block: a sign-in sentence, Show contact, or the revealed links. */
+/**
+ * Bundle 19 turn 11 (D201 §6) — the buyer's contact block: a sign-in sentence, Show contact, or the revealed links.
+ * LX1 part 2 — the channels and a refused reveal's line are the ones the message sheet draws
+ * (contact-channels.tsx), the line through the one refusal reader (INC-1695).
+ */
 function BuyerContact({
   contact,
   channels,
@@ -1566,7 +1571,7 @@ function BuyerContact({
   contactLook: string;
   ink: string;
 }) {
-  const { t, language } = useI18n();
+  const { t } = useI18n();
 
   // Blink-free first paint: until the sign-in state is known, the heading alone.
   if (contact.viewer === "unknown") return null;
@@ -1587,16 +1592,6 @@ function BuyerContact({
   }
 
   const state = contact.state;
-  const revealed = state.kind === "revealed" ? state.channels : null;
-  const channelLabel = (channel: ContactChannel) =>
-    channel === "phone"
-      ? t("post.who.channel.phone")
-      : channel === "phone2"
-        ? t("post.who.channel.phone2")
-        : channel === "telegram"
-          ? t("post.who.channel.telegram")
-          : t("post.who.channel.whatsapp");
-
   return (
     <div className="space-y-2">
       {state.kind !== "revealed" && (
@@ -1613,62 +1608,16 @@ function BuyerContact({
           {t("adPage.contact.show")}
         </Button>
       )}
-      <ul className="divide-y divide-border text-sm">
-        {channels.map((channel) => {
-          const value = revealed?.[channel];
-          const shown = typeof value === "string" && value !== "" ? value : null;
-          const href =
-            shown === null
-              ? null
-              : channel === "telegram"
-                ? telegramHref(shown)
-                : channel === "whatsapp"
-                  ? whatsappHref(shown, contact.whatsappText)
-                  : telHref(shown);
-          return (
-            <li
-              key={channel}
-              data-testid="listing-detail-channel"
-              data-channel={channel}
-              className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-2"
-            >
-              <span className="me-auto text-foreground" data-testid="listing-detail-channel-label">
-                {channelLabel(channel)}
-              </span>
-              {shown !== null ? (
-                href !== null ? (
-                  <a
-                    data-testid={`listing-contact-${channel}`}
-                    href={href}
-                    {...(channel === "telegram" || channel === "whatsapp"
-                      ? { target: "_blank", rel: "noopener" }
-                      : {})}
-                    className={cn("underline underline-offset-4", ink)}
-                  >
-                    {shown}
-                  </a>
-                ) : (
-                  <span data-testid={`listing-contact-${channel}`} className="text-foreground">
-                    {shown}
-                  </span>
-                )
-              ) : null}
-            </li>
-          );
-        })}
-      </ul>
+      <ContactChannels
+        channels={channels}
+        revealed={state.kind === "revealed" ? state.channels : null}
+        whatsappText={contact.whatsappText}
+        ink={ink}
+        rowTestId="listing-detail-channel"
+        idPrefix="listing-contact"
+      />
       {state.kind === "refused" && (
-        <p role="status" data-testid="listing-contact-refusal" className="text-sm text-destructive">
-          {state.reason === "sellersCapReached"
-            ? t("adPage.contact.sellersCap")
-            : state.reason === "rateLimited"
-              ? rateText("contact", state.until, t, language)
-              : state.reason === "listingNotAvailable"
-                ? t("failure.gone")
-                : state.reason === "paused"
-                  ? t("adPage.contact.paused")
-                  : t("adPage.contact.failed")}
-        </p>
+        <ContactRefusalLine state={state} testid="listing-contact-refusal" />
       )}
     </div>
   );

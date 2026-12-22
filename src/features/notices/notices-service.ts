@@ -42,8 +42,17 @@ export type StaffNotice = Readonly<{
   seen: boolean;
 }>;
 export type NoticePage<T> = Readonly<{ items: readonly T[]; next: string | null; unseen: number }>;
-/** One unseen count for each panel; `admin` is null for a person who reads no staff notice. */
-export type UnseenNotices = Readonly<{ account: number; selling: number; admin: number | null }>;
+/**
+ * One unseen count for each panel; `admin` is null for a person who reads no staff notice.
+ * LX1 part 2 (INC-1693) — `messages`: beside them, the unread messages of the conversations each
+ * member panel's inbox shows (Admin holds none).
+ */
+export type UnseenNotices = Readonly<{
+  account: number;
+  selling: number;
+  admin: number | null;
+  messages: Readonly<{ account: number; selling: number }>;
+}>;
 /** The two panels a member's own notices belong to. */
 export type MemberNoticePanel = Exclude<NoticePanel, "admin">;
 
@@ -177,10 +186,13 @@ export async function readUnseen(): Promise<UnseenNotices> {
   if (error) throw readFailed(error);
   const panels = record(record(data, door)["panels"], door);
   const of = (panel: NoticePanel) => count(record(panels[panel], door)["notices"], door);
+  const messages = (panel: MemberNoticePanel) =>
+    count(record(panels[panel], door)["messages"], door);
   return {
     account: of("account"),
     selling: of("selling"),
     admin: panels["admin"] === null ? null : of("admin"),
+    messages: { account: messages("account"), selling: messages("selling") },
   };
 }
 

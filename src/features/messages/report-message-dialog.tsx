@@ -6,11 +6,13 @@ import { Field } from "@/components/forms/field";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LIST_CHOICE_ON, LIST_ROW, LIST_ROW_WRAP } from "@/components/shell/menu-row";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { useI18n, type MessageKey } from "@/i18n";
 import { formatDate } from "@/lib/format";
-import { refusalCode } from "@/lib/refusal";
+import { messageLength, REPORT_NOTE_MAX } from "@/lib/message-limits";
+import { readRefusal, refusalCode } from "@/lib/refusal";
 import { cn } from "@/lib/utils";
 
 import { ActionFailure } from "./action-failure";
@@ -23,12 +25,13 @@ import {
   type ReportReason,
 } from "./messages-service";
 import { reportable } from "./reportable";
-import { REPORT_REFUSALS } from "./safety-refusals";
+import { REPORT_NOTE_REFUSAL, REPORT_REFUSALS } from "./safety-refusals";
 
 const REASON_KEY: Readonly<Record<ReportReason, MessageKey>> = {
   scam: "messages.report.reason.scam",
   harassment: "messages.report.reason.harassment",
   spam: "messages.report.reason.spam",
+  minor: "messages.report.reason.minor",
   other: "messages.report.reason.other",
 };
 
@@ -37,8 +40,9 @@ const STEP_LINK =
 
 /**
  * LX1 part 3 — "REPORT A MESSAGE": which of the other person's delivered messages (the newest
- * chosen), and why, one of four reasons. The door takes the message's number and the reason's
- * code, never a text. A report also blocks the person (DEC-682): after the report lands the block
+ * chosen), and why, one of five reasons. The door takes the message's number and the reason's
+ * code; with "Something else" alone, the reporter's few words too (optional, DEC-715). "Seems
+ * under 18" says that a person of the team reads it first. A report also blocks the person (DEC-682): after the report lands the block
  * is sent, unless the conversation already reads as blocked by the caller; a block that fails
  * after a sent report says so and offers the block alone again. Mounted afresh on each opening.
  */
@@ -67,6 +71,7 @@ export function ReportMessageDialog({
   const [choices] = useState(() => reportable(messages));
   const [seq, setSeq] = useState<number | null>(choices[0]?.seq ?? null);
   const [reason, setReason] = useState<ReportReason | null>(null);
+  const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
   const [state, setState] = useState<"form" | "sent" | "blockFailed">("form");
@@ -91,11 +96,14 @@ export function ReportMessageDialog({
     onDone();
   };
   const send = async () => {
-    if (seq === null || reason === null || busy) return;
+    if (seq === null || reason === null || busy || noteTooLong) return;
     setBusy(true);
     setFailure(undefined);
     try {
-      await reportMessage(conversation, seq, reason);
+      // The reporter's words go with "Something else" alone, and only when there are some.
+      if (reason === "other" && note.trim() !== "")
+        await reportMessage(conversation, seq, reason, note);
+      else await reportMessage(conversation, seq, reason);
     } catch (error) {
       setFailure(error);
       setBusy(false);
@@ -110,6 +118,12 @@ export function ReportMessageDialog({
     await block();
   };
   const close = () => onOpenChange(false);
+  const noteTooLong = reason === "other" && messageLength(note) > REPORT_NOTE_MAX;
+  // The door's refusal of the note (`badValue:note`) is said under the note, not as a failed report.
+  const noteRefused =
+    failure !== undefined &&
+    refusalCode(failure) === "badValue" &&
+    readRefusal(failure, REPORT_REFUSALS).tail === "note";
 
   return (
     <Dialog
@@ -217,6 +231,42 @@ export function ReportMessageDialog({
                   </div>
                 ))}
               </div>
+              {reason !== "other" ? null : (
+                <Field
+                  id={`${id}-note`}
+                  field="note"
+                  label={t("messages.report.note")}
+                  required={false}
+                  refusal={null}
+                  hint={
+                    noteTooLong || noteRefused ? (
+                      <p
+                        role="alert"
+                        data-testid="message-report-note-refused"
+                        className="text-sm text-destructive"
+                      >
+                        {t(REPORT_NOTE_REFUSAL)}
+                      </p>
+                    ) : null
+                  }
+                >
+                  {(field) => (
+                    <Textarea
+                      {...field}
+                      rows={2}
+                      data-testid="message-report-note"
+                      value={note}
+                      disabled={busy}
+                      onChange={(event) => setNote(event.target.value)}
+                    />
+                  )}
+                </Field>
+              )}
+              {reason !== "minor" ? null : (
+                <p data-testid="message-report-minor" className="text-sm text-muted-foreground">
+                  {t("messages.report.minorLine")}
+                </p>
+              )}
               {blocked ? null : (
                 <p
                   data-testid="message-report-also-blocks"
@@ -225,7 +275,7 @@ export function ReportMessageDialog({
                   {t("messages.report.alsoBlocks")}
                 </p>
               )}
-              {failure === undefined ? null : (
+              {failure === undefined || noteRefused ? null : (
                 <ActionFailure
                   failure={failure}
                   family={REPORT_REFUSALS}
@@ -287,7 +337,7 @@ export function ReportMessageDialog({
                 type="button"
                 size="touch"
                 data-testid="message-report-send"
-                disabled={seq === null || reason === null || busy}
+                disabled={seq === null || reason === null || busy || noteTooLong}
                 onClick={() => void send()}
               >
                 {t(busy ? "messages.report.sending" : "messages.report.send")}

@@ -18,7 +18,8 @@ import { ADMIN_NAV_ITEMS } from "@/features/admin/rail-items";
  *    bottom bar's items (below it) and by no other source file; the one reader of a panel's count
  *    for a mark (`usePanelDots`) is read by those two and by the menu, for its rows;
  *  2 every menu row that leads to a panel's notices carries that panel's count (`unseen`), each
- *    panel has exactly one such row, and no other row carries a count;
+ *    panel has exactly one such row, and no other row carries a count; LX1 part 2 (INC-1693): the
+ *    same of the Messages row of each member panel and its unread messages (`unread`);
  *  3 the row's count and the group's dot (`rail-count`, `rail-group-dot`: a row whose Notifications
  *    row is out of sight) are drawn by the menu alone. What the menu draws for a group is its own
  *    test (RNC-7, app-rail-notices.test.tsx).
@@ -40,7 +41,12 @@ const NOTICE_PAGES: Readonly<Record<NoticePanel, string>> = {
 };
 
 type Source = Readonly<{ path: string; text: string }>;
-type Row = Readonly<Pick<NavItem, "id" | "path" | "unseen">>;
+type Row = Readonly<Pick<NavItem, "id" | "path" | "unseen" | "unread">>;
+/** LX1 part 2 (INC-1693) — a member panel's inbox: the address its Messages row opens. */
+const MESSAGE_PAGES: Readonly<Record<Exclude<NoticePanel, "admin">, string>> = {
+  account: "/account/messages",
+  selling: "/my-listings/messages",
+};
 
 const DRAWS_DOT = /<PanelDot\b|\bPanelDot\b\s*[,}]|\/panel-dot"/;
 const READS_COUNT = /\busePanelDots\(/;
@@ -78,7 +84,27 @@ function looseRowMarks(files: readonly Source[]): string[] {
 const flat = (items: readonly NavItem[]): NavItem[] =>
   items.flatMap((item) => [item, ...flat(item.children ?? [])]);
 
-/** What is wrong with a menu's rows: a notices row with no count, a count on another row, a panel with no row or two. */
+/** What is wrong with a menu's Messages rows: one with no count, a count on another row, a panel with no row or two. */
+function messageResidue(rows: readonly Row[]): string[] {
+  const pages = Object.entries(MESSAGE_PAGES) as [Exclude<NoticePanel, "admin">, string][];
+  return [
+    ...rows.flatMap((row) => {
+      const page = pages.find(([, path]) => path === row.path);
+      if (page === undefined)
+        return row.unread === undefined
+          ? []
+          : [`${row.id} carries an unread count and leads to no messages`];
+      return row.unread === page[0]
+        ? []
+        : [`${row.id} leads to ${page[0]}'s messages with no count`];
+    }),
+    ...pages
+      .filter(([panel]) => rows.filter((row) => row.unread === panel).length !== 1)
+      .map(([panel]) => `${panel} has not exactly one Messages row`),
+  ];
+}
+
+/** What is wrong with a menu's rows: a notices row with no count, a count on another row, a panel with no row or two; and the same of its Messages rows. */
 function rowResidue(rows: readonly Row[]): string[] {
   const pages = Object.entries(NOTICE_PAGES) as [NoticePanel, string][];
   return [
@@ -95,6 +121,7 @@ function rowResidue(rows: readonly Row[]): string[] {
     ...pages
       .filter(([panel]) => rows.filter((row) => row.unseen === panel).length !== 1)
       .map(([panel]) => `${panel} has not exactly one Notifications row`),
+    ...messageResidue(rows),
   ];
 }
 
@@ -158,6 +185,23 @@ describe("one panel-level dot, and a dot that leads to the notices (INC-1659)", 
       "ad-audit carries a count and leads to no notices",
       "account has not exactly one Notifications row",
       "selling has not exactly one Notifications row",
+      "account has not exactly one Messages row",
+      "selling has not exactly one Messages row",
+    ]);
+    expect(
+      rowResidue([
+        { id: "ac-notifications", path: "/account/notifications", unseen: "account" },
+        { id: "ml-notifications", path: "/my-listings/notifications", unseen: "selling" },
+        { id: "ad-notices", path: "/admin/safety/notices", unseen: "admin" },
+        { id: "ac-messages", path: "/account/messages" },
+        { id: "ml-messages", path: "/my-listings/messages", unread: "selling" },
+        { id: "ml-second", path: "/my-listings/messages", unread: "selling" },
+        { id: "ac-saved", path: "/account/saved", unread: "account" },
+      ]),
+    ).toEqual([
+      "ac-messages leads to account's messages with no count",
+      "ac-saved carries an unread count and leads to no messages",
+      "selling has not exactly one Messages row",
     ]);
   });
 });

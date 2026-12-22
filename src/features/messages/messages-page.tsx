@@ -1,10 +1,11 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { Button } from "@/components/ui/button";
+import { UNSEEN_NOTICES_KEY } from "@/features/notices/notice-keys";
 import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useI18n, type MessageKey } from "@/i18n";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
@@ -57,6 +58,10 @@ const READERS = {
  * the conversation takes the list's place, with "All messages" back to the page without `c`; from
  * 768 px the two sit side by side, and without `c` the conversation's place asks to choose one.
  * Archived is a filter of the list; the inbox reads again when the window gets the focus back.
+ *
+ * LX1 part 2 (INC-1693) — the panels' numbers count unread messages: the one unseen read is asked
+ * again once for each answer of the inbox's own read, which every seen mark and every change asks
+ * for; a re-render asks nothing.
  */
 export function MessagesPage({
   role,
@@ -79,6 +84,10 @@ export function MessagesPage({
   const onChanged = useCallback(() => {
     void refreshAfterWrite(client, { queryKey: MESSAGES_KEY });
   }, [client]);
+  const { answeredAt } = list;
+  useEffect(() => {
+    if (answeredAt > 0) void refreshAfterWrite(client, { queryKey: UNSEEN_NOTICES_KEY });
+  }, [answeredAt, client]);
   const head =
     conversation === null
       ? null

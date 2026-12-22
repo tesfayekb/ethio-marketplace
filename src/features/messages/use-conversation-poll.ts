@@ -7,6 +7,7 @@ import {
   MESSAGE_PAGE,
   markConversationSeen,
   readMessages,
+  type ConversationHead,
   type ConversationMessage,
 } from "./messages-service";
 
@@ -22,6 +23,10 @@ export type ConversationPoll = Readonly<{
   open: boolean;
   blockedByMe: boolean;
   seenSeq: number | null;
+  /** The conversation's own head from the door; null until a read gives one. */
+  head: ConversationHead | null;
+  /** While not open: the code a send here would be refused with, when the door names one. */
+  closed: string | undefined;
   /** The newest read's failure, cleared by the next read that answers. */
   error: unknown;
   /** A refusal stopped the poll: nothing is asked again until Retry. */
@@ -34,6 +39,8 @@ const INITIAL: ConversationPoll = {
   open: false,
   blockedByMe: false,
   seenSeq: null,
+  head: null,
+  closed: undefined,
   error: undefined,
   stopped: false,
 };
@@ -111,6 +118,8 @@ export function useConversationPoll(conversation: string, onSeen?: () => void) {
           open: answer.open,
           blockedByMe: answer.blockedByMe,
           seenSeq: answer.seenSeq,
+          head: answer.head ?? null,
+          closed: answer.closed,
           error: undefined,
           stopped: false,
         });

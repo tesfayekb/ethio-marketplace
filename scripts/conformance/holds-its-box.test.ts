@@ -34,6 +34,12 @@ import { readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
  * statically — a default import, a re-export, a computed specifier — is not an overlay. Whether a
  * root truly draws on the top layer is its primitive's contract (HB-3 reads its portal), not this
  * census's proof.
+ *
+ * LX1 part 2 — A LATE PART INSIDE A TOP-LAYER SURFACE HAS NO BOX OF THE PAGE'S TO HOLD. A place whose
+ * JSX stands inside one of OVERLAY_CONTENTS (the ad page's message sheet and the Guide sheet draw
+ * their own surface and fetch its body) is out of the page's flow, whatever it draws. A Suspense
+ * passes when it stands there; a lazy binding passes when it is its file's own (never exported) and
+ * every place that draws it stands there. A binding drawn anywhere else is a finding as before.
  */
 
 type Finding = { file: string; line: number; what: string };
@@ -48,6 +54,12 @@ export const RESERVERS = [
 export const OVERLAY_ROOTS = [
   { name: "Dialog", module: "src/components/ui/dialog.tsx" },
   { name: "Sheet", module: "src/components/ui/sheet.tsx" },
+] as const;
+
+/** The surfaces those roots draw: what stands inside one is on the top layer, not in the page's flow. */
+export const OVERLAY_CONTENTS = [
+  { name: "DialogContent", module: "src/components/ui/dialog.tsx" },
+  { name: "SheetContent", module: "src/components/ui/sheet.tsx" },
 ] as const;
 
 const LAZY_CALLS = new Set(["resilientLazy", "lazy"]);
@@ -333,6 +345,38 @@ function childIsOverlay(tag: string, source: ts.SourceFile): boolean {
   return remote !== undefined && remote.exported && fetchesOverlay(remote.call, origin.module);
 }
 
+/** Whether an element stands inside a top-layer surface imported from that surface's own module. */
+function insideTopLayer(node: ts.Node, source: ts.SourceFile): boolean {
+  for (let at: ts.Node | undefined = node.parent; at !== undefined; at = at.parent) {
+    if (!ts.isJsxElement(at) || !ts.isIdentifier(at.openingElement.tagName)) continue;
+    const origin = importOf(source, at.openingElement.tagName.text);
+    if (
+      OVERLAY_CONTENTS.some(
+        (surface) =>
+          origin !== undefined && origin.name === surface.name && origin.module === surface.module,
+      )
+    )
+      return true;
+  }
+  return false;
+}
+
+/** Whether a file's own lazy binding is drawn, and only ever inside a top-layer surface. */
+function drawnOnTopLayerOnly(name: string, source: ts.SourceFile): boolean {
+  if (lazyBinding(source, name)?.exported !== false) return false;
+  const places: ts.Node[] = [];
+  const walk = (node: ts.Node) => {
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText(source) === name
+    )
+      places.push(ts.isJsxOpeningElement(node) ? node.parent : node);
+    ts.forEachChild(node, walk);
+  };
+  walk(source);
+  return places.length > 0 && places.every((place) => insideTopLayer(place, source));
+}
+
 export function holdsItsBoxCensus(files: string[]): {
   consumers: string[];
   findings: Finding[];
@@ -354,7 +398,10 @@ export function holdsItsBoxCensus(files: string[]): {
         const key = `${file}#${node.parent.name.text}`;
         consumers.add(key);
         if (node.expression.text !== "resilientLazy" || holds(node.arguments[2], source)) return;
-        if (drawsNothing(node.arguments[2], source) && fetchesOverlay(node, file))
+        if (
+          (drawsNothing(node.arguments[2], source) && fetchesOverlay(node, file)) ||
+          drawnOnTopLayerOnly(node.parent.name.text, source)
+        )
           overlays.add(key);
         else
           findings.push({
@@ -377,7 +424,8 @@ export function holdsItsBoxCensus(files: string[]): {
             ? fallback.initializer.expression
             : undefined;
         if (holds(value, source)) return;
-        if (isNull(value) && childIsOverlay(tag, source)) overlays.add(key);
+        if ((isNull(value) && childIsOverlay(tag, source)) || insideTopLayer(node, source))
+          overlays.add(key);
         else
           findings.push({
             file: key,
@@ -476,6 +524,11 @@ describe("a part fetched after the first paint holds its box (INC-940)", () => {
       expect(text).toMatch(new RegExp(`^const ${root.name} = \\w+\\.Root;$`, "m"));
       expect(text).toMatch(new RegExp(`^export \\{[^}]*\\b${root.name},`, "m"));
       expect(text).toMatch(/<\w+Portal>/);
+    }
+    for (const surface of OVERLAY_CONTENTS) {
+      const text = readFileSync(surface.module, "utf8");
+      expect(text).toMatch(new RegExp(`^export \\{[^}]*\\b${surface.name},`, "m"));
+      expect(OVERLAY_ROOTS.some((root) => root.module === surface.module)).toBe(true);
     }
     for (const allowance of allowances.values()) {
       expect(allowance.reason.length).toBeGreaterThan(20);
@@ -768,6 +821,55 @@ describe("a top-layer overlay with empty places has no box to hold (INC-1200)", 
         `${dir}/report-ad-dialog-lazy.ts#LazyReportAdDialog`,
         `${dir}/report-ad.tsx#LazyReportAdDialog`,
       ]);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("HB-9 a late part a surface draws inside itself passes whatever its places draw; the same part drawn beside the surface, or exported, is a finding (LX1 part 2)", () => {
+    const body = (exported: boolean) => [
+      'import { Suspense } from "react";',
+      'import { Dialog, DialogContent } from "@/components/ui/dialog";',
+      'import { resilientLazy } from "@/lib/resilient-lazy";',
+      "const Failed = () => <p>could not be loaded</p>;",
+      `${exported ? "export " : ""}const Body = resilientLazy(() => import("./body").then((m) => m.Body), "x", Failed);`,
+    ];
+    const inside = [
+      "export const Box = () => (",
+      "  <Dialog open>",
+      "    <DialogContent>",
+      "      <Suspense fallback={<p>loading</p>}>",
+      "        <Body />",
+      "      </Suspense>",
+      "    </DialogContent>",
+      "  </Dialog>",
+      ");",
+    ];
+    const beside = [
+      "export const Page = () => (",
+      "  <Suspense fallback={<p>loading</p>}>",
+      "    <Body />",
+      "  </Suspense>",
+      ");",
+    ];
+    const dir = plant("hb9", {
+      "good.tsx": [...body(false), ...inside],
+      "both.tsx": [...body(false), ...inside, ...beside],
+      "exported.tsx": [...body(true), ...inside],
+    });
+    try {
+      const good = holdsItsBoxCensus([`${dir}/good.tsx`]);
+      expect(good.findings).toEqual([]);
+      expect(good.overlays).toEqual([`${dir}/good.tsx#Body`]);
+      expect(report(holdsItsBoxCensus([`${dir}/both.tsx`]).findings)).toBe(
+        [
+          `${dir}/both.tsx#Body:16 its place while it loads does not hold its box`,
+          `${dir}/both.tsx#Body:5 its place when it cannot download does not hold its box`,
+        ].join("\n"),
+      );
+      expect(report(holdsItsBoxCensus([`${dir}/exported.tsx`]).findings)).toBe(
+        `${dir}/exported.tsx#Body:5 its place when it cannot download does not hold its box`,
+      );
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

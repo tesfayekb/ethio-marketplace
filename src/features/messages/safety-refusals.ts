@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/i18n";
 import type { DoorFamily } from "@/lib/door-family";
 
 /**
@@ -30,6 +31,9 @@ export const REPORT_REFUSALS = {
   },
   generic: "messages.report.failed",
 } as const satisfies DoorFamily<{ doors: "conversation_report" }>;
+
+/** LX1 part 2 — the door's refusal of the reporter's own words (`badValue:note`), said under the note. */
+export const REPORT_NOTE_REFUSAL = "messages.report.refused.badNote" satisfies MessageKey;
 
 export const BLOCK_REFUSALS = {
   words: {
@@ -75,6 +79,27 @@ export const SAVED_REPLY_REFUSALS = {
     unknownDial: "met only when the saved replies' dial is missing from the dials list, a configuration fault the failure notice words as a server failure";
   };
 }>;
+
+/**
+ * LX1 part 2 (DEC-713) — Away mode's door. The one bad value a person can still meet once the form
+ * has checked its own answers is the day (it passed, or the clock moved), so the code draws the
+ * day's sentence under the day. An owed acceptance goes to its screen; "nothing changed" (I'm back
+ * when Away had ended already) makes the section read itself again and draw what is true.
+ */
+export const AWAY_REFUSALS = {
+  words: { badValue: "away.refused.badDate" },
+  generic: "away.failed",
+} as const satisfies DoorFamily<{
+  doors: "seller_away_set";
+  unreachable: {
+    acceptanceRequired: "handled elsewhere: the section sends the person to the acceptance screen (certifyRefusal)";
+    nothingChanged: "handled elsewhere: the section reads the seller's tools again and draws the state that is true";
+    unknownDial: "met only when the Away dial's site row is missing from the dials list, a configuration fault the failure notice words as a server failure";
+  };
+}>;
+
+/** The most days ahead Away may end: the site dial `away_max_days` (seller_away_set refuses a later end). */
+export const AWAY_MAX_DAYS = 60;
 
 export const STRIKE_APPEAL_REFUSALS = {
   words: {

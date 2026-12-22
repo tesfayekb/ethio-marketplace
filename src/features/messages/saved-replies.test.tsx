@@ -6,7 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { en } from "@/i18n/locales/en";
 import { formatNumber } from "@/lib/format";
-import { SEND_TEXT_HARD_MAX } from "@/lib/schemas/messages";
+import { MESSAGE_TEXT_MAX } from "@/lib/message-limits";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import { failureReasonOf } from "@/test/failure-reason";
@@ -41,13 +41,16 @@ import type { SellerTools } from "./messages-service";
 import { SavedRepliesPicker } from "./saved-replies-picker";
 import { SavedRepliesSection } from "./saved-replies-section";
 
+/** LX1 part 2 — the same read carries Away mode; these tests are the replies' alone. */
+const AWAY_OFF = { on: false, until: null, text: null, hide: false } as const;
 const TOOLS: SellerTools = {
+  away: AWAY_OFF,
   replies: [
     { reply: REPLY_A, text: "Yes, it is still available." },
     { reply: REPLY_B, text: "You can see it any day after 5 pm." },
   ],
 };
-const NONE: SellerTools = { replies: [] };
+const NONE: SellerTools = { replies: [], away: AWAY_OFF };
 
 function within_client(ui: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
@@ -96,9 +99,9 @@ describe("Seller settings' section Saved replies (LX1 part 3)", () => {
     }
     fireEvent.click(screen.getByRole("button", { name: "Add saved reply" }));
     expect(saveButton()).toBeDisabled();
-    fireEvent.change(box(), { target: { value: "x".repeat(SEND_TEXT_HARD_MAX + 1) } });
+    fireEvent.change(box(), { target: { value: "x".repeat(MESSAGE_TEXT_MAX + 1) } });
     expect(screen.getByTestId("saved-reply-too-long")).toHaveTextContent(
-      `Write a reply of up to ${formatNumber(SEND_TEXT_HARD_MAX, "en")} characters.`,
+      `Write a reply of up to ${formatNumber(MESSAGE_TEXT_MAX, "en")} characters.`,
     );
     expect(saveButton()).toBeDisabled();
     fireEvent.change(box(), { target: { value: "It is new, in its box." } });
@@ -185,7 +188,7 @@ describe("Seller settings' section Saved replies (LX1 part 3)", () => {
     fireEvent.click(saveButton());
     await waitFor(() =>
       expect(screen.getByTestId("saved-reply-failed")).toHaveTextContent(
-        `Write a reply of up to ${formatNumber(SEND_TEXT_HARD_MAX, "en")} characters.`,
+        `Write a reply of up to ${formatNumber(MESSAGE_TEXT_MAX, "en")} characters.`,
       ),
     );
     fireEvent.click(saveButton());

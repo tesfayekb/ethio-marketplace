@@ -907,9 +907,13 @@ function PanelMenuNav({
     // (or the failed mark when its count could not be read), in the row's own name: the dot
     // always leads to the notices. The Notifications row itself, once in sight, carries the count.
     if (hides) {
+      // LX1 part 2 — and so does one whose Messages row is out of sight, for its unread messages.
       const inside = (item.children ?? [])
         .flatMap(all)
-        .flatMap((row) => (row.unseen === undefined ? [] : [dotOf(panelOfNotices(row.unseen))]));
+        .flatMap((row) => [
+          ...(row.unseen === undefined ? [] : [dotOf(panelOfNotices(row.unseen), "notices")]),
+          ...(row.unread === undefined ? [] : [dotOf(panelOfNotices(row.unread), "messages")]),
+        ]);
       const unseen = inside.find((entry) => entry.kind === "dot");
       if (unseen?.kind === "dot")
         return { groupDot: true, accessibleLabel: `${t(item.labelKey)} — ${unseen.name}` };
@@ -921,9 +925,15 @@ function PanelMenuNav({
           accessibleLabel: `${t(item.labelKey)} — ${unread.name}`,
         };
     }
-    // Stage 3 (LS3A, DEC-659) — a panel's Notifications row: its panel's count, or the failed mark.
-    if (item.unseen === undefined) return {};
-    const dot = dotOf(panelOfNotices(item.unseen));
+    // Stage 3 (LS3A, DEC-659) — a panel's Notifications row: its panel's notices, or the failed mark.
+    // LX1 part 2 (INC-1693) — a panel's Messages row: its panel's unread messages, the same way.
+    const dot =
+      item.unseen !== undefined
+        ? dotOf(panelOfNotices(item.unseen), "notices")
+        : item.unread !== undefined
+          ? dotOf(panelOfNotices(item.unread), "messages")
+          : undefined;
+    if (dot === undefined) return {};
     if (dot.kind === "none") return {};
     const accessibleLabel = `${t(item.labelKey)} — ${dot.name}`;
     return dot.kind === "failed"

@@ -127,9 +127,14 @@ vi.mock("@/components/shell/admin-nav-layer", async (original) => {
 
 const { AppRail } = await import("@/components/shell/app-rail");
 
-const counts = (account: number, selling: number, admin: number | null): UnseenNoticesState => ({
+const counts = (
+  account: number,
+  selling: number,
+  admin: number | null,
+  messages: { account: number; selling: number } = { account: 0, selling: 0 },
+): UnseenNoticesState => ({
   kind: "counts",
-  counts: { account, selling, admin },
+  counts: { account, selling, admin, messages },
 });
 const ROWS = [
   { panel: "account", row: "rail-item-ac-notifications", label: "panel.account" },
@@ -316,6 +321,63 @@ describe("each panel's Notifications row (LS3A)", () => {
       expect(row().getAttribute("aria-label")).toContain("3");
     } finally {
       document.documentElement.removeAttribute("data-rail");
+    }
+  });
+  it("RNC-8 the Messages row of Account and of Seller Centre carries its panel's unread messages alone (99+ at 100) and the Notifications row its notices alone; none at 0; a failed read is the failed mark on both rows (LX1 part 2, INC-1693) uf:S6b.10", async () => {
+    const MESSAGE_ROWS = [
+      {
+        panel: "account",
+        row: "rail-item-ac-messages",
+        notices: "rail-item-ac-notifications",
+        label: "panel.account",
+      },
+      {
+        panel: "my-listings",
+        row: "rail-item-ml-messages",
+        notices: "rail-item-ml-notifications",
+        label: "panel.myListings",
+      },
+    ] as const;
+    for (const { panel, row, notices, label } of MESSAGE_ROWS) {
+      state.panel = panel;
+      for (const [count, shown] of [
+        [1, "1"],
+        [99, "99"],
+        [100, "99+"],
+      ] as const) {
+        const messages = {
+          account: panel === "account" ? count : 0,
+          selling: panel === "my-listings" ? count : 0,
+        };
+        // The panel's notices are 2: the Messages row must not carry them, nor the other way.
+        state.unseen = counts(2, 2, null, messages);
+        const { unmount } = render(<AppRail />);
+        const item = screen.getByTestId(row);
+        expect(item.querySelector('[data-testid="rail-count"]')?.textContent).toBe(shown);
+        expect(item.getAttribute("aria-label")).toBe(
+          `${en["nav.messages"]} — ${fill(en["shell.panelUnseen"], { panel: en[label], count: shown })}`,
+        );
+        expect(
+          screen.getByTestId(notices).querySelector('[data-testid="rail-count"]')?.textContent,
+        ).toBe("2");
+        unmount();
+      }
+      state.unseen = counts(2, 2, null);
+      const quiet = render(<AppRail />);
+      expect(screen.getByTestId(row).querySelector('[data-testid="rail-count"]')).toBeNull();
+      expect(screen.getByTestId(row).getAttribute("aria-label")).toBe(en["nav.messages"]);
+      quiet.unmount();
+      state.unseen = { kind: "failed", reason: "network", diagnostic: "network" };
+      const failed = render(<AppRail />);
+      for (const id of [row, notices]) {
+        const mark = screen
+          .getByTestId(id)
+          .querySelector<HTMLElement>('[data-testid="rail-alert-failed"]');
+        if (mark === null) throw new Error(`no failed mark on ${id}`);
+        expect(await failureReasonOf(mark)).toBe("network");
+        expect(screen.getByTestId(id).querySelector('[data-testid="rail-count"]')).toBeNull();
+      }
+      failed.unmount();
     }
   });
 });

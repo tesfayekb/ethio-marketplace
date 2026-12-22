@@ -13,6 +13,10 @@ import { rpc } from "@/lib/supabase-door";
  * `conversation_block`, `conversation_end`, `conversation_report`, `my_standing`, `appeal_strike`,
  * `my_seller_tools`, `saved_reply_set` and `saved_reply_delete`. The ad page's reply time is read
  * by reply-speed.ts, so the ad page never carries this service.
+ *
+ * LX1 part 2 — what the doors answer since cursor-stage3-x1b: a conversation's own `head` and the
+ * code that closes it, an ended row, a first message about an ad with its starter, a report's fifth
+ * reason and its note, a strike's appeal, and the seller's Away mode (`seller_away_set`).
  */
 
 /** The side of a conversation a panel shows: Account reads as the buyer, Seller Centre as the seller. */
@@ -33,6 +37,8 @@ export type ConversationRow = Readonly<{
   lastMessageAt: string | null;
   unread: number;
   archived: boolean;
+  /** True when either person ended the conversation. */
+  ended?: true;
 }>;
 /** A page of one inbox; `next` is the last row's pair (time, id) when the door says there is more. */
 export type ConversationPage = Readonly<{ items: readonly ConversationRow[]; next: string | null }>;
@@ -54,6 +60,13 @@ export type ConversationMessage = Readonly<{
   /** True on the other person's delivered message the judge marked as risky; never on the caller's own. */
   warn?: true;
 }>;
+/** What the top of a conversation shows, from the door itself: the ad and the other person. */
+export type ConversationHead = Readonly<{
+  /** The ad's public id. */
+  listing: string;
+  title: string;
+  otherName: string | null;
+}>;
 export type ConversationRead = Readonly<{
   messages: readonly ConversationMessage[];
   /** Whether the caller could write here now. */
@@ -61,6 +74,10 @@ export type ConversationRead = Readonly<{
   blockedByMe: boolean;
   /** How far the other person has read; null until the caller has written here. */
   seenSeq: number | null;
+  /** The conversation's own head, when the door gives one. */
+  head?: ConversationHead;
+  /** While `open` is false: the code a send here would be refused with. */
+  closed?: string;
 }>;
 
 export type SentMessage = Readonly<{
@@ -69,6 +86,8 @@ export type SentMessage = Readonly<{
   state: MessageState;
   /** The message was stored before: this answer is the stored one's. */
   replay: boolean;
+  /** Only on a hidden message: the policy code it was hidden for. */
+  code?: string;
 }>;
 
 type Raw = Record<string, unknown>;
@@ -118,6 +137,7 @@ function conversationRow(raw: Raw, door: string): ConversationRow {
     lastMessageAt: at,
     unread: count(raw["unread"], door),
     archived: flag(raw["archived"], door),
+    ...(raw["ended"] === true ? { ended: true as const } : {}),
   };
 }
 
@@ -174,6 +194,19 @@ function message(raw: Raw, door: string): ConversationMessage {
   };
 }
 
+/** The door's `head`, or nothing when it gives none (the ad's row is gone). */
+function headOf(value: unknown, door: string): ConversationHead | undefined {
+  if (value === null || value === undefined) return undefined;
+  const raw = record(value, door);
+  const name = raw["other_name"];
+  if (name !== null && name !== undefined && typeof name !== "string") throw malformed(door);
+  return {
+    listing: text(raw["listing"], door),
+    title: typeof raw["title"] === "string" ? raw["title"] : "",
+    otherName: typeof name !== "string" || name.trim() === "" ? null : name,
+  };
+}
+
 /** The messages of one conversation after a sequence number, oldest first, at most MESSAGE_PAGE. */
 export async function readMessages(
   conversation: string,
@@ -191,11 +224,16 @@ export async function readMessages(
   const list = answer["messages"];
   if (!Array.isArray(list)) throw malformed(door);
   const seen = answer["seen_seq"];
+  const head = headOf(answer["head"], door);
+  const open = flag(answer["open"], door);
+  const closed = answer["closed"];
   return {
     messages: list.map((item) => message(record(item, door), door)),
-    open: flag(answer["open"], door),
+    open,
     blockedByMe: flag(answer["blocked_by_me"], door),
     seenSeq: seen === null || seen === undefined ? null : count(seen, door),
+    ...(head === undefined ? {} : { head }),
+    ...(!open && typeof closed === "string" && closed !== "" ? { closed } : {}),
   };
 }
 
@@ -225,6 +263,23 @@ function withResetInstant(answer: RouteAnswer): RouteAnswer {
     : answer;
 }
 
+/** The route's one call and its answer read: a refusal, an unreachable call and an answer out of shape are typed failures. */
+async function send(json: Record<string, string>): Promise<SentMessage> {
+  const answer = await callRoute(SEND_PATH, { method: "POST", json });
+  if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(withResetInstant(answer));
+  const payload = record(answer.payload, SEND_PATH);
+  if (payload["ok"] !== true) throw malformed(SEND_PATH);
+  const state = stateOf(payload["state"], SEND_PATH);
+  const code = payload["code"];
+  return {
+    conversation: text(payload["conversation"], SEND_PATH),
+    seq: count(payload["seq"], SEND_PATH),
+    state,
+    replay: payload["replay"] === true,
+    ...(state === "hidden" && typeof code === "string" && code !== "" ? { code } : {}),
+  };
+}
+
 /**
  * Sends one message into a conversation that exists. `clientId` is this message's own id: the
  * route stores a retry of it once. A refusal, an unreachable call and an answer out of shape are
@@ -235,19 +290,29 @@ export async function sendMessage(
   clientId: string,
   words: string,
 ): Promise<SentMessage> {
-  const answer = await callRoute(SEND_PATH, {
-    method: "POST",
-    json: { conversation, client_id: clientId, text: words },
+  return send({ conversation, client_id: clientId, text: words });
+}
+
+/** The starters a first message may carry: the route's own codes (src/lib/schemas/messages.ts, STARTER_KEYS). */
+export const STARTERS = ["still_available", "is_negotiable", "where_is_it"] as const;
+export type Starter = (typeof STARTERS)[number];
+
+/**
+ * Sends the first message about an ad, by the ad's public id. `starter` goes only with a
+ * starter's own words, unchanged: the route then answers it from the ad's details.
+ */
+export async function sendFirstMessage(
+  listing: string,
+  clientId: string,
+  words: string,
+  starter: Starter | null,
+): Promise<SentMessage> {
+  return send({
+    listing,
+    client_id: clientId,
+    text: words,
+    ...(starter === null ? {} : { starter }),
   });
-  if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(withResetInstant(answer));
-  const payload = record(answer.payload, SEND_PATH);
-  if (payload["ok"] !== true) throw malformed(SEND_PATH);
-  return {
-    conversation: text(payload["conversation"], SEND_PATH),
-    seq: count(payload["seq"], SEND_PATH),
-    state: stateOf(payload["state"], SEND_PATH),
-    replay: payload["replay"] === true,
-  };
 }
 
 /** A write door's answer: its record, or the refusal it returned (`{ ok: false, … }`) as a failure. */
@@ -283,20 +348,26 @@ export async function endConversation(conversation: string): Promise<void> {
 }
 
 /** The reasons a message is reported for, as this screen offers them (the door's own codes). */
-export const REPORT_REASONS = ["scam", "harassment", "spam", "other"] as const;
+export const REPORT_REASONS = ["scam", "harassment", "spam", "minor", "other"] as const;
 export type ReportReason = (typeof REPORT_REASONS)[number];
 
-/** Reports one delivered message of the other person: its number and a reason code, no text. */
+/**
+ * Reports one delivered message of the other person: its number and a reason code. The
+ * reporter's own words (`note`) go with `other` alone (DEC-715); a blank note is no note.
+ */
 export async function reportMessage(
   conversation: string,
   seq: number,
   reason: ReportReason,
+  note: string | null = null,
 ): Promise<void> {
   const door = "conversation_report";
+  const words = reason === "other" && note !== null && note.trim() !== "" ? note.trim() : null;
   const { data, error } = await rpc(door, {
     p_conversation: conversation,
     p_seq: seq,
     p_reason: reason,
+    ...(words === null ? {} : { p_note: words }),
   });
   if (error) throw readFailed(error);
   written(data, door);
@@ -313,6 +384,8 @@ export type Strike = Readonly<{
   code: string;
   severe: boolean;
   at: string;
+  /** The state of the person's newest appeal of what the strike was for (`open`, `upheld`), when there is one. */
+  appeal?: string;
 }>;
 export type TrackStanding = Readonly<{ strikes: number; limitEnds: string | null }>;
 /** The caller's own standing, as `standing_state` answers it. */
@@ -340,6 +413,7 @@ function strike(value: unknown, door: string): Strike {
     code: text(raw["code"], door),
     severe: flag(raw["severe"], door),
     at: text(raw["at"], door),
+    ...(typeof raw["appeal"] === "string" && raw["appeal"] !== "" ? { appeal: raw["appeal"] } : {}),
   };
 }
 
@@ -370,21 +444,69 @@ export async function appealStrike(strikeId: string, sentence: string): Promise<
 }
 
 export type SavedReply = Readonly<{ reply: string; text: string }>;
-/** The seller's own tools this part draws: the saved replies, oldest first. */
-export type SellerTools = Readonly<{ replies: readonly SavedReply[] }>;
+/** The seller's Away mode as the door answers it: `until` and `text` stay after it ends. */
+export type Away = Readonly<{
+  on: boolean;
+  until: string | null;
+  text: string | null;
+  /** The seller's ads are hidden while this Away lasts. */
+  hide: boolean;
+}>;
+const NO_AWAY: Away = { on: false, until: null, text: null, hide: false };
+/** The seller's own tools: Away mode, and the saved replies oldest first. */
+export type SellerTools = Readonly<{ replies: readonly SavedReply[]; away: Away }>;
+
+function awayOf(value: unknown, door: string): Away {
+  if (value === null || value === undefined) return NO_AWAY;
+  const raw = record(value, door);
+  const until = raw["until"];
+  const words = raw["text"];
+  return {
+    on: flag(raw["on"], door),
+    until: typeof until === "string" && until !== "" ? until : null,
+    text: typeof words === "string" && words !== "" ? words : null,
+    hide: raw["hide"] === true,
+  };
+}
 
 export async function readSellerTools(): Promise<SellerTools> {
   const door = "my_seller_tools";
   const { data, error } = await rpc(door);
   if (error) throw readFailed(error);
-  const replies = record(data, door)["replies"];
+  const answer = record(data, door);
+  const replies = answer["replies"];
   if (!Array.isArray(replies)) throw malformed(door);
   return {
     replies: replies.map((item) => {
       const raw = record(item, door);
       return { reply: text(raw["reply"], door), text: text(raw["text"], door) };
     }),
+    away: awayOf(answer["away"], door),
   };
+}
+
+/** Away as the door set it: on with its end and whether the ads hide, or off. */
+export type AwaySet =
+  | Readonly<{ away: true; until: string; hide: boolean }>
+  | Readonly<{ away: false }>;
+
+/** Turns Away on (or changes it): its end, the answer buyers get, and whether the ads hide. */
+export async function setAway(until: string, words: string, hide: boolean): Promise<AwaySet> {
+  const door = "seller_away_set";
+  const { data, error } = await rpc(door, { p_until: until, p_text: words, p_hide: hide });
+  if (error) throw readFailed(error);
+  const answer = written(data, door);
+  if (answer["away"] !== true) throw malformed(door);
+  return { away: true, until: text(answer["until"], door), hide: flag(answer["hide"], door) };
+}
+
+/** Turns Away off: hidden ads come back. */
+export async function endAway(): Promise<void> {
+  const door = "seller_away_set";
+  // The generator types every argument non-null; the door takes a NULL end as "off".
+  const { data, error } = await rpc(door, { p_until: null, p_text: null } as never);
+  if (error) throw readFailed(error);
+  if (written(data, door)["away"] !== false) throw malformed(door);
 }
 
 /** Saves a reply: a new one with `reply` null, or a change to one of the caller's own. */
