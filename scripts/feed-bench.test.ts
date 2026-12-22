@@ -8,15 +8,19 @@ import { SCRATCH_USER_DOMAIN } from "../e2e/helpers/scratch";
 import { capturedKeyAnswers, type AskKey } from "./e2e-migration-preflight";
 import {
   BATCH,
+  FIND_SHAPE_NAMES,
   GATE_WAIT_MINUTES,
   STAGING_REF,
   HOT,
   LISTINGS,
+  WARMUP,
   baselineLevel,
   benchTier,
+  findVerdict,
   isStatementTimeout,
   levelMix,
   main,
+  measureFind,
   nearestRank,
   removeBench,
   renderStatus,
@@ -28,6 +32,9 @@ import {
 import {
   SELLERS,
   benchCountryName,
+  benchCurrencyCodes,
+  benchKeys,
+  benchRowFacts,
   benchSellerEmail,
   createMarket,
   isBenchCountry,
@@ -337,6 +344,96 @@ describe("the bench's scratch market (INC-1519)", () => {
       paid_levels: false,
     });
     expect(refused.error?.message).toBe("badValue:country");
+  });
+});
+
+/** A planted client that records each rpc and answers a page of one card, or a count. */
+function answeringClient(calls: Array<[string, Record<string, unknown>]>, count: number | null) {
+  return {
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      calls.push([name, args]);
+      const find = args["p_find"] as { f?: Array<{ v?: string }> };
+      const cards = find.f?.[0]?.v === "z" ? [] : [{}];
+      return { data: name === "find_count" ? { count } : { cards }, error: null };
+    },
+  };
+}
+
+describe("the find engine's shapes (cursor stage 5, contract 10)", () => {
+  const facts = { keys: benchKeys("e2e-bench-x"), currencies: benchCurrencyCodes("QM") };
+  const seeded = { anchor: "a", tops: ["0", "1", "2", "3", "4"], facts };
+
+  it("FB-15 each find shape is asked, timed against 100 ms and written with its bar; a miss, an unanswered count or a matched no-match is named", async () => {
+    const calls: Array<[string, Record<string, unknown>]> = [];
+    const found: ShapeResult[] = [];
+    let now = 0;
+    await measureFind(
+      answeringClient(calls, 7) as never,
+      { ...seeded, leaves: [], cities: [], emptyCity: "" },
+      FIND_SHAPE_NAMES,
+      WARMUP + 1,
+      async () => {},
+      found,
+      () => (now += 5),
+    );
+    expect(found.map((shape) => shape.name)).toEqual([...FIND_SHAPE_NAMES]);
+    expect(calls).toHaveLength(FIND_SHAPE_NAMES.length * (WARMUP + 1));
+    expect(calls.filter(([name]) => name === "find_count")).toHaveLength(WARMUP + 1);
+    expect(findVerdict(found)).toEqual([]);
+    const text = renderStatus({
+      runUrl: "local",
+      runSha: "local",
+      timestamp: "2026-12-22T00:00:00.000Z",
+      outcome: "PASS",
+      seeded: 1,
+      seedSeconds: 1,
+      sellerSeconds: 1,
+      insertSeconds: 1,
+      cleanupSeconds: 1,
+      leftovers: 0,
+      sellers: 1,
+      market: "QM",
+      free: 1,
+      shapes: six(),
+      bytes: 1,
+      find: found,
+    });
+    expect(text).toContain("| one list filter | 1 | 5.00 | 5.00 | 5.00 | 1 | 100 |");
+    expect(text).toContain("| count | 1 | 5.00 | 5.00 | 5.00 | 7 | 100 |");
+
+    const planted = found.map((shape) =>
+      shape.name === "no match"
+        ? { ...shape, cards: 1 }
+        : shape.name === "count"
+          ? { ...shape, cards: -1 }
+          : shape.name === "sort new"
+            ? { ...shape, p95: 100.5 }
+            : shape,
+    );
+    expect(findVerdict(planted.slice(1))).toEqual([
+      'NOT MEASURED: "one list filter"',
+      'MISS: "sort new" p95 100.50 ms > 100 ms',
+      'MISS: "no match" answered 1',
+      'MISS: "count" answered -1',
+    ]);
+  });
+
+  it("FB-16 every row answers the three properties and is priced a third each in three scratch currencies", () => {
+    expect(facts.currencies).toEqual(["QMQ", "QMJ", "QMV"]);
+    expect(Object.values(facts.keys)).toEqual([
+      "e2e_bench_x_pick",
+      "e2e_bench_x_many",
+      "e2e_bench_x_size",
+    ]);
+    const rows = Array.from({ length: 3000 }, (_, i) => benchRowFacts(facts, i + 1));
+    for (const code of facts.currencies)
+      expect(rows.filter((row) => row.price_currency === code)).toHaveLength(1000);
+    expect(benchRowFacts(facts, 1)).toEqual({
+      price_mode: "fixed",
+      price_amount: 2 * 50,
+      price_currency: "QMJ",
+      attributes: { e2e_bench_x_pick: "b", e2e_bench_x_many: ["w"], e2e_bench_x_size: 1 },
+    });
   });
 });
 
