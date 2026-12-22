@@ -306,6 +306,8 @@ export interface ListingDetailView {
     state: ContactState;
     onReveal: () => void;
     onSignInTap: () => void;
+    /** INC-1721 — on an ad with no channel: the ask answered that this market takes no message yet. */
+    messagesClosed?: boolean;
     // DEC-196 — set once by the public ad page when the tab's sign-in return intent was taken.
     focusOnReturn?: boolean;
     whatsappText: string;
@@ -1592,6 +1594,41 @@ function BuyerContact({
   }
 
   const state = contact.state;
+  // DEC-721 (INC-1721) — A SELLER WHO SHOWS NO CHANNEL: the block says so and offers the message,
+  // in place of a Show contact whose answer is an empty list. Where the market takes no message
+  // yet (asked on the tap), that sentence stands in the button's place.
+  if (channels.length === 0) {
+    return (
+      <div className="space-y-2" data-testid="listing-contact-messages-only">
+        <p className="text-sm text-foreground">{t("adPage.contact.messagesOnly")}</p>
+        {contact.messagesClosed === true ? (
+          <p
+            role="status"
+            data-testid="listing-contact-messages-soon"
+            className="text-sm text-muted-foreground"
+          >
+            {t("adPage.contact.messagesSoon")}
+          </p>
+        ) : (
+          <Button
+            ref={showRef}
+            type="button"
+            variant="default"
+            size="cta"
+            className={contactLook}
+            data-testid="listing-contact-message"
+            disabled={state.kind === "loading"}
+            onClick={contact.onReveal}
+          >
+            {t("adPage.contact.message")}
+          </Button>
+        )}
+        {state.kind === "refused" && (
+          <ContactRefusalLine state={state} testid="listing-contact-refusal" />
+        )}
+      </div>
+    );
+  }
   return (
     <div className="space-y-2">
       {state.kind !== "revealed" && (

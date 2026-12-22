@@ -243,6 +243,10 @@ export const enBase = {
   "adPage.seller.reply.hours": "Usually replies within a few hours",
   "adPage.seller.reply.day": "Usually replies within a day",
   "adPage.contact.link": "Contact seller",
+  "adPage.contact.message": "Message seller",
+  "adPage.contact.messagesOnly":
+    "This seller prefers messages on ethio.com and shows no phone number.",
+  "adPage.contact.messagesSoon": "Messages are not open in this market yet. They open soon.",
   "adPage.save.add": "Save",
   "adPage.save.remove": "Remove from saved",
   "adPage.save.signIn": "Sign in to save this ad",

@@ -92,6 +92,7 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
     onOpenChange,
     onReveal,
     contact,
+    offered,
   }: {
     open: boolean;
     conversation: string | null;
@@ -99,6 +100,7 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
     onOpenChange: (open: boolean) => void;
     onReveal: () => void;
     contact: { kind: string };
+    offered: boolean;
   }) =>
     open ? (
       <div
@@ -106,6 +108,7 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
         data-listing={listing}
         data-conversation={conversation ?? ""}
         data-contact={contact.kind}
+        data-offered={String(offered)}
       >
         <button type="button" onClick={onReveal}>
           sheet reveal
@@ -263,5 +266,76 @@ describe("LX1 part 2 — Show contact on the public ad page", () => {
     render(<AdPage />);
     expect(page.speedAsked.at(-1)).toEqual(["abcdefghjk", false]);
     expect(screen.getByTestId("listing-detail-seller")).not.toHaveTextContent("Usually replies");
+  });
+
+  describe("DEC-721 — an ad whose seller shows no channel", () => {
+    const message = () => screen.getByTestId("listing-contact-message");
+    const noChannel = () => {
+      page.doc = { ...(page.doc as PublicListingDoc), contact_channels: [] };
+    };
+
+    it("ACT-6 the block says the seller prefers messages and offers Message seller, with no Show contact and no empty list uf:S2.32", () => {
+      noChannel();
+      render(<AdPage />);
+      expect(screen.getByTestId("listing-contact-messages-only")).toHaveTextContent(
+        "This seller prefers messages on ethio.com and shows no phone number.",
+      );
+      expect(message()).toHaveTextContent("Message seller");
+      expect(screen.queryByTestId("listing-contact-show")).toBeNull();
+      expect(screen.queryByTestId("listing-detail-channel")).toBeNull();
+      expect(page.messaging).not.toHaveBeenCalled();
+    });
+
+    it("ACT-7 where the ad takes a message the tap opens the sheet, told that no channel is offered, and no look is spent uf:S2.32", async () => {
+      noChannel();
+      page.messaging.mockResolvedValue({ open: true, own: false, conversation: null });
+      render(<AdPage />);
+      fireEvent.click(message());
+      expect(await screen.findByTestId("message-sheet-stub")).toHaveAttribute(
+        "data-offered",
+        "false",
+      );
+      expect(page.reveal).not.toHaveBeenCalled();
+      expect(message()).toBeEnabled();
+    });
+
+    it("ACT-8 where the market takes no message yet the block says so in the button's place, and no look is spent uf:S2.32", async () => {
+      noChannel();
+      page.messaging.mockResolvedValue({ open: false, own: false, conversation: null });
+      render(<AdPage />);
+      fireEvent.click(message());
+      expect(await screen.findByTestId("listing-contact-messages-soon")).toHaveTextContent(
+        "Messages are not open in this market yet. They open soon.",
+      );
+      expect(screen.queryByTestId("listing-contact-message")).toBeNull();
+      expect(screen.getByTestId("listing-contact-messages-only")).toBeInTheDocument();
+      expect(page.reveal).not.toHaveBeenCalled();
+      expect(screen.queryByTestId("message-sheet-stub")).toBeNull();
+    });
+
+    it("ACT-9 a failed ask is logged and said in the contact family's words; the button stays for another try uf:S2.32", async () => {
+      noChannel();
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      page.messaging.mockRejectedValue(new Error("down"));
+      render(<AdPage />);
+      fireEvent.click(message());
+      expect(await screen.findByTestId("listing-contact-refusal")).toHaveTextContent(
+        "The contact could not be loaded — try again.",
+      );
+      expect(warn).toHaveBeenCalledWith(expect.stringContaining("listing_messaging"));
+      expect(message()).toBeEnabled();
+      expect(page.reveal).not.toHaveBeenCalled();
+      warn.mockRestore();
+    });
+
+    it("ACT-10 an ad with a channel hands the sheet that a channel is offered uf:S2.25", async () => {
+      page.messaging.mockResolvedValue({ open: true, own: false, conversation: null });
+      render(<AdPage />);
+      fireEvent.click(show());
+      expect(await screen.findByTestId("message-sheet-stub")).toHaveAttribute(
+        "data-offered",
+        "true",
+      );
+    });
   });
 });
