@@ -4,7 +4,7 @@
 --      sweep repairs and says how many (facets_repaired).
 --   2. find_refresh_run (job find-refresh, each minute) and facet_sizes_rebuild (job facet-sizes, every 15 minutes).
 -- Every redeclared body is its newest declaration with the named change alone (md5 before and after).
--- Chained after the mark 20261222170400; its own mark is the last line. Proofs on scratch rows only, under a
+-- Chained after the mark 20261222180400; its own mark is the last line. Proofs on scratch rows only, under a
 -- sentinel rollback.
 
 -- >>> BEGIN PRE-CHECK
@@ -15,11 +15,11 @@ DECLARE
     ['feed_index_check', 'a18115418aeb396f7889afb9cb4051c0']];
   i integer;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170400') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 6: the mark 20261222170400 (file 5) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180400') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 6: the mark 20261222180400 (file 5) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170500') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 6: a mark at or past 20261222170500 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180500') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 6: a mark at or past 20261222180500 is already recorded';
   END IF;
   IF EXISTS (SELECT 1 FROM public.scheduled_jobs WHERE job IN ('find-refresh', 'facet-sizes'))
      OR EXISTS (SELECT 1 FROM cron.job WHERE jobname IN ('find-refresh', 'facet-sizes'))
@@ -438,4 +438,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-6
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170500') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180500') ON CONFLICT DO NOTHING;

@@ -4,7 +4,7 @@
 --   2. A price or answer edit that leaves the six feed columns is refreshed by a row trigger on listings; a photo
 --      change by three statement triggers on listing_photos.
 -- Every redeclared body is its newest declaration with the named change alone (md5 before and after).
--- Chained after the mark 20261222170300; its own mark is the last line. Proofs on scratch rows only, under a
+-- Chained after the mark 20261222180300; its own mark is the last line. Proofs on scratch rows only, under a
 -- sentinel rollback.
 
 -- >>> BEGIN PRE-CHECK
@@ -19,11 +19,11 @@ DECLARE
     ['feed_reindex_sweep', '24e5f47b90fa917d0b10b0c9b04b7374']];
   i integer;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170300') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 5: the mark 20261222170300 (file 4) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180300') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 5: the mark 20261222180300 (file 4) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170400') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 5: a mark at or past 20261222170400 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180400') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 5: a mark at or past 20261222180400 is already recorded';
   END IF;
   IF to_regprocedure('public.listing_facets_on_edit()') IS NOT NULL
      OR to_regprocedure('public.listing_facets_on_photo_insert()') IS NOT NULL THEN
@@ -408,4 +408,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-5
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170400') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180400') ON CONFLICT DO NOTHING;

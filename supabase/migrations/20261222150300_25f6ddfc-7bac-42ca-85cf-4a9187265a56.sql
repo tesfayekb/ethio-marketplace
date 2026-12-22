@@ -7,7 +7,7 @@
 --   3. feed_index_refresh writes cmp_price.
 --   4. The backfill: every live and sold ad is refreshed in this transaction.
 -- Every redeclared body is its newest declaration with the named change alone (md5 before and after).
--- Chained after the mark 20261222170200; its own mark is the last line. Proofs on scratch rows only, under a
+-- Chained after the mark 20261222180200; its own mark is the last line. Proofs on scratch rows only, under a
 -- sentinel rollback.
 
 -- >>> BEGIN PRE-CHECK
@@ -17,11 +17,11 @@ DECLARE
     ['feed_index_refresh', '20b40a3ee8c25f86df545e93fd270b96']];
   i integer;
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170200') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 4: the mark 20261222170200 (file 3) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180200') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 4: the mark 20261222180200 (file 3) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170300') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 4: a mark at or past 20261222170300 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180300') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 4: a mark at or past 20261222180300 is already recorded';
   END IF;
   IF to_regclass('public.listing_facets') IS NOT NULL OR to_regclass('public.facet_sizes') IS NOT NULL
      OR EXISTS (SELECT 1 FROM information_schema.columns c
@@ -402,4 +402,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-4
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170300') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180300') ON CONFLICT DO NOTHING;

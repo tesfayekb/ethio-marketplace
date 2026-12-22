@@ -5,17 +5,17 @@
 -- is a 'change' in the preview. attr_import_plan and admin_commit_attribute_import (both over 10 KB) are redeclared by
 -- computed insertion from their live bodies, md5-guarded before and after; admin_preview_attribute_import answers the
 -- plan and needs no change of its own.
--- Chained after the mark 20261222170100; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261222180100; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170100') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 3: the mark 20261222170100 (file 2) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180100') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 3: the mark 20261222180100 (file 2) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170200') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 3: a mark at or past 20261222170200 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180200') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 3: a mark at or past 20261222180200 is already recorded';
   END IF;
 END
 $precheck$;
@@ -273,4 +273,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-3
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170200') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180200') ON CONFLICT DO NOTHING;

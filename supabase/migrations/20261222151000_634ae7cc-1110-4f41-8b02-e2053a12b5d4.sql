@@ -3,17 +3,17 @@
 -- contract 8): feed_page and seller_feed_page are their newest bodies with the inline card select and build replaced
 -- by listing_cards (md5 before and after); every condition, order, cursor and refusal is unchanged. This file stands
 -- alone so the bench's judge can leave it out.
--- Chained after the mark 20261222170900; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261222180900; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170900') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 11: the mark 20261222170900 (file 10) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180900') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 11: the mark 20261222180900 (file 10) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222171000') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 11: a mark at or past 20261222171000 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222181000') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 11: a mark at or past 20261222181000 is already recorded';
   END IF;
   IF (SELECT count(*) FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
        WHERE n.nspname = 'public'
@@ -413,6 +413,18 @@ BEGIN
        OR v_ans -> 'cards' IS DISTINCT FROM public.listing_cards(v_ids[1:4], ARRAY[1, 1, 1, 1]) THEN
       RAISE EXCEPTION 'cursor-s5-a file 11 proof (c): the seller''s ads are %', v_got;
     END IF;
+    -- the card's own keys and values, read from the ad and not from the builder
+    SELECT string_agg(k.key, ',' ORDER BY k.key COLLATE "C") INTO v_got
+      FROM jsonb_object_keys(v_ans -> 'cards' -> 0) AS k(key);
+    IF v_got IS DISTINCT FROM 'categoryId,coverPhotoId,id,level,locationId,locationNameAm,locationNameEn,photosSoon,priceAmount,priceBp,priceCurrency,priceMode,priceNegotiable,pricePeriod,priceUnit,priceUnitText,priceWas,publicId,publishedAt,reserved,soldWord,step,tier,title'
+       OR NOT EXISTS (SELECT 1 FROM public.listings l
+                       WHERE l.id = v_ids[1]
+                         AND v_ans -> 'cards' -> 0 ->> 'id' = l.id::text
+                         AND v_ans -> 'cards' -> 0 ->> 'title' = l.title
+                         AND v_ans -> 'cards' -> 0 ->> 'categoryId' = l.category_id::text
+                         AND v_ans -> 'cards' -> 0 -> 'step' = '1'::jsonb) THEN
+      RAISE EXCEPTION 'cursor-s5-a file 11 proof (c): the card is %', v_ans -> 'cards' -> 0;
+    END IF;
 
     -- (d) a malformed cursor value still answers badCursor (the SQL readers' refusal is caught)
     v_got := '';
@@ -450,4 +462,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-11
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222171000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222181000') ON CONFLICT DO NOTHING;

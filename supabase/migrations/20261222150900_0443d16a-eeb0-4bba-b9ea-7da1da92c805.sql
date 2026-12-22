@@ -2,17 +2,17 @@
 -- cursor-s5-a part A-3: the page and the count (brief docs/governance/briefs/cursor-s5-a.md contracts 7 and 12):
 -- find_scope (the category and the place ladder), find_last_step, find_page and find_count, the routes' readers
 -- (service only).
--- Chained after the mark 20261222170800; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261222180800; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170800') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 10: the mark 20261222170800 (file 9) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180800') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 10: the mark 20261222180800 (file 9) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170900') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 10: a mark at or past 20261222170900 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180900') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 10: a mark at or past 20261222180900 is already recorded';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
               WHERE n.nspname = 'public' AND p.proname IN ('find_scope', 'find_last_step', 'find_page', 'find_count')) THEN
@@ -120,15 +120,16 @@ BEGIN
   -- the cursor: the step, and the last card's place in the order
   IF p_after IS NOT NULL THEN
     BEGIN
-      v_first := p_after ->> 's';
-      v_tier := p_after ->> 't';
+      v_first := public.json_integer(p_after, 's');
+      v_tier := public.json_integer(p_after, 't');
       v_pub := p_after ->> 'p';
-      v_id := p_after ->> 'i';
-      v_cmp := p_after ->> 'c';
+      v_id := public.json_uuid(p_after, 'i');
+      v_cmp := public.json_numeric(p_after, 'c');
     EXCEPTION WHEN others THEN
       PERFORM public.door_refuse('badCursor');
     END;
     IF v_first IS NULL OR v_first < 1 OR v_first > cardinality(v_steps) OR v_id IS NULL
+       OR (v_pub IS NOT NULL AND NOT isfinite(v_pub))
        OR (v_sort = 'best' AND (v_tier IS NULL OR v_pub IS NULL))
        OR (v_sort = 'new' AND v_pub IS NULL)
        OR (v_sort IN ('price_asc', 'price_desc') AND (NOT p_after ? 'c' OR (v_cmp IS NULL AND v_pub IS NULL))) THEN
@@ -416,4 +417,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-10
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170900') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180900') ON CONFLICT DO NOTHING;

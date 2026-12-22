@@ -4,17 +4,17 @@
 --   1. listing_cards, the one builder of a card.
 --   2. find_filters (public), the filter panel of a category.
 --   3. door_refusal_status: noRate answers 409.
--- Chained after the mark 20261222170700; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261222180700; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170700') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 9: the mark 20261222170700 (file 8) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180700') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 9: the mark 20261222180700 (file 8) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170800') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 9: a mark at or past 20261222170800 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180800') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 9: a mark at or past 20261222180800 is already recorded';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
               WHERE n.nspname = 'public' AND p.proname IN ('listing_cards', 'find_filters')) THEN
@@ -99,6 +99,8 @@ BEGIN
    WHERE p_category_id IS NULL AND t.is_active AND public.cat_primary_parent(t.id) IS NULL;
   SELECT coalesce(jsonb_agg(x.filter ORDER BY x.rank, x.display_order, x.key), '[]'::jsonb) INTO v_filters
     FROM (
+      -- the category's filter links, read once
+      WITH links AS MATERIALIZED (SELECT * FROM public.find_links(p_category_id))
       SELECT a.attr_key AS key, min(l.filter_rank) AS rank, min(l.display_order) AS display_order,
              jsonb_build_object(
                'key', a.attr_key, 'type', a.attr_type, 'name_en', a.name_en, 'name_am', a.name_am,
@@ -110,11 +112,11 @@ BEGIN
                                                                'label_am', o.value ->> 'label_am') ORDER BY o.n), '[]'::jsonb)
                     FROM jsonb_array_elements(coalesce(a.options, '[]'::jsonb)) WITH ORDINALITY AS o(value, n)
                    WHERE o.value -> 'active' IS DISTINCT FROM 'false'::jsonb
-                     AND EXISTS (SELECT 1 FROM public.find_links(p_category_id) k
+                     AND EXISTS (SELECT 1 FROM links k
                                   WHERE k.attribute_id = a.id
                                     AND (k.allowed_options IS NULL OR o.value ->> 'value' = ANY (k.allowed_options)))) END,
                'rank', min(l.filter_rank)) AS filter
-        FROM public.find_links(p_category_id) l
+        FROM links l
         JOIN public.attributes a ON a.id = l.attribute_id
        WHERE a.attr_type IN ('single_select', 'multi_select', 'boolean', 'number')
        GROUP BY a.id
@@ -371,4 +373,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-9
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170800') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180800') ON CONFLICT DO NOTHING;

@@ -1,17 +1,17 @@
 -- e2e-areas: feed
 -- cursor-s5-a part A-3: the ids of one place step (brief contract 6): the ordered walk, then the smallest filter
 -- first, within fixed bounds.
--- Chained after the mark 20261222170600; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261222180600; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback; inside it find_ids is redeclared with tiny bounds to run every path, and the rollback restores it.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170600') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 8: the mark 20261222170600 (file 7) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180600') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 8: the mark 20261222180600 (file 7) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170700') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 8: a mark at or past 20261222170700 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180700') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 8: a mark at or past 20261222180700 is already recorded';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
               WHERE n.nspname = 'public' AND p.proname IN ('find_ids')) THEN
@@ -341,4 +341,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-8
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170700') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180700') ON CONFLICT DO NOTHING;

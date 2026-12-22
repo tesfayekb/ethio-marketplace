@@ -2,17 +2,17 @@
 -- cursor-s5-a part A-3: what a buyer asked for (brief docs/governance/briefs/cursor-s5-a.md contracts 5 and 6).
 --   1. find_links (a category's ranked filters) and find_normalise, the one validator.
 --   2. find_passes, the one test of an ad against the description.
--- Chained after the mark 20261222170500; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261222180500; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170500') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 7: the mark 20261222170500 (file 6) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180500') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 7: the mark 20261222180500 (file 6) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170600') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 7: a mark at or past 20261222170600 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180600') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 7: a mark at or past 20261222180600 is already recorded';
   END IF;
   IF EXISTS (SELECT 1 FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
               WHERE n.nspname = 'public' AND p.proname IN ('find_links', 'find_normalise', 'find_passes')) THEN
@@ -395,4 +395,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-7
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170600') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180600') ON CONFLICT DO NOTHING;

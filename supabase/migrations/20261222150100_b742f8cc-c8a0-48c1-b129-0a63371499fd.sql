@@ -6,17 +6,17 @@
 --   2. attr_export_payload redeclared whole: the column after card_rank. Both admin_export_attributes answer the
 --      payload and need no change of their own.
 --   3. security_lints gains filter_rank_on_unfilterable_type.
--- Chained after the mark 20261222170000; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261222180000; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222170000') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 2: the mark 20261222170000 (file 1) is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222180000') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 2: the mark 20261222180000 (file 1) is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170100') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 2: a mark at or past 20261222170100 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180100') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 2: a mark at or past 20261222180100 is already recorded';
   END IF;
   IF EXISTS (SELECT 1 FROM information_schema.columns c
               WHERE c.table_schema = 'public' AND c.table_name = 'category_attribute_links' AND c.column_name = 'filter_rank') THEN
@@ -384,4 +384,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-2
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170100') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180100') ON CONFLICT DO NOTHING;

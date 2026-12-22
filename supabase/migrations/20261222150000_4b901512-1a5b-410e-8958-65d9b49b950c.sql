@@ -23,8 +23,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261222010400') THEN
     RAISE EXCEPTION 'cursor-s5-a file 1: the mark 20261222010400 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222170000') THEN
-    RAISE EXCEPTION 'cursor-s5-a file 1: a mark at or past 20261222170000 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261222180000') THEN
+    RAISE EXCEPTION 'cursor-s5-a file 1: a mark at or past 20261222180000 is already recorded';
   END IF;
   IF to_regclass('public.fx_rates') IS NOT NULL OR to_regclass('public.fx_hand_rates') IS NOT NULL
      OR to_regclass('public.fx_applied') IS NOT NULL OR to_regclass('public.find_refresh_queue') IS NOT NULL
@@ -693,4 +693,4 @@ END
 $proof$;
 -- <<< END PROOF cursor-s5-a-file-1
 
-INSERT INTO public.migration_marks (version) VALUES ('20261222170000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261222180000') ON CONFLICT DO NOTHING;
