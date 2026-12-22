@@ -66,9 +66,11 @@ const onReveal = vi.fn();
 function Host({
   conversation = null,
   contact = { kind: "idle" },
+  offered = true,
 }: {
   conversation?: string | null;
   contact?: ContactState;
+  offered?: boolean;
 }) {
   const [open, setOpen] = useState(true);
   return (
@@ -83,6 +85,7 @@ function Host({
         conversation={conversation}
         contact={contact}
         onReveal={onReveal}
+        offered={offered}
         whatsappText="I'm interested in your ethio.com ad: /l/ad"
         enterSends={!page.phone}
       />
@@ -395,6 +398,16 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
     expect(screen.getByTestId("message-sheet-no-contacts")).toHaveTextContent(
       "This seller shows no contact details.",
     );
+  });
+
+  it("MSHT-14 a seller who shows no channel: Other ways says so at once, with no Show contacts and no reveal asked uf:S2.32", async () => {
+    render(<Host offered={false} />);
+    expect(await screen.findByTestId("message-sheet-no-contacts")).toHaveTextContent(
+      "This seller shows no contact details.",
+    );
+    expect(screen.queryByRole("button", { name: "Show contacts" })).toBeNull();
+    expect(screen.queryByTestId("message-sheet-channel")).toBeNull();
+    expect(onReveal).not.toHaveBeenCalled();
   });
 
   it.each([

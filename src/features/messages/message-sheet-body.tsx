@@ -48,6 +48,8 @@ export type MessageSheetBodyProps = {
   /** The sheet's own reveal of the seller's contacts: its state and its tap. */
   contact: ContactState;
   onReveal: () => void;
+  /** DEC-721 — whether the seller shows any channel; with none there is nothing to reveal. */
+  offered: boolean;
   whatsappText: string;
   /** Enter sends on a computer, never on a phone. */
   enterSends: boolean;
@@ -71,6 +73,7 @@ export function MessageSheetBody({
   onClose,
   contact,
   onReveal,
+  offered,
   whatsappText,
   enterSends,
 }: MessageSheetBodyProps) {
@@ -230,7 +233,7 @@ export function MessageSheetBody({
         <h3 id="message-sheet-others" className="text-sm font-semibold text-foreground">
           {t("messages.sheet.others")}
         </h3>
-        {contact.kind === "revealed" ? (
+        {!offered || contact.kind === "revealed" ? (
           channels.length === 0 ? (
             <p data-testid="message-sheet-no-contacts" className="text-sm text-muted-foreground">
               {t("messages.sheet.noContacts")}

@@ -272,10 +272,15 @@ function AdPage() {
   const [sheetContact, setSheetContact] = useState<ContactState>({ kind: "idle" });
   const asking = useRef(false);
   const phone = useIsMobile();
+  // DEC-721 (INC-1721) — an ad whose seller shows no channel has nothing to reveal: its tap asks
+  // only whether the ad takes a message, spends no look, and a "no" is said in the block.
+  const noChannels = doc.contact_channels.length === 0;
+  const [messagesClosed, setMessagesClosed] = useState(false);
   useEffect(() => {
     setSheet(null);
     setSheetOpen(false);
     setSheetContact({ kind: "idle" });
+    setMessagesClosed(false);
   }, [user?.id, doc.public_id]);
   const onReveal = useCallback(() => {
     if (sheet !== null) {
@@ -292,17 +297,22 @@ function AdPage() {
             setContactState({ kind: "idle" });
             setSheet({ conversation: answer.conversation });
             setSheetOpen(true);
+          } else if (noChannels) {
+            setContactState({ kind: "idle" });
+            if (answer.own) setOwnAd(true);
+            else setMessagesClosed(true);
           } else reveal(setContactState);
         },
         (error: unknown) => {
           console.warn(`[messages] listing_messaging: ${errorText(error)}`);
-          reveal(setContactState);
+          if (noChannels) setContactState({ kind: "refused", reason: "failed" });
+          else reveal(setContactState);
         },
       )
       .finally(() => {
         asking.current = false;
       });
-  }, [doc.public_id, reveal, sheet]);
+  }, [doc.public_id, noChannels, reveal, sheet]);
   const onSheetReveal = useCallback(() => reveal(setSheetContact), [reveal]);
   // LX1 part 3 — the seller's usual reply time, asked after the first paint for a live ad: a
   // failed read draws no line (a wrong line is worse than none); null draws none.
@@ -432,6 +442,7 @@ function AdPage() {
           focusOnReturn: contactFocusOnReturn,
           state: contactState,
           onReveal,
+          messagesClosed,
           whatsappText: tv("adPage.contact.whatsappText", { url: canonical }),
         }}
       />
@@ -444,6 +455,7 @@ function AdPage() {
             conversation={sheet.conversation}
             contact={sheetContact}
             onReveal={onSheetReveal}
+            offered={!noChannels}
             whatsappText={tv("adPage.contact.whatsappText", { url: canonical })}
             enterSends={!phone}
           />
