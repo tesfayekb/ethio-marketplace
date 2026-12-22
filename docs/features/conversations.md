@@ -92,7 +92,11 @@ stores it once per starter. An answer that cannot be made or stored is logged an
 `scripts/conformance/messages-store.ts` (CF-MSG-1 to CF-MSG-4): only `message_store` inserts into
 `messages` or `conversations`; no function that writes either is executable by a browser role; a
 browser-callable reader of `messages` filters by the caller's own party row; the body limit is one
-number in SQL and in the rules module. `messages-doors.ts`, tested in the same file: CF-MSG-12 (every
+number in SQL and in the rules module. `messages-callers.ts`, tested in the same file: CF-MSG-11
+(every function of a `messages` migration that service_role alone may execute has a caller: its
+quoted name under `src/server` or `src/routes`, another function's body, a trigger or a registered
+job; the one dated exception, `conversation_unblock_staff`, is in
+`messages-callers-allowlist.txt`). `messages-doors.ts`, tested in the same file: CF-MSG-12 (every
 notice event that names a row to act on has a reading door its person may call, classed in
 `EVENT_READS`) and CF-MSG-13 (every reason of `REPORT_REASONS` is one `conversation_report`
 accepts). Unit tests: `src/server/messages/links.test.ts` (MSR-1 to 4),

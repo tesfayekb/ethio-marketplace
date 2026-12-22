@@ -640,6 +640,12 @@ export function specsImporting(
 
 const AREAS_HEADER = /^\s*--\s*e2e-areas:\s*(.+)$/m;
 
+/** The areas a migration's `e2e-areas` header names, or null where it has no such line. */
+export function areasOf(sql: string): string[] | null {
+  const header = AREAS_HEADER.exec(sql)?.[1];
+  return header === undefined ? null : header.split(",").map((name) => name.trim());
+}
+
 export interface SelectOptions {
   root?: string;
   readFile?: (path: string) => string;
@@ -669,9 +675,9 @@ export function selectSpecs(changed: string[], opts: SelectOptions = {}): string
     }
 
     if (/^supabase\/migrations\/[^/]+\.sql$/.test(file)) {
-      const header = readFile(file).match(AREAS_HEADER);
-      if (!header) return "ALL";
-      for (const name of header[1].split(",").map((s) => s.trim())) {
+      const named = areasOf(readFile(file));
+      if (named === null) return "ALL";
+      for (const name of named) {
         const area = AREAS.find((a) => a.name === name);
         if (!area) return "ALL"; // an unknown area name must never under-select
         for (const glob of area.specs) for (const s of specs) if (matches(glob, s)) selected.add(s);

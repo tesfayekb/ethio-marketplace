@@ -915,6 +915,10 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     );
     expect(messagesStoreTest).toContain("CF-MSG-9");
     expect(messagesStoreTest).toContain("CF-MSG-10");
+    // CF-MSG-11 (cursor-stage3-x1b; messages-callers.ts), in the same file: every messaging function
+    // that service_role alone may execute has a caller — a server file's quoted name, another
+    // function's body, a trigger or a registered job (messages-callers-allowlist.txt, one dated line).
+    expect(messagesStoreTest).toContain("CF-MSG-11");
     // CF-MSG-12 and CF-MSG-13 (cursor-stage3-x1b; messages-doors.ts), in the same file: every notice
     // event that names a row to act on has a door its person may call, and every reason the report
     // sheet offers is one conversation_report accepts.

@@ -8,6 +8,13 @@ import { callableBy, catalogueOf, readCatalogue } from "../doors/catalogue";
 import { GATE_CODES, readDoorWords } from "./door-words";
 import { readAllowlist, TREE_SCAN_MS, typedProgram } from "./kit";
 import {
+  CALLERS_ALLOWLIST,
+  callerFindings,
+  judgedCallers,
+  readCallerTree,
+  uncalledNames,
+} from "./messages-callers";
+import {
   CODES_ALLOWLIST,
   codeFacts,
   codeFindings,
@@ -62,8 +69,9 @@ import {
  * b1 follow-ups; CF-MSG-7 to CF-MSG-10 of cursor stage 3 x1: the ladder's one writer, the messaging
  * doors' codes read before they are shown, the built kind's verdict remover, the reader of the
  * standing that names its track — their readers are messages-ladder.ts and messages-codes.ts;
- * CF-MSG-12 and CF-MSG-13 of x1b: a notice's row has its reading door, and the report sheet's
- * reasons are the door's — messages-doors.ts).
+ * CF-MSG-11 to CF-MSG-13 of x1b: a server-only function has a caller — messages-callers.ts, its
+ * one dated exception in messages-callers-allowlist.txt; a notice's row has its reading door, and
+ * the report sheet's reasons are the door's — messages-doors.ts).
  * Each rule is proven on the real tree (which must pass,
  * and must not pass vacuously) and on planted bypasses read by the same functions.
  */
@@ -996,6 +1004,73 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
       } finally {
         rmSync(dir, { recursive: true, force: true });
       }
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-11 every messaging function that service_role alone may execute has a caller",
+    () => {
+      const real = judgedCallers(readCallerTree(ROOT));
+      const keys = uncalledNames(real);
+      const allowances = readAllowlist(join(ROOT, CALLERS_ALLOWLIST), keys);
+      expect(callerFindings(real, new Set(allowances.keys()))).toEqual([]);
+      // not vacuous: the starter's answer is judged, and its caller is the server's
+      expect(real.find((fn) => fn.name === "message_starter_answer")?.by).toContain(
+        "src/server/messages/starter.ts",
+      );
+
+      const AT = "supabase/migrations/20990101000000_planted.sql";
+      const probe = (body: string) => fn("probe_core", "p_id uuid", body, "service");
+      const callers = (sql: string[], source = "export {};") => {
+        const judged = judgedCallers({
+          migrations: [{ file: AT, sql: ["-- e2e-areas: messages", ...sql].join("\n") }],
+          sources: [{ file: "src/server/planted.ts", text: source }],
+        });
+        return judged.find((one) => one.name === "probe_core");
+      };
+      const found = (sql: string[], source?: string) =>
+        callerFindings(
+          [callers(sql, source)].flatMap((one) => (one === undefined ? [] : [one])),
+          new Set(),
+        ).map((hit) => hit.what.split(" ")[0]);
+
+      // planted bypasses: no caller, itself, a proof's block, a server file's comment
+      const bare = probe("  RETURN '{}';");
+      expect(found([bare])).toEqual(["probe_core"]);
+      expect(found([probe("  PERFORM public.probe_core(p_id);")])).toEqual(["probe_core"]);
+      expect(
+        found([bare, "DO $proof$ BEGIN PERFORM public.probe_core(NULL); END $proof$;"]),
+      ).toEqual(["probe_core"]);
+      expect(found([bare], '// service.rpc("probe_core")\n/* "probe_core" */\nexport {};')).toEqual(
+        ["probe_core"],
+      );
+      // and each of the four callers, which is none
+      expect(callers([bare], 'await service.rpc("probe_core");')?.by).toEqual([
+        "src/server/planted.ts",
+      ]);
+      expect(
+        callers([
+          bare,
+          fn("probe_door", "p_id uuid", "  PERFORM public.probe_core(p_id);", "browser"),
+        ])?.by,
+      ).toEqual(["sql probe_door"]);
+      expect(
+        callers([
+          bare,
+          "CREATE TRIGGER probe_gone AFTER DELETE ON public.messages FOR EACH ROW EXECUTE FUNCTION public.probe_core();",
+        ])?.by,
+      ).toEqual(["trigger messages"]);
+      expect(
+        callers([
+          bare,
+          "INSERT INTO public.scheduled_jobs (job, kind, core, every_seconds) VALUES ('probe-run', 'sql', 'probe_core', 60);",
+          "SELECT cron.schedule('probe-run', '*/1 * * * *', 'SELECT public.job_run(''probe-run'')');",
+        ])?.by,
+      ).toEqual(["job probe-run"]);
+      // a function a browser may run, and one of no messaging migration, are not judged
+      expect(callers([fn("probe_core", "p_id uuid", "  RETURN '{}';", "browser")])).toBeUndefined();
+      expect(judgedCallers({ migrations: [{ file: AT, sql: bare }], sources: [] })).toEqual([]);
     },
     TREE_SCAN_MS,
   );
