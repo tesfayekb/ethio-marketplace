@@ -225,7 +225,18 @@ const getSsrLangContext = createServerFn({ method: "GET" })
       languages,
       base: BASE_LANGUAGE,
     });
-    return { star, languages, origin: url.origin, path: url.pathname, areaCookie, geo, firstReads };
+    // INC-1440: the canonical, alternate and og:url links are written on the one site origin (a host
+    // the request claims but the site does not list never reaches an address the page writes).
+    const { siteOrigin } = await import("../server/site-origin");
+    return {
+      star,
+      languages,
+      origin: siteOrigin(getRequest()),
+      path: url.pathname,
+      areaCookie,
+      geo,
+      firstReads,
+    };
   });
 
 /** Surfaces that are not indexed and therefore carry no hreflang set. */

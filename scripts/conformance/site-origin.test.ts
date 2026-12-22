@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { flaggedPattern, pattern } from "../lib/pattern";
 import { codeOf, readAllowlist, TREE_SCAN_MS, walkFiles } from "./kit";
 
 /**
@@ -9,9 +10,10 @@ import { codeOf, readAllowlist, TREE_SCAN_MS, walkFiles } from "./kit";
  * address the server writes into a sitemap, a notice or a QR code is built on `siteOrigin`
  * (src/server/site-origin.ts): the request's own origin when its host is one of the site's, the
  * canonical one otherwise. No other file under src/routes/ or src/server/ reads the `.origin` of
- * the request's URL (`new URL(request.url).origin`, `getRequestUrl().origin`). The two that do
- * stand on the allowlist, each with its reason. Each rule is proven on a planted file through the
- * same function.
+ * the request's URL (`new URL(request.url).origin`, `getRequestUrl().origin`, a name bound to
+ * either, or `{ origin }` taken from either); another URL's origin in the same file (the photo
+ * server's, the browser's own) is not the request's. A file that does stands on the allowlist with
+ * its reason. Each rule is proven on a planted file through the same function.
  */
 
 const ROOT = process.cwd();
@@ -21,16 +23,32 @@ const MECHANISM = "src/server/site-origin.ts";
 type SourceFile = { file: string; text: string };
 
 /** The request's URL taken as an object: TanStack's `getRequestUrl()`, or `new URL(<request>.url)`. */
-const REQUEST_URL = /\bgetRequestUrl\s*\(|\bnew\s+URL\(\s*[\w$.]*\b(?:request|req)\.url\b/;
-const ORIGIN = /\.origin\b/;
+const REQUEST_URL = /\bgetRequestUrl\s*\(\s*\)|\bnew\s+URL\(\s*[\w$.]*\b(?:request|req)\.url\s*\)/;
+/** `<the request's URL>.origin` in one expression. */
+const DIRECT = pattern`${REQUEST_URL}\\s*\\.origin\\b`;
+/** `{ origin } = <the request's URL>`: its origin taken apart. */
+const TAKEN = pattern`\\{[^}]*\\borigin\\b[^}]*\\}\\s*=\\s*${REQUEST_URL}`;
+/** A name bound to the request's URL: `const url = getRequestUrl()`. */
+const BOUND = flaggedPattern("g")`\\b(?:const|let|var)\\s+([\\w$]+)\\s*=\\s*${REQUEST_URL}`;
 
-/** The files that take the origin of the request's URL, by their first `.origin` line; the mechanism is not one. */
+/** `<name>.origin` for each name bound to the request's URL; every name enters its pattern escaped (scripts/lib/pattern.ts). */
+function boundOrigins(code: string): RegExp[] {
+  return [...code.matchAll(BOUND)].map(
+    ([, name]) => pattern`(?<![\\w$.])${name ?? ""}\\s*\\.origin\\b`,
+  );
+}
+
+/** The files that take the origin of the request's URL, by their first such line; the mechanism is not one. */
 function originReaders(files: readonly SourceFile[]): Array<{ file: string; line: number }> {
   return files.flatMap(({ file, text }) => {
     if (file === MECHANISM) return [];
     const code = codeOf(text);
-    if (!REQUEST_URL.test(code)) return [];
-    const at = code.split("\n").findIndex((line) => ORIGIN.test(line));
+    const named = boundOrigins(code);
+    const at = code
+      .split("\n")
+      .findIndex(
+        (line) => DIRECT.test(line) || TAKEN.test(line) || named.some((re) => re.test(line)),
+      );
     return at === -1 ? [] : [{ file, line: at + 1 }];
   });
 }
@@ -56,13 +74,13 @@ describe("the site origin in written addresses (INC-1440)", () => {
         { permanent: true },
       );
       expect(found.filter(({ file }) => !allowances.has(file))).toEqual([]);
-      // the two lines stand for files that read it: with nothing found, both are stale
+      // each line stands for a file that reads it: with nothing found, every line is stale
       const none = found.map(({ file }) => file).slice(0, 0);
       expect(() => readAllowlist(ALLOWLIST, none, { permanent: true })).toThrow("stale allowance");
     },
   );
 
-  it("SIO-6 a planted route that takes the origin of its request is found; one on siteOrigin, one that reads only a path, a comment and the mechanism itself are not", () => {
+  it("SIO-6 a planted route that takes the origin of its request is found; one on siteOrigin, one that reads only a path, one that reads another URL's origin, a comment and the mechanism itself are not", () => {
     const planted: SourceFile[] = [
       {
         file: "src/routes/planted-a.ts",
@@ -75,6 +93,14 @@ describe("the site origin in written addresses (INC-1440)", () => {
       {
         file: "src/server/planted-c.ts",
         text: "const url = new URL(request.url);\nreturn `${url.origin}/l/1`;\n",
+      },
+      {
+        file: "src/routes/planted-d.ts",
+        text: "const a = 1;\nconst { origin, pathname } = getRequestUrl();\n",
+      },
+      {
+        file: "src/routes/planted-ok-4.ts",
+        text: "const url = getRequestUrl();\nconst path = url.pathname;\nconst photo = new URL(project.url).origin;\nconst here = window.location.origin;\n",
       },
       {
         file: "src/routes/planted-ok-1.ts",
@@ -97,6 +123,7 @@ describe("the site origin in written addresses (INC-1440)", () => {
       { file: "src/routes/planted-a.ts", line: 2 },
       { file: "src/routes/planted-b.ts", line: 3 },
       { file: "src/server/planted-c.ts", line: 2 },
+      { file: "src/routes/planted-d.ts", line: 2 },
     ]);
   });
 });
