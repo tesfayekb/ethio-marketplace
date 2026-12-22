@@ -5731,6 +5731,7 @@ export type Database = {
       }
       seller_tools: {
         Row: {
+          away_hides: boolean
           away_text: string | null
           away_until: string | null
           created_at: string
@@ -5742,6 +5743,7 @@ export type Database = {
           user_id: string
         }
         Insert: {
+          away_hides?: boolean
           away_text?: string | null
           away_until?: string | null
           created_at?: string
@@ -5753,6 +5755,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          away_hides?: boolean
           away_text?: string | null
           away_until?: string | null
           created_at?: string
@@ -5797,6 +5800,7 @@ export type Database = {
           id: string
           kind: string
           message_id: string | null
+          note: string | null
           outcome: string | null
           person_id: string
           reason: string | null
@@ -5814,6 +5818,7 @@ export type Database = {
           id?: string
           kind: string
           message_id?: string | null
+          note?: string | null
           outcome?: string | null
           person_id: string
           reason?: string | null
@@ -5831,6 +5836,7 @@ export type Database = {
           id?: string
           kind?: string
           message_id?: string | null
+          note?: string | null
           outcome?: string | null
           person_id?: string
           reason?: string | null
@@ -8334,7 +8340,12 @@ export type Database = {
         Returns: Json
       }
       conversation_report: {
-        Args: { p_conversation: string; p_reason: string; p_seq: number }
+        Args: {
+          p_conversation: string
+          p_note?: string
+          p_reason: string
+          p_seq: number
+        }
         Returns: Json
       }
       conversation_seen: {
@@ -8749,6 +8760,11 @@ export type Database = {
       json_currency: { Args: { p_json: Json; p_key: string }; Returns: string }
       json_integer: { Args: { p_json: Json; p_key: string }; Returns: number }
       json_numeric: { Args: { p_json: Json; p_key: string }; Returns: number }
+      json_uuid: { Args: { p_json: Json; p_key: string }; Returns: string }
+      json_uuid_array: {
+        Args: { p_json: Json; p_key: string }
+        Returns: string[]
+      }
       language_code: { Args: { p_role: string }; Returns: string }
       legal_acceptance_pending: {
         Args: { p_listing_id: string; p_uid: string }
@@ -8818,6 +8834,7 @@ export type Database = {
         Args: { p_cutoff: string; p_sold_at: string; p_status: string }
         Returns: boolean
       }
+      listing_messaging: { Args: { p_listing: string }; Returns: Json }
       listing_photo_cap: { Args: { p_listing: string }; Returns: number }
       listing_photo_review_label: {
         Args: { p_review: Json; p_unscreened: boolean }
@@ -8979,6 +8996,10 @@ export type Database = {
         Returns: Json
       }
       my_listing_private: { Args: { p_listing_id: string }; Returns: Json }
+      my_listing_questions: {
+        Args: { p_before: string; p_before_id: string; p_limit: number }
+        Returns: Json
+      }
       my_listing_result: { Args: { p_listing: string }; Returns: Json }
       my_listings: {
         Args: {
@@ -9489,8 +9510,16 @@ export type Database = {
       screening_word_ok: { Args: { p_word: string }; Returns: boolean }
       screening_wordlist: { Args: { p_country: string }; Returns: Json }
       security_lints: { Args: never; Returns: Json }
+      seller_away_return_core: {
+        Args: { p_at: string; p_only: string[] }
+        Returns: number
+      }
+      seller_away_return_run: {
+        Args: never
+        Returns: number
+      }
       seller_away_set: {
-        Args: { p_text: string; p_until: string }
+        Args: { p_hide?: boolean; p_text: string; p_until: string }
         Returns: Json
       }
       seller_feed_page: {
