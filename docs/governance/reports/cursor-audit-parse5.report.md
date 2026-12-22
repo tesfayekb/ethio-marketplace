@@ -9,8 +9,8 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on e8ffe32 · tree 685e9462e
 - STEP 0 (lane, brief saved, roadmap line 3): done.
 - STEP 1 (census, change): done. The change was made by ruling 1's patch.
 - STEP 2 (proofs): done, as ruling 1 rewrote the first proof.
-- STEP 3 (self-review, ready, push, report): this report; the CI result is in
-  section 11.
+- STEP 3 (self-review, ready, push, report): done; the CI result is in section
+  11.
 
 ## 2. Files changed
 
@@ -154,12 +154,37 @@ This pull request's run on bb345931c (the stop): failed on "Dependency
 vulnerability audit" only, run 50967318660. Class (e), expected: the advisory
 was not yet patched. Fixed by e8ffe32de. No re-run.
 
-The run on e8ffe32de: not yet read.
+Marking the pull request ready started run 50971734276 on bb345931c; the push
+cancelled it.
+
+The run on e977496f6, the pushed head (e8ffe32de's code tree with this report),
+run 50971750523, from `ci-evidence`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `e977496f67aa6d40fb09bead7961fd64425ae5e4` (short `e977496`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-22T04:43:03Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/50971750523
+```
+
+`gh pr checks 250`: 46 pass, 2 skipping, none failing.
+
+- pass: Analyze (actions), Analyze (javascript-typescript), Analyze (python),
+  CodeQL; Browse-path guard; Build, typecheck, lint; Changed test files, each
+  alone; Component tests; Dependency vulnerability audit; E2E (Playwright,
+  ethio-staging); E2E lanes 1–16, email, repeat, smoke, webkit, Backend images
+  and the lanes' summary; E2E preflight; First-paint bundle budget; Gitleaks
+  secrets scan; Hardcoded string scan; Import gate guard; Listing-write seam
+  guard; Lovable branch guard ran; Marketplace weight guard; Migration linter;
+  Red law; Scope; Semgrep (enforcing on ERROR); Semgrep OSS; i18n used-on map.
+- skipping: Lovable branch guard (DEC-413); Promote to main.
 
 ## 12. Limits
 
-- Gitleaks and actionlint did not run here; CI judges. A pattern search of the
-  diff for keys and passwords found nothing.
+- Gitleaks and actionlint did not run here; CI's run passed. A pattern search of
+  the diff for keys and passwords found nothing.
 - No browser test ran locally.
 
 ## 13. Findings
