@@ -388,6 +388,7 @@ export const AREAS: Area[] = [
       "e2e/feed-index.spec.ts",
       "e2e/feed-route.spec.ts",
       "e2e/feed-screens.spec.ts",
+      "e2e/find.spec.ts",
       "e2e/shell.spec.ts",
       "e2e/breadcrumbs.spec.ts",
       "e2e/post-wizard-pricing.spec.ts",
