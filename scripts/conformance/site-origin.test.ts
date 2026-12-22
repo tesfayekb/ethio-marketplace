@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
+import { flaggedPattern, pattern } from "../lib/pattern";
 import { codeOf, readAllowlist, TREE_SCAN_MS, walkFiles } from "./kit";
 
 /**
@@ -22,20 +23,19 @@ const MECHANISM = "src/server/site-origin.ts";
 type SourceFile = { file: string; text: string };
 
 /** The request's URL taken as an object: TanStack's `getRequestUrl()`, or `new URL(<request>.url)`. */
-const REQUEST_URL = String.raw`(?:\bgetRequestUrl\s*\(\s*\)|\bnew\s+URL\(\s*[\w$.]*\b(?:request|req)\.url\s*\))`;
+const REQUEST_URL = /\bgetRequestUrl\s*\(\s*\)|\bnew\s+URL\(\s*[\w$.]*\b(?:request|req)\.url\s*\)/;
 /** `<the request's URL>.origin` in one expression. */
-const DIRECT = new RegExp(String.raw`${REQUEST_URL}\s*\.origin\b`);
+const DIRECT = pattern`${REQUEST_URL}\\s*\\.origin\\b`;
 /** `{ origin } = <the request's URL>`: its origin taken apart. */
-const TAKEN = new RegExp(String.raw`\{[^}]*\borigin\b[^}]*\}\s*=\s*${REQUEST_URL}`);
+const TAKEN = pattern`\\{[^}]*\\borigin\\b[^}]*\\}\\s*=\\s*${REQUEST_URL}`;
 /** A name bound to the request's URL: `const url = getRequestUrl()`. */
-const BOUND = new RegExp(String.raw`\b(?:const|let|var)\s+([\w$]+)\s*=\s*${REQUEST_URL}`, "g");
+const BOUND = flaggedPattern("g")`\\b(?:const|let|var)\\s+([\\w$]+)\\s*=\\s*${REQUEST_URL}`;
 
-/** `<name>.origin` for one of the names bound to the request's URL; null when none is bound. */
-function boundOrigin(code: string): RegExp | null {
-  const names = [...code.matchAll(BOUND)].map(([, name]) => (name ?? "").replace(/\$/g, "\\$"));
-  return names.length === 0
-    ? null
-    : new RegExp(String.raw`(?<![\w$.])(?:${names.join("|")})\s*\.origin\b`);
+/** `<name>.origin` for each name bound to the request's URL; every name enters its pattern escaped (scripts/lib/pattern.ts). */
+function boundOrigins(code: string): RegExp[] {
+  return [...code.matchAll(BOUND)].map(
+    ([, name]) => pattern`(?<![\\w$.])${name ?? ""}\\s*\\.origin\\b`,
+  );
 }
 
 /** The files that take the origin of the request's URL, by their first such line; the mechanism is not one. */
@@ -43,10 +43,12 @@ function originReaders(files: readonly SourceFile[]): Array<{ file: string; line
   return files.flatMap(({ file, text }) => {
     if (file === MECHANISM) return [];
     const code = codeOf(text);
-    const named = boundOrigin(code);
+    const named = boundOrigins(code);
     const at = code
       .split("\n")
-      .findIndex((line) => DIRECT.test(line) || TAKEN.test(line) || named?.test(line) === true);
+      .findIndex(
+        (line) => DIRECT.test(line) || TAKEN.test(line) || named.some((re) => re.test(line)),
+      );
     return at === -1 ? [] : [{ file, line: at + 1 }];
   });
 }
