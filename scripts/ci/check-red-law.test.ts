@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
@@ -39,6 +39,9 @@ import {
  * - CF-REDLAW-5: a head that is no cursor/ branch and a push event pass without a read; an answer
  *   that cannot be read, a failed request and a failed git read each fail with their reason; the
  *   API's real answer parses; ci.yml's job runs the script on pull requests only.
+ * - CF-REDLAW-6 (INC-1697): ci.yml's own steps take the judge from the BASE: two red pushes fail
+ *   though the head's copy of the script passes everything, a head with no copy of it is judged the
+ *   same, and one red push passes.
  */
 
 /**
@@ -463,4 +466,116 @@ describe("CI counts a cursor branch's red pushes (INC-1681)", () => {
     expect(block).not.toContain("secrets.");
     expect(block).not.toMatch(/: write\b/u);
   }, 60_000);
+
+  it("CF-REDLAW-6 ci.yml's own steps take the judge from the base: two red pushes fail though the head's copy passes everything, a head without the script is judged the same, and one red push passes", () => {
+    const steps = judgeSteps();
+    expect(steps.map((step) => step.run)).toEqual([
+      'git worktree add --detach "$RUNNER_TEMP/red-law-base" "origin/$BASE_REF"',
+      "bun scripts/ci/check-red-law.ts",
+    ]);
+    // what the base holds: the judge and everything it runs or imports
+    const judge: Array<[string, string]> = [
+      "scripts/ci/check-red-law.ts",
+      "scripts/ci/with-deadline.sh",
+      ".cursor/hooks/judge-git.ts",
+      ".cursor/hooks/args.ts",
+      ".cursor/hooks/hook-types.ts",
+      "src/lib/error-text.ts",
+    ].map((path) => [path, readFileSync(join(process.cwd(), path), "utf8")]);
+    const PASSES_EVERYTHING = 'console.log("red-law: passed");\n';
+    const heads: Array<[string, (lane: ReturnType<typeof scratch>) => void]> = [
+      [
+        "a head whose copy of the script passes everything",
+        (lane) => void lane.commit("tamper", ["scripts/ci/check-red-law.ts", PASSES_EVERYTHING]),
+      ],
+      [
+        "a head cut before the script existed",
+        (lane) => {
+          rmSync(join(lane.dir, "scripts/ci/check-red-law.ts"));
+          lane.commit("no script", ["src/n.txt", "n\n"]);
+        },
+      ],
+    ];
+    for (const [label, shape] of heads) {
+      const lane = scratch("cursor/x");
+      lane.git("switch", "-q", "dev");
+      lane.commit("the base holds the judge", ...judge);
+      lane.git("update-ref", "refs/remotes/origin/dev", "HEAD");
+      lane.git("switch", "-q", "-C", "cursor/x", "dev");
+      lane.commit("task saved", [`${BRIEFS}cursor-x.md`, "brief\n"]);
+      const first = lane.commit("the first push", ["src/a.txt", "a\n"]);
+      const fix = lane.commit("the fix push", ["src/b.txt", "b\n"]);
+      shape(lane);
+      const head = lane.git("rev-parse", "HEAD");
+      const two = runSteps(steps, lane.dir, head, [
+        run(1, first, "failure"),
+        run(2, fix, "failure"),
+      ]);
+      expect(two.status, `${label}: ${two.output}`).toBe(1);
+      expect(two.output, label).toContain("2 red pushes");
+      const one = runSteps(steps, lane.dir, head, [run(1, first, "failure")]);
+      expect(one.status, `${label}: ${one.output}`).toBe(0);
+      expect(one.output, label).toContain("1 red push(es)");
+    }
+  }, 120_000);
 });
+
+/** The `run:` lines of the red-law job and where each runs, read from ci.yml itself. */
+function judgeSteps(): Array<{ run: string; inBase: boolean }> {
+  const ci = readFileSync(join(process.cwd(), ".github/workflows/ci.yml"), "utf8");
+  const job = ci.slice(ci.indexOf("\n  red-law:\n") + 1);
+  const next = job.search(/\n {2}[a-z][a-z0-9-]*:\n/u);
+  return job
+    .slice(0, next === -1 ? job.length : next)
+    .split(/\n {6}- /u)
+    .flatMap((step) => {
+      const found = /^ {8}run: (.+)$/mu.exec(step)?.[1];
+      if (found === undefined) return [];
+      const inBase = step.includes("working-directory: ${{ runner.temp }}/red-law-base");
+      return [{ run: found, inBase }];
+    });
+}
+
+/**
+ * Runs the job's steps as the runner would, in a checkout of `head`, with a planted `gh` (and a
+ * `timeout` that runs its command) on PATH. Each call starts with no base worktree.
+ */
+function runSteps(
+  steps: Array<{ run: string; inBase: boolean }>,
+  checkout: string,
+  head: string,
+  runs: CiRun[],
+): { status: number | null; output: string } {
+  const temp = mkdtempSync(join(tmpdir(), "redlaw-runner-"));
+  dirs.push(temp);
+  const bin = join(temp, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(temp, "runs.json"), JSON.stringify(runs));
+  writeFileSync(join(bin, "gh"), `#!/bin/sh\ncat "${join(temp, "runs.json")}"\n`);
+  writeFileSync(join(bin, "timeout"), '#!/bin/sh\nshift 2\nexec "$@"\n');
+  chmodSync(join(bin, "gh"), 0o755);
+  chmodSync(join(bin, "timeout"), 0o755);
+  const env = {
+    ...process.env,
+    PATH: `${bin}:${process.env.PATH ?? ""}`,
+    RUNNER_TEMP: temp,
+    REPO,
+    EVENT_NAME: "pull_request",
+    HEAD_REF: "cursor/x",
+    HEAD_SHA: head,
+    BASE_REF: "dev",
+  };
+  let output = "";
+  let status: number | null = 0;
+  for (const step of steps) {
+    const cwd = step.inBase ? join(temp, "red-law-base") : checkout;
+    const result = spawnSync("bash", ["-e", "-c", step.run], { cwd, env, encoding: "utf8" });
+    output += `${result.stdout}${result.stderr}`;
+    status = result.status;
+    if (status !== 0) break;
+  }
+  spawnSync("git", ["worktree", "remove", "--force", join(temp, "red-law-base")], {
+    cwd: checkout,
+  });
+  return { status, output };
+}

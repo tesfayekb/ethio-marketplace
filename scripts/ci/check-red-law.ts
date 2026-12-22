@@ -2,10 +2,11 @@
  * INC-1681 (cursor-rules-4, DEC-712) — CI COUNTS A CURSOR BRANCH'S RED PUSHES (rule 00, THE RED LAW
  * (2): after a push whose CI is red you make at most one fix push; a second red push is a STOP).
  * ci.yml's job `red-law` runs this script on a pull request: it reads the completed runs of ci.yml
- * on the head branch from the Actions API (as data; nothing of the pull request runs but this
- * script, from the head commit) and counts the commits, strictly after the RESET POINT on the head's
- * first-parent history, whose newest decisive run (`success` or `failure`) ended `failure`. A count
- * of FIX_PUSHES + 1 fails the job.
+ * on the head branch from the Actions API (as data) and counts the commits, strictly after the
+ * RESET POINT on the head's first-parent history, whose newest decisive run (`success` or `failure`)
+ * ended `failure`. A count of FIX_PUSHES + 1 fails the job. The job runs this script, and all it
+ * imports, from a worktree of the BASE the pull request is judged against (INC-1697, DEC-714), so
+ * nothing of the pull request runs.
  *
  * THE RESET POINT is the newest commit of that history that ADDS `docs/governance/briefs/<stem>.md`,
  * `docs/governance/briefs/<stem>-ruling-<n>.md` or `docs/governance/reports/<stem>.stop-<n>.md`
@@ -19,7 +20,7 @@
  *   REPO=<owner/repo> EVENT_NAME=<event> HEAD_REF=<branch> HEAD_SHA=<sha> BASE_REF=<branch> \
  *     GH_TOKEN=… bun scripts/ci/check-red-law.ts
  *
- * Guard: scripts/ci/check-red-law.test.ts (CF-REDLAW-1…5).
+ * Guard: scripts/ci/check-red-law.test.ts (CF-REDLAW-1…6).
  */
 import { spawnSync } from "node:child_process";
 import { reportStems } from "../../.cursor/hooks/judge-git";

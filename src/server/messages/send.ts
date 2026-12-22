@@ -3,13 +3,16 @@ import { z } from "zod";
 import type { Database } from "@/integrations/supabase/types";
 import type { SendMessageInput } from "@/lib/schemas/messages";
 import { uuid } from "@/lib/schemas/primitives";
+import { errorText } from "@/lib/error-text";
 import { clientError, ok, refused } from "@/server/answer";
 import type { Admin } from "@/server/jobs/job-core";
+import { log } from "@/server/log";
 import type { RouteContext } from "@/server/route";
 
 import { textToStore } from "./contact-hold";
 import { judgeAtOnce, standingOf, type Standing } from "./judge";
 import { checkMessage } from "./rules";
+import type { StarterCall } from "./starter";
 
 /**
  * Stage 3 b1 (contract 8) and b2 (contracts 3 and 7) — THE CORE OF THE SEND ROUTE
@@ -39,6 +42,8 @@ import { checkMessage } from "./rules";
  *      `state` is the message's state after that: `delivered`, `hidden` (with the sender's own message's
  *      `code`), or `pending`. A retry of a stored message (`replay`) runs no judge and no fallback: it
  *      answers the stored state (and a hidden message's code, read back).
+ *   6. a `starter` on a conversation's FIRST message (fresh, number 1, not hidden) is answered from
+ *      the ad's own published fields (starter.ts). Its failure is logged and the send stands.
  *
  * A database failure, a network failure or an answer out of shape THROWS: the route mechanism's
  * outer catch answers its one typed server error (never a success-shaped answer). Nothing here
@@ -82,6 +87,17 @@ async function standingAfter(service: Admin, stored: Stored): Promise<Standing> 
   return await judgeAtOnce(service, { message: stored.message, job: stored.job });
 }
 
+/** The starter's answer never fails the send: a failure is logged and the message stands. */
+async function answerStarterQuietly(service: Admin, call: StarterCall): Promise<void> {
+  try {
+    // loaded here: a send with no starter never loads the catalogues
+    const { answerStarter } = await import("./starter");
+    await answerStarter(service, call);
+  } catch (error) {
+    log.error("[ssr-error] /api/messages/send starter:", errorText(error));
+  }
+}
+
 export async function sendMessage(ctx: RouteContext<SendMessageInput>): Promise<Response> {
   if (ctx.userId === null) throw new Error("send: a signed-in route ran with no caller");
   const checked = checkMessage(ctx.body.text);
@@ -113,6 +129,15 @@ export async function sendMessage(ctx: RouteContext<SendMessageInput>): Promise<
   const stored = answer.data;
   if (stored.ok) {
     const standing = await standingAfter(service, stored);
+    const { listing, starter } = ctx.body;
+    const first = !stored.replay && stored.seq === 1;
+    if (starter !== undefined && listing !== undefined && first && standing.state !== "hidden") {
+      await answerStarterQuietly(service, {
+        conversation: stored.conversation,
+        listing,
+        starter,
+      });
+    }
     return ok({
       ok: true,
       conversation: stored.conversation,

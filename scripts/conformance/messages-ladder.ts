@@ -307,9 +307,16 @@ export function totalFindings(
     .map(({ file, line, what }) => ({ file, line, what }));
 }
 
-/** The server's own non-test files, as paths from `root` and their text (what CF-MSG-10 reads). */
-export function serverSources(root: string): Array<{ file: string; text: string }> {
-  return walkFiles([join(root, "src", "server")], { ext: ["ts", "tsx"], skipTests: true }).map(
-    (path) => ({ file: relative(root, path), text: readFileSync(path, "utf8") }),
-  );
+/**
+ * The server's own non-test files, as paths from `root` and their text: `src/server` (what
+ * CF-MSG-10 reads), or the folders CF-MSG-11 names (messages-callers.ts).
+ */
+export function serverSources(
+  root: string,
+  folders: readonly string[] = ["src/server"],
+): Array<{ file: string; text: string }> {
+  return walkFiles(
+    folders.map((folder) => join(root, folder)),
+    { ext: ["ts", "tsx"], skipTests: true },
+  ).map((path) => ({ file: relative(root, path), text: readFileSync(path, "utf8") }));
 }

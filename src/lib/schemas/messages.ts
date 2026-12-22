@@ -23,17 +23,31 @@ export const SEND_MESSAGE_BYTES = 16_384;
 /** The longest `text` the schema lets through to the rules: the table's own hard ceiling (src/lib/message-limits.ts). */
 export { SEND_TEXT_HARD_MAX };
 
+/**
+ * cursor-stage3-x1b (contract 3, INC-1698) — the starters a first message may
+ * carry: the server answers each from the ad's own published fields
+ * (src/server/messages/auto-answer.ts).
+ */
+export const STARTER_KEYS = ["still_available", "is_negotiable", "where_is_it"] as const;
+export type StarterKey = (typeof STARTER_KEYS)[number];
+
 export const SendMessageBody = z
   .object({
     listing: publicId.optional(),
     conversation: uuid.optional(),
     client_id: uuid,
     text: z.string().max(SEND_TEXT_HARD_MAX),
+    starter: z.enum(STARTER_KEYS).optional(),
   })
   .strict()
   .refine((body) => (body.listing === undefined) !== (body.conversation === undefined), {
     message: "exactly one of listing and conversation",
     path: ["listing"],
+  })
+  // a starter opens a conversation: a message into one that exists is a later one
+  .refine((body) => body.starter === undefined || body.conversation === undefined, {
+    message: "a starter goes with a first message alone",
+    path: ["starter"],
   });
 
 export type SendMessageInput = z.infer<typeof SendMessageBody>;

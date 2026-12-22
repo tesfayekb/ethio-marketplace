@@ -49,6 +49,16 @@ archived)` (the caller's `archived_at`; the same value answers `nothingChanged`)
 does not exist and one the caller is not a party of answer `conversationNotFound` alike. All four are
 on `scripts/doors/manifest.txt`.
 
+What a screen of messages needs beside them (cursor-stage3-x1b, INC-1693): each row of `my_conversations`
+says `ended` (either party ended it); `conversation_messages` answers `head` (the ad's public id and
+title, the other person's public name) and, only while `open` is false, `closed`: the bare code
+`message_gate` answers the caller (`message_gate_answer` cuts a limit's end off), the one a send would be
+refused with; `my_unseen` counts, beside `notices`, the unread `messages` of the caller's conversations as
+buyer (`account`) and as seller (`selling`), archived ones aside, at most 100. `listing_messaging(ad)` is
+the ad page's reader, signed in or not: `open` (the ad is live and its market has messaging on), and for a
+signed-in caller `own` and `conversation` (the caller's as buyer, or null). An ad that is not there
+answers `open` false. The messages pause is not in `open`: a send answers `paused`.
+
 ## The rules and the route
 
 `src/server/messages/rules.ts` and `links.ts` are plain modules. `checkMessage(text)` normalises line
@@ -61,18 +71,35 @@ is not refused.
 
 `POST /api/messages/send` (`src/routes/api/messages/send.ts`, core `src/server/messages/send.ts`):
 signed in, 16 KiB ceiling, strict schema (`src/lib/schemas/messages.ts`: exactly one of `listing`
-and `conversation`, a `client_id`, a `text`; a key the schema does not name, a sender among them, is
-refused). A rule's refusal answers 422 with its code before any database call. Then `message_store`
+and `conversation`, a `client_id`, a `text`, and with `listing` alone an optional `starter`; a key
+the schema does not name, a sender among them, is refused). A rule's refusal answers 422 with its code before any database call. Then `message_store`
 for the session's own id: `ok` → 200 `{ ok, conversation, message, seq, state, replay }`;
 `rateLimited` → 429 `{ error, resetsAt }`; `conversationNotFound` → 404; every other code → 422 with
 it. A database failure or an answer out of shape is the route mechanism's typed 500.
+
+**Starters** (cursor-stage3-x1b, INC-1698). A first message may carry `starter`: `still_available`,
+`is_negotiable` or `where_is_it`. Once the store has taken it (fresh, the conversation's first, not
+hidden), `src/server/messages/starter.ts` reads the ad as a visitor does (`public_listing`) and
+`auto-answer.ts` composes the answer: the live status with its reserved mark, the negotiable switch,
+or the area and city by name. Never a pin, street or directions; a place the public read does not
+show is not named, and then nothing is answered. The words are existing catalog keys in the market's
+default language (the base language when it has none), the place names that language's from
+`get_entity_bundle`. `message_starter_answer`
+stores it once per starter. An answer that cannot be made or stored is logged and the send stands.
 
 ## Guards and tests
 
 `scripts/conformance/messages-store.ts` (CF-MSG-1 to CF-MSG-4): only `message_store` inserts into
 `messages` or `conversations`; no function that writes either is executable by a browser role; a
 browser-callable reader of `messages` filters by the caller's own party row; the body limit is one
-number in SQL and in the rules module. Unit tests: `src/server/messages/links.test.ts` (MSR-1 to 4),
+number in SQL and in the rules module. `messages-callers.ts`, tested in the same file: CF-MSG-11
+(every function of a `messages` migration that service_role alone may execute has a caller: its
+quoted name under `src/server` or `src/routes`, another function's body, a trigger or a registered
+job; the one dated exception, `conversation_unblock_staff`, is in
+`messages-callers-allowlist.txt`). `messages-doors.ts`, tested in the same file: CF-MSG-12 (every
+notice event that names a row to act on has a reading door its person may call, classed in
+`EVENT_READS`) and CF-MSG-13 (every reason of `REPORT_REASONS` is one `conversation_report`
+accepts). Unit tests: `src/server/messages/links.test.ts` (MSR-1 to 4),
 `rules.test.ts` (MSR-5 to 12), `src/routes/api/messages/send.test.ts` (MSS-1 to 10). Browser tests
 `e2e/messages-deny.spec.ts` (MSD-1 to 8), area `messages` in `scripts/e2e-select.ts` (SEL-9), on
 scratch markets, places, people and ads only: the real `messages` pause switch and every real
@@ -123,7 +150,9 @@ ends after `standing_clean_days` (180) with no newer one on its track, and a hid
 its strike and its limit (`standing_appeal_overturned`; a severe strike never ends, DEC-447). The
 person is told `standing.strike` and `standing.limit` (required: their e-mail cannot be muted,
 DEC-664). `standing_state` (service only) is the one reader (strikes in total and per track, each
-track's limit end, the freeze, the live strikes newest first), `my_standing` its own-caller door.
+track's limit end, the freeze, the live strikes newest first, each with its `kind`, a posting strike's ad
+(`listing`, its public id) and the state of the person's newest appeal of that item (`appeal`, or null)),
+`my_standing` its own-caller door.
 
 What a live strike closes, each at its own reader: `message_gate` answers `messagingLimited:<end>`
 (the send route's 422 `messagingLimited` with `resets_at`), `message_fallback` holds the pending
@@ -143,7 +172,11 @@ conversation.
 `conversation_block` (a party blocks the other person; live until staff lift it,
 `conversation_unblock_staff`), `conversation_end` (a party ends the conversation for both, no penalty)
 and `conversation_report` (a party reports the other person's delivered message by its number with a
-reason from the list; `message_report`, 10 a day) are owner doors on the shell. A block answers the
+reason from the list: `scam`, `harassment`, `spam`, `minor`, `other`; `message_report`, 10 a day) are owner
+doors on the shell. With `other` alone goes a note of 1 to 280 characters (`badValue:note` otherwise),
+kept in `staff_cases.note` for staff and given to no judge. A `minor` report (DEC-715) is a case for staff
+at once (state `open`): no job, no settling, and nothing changes for either person. A stored case of the
+former reason `offensive` stays as it is. A block answers the
 next message of either person `blocked`, an end answers `conversationEnded`; the blocked or ended
 conversation stays readable, with `open` false and `blocked_by_me` the blocker's own mark. A report
 writes a case for the second judge (`staff_cases`, kind `report`) and the message's screening job
@@ -161,7 +194,8 @@ plus the 500 sellers whose figure is a day old or more, oldest first, through
 
 ## The seller's tools
 
-`seller_away_set` (Away on with an end no later than `away_max_days` (60) and a text, or off),
+`seller_away_set` (Away on with an end no later than `away_max_days` (60), a text and whether the
+seller's ads are hidden meanwhile, true unless said; or off),
 `saved_reply_set` / `saved_reply_delete` (up to `saved_replies_max` (20)) and `my_seller_tools` (the
 caller's own) keep a person's tools in `seller_tools` and `saved_replies`, rate-gated by `seller_tools`.
 A text is not judged when it is saved: a saved reply is sent as an ordinary message, and the Away text
@@ -175,6 +209,15 @@ own mark is set at the send. `seller_reply_speed` (public read) answers an ad's 
 minutes once `reply_speed_min` (3) conversations are answered, and `conversation_seen` records the
 reader's mark.
 
+**Away hides the ads** (cursor-stage3-x1b, INC-1694, DEC-713). `seller_tools.away_hides` is the one fact:
+the seller's ads are hidden now. `seller_away_set` writes it and queues the seller's shown ads for the feed
+index when it changes; `feed_index_refresh` writes no row for them, so the feed and the seller's page lose
+them with the queue's next drain (about a minute) and neither reader changed; the sitemap's two readers
+leave them out at once. `seller_away_return_run` (the job `seller-away-return`, every minute) ends the
+hiding of a seller whose Away has ended and queues the ads back; switching Away off does the same at once.
+The ad's own page, its days, the seller's own lists and the automatic reply are as before. A person already
+away when this landed keeps the ads shown until Away is set again.
+
 ## Questions under an ad
 
 A question is a screened item of kind `question` (`listing_questions`; the screening pipeline's
@@ -183,7 +226,10 @@ third kind, built the way `message` is, `screening-pipeline.md`). `listing_quest
 `message_gate`) write a question and the seller's public answer, each waiting for the judge
 (`state`, `answer_state`: pending, passed, hidden); a pair is published once both have passed and the
 answer is public, and `listing_questions` (read by anyone) lists only published pairs of a live ad,
-by keyset (a half page start is `badValue`). A hidden question or answer strikes its author by the
+by keyset (a half page start is `badValue`). `my_listing_questions` (signed in; INC-1699) lists the caller's
+own waiting questions the same way, newest first: passed, on an ad that is live or paused, and not answered
+yet or with a public answer hidden and no appeal of it open (what `listing_question_answer` takes an answer
+to); it reads `listing_questions_waiting_idx`. A hidden question or answer strikes its author by the
 message's own rule (`question_verdict_outcome`). A private answer is a message into the ad's
 conversation with the asker (`message_store`'s second named case), and the row keeps no text of it.
 A question's verdict goes with its item (`screening_verdicts_gone`, INC-1674); the question is the

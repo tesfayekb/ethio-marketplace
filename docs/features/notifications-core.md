@@ -162,11 +162,11 @@ audience doors above, which stay until every screen has moved to them (phase 1's
 `my_notices`, `my_notices_unseen` and `my_notices_seen` and folds the `member` and `staff` marks of
 `notice_seen` into the panels' marks). The caller is `auth.uid()` alone.
 
-| Door                                                    | Class                     | Answer                                                                                                       |
-| ------------------------------------------------------- | ------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `my_unseen()`                                           | signed-in reader          | `{panels: {account: {notices}, selling: {notices}, admin: {notices} or null}}`, each count at most 100       |
-| `my_panel_notices(p_panel, p_group, p_limit, p_before)` | signed-in reader          | `{items, next, unseen}`; each item `{id, event, group, priority, facts, country, created_at, seen, listing}` |
-| `my_panel_seen(p_panel)`                                | owner, dial `notice_seen` | `{seen_at}`; writes the caller's own `notice_seen` row whose `audience` is the panel's word                  |
+| Door                                                    | Class                     | Answer                                                                                                                     |
+| ------------------------------------------------------- | ------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `my_unseen()`                                           | signed-in reader          | `{panels: {account: {notices, messages}, selling: {notices, messages}, admin: {notices} or null}}`, each count at most 100 |
+| `my_panel_notices(p_panel, p_group, p_limit, p_before)` | signed-in reader          | `{items, next, unseen}`; each item `{id, event, group, priority, facts, country, created_at, seen, listing}`               |
+| `my_panel_seen(p_panel)`                                | owner, dial `notice_seen` | `{seen_at}`; writes the caller's own `notice_seen` row whose `audience` is the panel's word                                |
 
 A member panel counts and lists the caller's own notices whose event's `panel` is that panel; `listing`
 is the caller's own ad a fact names, and `country` is null. The `admin` panel is the staff notices

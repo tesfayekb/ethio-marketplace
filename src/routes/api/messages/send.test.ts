@@ -25,6 +25,9 @@ const state = {
   routeErrors: [] as string[],
   /** The stored message as the core reads it back after the judge at once (b2): still waiting. */
   row: { state: "pending", hidden_code: null } as { state: string; hidden_code: string | null },
+  /** The starters the send core asked to have answered (contract 3), and whether that fails. */
+  starters: [] as unknown[],
+  starterFailure: null as Error | null,
 };
 
 const signedIn = () => ({ supabase: {}, userId: SENDER, reason: null });
@@ -64,6 +67,13 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 // the judge at once (b2) is proven in send-judge.test.ts; here it runs nothing
 vi.mock("@/server/jobs/screening-run", () => ({ screenMessageNow: async () => undefined }));
+// the answer's own words are proven in auto-answer.test.ts; here only the send core's asking is
+vi.mock("@/server/messages/starter", () => ({
+  answerStarter: async (_admin: unknown, call: unknown) => {
+    state.starters.push(call);
+    if (state.starterFailure !== null) throw state.starterFailure;
+  },
+}));
 
 const { Route } = await import("@/routes/api/messages/send");
 
@@ -111,6 +121,8 @@ beforeEach(() => {
   state.failure = null;
   state.standing = { posting: { strikes: 0 }, messaging: { strikes: 0 }, strikes: 0 };
   state.routeErrors = [];
+  state.starters = [];
+  state.starterFailure = null;
   lines.length = 0;
   for (const level of ["info", "warn", "error"] as const)
     vi.spyOn(console, level).mockImplementation((...parts: unknown[]) => {
@@ -370,6 +382,63 @@ describe("POST /api/messages/send (contract 8)", () => {
     const logged = [...lines, ...state.routeErrors].join("\n");
     expect(logged).not.toContain(TEXT);
     expect(logged).not.toContain(SENDER);
+  });
+
+  it("MSS-11 a starter on a first message asks for its answer once, after the message is stored", async () => {
+    const conversation = randomUUID();
+    state.answer = stored({ conversation });
+    const response = await send(goodBody({ starter: "still_available" }));
+    expect(response.status).toBe(200);
+    expect(state.starters).toEqual([
+      { conversation, listing: LISTING, starter: "still_available" },
+    ]);
+    expect(storeCalls()).toHaveLength(1);
+    // no starter, no answer asked
+    state.starters = [];
+    expect((await send(goodBody())).status).toBe(200);
+    expect(state.starters).toEqual([]);
+  });
+
+  it("MSS-12 a starter on a later message is refused, and a retry or a later number asks nothing", async () => {
+    // into a conversation that exists: refused whole, before the store
+    const later = await send({
+      conversation: randomUUID(),
+      client_id: randomUUID(),
+      text: TEXT,
+      starter: "is_negotiable",
+    });
+    expect(later.status).toBe(422);
+    expect(await later.json()).toEqual({ error: "badValue" });
+    const unknown = await send(goodBody({ starter: "can_you_deliver" }));
+    expect(unknown.status).toBe(422);
+    expect(state.calls).toEqual([]);
+    // about an ad the buyer already asked about, or the same message sent again
+    for (const over of [{ seq: 3 }, { replay: true }]) {
+      state.answer = stored(over);
+      expect((await send(goodBody({ starter: "where_is_it" }))).status).toBe(200);
+    }
+    expect(state.starters).toEqual([]);
+  });
+
+  it("MSS-13 an answer that fails is logged and leaves the send whole", async () => {
+    const conversation = randomUUID();
+    const message = randomUUID();
+    state.answer = stored({ conversation, message });
+    state.starterFailure = new Error("the ad's read did not answer");
+    const response = await send(goodBody({ starter: "where_is_it" }));
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({
+      ok: true,
+      conversation,
+      message,
+      seq: 1,
+      state: "pending",
+      replay: false,
+    });
+    expect(state.starters).toHaveLength(1);
+    const logged = lines.join("\n");
+    expect(logged).toContain("[ssr-error] /api/messages/send starter:");
+    expect(logged).not.toContain(TEXT);
   });
 
   it("STA-8 a struck sender's phone number reaches the store as its mark; a message with none reads no standing; an unreadable standing is a server error and the store is not asked", async () => {

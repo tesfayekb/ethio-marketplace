@@ -52,23 +52,37 @@ export function cronState(files: ReadonlyArray<{ name: string; sql: string }>): 
   return state;
 }
 
-/** The registry's rows: every `INSERT INTO public.scheduled_jobs` outside a proof (a `DO` block). */
+/** Every row of every `INSERT INTO public.scheduled_jobs` outside a proof (a `DO` block). */
+function registryTuples(files: ReadonlyArray<{ name: string; sql: string }>) {
+  return files.flatMap((file) =>
+    [
+      ...functionCodeOf(file.sql).matchAll(
+        /INSERT INTO public\.scheduled_jobs\s*\([^)]*\)\s*VALUES([\s\S]*?);/g,
+      ),
+    ].flatMap((insert) =>
+      [
+        ...(insert[1] ?? "").matchAll(
+          /\(\s*'([a-z0-9-]+)'\s*,\s*'(sql|route)'\s*,\s*(?:NULL|'([a-z0-9_]+)')\s*,\s*(\d+)\s*\)/g,
+        ),
+      ].map(([, job = "", kind = "", core, every]) => ({ job, kind, core, every: Number(every) })),
+    ),
+  );
+}
+
+/** The registry's rows: each job's kind and interval. */
 export function registryRows(
   files: ReadonlyArray<{ name: string; sql: string }>,
 ): Map<string, Job> {
-  const rows = new Map<string, Job>();
-  for (const file of files) {
-    const code = functionCodeOf(file.sql);
-    for (const insert of code.matchAll(
-      /INSERT INTO public\.scheduled_jobs\s*\([^)]*\)\s*VALUES([\s\S]*?);/g,
-    )) {
-      for (const row of (insert[1] ?? "").matchAll(
-        /\(\s*'([a-z0-9-]+)'\s*,\s*'(sql|route)'\s*,\s*(?:NULL|'[a-z0-9_]+')\s*,\s*(\d+)\s*\)/g,
-      ))
-        rows.set(row[1] ?? "", { kind: row[2] ?? "", every: Number(row[3]) });
-    }
-  }
-  return rows;
+  return new Map(registryTuples(files).map(({ job, kind, every }) => [job, { kind, every }]));
+}
+
+/** Each sql job's core, the function the job runs, by the job's name (CF-MSG-11). */
+export function registryCores(
+  files: ReadonlyArray<{ name: string; sql: string }>,
+): Map<string, string> {
+  return new Map(
+    registryTuples(files).flatMap(({ job, core }) => (core === undefined ? [] : [[job, core]])),
+  );
 }
 
 /** The tables whose last event on a literal-list CHECK over `job` is its creation, not its drop. */
