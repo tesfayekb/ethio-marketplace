@@ -98,7 +98,9 @@ const FOREIGN = /node_modules|\/@vite\/|\/@fs\/|-extension:\/\//;
 /**
  * The place: the first frame of our own code in a stack, as `path:line`, with no origin, query or
  * fragment. `origin` (the browser's own) keeps only its frames; on the server any frame outside
- * node_modules is ours, kept from its `src/` part when it has one. Null when no frame is ours.
+ * node_modules is ours, kept from its `src/` part when it has one and as its file's own name when
+ * it has none (a built server's chunk): never the server's own directories (INC-1448). Null when no
+ * frame is ours.
  */
 export function cleanPlace(stack: string | undefined, origin?: string): string | null {
   if (stack === undefined) return null;
@@ -113,6 +115,7 @@ export function cleanPlace(stack: string | undefined, origin?: string): string |
     } else if (origin !== undefined) continue;
     const ours = path.indexOf("/src/");
     if (ours >= 0) path = path.slice(ours + 1);
+    else if (origin === undefined) path = path.slice(path.lastIndexOf("/") + 1);
     const place = cut(scrub(`${path}:${line}`), PLACE_MAX);
     return place === "" ? null : place;
   }

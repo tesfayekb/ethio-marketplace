@@ -69,7 +69,7 @@ describe("the error report's one cleaner (DEC-474 Part F)", () => {
     expect(cleanCode("x".repeat(65))).toBeNull();
   });
 
-  it("ECL-6 the place is the first frame of our own code: the browser's origin only, no query, from src/ on the server", () => {
+  it("ECL-6 the place is the first frame of our own code: the browser's origin only, no query, from src/ on the server, else the file's own name", () => {
     const browser = [
       "TypeError: x is undefined",
       "    at f (chrome-extension://abc/inject.js:1:2)",
@@ -85,9 +85,12 @@ describe("the error report's one cleaner (DEC-474 Part F)", () => {
       "    at y (file:///var/task/src/server/route.ts:200:9)",
     ].join("\n");
     expect(cleanPlace(server)).toBe("src/server/route.ts:200");
-    expect(cleanPlace("Error: boom\n    at z (/var/task/chunks/a.mjs:3:1)")).toBe(
-      "/var/task/chunks/a.mjs:3",
-    );
+    expect(cleanPlace("Error: boom\n    at z (/var/task/chunks/a.mjs:3:1)")).toBe("a.mjs:3");
+    expect(
+      cleanPlace(
+        "Error: boom\n    at w (file:///app/.output/server/chunks/build/route-Ab12.mjs:7:4)",
+      ),
+    ).toBe("route-Ab12.mjs:7");
     expect(cleanPlace(undefined)).toBeNull();
     expect(cleanPlace("no frames here")).toBeNull();
   });
