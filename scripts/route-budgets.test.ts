@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
+import { flaggedPattern } from "./lib/pattern";
 import { ROUTE_BUDGETS_KIB, SHARED_SHELL_MODULES } from "./route-budgets.mjs";
 
 const FILE = "scripts/route-budgets.mjs";
@@ -114,10 +115,7 @@ describe("the page ceilings merge page by page (INC-1295)", () => {
     const [first, second] = Object.keys(ROUTE_BUDGETS_KIB);
     if (first === undefined || second === undefined) throw new Error("fewer than two pages");
     const ceilingOf = (merged: string, page: string) =>
-      new RegExp(
-        `^ {2}${JSON.stringify(page).replace(/[$/]/g, "\\$&")}: \\{ ceiling: (\\d+),`,
-        "m",
-      ).exec(merged)?.[1];
+      flaggedPattern("m")`^ {2}${JSON.stringify(page)}: \\{ ceiling: (\\d+),`.exec(merged)?.[1];
 
     const spaced = mergeTwoLanes(text, first, second);
     expect(spaced.status).toBe(0);
