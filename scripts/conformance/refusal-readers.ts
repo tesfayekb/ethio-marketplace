@@ -1,6 +1,7 @@
 import { pattern as template } from "../lib/pattern";
 import { codeOf } from "./kit";
 import type { LastDeclaration } from "./migration-reader";
+import { literalRefusals } from "../doors/refusals";
 
 /**
  * F1-7d (CF-REFUSAL-1, CF-REFUSAL-2) — A REFUSAL IS READ ONE WAY. A door's
@@ -219,16 +220,18 @@ export function markDrift(
   return drift;
 }
 
-/** Every literal code the last declarations pass to `door_refuse(`, each with the functions that do. */
+/**
+ * Every literal code the last declarations refuse with — passed to `door_refuse(` or returned through
+ * `door_refused(…, '<code>[:<detail>]')` — each with the functions that do (scripts/doors/refusals.ts, the one
+ * reader; INC-1903).
+ */
 export function refusedCodesOf(
   declarations: ReadonlyMap<string, Pick<LastDeclaration, "body">>,
 ): Map<string, string[]> {
   const codes = new Map<string, string[]>();
   for (const [name, { body }] of declarations)
-    for (const match of body.matchAll(/\bdoor_refuse\s*\(\s*'([^']*)'/g)) {
-      const code = match[1] ?? "";
+    for (const { code } of literalRefusals(body))
       codes.set(code, [...(codes.get(code) ?? []), name]);
-    }
   return codes;
 }
 

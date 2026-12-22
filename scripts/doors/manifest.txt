@@ -218,7 +218,7 @@ conversation_messages(uuid,bigint,integer) | signed-in-reader | authenticated | 
 conversation_report(uuid,bigint,text,text) | owner | authenticated | - | - | message_report | - | - | account | badValue,conversationNotFound,nothingChanged,notSignedIn | -
 conversation_seen(uuid,bigint) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,conversationNotFound,notSignedIn | -
 copy_my_listing(uuid) | owner | authenticated | - | - | draft | - | - | draft | listingNotFound,notCopied,notYourListing,postingHeld,residencyUnknown,unknownDial | -
-edit_my_listing(uuid,jsonb,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | badShape,contactInNote,directionsTooLong,draftNotEdited,inReview,listingNotEditable,listingNotFound,notEditable,notYourListing,nothingChanged,postingHeld,renewFirst,streetTooLong,unknownDial | -
+edit_my_listing(uuid,jsonb,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | badShape,contactInNote,directionsTooLong,draftNotEdited,inReview,listingNotEditable,listingNotFound,notEditable,notYourListing,nothingChanged,paused,postingHeld,renewFirst,streetTooLong,unknownDial | -
 end_impersonation(uuid) | owner | authenticated | - | - | account_pref | impersonation.end | - | account | noActiveSession | -
 feed_page(uuid,uuid,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badShape,badSize,unknownCategory,unknownPlace | -
 find_filters(uuid) | public-reader | anon,authenticated | - | - | - | - | - | - | unknownCategory | -
