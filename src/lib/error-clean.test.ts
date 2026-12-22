@@ -95,6 +95,20 @@ describe("the error report's one cleaner (DEC-474 Part F)", () => {
     expect(cleanPlace("no frames here")).toBeNull();
   });
 
+  it("ECL-8 a browser's place is the same place after the server cleans it again", () => {
+    const places = [
+      cleanPlace(
+        "Error: x\n    at a (https://ethio.example/assets/index-Ab12.js:42:7)",
+        "https://ethio.example",
+      ),
+      "/assets/index-Ab12.js:42",
+    ];
+    for (const place of places) {
+      expect(place).toBe("/assets/index-Ab12.js:42");
+      expect(cleanPlace(place ?? undefined)).toBe(place);
+    }
+  });
+
   it("ECL-7 a label is cleaned and cut; an empty one is absent", () => {
     expect(cleanLabel("Chrome", 40)).toBe("Chrome");
     expect(cleanLabel("Samsung Internet ".repeat(4), 40)).toBe(

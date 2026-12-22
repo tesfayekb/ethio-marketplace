@@ -90,22 +90,24 @@ export function cleanCode(code: string | number | null | undefined): string | nu
   return CODE.test(text) ? text : null;
 }
 
-// A frame's file (its query, a dev server's `?v=…`, skipped) and its line.
+// A frame's file (its query, a dev server's `?v=…`, skipped), its line and, in a stack, its column.
 const FRAME =
-  /((?:[a-z][a-z0-9+.-]*:\/\/[^\s/()]*)?\/[^\s()?#]+?\.(?:[cm]?js|tsx?|jsx))(?:\?[^\s():]*)?:(\d+)/gi;
+  /((?:[a-z][a-z0-9+.-]*:\/\/[^\s/()]*)?\/[^\s()?#]+?\.(?:[cm]?js|tsx?|jsx))(?:\?[^\s():]*)?:(\d+)(?::(\d+))?/gi;
 const FOREIGN = /node_modules|\/@vite\/|\/@fs\/|-extension:\/\//;
 
 /**
  * The place: the first frame of our own code in a stack, as `path:line`, with no origin, query or
  * fragment. `origin` (the browser's own) keeps only its frames; on the server any frame outside
- * node_modules is ours, kept from its `src/` part when it has one and as its file's own name when
- * it has none (a built server's chunk): never the server's own directories (INC-1448). Null when no
- * frame is ours.
+ * node_modules is ours, kept from its `src/` part when it has one and, for a stack's frame (it
+ * carries a column), as its file's own name when it has none (a built server's chunk): never the
+ * server's own directories (INC-1448). A place already cleaned carries no column and is kept as it
+ * is, so cleaning a place again changes nothing (the server cleans a browser's place again). Null
+ * when no frame is ours.
  */
 export function cleanPlace(stack: string | undefined, origin?: string): string | null {
   if (stack === undefined) return null;
   for (const match of stack.matchAll(FRAME)) {
-    const [, file, line] = match;
+    const [, file, line, column] = match;
     if (file === undefined || line === undefined || FOREIGN.test(file)) continue;
     let path = file;
     const scheme = /^[a-z][a-z0-9+.-]*:\/\/[^/]*/i.exec(file);
@@ -115,7 +117,8 @@ export function cleanPlace(stack: string | undefined, origin?: string): string |
     } else if (origin !== undefined) continue;
     const ours = path.indexOf("/src/");
     if (ours >= 0) path = path.slice(ours + 1);
-    else if (origin === undefined) path = path.slice(path.lastIndexOf("/") + 1);
+    else if (origin === undefined && column !== undefined)
+      path = path.slice(path.lastIndexOf("/") + 1);
     const place = cut(scrub(`${path}:${line}`), PLACE_MAX);
     return place === "" ? null : place;
   }
