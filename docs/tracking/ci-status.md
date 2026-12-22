@@ -1,31 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `1db4c08b9be7eba16db19a7f7bcf5e7bcfdadd69` (short `1db4c08`)
+- Commit: `a4c35bec30fd777d46054c29b71942e548e2362c` (short `a4c35be`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2026-12-22T11:15:36Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51040158084
-- Lanes: skipped — the code tree was proven by run 51018950273 (pull_request, lovable/next, head b9e07e7)
+- Completed (UTC): 2026-12-22T12:57:04Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51059155787
+- Lanes: skipped — the code tree was proven by run 51054233024 (pull_request, lovable/next, head 7d37fd4)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Lovable branch guard ran (INC-1460) | success |
-| Build, typecheck, lint | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
 | Scope (docs-only push, DEC-365) | success |
-| Gitleaks secrets scan | success |
-| Component tests | success |
-| Semgrep (enforcing on ERROR) | success |
-| E2E preflight (migration parity, staging) | success |
-| Import gate guard (with self-test) | success |
-| Listing-write seam guard (with self-test) | success |
-| Changed test files, each alone | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Hardcoded string scan (enforcing) | success |
-| i18n used-on map is fresh (U4i ②) | success |
+| Build, typecheck, lint | success |
+| Lovable branch guard ran (INC-1460) | success |
 | Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Import gate guard (with self-test) | success |
+| Component tests | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| Listing-write seam guard (with self-test) | success |
+| Semgrep (enforcing on ERROR) | success |
+| Changed test files, each alone | success |
 | Migration linter (with self-test) | success |
+| Hardcoded string scan (enforcing) | success |
+| E2E preflight (migration parity, staging) | success |
+| Gitleaks secrets scan | success |
 | Red law: no third push after two reds (INC-1681) | skipped |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped (proven tree) |
