@@ -152,6 +152,18 @@ export const DIALS = {
     windowSeconds: 3600,
     countedBy: "door",
   },
+  /** Stage 5 (C5A) — src/routes/api/feed.ts: a request with any find parameter, hashed address. */
+  findAddress: {
+    action: "find:address",
+    limit: { fallback: 240, env: "RATE_LIMIT_FIND_PER_HOUR" },
+    windowSeconds: 3600,
+  },
+  /** Stage 5 (C5A) — the feed's count route: the panel counts as the buyer changes a filter, hashed address. */
+  findCountAddress: {
+    action: "find-count:address",
+    limit: { fallback: 600, env: "RATE_LIMIT_FIND_COUNT_PER_HOUR" },
+    windowSeconds: 3600,
+  },
   /** The staff file doors (src/server/imports/route.ts): budgetModes per family, user id. */
   importCategories: { action: "import:categories", limit: { fallback: 30 }, windowSeconds: 60 },
   importAttributes: { action: "import:attributes", limit: { fallback: 30 }, windowSeconds: 60 },
