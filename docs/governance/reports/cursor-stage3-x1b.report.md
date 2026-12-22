@@ -226,13 +226,26 @@ The base: `4d521258a` was SUCCESS (stop 1). `dev` at the time of this report, `c
 
 The last pushed commit before this push, `24910ed`, run 51025629026: SUCCESS, with the browser lanes and the bundle budget skipped (draft).
 
-The run of the final code commit: not yet read.
+The pull request's run on the pushed head `6d36d5a` (the final code `2a41b3bda` plus this report), `branches/cursor/stage3-x1b/ci-status.md`:
+
+```
+- Commit: `6d36d5adf8fe4b600fba68f6fe08d1ac6bd72422` (short `6d36d5a`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-22T12:19:21Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51051207766
+```
+
+`gh pr checks 248`: 46 pass, 2 skipping (promote to main; the Lovable branch guard), none failing. The browser lanes, the webkit and repeat lanes and the bundle budget ran and passed. No red on this push, so no fix push.
+
+One flaky pass in that run: `OFF-1` (`e2e/offline.spec.ts`, `desktop-1280`, shard 5). It is the open incident INC-1601; this lane touches no offline code.
+
+Run 51051189297 (head `24910ed`, started when the pull request was marked ready) was cancelled, superseded by the push.
 
 Earlier red: the dependency audit, fixed by `cursor-audit-parse5` (#250); not this lane's (ruling 1).
 
 ## 12. Limits
 
-- Of the owed specs, only `MRD-3` ran locally on the final code; the other three spec files are CI's to judge (ruling 2 point 6).
+- Of the owed specs, only `MRD-3` ran locally on the final code; the rest were judged by CI's run (§11), as ruling 2 point 6 says.
 - `RPM-1` on `mobile-360` stalled once for about 52 s on the `conversation_report` call. No cause is proven; it passed in every other run. No wait, retry or timeout was changed (INC-1711).
 - `dev` moved to `1db4c08b9` (#249) during the lane. It touches none of this lane's files; not merged.
 - No screen in this task; the staff side of reports is bundle 2's; every market's messaging switch stays off.
