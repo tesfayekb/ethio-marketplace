@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 
 import { POOL_EXEMPT_TABLES, POOL_RESET_TABLES } from "../../e2e/helpers/pool-reset-map";
+import { readAllowlist } from "./kit";
 import { isCountryColumn, readLines } from "./market-columns";
 import { migrationSources, schemaState, statementsOf, type SchemaState } from "./schema-state";
 
@@ -80,6 +81,10 @@ export function tableGaps(
 /** The creation stamp of a migration file. */
 export const stampOf = (file: string): string => file.slice(0, 14);
 
+/** A ruled exception: `<finding> | reason | until`; a stale line fails. */
+export const ALLOWLIST = (root: string): string =>
+  join(root, "scripts", "conformance", "schema-template-allowlist.txt");
+
 export function templateFindings(root: string, floor = FLOOR): string[] {
   const sources = migrationSources(root);
   const state = schemaState(root);
@@ -96,7 +101,8 @@ export function templateFindings(root: string, floor = FLOOR): string[] {
       findings.push(
         ...tableGaps(state, table.name, grantsByFile.get(table.file) ?? new Set(), classed, pooled),
       );
-  return findings.sort();
+  const allowed = readAllowlist(ALLOWLIST(root), findings);
+  return findings.filter((finding) => !allowed.has(finding)).sort();
 }
 
 /** The tables created before the floor that lack created_at, updated_at or its trigger (the §13 list). */

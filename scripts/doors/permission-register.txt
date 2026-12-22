@@ -34,10 +34,15 @@ entity_translations | translations | names and help in other languages
 error_reports | none | written by the error intake
 error_reports_prune_runs | none | job heartbeat
 exact_only_words | none | reference data set by migration
+facet_sizes | none | derived counts (the scheduled job facet-sizes)
 feed_index | none | derived index
 feed_index_check_runs | none | job heartbeat
 feed_reindex_queue | none | derived queue
 feed_reindex_runs | none | job heartbeat
+find_refresh_queue | none | derived queue
+fx_applied | none | the applied rates, written by the job fx-apply
+fx_hand_rates | packages | staff's hand rate for a currency
+fx_rates | none | the rate service's daily rates, written by a job
 impersonation_sessions | impersonation |
 job_leases | none | the job runner
 job_pauses | operations | a paused job; Resume clears it
@@ -56,6 +61,7 @@ level_ranks | none | reference data set by migration
 listing_certifications | none | a member's own certifications
 listing_counters | none | derived counts
 listing_expiry_sweep_runs | none | job heartbeat
+listing_facets | none | derived index
 listing_locations | none | a member's own rows
 listing_packages | packages |
 listing_photo_changes | listings |
@@ -137,6 +143,7 @@ translation_test_runs | translations | a language's test runs: the evidence its 
 translator_languages | translations | which languages a translator works in
 ui_translation_revisions | translations |
 ui_translations | translations |
+unit_conversions | none | reference data set by migration
 user_directory | none | a member's own row
 user_roles | roles | who holds a role (the act is roles:assign)
 #

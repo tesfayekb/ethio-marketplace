@@ -328,3 +328,8 @@ listing_questions | anon,authenticated | class: bounded 50; cursor-stage3-x1 (DE
 listing_messaging | anon,authenticated | class: bounded 1; cursor-stage3-x1b (INC-1693): public read by an ad's public id behind door_context(public); whether the ad takes a message now, and for a signed-in caller whether it is their own and their own conversation about it; an ad not there answers closed; reads only
 my_listing_questions | authenticated | cursor-stage3-x1b (INC-1699): owner-only read keyed by auth.uid() behind door_context(reader); the questions waiting for an answer on the caller's own live or paused ads, newest first, a page of at most 50, with the asker's public name; reads only
 appeal_strike | authenticated | cursor-stage3-x1 (ruling 1): owner door on auth.uid() behind door_context(owner, appeal dial) on the door shell; opens one appeal of the caller's own strike a message or a question gave, never a severe code's; the strike read with the caller's id
+find_filters | anon,authenticated | class: bounded 1; one panel answer, catalogue and rate data, no personal data (cursor-s5-a)
+fx_table | anon,authenticated | class: bounded 1; one rate table answer, catalogue and rate data, no personal data (cursor-s5-a)
+admin_fx_rates | authenticated | staff reader; packages:view checked inside (cursor-s5-a)
+admin_fx_hand_set | authenticated | staff door; packages:update and a fresh second factor checked inside (cursor-s5-a)
+admin_fx_hand_clear | authenticated | staff door; packages:update and a fresh second factor checked inside (cursor-s5-a)

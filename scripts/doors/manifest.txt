@@ -51,6 +51,9 @@ admin_export_categories(text) | staff-reader | authenticated | categories:view |
 admin_export_legal_acceptances(uuid,timestamp with time zone,uuid,integer) | staff | authenticated | legal:export | row | legal_export | manual | row:legal_documents.country_code | staff | badValue,unknownVersion | -
 admin_export_locations(text) | staff-reader | authenticated | locations:view | - | - | - | arg:scope | - | unknownCountry | -
 admin_export_translations(text,text,integer) | staff-reader | authenticated | translations:view | - | - | - | global | - | badValue | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
+admin_fx_hand_clear(character) | staff | authenticated | packages:update | row | staff_config | fx_rate.hand.clear | global | staff | nothingChanged | -
+admin_fx_hand_set(character,numeric,text) | staff | authenticated | packages:update | row | staff_config | fx_rate.hand.set | global | staff | badValue,unknownCurrency | -
+admin_fx_rates() | staff-reader | authenticated | packages:view | - | - | - | global | - | - | -
 admin_get_category_images(uuid) | staff-reader | authenticated | categories:assets | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_get_role(uuid) | staff-reader | authenticated | roles:view | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
 admin_get_translator_scope(uuid) | staff-reader | authenticated | translations:manage | - | - | - | global | - | - | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
@@ -217,7 +220,9 @@ conversation_seen(uuid,bigint) | owner | authenticated | - | - | conversation_ma
 copy_my_listing(uuid) | owner | authenticated | - | - | draft | - | - | draft | listingNotFound,notCopied,notYourListing,postingHeld,residencyUnknown,unknownDial | -
 edit_my_listing(uuid,jsonb,uuid[],text) | owner | authenticated | - | - | revise | - | - | checks | badShape,contactInNote,directionsTooLong,draftNotEdited,inReview,listingNotEditable,listingNotFound,notEditable,notYourListing,nothingChanged,postingHeld,renewFirst,streetTooLong,unknownDial | -
 end_impersonation(uuid) | owner | authenticated | - | - | account_pref | impersonation.end | - | account | noActiveSession | -
-feed_page(uuid,uuid,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badSize,unknownCategory,unknownPlace | -
+feed_page(uuid,uuid,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badShape,badSize,unknownCategory,unknownPlace | -
+find_filters(uuid) | public-reader | anon,authenticated | - | - | - | - | - | - | unknownCategory | -
+fx_table() | public-reader | anon,authenticated | - | - | - | - | - | - | - | -
 get_active_impersonation() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 get_attribute_options_version_read(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 get_attribute_options(uuid) | owner | authenticated | - | - | options_read | - | - | helper | attributeNotFound | a signed-in read that spends options_read: owner class for the dial it already spends (acceptance helper: it writes only the meter)
@@ -295,7 +300,7 @@ saved_reply_delete(uuid) | owner | authenticated | - | - | seller_tools | - | - 
 saved_reply_set(uuid,text) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,notSignedIn,savedReplyLimit,unknownDial | -
 screening_reasons() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 seller_away_set(timestamp with time zone,text,boolean) | owner | authenticated | - | - | seller_tools | - | - | checks | acceptanceRequired,badValue,nothingChanged,notSignedIn,unknownDial | -
-seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badSize,unknownSeller | -
+seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badShape,badSize,unknownSeller | -
 seller_reply_speed(text) | public-reader | anon,authenticated | - | - | - | - | - | - | unknownDial | public-data
 set_cover_photo(uuid,uuid) | owner | authenticated | - | - | revise | - | - | guarded | notYourListing,photoGone | -
 set_listing_level(uuid,text) | owner | authenticated | - | - | promote | manual | - | guarded | badValue,creditsNotAvailable,enforcementOnly,illegalTransition,levelNotAvailable,listingNotFound,listingNotPlaced,lowerLevel,notLive,notOffered,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,sameLevel,seasonEnded,serviceOnly,severeRemove,severeRestore,unknownLevel | -

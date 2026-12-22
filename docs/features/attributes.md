@@ -5,10 +5,10 @@ to the categories that ask for it.
 
 ## The model
 
-| Table                             | Holds                                                                                                        |
-| --------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `public.attributes`               | the definition: `attr_key`, `name_en`, `attr_type`, `options`, help text                                     |
-| `public.category_attribute_links` | one row per (category, attribute): `is_required`, `is_filterable`, `display_order`, `card_rank`, `fact_rank` |
+| Table                             | Holds                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `public.attributes`               | the definition: `attr_key`, `name_en`, `attr_type`, `options`, help text                                                                                                                                                                                                                                                                                                                 |
+| `public.category_attribute_links` | one row per (category, attribute): `is_required`, `is_filterable`, `display_order`, `card_rank`, `fact_rank`, `filter_rank` (cursor-s5-a: the property's place in the category's filters, 1 to 99; a link is a filter when it is filterable, holds one, and its property is a pick-one, pick-several, yes-or-no or number; the lint `filter_rank_on_unfilterable_type` counts any other) |
 
 `public.category_attributes` (the C3a denormalized import) stays in place as the
 C3c fallback and is not read by this console.

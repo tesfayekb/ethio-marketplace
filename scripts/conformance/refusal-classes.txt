@@ -180,3 +180,5 @@ appealWindowClosed | a rule over the rows related to the one named: the caller c
 notRefused | a rule over the rows related to the one named: the caller changes the request
 personDecided | a rule over the rows related to the one named: the caller changes the request
 severeNoAppeal | a rule over the rows related to the one named: the caller changes the request
+tooManyFilters | a size, count or shape limit on the caller's input
+unknownFilter | a value from a short list the caller sent, not a row it named

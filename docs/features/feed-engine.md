@@ -120,3 +120,21 @@ card whose level key the dictionary does not hold — its own look, no word (INC
 card's `level` that names another key is refused. `/api/feed` and `/api/seller` pass `levels` on
 and answer a server error without it (FD-5, SLR-5). The feed's order is the door's (`tier_rank`):
 `ranking.ts` is gone. The readers seed the levels store (docs/features/levels-store.md).
+
+## Cursor stage 5 (C5A) — the find engine (DEC-921)
+
+What a buyer asks for is read in one place and judged in one place:
+
+- `find_normalise(category, description)` reads the description (sort, here, photos, price, filters) into one shape
+  and refuses anything else (`badFind`, `unknownFilter`, `badFilterValue`, `tooManyFilters`, `unknownCurrency`,
+  `noRate`); `find_passes(listing, description)` answers whether one ad matches.
+- `find_ids` picks the matching ads: it walks the feed's order while that is cheap, else starts from the smallest
+  filter set (`facet_sizes`), within fixed bounds.
+- `find_page`, `find_count` (capped at 1000) and `find_filters` (a category's filter panel, versioned) are the
+  readers; `listing_cards` is the one card builder, used by `feed_page` and `seller_feed_page` too.
+- The answers table `listing_facets` and `feed_index.cmp_price` are written by `listing_find_refresh` from the feed
+  triggers, the photo triggers and a row trigger on price and attribute edits; the job `find-refresh` drains
+  `find_refresh_queue`, `facet-sizes` recounts, and `feed_index_check_sweep` repairs any ad whose rows differ.
+- Prices compare across currencies through `fx_rate` (the service's daily rate, staff's hand rate wins), applied by
+  the job `fx-apply`; `fx_table()` publishes the rates, and the staff doors `admin_fx_rates`,
+  `admin_fx_hand_set` and `admin_fx_hand_clear` read and set them.

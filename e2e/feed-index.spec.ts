@@ -428,6 +428,8 @@ test.describe("FEED INDEX", () => {
       "active_listings",
       "active_without_published_at",
       "active_without_rows",
+      "facets_off",
+      "facets_repaired",
       "listings_with_wrong_look",
       "listings_with_wrong_rows",
       "queued",

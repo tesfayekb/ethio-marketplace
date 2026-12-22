@@ -289,6 +289,11 @@ export's echo. Since M-MAINT-3 both cells also have a DOOR
 (`admin_link_attribute` / `admin_update_attribute_link`), so the console's own
 per-row cells no longer wait on a migration.
 
+cursor-s5-a: the export writes a `filter_rank` cell after `card_rank`, and the
+planner reads it: a file without the column changes nothing, a blank cell clears
+the rank, 1 to 99 sets it on a property whose type can be a filter, and anything
+else is `badValue` with the detail `filter_rank`.
+
 ## The links file — `visible_when` (D24, M-MAINT-3b)
 
 The D24 condition is a links-file cell too, placed AFTER `default_value`, in the
