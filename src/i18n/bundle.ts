@@ -92,6 +92,11 @@ export function bundleUrl(lang: string): RoutePath {
 export async function fetchEntityBundle(lang: string): Promise<EntityBundleResult> {
   const { data, error } = await rpc("get_entity_bundle", { p_lang: lang });
   if (error) return { bundle: null, reason: error.message };
+  return shapeEntityBundle(data);
+}
+
+/** `get_entity_bundle`'s answer as the name resolver reads it; the server's readers shape it here too. */
+export function shapeEntityBundle(data: unknown): EntityBundleResult {
   if (data === null || typeof data !== "object" || Array.isArray(data)) {
     return { bundle: null, reason: "entity bundle is not an object" };
   }

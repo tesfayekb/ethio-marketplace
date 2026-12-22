@@ -1,7 +1,8 @@
 import { z } from "zod";
 
-import type { EntityBundleMap } from "@/i18n/entity";
+import { shapeEntityBundle } from "@/i18n/bundle";
 import { shippedCatalogues } from "@/i18n/compiled-catalog";
+import type { EntityBundleMap } from "@/i18n/entity";
 import type { StarterKey } from "@/lib/schemas/messages";
 import { uuid } from "@/lib/schemas/primitives";
 import type { Admin } from "@/server/jobs/job-core";
@@ -45,7 +46,6 @@ const PublicAd = z.object({
 
 const ConversationMarket = z.object({ country_code: z.string() });
 const MarketLanguage = z.object({ default_language: z.string().nullable() }).nullable();
-const PlaceNames = z.array(z.object({ entity_id: uuid, value: z.string().nullable() }));
 const StarterAnswer = z.object({ ok: z.boolean(), code: z.string().optional() });
 
 const toPlace = (row: z.infer<typeof PlaceRow>): Place => ({
@@ -64,10 +64,14 @@ function placesOf(ad: z.infer<typeof PublicAd>): Pick<AnswerFacts, "city" | "are
   return { city: city === undefined ? null : toPlace(city), area: toPlace(primary) };
 }
 
-async function factsOf(listing: string): Promise<AnswerFacts | null> {
+function visitorClient() {
   const visitor = anonymousClient();
   if (visitor === null) throw new Error("starter: the server has no public client");
-  const { data, error } = await visitor.rpc("public_listing", { p_public_id: listing });
+  return visitor;
+}
+
+async function factsOf(listing: string): Promise<AnswerFacts | null> {
+  const { data, error } = await visitorClient().rpc("public_listing", { p_public_id: listing });
   if (error) throw new Error(`public_listing: ${error.message}`);
   if (data === null) return null;
   const ad = PublicAd.safeParse(data);
@@ -102,32 +106,15 @@ async function marketLanguageOf(service: Admin, conversation: string): Promise<s
   return row.data?.default_language ?? null;
 }
 
-/** The approved names of the ad's places in one language (entity_translations). */
-async function placeNamesOf(
-  service: Admin,
-  language: string,
-  facts: AnswerFacts,
-): Promise<EntityBundleMap> {
-  const ids = [facts.area, facts.city].flatMap((place) => (place === null ? [] : [place.id]));
-  if (ids.length === 0) return {};
-  const { data, error } = await service
-    .from("entity_translations")
-    .select("entity_id, value")
-    .eq("entity_type", "location")
-    .eq("field", "name")
-    .eq("lang_code", language)
-    .eq("status", "approved")
-    .in("entity_id", ids);
-  if (error) throw new Error(`entity_translations: ${error.message}`);
-  const rows = PlaceNames.safeParse(data);
-  if (!rows.success) throw new Error("entity_translations: answer out of shape");
-  return {
-    location: Object.fromEntries(
-      rows.data.flatMap((row) =>
-        row.value === null ? [] : [[row.entity_id, { name: row.value }]],
-      ),
-    ),
-  };
+/**
+ * The approved names in one language, through the entity bundle's door. An empty
+ * bundle is the usual answer for the base language, whose names are the places'
+ * own columns, so each place keeps those (D3, as on the screens).
+ */
+async function namesIn(language: string): Promise<EntityBundleMap> {
+  const { data, error } = await visitorClient().rpc("get_entity_bundle", { p_lang: language });
+  if (error) throw new Error(`get_entity_bundle: ${error.message}`);
+  return shapeEntityBundle(data).bundle ?? {};
 }
 
 export type StarterCall = {
@@ -148,7 +135,8 @@ export async function answerStarter(service: Admin, call: StarterCall): Promise<
   const reader = wordsReader(service, shippedCatalogues, ANSWER_WORD);
   const { code, words } =
     marketLanguage === null ? await reader.base() : await reader.language(marketLanguage);
-  const entities = { lang: code, map: await placeNamesOf(service, code, facts) };
+  const names = call.starter === "where_is_it" ? await namesIn(code) : {};
+  const entities = { lang: code, map: names };
   const text = composeAnswer(call.starter, facts, words, entities);
   if (text === null) {
     log.warn(`[starter] no answer: nothing to say for ${call.starter} in ${code}`);

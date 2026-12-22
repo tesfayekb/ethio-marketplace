@@ -81,8 +81,10 @@ it. A database failure or an answer out of shape is the route mechanism's typed 
 `is_negotiable` or `where_is_it`. Once the store has taken it (fresh, the conversation's first, not
 hidden), `src/server/messages/starter.ts` reads the ad as a visitor does (`public_listing`) and
 `auto-answer.ts` composes the answer: the live status with its reserved mark, the negotiable switch,
-or the area and city by name. Never a pin, street or directions. The words are existing catalog keys
-in the market's default language (the base language when it has none). `message_starter_answer`
+or the area and city by name. Never a pin, street or directions; a place the public read does not
+show is not named, and then nothing is answered. The words are existing catalog keys in the market's
+default language (the base language when it has none), the place names that language's from
+`get_entity_bundle`. `message_starter_answer`
 stores it once per starter. An answer that cannot be made or stored is logged and the send stands.
 
 ## Guards and tests
