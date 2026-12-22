@@ -114,7 +114,10 @@ describe("the one list of a seller's contact channels, and a refused reveal's li
         failure: { class: "malformed" },
       });
     }
-    rpc.mockResolvedValue({ data: null, error: { message: "boom", code: "XX000" } });
+    rpc.mockResolvedValue({
+      data: null,
+      error: { message: "canceling statement due to statement timeout", code: "57014" },
+    });
     await expect(readListingMessaging("ab12cd34ef")).rejects.toBeInstanceOf(Error);
   });
 });

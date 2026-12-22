@@ -6,6 +6,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
+import { offered } from "@/i18n/read-with-values";
 import { formatDate } from "@/lib/format";
 import { refusalCode } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
@@ -92,9 +93,10 @@ export function AwaySection() {
             )}
             {away.on && away.until !== null ? (
               <p data-testid="away-on" data-hide={away.hide ? "true" : "false"}>
-                {tv(away.hide ? "away.onHidden" : "away.onVisible", {
-                  date: formatDate("day", away.until, language),
-                })}
+                {tv(
+                  away.hide ? "away.onHidden" : "away.onVisible",
+                  offered({ date: formatDate("day", away.until, language) }),
+                )}
               </p>
             ) : (
               <p data-testid="away-off" className="text-muted-foreground">

@@ -107,12 +107,8 @@ export function ContactRefusalLine({
   testid: string;
 }) {
   const { t, language } = useI18n();
-  const code =
-    state.reason === "failed"
-      ? undefined
-      : state.until === undefined
-        ? state.reason
-        : `${state.reason}:${state.until}`;
+  // A reason the family has no words for (the reveal's own "could not be loaded") reads its generic.
+  const code = state.until === undefined ? state.reason : `${state.reason}:${state.until}`;
   const read = readRefusal(code, CONTACT_REFUSALS);
   return (
     <p
