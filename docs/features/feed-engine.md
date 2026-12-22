@@ -145,3 +145,9 @@ What a buyer asks for is read in one place and judged in one place:
   another is asked, and the panel offers the choice.
 - Undoing an attribute or category import gives each link its filter order back with its other columns
   (`scripts/conformance/link-undo.test.ts`).
+- The routes: `GET /api/feed` with `sort`, `here`, `photos`, `pmin`, `pmax`, `cur`, `per` or `f` builds the raw
+  description and reads `find_page` (a request with none takes the plain path, unchanged); `GET /api/feed/count`,
+  `GET /api/feed/filters` and `GET /api/rates` (`docs/features/routes.md`). The feed and count routes are metered by
+  address (`findAddress`, `findCountAddress`). Route tests: FNDR-1 to FNDR-6.
+- Guards: FRD-1, FRD-2 and FRD-4 (`scripts/conformance/find-readers.test.ts`) name the readers of `listing_facets`,
+  of the card builder's fields and of the rate tables.

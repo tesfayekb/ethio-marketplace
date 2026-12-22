@@ -170,10 +170,7 @@ chain-writes-unread admin_undo_attribute_import admin_undo_attribute_import | a 
 chain-writes-unread admin_undo_category_import admin_undo_category_import | a body built or patched when the migrations apply is read here only as its file declares it; what it writes is judged on the live catalogue, which this reader does not read | INC-1430
 register-line-stale effect admin_undo_attribute_import category_attribute_links | the door's body is patched at apply (20261222205000), so this write is read here only on the live catalogue | INC-1430
 register-line-stale effect admin_undo_attribute_import entity_translations | the door's body is patched at apply (20261222205000), so this write is read here only on the live catalogue | INC-1430
-# cursor-s5-a: doors the migration stop grants before their first caller. The two public readers' routes follow in this
-# task (STEP 5), the staff doors' screen in lane L5A2; each line goes with its first caller.
-grant-without-caller find_filters(uuid) | /api/feed/filters calls it from this task's STEP 5 | 2027-01-31
-grant-without-caller fx_table() | /api/rates calls it from this task's STEP 5 | 2027-01-31
+# cursor-s5-a: the staff doors the migration stop grants before their first caller, the screen of lane L5A2.
 grant-without-caller admin_fx_rates() | the rates screen of lane L5A2 is its first caller | 2027-03-31
 grant-without-caller admin_fx_hand_set(character,numeric,text) | the rates screen of lane L5A2 is its first caller | 2027-03-31
 grant-without-caller admin_fx_hand_clear(character) | the rates screen of lane L5A2 is its first caller | 2027-03-31

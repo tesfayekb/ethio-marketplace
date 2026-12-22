@@ -1,6 +1,14 @@
 // DEC-115 — unit tests for the e2e selector (scripts/e2e-select.ts).
 import { spawnSync } from "node:child_process";
-import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -238,6 +246,27 @@ describe("the areas' source globs (cursor stage 2 b12, INC-1500, INC-1492)", () 
       expect(selectSpecs([file]), file).toContain("e2e/admin-roles.spec.ts");
     for (const file of ["src/features/admin/audit/audit-page.tsx", "src/routes/admin.audit.tsx"])
       expect(selectSpecs([file]), file).toContain("e2e/admin-audit.spec.ts");
+  });
+
+  it("SEL-HS-1 every component the style page imports is matched by the house-style area; a planted import is not", () => {
+    const patterns = AREAS.find((area) => area.name === "house-style")?.src ?? [];
+    const unmatched = (source: string) =>
+      [...source.matchAll(/from\s+"@\/(components\/[^"]+)"/g)]
+        .map((found) => `src/${found[1]}`)
+        .flatMap((module) =>
+          [".tsx", ".ts", "/index.ts", "/index.tsx"]
+            .map((end) => `${module}${end}`)
+            .filter((file) => existsSync(file))
+            .slice(0, 1),
+        )
+        .filter((file) => !patterns.some((pattern) => matches(pattern, file)));
+    const page = readFileSync("src/routes/dev.style.tsx", "utf8");
+    expect(unmatched(page)).toEqual([]);
+    // The specifier is apart: written in one piece, the kit's census reads an import here.
+    const planted = '"@/components/marketplace/feed"';
+    expect(unmatched(`${page}\nimport { Feed } from ${planted};`)).toEqual([
+      "src/components/marketplace/feed.tsx",
+    ]);
   });
 });
 

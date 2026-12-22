@@ -55,6 +55,7 @@ import { Route as ApiErrorReportsRouteImport } from './routes/api/error-reports'
 import { Route as ApiFeedRouteImport } from './routes/api/feed'
 import { Route as ApiGeoRouteImport } from './routes/api/geo'
 import { Route as ApiLocationsRouteImport } from './routes/api/locations'
+import { Route as ApiRatesRouteImport } from './routes/api/rates'
 import { Route as ApiSellerRouteImport } from './routes/api/seller'
 import { Route as ApiTranslateRouteImport } from './routes/api/translate'
 import { Route as ApiTranslateTestRouteImport } from './routes/api/translate-test'
@@ -93,6 +94,8 @@ import { Route as AdminTranslationsLangRouteImport } from './routes/admin.transl
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users_.$userId'
 import { Route as ApiCatalogFindRouteImport } from './routes/api/catalog.find'
 import { Route as ApiCategoriesTreeRouteImport } from './routes/api/categories.tree'
+import { Route as ApiFeedCountRouteImport } from './routes/api/feed.count'
+import { Route as ApiFeedFiltersRouteImport } from './routes/api/feed.filters'
 import { Route as ApiGeoOutlineRouteImport } from './routes/api/geo/outline'
 import { Route as ApiGeoReverseRouteImport } from './routes/api/geo/reverse'
 import { Route as ApiGeoSearchRouteImport } from './routes/api/geo/search'
@@ -360,6 +363,11 @@ const ApiLocationsRoute = ApiLocationsRouteImport.update({
   path: '/api/locations',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiRatesRoute = ApiRatesRouteImport.update({
+  id: '/api/rates',
+  path: '/api/rates',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiSellerRoute = ApiSellerRouteImport.update({
   id: '/api/seller',
   path: '/api/seller',
@@ -550,6 +558,16 @@ const ApiCategoriesTreeRoute = ApiCategoriesTreeRouteImport.update({
   id: '/api/categories/tree',
   path: '/api/categories/tree',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiFeedCountRoute = ApiFeedCountRouteImport.update({
+  id: '/count',
+  path: '/count',
+  getParentRoute: () => ApiFeedRoute,
+} as any)
+const ApiFeedFiltersRoute = ApiFeedFiltersRouteImport.update({
+  id: '/filters',
+  path: '/filters',
+  getParentRoute: () => ApiFeedRoute,
 } as any)
 const ApiGeoOutlineRoute = ApiGeoOutlineRouteImport.update({
   id: '/outline',
@@ -783,9 +801,10 @@ export interface FileRoutesByFullPath {
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
-  '/api/feed': typeof ApiFeedRoute
+  '/api/feed': typeof ApiFeedRouteWithChildren
   '/api/geo': typeof ApiGeoRouteWithChildren
   '/api/locations': typeof ApiLocationsRouteWithChildren
+  '/api/rates': typeof ApiRatesRoute
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/translate-test': typeof ApiTranslateTestRoute
@@ -825,6 +844,8 @@ export interface FileRoutesByFullPath {
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
+  '/api/feed/count': typeof ApiFeedCountRoute
+  '/api/feed/filters': typeof ApiFeedFiltersRoute
   '/api/geo/outline': typeof ApiGeoOutlineRoute
   '/api/geo/reverse': typeof ApiGeoReverseRoute
   '/api/geo/search': typeof ApiGeoSearchRoute
@@ -904,9 +925,10 @@ export interface FileRoutesByTo {
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
-  '/api/feed': typeof ApiFeedRoute
+  '/api/feed': typeof ApiFeedRouteWithChildren
   '/api/geo': typeof ApiGeoRouteWithChildren
   '/api/locations': typeof ApiLocationsRouteWithChildren
+  '/api/rates': typeof ApiRatesRoute
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/translate-test': typeof ApiTranslateTestRoute
@@ -946,6 +968,8 @@ export interface FileRoutesByTo {
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
+  '/api/feed/count': typeof ApiFeedCountRoute
+  '/api/feed/filters': typeof ApiFeedFiltersRoute
   '/api/geo/outline': typeof ApiGeoOutlineRoute
   '/api/geo/reverse': typeof ApiGeoReverseRoute
   '/api/geo/search': typeof ApiGeoSearchRoute
@@ -1027,9 +1051,10 @@ export interface FileRoutesById {
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
-  '/api/feed': typeof ApiFeedRoute
+  '/api/feed': typeof ApiFeedRouteWithChildren
   '/api/geo': typeof ApiGeoRouteWithChildren
   '/api/locations': typeof ApiLocationsRouteWithChildren
+  '/api/rates': typeof ApiRatesRoute
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/translate-test': typeof ApiTranslateTestRoute
@@ -1069,6 +1094,8 @@ export interface FileRoutesById {
   '/admin/users_/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
+  '/api/feed/count': typeof ApiFeedCountRoute
+  '/api/feed/filters': typeof ApiFeedFiltersRoute
   '/api/geo/outline': typeof ApiGeoOutlineRoute
   '/api/geo/reverse': typeof ApiGeoReverseRoute
   '/api/geo/search': typeof ApiGeoSearchRoute
@@ -1154,6 +1181,7 @@ export interface FileRouteTypes {
     | '/api/feed'
     | '/api/geo'
     | '/api/locations'
+    | '/api/rates'
     | '/api/seller'
     | '/api/translate'
     | '/api/translate-test'
@@ -1193,6 +1221,8 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/api/catalog/find'
     | '/api/categories/tree'
+    | '/api/feed/count'
+    | '/api/feed/filters'
     | '/api/geo/outline'
     | '/api/geo/reverse'
     | '/api/geo/search'
@@ -1275,6 +1305,7 @@ export interface FileRouteTypes {
     | '/api/feed'
     | '/api/geo'
     | '/api/locations'
+    | '/api/rates'
     | '/api/seller'
     | '/api/translate'
     | '/api/translate-test'
@@ -1314,6 +1345,8 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/api/catalog/find'
     | '/api/categories/tree'
+    | '/api/feed/count'
+    | '/api/feed/filters'
     | '/api/geo/outline'
     | '/api/geo/reverse'
     | '/api/geo/search'
@@ -1397,6 +1430,7 @@ export interface FileRouteTypes {
     | '/api/feed'
     | '/api/geo'
     | '/api/locations'
+    | '/api/rates'
     | '/api/seller'
     | '/api/translate'
     | '/api/translate-test'
@@ -1436,6 +1470,8 @@ export interface FileRouteTypes {
     | '/admin/users_/$userId'
     | '/api/catalog/find'
     | '/api/categories/tree'
+    | '/api/feed/count'
+    | '/api/feed/filters'
     | '/api/geo/outline'
     | '/api/geo/reverse'
     | '/api/geo/search'
@@ -1495,9 +1531,10 @@ export interface RootRouteChildren {
   AccountNotificationsRoute: typeof AccountNotificationsRoute
   AccountSavedRoute: typeof AccountSavedRoute
   ApiErrorReportsRoute: typeof ApiErrorReportsRoute
-  ApiFeedRoute: typeof ApiFeedRoute
+  ApiFeedRoute: typeof ApiFeedRouteWithChildren
   ApiGeoRoute: typeof ApiGeoRouteWithChildren
   ApiLocationsRoute: typeof ApiLocationsRouteWithChildren
+  ApiRatesRoute: typeof ApiRatesRoute
   ApiSellerRoute: typeof ApiSellerRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
   ApiTranslateTestRoute: typeof ApiTranslateTestRoute
@@ -1876,6 +1913,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiLocationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/rates': {
+      id: '/api/rates'
+      path: '/api/rates'
+      fullPath: '/api/rates'
+      preLoaderRoute: typeof ApiRatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/seller': {
       id: '/api/seller'
       path: '/api/seller'
@@ -2141,6 +2185,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/categories/tree'
       preLoaderRoute: typeof ApiCategoriesTreeRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/feed/count': {
+      id: '/api/feed/count'
+      path: '/count'
+      fullPath: '/api/feed/count'
+      preLoaderRoute: typeof ApiFeedCountRouteImport
+      parentRoute: typeof ApiFeedRoute
+    }
+    '/api/feed/filters': {
+      id: '/api/feed/filters'
+      path: '/filters'
+      fullPath: '/api/feed/filters'
+      preLoaderRoute: typeof ApiFeedFiltersRouteImport
+      parentRoute: typeof ApiFeedRoute
     }
     '/api/geo/outline': {
       id: '/api/geo/outline'
@@ -2487,6 +2545,19 @@ const AdminRouteChildren: AdminRouteChildren = {
 
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
+interface ApiFeedRouteChildren {
+  ApiFeedCountRoute: typeof ApiFeedCountRoute
+  ApiFeedFiltersRoute: typeof ApiFeedFiltersRoute
+}
+
+const ApiFeedRouteChildren: ApiFeedRouteChildren = {
+  ApiFeedCountRoute: ApiFeedCountRoute,
+  ApiFeedFiltersRoute: ApiFeedFiltersRoute,
+}
+
+const ApiFeedRouteWithChildren =
+  ApiFeedRoute._addFileChildren(ApiFeedRouteChildren)
+
 interface ApiGeoRouteChildren {
   ApiGeoOutlineRoute: typeof ApiGeoOutlineRoute
   ApiGeoReverseRoute: typeof ApiGeoReverseRoute
@@ -2535,9 +2606,10 @@ const rootRouteChildren: RootRouteChildren = {
   AccountNotificationsRoute: AccountNotificationsRoute,
   AccountSavedRoute: AccountSavedRoute,
   ApiErrorReportsRoute: ApiErrorReportsRoute,
-  ApiFeedRoute: ApiFeedRoute,
+  ApiFeedRoute: ApiFeedRouteWithChildren,
   ApiGeoRoute: ApiGeoRouteWithChildren,
   ApiLocationsRoute: ApiLocationsRouteWithChildren,
+  ApiRatesRoute: ApiRatesRoute,
   ApiSellerRoute: ApiSellerRoute,
   ApiTranslateRoute: ApiTranslateRoute,
   ApiTranslateTestRoute: ApiTranslateTestRoute,

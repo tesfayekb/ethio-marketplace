@@ -746,6 +746,32 @@ export function templateDeclarationsOf(sql: string): Array<{ fn: string; offset:
 /** A migration file's path and text, as the pure readers below take them. */
 export type MigrationText = { file: string; sql: string };
 
+/**
+ * What the files say of each function now, for a census of the names a body holds: its newest
+ * literal body and the text of each later `DO` block that rebuilds it (the block's own strings read
+ * as text, `--` comments removed). A name a later block takes out again is still counted; a function
+ * a later DROP removes is left out (`lastEventsOf`).
+ */
+export function functionTextsOf(files: ReadonlyArray<MigrationText>): Map<string, string> {
+  const texts = new Map<string, string>();
+  for (const { sql } of files) {
+    for (const declaration of declarationsOf(sql)) texts.set(declaration.fn, declaration.body);
+    const built = templateDeclarationsOf(sql);
+    if (built.length === 0) continue;
+    const blocks = doBlocksOf(sql);
+    for (const { fn, offset } of built) {
+      const block = blocks.find((b) => offset >= b.offset && offset < b.offset + b.text.length);
+      texts.set(fn, `${texts.get(fn) ?? ""}\n${block?.text ?? ""}`);
+    }
+  }
+  return new Map(
+    [...lastEventsOf(files).keys()].map((fn) => [
+      fn,
+      (texts.get(fn) ?? "").replace(/\\n/g, "\n").replace(/--[^\n]*/g, ""),
+    ]),
+  );
+}
+
 /** The tree's migrations, in file order, each as its path under the root and its text. */
 function readTree(root: string): MigrationText[] {
   return migrationFiles(root).map((file) => ({

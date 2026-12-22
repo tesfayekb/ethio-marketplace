@@ -3,13 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TREE_SCAN_MS, walkFiles } from "./kit";
-import {
-  declarationsOf,
-  doBlocksOf,
-  functionCodeOf,
-  templateDeclarationsOf,
-  type MigrationText,
-} from "./migration-reader";
+import { functionCodeOf, functionTextsOf, type MigrationText } from "./migration-reader";
 
 /**
  * INC-1912 (cursor-s5-a, ruling 2 point 4) — an import's undo puts back every column of a category's
@@ -20,7 +14,6 @@ import {
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const TABLE = "category_attribute_links";
 const NOT_RESTORED = new Set(["id", "category_id", "attribute_id", "created_at", "updated_at"]);
 export const UNDO_DOORS = ["admin_undo_attribute_import", "admin_undo_category_import"] as const;
 
@@ -49,27 +42,12 @@ export function linkColumns(files: ReadonlyArray<MigrationText>): string[] {
   return [...columns].sort();
 }
 
-/** What the files say of a function now: its newest literal body and each later computed block. */
-function textOf(files: ReadonlyArray<MigrationText>, fn: string): string {
-  let text = "";
-  for (const { sql } of files) {
-    for (const declaration of declarationsOf(sql))
-      if (declaration.fn === fn) text = declaration.body;
-    const blocks = doBlocksOf(sql);
-    for (const { fn: built, offset } of templateDeclarationsOf(sql)) {
-      if (built !== fn) continue;
-      const block = blocks.find((b) => offset >= b.offset && offset < b.offset + b.text.length);
-      text += `\n${block?.text ?? ""}`;
-    }
-  }
-  return text.replace(/\\n/g, "\n").replace(/--[^\n]*/g, "");
-}
-
 /** One line per undo door and link column it does not name. */
 export function unrestored(files: ReadonlyArray<MigrationText>): string[] {
   const columns = linkColumns(files).filter((column) => !NOT_RESTORED.has(column));
+  const texts = functionTextsOf(files);
   return UNDO_DOORS.flatMap((door) => {
-    const words = new Set(textOf(files, door).match(/\w+/g) ?? []);
+    const words = new Set((texts.get(door) ?? "").match(/\w+/g) ?? []);
     return columns.filter((column) => !words.has(column)).map((column) => `${door}: ${column}`);
   });
 }
