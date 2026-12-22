@@ -71,11 +71,19 @@ is not refused.
 
 `POST /api/messages/send` (`src/routes/api/messages/send.ts`, core `src/server/messages/send.ts`):
 signed in, 16 KiB ceiling, strict schema (`src/lib/schemas/messages.ts`: exactly one of `listing`
-and `conversation`, a `client_id`, a `text`; a key the schema does not name, a sender among them, is
-refused). A rule's refusal answers 422 with its code before any database call. Then `message_store`
+and `conversation`, a `client_id`, a `text`, and with `listing` alone an optional `starter`; a key
+the schema does not name, a sender among them, is refused). A rule's refusal answers 422 with its code before any database call. Then `message_store`
 for the session's own id: `ok` → 200 `{ ok, conversation, message, seq, state, replay }`;
 `rateLimited` → 429 `{ error, resetsAt }`; `conversationNotFound` → 404; every other code → 422 with
 it. A database failure or an answer out of shape is the route mechanism's typed 500.
+
+**Starters** (cursor-stage3-x1b, INC-1698). A first message may carry `starter`: `still_available`,
+`is_negotiable` or `where_is_it`. Once the store has taken it (fresh, the conversation's first, not
+hidden), `src/server/messages/starter.ts` reads the ad as a visitor does (`public_listing`) and
+`auto-answer.ts` composes the answer: the live status with its reserved mark, the negotiable switch,
+or the area and city by name. Never a pin, street or directions. The words are existing catalog keys
+in the market's default language (the base language when it has none). `message_starter_answer`
+stores it once per starter. An answer that cannot be made or stored is logged and the send stands.
 
 ## Guards and tests
 

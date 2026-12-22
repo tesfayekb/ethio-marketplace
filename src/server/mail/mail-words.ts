@@ -9,7 +9,8 @@ import type { Admin } from "@/server/jobs/job-core";
  * (render.ts) is handed a plain map; this is where the job reads it, once a run for each language:
  * the compiled catalogue's layers for that language (`shippedCatalogues`, the one reader of the
  * shipped text) overlaid with the database bundle (`get_ui_bundle_parts`) by `overlayBundle`, the
- * one merge (CF-I18N-OVERLAY). Only the keys the mail reads (`mail.…`) are kept.
+ * one merge (CF-I18N-OVERLAY). Only the keys the mail reads (`mail.…`) are kept, unless the
+ * caller names its own (a starter's answer, src/server/messages/starter.ts).
  *
  * The base language's words stand under every language's own, key by key — the chain the app's own
  * screens use (the compiled base, then the language's rows) — so a key a language has not been
@@ -33,9 +34,9 @@ export type WordsReader = {
 
 type LanguageRow = { code: string; rtl: boolean };
 
-function mailKeys(words: Words): Record<string, string> {
+function keptWords(words: Words, keep: RegExp): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const [key, value] of Object.entries(words)) if (MAIL_KEY.test(key)) out[key] = value;
+  for (const [key, value] of Object.entries(words)) if (keep.test(key)) out[key] = value;
   return out;
 }
 
@@ -51,7 +52,8 @@ function once<V>(table: Map<string, Promise<V>>, key: string, read: () => Promis
 export function wordsReader(
   admin: Admin,
   shipped: () => Promise<ShippedCatalogues> = shippedCatalogues,
-): WordsReader {
+  keep: RegExp = MAIL_KEY,
+): WordsReader & { base: () => Promise<MailLanguage> } {
   const bases = new Map<string, Promise<LanguageRow>>();
   const rows = new Map<string, Promise<LanguageRow | null>>();
   const owns = new Map<string, Promise<Words>>();
@@ -85,17 +87,21 @@ export function wordsReader(
     if (error) throw readFailed(error, status);
     // `{}` (a language that is not public, or no rows) is the fallback case: the compiled words stay.
     const parts = shapeBundle(data).bundle;
-    return mailKeys(parts === null ? compiled : overlayBundle({ ...compiled }, parts, compiled));
+    const merged = parts === null ? compiled : overlayBundle({ ...compiled }, parts, compiled);
+    return keptWords(merged, keep);
   }
 
+  const language = async (code: string): Promise<MailLanguage> => {
+    const base = await once(bases, "base", baseRow);
+    const row = code === base.code ? base : ((await once(rows, code, () => rowOf(code))) ?? base);
+    const own = await once(owns, row.code, () => ownWords(row.code));
+    const underneath =
+      row.code === base.code ? {} : await once(owns, base.code, () => ownWords(base.code));
+    return { code: row.code, dir: row.rtl ? "rtl" : "ltr", words: { ...underneath, ...own } };
+  };
+
   return {
-    language: async (code) => {
-      const base = await once(bases, "base", baseRow);
-      const row = code === base.code ? base : ((await once(rows, code, () => rowOf(code))) ?? base);
-      const own = await once(owns, row.code, () => ownWords(row.code));
-      const underneath =
-        row.code === base.code ? {} : await once(owns, base.code, () => ownWords(base.code));
-      return { code: row.code, dir: row.rtl ? "rtl" : "ltr", words: { ...underneath, ...own } };
-    },
+    language,
+    base: async () => await language((await once(bases, "base", baseRow)).code),
   };
 }

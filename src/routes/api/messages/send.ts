@@ -9,8 +9,11 @@ import { defineRoute } from "@/server/route";
  * Stage 3 b1 (contract 8, DEC-681) — /api/messages/send: the one way a message enters a
  * conversation.
  *
- *   POST  { listing?: <an ad's public id>, conversation?: <uuid>, client_id: <uuid>, text }
+ *   POST  { listing?: <an ad's public id>, conversation?: <uuid>, client_id: <uuid>, text,
+ *           starter?: still_available | is_negotiable | where_is_it }
  *           exactly one of `listing` (the first message about an ad) and `conversation`;
+ *           `starter` goes with `listing` alone and is answered on a conversation's first message
+ *           from the ad's own fields;
  *           → 200 { ok, conversation, message, seq, state, replay, code? }: `state` is what became of
  *             the message once it was judged at once (`pending`, `delivered` or `hidden`), `code`
  *             only when it is hidden
