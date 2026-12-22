@@ -269,6 +269,7 @@ export const enGuide = {
   "sellerSettings.guide.what": "The settings of your Seller Centre.",
   "sellerSettings.guide.part.page": "One section for each thing you can set in Seller Centre.",
   "sellerSettings.guide.part.notifications": "Which notifications reach you, and how.",
+  "sellerSettings.guide.part.away": "Hide your ads, or leave an answer, while you are away.",
   "sellerSettings.guide.part.savedReplies": "Short answers you keep for buyers' common questions.",
   "sellerSettings.guide.how":
     "A switch saves as soon as you change it; a saved reply saves with its Save button.",
@@ -685,4 +686,9 @@ export const enGuide = {
   "sellerMessages.guide.part.archived": "Archived shows the conversations you set aside.",
   "sellerMessages.guide.how": "Write in the box under the messages and press Send.",
   "sellerMessages.guide.next": "Open My listings",
+  "prim.guide.what": "What this is",
+  "prim.guide.columns": "Each column",
+  "prim.guide.parts": "Each part",
+  "prim.guide.how": "How to add, change or remove",
+  "prim.guide.next": "What to do next",
 } as const;

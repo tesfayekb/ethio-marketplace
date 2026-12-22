@@ -11,11 +11,16 @@ import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/she
 import { cn } from "@/lib/utils";
 import { safeReturnPath } from "@/lib/return-path";
 import { siteHref } from "@/lib/safe-href";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { adJsonLd } from "@/features/ad-page/json-ld";
 import { saveListing, unsaveListing } from "@/features/ad-page/save";
 import { revealContact, type ContactState } from "@/features/ad-page/contact";
 import { countView } from "@/features/ad-page/count-view";
+import { readListingMessaging } from "@/features/ad-page/listing-messaging";
+import { LazyMessageSheet } from "@/features/messages/message-sheet-lazy";
+import { useReplySpeed } from "@/features/messages/use-reply-speed";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { errorText } from "@/lib/error-text";
 import { readSellerReview } from "@/features/seller/seller-review";
 import { useShell } from "@/components/shell-context";
 import { fill } from "@/features/posting/refusal-text";
@@ -231,29 +236,77 @@ function AdPage() {
   }, [owner]);
   const revealing = useRef(false);
   const returnedReveal = useRef<string | null>(null);
+  /** One reveal through the contact door, its state written to the place that asked (the block or the sheet). */
+  const reveal = useCallback(
+    (write: (state: ContactState) => void) => {
+      if (revealing.current) return;
+      revealing.current = true;
+      write({ kind: "loading" });
+      void revealContact(doc.public_id)
+        .then((answer) => {
+          if (answer.ok) {
+            write({ kind: "revealed", channels: answer.channels });
+          } else if (answer.reason === "acceptanceRequired") {
+            certifyRefusal("acceptanceRequired", navigate);
+            write({ kind: "idle" });
+          } else {
+            write(
+              answer.until === undefined
+                ? { kind: "refused", reason: answer.reason }
+                : { kind: "refused", reason: answer.reason, until: answer.until },
+            );
+          }
+        })
+        .finally(() => {
+          revealing.current = false;
+        });
+    },
+    [doc.public_id, navigate],
+  );
+  // LX1 part 2 (DEC-658) — Show contact opens the message box where the ad takes a message: the
+  // tap asks `listing_messaging` once; an ad that takes none, the caller's own ad and a failed ask
+  // (logged) reveal the contacts in the block, exactly as before. The sheet arrives on demand and
+  // has its own reveal state, so the block keeps Show contact while the sheet lists the contacts.
+  const [sheet, setSheet] = useState<{ conversation: string | null } | null>(null);
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetContact, setSheetContact] = useState<ContactState>({ kind: "idle" });
+  const asking = useRef(false);
+  const phone = useIsMobile();
+  useEffect(() => {
+    setSheet(null);
+    setSheetOpen(false);
+    setSheetContact({ kind: "idle" });
+  }, [user?.id, doc.public_id]);
   const onReveal = useCallback(() => {
-    if (revealing.current) return;
-    revealing.current = true;
+    if (sheet !== null) {
+      setSheetOpen(true);
+      return;
+    }
+    if (asking.current || revealing.current) return;
+    asking.current = true;
     setContactState({ kind: "loading" });
-    void revealContact(doc.public_id)
-      .then((answer) => {
-        if (answer.ok) {
-          setContactState({ kind: "revealed", channels: answer.channels });
-        } else if (answer.reason === "acceptanceRequired") {
-          certifyRefusal("acceptanceRequired", navigate);
-          setContactState({ kind: "idle" });
-        } else {
-          setContactState(
-            answer.until === undefined
-              ? { kind: "refused", reason: answer.reason }
-              : { kind: "refused", reason: answer.reason, until: answer.until },
-          );
-        }
-      })
+    void readListingMessaging(doc.public_id)
+      .then(
+        (answer) => {
+          if (answer.open && !answer.own) {
+            setContactState({ kind: "idle" });
+            setSheet({ conversation: answer.conversation });
+            setSheetOpen(true);
+          } else reveal(setContactState);
+        },
+        (error: unknown) => {
+          console.warn(`[messages] listing_messaging: ${errorText(error)}`);
+          reveal(setContactState);
+        },
+      )
       .finally(() => {
-        revealing.current = false;
+        asking.current = false;
       });
-  }, [doc.public_id, navigate]);
+  }, [doc.public_id, reveal, sheet]);
+  const onSheetReveal = useCallback(() => reveal(setSheetContact), [reveal]);
+  // LX1 part 3 — the seller's usual reply time, asked after the first paint for a live ad: a
+  // failed read draws no line (a wrong line is worse than none); null draws none.
+  const replyMinutes = useReplySpeed(doc.public_id, !doc.is_sold);
   const [contactFocusOnReturn, setContactFocusOnReturn] = useState(false);
   useEffect(() => {
     if (authLoading || user === null || doc.is_sold || returnedReveal.current === doc.public_id)
@@ -344,6 +397,7 @@ function AdPage() {
         publicCounts={{ views: doc.counts.views, shares: doc.counts.shares }}
         sellerAdsKey={doc.seller.alias === null ? null : doc.seller.alias.toLowerCase()}
         sellerUnderReview={underReview}
+        sellerReplyMinutes={replyMinutes}
         ribbon={ribbonKey ? t(ribbonKey) : null}
         soldBadge={doc.is_sold && soldKey !== undefined ? t(soldKey) : null}
         save={
@@ -381,6 +435,20 @@ function AdPage() {
           whatsappText: tv("adPage.contact.whatsappText", { url: canonical }),
         }}
       />
+      {sheet === null ? null : (
+        <Suspense fallback={null}>
+          <LazyMessageSheet
+            open={sheetOpen}
+            onOpenChange={setSheetOpen}
+            listing={doc.public_id}
+            conversation={sheet.conversation}
+            contact={sheetContact}
+            onReveal={onSheetReveal}
+            whatsappText={tv("adPage.contact.whatsappText", { url: canonical })}
+            enterSends={!phone}
+          />
+        </Suspense>
+      )}
       {/* D201 §12 — similar ads: never on a sold ad, never for the owner. The
           document carries no internal listing id, so the ad is excluded by its
           public id. INC-704: the component draws its own card frame, only when

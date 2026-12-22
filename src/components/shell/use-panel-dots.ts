@@ -2,7 +2,12 @@ import type { FailureKind } from "@/components/shell/failure-reason";
 import { PANELS } from "@/config/panels";
 import type { PanelId } from "@/config/panels.types";
 import { noticePanelOf } from "@/features/notices/notice-panels";
-import { panelUnseen, unseenMark, useUnseenNotices } from "@/features/notices/use-unseen-notices";
+import {
+  panelUnseen,
+  unseenMark,
+  useUnseenNotices,
+  type UnseenPart,
+} from "@/features/notices/use-unseen-notices";
 import { useI18n } from "@/i18n";
 
 /**
@@ -27,12 +32,15 @@ const NONE: PanelDotState = { kind: "none", name: null };
  * (from 768 px), the bottom bar (below it) and the rail's rows share, so a panel says the same
  * thing wherever it says it. LS3B (INC-1659): those are its only readers (DOT-1). A failed count is the failed mark, never a
  * zero and never nothing (LC6, INC-1591).
+ *
+ * LX1 part 2 (INC-1693) — a panel's number is its notices plus its unread messages; a menu row
+ * asks for its own `part` alone (the Notifications row its notices, the Messages row its messages).
  */
-export function usePanelDots(): (panel: PanelId) => PanelDotState {
+export function usePanelDots(): (panel: PanelId, part?: UnseenPart) => PanelDotState {
   const { t, tv, language } = useI18n();
   const state = useUnseenNotices();
-  return (panel) => {
-    const unseen = panelUnseen(state, noticePanelOf(panel));
+  return (panel, part) => {
+    const unseen = panelUnseen(state, noticePanelOf(panel), part);
     if (unseen === undefined) return NONE;
     const label = t(PANELS[panel].labelKey);
     if (unseen.kind === "failed")

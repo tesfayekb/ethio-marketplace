@@ -178,6 +178,51 @@ describe("Account's standing card (LX1 part 3)", () => {
     expect(within(severe).queryByRole("link")).toBeNull();
   });
 
+  it("STND-7 a strike whose appeal is set says its state and offers no Appeal button, on both tracks: open reads Appeal sent, upheld that the strike stands; a Posting strike's link then reads See the ad in My listings; a state the card does not know leaves the row without its button and says nothing (LX1 part 2) uf:S11.12", async () => {
+    const withAppeals = (states: readonly [string, string, string]): Standing => ({
+      ...STRIKES,
+      list: STRIKES.list.map((strike, index) => ({
+        ...strike,
+        severe: false,
+        appeal: states[index] ?? "open",
+      })),
+    });
+    for (const [state, words] of [
+      ["open", "Appeal sent"],
+      ["upheld", "Your appeal was answered. The strike stands."],
+    ] as const) {
+      service.readStanding.mockResolvedValue(withAppeals([state, state, state]));
+      const { unmount } = card();
+      const rows = await screen.findAllByTestId("account-standing-strike");
+      expect(rows.map((row) => row.getAttribute("data-track"))).toEqual([
+        "posting",
+        "messaging",
+        "messaging",
+      ]);
+      for (const row of rows) {
+        const line = within(row).getByTestId("account-standing-appeal-state");
+        expect(line.textContent).toBe(words);
+        expect(line).toHaveAttribute("data-state", state);
+        expect(within(row).queryByRole("button")).toBeNull();
+      }
+      const [ad, message] = rows as [HTMLElement, HTMLElement];
+      expect(within(ad).getByRole("link", { name: "See the ad in My listings" })).toHaveAttribute(
+        "href",
+        "/my-listings",
+      );
+      expect(within(ad).queryByRole("link", { name: /Appeal from the ad/ })).toBeNull();
+      expect(within(message).queryByRole("link")).toBeNull();
+      unmount();
+    }
+    service.readStanding.mockResolvedValue(withAppeals(["withdrawn", "withdrawn", "withdrawn"]));
+    card();
+    for (const row of await screen.findAllByTestId("account-standing-strike")) {
+      expect(within(row).queryByTestId("account-standing-appeal-state")).toBeNull();
+      expect(within(row).queryByRole("button")).toBeNull();
+      expect(row).not.toHaveTextContent("withdrawn");
+    }
+  });
+
   it("STND-6 Appeal opens the dialog with the strike's rule and its sentence box; sent, the row says Appeal sent for this visit and offers no second appeal uf:S11.11", async () => {
     card();
     const message = (await screen.findAllByTestId("account-standing-strike"))[1] as HTMLElement;

@@ -74,9 +74,14 @@ vi.mock("@/components/brand/logo", () => ({ Logo: () => null }));
 
 const { AppHeader } = await import("./app-header");
 
-const counts = (account: number, selling: number, admin: number | null): UnseenNoticesState => ({
+const counts = (
+  account: number,
+  selling: number,
+  admin: number | null,
+  messages: { account: number; selling: number } = { account: 0, selling: 0 },
+): UnseenNoticesState => ({
   kind: "counts",
-  counts: { account, selling, admin },
+  counts: { account, selling, admin, messages },
 });
 const words = () => (state.language === "am" ? am : en);
 const text = (key: "shell.panelUnseen" | "shell.panelUnseenFailed") =>

@@ -133,20 +133,42 @@ describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
     }
   });
 
-  it("NSV-5 readUnseen reads one count for each panel, and a null Admin count for a person who reads no staff notice", async () => {
-    const panels = (account: unknown, selling: unknown, admin: unknown) => ({
+  it("NSV-5 readUnseen reads one count for each panel with the unread messages of each member panel beside it, and a null Admin count for a person who reads no staff notice", async () => {
+    const panels = (
+      account: unknown,
+      selling: unknown,
+      admin: unknown,
+      messages: readonly [unknown, unknown] = [0, 0],
+    ) => ({
       panels: {
-        account: { notices: account },
-        selling: { notices: selling },
+        account: { notices: account, messages: messages[0] },
+        selling: { notices: selling, messages: messages[1] },
         admin: admin === null ? null : { notices: admin },
       },
     });
-    state.rpc.mockResolvedValue(ok(panels(7, 2, null)));
-    expect(await readUnseen()).toEqual({ account: 7, selling: 2, admin: null });
+    state.rpc.mockResolvedValue(ok(panels(7, 2, null, [3, 100])));
+    expect(await readUnseen()).toEqual({
+      account: 7,
+      selling: 2,
+      admin: null,
+      messages: { account: 3, selling: 100 },
+    });
     expect(state.rpc).toHaveBeenLastCalledWith("my_unseen", undefined);
     state.rpc.mockResolvedValue(ok(panels(0, 100, 3)));
-    expect(await readUnseen()).toEqual({ account: 0, selling: 100, admin: 3 });
-    for (const data of [panels("7", 0, null), panels(1, -1, null), { panels: null }, {}]) {
+    expect(await readUnseen()).toEqual({
+      account: 0,
+      selling: 100,
+      admin: 3,
+      messages: { account: 0, selling: 0 },
+    });
+    for (const data of [
+      panels("7", 0, null),
+      panels(1, -1, null),
+      panels(1, 1, null, [undefined, 0]),
+      panels(1, 1, null, [0, "2"]),
+      { panels: null },
+      {},
+    ]) {
       state.rpc.mockResolvedValue(ok(data));
       await expect(readUnseen()).rejects.toBeInstanceOf(ReaderError);
     }

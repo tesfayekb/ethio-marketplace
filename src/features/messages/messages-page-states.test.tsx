@@ -209,6 +209,32 @@ describe("a panel's Messages page (LX1 part 1, INC-1689)", () => {
     expect(screen.queryByTestId("messages-pick")).toBeNull();
   });
 
+  it("MINB-9 a conversation either person ended draws its row muted with Ended; another row carries no such word (LX1 part 2) uf:S24.19", async () => {
+    const [first, second] = conversationRows;
+    if (first === undefined || second === undefined) throw new Error("the fixture holds two rows");
+    service.readConversations.mockResolvedValue({
+      items: [{ ...first, ended: true as const }, second],
+      next: null,
+    });
+    draw("buyer");
+    const [ended, open] = (await screen.findAllByTestId("conversation-row")) as [
+      HTMLElement,
+      HTMLElement,
+    ];
+    expect(within(ended).getByTestId("conversation-row-ended").textContent).toBe("Ended");
+    expect(ended).toHaveAttribute("data-ended", "true");
+    expect(within(ended).getByRole("link").className).toContain("text-muted-foreground");
+    // It still opens its conversation and still says its unread count.
+    expect(within(ended).getByRole("link")).toHaveAttribute(
+      "href",
+      `/account/messages?c=${CONVERSATION_A}`,
+    );
+    expect(within(ended).getByTestId("conversation-row-unread")).toBeInTheDocument();
+    expect(within(open).queryByTestId("conversation-row-ended")).toBeNull();
+    expect(open).toHaveAttribute("data-ended", "false");
+    expect(within(open).getByRole("link").className).not.toContain("text-muted-foreground");
+  });
+
   it("MINB-7 a conversation no loaded row holds is opened with no head uf:S24.8", async () => {
     draw("buyer", "44444444-4444-4444-8444-444444444444");
     await screen.findByTestId("conversation-list");

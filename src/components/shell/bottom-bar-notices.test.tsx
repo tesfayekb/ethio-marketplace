@@ -61,9 +61,14 @@ vi.mock("@/features/notices/use-unseen-notices", async (original) => ({
 
 const { BottomBar } = await import("./bottom-bar");
 
-const counts = (account: number, selling: number, admin: number | null): UnseenNoticesState => ({
+const counts = (
+  account: number,
+  selling: number,
+  admin: number | null,
+  messages: { account: number; selling: number } = { account: 0, selling: 0 },
+): UnseenNoticesState => ({
   kind: "counts",
-  counts: { account, selling, admin },
+  counts: { account, selling, admin, messages },
 });
 const words = () => (state.language === "am" ? am : en);
 const text = (key: "shell.panelUnseen" | "shell.panelUnseenFailed") =>
@@ -174,5 +179,22 @@ describe("each panel's dot on its bottom-bar item (LB item 2, LS3A)", () => {
     render(<BottomBar />);
     expect(screen.getByRole("link", { name: en["panel.admin"] })).toBeTruthy();
     expect(screen.queryByTestId("bottom-bar-admin-dot")).toBeNull();
+  });
+
+  it("UBD-6 a panel's number is its notices plus its unread messages: Seller Centre's messages alone draw its dot, and the sum caps at 99+ (LX1 part 2, INC-1693) uf:S6a.10", () => {
+    for (const [notices, messages, shown] of [
+      [0, 4, "4"],
+      [1, 4, "5"],
+      [99, 1, "99+"],
+    ] as const) {
+      state.unseen = counts(0, notices, null, { account: 0, selling: messages });
+      render(<BottomBar />);
+      const selling = screen.getByRole("button", {
+        name: fill(en["shell.panelUnseen"], { panel: en["panel.myListings"], count: shown }),
+      });
+      expect(selling.contains(screen.getByTestId("bottom-bar-my-listings-dot"))).toBe(true);
+      expect(screen.queryByTestId("bottom-bar-account-dot")).toBeNull();
+      cleanup();
+    }
   });
 });

@@ -326,10 +326,58 @@ notice under the family's "could not" sentence.
   page's seller block under "Member since", in the bands 60, 360 and 1440 minutes; no line for a
   null figure, one longer than a day, a failed read, or the seller's own previews.
 
+## The screens, bundle 1's last (LX1 part 2)
+
+Every market's messaging switch ships off, so most of this is reached only once a market is
+switched on; each state is proven by a component test with fixtures.
+
+- **Show contact opens the message box** (DEC-658; `routes/l.$slug.tsx`,
+  `ad-page/listing-messaging.ts`): a signed-in tap asks `listing_messaging` by the ad's public id.
+  Not open, the caller's own ad, or a failed ask (logged): the contacts are revealed in the block,
+  as before. Open: the sheet, and nothing is revealed; the block keeps Show contact, which opens
+  the sheet again without asking. The sheet has its own reveal state.
+- **The sheet** "Message the seller" (`messages/message-sheet.tsx`, on demand through
+  `message-sheet-lazy.ts`; a sheet on a phone, a dialog from 768 px): the piece draws its title and
+  description at once (base keys `adPage.message.title`, `.description`) and asks for the `member`
+  strings layer around its body (`message-sheet-body.tsx`, by `import()`; DEC-718). The body: the
+  first-message notice, three starters (`starters.ts`, DEC-680: a tap fills the box and sends
+  nothing; the send carries `starter` only while the box holds that sentence unchanged), the shared
+  composer with the words held by the sheet (`draft`), so they survive closing it, until the page
+  is left. Sent: `delivered`, `pending` or `hidden` (with the policy's short name), each with Open
+  conversation. A conversation that exists already: its line and the link, no box. A refused send
+  keeps the words and offers one step (`sendRefusal`; an owed acceptance goes to its screen).
+- **The contact list and a refused reveal** (`ad-page/contact-channels.tsx`): one list of channels
+  for the block and the sheet's "Other ways to reach the seller", and one refusal line through the
+  one reader in the contact family's words (INC-1695); `contactHeld` adds the way to Account.
+- **The reply time** is asked on the public ad page for a live ad (`useReplySpeed`), after its first
+  paint.
+- **The counts** (`notices/notices-service.ts`, `use-unseen-notices.ts`, `config/panels.ts`):
+  `my_unseen` answers each panel's notices and unread messages. A panel's number (top tabs, bottom
+  bar, a rail group's dot, the tab's title) is the two together, capped at 99+; the Notifications
+  row carries notices alone and the Messages row messages alone, each with the failed mark when the
+  read fails. The counts are read again after `conversation_seen` and after an inbox read.
+- **The inbox row**: `ended` draws the row muted with "Ended".
+- **The conversation**: its head from the door's own `head` once a read gave it, so a conversation
+  opened by its link has its title and View ad; while closed, the sentence of `closed` in the
+  composer's place, in the words a refused send draws (`closedWords`), else the closed line.
+- **The report**: five reasons (`minor`, "Seems under 18", with its line; DEC-715); a note with
+  "Something else" alone, optional, at most 280 characters.
+- **The standing card**: a strike whose `appeal` is set says its state (open, upheld) and offers no
+  Appeal; a Posting strike's link then reads "See the ad in My listings".
+- **Away mode** (DEC-713; `messages/away-section.tsx`, and `away-form.tsx` on demand), Seller
+  settings' section between Notifications and Saved replies, out of `my_seller_tools`: off, on
+  (hidden or visible), Change, I'm back at one tap. The form: a day from tomorrow to day 59
+  (`AWAY_MAX_DAYS` 60, the dial `away_max_days`), sent as the end of that day in the reader's own
+  time zone; hide or keep the ads; the answer (the default sentence follows the day until edited).
+- **One message length** (INC-1717): `MESSAGE_TEXT_MAX` (1000, equal to the server's
+  `MESSAGE_BODY_LIMIT`; `lib/message-limits.ts`), counted as `[...text.trim()].length`, for the
+  composer, saved replies and Away's answer; `SEND_TEXT_HARD_MAX` stays the route schema's ceiling.
+
 ## Not here
 
 The staff desks that work cases and reports and lift blocks (bundle 2), shops, an appeal judge for a
 hidden message or question (the appeal is opened and read back, and an overturn ends the strike, but
 the message judges answer a call of the appeal pass as a failed try, `messageJudgesWith`), and every
-screen but phases 1 and 2's above (the ad page's "Message the seller" sheet, the starters, the
-questions on the ad page and Away mode come later).
+screen but the ones above: the questions under an ad (INC-1714) and the "away" line on a visible ad
+of an away seller (INC-1715) wait for bundle 2's database task; the Seen switch, the e-mail contact
+channel and saved replies filled in from the seller's ads come later.

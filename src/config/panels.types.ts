@@ -83,6 +83,12 @@ export interface NavItem {
    * count beside it (a dot while the rail is folded), or the failed mark when the count's read failed.
    */
   unseen?: NoticePanel;
+  /**
+   * LX1 part 2 (INC-1693) — the panel's Messages row: the rail draws that panel's unread messages
+   * beside it, as the Notifications row draws its notices (a dot while folded, the failed mark
+   * when the one read failed). Admin holds no conversations.
+   */
+  unread?: Exclude<NoticePanel, "admin">;
 }
 
 export interface Panel {

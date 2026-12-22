@@ -19,7 +19,7 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 import { formatNumber } from "@/lib/format";
-import { SEND_TEXT_HARD_MAX } from "@/lib/message-limits";
+import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
 import { readRefusal, refusalCode } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
@@ -48,7 +48,7 @@ function goneReply(failure: unknown): boolean {
 export function SavedRepliesSection() {
   const { t, tv, language } = useI18n();
   /** The limit's number as the reader's language writes it, the same in the hint and the refusal. */
-  const max = formatNumber(SEND_TEXT_HARD_MAX, language);
+  const max = formatNumber(MESSAGE_TEXT_MAX, language);
   const id = useId();
   const client = useQueryClient();
   const tools = useQuery({ queryKey: SELLER_TOOLS_KEY, queryFn: readSellerTools, retry: false });
@@ -61,7 +61,7 @@ export function SavedRepliesSection() {
 
   const reread = () => refreshAfterWrite(client, { queryKey: SELLER_TOOLS_KEY });
   const blank = draft === null || draft.words.trim() === "";
-  const tooLong = draft !== null && draft.words.length > SEND_TEXT_HARD_MAX;
+  const tooLong = draft !== null && messageLength(draft.words) > MESSAGE_TEXT_MAX;
   const save = async () => {
     if (draft === null || saving || blank || tooLong) return;
     setSaving(true);
@@ -128,7 +128,7 @@ export function SavedRepliesSection() {
                 data-testid="saved-reply-too-long"
                 className="text-sm text-destructive"
               >
-                {tv("savedReplies.refused.badText", { max: SEND_TEXT_HARD_MAX })}
+                {tv("savedReplies.refused.badText", { max: MESSAGE_TEXT_MAX })}
               </p>
             ) : null
           }

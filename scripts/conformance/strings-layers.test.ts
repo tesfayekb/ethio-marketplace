@@ -131,6 +131,34 @@ describe("the strings layers (DEC-258)", () => {
     expect(census.shownOn.get("a.form")).toEqual(["index", "post"]);
   });
 
+  it("CF-SL-7 planted: what a layer piece loads by import() is judged with its layers in; the piece's own literals and a file the page imports without the gate are the page's (DEC-718)", () => {
+    const piece = (own: string) =>
+      `import { lazy } from "react";\nconst Body = lazy(() => import("./sheet-body"));\nexport const Sheet = () => (\n  <StringsLayerGate layers={["member"]}>\n    <Body />${own}\n  </StringsLayerGate>\n);\n`;
+    const files = {
+      ...PLANTED,
+      "src/routes/index.tsx":
+        'export const Route = { component: () => import("../features/sheet") };\n',
+      "src/features/sheet.tsx": piece(""),
+      "src/features/sheet-body.tsx": 'export default () => "a.form";\n',
+    };
+    const gated = stringsCensus(tree(files));
+    expect(gated.home.get("a.form")).toBe("member");
+    expect(gated.shownOn.get("a.form")).toEqual(["index", "post"]);
+    // the same key also named by the piece itself can draw outside the gate
+    const own = stringsCensus(tree({ ...files, "src/features/sheet.tsx": piece('{"a.form"}') }));
+    expect(own.home.get("a.form")).toBe("base");
+    // and so can one named by a file the public page imports without the gate
+    const beside = stringsCensus(
+      tree({
+        ...files,
+        "src/routes/index.tsx":
+          'import { other } from "../features/other";\nexport const Route = { component: () => import("../features/sheet"), other };\n',
+        "src/features/other.tsx": 'export const other = "a.form";\n',
+      }),
+    );
+    expect(beside.home.get("a.form")).toBe("base");
+  });
+
   it(
     "CF-SL-6 the census reads the whole tree",
     () => {

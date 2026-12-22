@@ -25,6 +25,16 @@ import { visitTs, walkFiles } from "./kit";
  * of STRINGS_LAYERS; any other key a page shows stays in the base part. A key
  * no page shows (no file names it, or only files no page reaches) has no home
  * of its own: it stays in the file it is in.
+ *
+ * DEC-718 — A LAYER PIECE is a file whose JSX holds `<StringsLayerGate
+ * layers={[...]}>` with literal layers (the Guide sheet, the ad page's message
+ * sheet). What it reaches by `import()` draws inside that gate, so it is judged
+ * with those layers in; its own literals and its static imports are judged as
+ * the page's, since they can draw outside the gate. The page walk therefore
+ * runs once whole and once per layer without following the `import()` targets
+ * of a piece that names that layer: a key lives in the first layer L for which
+ * every page reached by the walk without L declares L (none reached counts as
+ * every).
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -32,7 +42,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 export const LAYERS = ["admin", "member", "guide"] as const;
 export type Layer = (typeof LAYERS)[number];
 export type Home = "base" | Layer;
-const EVERY_PAGE = "__root";
 const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 
 /** The catalogue file of a home, per language (src/i18n/locales). */
@@ -60,11 +69,21 @@ function resolveImport(srcRoot: string, spec: string, fromFile: string): string 
   return null;
 }
 
-type Scan = { imports: string[]; exact: string[]; prefixes: string[]; strings: string[] };
+type Scan = {
+  /** Static value imports and re-exports. */
+  imports: string[];
+  /** `import()` targets, kept apart: a layer piece's are judged with its layers in. */
+  dynamic: string[];
+  /** The literal layers of a `<StringsLayerGate layers={[...]}>` in this file (DEC-718). */
+  gate: string[];
+  exact: string[];
+  prefixes: string[];
+  strings: string[];
+};
 
-/** One file's value imports, its literals, and (for a route file) its declared strings. */
+/** One file's value imports, its literals, its gate's layers and (for a route file) its declared strings. */
 function scan(file: string): Scan {
-  const out: Scan = { imports: [], exact: [], prefixes: [], strings: [] };
+  const out: Scan = { imports: [], dynamic: [], gate: [], exact: [], prefixes: [], strings: [] };
   const literal = (text: string) => (text.endsWith(".") ? out.prefixes : out.exact).push(text);
   visitTs(file, (node) => {
     if (ts.isImportDeclaration(node) && ts.isStringLiteral(node.moduleSpecifier)) {
@@ -94,8 +113,27 @@ function scan(file: string): Scan {
       node.arguments[0] !== undefined &&
       ts.isStringLiteral(node.arguments[0])
     ) {
-      out.imports.push(node.arguments[0].text);
+      out.dynamic.push(node.arguments[0].text);
       return;
+    }
+    if (
+      (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+      node.tagName.getText() === "StringsLayerGate"
+    ) {
+      for (const attribute of node.attributes.properties) {
+        if (
+          ts.isJsxAttribute(attribute) &&
+          attribute.name.getText() === "layers" &&
+          attribute.initializer !== undefined &&
+          ts.isJsxExpression(attribute.initializer) &&
+          attribute.initializer.expression !== undefined &&
+          ts.isArrayLiteralExpression(attribute.initializer.expression)
+        ) {
+          for (const element of attribute.initializer.expression.elements) {
+            if (ts.isStringLiteral(element)) out.gate.push(element.text);
+          }
+        }
+      }
     }
     if (ts.isStringLiteral(node) || ts.isNoSubstitutionTemplateLiteral(node)) {
       if (ts.isImportDeclaration(node.parent) || ts.isExportDeclaration(node.parent)) return;
@@ -167,25 +205,35 @@ export function stringsCensus(root = ROOT): StringsCensus {
     pages.set(stem, layers);
   }
 
-  // Which pages reach each file.
-  const reachedBy = new Map<string, Set<string>>();
-  for (const pageFile of pageFiles) {
-    const page = stemOf(pageFile);
-    const queue = [pageFile];
-    const seen = new Set<string>();
-    while (queue.length > 0) {
-      const file = queue.pop() as string;
-      if (seen.has(file)) continue;
-      seen.add(file);
-      const reached = reachedBy.get(file) ?? new Set<string>();
-      reached.add(page);
-      reachedBy.set(file, reached);
-      for (const spec of scans.get(file)?.imports ?? []) {
-        const next = resolveImport(srcRoot, spec, file);
-        if (next !== null && next !== generated && !seen.has(next)) queue.push(next);
+  // Which pages reach each file: whole, or (DEC-718) without what a piece that names `without`
+  // loads by `import()`, which draws inside that layer's gate.
+  const walk = (without: string | null): Map<string, Set<string>> => {
+    const reachedBy = new Map<string, Set<string>>();
+    for (const pageFile of pageFiles) {
+      const page = stemOf(pageFile);
+      const queue = [pageFile];
+      const seen = new Set<string>();
+      while (queue.length > 0) {
+        const file = queue.pop() as string;
+        if (seen.has(file)) continue;
+        seen.add(file);
+        const reached = reachedBy.get(file) ?? new Set<string>();
+        reached.add(page);
+        reachedBy.set(file, reached);
+        const found = scans.get(file);
+        const gated = without !== null && found?.gate.includes(without) === true;
+        for (const spec of [...(found?.imports ?? []), ...(gated ? [] : (found?.dynamic ?? []))]) {
+          const next = resolveImport(srcRoot, spec, file);
+          if (next !== null && next !== generated && !seen.has(next)) queue.push(next);
+        }
       }
     }
-  }
+    return reachedBy;
+  };
+  const reachedBy = walk(null);
+  const reachedWithout = new Map<string, Map<string, Set<string>>>(
+    LAYERS.map((layer) => [layer, walk(layer)]),
+  );
 
   // Which files name each literal.
   const exact = new Map<string, Set<string>>();
@@ -215,9 +263,13 @@ export function stringsCensus(root = ROOT): StringsCensus {
     namedBy.set(key, [...naming].map((file) => relative(root, file).split(sep).join("/")).sort());
     shownOn.set(key, [...onPages].sort());
     let where: Home | null = onPages.size === 0 ? null : "base";
-    if (onPages.size > 0 && !onPages.has(EVERY_PAGE)) {
+    if (onPages.size > 0) {
       for (const layer of LAYERS) {
-        if ([...onPages].every((page) => pages.get(page)?.has(layer) === true)) {
+        // The pages that can draw the key outside this layer's gate: each must load the layer.
+        const outside = new Set<string>();
+        for (const file of naming)
+          for (const page of reachedWithout.get(layer)?.get(file) ?? []) outside.add(page);
+        if ([...outside].every((page) => pages.get(page)?.has(layer) === true)) {
           where = layer;
           break;
         }

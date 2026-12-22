@@ -5,7 +5,7 @@ import type { MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 
-import { MESSAGE_REFUSALS, sendRefusal } from "./message-refusals";
+import { closedWords, MESSAGE_REFUSALS, sendRefusal } from "./message-refusals";
 
 const t = (key: MessageKey) => ownValue(en, key) ?? key;
 /** A send the route refused, as `routeFailure` types it. */
@@ -66,7 +66,7 @@ describe("the conversations' refusals, worded once (LX1 part 1, CF-MSG-8)", () =
 
   it("MREF-5 a code the family has no words for, and a failure that names none, draw the generic with Try again, never the server's text", () => {
     for (const failure of [
-      refused("listingNotAvailable"),
+      refused("ownListing"),
       refused("phoneNumber"),
       readFailed(new TypeError("Failed to fetch")),
       readFailed("route 503", 503),
@@ -76,5 +76,54 @@ describe("the conversations' refusals, worded once (LX1 part 1, CF-MSG-8)", () =
       expect(refusal.step).toBe("retry");
       expect(refusal.words(t, "en")).toBe(en["messages.refused.generic"]);
     }
+  });
+
+  it.each([
+    ["listingNotAvailable", "This ad is no longer available.", "leave"],
+    ["paused", "Messaging is paused for now. Try again a little later.", "retry"],
+    ["accountDeactivated", "Your account is deactivated. Contact support.", "none"],
+    ["badValue", "Write a message of up to 1,000 characters.", "mend"],
+    [
+      "linkNotAllowed",
+      "Links to other sites can't be sent. Take the link out and send again.",
+      "mend",
+    ],
+    ["cardNumber", "Card numbers can't be sent. Take the number out and send again.", "mend"],
+    [
+      "bankAccount",
+      "Bank account numbers can't be sent. Take the number out and send again.",
+      "mend",
+    ],
+    ["secretCode", "Never send a code or a password. Take it out and send again.", "mend"],
+  ] as const)(
+    "MREF-6 %s draws its own sentence and its one next step (LX1 part 2) uf:S2.29",
+    (code, words, step) => {
+      const refusal = sendRefusal(refused(code));
+      expect(refusal.step).toBe(step);
+      expect(refusal.words(t, "en")).toBe(words);
+    },
+  );
+
+  it("MREF-7 a closed conversation says why in the words a refused send draws; a text rule's code, an unknown one and none draw no sentence of the family uf:S24.14", () => {
+    for (const [code, words] of [
+      ["conversationEnded", "This conversation has ended."],
+      ["blocked", "You can't write in this conversation."],
+      ["frozen", "Your account is on hold, so you can't send messages."],
+      ["messagingLimited", "You can't send messages for now."],
+      ["noPublicName", "Set a public name before you write."],
+      ["listingNotAvailable", "This ad is no longer available."],
+      ["paused", "Messaging is paused for now. Try again a little later."],
+      ["accountDeactivated", "Your account is deactivated. Contact support."],
+      ["messagingClosed", en["messages.refused.messagingClosed"]],
+    ] as const)
+      expect(closedWords(code, t, "en")).toBe(words);
+    for (const code of [
+      "badValue",
+      "linkNotAllowed",
+      "acceptanceRequired",
+      "somethingNew",
+      undefined,
+    ])
+      expect(closedWords(code, t, "en")).toBeNull();
   });
 });

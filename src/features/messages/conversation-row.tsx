@@ -13,7 +13,7 @@ export type MessagesPath = "/account/messages" | "/my-listings/messages";
 /**
  * LX1 part 1 — one conversation in an inbox: the ad's title, the other person's public name, when
  * the last message came and the unread count when above 0. The row is one link to its
- * conversation (`?c=`).
+ * conversation (`?c=`). LX1 part 2 — a conversation either person ended draws muted, with "Ended".
  */
 export function ConversationRowLink({
   row,
@@ -26,7 +26,11 @@ export function ConversationRowLink({
 }) {
   const { t, tv, language } = useI18n();
   return (
-    <li data-testid="conversation-row" data-unread={row.unread > 0 ? "true" : "false"}>
+    <li
+      data-testid="conversation-row"
+      data-unread={row.unread > 0 ? "true" : "false"}
+      data-ended={row.ended === true ? "true" : "false"}
+    >
       <Link
         to={to}
         search={{ c: row.conversation }}
@@ -35,6 +39,7 @@ export function ConversationRowLink({
         className={cn(
           "grid min-h-11 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-md px-2 py-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
           current && "bg-muted",
+          row.ended === true && "text-muted-foreground",
         )}
       >
         <span className="min-w-0">
@@ -57,6 +62,9 @@ export function ConversationRowLink({
           )}
         </span>
         <span className="flex shrink-0 flex-col items-end gap-1 text-xs text-muted-foreground">
+          {row.ended === true ? (
+            <span data-testid="conversation-row-ended">{t("messages.row.ended")}</span>
+          ) : null}
           {row.lastMessageAt === null ? null : (
             <time dateTime={row.lastMessageAt} data-testid="conversation-row-when">
               {relativeTime(row.lastMessageAt, language)}

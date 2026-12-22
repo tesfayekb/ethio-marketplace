@@ -63,12 +63,12 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
 
   it("MCMP-3 a text over the limit says the limit and keeps Send closed uf:S24.11", () => {
     draw();
-    fireEvent.change(box(), { target: { value: "a".repeat(4000) } });
+    fireEvent.change(box(), { target: { value: "a".repeat(1000) } });
     expect(screen.queryByTestId("message-too-long")).toBeNull();
     expect(send()).toBeEnabled();
-    fireEvent.change(box(), { target: { value: "a".repeat(4001) } });
+    fireEvent.change(box(), { target: { value: "a".repeat(1001) } });
     expect(screen.getByTestId("message-too-long")).toHaveTextContent(
-      en["messages.composer.tooLong"].replace("{max}", "4,000"),
+      en["messages.composer.tooLong"].replace("{max}", "1,000"),
     );
     expect(send()).toBeDisabled();
   });

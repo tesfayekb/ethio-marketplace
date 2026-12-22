@@ -34,9 +34,11 @@ import { catalogueKeys } from "./strings-layers";
  *    typed prop resolved through sections.ts, never a translation key or a path;
  *  - `key`: a column key that is not a string literal (the census cannot name its guide line);
  *  - `missing`: a guide key the block needs that en-guide.ts does not hold;
- *  - `astray`: a `.guide.` key in any catalogue file but en-guide.ts (the sheet's own part names,
- *    `prim.guide.*`, are the shell's and sit in the member layer);
- *  - `unclaimed`: a key in en-guide.ts no block needs.
+ *  - `astray`: a `.guide.` key in any catalogue file but en-guide.ts (the sheet's own words,
+ *    `prim.guide.*`, are the shell's: strings-layers.ts places each, the control's label in the
+ *    base part and the body's part names in the guide layer, DEC-718);
+ *  - `unclaimed`: a key in en-guide.ts no block needs (the shell's own, `prim.guide.*`, left out:
+ *    strings-layers.ts places them).
  *
  * The block's columns are the file's column objects — every object literal with a string `key`
  * and a `cell` — plus those a spread's callee returns, when the callee is a function of this file
@@ -379,7 +381,7 @@ export function guideCensus(root = ROOT): GuideCensus {
     });
   }
   [...guideKeys].forEach((key) => {
-    if (!claimed.has(key)) {
+    if (!claimed.has(key) && !key.startsWith(SHELL_GUIDE_PREFIX)) {
       findings.push({
         file: "src/i18n/locales/en-guide.ts",
         line: 0,

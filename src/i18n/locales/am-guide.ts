@@ -614,4 +614,9 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "sellerMessages.guide.part.archived": "«ማህደር» ወደ ጎን ያስቀመጧቸውን ውይይቶች ያሳያል።",
   "sellerMessages.guide.how": "ከመልእክቶቹ በታች ባለው ሳጥን ውስጥ ይጻፉ እና «ይላኩ»ን ይጫኑ።",
   "sellerMessages.guide.next": "«የእኔ ማስታወቂያዎች»ን ይክፈቱ።",
+  "prim.guide.what": "ይህ ምንድን ነው",
+  "prim.guide.columns": "እያንዳንዱ ዓምድ",
+  "prim.guide.parts": "እያንዳንዱ ክፍል",
+  "prim.guide.how": "እንዴት እንደሚጨመር፣ እንደሚቀየር ወይም እንደሚወገድ",
+  "prim.guide.next": "ቀጥሎ ምን ይደረግ",
 };

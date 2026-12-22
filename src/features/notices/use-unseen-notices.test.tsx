@@ -39,6 +39,9 @@ const { UnseenNoticesRead, panelUnseen, unseenMark, useUnseenNotices } =
   await import("./use-unseen-notices");
 const { UNSEEN_NOTICES_KEY } = await import("./notice-keys");
 
+/** No unread message in either panel. */
+const NONE = { account: 0, selling: 0 } as const;
+
 function Probe({ id }: { id: string }) {
   const unseen = useUnseenNotices();
   return (
@@ -82,13 +85,14 @@ afterEach(() => {
 
 describe("useUnseenNotices (LB item 4)", () => {
   it("UUN-1 the hook queries UNSEEN_NOTICES_KEY itself", async () => {
-    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null });
+    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null, messages: NONE });
     render(wrap(<UnseenNoticesRead />));
     await waitFor(() =>
       expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({
         account: 1,
         selling: 2,
         admin: null,
+        messages: NONE,
       }),
     );
     expect(
@@ -100,7 +104,7 @@ describe("useUnseenNotices (LB item 4)", () => {
   });
 
   it("UUN-2 three consumers make one read; each panel's count reaches each, and the tab's mark is their sum uf:S6a.8", async () => {
-    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null });
+    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null, messages: NONE });
     render(
       wrap(
         <>
@@ -186,13 +190,14 @@ describe("useUnseenNotices (LB item 4)", () => {
   });
 
   it("UUN-9 signing out unmounts the observer before the hard reset, so no unseen query survives", async () => {
-    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null });
+    state.readUnseen.mockResolvedValue({ account: 1, selling: 2, admin: null, messages: NONE });
     const view = render(wrap(<UnseenNoticesRead />));
     await waitFor(() =>
       expect(client.getQueryData(UNSEEN_NOTICES_KEY)).toEqual({
         account: 1,
         selling: 2,
         admin: null,
+        messages: NONE,
       }),
     );
     state.signingOut = true;
@@ -202,7 +207,7 @@ describe("useUnseenNotices (LB item 4)", () => {
   });
 
   it("UUN-5 a refresh of the key after a seen mark draws the new count", async () => {
-    state.readUnseen.mockResolvedValueOnce({ account: 0, selling: 2, admin: null });
+    state.readUnseen.mockResolvedValueOnce({ account: 0, selling: 2, admin: null, messages: NONE });
     render(
       wrap(
         <>
@@ -213,7 +218,7 @@ describe("useUnseenNotices (LB item 4)", () => {
     );
     await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("0/2/null"));
     expect(titleMark()).toBe("(2) ");
-    state.readUnseen.mockResolvedValueOnce({ account: 0, selling: 0, admin: null });
+    state.readUnseen.mockResolvedValueOnce({ account: 0, selling: 0, admin: null, messages: NONE });
     await act(() => client.invalidateQueries({ queryKey: UNSEEN_NOTICES_KEY }));
     await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("0/0/null"));
     expect(titleMark()).toBeNull();
@@ -232,7 +237,7 @@ describe("useUnseenNotices (LB item 4)", () => {
   });
 
   it("UUN-10 the title's sum counts the Admin panel too and caps at 99+; a failed read draws no title mark uf:S6a.8", async () => {
-    state.readUnseen.mockResolvedValue({ account: 40, selling: 30, admin: 30 });
+    state.readUnseen.mockResolvedValue({ account: 40, selling: 30, admin: 30, messages: NONE });
     render(
       wrap(
         <>
@@ -246,7 +251,10 @@ describe("useUnseenNotices (LB item 4)", () => {
   });
 
   it("UUN-11 one panel's part of the read: its own count, 0 for an Admin panel that is null, the failed reading for every panel, nothing for Marketplace or while unread", () => {
-    const counts = { kind: "counts", counts: { account: 4, selling: 0, admin: null } } as const;
+    const counts = {
+      kind: "counts",
+      counts: { account: 4, selling: 0, admin: null, messages: NONE },
+    } as const;
     expect(panelUnseen(counts, "account")).toEqual({ kind: "count", count: 4 });
     expect(panelUnseen(counts, "selling")).toEqual({ kind: "count", count: 0 });
     expect(panelUnseen(counts, "admin")).toEqual({ kind: "count", count: 0 });
@@ -255,6 +263,35 @@ describe("useUnseenNotices (LB item 4)", () => {
     const failed = { kind: "failed", reason: "network", diagnostic: "network" } as const;
     for (const panel of ["account", "selling", "admin"] as const)
       expect(panelUnseen(failed, panel)).toBe(failed);
+  });
+
+  it("UUN-12 a panel's number is its notices plus its unread messages, each part read alone for its row; Admin holds no messages; the title's sum counts the messages too (LX1 part 2, INC-1693) uf:S6a.8", async () => {
+    const counts = {
+      kind: "counts",
+      counts: { account: 4, selling: 0, admin: 1, messages: { account: 3, selling: 5 } },
+    } as const;
+    expect(panelUnseen(counts, "account")).toEqual({ kind: "count", count: 7 });
+    expect(panelUnseen(counts, "account", "notices")).toEqual({ kind: "count", count: 4 });
+    expect(panelUnseen(counts, "account", "messages")).toEqual({ kind: "count", count: 3 });
+    expect(panelUnseen(counts, "selling")).toEqual({ kind: "count", count: 5 });
+    expect(panelUnseen(counts, "admin")).toEqual({ kind: "count", count: 1 });
+    expect(panelUnseen(counts, "admin", "messages")).toEqual({ kind: "count", count: 0 });
+    state.readUnseen.mockResolvedValue({
+      account: 1,
+      selling: 2,
+      admin: null,
+      messages: { account: 3, selling: 4 },
+    });
+    render(
+      wrap(
+        <>
+          <UnseenNoticesRead />
+          <Probe id="a" />
+        </>,
+      ),
+    );
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("1/2/null"));
+    expect(titleMark()).toBe("(10) ");
   });
 
   it("UUN-6 the one form: nothing at 0, 1 and 99 as read, 99+ at 100, in the reader's numerals", () => {

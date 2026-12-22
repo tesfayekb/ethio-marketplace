@@ -74,9 +74,14 @@ vi.mock("@/components/ui/dropdown-menu", () => {
 const { PanelTabs } = await import("./panel-tabs");
 const { PanelHeader } = await import("./panel-header");
 
-const counts = (account: number, selling: number, admin: number | null): UnseenNoticesState => ({
+const counts = (
+  account: number,
+  selling: number,
+  admin: number | null,
+  messages: { account: number; selling: number } = { account: 0, selling: 0 },
+): UnseenNoticesState => ({
   kind: "counts",
-  counts: { account, selling, admin },
+  counts: { account, selling, admin, messages },
 });
 const words = () => (state.language === "am" ? am : en);
 const text = (key: "shell.panelUnseen" | "shell.panelUnseenFailed") =>
@@ -197,5 +202,22 @@ describe("a panel's red dot on its name (LS3A)", () => {
     const band = render(<PanelHeader />);
     expect(screen.getByRole("button", { name: en["shell.switchPanel"] })).toBeTruthy();
     expect(band.container.querySelector('[data-testid^="panel-dot-"]')).toBeNull();
+  });
+
+  it("PND-6 a panel's number is its notices plus its unread messages: messages alone draw the tab's dot, the two are added, and the sum caps at 99+ (LX1 part 2, INC-1693) uf:S6a.9", () => {
+    for (const [notices, messages, shown] of [
+      [0, 3, "3"],
+      [2, 3, "5"],
+      [60, 40, "99+"],
+    ] as const) {
+      state.unseen = counts(notices, 0, null, { account: messages, selling: 0 });
+      const { unmount } = render(<PanelTabs />);
+      const name = fill(en["shell.panelUnseen"], { panel: en["panel.account"], count: shown });
+      const tab = screen.getByRole("tab", { name });
+      expect(tab.contains(screen.getByTestId("panel-dot-tab-account"))).toBe(true);
+      // Seller Centre holds nothing: its tab keeps its name and draws no dot.
+      expect(screen.queryByTestId("panel-dot-tab-my-listings")).toBeNull();
+      unmount();
+    }
   });
 });
