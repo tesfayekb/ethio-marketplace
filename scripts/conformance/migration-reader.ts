@@ -180,6 +180,29 @@ export function rawSearches(sql: string): Array<{ line: number; fn: string }> {
   return declaredHits(sql, RAW_SEARCH);
 }
 
+/** A function body's DECLARE section: from the word to the block's BEGIN. */
+const DECLARE_SECTION = /\bDECLARE\b[\s\S]*?\bBEGIN\b/gi;
+const DOOR_CONTEXT_CALL = /\bdoor_context\s*\(/gi;
+
+/**
+ * Every `door_context(` call inside a DECLARE section of a function body of the file (CF-SQLC-3),
+ * with the function's name: a gate is the body's first statement, and a refusal it raises while a
+ * variable is set up is not the body's own.
+ */
+export function declaredDoorContext(sql: string): Array<{ line: number; fn: string }> {
+  const found: Array<{ line: number; fn: string }> = [];
+  for (const declaration of declarationsOf(sql))
+    for (const section of declaration.body.matchAll(DECLARE_SECTION))
+      for (const hit of section[0].matchAll(DOOR_CONTEXT_CALL)) {
+        const at = (section.index ?? 0) + (hit.index ?? 0);
+        found.push({
+          line: declaration.bodyLine + declaration.body.slice(0, at).split("\n").length - 1,
+          fn: declaration.fn,
+        });
+      }
+  return found;
+}
+
 const DO_BLOCK = /\bDO\s+(\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)[\s\S]*?\1\s*;/gi;
 const DO_BLOCK_PARTS = /\bDO\s+(\$[A-Za-z_][A-Za-z0-9_]*\$|\$\$)([\s\S]*?)\1\s*;/gi;
 
@@ -962,11 +985,12 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
       mode !== "--raw-md5" &&
       mode !== "--json-casts" &&
       mode !== "--raw-searches" &&
+      mode !== "--declared-doors" &&
       mode !== "--explain-text") ||
     files.length === 0
   )
     throw new Error(
-      `migration reader: use --spanning, --random-text, --raw-md5, --json-casts, --raw-searches, --explain-text, --marks <floor> or ${GUARD_MODES.join(", ")} with their arguments`,
+      `migration reader: use --spanning, --random-text, --raw-md5, --json-casts, --raw-searches, --declared-doors, --explain-text, --marks <floor> or ${GUARD_MODES.join(", ")} with their arguments`,
     );
   else
     for (const file of files) {
@@ -980,6 +1004,11 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
         for (const { line, fn } of rawSearches(sql))
           console.log(
             `${file}:${line}: ${fn} puts a typed argument between two percent signs unescaped — read it as ILIKE public.like_contains(<argument>), so a typed % or _ is text and not a pattern (CF-SQLC-2)`,
+          );
+      else if (mode === "--declared-doors")
+        for (const { line, fn } of declaredDoorContext(sql))
+          console.log(
+            `${file}:${line}: ${fn} calls door_context inside a DECLARE section — call it as the body's first statement (CF-SQLC-3)`,
           );
       else if (mode === "--explain-text")
         for (const { line } of explainTextProofs(sql))
