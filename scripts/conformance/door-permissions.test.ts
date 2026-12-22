@@ -121,11 +121,15 @@ const PLANTED_CALLS = [
   "",
 ].join("\n");
 
+/** The tree's own comparisons, read once for the file; no test writes them (INC-1713). */
+let comparisons: ReturnType<typeof permissionComparisons> | undefined;
+const treeComparisons = () => (comparisons ??= permissionComparisons(ROOT));
+
 describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
   it(
     "DPM-1 every permission comparison of browser code that is not the hook carries its allowlist line",
     () => {
-      const found = permissionComparisons(ROOT);
+      const found = treeComparisons();
       expect(floorProblem(found, hookCalls(ROOT), COMPARISON_FLOOR)).toBeNull();
       // PL1: the section list types no permission (DPM-6), so every comparison carries its line.
       const judged = found;
@@ -160,7 +164,7 @@ describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
       const listed = new Set(
         readAllowlist(
           ALLOWLIST,
-          permissionComparisons(ROOT).map((finding) => finding.key),
+          treeComparisons().map((finding) => finding.key),
           { permanent: true },
         ).keys(),
       );
@@ -256,7 +260,7 @@ describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
     () => {
       // The tree: no `permission:` literal in the section list, and each section's door is a door
       // of the generated map (its permission is read from there, where it is asked).
-      const gates = permissionComparisons(ROOT).filter((finding) => finding.file === SECTION_LIST);
+      const gates = treeComparisons().filter((finding) => finding.file === SECTION_LIST);
       expect(gates).toEqual([]);
       const doors: Readonly<Record<string, { permission: string }>> = DOOR_PERMISSIONS;
       for (const section of ADMIN_SECTIONS)
@@ -270,7 +274,7 @@ describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
       expect(planted.map(({ form, slug }) => `${form} ${slug}`)).toEqual(["gate services:view"]);
       const listed = readAllowlist(
         ALLOWLIST,
-        permissionComparisons(ROOT).map((finding) => finding.key),
+        treeComparisons().map((finding) => finding.key),
         { permanent: true },
       );
       expect(planted.filter((finding) => !listed.has(finding.key)).length).toBe(1);

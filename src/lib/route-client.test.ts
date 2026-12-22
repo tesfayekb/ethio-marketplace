@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CALL_DEADLINES_MS, UPLOAD_STALL_MS } from "./call-deadline";
 import { onEndedSignIn } from "./ended-sign-in";

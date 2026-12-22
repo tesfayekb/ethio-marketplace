@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { describe, expect, it } from "vitest";
 
 import { creditOf, type TileLayerSpec, type TilePlan } from "./leaflet";

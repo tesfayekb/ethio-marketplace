@@ -291,6 +291,7 @@ test.describe("Admin Legal", () => {
       "dispute_keep_years",
       "account_keep_months",
       "technical_keep_months",
+      "message_keep_months",
       "sold_visible_days",
       "appeal_months",
       "claims_limit_months",
@@ -298,7 +299,7 @@ test.describe("Admin Legal", () => {
       "complaint_ack_days",
       "review_months",
     ] as const;
-    expect(keys.length, "the facts card shows the 24 facts").toBe(24);
+    expect(keys.length, "the facts card shows the 25 facts").toBe(25);
     const row = truth as unknown as Record<string, unknown>;
     for (const key of keys) {
       const value = row[key];

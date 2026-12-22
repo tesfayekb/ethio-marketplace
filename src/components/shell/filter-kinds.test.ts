@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { createElement, useState } from "react";
 import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";

@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 /**
  * D30 / D33 — THE ORDER OF A LEVEL.
  *

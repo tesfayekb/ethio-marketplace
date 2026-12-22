@@ -161,11 +161,11 @@ describe("the Account panel's Notifications page (Stage 3, LS3A)", () => {
     expect(await screen.findByTestId("notice-list")).toBeInTheDocument();
     await waitFor(() => expect(service.markSeen).toHaveBeenCalledTimes(1));
     expect(screen.queryByTestId("notice-list-failed")).toBeNull();
-    await waitFor(() =>
-      expect(errors).toHaveBeenCalledWith(
-        expect.stringContaining("[client-error] notices.markSeen failed to load:"),
-      ),
-    );
+    const logged = () =>
+      errors.mock.calls.filter(([line]) =>
+        String(line).includes("[client-error] notices.markSeen failed to load:"),
+      );
+    await waitFor(() => expect(logged()).toHaveLength(1));
     errors.mockRestore();
   });
 

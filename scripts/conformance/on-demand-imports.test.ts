@@ -13,7 +13,8 @@ import { readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
  * (src/lib/resilient-lazy.ts, D234 S3: React.lazy whose failure renders the
  * piece's own fallback); any other needs its allowlist line (key | reason | until).
  * Server-only imports (src/server/, server routes, *.server.ts and the server
- * modules a server function loads) never run in the browser and are not read.
+ * modules a server function loads) never run in the browser and are not read, and nor is the unit
+ * tests' own folder (src/test/).
  */
 const SERVER_SPECIFIER =
   /^(?:@\/server\/|\.\.?\/(?:\.\.\/)*server\/|@\/integrations\/supabase\/client\.server$)/;
@@ -58,7 +59,7 @@ export function onDemandImports(files: string[]): Finding[] {
 const domain = walkFiles(["src"], {
   ext: ["ts", "tsx"],
   skipTests: true,
-  skip: /^src\/(?:server\/|server\.ts$|routes\/api\/|.*\.server\.ts$)/,
+  skip: /^src\/(?:server\/|test\/|server\.ts$|routes\/api\/|.*\.server\.ts$)/,
 });
 const census = onDemandImports(domain);
 const ALLOWLIST = "scripts/conformance/on-demand-imports-allowlist.txt";

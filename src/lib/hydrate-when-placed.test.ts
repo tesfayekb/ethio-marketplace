@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { readFileSync } from "node:fs";
 import { createElement, Suspense, use } from "react";
 import { renderToReadableStream } from "react-dom/server.browser";

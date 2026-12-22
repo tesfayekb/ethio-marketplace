@@ -4,6 +4,20 @@ import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 /**
+ * INC-1713 — the plain tests that need a document and do not say so in their first line, because their folders
+ * (sign-in, permissions, the routes) are another executor's: they run with the component tests until each carries its line.
+ */
+const DRAWN = [
+  "src/features/auth/auth-client.test.ts",
+  "src/features/auth/deactivated.test.ts",
+  "src/features/auth/mfa/use-mfa.test.ts",
+  "src/features/auth/mfa/use-step-up.test.ts",
+  "src/features/auth/session-end.test.ts",
+  "src/features/permissions/use-may-call.test.ts",
+  "src/routes/api/publish.test.ts",
+];
+
+/**
  * DEC-026 — COMPONENT TESTS.
  *
  * A deliberately SMALL runtime: React + jsdom + Testing Library, no TanStack
@@ -23,12 +37,30 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "jsdom",
+    // INC-1713 — two projects. A component test (`*.test.tsx`) runs in jsdom. A plain test (`*.test.ts`,
+    // scripts/** among them, DEC-115) runs in node, unless its first line asks for jsdom.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: "components",
+          environment: "jsdom",
+          setupFiles: ["./src/test/setup.ts"],
+          include: ["src/**/*.test.tsx", ...DRAWN],
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: "unit",
+          environment: "node",
+          setupFiles: ["./src/test/setup-unit.ts"],
+          include: ["src/**/*.test.ts", "scripts/**/*.test.ts"],
+          exclude: DRAWN,
+        },
+      },
+    ],
     globals: true,
-    setupFiles: ["./src/test/setup.ts"],
-    // scripts/** joins for DEC-115: the e2e selector's unit tests live beside
-    // the script (scripts/e2e-select.test.ts). e2e/** stays excluded.
-    include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
     exclude: ["e2e/**", "node_modules/**", "dist/**", ".output/**"],
     restoreMocks: true,
   },
