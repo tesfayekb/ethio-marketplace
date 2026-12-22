@@ -82,7 +82,7 @@ export function badFindShape(
 }
 
 /** The readers' refusals (`code[:detail]`, read by their code) and the status each answers. */
-const REFUSALS: Readonly<Record<string, 400 | 404 | 409>> = {
+const REFUSALS = {
   unknownCategory: 404,
   unknownPlace: 404,
   badCursor: 400,
@@ -93,10 +93,13 @@ const REFUSALS: Readonly<Record<string, 400 | 404 | 409>> = {
   tooManyFilters: 400,
   unknownCurrency: 400,
   noRate: 409,
-};
+} as const;
+
+const isRefusal = (code: string): code is keyof typeof REFUSALS =>
+  ownValue<number>(REFUSALS, code) !== undefined;
 
 /** The route's answer for a refusal, or null when the failure is none of the closed set. */
 export function findRefusal(refused: string | null): Response | null {
-  const status = refused === null ? undefined : ownValue(REFUSALS, refused);
-  return refused === null || status === undefined ? null : clientError(refused, status);
+  if (refused === null || !isRefusal(refused)) return null;
+  return clientError(refused, REFUSALS[refused]);
 }
