@@ -23,6 +23,7 @@ const FACETS: Rule = {
   names: /\blisting_facets\b/,
   members: [
     "find_passes",
+    "find_passing",
     "listing_facets_refresh",
     "facet_sizes_rebuild",
     "find_facets_off",
