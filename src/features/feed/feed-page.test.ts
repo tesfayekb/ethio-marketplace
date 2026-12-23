@@ -268,4 +268,12 @@ describe("the feed read's address (D234 S5)", () => {
     expect(feedPath("c-1", null, null, 11)).toBe("/api/feed?category=c-1&size=11");
     expect(feedPath("c-1", null, null, null)).toBe("/api/feed?category=c-1");
   });
+
+  it("FP-17 a find rides last as its own query text; an empty one is the plain address", () => {
+    expect(feedPath("c-1", "p-1", null, null, "")).toBe(feedPath("c-1", "p-1", null));
+    expect(feedPath("c-1", "p-1", "x y", null, "sort=new&f=fuel%3Adiesel")).toBe(
+      "/api/feed?category=c-1&place=p-1&after=x+y&sort=new&f=fuel%3Adiesel",
+    );
+    expect(feedPath(null, null, null, null, "here=1")).toBe("/api/feed?here=1");
+  });
 });

@@ -105,6 +105,7 @@ describe("every browser call ends within a deadline (DEC-477)", () => {
     expect(classOfCall("POST", "https://p.example.invalid/rest/v1/rpc/f")).toBe("write");
     expect(Object.keys(CALL_DEADLINES_MS).sort()).toEqual([
       "auth",
+      "count",
       "download",
       "model",
       "read",

@@ -6,6 +6,7 @@ import { rootsOf, useCategoryTree } from "@/features/categories/category-tree";
 import { seedLevelRows } from "@/features/levels/levels-store";
 import type { PhotoLinks } from "@/features/posting/photo-links";
 import { feedPath, parseFeedPage, type FeedListing, type FirstFeedPage } from "./feed-page";
+import { findFeedQuery, type FindSpec } from "./find-spec";
 import type { HeldFirstPage } from "./held-first-page";
 
 export type { FeedListing } from "./feed-page";
@@ -26,6 +27,26 @@ export interface UseFeedOptions {
    * address that read asks, once per page load; otherwise the read goes out.
    */
   firstPage?: HeldFirstPage | null;
+  /**
+   * L5A2 — what the buyer asked the list for. A find that sends nothing (`findFeedQuery` is "")
+   * reads the plain address and may take the server's first page; any other reads its own
+   * address, never takes that page, and starts over when its address text changes.
+   */
+  find?: FindSpec;
+}
+
+/**
+ * D234 S5/S6 — the one test of "the server read this very address": the held page's own path
+ * against the address the settled inputs ask. The server's first page is the plain list's
+ * (INC-1925), so a find's address never matches it.
+ */
+function isHeldAddress(
+  held: FirstFeedPage,
+  categoryId: string | null,
+  placeId: string | null,
+  find: string,
+): boolean {
+  return held.path === feedPath(categoryId, placeId, null, null, find);
 }
 
 /**
@@ -37,8 +58,11 @@ async function readPage(
   categoryId: string | null,
   placeId: string | null,
   after: string | null,
+  find: string,
 ): Promise<ReturnType<typeof parseFeedPage>> {
-  const answer = await callRoute(feedPath(categoryId, placeId, after), { auth: "none" });
+  const answer = await callRoute(feedPath(categoryId, placeId, after, null, find), {
+    auth: "none",
+  });
   if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(answer);
   const page = parseFeedPage(answer.payload);
   if (page === null) throw new Error("malformed feed page");
@@ -59,17 +83,19 @@ async function firstRead(
   categoryId: string | null,
   placeId: string | null,
   firstPage: HeldFirstPage | null,
+  find: string,
 ): Promise<ReturnType<typeof parseFeedPage>> {
-  if (firstPage === null || takenFirstPages.has(firstPage)) {
-    return readPage(categoryId, placeId, null);
+  // L5A2 — a find reads its own address at once: it neither waits for nor takes the plain page.
+  if (find !== "" || firstPage === null || takenFirstPages.has(firstPage)) {
+    return readPage(categoryId, placeId, null, find);
   }
   takenFirstPages.add(firstPage);
   const held = await firstPage.page;
-  if (held !== null && held.path === feedPath(categoryId, placeId, null)) {
+  if (held !== null && isHeldAddress(held, categoryId, placeId, find)) {
     seedLevelRows(held.page.levels);
     return held.page;
   }
-  return readPage(categoryId, placeId, null);
+  return readPage(categoryId, placeId, null, find);
 }
 
 /** D234 S6 — a server's first page is drawn only by the feed first mounted with it. */
@@ -84,6 +110,8 @@ export interface HeldFirstPageOptions {
   placeId: string | null;
   /** useFeed's `firstReadDone`: this feed's own first read has landed. */
   firstReadDone: boolean;
+  /** L5A2 — the find the feed reads (useFeed's `find`); a find that sends anything draws no held page. */
+  find?: FindSpec;
 }
 
 /**
@@ -95,6 +123,8 @@ export interface HeldFirstPageOptions {
  * inputs are known, only when they ask the very address the server read.
  * The decision is the same on the server and in the browser's first render.
  * It suspends until the page arrives: its caller renders under Suspense.
+ * L5A2 — a feed mounted with a find never draws it and never waits for it (the find is in the
+ * address, so the server and the browser decide alike); a find chosen later hides it at once.
  */
 export function useHeldFirstPage({
   firstPage,
@@ -102,8 +132,12 @@ export function useHeldFirstPage({
   categoryId,
   placeId,
   firstReadDone,
+  find,
 }: HeldFirstPageOptions): FirstFeedPage | null {
-  const [draws] = useState(() => firstPage !== null && !drawnFirstPages.has(firstPage));
+  const findText = find === undefined ? "" : findFeedQuery(find);
+  const [draws] = useState(
+    () => firstPage !== null && !drawnFirstPages.has(firstPage) && findText === "",
+  );
   useEffect(() => {
     if (firstPage !== null) drawnFirstPages.add(firstPage);
   }, [firstPage]);
@@ -115,8 +149,8 @@ export function useHeldFirstPage({
         ? firstPage.settled.page
         : use(firstPage.page)
       : null;
-  if (held === null || firstReadDone) return null;
-  if (inputsKnown && held.path !== feedPath(categoryId, placeId, null)) return null;
+  if (held === null || firstReadDone || findText !== "") return null;
+  if (inputsKnown && !isHeldAddress(held, categoryId, placeId, findText)) return null;
   return held;
 }
 
@@ -131,7 +165,10 @@ export function useFeed({
   placeId = null,
   enabled = true,
   firstPage = null,
+  find,
 }: UseFeedOptions = {}) {
+  /** The find as its address text: a string, so a new object for the same find starts nothing over. */
+  const findText = find === undefined ? "" : findFeedQuery(find);
   const [cards, setCards] = useState<FeedListing[]>([]);
   const [ladder, setLadder] = useState<string[]>([]);
   const [next, setNext] = useState<string | null>(null);
@@ -150,7 +187,7 @@ export function useFeed({
   /** D234 S5 — the server's first page as this mount received it (a later loader run never restarts the feed). */
   const [heldFirstPage] = useState(firstPage);
 
-  // The first page: a change of category, place or enabled starts over.
+  // The first page: a change of category, place, find or enabled starts over.
   useEffect(() => {
     generation.current += 1;
     const mine = generation.current;
@@ -162,7 +199,7 @@ export function useFeed({
     setError(null);
     setMoreError(null);
     if (!enabled) return;
-    firstRead(categoryId, placeId, heldFirstPage)
+    firstRead(categoryId, placeId, heldFirstPage, findText)
       .then((page) => {
         if (generation.current !== mine) return;
         setFirstReadDone(true);
@@ -184,7 +221,7 @@ export function useFeed({
         setError(cause ?? new Error("feed failed"));
         setIsLoading(false);
       });
-  }, [categoryId, placeId, enabled, firstToken, heldFirstPage]);
+  }, [categoryId, placeId, findText, enabled, firstToken, heldFirstPage]);
 
   const hasMore = next !== null;
 
@@ -193,7 +230,7 @@ export function useFeed({
     const mine = generation.current;
     setIsLoadingMore(true);
     setMoreError(null);
-    readPage(categoryId, placeId, next)
+    readPage(categoryId, placeId, next, findText)
       .then((page) => {
         if (generation.current !== mine) return;
         if (page === null) {
@@ -212,7 +249,7 @@ export function useFeed({
         setMoreError(cause ?? new Error("feed failed"));
         setIsLoadingMore(false);
       });
-  }, [categoryId, placeId, next]);
+  }, [categoryId, placeId, findText, next]);
 
   const loadMore = useCallback(() => {
     if (!hasMore || isLoading || isLoadingMore || moreError !== null) return;
