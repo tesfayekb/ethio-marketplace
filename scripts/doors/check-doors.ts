@@ -81,6 +81,11 @@ const STAFF_LINE =
 const SHELL_BODY = (ctx: string, work = "") =>
   `BEGIN v_ctx := public.door_context(${ctx}); ${work} RETURN jsonb_build_object('ok', true); EXCEPTION WHEN SQLSTATE 'P0D01' THEN RETURN public.door_refused('x', 'draft', SQLERRM); END`;
 
+/** INC-1903 — the returned form of a refusal (cursor-s5-c2 file 5's paused review edit). */
+const RETURNED_REFUSAL =
+  "IF p_id IS NULL THEN RETURN public.door_refused('e2e_planted_owner', 'draft', 'plantedReturned:posting'); END IF;";
+const RETURNED_LINE = OWNER_LINE.replace(/\| draft \| - \| -$/, "| draft | plantedReturned | -");
+
 const PLANTED_CREATE = [
   "CREATE FUNCTION public.e2e_planted_owner(p_id uuid) RETURNS jsonb LANGUAGE plpgsql SECURITY DEFINER",
   "SET search_path = public AS $function$ BEGIN RETURN '{}'::jsonb; END $function$;",
@@ -352,6 +357,28 @@ export function plantedCases(): Array<{
         row({
           key: "e2e_planted_owner(uuid)",
           body: SHELL_BODY("'staff', 'listings', 'review', 'draft'"),
+        }),
+      ],
+      manifest: OWNER_LINE,
+    },
+    {
+      // INC-1903 — a door's own returned refusal (door_refused with a literal code) is a code of its body: the line
+      // that names it is clean, and the line that lacks it is a class-mismatch.
+      kind: "clean",
+      rows: [
+        row({
+          key: "e2e_planted_owner(uuid)",
+          body: SHELL_BODY("'owner', NULL, NULL, 'draft'", RETURNED_REFUSAL),
+        }),
+      ],
+      manifest: RETURNED_LINE,
+    },
+    {
+      kind: "class-mismatch",
+      rows: [
+        row({
+          key: "e2e_planted_owner(uuid)",
+          body: SHELL_BODY("'owner', NULL, NULL, 'draft'", RETURNED_REFUSAL),
         }),
       ],
       manifest: OWNER_LINE,

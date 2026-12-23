@@ -8,3 +8,4 @@ catalog_find_refresh#'am' | the language tag of a term read from the schema's na
 price_unit_labels#'en' | a JSON key over the schema's label_en column (the shape the screens read) | permanent
 price_unit_labels#'am' | a JSON key over the schema's label_am column (the shape the screens read) | permanent
 validate_listing_attributes#[A-Z]{2} | the shape of the last letters of a vehicle plate ('^[0-9]{1,2}-[0-9]{4,6}-[A-Z]{2}$'), not a country code | permanent
+fx_reference#'USD' | the one constant that names the reference currency every rate is quoted against (K4's one SQL function) | permanent

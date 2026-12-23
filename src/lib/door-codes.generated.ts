@@ -194,6 +194,9 @@ export type DoorCodeMap = {
   readonly admin_export_legal_acceptances: "badValue" | "unknownVersion";
   readonly admin_export_locations: "unknownCountry";
   readonly admin_export_translations: "badValue";
+  readonly admin_fx_hand_clear: "nothingChanged";
+  readonly admin_fx_hand_set: "badValue" | "unknownCurrency";
+  readonly admin_fx_rates: never;
   readonly admin_get_category_images: never;
   readonly admin_get_role: never;
   readonly admin_get_translator_scope: never;
@@ -763,12 +766,15 @@ export type DoorCodeMap = {
     | "notEditable"
     | "notYourListing"
     | "nothingChanged"
+    | "paused"
     | "postingHeld"
     | "renewFirst"
     | "streetTooLong"
     | "unknownDial";
   readonly end_impersonation: "noActiveSession";
-  readonly feed_page: "badCursor" | "badSize" | "unknownCategory" | "unknownPlace";
+  readonly feed_page: "badCursor" | "badShape" | "badSize" | "unknownCategory" | "unknownPlace";
+  readonly find_filters: "unknownCategory";
+  readonly fx_table: never;
   readonly get_active_impersonation: never;
   readonly get_attribute_options: "attributeNotFound";
   readonly get_attribute_options_version_read: never;
@@ -911,7 +917,7 @@ export type DoorCodeMap = {
     | "notSignedIn"
     | "nothingChanged"
     | "unknownDial";
-  readonly seller_feed_page: "badCursor" | "badSize" | "unknownSeller";
+  readonly seller_feed_page: "badCursor" | "badShape" | "badSize" | "unknownSeller";
   readonly seller_reply_speed: "unknownDial";
   readonly set_cover_photo: "notYourListing" | "photoGone";
   readonly set_listing_level:

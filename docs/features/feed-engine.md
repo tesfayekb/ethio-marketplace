@@ -50,6 +50,7 @@ Spec: docs/governance/feed-engine-spec.md (approved 2026-10-08, D101). Brief: do
 - **The pre-clean and the cleanup (INC-1174)** — both remove, in this order: the listings by title prefix, the categories with their pointers, the sellers (the pre-clean every bench seller under both prefixes, `e2e+bench-` and the earlier `e2e-bench-`; the cleanup its run's), the market rows of the bench's countries, the places (the slug-named cities and regions, then each market's cities, regions and anchor), the countries. A market is found by its country's name, never by the code a run picked. A cleanup failure after a seed failure is reported beside it.
 - **`--clean`** — `bun scripts/feed-bench.ts --clean` on ethio-staging only: counts every bench row, seller and country, removes them as the pre-clean does, counts again and prints one line `feed-bench --clean: found <n> scratch rows; left <n>`; no status file; exit 0 only when none are left. Every id list the script sends is cut by chunkByLength (DEC-138), so no request carries a 1,000-id query string (INC-520).
 - **Seeding** — listings are inserted 250 at a time; an insert that ends with a statement timeout waits 5 seconds and is tried again, at most 3 attempts in all; any other error fails at once. The reported seed time covers a failed seed too (INC-524).
+- **The find engine's shapes (cursor stage 5, contract 10)** — every seeded ad answers three scratch filterable properties (a pick-one, a pick-several, a number) linked to the bench's top categories and is priced in one of three scratch currencies of the market's user-assigned code, their rates stored by `fx_store` and applied by `fx_apply` before the rows. Ten more shapes (`FIND_SHAPE_NAMES`: one filter, three filters, a number range, a price range across currencies, the four sorts, a filter no ad matches, the count) are asked of `find_page` and `find_count` through `find_bench` and timed inside the database (`clock_timestamp`, no round trip), against p95 ≤ 100 ms for a page and ≤ 150 ms for the count; the status file lists each with its bar, and a miss is a MISS. `find_bench(category, place, description, count, runs)` is `feed_bench`'s form (VOLATILE, SECURITY INVOKER, `service_role` only, the same run bounds, else `find_bench: badRuns`): it answers each call's milliseconds and the last answer's card count or count. The cleanup removes the properties and currencies with the rest. FB-15, FB-16.
 - **The workflow** — .github/workflows/feed-bench.yml, weekly on Sunday at 13:10 UTC (DEC-412: at least two hours before the earlier nightly cron, 15:30 UTC; 16:10 UTC until then, 05:10 UTC until DEC-171), with a 60-minute ceiling sized from run 43872334867's steps and half as much again, and on demand (each run writes and deletes about 1.3 million rows on the shared ethio-staging); it publishes docs/tracking/feed-bench-status.md to branch ci-evidence and is red on a miss or a failure.
 - **The staging gate (DEC-168)** — before it writes anything the bench waits, up to 40 minutes, until no CI, Nightly E2E or Guard Proof run is queued or running (scripts/staging-gate.ts, read through the Actions API with the job's own token, `actions: read`); still busy → Verdict SKIPPED, with the runs named. While it seeds and measures it asks again at most every 15 seconds; when such a run has started it stops, cleans up and writes Verdict YIELDED. CI never waits. A SKIPPED or YIELDED run is red, and is dispatched again.
 - **The quiet window (the tests and CI turn 2, ruling 4)** — a dispatched run yields to a CI, Nightly E2E or Guard Proof run from the moment that run is queued. Those are started by a push to a branch with an open pull request into dev (a docs-only push too), a merge into dev, a pull request opened, the nightly crons (15:30 and 16:30 UTC) and a Guard Proof dispatch. Runs 44892283273 and 44894899898 yielded that way: the first to the merge of pull request #89, the second to a docs-only push on this turn's own pull request. So a dispatch is made only when no such run is queued or in progress, and nothing of that kind happens until it completes. The window is the gate's wait plus about 25 minutes: run 44896403216 took 1,513 s from start to end (gate 2 s, seed 1,330 s, pre-clean and measure 7 s, cleanup 157 s, the other steps 17 s), and its job limit is the gate's whole wait, plus half as much again of the measured run: `GATE_WAIT_MINUTES` 40 + `RUN_ALLOWANCE_MINUTES` 38 = 78 minutes (scripts/feed-bench.ts; DEC-412, INC-1230). So every honest end (PASS, MISS, SKIPPED after the whole wait, YIELDED) is the script's own exit with its status file, and only a hang meets the limit; CF-CID-11 (scripts/conformance/ci-deadlines.test.ts) holds the workflow's number to the two constants.
@@ -120,3 +121,38 @@ card whose level key the dictionary does not hold — its own look, no word (INC
 card's `level` that names another key is refused. `/api/feed` and `/api/seller` pass `levels` on
 and answer a server error without it (FD-5, SLR-5). The feed's order is the door's (`tier_rank`):
 `ranking.ts` is gone. The readers seed the levels store (docs/features/levels-store.md).
+
+## Cursor stage 5 (C5A) — the find engine (DEC-921)
+
+What a buyer asks for is read in one place and judged in one place:
+
+- `find_normalise(category, description)` reads the description (sort, here, photos, price, filters) into one shape
+  and refuses anything else (`badFind`, `unknownFilter`, `badFilterValue`, `tooManyFilters`, `unknownCurrency`,
+  `noRate`); `find_passes(listing, description)` answers whether one ad matches.
+- The filter test is written once, in `find_passing(listings, description)` (`service_role` only), which answers the
+  ones of a set that match; `find_passes` asks it for one.
+- `find_ids` picks the matching ads: a list filter held by fewer ads than one walk reads answers from its exact set
+  first; otherwise it walks the feed's order while that is cheap, else starts from the smallest filter set
+  (`facet_sizes`), within fixed bounds. Each walk, and each exact-set read, reads its rows in order, asks
+  `find_passing` once for all of them and returns the passing ones in that order.
+- `find_page`, `find_count` (capped at 1000) and `find_filters` (a category's filter panel, versioned) are the
+  readers; `listing_cards` is the one card builder, used by `feed_page` and `seller_feed_page` too.
+- The answers table `listing_facets` and `feed_index.cmp_price` are written by `listing_find_refresh` from the feed
+  triggers, the photo triggers and a row trigger on price and attribute edits; the job `find-refresh` drains
+  `find_refresh_queue`, `facet-sizes` recounts, and `feed_index_check_sweep` repairs any ad whose rows differ.
+- Prices compare across currencies through `fx_rate` (the service's daily rate, staff's hand rate wins), applied by
+  the job `fx-apply`; `fx_table()` publishes the rates, and the staff doors `admin_fx_rates`,
+  `admin_fx_hand_set` and `admin_fx_hand_clear` read and set them.
+- A new service rate is refused when it moves more than 30% from the rate in force (`fx_store`), so a hand rate set
+  at a new level lets the service's rate in. `fx_table` answers the applied rate of each currency in use.
+- Every ad of a price-enabled category has a `$period` answer. A scope takes periods when the browsed category or one
+  below it does (`find_takes_periods`, DEC-929): a price bound then compares one period, the browsed category's unless
+  another is asked, and the panel offers the choice.
+- Undoing an attribute or category import gives each link its filter order back with its other columns
+  (`scripts/conformance/link-undo.test.ts`).
+- The routes: `GET /api/feed` with `sort`, `here`, `photos`, `pmin`, `pmax`, `cur`, `per` or `f` builds the raw
+  description and reads `find_page` (a request with none takes the plain path, unchanged); `GET /api/feed/count`,
+  `GET /api/feed/filters` and `GET /api/rates` (`docs/features/routes.md`). The feed and count routes are metered by
+  address (`findAddress`, `findCountAddress`). Route tests: FNDR-1 to FNDR-6.
+- Guards: FRD-1, FRD-2 and FRD-4 (`scripts/conformance/find-readers.test.ts`) name the readers of `listing_facets`,
+  of the card builder's fields and of the rate tables.

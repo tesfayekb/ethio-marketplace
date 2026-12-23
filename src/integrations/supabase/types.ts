@@ -615,6 +615,7 @@ export type Database = {
           default_value: Json | null
           display_order: number
           fact_rank: number | null
+          filter_rank: number | null
           id: string
           is_filterable: boolean
           is_required: boolean
@@ -631,6 +632,7 @@ export type Database = {
           default_value?: Json | null
           display_order?: number
           fact_rank?: number | null
+          filter_rank?: number | null
           id?: string
           is_filterable?: boolean
           is_required?: boolean
@@ -647,6 +649,7 @@ export type Database = {
           default_value?: Json | null
           display_order?: number
           fact_rank?: number | null
+          filter_rank?: number | null
           id?: string
           is_filterable?: boolean
           is_required?: boolean
@@ -1362,10 +1365,29 @@ export type Database = {
         }
         Relationships: []
       }
+      facet_sizes: {
+        Row: {
+          facet: string
+          n: number
+          text_value: string
+        }
+        Insert: {
+          facet: string
+          n: number
+          text_value: string
+        }
+        Update: {
+          facet?: string
+          n?: number
+          text_value?: string
+        }
+        Relationships: []
+      }
       feed_index: {
         Row: {
           badge: boolean | null
           category_key: string
+          cmp_price: number | null
           listing_id: string
           place_key: string
           placement: string | null
@@ -1375,6 +1397,7 @@ export type Database = {
         Insert: {
           badge?: boolean | null
           category_key: string
+          cmp_price?: number | null
           listing_id: string
           place_key: string
           placement?: string | null
@@ -1384,6 +1407,7 @@ export type Database = {
         Update: {
           badge?: boolean | null
           category_key?: string
+          cmp_price?: number | null
           listing_id?: string
           place_key?: string
           placement?: string | null
@@ -1461,6 +1485,141 @@ export type Database = {
           remaining?: number
         }
         Relationships: []
+      }
+      find_refresh_queue: {
+        Row: {
+          listing_id: string
+          queued_at: string
+        }
+        Insert: {
+          listing_id: string
+          queued_at?: string
+        }
+        Update: {
+          listing_id?: string
+          queued_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "find_refresh_queue_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      fx_applied: {
+        Row: {
+          applied_at: string
+          created_at: string
+          currency: string
+          per_usd: number
+          updated_at: string
+        }
+        Insert: {
+          applied_at?: string
+          created_at?: string
+          currency: string
+          per_usd: number
+          updated_at?: string
+        }
+        Update: {
+          applied_at?: string
+          created_at?: string
+          currency?: string
+          per_usd?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fx_applied_currency_fkey"
+            columns: ["currency"]
+            isOneToOne: true
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+        ]
+      }
+      fx_hand_rates: {
+        Row: {
+          created_at: string
+          currency: string
+          note: string | null
+          per_usd: number
+          set_at: string
+          set_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency: string
+          note?: string | null
+          per_usd: number
+          set_at?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          note?: string | null
+          per_usd?: number
+          set_at?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fx_hand_rates_currency_fkey"
+            columns: ["currency"]
+            isOneToOne: true
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "fx_hand_rates_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      fx_rates: {
+        Row: {
+          created_at: string
+          currency: string
+          day: string
+          per_usd: number
+          read_at: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency: string
+          day: string
+          per_usd: number
+          read_at?: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          day?: string
+          per_usd?: number
+          read_at?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fx_rates_currency_fkey"
+            columns: ["currency"]
+            isOneToOne: false
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
+          },
+        ]
       }
       impersonation_sessions: {
         Row: {
@@ -1638,6 +1797,7 @@ export type Database = {
           ai_approval: boolean
           ai_approval_shut_at: string | null
           ai_approval_tasks: Json | null
+          calendar: string | null
           code: string
           country_codes: string[]
           created_at: string
@@ -1654,6 +1814,7 @@ export type Database = {
           ai_approval?: boolean
           ai_approval_shut_at?: string | null
           ai_approval_tasks?: Json | null
+          calendar?: string | null
           code: string
           country_codes?: string[]
           created_at?: string
@@ -1670,6 +1831,7 @@ export type Database = {
           ai_approval?: boolean
           ai_approval_shut_at?: string | null
           ai_approval_tasks?: Json | null
+          calendar?: string | null
           code?: string
           country_codes?: string[]
           created_at?: string
@@ -2343,6 +2505,35 @@ export type Database = {
           reminded?: number
         }
         Relationships: []
+      }
+      listing_facets: {
+        Row: {
+          facet: string
+          listing_id: string
+          num_value: number | null
+          text_value: string
+        }
+        Insert: {
+          facet: string
+          listing_id: string
+          num_value?: number | null
+          text_value?: string
+        }
+        Update: {
+          facet?: string
+          listing_id?: string
+          num_value?: number | null
+          text_value?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_facets_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       listing_locations: {
         Row: {
@@ -6358,6 +6549,33 @@ export type Database = {
           },
         ]
       }
+      unit_conversions: {
+        Row: {
+          created_at: string
+          factor: number
+          other_system: string
+          other_unit: string
+          unit: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          factor: number
+          other_system: string
+          other_unit: string
+          unit: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          factor?: number
+          other_system?: string
+          other_unit?: string
+          unit?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       user_directory: {
         Row: {
           account_status: string
@@ -6855,6 +7073,12 @@ export type Database = {
           value: string
         }[]
       }
+      admin_fx_hand_clear: { Args: { p_currency: string }; Returns: Json }
+      admin_fx_hand_set: {
+        Args: { p_currency: string; p_note: string; p_per_usd: number }
+        Returns: Json
+      }
+      admin_fx_rates: { Args: never; Returns: Json }
       admin_get_category_images: {
         Args: { p_id: string }
         Returns: {
@@ -8512,6 +8736,7 @@ export type Database = {
         Returns: Json
       }
       expire_stale_listings: { Args: never; Returns: number }
+      facet_sizes_rebuild: { Args: { p_only?: string[] }; Returns: number }
       feed_bench: {
         Args: {
           p_after: Json
@@ -8521,6 +8746,7 @@ export type Database = {
         }
         Returns: Json
       }
+      feed_find_repair: { Args: { p_only: string[] }; Returns: number }
       feed_index_check: { Args: { p_listing_id?: string }; Returns: Json }
       feed_index_check_sweep: { Args: never; Returns: Json }
       feed_index_refresh: { Args: { p_listing_id: string }; Returns: number }
@@ -8554,6 +8780,86 @@ export type Database = {
       }
       feed_reindex_sweep: { Args: { p_limit?: number }; Returns: number }
       feed_reindex_wake: { Args: never; Returns: undefined }
+      find_cmp_price: {
+        Args: { p_amount: number; p_currency: string; p_mode: string }
+        Returns: number
+      }
+      find_count: {
+        Args: { p_category_id: string; p_find: Json; p_location_id: string }
+        Returns: Json
+      }
+      find_facets_off: { Args: { p_only: string[] }; Returns: string[] }
+      find_filters: { Args: { p_category_id: string }; Returns: Json }
+      find_ids: {
+        Args: {
+          p_after: Json
+          p_category_key: string
+          p_f: Json
+          p_limit: number
+          p_place_key: string
+          p_prev_place_key: string
+          p_sort: string
+        }
+        Returns: {
+          cmp_price: number
+          listing_id: string
+          published_at: string
+          tier_rank: number
+        }[]
+      }
+      find_last_step: {
+        Args: { p_category_key: string; p_f: Json; p_steps: string[] }
+        Returns: number
+      }
+      find_links: {
+        Args: { p_category_id: string }
+        Returns: {
+          allowed_options: string[]
+          attribute_id: string
+          category_id: string
+          display_order: number
+          filter_rank: number
+        }[]
+      }
+      find_normalise: {
+        Args: { p_category_id: string; p_find_in: Json }
+        Returns: Json
+      }
+      find_page: {
+        Args: {
+          p_after: Json
+          p_category_id: string
+          p_find: Json
+          p_location_id: string
+          p_size: number
+        }
+        Returns: Json
+      }
+      find_passes: {
+        Args: { p_f: Json; p_listing_id: string }
+        Returns: boolean
+      }
+      find_refresh_run: { Args: { p_only?: string[] }; Returns: number }
+      find_scope: {
+        Args: { p_category_id: string; p_location_id: string }
+        Returns: Record<string, unknown>
+      }
+      fx_apply: { Args: { p_only?: string[] }; Returns: Json }
+      fx_convert: {
+        Args: { p_amount: number; p_from: string; p_to: string }
+        Returns: number
+      }
+      fx_day: { Args: never; Returns: string }
+      fx_rate: { Args: { p_currency: string }; Returns: number }
+      fx_reference: { Args: never; Returns: string }
+      fx_store: { Args: { p_day: string; p_rates: Json }; Returns: Json }
+      fx_table: { Args: never; Returns: Json }
+      fx_used_currencies: {
+        Args: never
+        Returns: {
+          code: string
+        }[]
+      }
       geo_distance_km: {
         Args: { lat1: number; lat2: number; lng1: number; lng2: number }
         Returns: number
@@ -8821,6 +9127,10 @@ export type Database = {
         Args: { p_country?: string; p_listing: string }
         Returns: Json
       }
+      listing_cards: {
+        Args: { p_ids: string[]; p_steps: number[] }
+        Returns: Json
+      }
       listing_contact_refusals: { Args: { p_pref: Json }; Returns: Json }
       listing_contact_refusals_read: { Args: { p_pref: Json }; Returns: Json }
       listing_counts: { Args: { p_listing_id: string }; Returns: Json }
@@ -8828,6 +9138,19 @@ export type Database = {
         Args: { p_country?: string; p_listing: string }
         Returns: string
       }
+      listing_facets_expected: {
+        Args: { p_listing_id: string }
+        Returns: {
+          facet: string
+          num_value: number
+          text_value: string
+        }[]
+      }
+      listing_facets_refresh: {
+        Args: { p_listing_id: string }
+        Returns: number
+      }
+      listing_find_refresh: { Args: { p_listing_id: string }; Returns: number }
       listing_group_of: { Args: { p_status: string }; Returns: string }
       listing_history: { Args: { p_listing_id: string }; Returns: Json }
       listing_is_public: {

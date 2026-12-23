@@ -159,3 +159,18 @@ filter-off-helper admin_set_screening_policy(text,text,character,boolean,text) |
 filter-off-helper admin_set_screening_word(text,character,boolean,text) | the one market the door writes or opens (a value it names), never a list filter | 2027-05-31
 filter-off-helper admin_start_screening_test(text,character,text,text) | the one market the door asks a run for (a value it names), never a list filter | 2027-05-31
 # cursor-stage3-x1 (DEC-704): doors the migration stop grants before their first caller; each line goes with the first src or e2e caller (STEP 5 to 7), and a line left past it fails as stale.
+# cursor-s5-a: the importer's commit door is patched by computed insertion (20261222150200), so its own writes are
+# read here only on the live catalogue.
+chain-writes-unread admin_commit_attribute_import admin_commit_attribute_import | a body built or patched when the migrations apply is read here only as its file declares it; what it writes is judged on the live catalogue, which this reader does not read | INC-1430
+register-line-stale effect admin_commit_attribute_import category_attribute_links | the door's body is patched at apply (20261222150200), so this write is read here only on the live catalogue | INC-1430
+filter-off-helper find_filters(uuid) | the one category's filter panel, the page's own address, not a list filter | 2027-05-31
+# cursor-s5-a: the two import undo doors are patched by computed insertion (20261222205000), so their writes are read
+# here only on the live catalogue.
+chain-writes-unread admin_undo_attribute_import admin_undo_attribute_import | a body built or patched when the migrations apply is read here only as its file declares it; what it writes is judged on the live catalogue, which this reader does not read | INC-1430
+chain-writes-unread admin_undo_category_import admin_undo_category_import | a body built or patched when the migrations apply is read here only as its file declares it; what it writes is judged on the live catalogue, which this reader does not read | INC-1430
+register-line-stale effect admin_undo_attribute_import category_attribute_links | the door's body is patched at apply (20261222205000), so this write is read here only on the live catalogue | INC-1430
+register-line-stale effect admin_undo_attribute_import entity_translations | the door's body is patched at apply (20261222205000), so this write is read here only on the live catalogue | INC-1430
+# cursor-s5-a: the staff doors the migration stop grants before their first caller, the screen of lane L5A2.
+grant-without-caller admin_fx_rates() | the rates screen of lane L5A2 is its first caller | 2027-03-31
+grant-without-caller admin_fx_hand_set(character,numeric,text) | the rates screen of lane L5A2 is its first caller | 2027-03-31
+grant-without-caller admin_fx_hand_clear(character) | the rates screen of lane L5A2 is its first caller | 2027-03-31

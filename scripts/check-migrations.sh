@@ -1079,6 +1079,14 @@ raw_searches() {
   bun "$MIGRATION_READER" --raw-searches "$@"
 }
 
+# CF-SQLC-3 (cursor-s5-a) — no function body calls door_context inside a DECLARE section; judged
+# from the first file of the turn that made it (migration-reader.ts declaredDoorContext).
+DECLARED_DOOR_FLOOR="${DECLARED_DOOR_FLOOR:-20261222150000}"
+
+declared_doors() {
+  bun "$MIGRATION_READER" --declared-doors "$@"
+}
+
 sql_readers_in() {
   # $1 = reader function, $2 = migrations dir. The reader's lines for the files at or after the floor.
   local reader="$1" dir="$2" file base stamp files=()
@@ -1094,8 +1102,10 @@ sql_readers_in() {
 }
 
 for sqlc in "json_casts:bad-sql-cast-example.sql:good-sql-cast-example.sql:CF-SQLC-1:7" \
-  "raw_searches:bad-raw-search-example.sql:good-raw-search-example.sql:CF-SQLC-2:3"; do
-  IFS=: read -r sqlc_mode sqlc_bad sqlc_good sqlc_law sqlc_count <<<"$sqlc"
+  "raw_searches:bad-raw-search-example.sql:good-raw-search-example.sql:CF-SQLC-2:3" \
+  "declared_doors:bad-declared-door-example.sql:good-declared-door-example.sql:CF-SQLC-3:2:$DECLARED_DOOR_FLOOR"; do
+  IFS=: read -r sqlc_mode sqlc_bad sqlc_good sqlc_law sqlc_count sqlc_floor <<<"$sqlc"
+  sqlc_floor="${sqlc_floor:-$SQL_CAST_FLOOR}"
   sqlc_bad_found="$("$sqlc_mode" "$FIXTURE_DIR/$sqlc_bad")"
   sqlc_bad_count="$(printf '%s\n' "$sqlc_bad_found" | wc -l | tr -d ' ')"
   if [ "$sqlc_bad_count" != "$sqlc_count" ]; then
@@ -1108,13 +1118,13 @@ for sqlc in "json_casts:bad-sql-cast-example.sql:good-sql-cast-example.sql:CF-SQ
   fi
   SQLC_DIR="$(mktemp -d)"
   cp "$FIXTURE_DIR/$sqlc_good" "$SQLC_DIR/29990101000000_sqlc1111.sql"
-  if (MIGRATION_READER="$NO_READER"; sql_readers_in "$sqlc_mode" "$SQLC_DIR") >/dev/null 2>&1; then
+  if (MIGRATION_READER="$NO_READER"; SQL_CAST_FLOOR="$sqlc_floor" sql_readers_in "$sqlc_mode" "$SQLC_DIR") >/dev/null 2>&1; then
     echo "$sqlc_law guard self-test FAILED: the guard passed when its reader did not finish (INC-1207)."
     rm -rf "$SQLC_DIR"; exit 1
   fi
   cp "$FIXTURE_DIR/$sqlc_bad" "$SQLC_DIR/29990101000100_sqlc2222.sql"
   cp "$FIXTURE_DIR/$sqlc_bad" "$SQLC_DIR/20200101000000_sqlc3333.sql"
-  sqlc_judged="$(sql_readers_in "$sqlc_mode" "$SQLC_DIR")"
+  sqlc_judged="$(SQL_CAST_FLOOR="$sqlc_floor" sql_readers_in "$sqlc_mode" "$SQLC_DIR")"
   if [ -z "$sqlc_judged" ]; then
     echo "$sqlc_law guard self-test FAILED: a bad file above the floor passed."
     rm -rf "$SQLC_DIR"; exit 1
@@ -1126,7 +1136,7 @@ for sqlc in "json_casts:bad-sql-cast-example.sql:good-sql-cast-example.sql:CF-SQ
   rm -rf "$SQLC_DIR"
   echo "$sqlc_law guard self-test OK (the bad fixture is refused, the good one passes, a file below the floor is not judged, a reader that does not finish fails)."
 
-  if ! sqlc_found="$(sql_readers_in "$sqlc_mode" "$MIGRATIONS_DIR")"; then
+  if ! sqlc_found="$(SQL_CAST_FLOOR="$sqlc_floor" sql_readers_in "$sqlc_mode" "$MIGRATIONS_DIR")"; then
     echo "$sqlc_law guard FAILED: the migration reader did not finish (INC-1207)."
     exit 1
   fi
@@ -1135,7 +1145,7 @@ for sqlc in "json_casts:bad-sql-cast-example.sql:good-sql-cast-example.sql:CF-SQ
     printf '%s\n' "$sqlc_found"
     exit 1
   fi
-  echo "$sqlc_law guard OK (floor $SQL_CAST_FLOOR)."
+  echo "$sqlc_law guard OK (floor $sqlc_floor)."
 done
 
 # INC-1202 — a proof's verdict never depends on its random draw. A door's content

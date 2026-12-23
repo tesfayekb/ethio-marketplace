@@ -17,29 +17,56 @@ const state = {
   rpcCalls: 0,
   rpcData: null as unknown,
   rpcError: null as { message: string; code?: string } | null,
+  calls: [] as Array<{ client: "anon" | "service"; fn: string; args: unknown }>,
+  spent: [] as Array<{ action: string; key: string }>,
+  allowed: true,
   links: {} as Record<string, Record<string, string>>,
   signThrows: false,
   signedWith: null as { ids: readonly string[]; variants: readonly string[] } | null,
+  signer: null as unknown,
+};
+
+const clients = vi.hoisted(() => ({ anon: null as unknown }));
+
+const answer = (client: "anon" | "service", fn: string, args: unknown) => {
+  state.rpcCalls += 1;
+  state.calls.push({ client, fn, args });
+  return { data: state.rpcData, error: state.rpcError, status: state.rpcError ? 500 : 200 };
 };
 
 vi.mock("@supabase/supabase-js", () => ({
-  createClient: () => ({
-    rpc: async () => {
-      state.rpcCalls += 1;
-      return { data: state.rpcData, error: state.rpcError, status: state.rpcError ? 500 : 200 };
-    },
-  }),
+  createClient: () => {
+    const client = { rpc: async (fn: string, args: unknown) => answer("anon", fn, args) };
+    clients.anon = client;
+    return client;
+  },
 }));
+
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { rpc: async (fn: string, args: unknown) => answer("service", fn, args) },
+}));
+
+vi.mock("@/server/dials", async (importOriginal) => {
+  const original = await importOriginal<typeof import("@/server/dials")>();
+  return {
+    ...original,
+    spend: async (dial: { action: string }, key: string) => {
+      state.spent.push({ action: dial.action, key });
+      return { allowed: state.allowed, remaining: 0, resetsAt: "2026-12-22T22:00:00Z" };
+    },
+  };
+});
 
 vi.mock("@/server/media/links", async (importOriginal) => {
   const original = await importOriginal<typeof import("@/server/media/links")>();
   return {
     ...original,
     readAndSignPhotoLinks: async (
-      _reader: unknown,
+      reader: unknown,
       ids: readonly string[],
       variants: readonly string[],
     ) => {
+      state.signer = reader;
       state.signedWith = { ids, variants };
       if (state.signThrows) throw new Error("signing failed");
       return state.links;
@@ -47,7 +74,7 @@ vi.mock("@/server/media/links", async (importOriginal) => {
   };
 });
 
-import { Route } from "./feed";
+import { feedGet } from "./feed";
 
 function card(id: string, coverPhotoId: string | null) {
   return {
@@ -78,20 +105,22 @@ function card(id: string, coverPhotoId: string | null) {
 }
 
 async function get(query = ""): Promise<Response> {
-  const handlers = (
-    Route.options as unknown as {
-      server: { handlers: { GET: (ctx: { request: Request }) => Promise<Response> } };
-    }
-  ).server.handlers;
-  return handlers.GET({ request: new Request(`https://preview.example/api/feed${query}`) });
+  return feedGet({
+    request: new Request(`https://preview.example/api/feed${query}`),
+    params: {},
+  });
 }
 
 beforeEach(() => {
   state.rpcCalls = 0;
   state.rpcError = null;
+  state.calls = [];
+  state.spent = [];
+  state.allowed = true;
   state.links = {};
   state.signThrows = false;
   state.signedWith = null;
+  state.signer = null;
   state.rpcData = { cards: [], levels: [], ladder: ["step"], steps: [1], next: null };
   process.env.SUPABASE_URL = "https://staging.example";
   process.env.SUPABASE_PUBLISHABLE_KEY = "publishable-key";
@@ -223,6 +252,140 @@ describe("/api/feed — the cover links (DEC-195)", () => {
         state.rpcError = { message };
         expect((await get()).status, message).toBe(500);
       }
+    } finally {
+      state.rpcError = null;
+      logged.mockRestore();
+    }
+  });
+});
+
+const CATEGORY = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+const PLAIN_CACHE = "public, max-age=60, stale-while-revalidate=300";
+
+describe("/api/feed — a find request (cursor-s5-a contract 11)", () => {
+  it("FNDR-1 each new query parameter's bad shape is refused at 400 with its code, before any read or dial", async () => {
+    for (const [query, code] of [
+      ["sort=best", "badFind"],
+      ["here=true", "badFind"],
+      ["photos=0", "badFind"],
+      ["pmin=-1", "badFind"],
+      ["pmin=1.234", "badFind"],
+      ["pmax=1234567890123", "badFind"],
+      ["cur=usd", "unknownCurrency"],
+      ["per=week", "badFind"],
+      ["f=nocolon", "badFind"],
+      ["f=a:1;a:2", "badFind"],
+      [`f=a:${"1".repeat(600)}`, "badFind"],
+    ] as const) {
+      const response = await get(`?${query}`);
+      expect(response.status, query).toBe(400);
+      expect(await response.json(), query).toEqual({ error: code });
+    }
+    expect(state.calls).toEqual([]);
+    expect(state.spent).toEqual([]);
+  });
+
+  it("FNDR-2 a plain request calls feed_page with today's arguments, never find_page, with no dial and today's cache header", async () => {
+    const response = await get(`?category=${CATEGORY}&size=2&unknown=1`);
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe(PLAIN_CACHE);
+    expect(Object.keys((await response.json()) as Record<string, unknown>).sort()).toEqual([
+      "cards",
+      "ladder",
+      "levels",
+      "next",
+      "steps",
+    ]);
+    expect(state.calls).toEqual([
+      {
+        client: "anon",
+        fn: "feed_page",
+        args: {
+          p_category_id: CATEGORY,
+          p_location_id: undefined,
+          p_after: undefined,
+          p_size: 2,
+        },
+      },
+    ]);
+    expect(state.spent).toEqual([]);
+  });
+
+  it("FNDR-3 a find request calls find_page through the service client with the raw description, spends findAddress once, and signs covers with the anon client", async () => {
+    state.rpcData = {
+      cards: [card(CARD_A, "p1")],
+      levels: [],
+      ladder: ["step"],
+      steps: [1],
+      next: null,
+      find: { sort: "price_asc", here: true, f: [] },
+    };
+    state.links = { p1: { card: CARD("p1"), thumb: THUMB("p1") } };
+    const response = await get(
+      "?sort=price_asc&here=1&photos=1&pmin=5&pmax=10.5&cur=ETB&per=month&f=colour:red;size:..3",
+    );
+    expect(response.status).toBe(200);
+    const body = (await response.json()) as Record<string, unknown>;
+    expect(body.find).toEqual({ sort: "price_asc", here: true, f: [] });
+    expect(body.coverLinks).toEqual(state.links);
+    expect(state.calls).toEqual([
+      {
+        client: "service",
+        fn: "find_page",
+        args: {
+          p_category_id: null,
+          p_location_id: null,
+          p_find: {
+            sort: "price_asc",
+            here: true,
+            photos: true,
+            price: { min: 5, max: 10.5, cur: "ETB", per: "month" },
+            f: [
+              { k: "colour", v: "red" },
+              { k: "size", max: 3 },
+            ],
+          },
+          p_after: null,
+          p_size: 20,
+        },
+      },
+    ]);
+    expect(state.spent.map((spent) => spent.action)).toEqual(["find:address"]);
+    expect(state.signer).toBe(clients.anon);
+  });
+
+  it("FNDR-4 each refusal keeps its code and status, a spent dial answers 429 and reads nothing", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    try {
+      for (const [message, status, code] of [
+        ["unknownCategory", 404, "unknownCategory"],
+        ["unknownPlace", 404, "unknownPlace"],
+        ["badCursor", 400, "badCursor"],
+        ["badSize", 400, "badSize"],
+        ["badFind", 400, "badFind"],
+        ["unknownFilter:colour", 400, "unknownFilter"],
+        ["badFilterValue:$price", 400, "badFilterValue"],
+        ["tooManyFilters", 400, "tooManyFilters"],
+        ["unknownCurrency", 400, "unknownCurrency"],
+        ["noRate:ETB", 409, "noRate"],
+      ] as const) {
+        state.rpcError = { message, code: "P0D01" };
+        const response = await get("?photos=1");
+        expect(response.status, message).toBe(status);
+        expect(await response.json()).toEqual({ error: code });
+      }
+      state.rpcError = { message: "marker-text" };
+      expect((await get("?photos=1")).status).toBe(500);
+      state.rpcError = null;
+      state.calls = [];
+      state.allowed = false;
+      const refused = await get("?photos=1");
+      expect(refused.status).toBe(429);
+      expect(await refused.json()).toEqual({
+        error: "rateLimited",
+        resetsAt: "2026-12-22T22:00:00Z",
+      });
+      expect(state.calls).toEqual([]);
     } finally {
       state.rpcError = null;
       logged.mockRestore();

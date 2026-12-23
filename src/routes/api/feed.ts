@@ -1,16 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
+import { DIALS } from "@/lib/dials";
 import { uuid } from "@/lib/schemas/primitives";
 import { cursor, encodeCursor } from "@/lib/schemas/cursor";
-import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import { refusalCode } from "@/lib/refusal";
-import { clientError, ok, readFailure, serverError } from "@/server/answer";
+import { clientError, ok, readFailure, serverError, upstreamUnavailable } from "@/server/answer";
+import { clientAddress, hashAddress } from "@/server/catalog-find.server";
+import { spend } from "@/server/dials";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { errorText } from "@/lib/error-text";
 import { PHOTO_LINK_SECONDS, readAndSignPhotoLinks } from "@/server/media/links";
 import { log } from "@/server/log";
+
+import { badFindShape, FIND_PARAMS, findOf, findRefusal } from "./-find-query";
 
 /**
  * Bundle 10 E2b — THE PUBLIC FEED'S READ DOOR.
@@ -20,6 +24,12 @@ import { log } from "@/server/log";
  *
  * One page of cards from `feed_page` (D108 order, the widening ladder, paging
  * after the last card). `next` is base64url of the function's cursor JSON.
+ *
+ * Cursor stage 5 (C5A, contract 11) — A FIND REQUEST carries any of sort, here,
+ * photos, pmin, pmax, cur, per or f: the page is `find_page`'s, read by the
+ * service client under the address's `findAddress` dial, and the answer adds
+ * `find`, the description the database normalised. A request with none of them
+ * takes the plain path.
  *
  * DEC-013 §10 — THE PUBLIC PATH CARRIES NO AUTHORITY: no bearer, no session, no
  * `has_permission`. The anon publishable client is built INSIDE the handler
@@ -40,59 +50,67 @@ const FeedQuery = z.object({
     .pipe(z.number().int().min(1).max(50))
     .optional(),
   after: cursor(z.record(z.string(), z.unknown())).optional(),
+  ...FIND_PARAMS,
 });
 
-/** INC-804 — every client refusal this route sends, as a closed set. */
-type ClientCode =
-  | "badCategory"
-  | "badPlace"
-  | "badSize"
-  | "badCursor"
-  | "unknownCategory"
-  | "unknownPlace";
+type FeedContext = RouteContext<unknown, unknown, z.infer<typeof FeedQuery>>;
 
-/** `feed_page`'s refusal codes (INC-1224: `feed_page: <code>`) mapped to this route's fixed codes. */
-const NOT_FOUND: Readonly<Record<string, ClientCode>> = {
-  unknownCategory: "unknownCategory",
-  unknownPlace: "unknownPlace",
-};
-const BAD: Readonly<Record<string, ClientCode>> = {
-  badCursor: "badCursor",
-  badSize: "badSize",
-};
+/** The page a reader answered, as far as this route reads it. */
+type Page = {
+  cards?: unknown;
+  levels?: unknown;
+  ladder?: unknown;
+  steps?: unknown;
+  next?: unknown;
+  find?: unknown;
+} | null;
 
-async function handler(
-  ctx: RouteContext<unknown, unknown, z.infer<typeof FeedQuery>>,
-): Promise<Response> {
+/** One page from the reader the request asks, or the route's own answer. */
+async function readPage(ctx: FeedContext, supabase: NonNullable<FeedContext["supabase"]>) {
   const { category, place, after, size = 20 } = ctx.query;
-  const supabase = ctx.supabase;
-  if (supabase === null) throw new Error("anonymous client missing");
-  const started = Date.now();
-  const { data, error, status } = await supabase.rpc("feed_page", {
+  const find = findOf(ctx.query);
+  const reader = find === null ? "feed_page" : "find_page";
+  if (find !== null) {
+    let spent;
+    try {
+      spent = await spend(DIALS.findAddress, hashAddress(clientAddress(ctx.request)));
+    } catch {
+      return upstreamUnavailable(PATH, `rate limit ${DIALS.findAddress.action}`, 0);
+    }
+    if (!spent.allowed) {
+      return clientError(
+        "rateLimited",
+        429,
+        spent.resetsAt !== null ? { resetsAt: spent.resetsAt } : undefined,
+      );
+    }
+  }
+  const client = find === null ? supabase : await ctx.service();
+  const args = {
     p_category_id: category ?? undefined,
     p_location_id: place ?? undefined,
-    p_after: (after ?? undefined) as never,
+    p_after: after ?? undefined,
     p_size: size,
-  });
+  };
+  const started = Date.now();
+  const { data, error, status } = await (find === null
+    ? client.rpc("feed_page", args as never)
+    : client.rpc("find_page", {
+        p_category_id: category ?? null,
+        p_location_id: place ?? null,
+        p_find: find,
+        p_after: after ?? null,
+        p_size: size,
+      } as never));
   const took = Date.now() - started;
-  if (took > 5000) log.warn("[slow-rpc]", "feed_page", took);
+  if (took > 5000) log.warn("[slow-rpc]", reader, took);
 
   if (error) {
-    const refused = refusalCode(error);
-    const notFound = refused === null ? undefined : ownValue(NOT_FOUND, refused);
-    if (notFound !== undefined) return clientError(notFound, 404);
-    const bad = refused === null ? undefined : ownValue(BAD, refused);
-    if (bad !== undefined) return clientError(bad, 400);
-    return readFailure(PATH, "feed read", readFailed(error, status));
+    return (
+      findRefusal(refusalCode(error)) ?? readFailure(PATH, "feed read", readFailed(error, status))
+    );
   }
-
-  const page = data as {
-    cards?: unknown;
-    levels?: unknown;
-    ladder?: unknown;
-    steps?: unknown;
-    next?: unknown;
-  } | null;
+  const page = data as Page;
   // E3a.6 / F4 — an answer without data and without an error is a failure,
   // never an empty page.
   if (
@@ -101,10 +119,20 @@ async function handler(
     !Array.isArray(page.cards) ||
     !Array.isArray(page.levels) ||
     !Array.isArray(page.ladder) ||
-    !Array.isArray(page.steps)
+    !Array.isArray(page.steps) ||
+    (find !== null && (typeof page.find !== "object" || page.find === null))
   ) {
-    return serverError(PATH, new Error("feed_page returned no page"));
+    return serverError(PATH, new Error(`${reader} returned no page`));
   }
+  return { page: { ...page, cards: page.cards as unknown[] }, found: find !== null };
+}
+
+async function handler(ctx: FeedContext): Promise<Response> {
+  const supabase = ctx.supabase;
+  if (supabase === null) throw new Error("anonymous client missing");
+  const read = await readPage(ctx, supabase);
+  if (read instanceof Response) return read;
+  const { page, found } = read;
   // P-2 (c) c2a — the level rows' dictionary rides the answer once (DEC-351 §8).
   const body: Record<string, unknown> = {
     cards: page.cards,
@@ -112,6 +140,7 @@ async function handler(
     ladder: page.ladder,
     steps: page.steps,
     next: page.next === null || page.next === undefined ? null : encodeCursor(page.next),
+    ...(found ? { find: page.find } : {}),
   };
   // DEC-195 — the covers' card and thumb links ride INSIDE the answer, signed
   // for a visitor exactly as /api/media/photo-links signs them (one shared
@@ -152,13 +181,11 @@ export const feedGet = defineRoute({
   query: FeedQuery,
   badShape: (issue) =>
     clientError(
-      issue.path === "category"
-        ? "badCategory"
-        : issue.path === "place"
-          ? "badPlace"
-          : issue.path === "size"
-            ? "badSize"
-            : "badCursor",
+      issue.path === "size"
+        ? "badSize"
+        : issue.path === "after"
+          ? "badCursor"
+          : badFindShape(issue.path),
       400,
     ),
   handler,

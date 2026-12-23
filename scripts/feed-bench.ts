@@ -19,18 +19,24 @@ import { chunkByLength } from "../e2e/helpers/chunk-by-length";
 import { removeScratchMarketRows } from "../e2e/helpers/scratch-market-rows";
 import {
   BENCH_PREFIX,
+  BENCH_RATES,
+  PICK_UNANSWERED,
   SELLERS,
   SELLER_BATCH,
   benchCountryCodes,
   benchCountryName,
+  benchRowFacts,
   benchSellerEmail,
+  createBenchFacts,
   createMarket,
   deleteCountries,
   freeScratchCode,
   isBenchSellerEmail,
   must,
+  removeBenchFacts,
   runSellerStart,
   seedPlan,
+  type BenchFacts,
 } from "./feed-bench-market";
 import { proveKeys, type AskKey } from "./e2e-migration-preflight";
 import { describeRuns, gateEnv, waitForQuiet, yieldWatcher, YieldError } from "./staging-gate";
@@ -96,6 +102,47 @@ export const SHAPE_NAMES = [
 ] as const;
 export type ShapeName = (typeof SHAPE_NAMES)[number];
 
+/**
+ * Cursor stage 5 (C5A, contract 10; ruling 4, S1528) — the find engine's shapes, each a `find_page` page
+ * but the last, a `find_count`, timed inside the database by `find_bench` as `feed_bench` times
+ * `feed_page`. The bars are the approved plan's measures table, at the 95th percentile: browse with
+ * filters and sort 100 ms, the count for "Show N listings" 150 ms.
+ */
+export const FIND_PAGE_TARGET_P95_MS = 100;
+export const FIND_COUNT_TARGET_P95_MS = 150;
+/** A find shape's bar: the count's, or a page's. */
+export const findBarOf = (name: string): number =>
+  name === "count" ? FIND_COUNT_TARGET_P95_MS : FIND_PAGE_TARGET_P95_MS;
+export const FIND_SHAPE_NAMES = [
+  "one list filter",
+  "three filters",
+  "number range",
+  "price range, across currencies",
+  "sort best",
+  "sort new",
+  "sort price low",
+  "sort price high",
+  "no match",
+  "count",
+] as const;
+export type FindShapeName = (typeof FIND_SHAPE_NAMES)[number];
+
+/** The find shapes' misses, one line each; empty when every shape met its bar and answered. */
+export function findVerdict(shapes: ShapeResult[]): string[] {
+  const lines: string[] = FIND_SHAPE_NAMES.filter(
+    (name) => !shapes.some((s) => s.name === name),
+  ).map((name) => `NOT MEASURED: "${name}"`);
+  for (const s of shapes) {
+    const bar = findBarOf(s.name);
+    if (s.p95 > bar) {
+      lines.push(`MISS: "${s.name}" p95 ${s.p95.toFixed(2)} ms > ${bar} ms`);
+    }
+    const wrong = s.name === "no match" ? s.cards !== 0 : s.cards < 1;
+    if (wrong) lines.push(`MISS: "${s.name}" answered ${s.cards}`);
+  }
+  return lines;
+}
+
 /** INC-1228 — the shapes of SHAPE_NAMES a run did not measure. */
 function unmeasured(shapes: ShapeResult[]): string[] {
   return SHAPE_NAMES.filter((name) => !shapes.some((s) => s.name === name));
@@ -146,6 +193,25 @@ export interface StatusInput {
   shapes: ShapeResult[];
   /** The first shape's page size; null when it was not measured (INC-1228). */
   bytes: number | null;
+  /** The find shapes timed (C5A); absent on a run that never reached the measure. */
+  find?: ShapeResult[];
+}
+
+function findSection(shapes: ShapeResult[]): string[] {
+  return [
+    "",
+    "| Find shape | Runs | p50 ms | p95 ms | Max ms | Answered | Bar ms |",
+    "| --- | --- | --- | --- | --- | --- | --- |",
+    ...shapes.map(
+      (s) =>
+        `| ${s.name} | ${s.runs} | ${s.p50.toFixed(2)} | ${s.p95.toFixed(2)} | ${s.max.toFixed(2)} | ${s.cards} | ${findBarOf(s.name)} |`,
+    ),
+    "",
+    ...FIND_SHAPE_NAMES.filter((name) => !shapes.some((s) => s.name === name)).map(
+      (name) => `- Not measured: "${name}"`,
+    ),
+    "- The find shapes are timed inside the database by find_bench, as feed_bench times feed_page.",
+  ];
 }
 
 export function renderStatus(input: StatusInput): string {
@@ -175,6 +241,7 @@ export function renderStatus(input: StatusInput): string {
     `- Page size (all categories, everywhere): ${input.bytes === null ? "not measured" : `${input.bytes} bytes`} (target ≤ 30720)`,
     "- Targets (D101 §5, DEC-166): p95 ≤ 50 ms per shape; one page ≤ 30,720 bytes.",
     "- Not measured here: the cached first page's time to first byte (≤ 100 ms) needs the published site; the first page on slow 3G (≤ 1.5 s) needs a browser.",
+    ...(input.find === undefined ? [] : findSection(input.find)),
     "",
   ].join("\n");
 }
@@ -346,6 +413,8 @@ async function deleteSellers(db: Db, ids: string[]): Promise<void> {
 export async function removeBench(db: Db, prefix: string, run?: string): Promise<void> {
   await deleteListingsLike(db, prefix);
   await deleteCategoriesLike(db, prefix);
+  // after the categories (their links) and the listings (their prices)
+  await removeBenchFacts(db, prefix);
   await deleteSellers(db, await benchSellerIds(db, run === undefined ? "" : runSellerStart(run)));
   const codes = await benchCountryCodes(db, prefix);
   await deleteLocationsLike(db, prefix);
@@ -500,6 +569,8 @@ export interface Seeded {
   leaves: string[];
   cities: string[];
   emptyCity: string;
+  /** The scratch properties and currencies every row answers and is priced in. */
+  facts: BenchFacts;
 }
 
 /**
@@ -597,8 +668,10 @@ export async function seedBench(
     if (i === 1) emptyCity = await insertPlace(db, `${P}-cempty`, "city", r, r, market);
   }
 
+  const facts = await createBenchFacts(db, P, market, tops);
   const now = Date.now();
   const row = (g: number, cat: string, loc: string, minutesAgo: number) => ({
+    ...benchRowFacts(facts, g),
     seller_id: sellerOf(g),
     category_id: cat,
     location_id: loc,
@@ -637,8 +710,13 @@ export async function seedBench(
   }
   await flush();
   progress.insertSeconds = (Date.now() - progress.insertStart) / 1000;
+  // the sizes the find engine picks its smallest filter by, for this run's properties alone
+  must(
+    await db.rpc("facet_sizes_rebuild", { p_only: Object.values(facts.keys) }),
+    "count bench facets",
+  );
   progress.seedSeconds = (Date.now() - progress.seedStart) / 1000;
-  return { anchor, tops, leaves, cities, emptyCity };
+  return { anchor, tops, leaves, cities, emptyCity, facts };
 }
 
 /** What the measure has timed so far (a failure part-way keeps the shapes already timed). */
@@ -697,6 +775,73 @@ export async function measureBench(
     ) as BenchAnswer;
     if (name === SHAPE_NAMES[0]) out.bytes = answer.bytes;
     out.shapes.push({ name, ...summarise(answer.ms.slice(WARMUP)), cards: answer.cards });
+  }
+}
+
+/** Each find shape's category, place and description over the seeded rows. */
+function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string | null, object]> {
+  const { anchor, tops, facts } = seeded;
+  const { pick, many, size } = facts.keys;
+  const top = tops[4] ?? null;
+  const [currency] = facts.currencies;
+  // prices 100 to 200 of the reference currency, written in the first scratch currency
+  const rate = BENCH_RATES[0] ?? 1;
+  const price = { min: 100 * rate, max: 200 * rate, cur: currency };
+  const list = { k: pick, v: "a" };
+  return {
+    "one list filter": [top, anchor, { f: [list] }],
+    "three filters": [
+      top,
+      anchor,
+      { f: [list, { k: many, v: "x" }, { k: size, min: 100, max: 600 }] },
+    ],
+    "number range": [top, anchor, { f: [{ k: size, min: 100, max: 200 }] }],
+    "price range, across currencies": [null, null, { price }],
+    "sort best": [null, null, { sort: "best" }],
+    "sort new": [null, null, { sort: "new" }],
+    "sort price low": [null, null, { sort: "price_asc" }],
+    "sort price high": [null, null, { sort: "price_desc" }],
+    "no match": [top, anchor, { f: [{ k: pick, v: PICK_UNANSWERED }] }],
+    count: [null, null, { f: [list] }],
+  };
+}
+
+/**
+ * The find measure (ruling 4): each of `names` timed `runs` times inside the database by `find_bench`,
+ * one run a call (ruling 5), into `out`; a shape's answer is the last page's number of cards, or the
+ * count (-1 when the count is not answered).
+ */
+export async function measureFind(
+  db: Db,
+  seeded: Seeded,
+  names: readonly FindShapeName[],
+  runs: number,
+  checkGate: () => Promise<void>,
+  out: ShapeResult[],
+): Promise<void> {
+  const plan = findPlan(seeded);
+  for (const name of names) {
+    const [p_category_id, p_location_id, p_find] = plan[name];
+    await checkGate();
+    // one run a call (ruling 5, S1529): the service role's requests run under the authenticator's statement
+    // timeout (8 s on ethio-staging), so a call's work never grows with the number of runs
+    const ms: number[] = [];
+    let cards = 0;
+    for (let run = 0; run < runs; run++) {
+      const answer = must(
+        await db.rpc("find_bench", {
+          p_category_id,
+          p_location_id,
+          p_find,
+          p_count: name === "count",
+          p_runs: 1,
+        }),
+        `find_bench ${name}`,
+      ) as { ms: number[]; cards: number };
+      ms.push(...answer.ms);
+      cards = answer.cards;
+    }
+    out.push({ name, ...summarise(ms.slice(WARMUP)), cards });
   }
 }
 
@@ -814,6 +959,7 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
   let leftovers = 0;
   // The measure writes into this as each shape lands, so a run that fails part-way keeps what it timed.
   const measured: Measured = { shapes: [], bytes: null };
+  const found: ShapeResult[] = [];
   let failure: string | undefined;
   let yielded: string | undefined;
 
@@ -827,6 +973,7 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
     // 5. Measure.
     await checkGate();
     await measureBench(db, seededRows, SHAPE_NAMES, RUNS, checkGate, measured);
+    await measureFind(db, seededRows, FIND_SHAPE_NAMES, RUNS, checkGate, found);
   } catch (error) {
     if (error instanceof YieldError) yielded = error.message;
     else failure = errorText(error);
@@ -850,14 +997,13 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
 
   // 7. Status.
   const judged = verdict(measured.shapes, measured.bytes, leftovers);
+  const misses = findVerdict(found);
+  const pass = judged.pass && misses.length === 0;
+  const lines = pass
+    ? judged.lines
+    : [...judged.lines.filter((line) => !line.startsWith("PASS")), ...misses];
   const outcome =
-    failure !== undefined
-      ? "FAILED"
-      : yielded !== undefined
-        ? "YIELDED"
-        : judged.pass
-          ? "PASS"
-          : "MISS";
+    failure !== undefined ? "FAILED" : yielded !== undefined ? "YIELDED" : pass ? "PASS" : "MISS";
   mkdirSync("docs/tracking", { recursive: true });
   writeFileSync(
     STATUS_PATH,
@@ -878,11 +1024,12 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
       free: progress.free,
       shapes: measured.shapes,
       bytes: measured.bytes,
+      find: found,
     }),
   );
   if (failure !== undefined) console.log(`::error::feed-bench FAILED: ${failure.split("\n")[0]}`);
   if (yielded !== undefined) console.log(`::error::feed-bench YIELDED: ${yielded}`);
-  for (const line of judged.lines) console.log(line);
+  for (const line of lines) console.log(line);
   return outcome === "PASS" ? 0 : 1;
 }
 

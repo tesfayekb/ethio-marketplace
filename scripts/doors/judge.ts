@@ -8,6 +8,7 @@ import { OPEN_RULE_KINDS, openRuleFindings, type OpenRuleEvidence } from "./open
 import { REGISTER_KINDS, registerFindings, type RegisterEvidence } from "./permission-register";
 import { STAFF_RULE_KINDS, staffRuleFindings, type StaffRuleEvidence } from "./staff-rules";
 import { browserCallable, type DoorRow } from "./rows";
+import { literalRefusals, unreadRefusal } from "./refusals";
 
 /**
  * Foundations 1 (DEC-333) — THE JUDGEMENT of the manifest against the rows.
@@ -29,7 +30,8 @@ import { browserCallable, type DoorRow } from "./rows";
  *                          that the line lacks (cursor-bundle-7c, INC-1301);
  * - callee-unread          a body on the door's chain whose refusals the
  *                          judge cannot read: a door_refuse without a literal
- *                          code, or dynamic SQL (EXECUTE);
+ *                          code, a door_refused whose code is no literal and no
+ *                          SQLERRM (refusals.ts), or dynamic SQL (EXECUTE);
  * - grant-unseen           a dynamic GRANT the static reader could not resolve;
  * - grant-without-caller   a browser grant nothing in the tree calls by name;
  * - scope-mode-missing     a staff body whose p_scope_mode (or country
@@ -132,12 +134,11 @@ function isStaff(line: ManifestLine): boolean {
   return line.class === "staff" || line.class === "staff-reader";
 }
 
-const REFUSED_CODE = /\bdoor_refuse\s*\(\s*'([A-Za-z]+)'/g;
-const UNREAD_REFUSAL = /\bdoor_refuse\s*\(\s*(?!')/;
-
-/** The literal codes a body refuses with. */
+/** The literal codes a body refuses with, raised or returned (refusals.ts, the one reader; INC-1903). */
 function refusedCodes(body: string): string[] {
-  return [...body.matchAll(REFUSED_CODE)].map((match) => match[1] ?? "");
+  return literalRefusals(body)
+    .map((refusal) => refusal.code)
+    .filter((code) => /^[A-Za-z]+$/.test(code));
 }
 
 export { rowIndex, type RowIndex };
@@ -162,7 +163,7 @@ export function calleeReach(row: DoorRow, index: RowIndex): CalleeReach {
   const unread: string[] = [];
   const computed: string[] = [];
   for (const { row: next, text } of walkChain(row, index)) {
-    if (UNREAD_REFUSAL.test(text) || DYNAMIC_SQL.test(text)) unread.push(next.key);
+    if (unreadRefusal(text) || DYNAMIC_SQL.test(text)) unread.push(next.key);
     if (next.computed === true) computed.push(next.key);
     if (next !== row)
       for (const code of new Set(refusedCodes(text)))
@@ -204,7 +205,7 @@ function codeFindings(row: DoorRow, line: ManifestLine, index: RowIndex): Findin
     found.push({
       kind: "callee-unread",
       key: row.key,
-      what: `${reach.unread.join(", ")} refuses or runs SQL the judge cannot read (a door_refuse without a literal code, or EXECUTE)`,
+      what: `${reach.unread.join(", ")} refuses or runs SQL the judge cannot read (a door_refuse or door_refused without a literal code, or EXECUTE)`,
       where: row.where,
     });
   return found;

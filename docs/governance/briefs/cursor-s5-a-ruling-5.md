@@ -1,0 +1,28 @@
+RULING — cursor-s5-a, stop 5: file 13 applied; the bench calls find_bench one run at a time. Base: cursor/s5-a 641ff501d70e030871a4c8b23ef38dddd86d81d7
+
+**MODEL — Claude Sonnet 5.5, in the same Cursor chat.**
+
+RED LAW: rule 00's THE RED LAW governs every push from here, as ruling 2 said.
+
+READ BY THE SUPERVISOR before this ruling: the stop report `docs/governance/reports/cursor-s5-a.stop-5.md` at 641ff501d; file 13, `supabase/migrations/20261223050400_d81d8e25-abd6-4152-a22e-3ee275a9fa84.sql`, whole (sha256 4407d190966398c3bc1c8e1e561946be9bdc7a7bd5f6565c3a372261877536c0): its pre-checks equal ethio-staging's live bodies, `find_ids`' change against its previous body is the walk's and the exact set's queries alone, `find_passing` holds the old body of `find_passes` over a set, and the proof writes scratch rows only under its sentinel; the bench commit 7c21da095 is byte-equal to ruling 4's patch; on ethio-staging, `pg_roles`: `authenticator` carries `statement_timeout=8s`, `service_role` carries no setting, so a request made with the service role runs under the 8 s of the authenticator's session; `find_bench` loops over its runs inside one statement, `FOR i IN 1..p_runs LOOP` (`supabase/migrations/20261223050400_d81d8e25-abd6-4152-a22e-3ee275a9fa84.sql:255`), and `measureFind` (`scripts/feed-bench.ts:814`) asks it for all of a shape's runs at once.
+
+DECISIONS
+1. Stop 5 is accepted. File 13 is applied on ethio-staging by the supervisor's connector and read back: the mark 20261223070000, the md5 of `find_passing`, `find_passes`, `find_ids` and `find_bench` as the file names them, executable by the service role alone, scratch rows 0. The local preflight now passes.
+2. Your question is right, and the answer is the timeout: one call of `find_bench` with all of a shape's runs would take, at the first bench's speeds, about 9 to 15 s for "no match" and the count, past the 8 s. So the bench calls `find_bench` once a run. The package's `cursor-s5-a-ruling-5-bench.patch` (built and proven by the supervisor on 641ff501d; its sha256 in the carrier) changes `measureFind` to ask `find_bench` with `p_runs` 1 for each run, keeping the warm-up and the summary as they are, and FB-15 (`scripts/feed-bench.test.ts:368`) to assert one call a run, each with one run. The migration file does not change: `find_bench` keeps its bounds. Apply the patch by `git apply` as its own commit. A patch that does not apply is a STOP.
+3. Then `bunx vitest run scripts/feed-bench.test.ts` and `bun run checks`; push once (the pull request stays a draft) and stop: STOP 6, with no migration, its report the push's sha and its checks line. The supervisor reads that push's CI run; the operator then runs Feed bench on `cursor/s5-a`; ruling 6 judges contract 10 inside the database, sets W, M and K, and sends the brief's last steps (STEP 7, the OWED RUN, STEP 8), with the pull request made ready before the final push, so that push's run runs the browser lanes.
+
+OWED RUN: this ruling changes no helper under `e2e/helpers/`; the brief's OWED RUN comes with ruling 6, after the bench.
+
+SEEDED GATES: none — FB-15 is a unit test of the bench's calls over a planted client; it reads no dial and no feature switch.
+
+THE NIGHTLY: unchanged from ruling 2: until this lane merges, the Nightly E2E's lint step reads ethio-staging's new lint `filter_rank_on_unfilterable_type`, which dev's `scripts/security-lints-baseline.json` lacks, so that step is red for the window; it is expected and closes with the merge.
+
+READERS scripts/feed-bench.ts: as ruling 4 named them; `.github/workflows/feed-bench.yml` runs it, unchanged; `e2e/feed-bench-path.spec.ts` (FBP-1) times the feed by `measureBench`, never `measureFind`, so it is unchanged; `e2e/helpers/scratch-market-rows.ts` names the bench's clean-up in a comment; `scripts/conformance/ci-deadlines.test.ts` reads `GATE_WAIT_MINUTES` and `RUN_ALLOWANCE_MINUTES`, unchanged (one run a call adds about half a minute of round trips in all, ESTIMATE, to a run that took 35 minutes against the job's 78); `scripts/conformance/non-null-allowlist.txt` and `scripts/conformance/vendor-seams-allowlist.txt` keep their lines for the file, read by `scripts/conformance/non-null.test.ts` and `scripts/conformance/vendor-seams.test.ts` (the patch adds no non-null assertion and no vendor use; both ran in the pre-send gate); `scripts/e2e-select.ts` maps the file to `e2e/feed-bench-path.spec.ts`; `scripts/feed-bench-market.ts` imports its `Db` type, unchanged.
+
+READERS scripts/security-lints-baseline.json: unchanged from ruling 2: `scripts/security-lints.ts` reads it and `scripts/security-lints.test.ts` (its SLB-9) holds the same list of lint names; this ruling adds no lint.
+
+RULES CODE: the package's patch alone; the executor writes no other code from this ruling.
+
+NUMBERS: none. No INC or DEC is assigned by this ruling.
+
+CHECKED (cursor, base 641ff501d, head 641ff501d+edits): `259 test files run, Tests  1464 passed (1464);bun run checks --no-tests: checks: 37 PASS · 0 FAIL · 32 NOT RUN · 724s · --no-test;Semgrep OK (pinned 1.179.0, 2 changed files, no ERROR);covers: the bench's find calls, one run a call (scripts/feed-bench.ts, FB-15)`; also: on ethio-staging, file 13 applied by the connector and read back, and `pg_roles` read (authenticator statement_timeout=8s, service_role none); gate/job-read.py on the lane's run https://github.com/tesfayekb/ethio-marketplace/actions/runs/51257125110 (its one red the staging preflight for file 13, since applied); the patch `cursor-s5-a-ruling-5-bench.patch` applies by plain `git apply --check` on a fresh worktree of 641ff501d.

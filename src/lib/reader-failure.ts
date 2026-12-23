@@ -81,6 +81,7 @@ const REFUSAL_STATUS: Readonly<Record<string, number>> = {
   listingChanged: 409,
   listingNotEditable: 409,
   listingRemoved: 409,
+  noRate: 409,
   notADraft: 409,
   notCopied: 409,
   notDraft: 409,

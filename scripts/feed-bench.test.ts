@@ -8,15 +8,19 @@ import { SCRATCH_USER_DOMAIN } from "../e2e/helpers/scratch";
 import { capturedKeyAnswers, type AskKey } from "./e2e-migration-preflight";
 import {
   BATCH,
+  FIND_SHAPE_NAMES,
   GATE_WAIT_MINUTES,
   STAGING_REF,
   HOT,
   LISTINGS,
+  WARMUP,
   baselineLevel,
   benchTier,
+  findVerdict,
   isStatementTimeout,
   levelMix,
   main,
+  measureFind,
   nearestRank,
   removeBench,
   renderStatus,
@@ -28,6 +32,9 @@ import {
 import {
   SELLERS,
   benchCountryName,
+  benchCurrencyCodes,
+  benchKeys,
+  benchRowFacts,
   benchSellerEmail,
   createMarket,
   isBenchCountry,
@@ -337,6 +344,107 @@ describe("the bench's scratch market (INC-1519)", () => {
       paid_levels: false,
     });
     expect(refused.error?.message).toBe("badValue:country");
+  });
+});
+
+/** A planted client that records each rpc and answers a page of one card, or a count. */
+/** `find_bench` as the database answers it: each run's milliseconds, the last page's cards or the count. */
+function answeringClient(calls: Array<[string, Record<string, unknown>]>, count: number | null) {
+  return {
+    rpc: async (name: string, args: Record<string, unknown>) => {
+      calls.push([name, args]);
+      const find = args["p_find"] as { f?: Array<{ v?: string }> };
+      const runs = args["p_runs"] as number;
+      const cards = args["p_count"] ? (count ?? -1) : find.f?.[0]?.v === "z" ? 0 : 1;
+      return { data: { ms: Array.from({ length: runs }, () => 5), cards }, error: null };
+    },
+  };
+}
+
+describe("the find engine's shapes (cursor stage 5, contract 10)", () => {
+  const facts = { keys: benchKeys("e2e-bench-x"), currencies: benchCurrencyCodes("QM") };
+  const seeded = { anchor: "a", tops: ["0", "1", "2", "3", "4"], facts };
+
+  it("FB-15 each find shape is timed inside the database by find_bench against the plan's bar (100 ms a page, 150 ms the count) and written with it; a miss, an unanswered count or a matched no-match is named", async () => {
+    const calls: Array<[string, Record<string, unknown>]> = [];
+    const found: ShapeResult[] = [];
+    await measureFind(
+      answeringClient(calls, 7) as never,
+      { ...seeded, leaves: [], cities: [], emptyCity: "" },
+      FIND_SHAPE_NAMES,
+      WARMUP + 1,
+      async () => {},
+      found,
+    );
+    expect(found.map((shape) => shape.name)).toEqual([...FIND_SHAPE_NAMES]);
+    // one run a call: a call's work never grows with the runs (the service role's statement timeout; S1529)
+    expect(calls).toHaveLength(FIND_SHAPE_NAMES.length * (WARMUP + 1));
+    expect(calls.every(([name, args]) => name === "find_bench" && args["p_runs"] === 1)).toBe(true);
+    expect(calls.filter(([, args]) => args["p_count"] === true)).toHaveLength(WARMUP + 1);
+    expect(findVerdict(found)).toEqual([]);
+    const text = renderStatus({
+      runUrl: "local",
+      runSha: "local",
+      timestamp: "2026-12-22T00:00:00.000Z",
+      outcome: "PASS",
+      seeded: 1,
+      seedSeconds: 1,
+      sellerSeconds: 1,
+      insertSeconds: 1,
+      cleanupSeconds: 1,
+      leftovers: 0,
+      sellers: 1,
+      market: "QM",
+      free: 1,
+      shapes: six(),
+      bytes: 1,
+      find: found,
+    });
+    expect(text).toContain("| one list filter | 1 | 5.00 | 5.00 | 5.00 | 1 | 100 |");
+    expect(text).toContain("| count | 1 | 5.00 | 5.00 | 5.00 | 7 | 150 |");
+
+    const planted = found.map((shape) =>
+      shape.name === "no match"
+        ? { ...shape, cards: 1 }
+        : shape.name === "count"
+          ? { ...shape, cards: -1, p95: 150.5 }
+          : shape.name === "sort new"
+            ? { ...shape, p95: 100.5 }
+            : shape.name === "sort best"
+              ? { ...shape, p95: 149 }
+              : shape,
+    );
+    expect(findVerdict(planted.slice(1))).toEqual([
+      'NOT MEASURED: "one list filter"',
+      'MISS: "sort best" p95 149.00 ms > 100 ms',
+      'MISS: "sort new" p95 100.50 ms > 100 ms',
+      'MISS: "no match" answered 1',
+      'MISS: "count" p95 150.50 ms > 150 ms',
+      'MISS: "count" answered -1',
+    ]);
+    // the count is judged by its own bar: 149 ms passes it
+    const slowCount: ShapeResult = { name: "count", runs: 1, p50: 5, p95: 149, max: 5, cards: 7 };
+    expect(findVerdict([slowCount])).toEqual(
+      FIND_SHAPE_NAMES.slice(0, -1).map((name) => `NOT MEASURED: "${name}"`),
+    );
+  });
+
+  it("FB-16 every row answers the three properties and is priced a third each in three scratch currencies", () => {
+    expect(facts.currencies).toEqual(["QMQ", "QMJ", "QMV"]);
+    expect(Object.values(facts.keys)).toEqual([
+      "e2e_bench_x_pick",
+      "e2e_bench_x_many",
+      "e2e_bench_x_size",
+    ]);
+    const rows = Array.from({ length: 3000 }, (_, i) => benchRowFacts(facts, i + 1));
+    for (const code of facts.currencies)
+      expect(rows.filter((row) => row.price_currency === code)).toHaveLength(1000);
+    expect(benchRowFacts(facts, 1)).toEqual({
+      price_mode: "fixed",
+      price_amount: 2 * 50,
+      price_currency: "QMJ",
+      attributes: { e2e_bench_x_pick: "b", e2e_bench_x_many: ["w"], e2e_bench_x_size: 1 },
+    });
   });
 });
 

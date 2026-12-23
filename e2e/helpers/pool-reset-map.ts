@@ -72,6 +72,8 @@ export const POOL_EXEMPT_TABLES = {
   listing_questions:
     "EXEMPT — asker_id rows cascade with the account; questions are proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x1)",
   entity_translations: "updated_by / approved_by are attribution",
+  fx_hand_rates:
+    "EXEMPT — attribution: a hand rate stays when its setter's account is reset (cursor-s5-a)",
   location_import_revisions: "created_by is attribution on import history",
   listing_photo_changes:
     "reviewed_by is attribution on a review; the account's own changes cascade with its listings (bundle 13 turn 10)",

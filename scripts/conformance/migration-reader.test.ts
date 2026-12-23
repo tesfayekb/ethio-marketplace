@@ -336,6 +336,9 @@ describe("a body built at run time is computed (INC-1083)", () => {
           .map(([name]) => name)
           .sort(),
       ).toEqual([
+        "admin_commit_attribute_import",
+        "admin_undo_attribute_import",
+        "admin_undo_category_import",
         "attr_import_plan",
         "cat_import_plan",
         "loc_import_plan",

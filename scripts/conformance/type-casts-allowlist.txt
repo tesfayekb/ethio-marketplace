@@ -72,7 +72,6 @@ src/i18n/provider.tsx (2) | the double cast was written before the rule was judg
 src/lib/schemas/imports.ts (1) | the double cast was written before the rule was judged; it is narrowed with a shape guard when the file is next changed | INC-1239
 src/routes/api/attributes.options.test.ts (1) | the double cast was written before the rule was judged; it is narrowed with a shape guard when the file is next changed | INC-1239
 src/routes/api/categories.tree.test.ts (1) | the double cast was written before the rule was judged; it is narrowed with a shape guard when the file is next changed | INC-1239
-src/routes/api/feed.test.ts (1) | the double cast was written before the rule was judged; it is narrowed with a shape guard when the file is next changed | INC-1239
 src/routes/api/i18n.lang.test.ts (1) | the double cast was written before the rule was judged; it is narrowed with a shape guard when the file is next changed | INC-1239
 src/routes/api/listings/alias.test.ts (1) | the double cast was written before the rule was judged; it is narrowed with a shape guard when the file is next changed | INC-1239
 src/routes/api/listings/assist.test.ts (1) | the double cast was written before the rule was judged; it is narrowed with a shape guard when the file is next changed | INC-1239

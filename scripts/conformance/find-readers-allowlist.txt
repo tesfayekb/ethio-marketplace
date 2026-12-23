@@ -1,0 +1,5 @@
+# FRD-2 (scripts/conformance/find-readers.test.ts): functions that build a card of their own besides
+# listing_cards. `function | reason | until`.
+my_listings | the owner's own rows: the status, draft and review fields no public card carries | DEC-928
+my_listing | the owner's one row, the same fields | DEC-928
+my_saved_listings | the saver's list: savedAt and the unavailable form | DEC-928

@@ -26,6 +26,8 @@ admin_delete_role(uuid) | staff | Writes role_permissions, roles; rejects caller
 admin_discard_legal_draft(uuid) | staff | Writes legal_versions, audit_log; rejects callers lacking legal:edit before its mutations
 admin_edit_listing(uuid,jsonb,text,text) | staff | Writes listings, listing_photos, listing_revisions, audit_log, seller_notices; rejects callers lacking listings:enforce before its mutations
 admin_export_legal_acceptances(uuid,timestamp with time zone,uuid,integer) | staff | Writes audit_log; rejects callers lacking legal:export before its mutations
+admin_fx_hand_clear(character) | staff | Writes fx_hand_rates, audit_log; rejects callers lacking packages:update before its mutations
+admin_fx_hand_set(character,numeric,text) | staff | Writes fx_hand_rates, audit_log; rejects callers lacking packages:update before its mutations
 admin_import_translation_terms(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
 admin_import_translations(text,jsonb) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:update before its mutations
 admin_link_attribute(uuid,uuid,boolean,boolean,integer,text[],jsonb,jsonb) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
