@@ -46,10 +46,12 @@ export function findWord(
 }
 
 type PriceRow = Extract<TableFilter, { kind: "price" }>;
+/** A row a filters' answer can ask for: a choice, a yes/no or a number range. */
+export type FindRow = Extract<TableFilter, { kind: "select" | "switch" | "range" }>;
 
 /** The parts a find bar takes, as the find holds them. */
 export interface FindRows {
-  rows: TableFilter[];
+  rows: FindRow[];
   /** Absent when the category has no price or no currency is offered. */
   price?: PriceRow;
   photos: TableSwitchFilter;
@@ -129,7 +131,7 @@ function withPrice(find: FindSpec, price: FindSpec["price"]): FindSpec {
 function rowOf(
   filter: FindFilterAnswer,
   { find, language, onFind }: FindRowsInput,
-): TableFilter | null {
+): FindRow | null {
   // A key the address cannot write is a filter nobody can ask for.
   if (!isParamWord(filter.key)) return null;
   const key = filter.key;
