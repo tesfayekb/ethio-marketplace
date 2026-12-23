@@ -402,7 +402,8 @@ The final code push, `54f853cf9`: run 51396803301 (the pull request ready, the b
   green lanes and the repeat lane; the per-test counts of §5 are local.
 - The four screening lines of §11 were not compared with `dev`'s own census: the command for it carried `git -C`, the
   hook refused it (rule 50), and it was not retried.
-- `bun run checks` leaves 30 steps NOT RUN (§5); CI ran them.
+- `bun run checks` leaves 30 steps NOT RUN (§5). CI's jobs for them are green, except the promote steps, which do not
+  run on a pull request.
 - The first MAJOR of §13 was found by reading; it was not executed (no SQL may be run here outside the proofs).
 - The find shapes are measured on the bench's scratch market of 100,500 ads, not on production's mix.
 - The production apply has not happened; file 4's backfill duration on production is unmeasured.
