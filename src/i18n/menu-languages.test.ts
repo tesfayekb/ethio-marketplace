@@ -65,8 +65,11 @@ describe("menuLanguages (LWM part 3)", () => {
 
   it("MNL-7 countries that are missing or are not a list are none: offered everywhere", () => {
     const absent = row("ee", 0);
-    const malformed = { ...row("ff", 1), country_codes: "XA" } as unknown as PublicLanguage;
-    const empty = { ...row("gg", 2), country_codes: null } as unknown as PublicLanguage;
+    const malformed = row("ff", 1);
+    const empty = row("gg", 2);
+    // Plant malformed runtime answers without claiming they satisfy the reader's type.
+    Reflect.set(malformed, "country_codes", "XA");
+    Reflect.set(empty, "country_codes", null);
     expect(codes(menuLanguages([absent, malformed, empty], SECOND_MARKET, "zz"))).toEqual([
       "ee",
       "ff",
