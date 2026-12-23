@@ -377,11 +377,10 @@ describe("the find engine's shapes (cursor stage 5, contract 10)", () => {
       found,
     );
     expect(found.map((shape) => shape.name)).toEqual([...FIND_SHAPE_NAMES]);
-    expect(calls).toHaveLength(FIND_SHAPE_NAMES.length);
-    expect(
-      calls.every(([name, args]) => name === "find_bench" && args["p_runs"] === WARMUP + 1),
-    ).toBe(true);
-    expect(calls.filter(([, args]) => args["p_count"] === true)).toHaveLength(1);
+    // one run a call: a call's work never grows with the runs (the service role's statement timeout; S1529)
+    expect(calls).toHaveLength(FIND_SHAPE_NAMES.length * (WARMUP + 1));
+    expect(calls.every(([name, args]) => name === "find_bench" && args["p_runs"] === 1)).toBe(true);
+    expect(calls.filter(([, args]) => args["p_count"] === true)).toHaveLength(WARMUP + 1);
     expect(findVerdict(found)).toEqual([]);
     const text = renderStatus({
       runUrl: "local",

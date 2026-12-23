@@ -808,8 +808,8 @@ function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string 
 
 /**
  * The find measure (ruling 4): each of `names` timed `runs` times inside the database by `find_bench`,
- * into `out`; a shape's answer is the last page's number of cards, or the count (-1 when the count is
- * not answered).
+ * one run a call (ruling 5), into `out`; a shape's answer is the last page's number of cards, or the
+ * count (-1 when the count is not answered).
  */
 export async function measureFind(
   db: Db,
@@ -823,17 +823,25 @@ export async function measureFind(
   for (const name of names) {
     const [p_category_id, p_location_id, p_find] = plan[name];
     await checkGate();
-    const answer = must(
-      await db.rpc("find_bench", {
-        p_category_id,
-        p_location_id,
-        p_find,
-        p_count: name === "count",
-        p_runs: runs,
-      }),
-      `find_bench ${name}`,
-    ) as { ms: number[]; cards: number };
-    out.push({ name, ...summarise(answer.ms.slice(WARMUP)), cards: answer.cards });
+    // one run a call (ruling 5, S1529): the service role's requests run under the authenticator's statement
+    // timeout (8 s on ethio-staging), so a call's work never grows with the number of runs
+    const ms: number[] = [];
+    let cards = 0;
+    for (let run = 0; run < runs; run++) {
+      const answer = must(
+        await db.rpc("find_bench", {
+          p_category_id,
+          p_location_id,
+          p_find,
+          p_count: name === "count",
+          p_runs: 1,
+        }),
+        `find_bench ${name}`,
+      ) as { ms: number[]; cards: number };
+      ms.push(...answer.ms);
+      cards = answer.cards;
+    }
+    out.push({ name, ...summarise(ms.slice(WARMUP)), cards });
   }
 }
 
