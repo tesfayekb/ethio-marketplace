@@ -354,7 +354,8 @@ The base's run, from `ci-evidence`:
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51066287736
 ```
 
-This branch's runs before the final push, all as a draft (browser lanes skipped):
+This branch's runs before the final push, all as a draft (browser lanes skipped). No red of an earlier turn was left
+to fix:
 
 | Run | Commit | Verdict | Class and cause |
 | --- | --- | --- | --- |
@@ -366,13 +367,42 @@ This branch's runs before the final push, all as a draft (browser lanes skipped)
 | 51334326616 | ef4587f97 | success | |
 | 51354527230 | 42d001196 | success | |
 
-No re-run. The final push's run: (to be completed)
+The final code push, `54f853cf9`: run 51396803301 (the pull request ready, the browser lanes on).
+
+- Attempt 1, one red: `E2E lanes / Lane webkit`, class (b), infrastructure. `install-browser-deps.sh webkit` passed
+  its 1500 s deadline while still downloading system packages from the Ubuntu mirror (44 fetched between 17:46 and
+  18:08, then terminated). No test of that lane ran. The script is not a path of this lane. The merged `E2E` verdict
+  was red for it.
+- Re-run, once (rule 40, class (b)): `gh run rerun 51396803301 --failed`. Attempt 2: success.
+- Run 51396780860 on `42d001196`, started by `gh pr ready`, was cancelled by the push: class (d), no verdict.
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `54f853cf95036e6357aa9943e4e7ee28ee312353` (short `54f853c`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-23T18:28:50Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51396803301
+```
+
+`gh pr checks 252`: 46 pass, 0 fail, 2 skipping (`Promote to main`, `Lovable branch guard`).
+
+- Browser: every lane green. Flaky: 0. Errors outside any test: none. Repeat lane: 25 of 25 tests, `find.spec.ts`
+  and `feed-index.spec.ts` among them, six times each, retries 0.
+- Server errors (20 of 20 logs read): 4 messages off the allowlist, all
+  `screening-start screening job … refused transport` (rules 7, first 6, second 3, apply 1). They name the screening
+  job, which this lane does not change.
+- Bundle budget, on the merge with `dev` `de4b60884`: entry JS 215.8 / 217, CSS 22.4 / 24, `/admin/attributes`
+  341.9 / 343, `/admin/listings` 346.9 / 348, `/admin/listings_/$listingId_/edit` 441.3 / 442; `Bundle budget OK.`,
+  no NEAR note.
 
 ## 12. Limits
 
-- The browser lanes have not run in CI for this lane until the final push; FND and the owed specs ran locally only.
-- `bun run checks` leaves 30 steps NOT RUN (§5). A page's ceiling against the merge with `dev` is judged by CI's
-  budget job.
+- The lanes' logs print no passing test by name, so CI gives no per-test count for FND-1 to FND-10 beyond the
+  green lanes and the repeat lane; the per-test counts of §5 are local.
+- The four screening lines of §11 were not compared with `dev`'s own census: the command for it carried `git -C`, the
+  hook refused it (rule 50), and it was not retried.
+- `bun run checks` leaves 30 steps NOT RUN (§5); CI ran them.
 - The first MAJOR of §13 was found by reading; it was not executed (no SQL may be run here outside the proofs).
 - The find shapes are measured on the bench's scratch market of 100,500 ads, not on production's mix.
 - The production apply has not happened; file 4's backfill duration on production is unmeasured.
