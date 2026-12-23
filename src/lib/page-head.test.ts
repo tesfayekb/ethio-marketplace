@@ -12,7 +12,7 @@ afterEach(() => {
 });
 it("PGH-1 home base title and description keep exact English", () => {
   const { meta } = pageHead("head.home.title", "head.home.description");
-  expect(meta[0]).toEqual({ title: "ethio.com — Ethiopia's marketplace" });
+  expect(meta[0]).toEqual({ title: "ethio.com — Buy and sell" });
   expect(meta[1].content).toBe(
     "Browse listings from sellers near you. Free to post, free to browse.",
   );

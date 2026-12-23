@@ -2221,8 +2221,7 @@ export const enAdmin = {
   "admin.countries.field.name": "Name (English)",
   "admin.countries.field.unit": "Unit system",
   "admin.countries.field.currency": "Currency code",
-  "admin.countries.field.currencyHint":
-    "The ISO 4217 code, e.g. ETB. Leave empty where there is none.",
+  "admin.countries.field.currencyHint": "The ISO 4217 code. Leave empty where there is none.",
   "admin.countries.field.order": "Order",
   "admin.countries.action.edit": "Edit",
   "admin.countries.action.open": "Open this market",

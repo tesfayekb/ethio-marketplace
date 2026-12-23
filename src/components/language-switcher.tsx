@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button";
-import { compareCodes } from "@/lib/reader-locale";
 import { CutText } from "@/components/ui/cut-text";
 import { ChevronDown, Globe } from "lucide-react";
 
@@ -11,9 +10,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { useI18n } from "@/i18n";
+import { menuLanguages } from "@/i18n/menu-languages";
 import type { Language } from "@/i18n/types";
 import { cn } from "@/lib/utils";
 import { OPEN_CONTROL } from "@/components/shell/menu-row";
+import { useShell } from "@/components/shell-context";
 
 const LABEL_KEYS = {
   en: "language.english",
@@ -36,9 +37,14 @@ const SHORT_KEYS = {
  * `languages` table's public RLS SELECT: enabled_public OR is_base), ordered by
  * `sort`, labelled with the native name. A static list is exactly the bug: a
  * consumer of a gated list must read the gate.
+ *
+ * LWM part 3 — the menu's ROWS follow the country being looked at (the shell's
+ * `locationCountry`): `menuLanguages` alone decides them, and the language in
+ * use is always among them. The gate's whole list is narrowed nowhere else.
  */
 export function LanguageSwitcher({ className }: { className?: string }) {
   const { language, t, publicLanguages, setStar } = useI18n();
+  const { locationCountry } = useShell();
 
   const shortKey = SHORT_KEYS[language as keyof typeof SHORT_KEYS];
   const fullKey = LABEL_KEYS[language as keyof typeof LABEL_KEYS];
@@ -78,30 +84,28 @@ export function LanguageSwitcher({ className }: { className?: string }) {
       <DropdownMenuContent align="end">
         {/* D237 — one choice per device: the pick stars (localStorage + cookie,
             read by every tab and by SSR) and saves the account preference; no
-            separate star control. (sort, code) is the SAME ordering law the
-            admin roster applies (U4g-3, INC-099b); one row per language on ONE
-            line (U4i-4 (c), INC-123). */}
+            separate star control. `menuLanguages` gives the rows in (sort, code),
+            the SAME ordering law the admin roster applies (U4g-3, INC-099b); one
+            row per language on ONE line (U4i-4 (c), INC-123). */}
         <DropdownMenuRadioGroup
           value={language}
           onValueChange={(code) => setStar(code as Language)}
         >
-          {[...publicLanguages]
-            .sort((a, b) => a.sort - b.sort || compareCodes(a.code, b.code))
-            .map((row) => {
-              const key = LABEL_KEYS[row.code as keyof typeof LABEL_KEYS];
-              return (
-                <DropdownMenuRadioItem
-                  key={row.code}
-                  value={row.code}
-                  lang={row.code}
-                  data-testid={`language-option-${row.code}`}
-                  // D264 (turn F) — the menu's own row (LIST_ROW, 44 px to tap); the
-                  // current language's look comes from its checked state (INC-1027).
-                >
-                  <CutText className="flex-1" text={key ? t(key) : row.name_native} />
-                </DropdownMenuRadioItem>
-              );
-            })}
+          {menuLanguages(publicLanguages, locationCountry, language).map((row) => {
+            const key = LABEL_KEYS[row.code as keyof typeof LABEL_KEYS];
+            return (
+              <DropdownMenuRadioItem
+                key={row.code}
+                value={row.code}
+                lang={row.code}
+                data-testid={`language-option-${row.code}`}
+                // D264 (turn F) — the menu's own row (LIST_ROW, 44 px to tap); the
+                // current language's look comes from its checked state (INC-1027).
+              >
+                <CutText className="flex-1" text={key ? t(key) : row.name_native} />
+              </DropdownMenuRadioItem>
+            );
+          })}
         </DropdownMenuRadioGroup>
       </DropdownMenuContent>
     </DropdownMenu>

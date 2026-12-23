@@ -2062,7 +2062,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.countries.field.name": "ስም (እንግሊዝኛ)",
   "admin.countries.field.unit": "የመለኪያ ሥርዓት",
   "admin.countries.field.currency": "የገንዘብ ኮድ",
-  "admin.countries.field.currencyHint": "የISO 4217 ኮድ፣ ለምሳሌ ETB። ከሌለ ባዶ ይተዉት።",
+  "admin.countries.field.currencyHint": "የISO 4217 ኮድ። ከሌለ ባዶ ይተዉት።",
   "admin.countries.field.order": "ቅደም ተከተል",
   "admin.countries.action.edit": "አርትዕ",
   "admin.countries.action.open": "ይህን ገበያ ክፈት",
