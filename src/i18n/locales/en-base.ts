@@ -27,14 +27,13 @@ export const enBase = {
   "head.category.description": "Browse listings in this category from sellers near you.",
   "head.category.title": "Category",
   "head.home.description": "Browse listings from sellers near you. Free to post, free to browse.",
-  "head.home.title": "ethio.com — Ethiopia's marketplace",
+  "head.home.title": "ethio.com — Buy and sell",
   "head.legalAccept.description": "Accept the Terms of Service and the Privacy Policy.",
   "head.privacy.description":
     "The Privacy Policy of ethio.com, the version in force and the next one.",
   "head.publishing.description":
     "The publishing statement every seller certifies before an ad goes live.",
   "head.seller.description": "Ads by {name} on ethio.com.",
-  "head.site.description": "Ethiopia's marketplace — coming soon.",
   "head.site.pattern.title": "{name} — ethio.com",
   "head.terms.description":
     "The Terms of Service of ethio.com, the version in force and the next one.",
@@ -693,7 +692,7 @@ export const enBase = {
   "post.refusal.aliasTooSoon":
     "You changed your name recently. The next change is possible from {date}.",
   "post.refusal.businessEthio":
-    'A business name cannot contain "ethio" or "ኢትዮ"; it would look like ethio.com itself.',
+    'A business name cannot contain "ethio" in any spelling; it would look like ethio.com itself.',
   "post.refusal.businessReserved": "That business name belongs to a known brand or company.",
   "post.refusal.businessClaim": "That business name presents a known brand or company as yours.",
   "post.who.aliasLatinOnly": "Please use Latin letters (a–z) for your seller name.",

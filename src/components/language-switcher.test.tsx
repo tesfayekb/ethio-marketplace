@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { LanguageSwitcher } from "./language-switcher";
@@ -23,14 +23,51 @@ const publicLanguages = [
   { code: "en", name_en: "English", name_native: "English", rtl: false, sort: 0 },
 ];
 
+/**
+ * LWM part 3 — the menu's rows follow the country being looked at. Two made-up markets: `sw` is
+ * on record for the first alone, `ti` for both, `en` and `am` for none.
+ */
+const FIRST_MARKET = "XA";
+const SECOND_MARKET = "XB";
+const marketLanguages = publicLanguages.map((row) =>
+  row.code === "sw"
+    ? { ...row, country_codes: [FIRST_MARKET] }
+    : row.code === "ti"
+      ? { ...row, country_codes: [FIRST_MARKET, SECOND_MARKET] }
+      : row.code === "am"
+        ? { ...row, country_codes: [] }
+        : row,
+);
+
+const state: { language: string; country: string | null; rows: typeof marketLanguages } = {
+  language: "en",
+  country: null,
+  rows: publicLanguages,
+};
+
 vi.mock("@/i18n", () => ({
   useI18n: () => ({
     ...i18nStandIn(),
-    language: "en",
+    language: state.language,
     setLanguage: () => {},
-    publicLanguages,
+    publicLanguages: state.rows,
   }),
 }));
+
+vi.mock("@/components/shell-context", () => ({
+  useShell: () => ({ locationCountry: state.country }),
+}));
+
+beforeEach(() => {
+  state.language = "en";
+  state.country = null;
+  state.rows = publicLanguages;
+});
+
+async function offered(): Promise<Array<string | null>> {
+  await screen.findByTestId(`language-option-${state.language}`);
+  return screen.getAllByTestId(/^language-option-/).map((node) => node.getAttribute("data-testid"));
+}
 
 function openMenu() {
   const trigger = screen.getByTestId("language-switcher");
@@ -62,6 +99,56 @@ describe("LanguageSwitcher", () => {
       "language-option-en",
       "language-option-am",
       // sort ties break on the code: sw before ti.
+      "language-option-sw",
+      "language-option-ti",
+    ]);
+  });
+});
+
+describe("LanguageSwitcher — the rows follow the country looked at (LWM part 3)", () => {
+  it("LSM-1 a language is offered where it has no country on record or the country looked at is one of its own uf:S6a.12", async () => {
+    state.rows = marketLanguages;
+    state.country = SECOND_MARKET;
+    render(<LanguageSwitcher />);
+    openMenu();
+
+    // `sw` is on record for the other market alone; `ti` for this one; `en` and `am` for none.
+    expect(await offered()).toEqual([
+      "language-option-en",
+      "language-option-am",
+      "language-option-ti",
+    ]);
+    expect(screen.queryByTestId("language-option-sw")).toBeNull();
+  });
+
+  it("LSM-2 the language in use stays listed and checked in a country it is not on record for uf:S6a.12", async () => {
+    state.rows = marketLanguages;
+    state.country = SECOND_MARKET;
+    state.language = "sw";
+    render(<LanguageSwitcher />);
+    openMenu();
+
+    expect(await offered()).toEqual([
+      "language-option-en",
+      "language-option-am",
+      "language-option-sw",
+      "language-option-ti",
+    ]);
+    expect(screen.getByTestId("language-option-sw")).toHaveAttribute("aria-checked", "true");
+    expect(screen.getByTestId("language-option-en")).toHaveAttribute("aria-checked", "false");
+    // The control names the language in use by its own name: nothing was switched.
+    expect(screen.getByTestId("language-switcher-full")).toHaveTextContent("Kiswahili");
+  });
+
+  it("LSM-3 with no country decided every public language is offered uf:S6a.12", async () => {
+    state.rows = marketLanguages;
+    state.country = null;
+    render(<LanguageSwitcher />);
+    openMenu();
+
+    expect(await offered()).toEqual([
+      "language-option-en",
+      "language-option-am",
       "language-option-sw",
       "language-option-ti",
     ]);

@@ -27,6 +27,11 @@ vi.mock("@/i18n", () => ({
   }),
 }));
 
+// LWM part 3 — no country decided: the menu offers every public language.
+vi.mock("@/components/shell-context", () => ({
+  useShell: () => ({ locationCountry: null }),
+}));
+
 describe("LanguageSwitcher density", () => {
   it("renders one single-line item per gated language", async () => {
     render(<LanguageSwitcher />);

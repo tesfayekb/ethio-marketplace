@@ -100,11 +100,23 @@ export type PublicLanguage = {
   name_native: string;
   rtl: boolean;
   sort: number;
+  /**
+   * LWM part 3 — the countries whose visitors the language menu offers this language to; none
+   * (or absent) means everywhere. Read by `menuLanguages` alone; the gate reads the whole list.
+   */
+  country_codes?: string[];
 };
 
 /** Compiled seed used until the gate answers; `en` is the base row by law. */
 const SEED_PUBLIC_LANGUAGES: PublicLanguage[] = [
-  { code: "en", name_en: "English", name_native: "English", rtl: false, sort: 0 },
+  {
+    code: "en",
+    name_en: "English",
+    name_native: "English",
+    rtl: false,
+    sort: 0,
+    country_codes: [],
+  },
 ];
 
 /**
@@ -127,7 +139,7 @@ async function fetchPublicLanguages(): Promise<PublicLanguage[] | null> {
   if (project === null) return null;
   const { url, key } = project;
   const query =
-    "select=code,name_en,name_native,rtl,sort" +
+    "select=code,name_en,name_native,rtl,sort,country_codes" +
     "&or=(enabled_public.eq.true,is_base.eq.true)" +
     "&order=sort.asc";
   // U4g-21 (INC-113) — INVARIANT: A GATE LIST IS NEVER CACHED ACROSS LOADS.

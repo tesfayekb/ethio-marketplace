@@ -376,7 +376,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   shouldReload: false,
   head: ({ loaderData }) => ({
     meta: [
-      ...pageHead("app.name", "head.site.description").meta,
+      ...pageHead("app.name", "head.home.description").meta,
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "author", content: "ethio-marketplace" },

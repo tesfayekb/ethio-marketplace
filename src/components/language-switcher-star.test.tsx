@@ -36,6 +36,11 @@ vi.mock("@/i18n", () => ({
   }),
 }));
 
+// LWM part 3 — no country decided: the menu offers every public language.
+vi.mock("@/components/shell-context", () => ({
+  useShell: () => ({ locationCountry: null }),
+}));
+
 function openMenu() {
   const trigger = screen.getByTestId("language-switcher");
   // Radix opens on `pointerdown`; a follow-up click would toggle it shut.
