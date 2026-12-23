@@ -131,8 +131,9 @@ What a buyer asks for is read in one place and judged in one place:
   `noRate`); `find_passes(listing, description)` answers whether one ad matches.
 - The filter test is written once, in `find_passing(listings, description)` (`service_role` only), which answers the
   ones of a set that match; `find_passes` asks it for one.
-- `find_ids` picks the matching ads: it walks the feed's order while that is cheap, else starts from the smallest
-  filter set (`facet_sizes`), within fixed bounds. Each walk, and the exact-set read, reads its rows in order, asks
+- `find_ids` picks the matching ads: a list filter held by fewer ads than one walk reads answers from its exact set
+  first; otherwise it walks the feed's order while that is cheap, else starts from the smallest filter set
+  (`facet_sizes`), within fixed bounds. Each walk, and each exact-set read, reads its rows in order, asks
   `find_passing` once for all of them and returns the passing ones in that order.
 - `find_page`, `find_count` (capped at 1000) and `find_filters` (a category's filter panel, versioned) are the
   readers; `listing_cards` is the one card builder, used by `feed_page` and `seller_feed_page` too.
