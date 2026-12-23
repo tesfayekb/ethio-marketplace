@@ -103,11 +103,16 @@ export const SHAPE_NAMES = [
 export type ShapeName = (typeof SHAPE_NAMES)[number];
 
 /**
- * Cursor stage 5 (C5A, contract 10) — the find engine's shapes, each a `find_page` page but the last,
- * a `find_count`. They are timed from the runner (the round trip, never less than the database's own
- * time: `feed_bench` times `feed_page` alone), against their own bar.
+ * Cursor stage 5 (C5A, contract 10; ruling 4, S1528) — the find engine's shapes, each a `find_page` page
+ * but the last, a `find_count`, timed inside the database by `find_bench` as `feed_bench` times
+ * `feed_page`. The bars are the approved plan's measures table, at the 95th percentile: browse with
+ * filters and sort 100 ms, the count for "Show N listings" 150 ms.
  */
-export const FIND_TARGET_P95_MS = 100;
+export const FIND_PAGE_TARGET_P95_MS = 100;
+export const FIND_COUNT_TARGET_P95_MS = 150;
+/** A find shape's bar: the count's, or a page's. */
+export const findBarOf = (name: string): number =>
+  name === "count" ? FIND_COUNT_TARGET_P95_MS : FIND_PAGE_TARGET_P95_MS;
 export const FIND_SHAPE_NAMES = [
   "one list filter",
   "three filters",
@@ -128,8 +133,9 @@ export function findVerdict(shapes: ShapeResult[]): string[] {
     (name) => !shapes.some((s) => s.name === name),
   ).map((name) => `NOT MEASURED: "${name}"`);
   for (const s of shapes) {
-    if (s.p95 > FIND_TARGET_P95_MS) {
-      lines.push(`MISS: "${s.name}" p95 ${s.p95.toFixed(2)} ms > ${FIND_TARGET_P95_MS} ms`);
+    const bar = findBarOf(s.name);
+    if (s.p95 > bar) {
+      lines.push(`MISS: "${s.name}" p95 ${s.p95.toFixed(2)} ms > ${bar} ms`);
     }
     const wrong = s.name === "no match" ? s.cards !== 0 : s.cards < 1;
     if (wrong) lines.push(`MISS: "${s.name}" answered ${s.cards}`);
@@ -198,13 +204,13 @@ function findSection(shapes: ShapeResult[]): string[] {
     "| --- | --- | --- | --- | --- | --- | --- |",
     ...shapes.map(
       (s) =>
-        `| ${s.name} | ${s.runs} | ${s.p50.toFixed(2)} | ${s.p95.toFixed(2)} | ${s.max.toFixed(2)} | ${s.cards} | ${FIND_TARGET_P95_MS} |`,
+        `| ${s.name} | ${s.runs} | ${s.p50.toFixed(2)} | ${s.p95.toFixed(2)} | ${s.max.toFixed(2)} | ${s.cards} | ${findBarOf(s.name)} |`,
     ),
     "",
     ...FIND_SHAPE_NAMES.filter((name) => !shapes.some((s) => s.name === name)).map(
       (name) => `- Not measured: "${name}"`,
     ),
-    "- The find shapes are timed from the runner, the round trip included.",
+    "- The find shapes are timed inside the database by find_bench, as feed_bench times feed_page.",
   ];
 }
 
@@ -801,8 +807,9 @@ function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string 
 }
 
 /**
- * The find measure: each of `names` asked `runs` times of the database, timed round trip, into `out`;
- * a shape's answer is the page's cards, or the count (-1 when the count is not answered).
+ * The find measure (ruling 4): each of `names` timed `runs` times inside the database by `find_bench`,
+ * into `out`; a shape's answer is the last page's number of cards, or the count (-1 when the count is
+ * not answered).
  */
 export async function measureFind(
   db: Db,
@@ -811,28 +818,22 @@ export async function measureFind(
   runs: number,
   checkGate: () => Promise<void>,
   out: ShapeResult[],
-  clock: () => number = () => performance.now(),
 ): Promise<void> {
   const plan = findPlan(seeded);
   for (const name of names) {
     const [p_category_id, p_location_id, p_find] = plan[name];
-    const counting = name === "count";
-    const args = counting
-      ? { p_category_id, p_location_id, p_find }
-      : { p_category_id, p_location_id, p_find, p_after: null, p_size: 20 };
     await checkGate();
-    const ms: number[] = [];
-    let answered = -1;
-    for (let n = 0; n < runs; n++) {
-      const start = clock();
-      const answer = must(
-        await db.rpc(counting ? "find_count" : "find_page", args),
-        `find shape ${name}`,
-      ) as { cards?: unknown[]; count?: number | null };
-      ms.push(clock() - start);
-      answered = counting ? (answer.count ?? -1) : (answer.cards?.length ?? -1);
-    }
-    out.push({ name, ...summarise(ms.slice(WARMUP)), cards: answered });
+    const answer = must(
+      await db.rpc("find_bench", {
+        p_category_id,
+        p_location_id,
+        p_find,
+        p_count: name === "count",
+        p_runs: runs,
+      }),
+      `find_bench ${name}`,
+    ) as { ms: number[]; cards: number };
+    out.push({ name, ...summarise(answer.ms.slice(WARMUP)), cards: answer.cards });
   }
 }
 
