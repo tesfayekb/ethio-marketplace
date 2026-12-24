@@ -10,6 +10,7 @@ export function FilterRow({
   children,
   testId,
   dates = false,
+  wrapName = false,
 }: {
   label: string;
   /** The control's id, so the name labels it. */
@@ -19,6 +20,11 @@ export function FilterRow({
   testId?: string;
   /** Only the date pair may occupy a second row. */
   dates?: boolean;
+  /**
+   * L5A2 (ruling 5) — the name is shown whole: it wraps onto further lines and is never cut. The
+   * default keeps one line, cut with the whole name as its title (every table's panel).
+   */
+  wrapName?: boolean;
 }) {
   return (
     <div
@@ -29,8 +35,12 @@ export function FilterRow({
       <label
         id={labelId}
         htmlFor={htmlFor}
-        title={label}
-        className="w-1/3 min-w-0 truncate text-sm font-medium text-foreground"
+        {...(wrapName ? {} : { title: label })}
+        className={
+          wrapName
+            ? "w-1/3 min-w-0 text-sm font-medium break-words text-foreground"
+            : "w-1/3 min-w-0 truncate text-sm font-medium text-foreground"
+        }
       >
         {label}
       </label>

@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 
+import { FIND_PARAMS } from "@/routes/api/-find-query";
+
 import {
   EMPTY_FIND,
+  FIND_F_MAX,
+  FIND_NAMES,
+  FIND_PERIODS,
   FIND_SORTS,
+  findFeedQuery,
   findQuery,
   findSearch,
   isPlain,
@@ -31,8 +37,8 @@ function makeFind(next: () => number): FindSpec {
   const maybe = () => next() < 0.5;
   const word = (max = 12) =>
     Array.from({ length: 1 + int(max) }, () => WORD_CHARS[int(WORD_CHARS.length)]).join("");
-  // Whole numbers and numbers with up to three decimals: every one has an address form.
-  const amount = () => (maybe() ? int(2_000_000) : int(2_000_000_000) / 1000);
+  // Whole numbers and numbers with up to two decimals: every one has an address form the route reads.
+  const amount = () => (maybe() ? int(2_000_000) : int(2_000_000_000) / 100);
   const pair = (): { min?: number; max?: number } => {
     const a = amount();
     const b = amount();
@@ -56,8 +62,8 @@ function makeFind(next: () => number): FindSpec {
   if (maybe()) {
     spec.price = {
       ...pair(),
-      currency: pick(["ETB", "USD", "eur", "ERN"]),
-      ...(maybe() ? { period: word(8) } : {}),
+      currency: pick(["ETB", "USD", "EUR", "ERN"]),
+      ...(maybe() ? { period: pick(FIND_PERIODS) } : {}),
     };
   }
   const keys = new Set<string>();
@@ -223,5 +229,128 @@ describe("a find and its address (L5A1)", () => {
       });
     }
     expect(Object.isFrozen(EMPTY_FIND)).toBe(true);
+  });
+
+  it("FSPEC-8 what parses is what the route takes: a currency is upper-cased to the one currency shape, a period is one of the route's four, an amount keeps the route's digits, a longer f is dropped whole; each limit agrees with the route's own shape", () => {
+    // The currency: upper-cased, then three capitals or dropped by name.
+    expect(parseFind({ pmin: "5", cur: "usd" })).toEqual({
+      spec: { ...EMPTY_FIND, price: { min: 5, currency: "USD" } },
+      dropped: [],
+    });
+    expect(findSearch({ ...EMPTY_FIND, price: { min: 5, currency: "usd" } })).toEqual({
+      pmin: "5",
+      cur: "USD",
+    });
+    for (const cur of ["US", "USDT", "U1D", "us-d"]) {
+      expect(parseFind({ pmin: "5", cur }), cur).toEqual({
+        spec: EMPTY_FIND,
+        dropped: ["pmin", "cur"],
+      });
+      expect(FIND_PARAMS.cur.safeParse(cur.toUpperCase()).success, cur).toBe(false);
+    }
+    expect(FIND_PARAMS.cur.safeParse("USD").success).toBe(true);
+
+    // The period: the route's four, and nothing else.
+    for (const per of [...FIND_PERIODS, "week", "year", "fortnight", "Month"]) {
+      const taken = FIND_PARAMS.per.safeParse(per).success;
+      expect(FIND_PERIODS.includes(per), per).toBe(taken);
+      expect(parseFind({ pmax: "9", cur: "USD", per }), per).toEqual({
+        spec: {
+          ...EMPTY_FIND,
+          price: { max: 9, currency: "USD", ...(taken ? { period: per } : {}) },
+        },
+        dropped: taken ? [] : ["per"],
+      });
+    }
+    expect(
+      findSearch({ ...EMPTY_FIND, price: { max: 9, currency: "USD", period: "week" } }),
+    ).toEqual({ pmax: "9", cur: "USD" });
+
+    // An amount: at most twelve digits and two decimals, as the route's shape reads it.
+    for (const text of [
+      "0",
+      "7",
+      "7.5",
+      "7.25",
+      "123456789012",
+      "1234567890123",
+      "7.255",
+      "1e3",
+      ".5",
+      "5.",
+    ]) {
+      const taken = FIND_PARAMS.pmin.safeParse(text).success;
+      expect(parseFind({ pmin: text, cur: "USD" }).dropped.includes("pmin"), text).toBe(!taken);
+    }
+    expect(findSearch({ ...EMPTY_FIND, price: { min: 7.255, currency: "USD" } })).toEqual({});
+    expect(findSearch({ ...EMPTY_FIND, price: { min: 7.25, max: 1e12, currency: "USD" } })).toEqual(
+      {
+        pmin: "7.25",
+        cur: "USD",
+      },
+    );
+
+    // The filters' text: the route's own length, and not a character more.
+    const item = (n: number) => `k${String(n).padStart(3, "0")}:${"v".repeat(40)}`;
+    const fits = [0, 1, 2, 3, 4, 5, 6, 7].map(item).join(";");
+    expect(fits.length).toBeLessThanOrEqual(FIND_F_MAX);
+    expect(parseFind({ f: fits }).spec.filters).toHaveLength(8);
+    const long = `${"a".repeat(40)}:${"b".repeat(40)};`.repeat(8).slice(0, -1);
+    expect(long.length).toBeGreaterThan(FIND_F_MAX);
+    expect(FIND_PARAMS.f.safeParse(long).success).toBe(false);
+    expect(parseFind({ f: long })).toEqual({ spec: EMPTY_FIND, dropped: ["f"] });
+    // The edge itself: eight well-formed items of exactly the limit pass both; one character more, neither.
+    const edge = (length: number) => {
+      const seven = [0, 1, 2, 3, 4, 5, 6].map((n) => `${"a".repeat(39)}${n}:${"b".repeat(40)}`);
+      const rest = length - seven.join(";").length - 1;
+      return [...seven, `z:${"c".repeat(rest - 2)}`].join(";");
+    };
+    expect(edge(FIND_F_MAX)).toHaveLength(FIND_F_MAX);
+    expect(FIND_PARAMS.f.safeParse(edge(FIND_F_MAX)).success).toBe(true);
+    expect(parseFind({ f: edge(FIND_F_MAX) }).dropped).toEqual([]);
+    expect(FIND_PARAMS.f.safeParse(edge(FIND_F_MAX + 1)).success).toBe(false);
+    expect(parseFind({ f: edge(FIND_F_MAX + 1) })).toEqual({ spec: EMPTY_FIND, dropped: ["f"] });
+    expect(findSearch(parseFind({ f: fits }).spec)["f"]).toBe(fits);
+    const wide = parseFind({ f: fits }).spec.filters.map((filter, n) => ({
+      ...filter,
+      key: `${"k".repeat(37)}${String(n).padStart(3, "0")}`,
+    }));
+    expect(findSearch({ ...EMPTY_FIND, filters: wide })).toEqual({});
+  });
+
+  it("FSPEC-9 what a list's readers send is the find without its words; a find of words alone sends nothing", () => {
+    expect(findFeedQuery(EMPTY_FIND)).toBe("");
+    expect(findFeedQuery({ ...EMPTY_FIND, q: "corolla" })).toBe("");
+    expect(findFeedQuery({ ...EMPTY_FIND, q: "corolla", sort: "new", here: true })).toBe(
+      "sort=new&here=1",
+    );
+    expect(
+      findFeedQuery({
+        ...EMPTY_FIND,
+        photos: true,
+        price: { max: 500, currency: "USD", period: "month" },
+        filters: [{ key: "fuel", kind: "is", value: "diesel" }],
+      }),
+    ).toBe("photos=1&pmax=500&cur=USD&per=month&f=fuel%3Adiesel");
+  });
+
+  it("FSPEC-10 FIND_NAMES is every name a find's address writes, in the order it writes them, and nothing else", () => {
+    const written = Object.keys(
+      findSearch({
+        q: "corolla",
+        sort: "new",
+        here: true,
+        photos: true,
+        price: { min: 1, max: 2, currency: "XTS", period: "month" },
+        filters: [{ key: "fuel", kind: "is", value: "diesel" }],
+      }),
+    );
+    expect(written).toEqual([...FIND_NAMES]);
+    // Every name is read back by parseFind: a name the list held and the parser did not know
+    // would be kept in the address by nobody.
+    for (const name of FIND_NAMES) {
+      const { dropped } = parseFind({ [name]: { not: "text" } });
+      expect(dropped).toContain(name);
+    }
   });
 });

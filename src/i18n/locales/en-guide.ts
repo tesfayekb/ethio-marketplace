@@ -182,6 +182,19 @@ export const enGuide = {
   "admin.monetisation.productPrices.guide.how":
     "Add price picks the market, the category and the window; two prices of one scope never overlap in time. Edit is possible while the price is unused and live. End (red) closes a live price today — the row stays as a record. Nothing here is computed: the most specific valid row is the one a seller pays.",
   "admin.monetisation.productPrices.guide.next": "Check the free plan's posting caps.",
+  "admin.rates.guide.what":
+    "One row per currency that an ad or a market uses. Each row shows the rate the service gave, a rate set by hand if there is one, and the rate now used to compare prices across currencies.",
+  "admin.rates.guide.col.currency": "The currency's code.",
+  "admin.rates.guide.col.service":
+    "The newest rate from the rate service: units of this currency for one unit of the reference currency. Blank when the service has given none.",
+  "admin.rates.guide.col.day": "The day of the service's rate.",
+  "admin.rates.guide.col.hand":
+    "A rate staff set by hand, with its note. It is used instead of the service's rate until it is removed.",
+  "admin.rates.guide.col.applied":
+    "The rate now used to compare prices. A scheduled job copies it from the hand rate, or else from the service's rate, when that rate has moved enough to matter.",
+  "admin.rates.guide.how":
+    "Set by hand gives a currency a rate of your own, with a note for the audit log; use it when the service has no rate for a currency or its rate is wrong. Remove takes the hand rate away, and the service's rate is used again. Both ask for your second factor.",
+  "admin.rates.guide.next": "Check Operations to see when the exchange rate update last ran.",
   // P-1c turn (b) (D315) — the pages people use, in reading order of the site.
   "adPage.guide.what":
     "This is one ad. The photos, price, details and place are the seller's own words; ethio.com checks ads but cannot see the item for you.",

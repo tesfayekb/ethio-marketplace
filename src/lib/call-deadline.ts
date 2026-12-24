@@ -18,6 +18,8 @@
  *   about 260 s at 8 KB/s, so a fixed total would fail a slow but working phone. A `fetch` upload
  *   reports no progress, so it takes the cap alone.
  * - download 60 s (the staff CSV); model 60 s (the background tool).
+ * - count 5 s — the number on a filter panel's Show button is a help, never a gate: past 5 s the
+ *   button reads without a number and Show still works (lane L5A2).
  *
  * This file is on every page's first download: it holds numbers and two small functions, imports
  * nothing, and runs on the server render as well (client.ts runs there).
@@ -29,6 +31,7 @@ export const CALL_DEADLINES_MS = {
   upload: 300_000,
   download: 60_000,
   model: 60_000,
+  count: 5_000,
 } as const;
 
 export type CallClass = keyof typeof CALL_DEADLINES_MS;

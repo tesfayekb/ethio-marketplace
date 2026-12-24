@@ -1,0 +1,552 @@
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { loadSelectList } from "@/components/select-list-loader";
+import { FailureNotice } from "@/components/shell/failure-notice";
+import { loadFailureReader } from "@/components/shell/failure-reason";
+import { loadFilterPanel } from "@/components/shell/filter-panel-loader";
+import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
+import { withoutFilters, withoutLastFilter } from "@/features/feed/find-address";
+import { EMPTY_FIND, type FindCount, type FindSpec } from "@/features/feed/find-spec";
+import { am } from "@/i18n/locales/am";
+import { en } from "@/i18n/locales/en";
+import { routeFailure, type RouteAnswer } from "@/lib/route-client";
+import type { FindFiltersAnswer, RatesAnswer } from "@/lib/schemas/find-reads";
+import { failureReasonOf } from "@/test/failure-reason";
+
+/**
+ * L5A2 — FWIR-10…FWIR-18, FWIR-22…FWIR-24 and FWIR-26: the find bar's wiring on a list page and every
+ * state of a find's list. The bar is the real one (feed-find-bar.tsx): its two buttons, and its
+ * on-demand part (feed-find.tsx) arriving as it does on a page. Seams: the shell's context (the
+ * viewing market's currency), the three readers (find-reads.ts), the member layer (in) and its
+ * gate; the address is a held find whose `show` is watched.
+ * The words are the real catalogues. The currencies are ISO 4217's test codes and the place is a
+ * scratch name: no market, currency or place is the rule here.
+ */
+const site = vi.hoisted(() => ({ language: "en" }));
+const shell = vi.hoisted(() => ({ value: { marketCurrency: "XTS" as string | null } }));
+const reads = vi.hoisted(() => ({
+  filters: vi.fn(),
+  rates: vi.fn(),
+  count: { state: "loading" } as unknown,
+  asked: [] as Array<{
+    asked: boolean;
+    categoryId: string | null;
+    placeId: string | null;
+    find: unknown;
+  }>,
+  retry: vi.fn(),
+}));
+
+vi.mock("@/i18n", async (original) => {
+  const { en: EN } = await import("@/i18n/locales/en");
+  const { am: AM } = await import("@/i18n/locales/am");
+  const { i18nStandIn } = await import("@/test/i18n-stand-in");
+  return {
+    ...(await original<typeof import("@/i18n")>()),
+    useStringsLayers: () => ({ state: "ready" }),
+    useI18n: () => ({
+      ...i18nStandIn(site.language === "am" ? AM : EN, site.language),
+      setLanguage: () => {},
+    }),
+  };
+});
+vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
+vi.mock("@/components/shell/strings-layer-gate", () => ({
+  StringsLayerGate: ({ children }: { children: ReactNode }) => <>{children}</>,
+}));
+vi.mock("@/features/feed/find-reads", async (original) => ({
+  ...(await original<typeof import("@/features/feed/find-reads")>()),
+  readFindFilters: reads.filters,
+  readRates: reads.rates,
+  useFindCount: (input: (typeof reads.asked)[number]) => {
+    reads.asked.push(input);
+    return { count: reads.count, retry: reads.retry };
+  },
+}));
+
+const { FindStates } = await import("./feed-find");
+const { FeedFindBar } = await import("./feed-find-bar");
+
+const PANEL: FindFiltersAnswer = {
+  filters: [
+    {
+      key: "fuel",
+      type: "single_select",
+      name_en: "Fuel",
+      unit: null,
+      other: null,
+      options: [
+        { value: "diesel", label_en: "Diesel" },
+        { value: "petrol", label_en: "Petrol" },
+      ],
+    },
+    { key: "furnished", type: "boolean", name_en: "Furnished", unit: null, options: null },
+  ],
+  price: { enabled: true, period: "once", periodLocked: true },
+  version: "v1",
+};
+const DAY_MS = 86_400_000;
+const day = (ago: number) => new Date(Date.now() - ago * DAY_MS).toISOString().slice(0, 10);
+const FRESH: RatesAnswer = { day: day(1), rates: { XTS: 1, XXA: 57.5 } };
+const STALE: RatesAnswer = { day: day(9), rates: { XTS: 1, XXA: 57.5 } };
+const NO_RATES: RatesAnswer = { day: null, rates: {} };
+const PLACE = "Scratchville";
+const PLACE_ID = "11111111-1111-4111-8111-111111111111";
+const NARROWED: FindSpec = {
+  ...EMPTY_FIND,
+  photos: true,
+  price: { max: 5000, currency: "XXA" },
+  filters: [
+    { key: "fuel", kind: "is", value: "diesel" },
+    { key: "furnished", kind: "is", value: "yes" },
+  ],
+};
+
+const shows = vi.fn<(next: FindSpec) => void>();
+const rewrite = vi.fn();
+
+function Page({
+  start = EMPTY_FIND,
+  dropped = [],
+  place = PLACE,
+}: {
+  start?: FindSpec;
+  dropped?: readonly string[];
+  place?: string | null;
+}) {
+  const [find, setFind] = useState(start);
+  return (
+    <FeedFindBar
+      address={{
+        find,
+        dropped,
+        show: (next) => {
+          shows(next);
+          setFind(next);
+        },
+        rewrite,
+      }}
+      categoryId={null}
+      placeId={place === null ? null : PLACE_ID}
+      place={place}
+      failure={null}
+      isLoading={false}
+      noneHere={false}
+    />
+  );
+}
+
+function Results({
+  find = NARROWED,
+  place = PLACE as string | null,
+  failure = null as unknown,
+  isLoading = false,
+  noneHere = false,
+}: {
+  find?: FindSpec;
+  place?: string | null;
+  failure?: unknown;
+  isLoading?: boolean;
+  noneHere?: boolean;
+}) {
+  return (
+    <FindStates
+      address={{ find, dropped: [], show: shows, rewrite }}
+      place={place}
+      failure={failure}
+      isLoading={isLoading}
+      noneHere={noneHere}
+    />
+  );
+}
+
+function answered(status: number, error: string): RouteAnswer {
+  return {
+    kind: "answered",
+    status,
+    ok: false,
+    payload: null,
+    error,
+    detail: null,
+    headers: new Headers(),
+    bytes: null,
+  };
+}
+const chipKeys = () =>
+  Array.from(
+    document.querySelectorAll('[data-testid^="find-chips-chip-"]:not([data-testid$="-remove"])'),
+    (chip) => chip.getAttribute("data-testid")?.replace("find-chips-chip-", ""),
+  );
+/** Lets the bar's on-demand part arrive, its readers answer and its one write land. */
+const settle = async () => {
+  await act(async () => {
+    await new Promise((done) => setTimeout(done, 0));
+  });
+  await act(async () => {});
+};
+
+beforeAll(async () => {
+  await loadSelectList();
+  await loadFilterPanel();
+  await loadFailureReader();
+});
+beforeEach(() => {
+  site.language = "en";
+  shell.value.marketCurrency = "XTS";
+  shows.mockReset();
+  rewrite.mockReset();
+  reads.retry.mockReset();
+  reads.filters.mockReset().mockResolvedValue(PANEL);
+  reads.rates.mockReset().mockResolvedValue(FRESH);
+  reads.count = { state: "loading" } satisfies FindCount;
+  reads.asked.length = 0;
+});
+
+describe("the find bar on a list page (L5A2)", () => {
+  it("FWIR-22 a plain list reads nothing and counts nothing; the first approach to the bar reads the filters and the rates once uf:S1.23", async () => {
+    render(<Page />);
+    await settle();
+    expect(screen.getByRole("button", { name: /^Filters/ })).toBeInTheDocument();
+    expect(screen.getByTestId("find-sort")).toHaveTextContent("Sort: Recommended");
+    expect(reads.filters).not.toHaveBeenCalled();
+    expect(reads.rates).not.toHaveBeenCalled();
+    expect(reads.asked.every((input) => !input.asked)).toBe(true);
+    fireEvent.pointerEnter(screen.getByTestId("find-filters"));
+    await settle();
+    fireEvent.focus(screen.getByTestId("find-sort"));
+    await settle();
+    expect(reads.filters).toHaveBeenCalledTimes(1);
+    expect(reads.filters).toHaveBeenCalledWith(null);
+    expect(reads.rates).toHaveBeenCalledTimes(1);
+  });
+
+  it("FWIR-10 Show writes the panel's draft to the address, once; the panel's rows are the answer's, the viewing market's currency first uf:S1.24", async () => {
+    render(<Page />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const sheet = await screen.findByRole("dialog", { name: "Filters" });
+    await settle();
+    // The count is asked for the draft while the sheet is open.
+    expect(reads.asked.at(-1)).toMatchObject({ asked: true, placeId: PLACE_ID });
+    const currency = within(sheet).getByRole("combobox", { name: "Currency" });
+    expect(currency).toHaveTextContent("XTS");
+    fireEvent.click(within(sheet).getByRole("switch", { name: "Furnished" }));
+    fireEvent.click(within(sheet).getByRole("switch", { name: "With photos only" }));
+    await settle();
+    expect(reads.asked.at(-1)?.find).toMatchObject({ photos: true });
+    expect(shows).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("find-filter-sheet-show"));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(shows).toHaveBeenCalledWith({
+      ...EMPTY_FIND,
+      photos: true,
+      filters: [{ key: "furnished", kind: "is", value: "yes" }],
+    });
+    await settle();
+    expect(chipKeys()).toEqual(["furnished", "photos"]);
+  });
+
+  it("FWIR-24 the sort, a chip and Clear all each write the address once; Clear all takes every chip, Only here among them, and leaves the order alone uf:S1.25", async () => {
+    render(<Page start={{ ...NARROWED, sort: "new", here: true }} />);
+    await settle();
+    expect(chipKeys()).toEqual(["here", "fuel", "furnished", "price", "photos"]);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("5");
+    fireEvent.click(screen.getByRole("button", { name: "Remove filter — Diesel" }));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(shows.mock.calls[0]?.[0].filters).toEqual([
+      { key: "furnished", kind: "is", value: "yes" },
+    ]);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(2));
+    expect(shows.mock.calls[1]?.[0]).toEqual({ ...EMPTY_FIND, sort: "new" });
+    await settle();
+    expect(chipKeys()).toEqual([]);
+    expect(screen.queryByTestId("find-filters-count")).toBeNull();
+    fireEvent.click(screen.getByTestId("find-sort"));
+    const sort = await screen.findByRole("dialog", { name: "Sort" });
+    fireEvent.click(within(sort).getByRole("radio", { name: /^Price: low to high/ }), {
+      detail: 1,
+    });
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(3));
+    expect(shows.mock.calls[2]?.[0]).toEqual({ ...EMPTY_FIND, sort: "price_asc" });
+  });
+
+  it("FARE-3 with a place the panel's first row is the Only-here switch, named with the place in both languages; pointer, keyboard and its label turn it, and Show writes it; with no place the panel has no such row uf:S1.35", async () => {
+    const view = render(<Page />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const sheet = await screen.findByRole("dialog", { name: "Filters" });
+    await settle();
+    const name = `Only in ${PLACE}`;
+    const control = within(sheet).getByRole("switch", { name });
+    expect(control).toHaveAttribute("data-testid", "find-area-here");
+    expect(within(sheet).getAllByRole("switch")[0]).toBe(control);
+    expect(control).not.toBeChecked();
+    fireEvent.click(control);
+    expect(control).toBeChecked();
+    fireEvent.click(within(sheet).getByText(name));
+    expect(control).not.toBeChecked();
+    control.focus();
+    expect(document.activeElement).toBe(control);
+    fireEvent.click(control);
+    // The draft is counted with it, and nothing is written before Show.
+    await settle();
+    expect(reads.asked.at(-1)?.find).toMatchObject({ here: true });
+    expect(shows).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("find-filter-sheet-show"));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(shows).toHaveBeenCalledWith({ ...EMPTY_FIND, here: true });
+    view.unmount();
+
+    site.language = "am";
+    const amharic = render(<Page start={{ ...EMPTY_FIND, here: true }} />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const panel = await screen.findByRole("dialog", { name: am["prim.table.filters"] });
+    await settle();
+    expect(
+      within(panel).getByRole("switch", {
+        name: am["find.area.onlyHereRow"].replace("{place}", PLACE),
+      }),
+    ).toBeChecked();
+    amharic.unmount();
+
+    site.language = "en";
+    render(<Page place={null} start={{ ...EMPTY_FIND, here: true }} />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const bare = await screen.findByRole("dialog", { name: "Filters" });
+    await settle();
+    expect(within(bare).queryByTestId("find-area-here")).toBeNull();
+    expect(chipKeys()).toEqual([]);
+  });
+
+  it("FWIR-34 Only here on is a chip named with the place, the first one, and counts in the badge; its remove writes the find without it uf:S1.41", async () => {
+    render(<Page start={{ ...EMPTY_FIND, here: true, photos: true }} />);
+    await settle();
+    expect(chipKeys()).toEqual(["here", "photos"]);
+    expect(screen.getByTestId("find-chips-chip-here")).toHaveTextContent(`Only in ${PLACE}`);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("2");
+    // The area line says the same, as a sentence.
+    expect(screen.getByTestId("find-area-line")).toHaveTextContent(
+      `Showing listings in ${PLACE} only.`,
+    );
+    fireEvent.click(screen.getByRole("button", { name: `Remove filter — Only in ${PLACE}` }));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(shows).toHaveBeenCalledWith({ ...EMPTY_FIND, photos: true });
+    await settle();
+    expect(chipKeys()).toEqual(["photos"]);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("1");
+    expect(screen.getByTestId("find-area-line")).toHaveTextContent(
+      `Showing listings in ${PLACE} and nearby areas.`,
+    );
+  });
+
+  it("FWIR-11 a dropped parameter is replaced in the address once and said once, in both languages; a person's next change takes the line away uf:S1.26", async () => {
+    const view = render(<Page dropped={["sort", "f"]} start={{ ...EMPTY_FIND, photos: true }} />);
+    await settle();
+    expect(rewrite).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText(en["find.dropped"])).toHaveLength(1);
+    expect(screen.getByTestId("find-dropped")).toHaveAttribute("role", "status");
+    // The address is rewritten: nothing is dropped any more, and nothing is said or written again.
+    view.rerender(<Page dropped={[]} start={{ ...EMPTY_FIND, photos: true }} />);
+    await settle();
+    expect(rewrite).toHaveBeenCalledTimes(1);
+    expect(screen.getAllByText(en["find.dropped"])).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Remove filter — With photos only" }));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("find-dropped")).toBeNull();
+    view.unmount();
+    site.language = "am";
+    render(<Page dropped={["cur"]} />);
+    await settle();
+    expect(screen.getByTestId("find-dropped")).toHaveTextContent(am["find.dropped"]);
+    // A plain address drops nothing and says nothing.
+    render(<Page />);
+    await settle();
+    expect(screen.getAllByTestId("find-dropped")).toHaveLength(1);
+  });
+
+  it("FWIR-13 the results line: the count in the place, 1,000+, the bare count with no place, and no line for a count with no number uf:S1.27", async () => {
+    const line = () => screen.queryByTestId("find-count")?.textContent ?? null;
+    const cases: [FindCount, string | null, string | null][] = [
+      [{ state: "ready", count: 12, over: false }, PLACE, `12 listings in ${PLACE}`],
+      [{ state: "ready", count: 1, over: false }, PLACE, `1 listing in ${PLACE}`],
+      [{ state: "ready", count: 1000, over: true }, PLACE, `1,000+ listings in ${PLACE}`],
+      [{ state: "ready", count: 12, over: false }, null, "12 listings"],
+      [{ state: "none" }, PLACE, null],
+      [{ state: "loading" }, PLACE, null],
+    ];
+    for (const [count, place, text] of cases) {
+      reads.count = count;
+      reads.asked.length = 0;
+      const view = render(<Page start={NARROWED} place={place} />);
+      await settle();
+      expect(line()).toBe(text);
+      // An address that narrows the list is counted, for the place the list covers.
+      expect(reads.asked.at(-1)).toMatchObject({
+        asked: true,
+        placeId: place === null ? null : PLACE_ID,
+        find: NARROWED,
+      });
+      view.unmount();
+    }
+  });
+
+  it("FWIR-26 a count with no number: the sheet's button reads Show listings and Show still writes the address uf:S1.38", async () => {
+    reads.count = { state: "none" } satisfies FindCount;
+    render(<Page start={{ ...EMPTY_FIND, photos: true }} />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    await screen.findByRole("dialog", { name: "Filters" });
+    await settle();
+    const show = screen.getByTestId("find-filter-sheet-show");
+    expect(show.textContent).toBe(en["find.show.plain"]);
+    expect(show).toBeEnabled();
+    fireEvent.click(show);
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(screen.queryByTestId("find-count")).toBeNull();
+  });
+
+  it("FWIR-18 rates that are old or missing: the own-currency note under a find with a price; none with fresh rates or with no price; the address's own currency stays offered uf:S1.32", async () => {
+    const note = () => screen.queryByTestId("find-own-only");
+    for (const [rates, said] of [
+      [STALE, true],
+      [NO_RATES, true],
+      [FRESH, false],
+    ] as const) {
+      reads.rates.mockResolvedValue(rates);
+      const view = render(<Page start={NARROWED} />);
+      await settle();
+      if (said) expect(note()).toHaveTextContent(en["find.price.ownOnly"]);
+      else expect(note()).toBeNull();
+      // The price the address asks for is still drawn as its chip, whatever the rates hold.
+      expect(chipKeys()).toContain("price");
+      view.unmount();
+    }
+    reads.rates.mockResolvedValue(NO_RATES);
+    render(<Page start={{ ...EMPTY_FIND, photos: true }} />);
+    fireEvent.pointerEnter(screen.getByTestId("find-filters"));
+    await settle();
+    expect(note()).toBeNull();
+  });
+
+  it("FWIR-23 a filters or rates read that fails is said in the one failure notice with Retry, which reads again; the bar still works uf:S1.33", async () => {
+    reads.filters.mockRejectedValueOnce(await routeFailure(answered(500, "internal")));
+    render(<Page start={NARROWED} />);
+    await settle();
+    const notice = screen.getByTestId("find-read-failed");
+    expect(notice).toHaveAttribute("role", "alert");
+    expect(screen.getByTestId("find-sort")).toBeEnabled();
+    fireEvent.click(within(notice).getByRole("button", { name: en["common.retry"] }));
+    await settle();
+    expect(reads.filters).toHaveBeenCalledTimes(2);
+    expect(screen.queryByTestId("find-read-failed")).toBeNull();
+    expect(chipKeys()).toEqual(["fuel", "furnished", "price", "photos"]);
+  });
+});
+
+describe("what a find's list says when it is not its cards (L5A2)", () => {
+  it("FWIR-14 nothing matches: the sentence with and without a place in both languages, and three actions that work; nothing while the list loads or for a list no filter narrows uf:S1.28", () => {
+    const picker = document.createElement("div");
+    picker.setAttribute("aria-labelledby", "location-row-label location-row-label-short");
+    picker.innerHTML = '<button type="button">scratch picker</button>';
+    document.body.append(picker);
+    try {
+      const view = render(<Results noneHere />);
+      const none = screen.getByTestId("find-none");
+      expect(within(none).getByRole("status")).toHaveTextContent(
+        `No listings match these filters in ${PLACE}.`,
+      );
+      fireEvent.click(within(none).getByRole("button", { name: "Remove last filter" }));
+      expect(shows).toHaveBeenLastCalledWith(withoutLastFilter(NARROWED));
+      fireEvent.click(within(none).getByRole("button", { name: "Clear all" }));
+      expect(shows).toHaveBeenLastCalledWith(withoutFilters(NARROWED));
+      fireEvent.click(within(none).getByRole("button", { name: "Change area" }));
+      expect(document.activeElement).toBe(picker.querySelector("button"));
+      view.unmount();
+
+      // No place: nothing to change, and the sentence names none.
+      const everywhere = render(<Results noneHere place={null} />);
+      expect(screen.getByRole("status")).toHaveTextContent("No listings match these filters.");
+      expect(screen.queryByRole("button", { name: "Change area" })).toBeNull();
+      everywhere.unmount();
+
+      site.language = "am";
+      const amharic = render(<Results noneHere />);
+      expect(screen.getByRole("status").textContent).toBe(
+        am["find.none"].replace("{place}", PLACE),
+      );
+      expect(screen.getByRole("button", { name: am["find.none.fewer"] })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: am["find.none.changeArea"] })).toBeInTheDocument();
+      amharic.unmount();
+      site.language = "en";
+
+      // While the list loads, when the place holds cards, and for a list no filter narrows: nothing.
+      const loading = render(<Results noneHere isLoading />);
+      expect(loading.container).toBeEmptyDOMElement();
+      loading.unmount();
+      const some = render(<Results />);
+      expect(some.container).toBeEmptyDOMElement();
+      some.unmount();
+      const plain = render(<Results noneHere find={{ ...EMPTY_FIND, sort: "new", here: true }} />);
+      expect(plain.container).toBeEmptyDOMElement();
+    } finally {
+      picker.remove();
+    }
+  });
+
+  it("FWIR-15 the list fails: Clear filters writes the find without its filters, and nothing says that nothing matches uf:S1.29", async () => {
+    const failure = await routeFailure(answered(500, "internal"));
+    render(<Results failure={failure} noneHere />);
+    fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
+    expect(shows).toHaveBeenCalledWith(withoutFilters(NARROWED));
+    expect(screen.queryByTestId("find-none")).toBeNull();
+    expect(screen.queryByTestId("find-no-rate")).toBeNull();
+  });
+
+  it("FWIR-16 too many requests: Clear filters stands by, and the words are the feed's one failure notice's, never this part's uf:S1.30", async () => {
+    const failure = await routeFailure(answered(429, "rateLimited"));
+    const view = render(<Results failure={failure} />);
+    expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument();
+    expect(screen.queryByTestId("find-no-rate")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    view.unmount();
+    // The one failure notice says it in its own words for this failure.
+    render(<FailureNotice error={failure} testid="scratch-error" onRetry={() => {}} />);
+    const notice = screen.getByTestId("scratch-error");
+    expect(await failureReasonOf(notice)).toBe("rateLimited");
+    expect(notice).toHaveTextContent(en["failure.rateLimitedSoon"]);
+  });
+
+  it("FWIR-17 no rate for the price's currency: the sentence names it, the market's currency is offered and writes the find, Clear filters works; no offer when the market has none or is that currency uf:S1.31", async () => {
+    const failure = await routeFailure(answered(409, "noRate"));
+    const view = render(<Results failure={failure} />);
+    const block = screen.getByTestId("find-no-rate");
+    expect(block).toHaveAttribute("role", "alert");
+    expect(block).toHaveTextContent("Prices in XXA cannot be compared just now");
+    fireEvent.click(within(block).getByRole("button", { name: "Use XTS" }));
+    expect(shows).toHaveBeenLastCalledWith({
+      ...NARROWED,
+      price: { max: 5000, currency: "XTS" },
+    });
+    fireEvent.click(within(block).getByRole("button", { name: "Clear filters" }));
+    expect(shows).toHaveBeenLastCalledWith(withoutFilters(NARROWED));
+    view.unmount();
+    for (const market of [null, "XXA"]) {
+      shell.value.marketCurrency = market;
+      const other = render(<Results failure={failure} />);
+      expect(screen.getByTestId("find-no-rate")).toBeInTheDocument();
+      expect(screen.queryByTestId("find-use-market")).toBeNull();
+      other.unmount();
+    }
+    site.language = "am";
+    shell.value.marketCurrency = "XTS";
+    render(<Results failure={failure} />);
+    expect(screen.getByTestId("find-no-rate")).toHaveTextContent(
+      am["find.price.noRate"].replace("{currency}", "XXA"),
+    );
+    expect(
+      screen.getByRole("button", { name: am["find.price.useMarket"].replace("{currency}", "XTS") }),
+    ).toBeInTheDocument();
+  });
+});

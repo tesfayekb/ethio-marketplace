@@ -1,4 +1,4 @@
-import { formatLocale } from "@/lib/format-locale";
+import { calendarOf, formatLocale } from "@/lib/format-locale";
 import { LONG_MONTH_LANGUAGES } from "@/lib/locale";
 
 /**
@@ -9,7 +9,15 @@ import { LONG_MONTH_LANGUAGES } from "@/lib/locale";
  *
  * In a LONG_MONTH language (Amharic) a month is always written in full and dateStyle
  * "medium"/"short" is never used: am-ET's CLDR short month cuts the word ("ኦክቶ" for "ኦክቶበር").
- * One instance per (intent, resolved locale, time zone), cached.
+ * One instance per (intent, resolved locale, time zone, second calendar), cached.
+ *
+ * L5A2 (ruling 5) — BOTH DATES. A language whose row names a second calendar (format-locale.ts's
+ * `calendarOf`, filled from the languages read) reads a date in that calendar first and the same
+ * date as before in brackets; a language whose row names none reads the one date as before. The
+ * calendar's name is the row's value, handed to the platform's formatter here and nowhere else;
+ * no calendar, language or country is named. A time is said once, with the first date; an intent
+ * that names no day, month or year (a weekday's letter) is the same in every calendar and is
+ * said once, as is a date the two calendars write alike.
  */
 
 export type DateIntent =
@@ -76,23 +84,75 @@ function languageOf(locale: string): string {
   return locale.split("-")[0] ?? locale;
 }
 
-const dateCache = new Map<string, Intl.DateTimeFormat>();
 const numberCache = new Map<string, Intl.NumberFormat>();
 const relativeCache = new Map<string, Intl.RelativeTimeFormat>();
 
+/** What a caller reads of a date formatter: its text for a moment. */
+export interface DateFormat {
+  format(value: Date | number): string;
+  /** The options the date read first was made with. */
+  resolvedOptions(): Intl.ResolvedDateTimeFormatOptions;
+}
+
+const dateCache = new Map<string, DateFormat>();
+
+const DATE_PARTS = ["dateStyle", "year", "month", "day"] as const;
+const TIME_PARTS = ["timeStyle", "hour", "minute", "second", "timeZoneName"] as const;
+
+/** The same options with no time of day. */
+function withoutTime(options: Options): Options {
+  const date: Options = { ...options };
+  for (const part of TIME_PARTS) delete date[part];
+  return date;
+}
+
+/**
+ * The formatter that says the second calendar's date first and the plain date in brackets, or
+ * null when the plain one says it all: no calendar is named, the intent names no day, month or
+ * year, the platform does not know the name, or the name is the plain formatter's own calendar.
+ */
+function bothCalendars(
+  plain: Intl.DateTimeFormat,
+  locale: string,
+  options: Options,
+  calendar: string | null,
+): DateFormat | null {
+  if (calendar === null || !DATE_PARTS.some((part) => options[part] !== undefined)) return null;
+  let second: Intl.DateTimeFormat;
+  try {
+    second = new Intl.DateTimeFormat(locale, { ...options, calendar });
+  } catch {
+    // A name the platform cannot read is no calendar: the plain date alone.
+    return null;
+  }
+  const named = second.resolvedOptions().calendar;
+  if (named !== calendar || named === plain.resolvedOptions().calendar) return null;
+  const bracketed = TIME_PARTS.some((part) => options[part] !== undefined)
+    ? new Intl.DateTimeFormat(locale, withoutTime(options))
+    : plain;
+  return {
+    format: (value) => {
+      const first = second.format(value);
+      const before = bracketed.format(value);
+      // Two calendars that write this moment alike say it once.
+      return first === before ? first : `${first} (${before})`;
+    },
+    resolvedOptions: () => second.resolvedOptions(),
+  };
+}
+
 /** The one cached date formatter for an intent in a language (optionally in a time zone). */
-export function dateFormatter(
-  intent: DateIntent,
-  language: string,
-  timeZone?: string,
-): Intl.DateTimeFormat {
+export function dateFormatter(intent: DateIntent, language: string, timeZone?: string): DateFormat {
   const locale = formatLocale(language);
-  const key = `${intent}|${locale}|${timeZone ?? ""}`;
+  const calendar = calendarOf(language);
+  const key = `${intent}|${locale}|${timeZone ?? ""}|${calendar ?? ""}`;
   const cached = dateCache.get(key);
   if (cached !== undefined) return cached;
   const [standard, longMonth] = DATE_INTENTS[intent];
   const options = LONG_MONTH_LANGUAGES.has(languageOf(locale)) ? longMonth : standard;
-  const made = new Intl.DateTimeFormat(locale, timeZone ? { ...options, timeZone } : options);
+  const zoned = timeZone ? { ...options, timeZone } : options;
+  const plain = new Intl.DateTimeFormat(locale, zoned);
+  const made = bothCalendars(plain, locale, zoned, calendar) ?? plain;
   dateCache.set(key, made);
   return made;
 }

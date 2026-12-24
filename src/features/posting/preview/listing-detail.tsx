@@ -30,6 +30,7 @@ import {
 import { Link } from "@tanstack/react-router";
 
 import { ListingPicture } from "@/components/marketplace/listing-picture";
+import { ApproxPrice } from "@/features/ad-page/approx-price";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -57,6 +58,7 @@ import {
   Suspense,
   useCallback,
   useEffect,
+  useId,
   useRef,
   useState,
   type ReactNode,
@@ -905,6 +907,12 @@ export function ListingDetail(view: ListingDetailView) {
                   </span>
                 )}
               </div>
+              {view.priceMode === "fixed" &&
+                view.priceAmount !== null &&
+                view.priceCurrency !== null &&
+                view.priceCurrency !== "" && (
+                  <ApproxPrice amount={view.priceAmount} currency={view.priceCurrency} />
+                )}
               {view.save?.refusal && (
                 <p
                   role="status"

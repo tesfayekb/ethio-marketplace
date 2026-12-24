@@ -3,7 +3,7 @@ import { useState } from "react";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { MessageKey } from "@/i18n";
 import { errorText } from "@/lib/error-text";
-import { readRefusal } from "@/lib/refusal";
+import { readRefusal, type RefusalFamily } from "@/lib/refusal";
 
 import { MONETISATION_DOOR_REFUSALS, type MonetisationRefusal } from "./monetisation-refusals";
 
@@ -11,9 +11,10 @@ import { MONETISATION_DOOR_REFUSALS, type MonetisationRefusal } from "./monetisa
  * F4 — one refusal reading for every monetisation surface (the P-1 shape). A
  * door's refusal is read through the one reader (`readRefusal`, DEC-339) over
  * the console's words (`MONETISATION_DOOR_REFUSALS`); a code the words do not
- * hold draws the console's generic line with the code beneath it.
+ * hold draws the console's generic line with the code beneath it. A section whose doors
+ * read their codes otherwise hands its own family (the exchange rates').
  */
-export function useMonetisationError() {
+export function useMonetisationError(family: RefusalFamily = MONETISATION_DOOR_REFUSALS) {
   const [refusal, setRefusal] = useState<MonetisationRefusal | null>(null);
   const clear = () => setRefusal(null);
   const fail = (error: unknown) => {
@@ -22,7 +23,7 @@ export function useMonetisationError() {
       setRefusal(abort === null ? null : { key: abort as MessageKey, raw: null });
       return;
     }
-    const read = readRefusal(error, MONETISATION_DOOR_REFUSALS);
+    const read = readRefusal(error, family);
     if (read.silent) {
       setRefusal(null);
       return;

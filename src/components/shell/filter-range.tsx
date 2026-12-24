@@ -36,6 +36,7 @@ export function FilterRange({
   onChange,
   unit,
   otherUnit,
+  wrapName = false,
 }: {
   id: string;
   testId: string;
@@ -44,6 +45,8 @@ export function FilterRange({
   onChange: (next: TableRangeValue) => void;
   unit: string;
   otherUnit?: TableRangeUnit;
+  /** L5A2 (ruling 5) — the rows' names shown whole, wrapped. */
+  wrapName?: boolean;
 }) {
   const { t, tv, language } = useI18n();
   const labelId = useId();
@@ -91,7 +94,7 @@ export function FilterRange({
   const unitShown = typing ? otherUnit.label : unit;
   return (
     <div data-filter-range={id} data-testid={testId} className="flex min-w-0 flex-col gap-1">
-      <FilterRow label={name} labelId={labelId}>
+      <FilterRow label={name} labelId={labelId} wrapName={wrapName}>
         <div role="group" aria-labelledby={labelId} className="flex min-w-0 items-center gap-2">
           {(["min", "max"] as const).map((side) => (
             <Fragment key={side}>
@@ -131,6 +134,7 @@ export function FilterRange({
         <FilterRow
           label={tv("find.range.typeIn", { unit: otherUnit.label })}
           htmlFor={`${id}-other`}
+          wrapName={wrapName}
         >
           <Switch
             id={`${id}-other`}

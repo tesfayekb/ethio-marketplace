@@ -6,10 +6,10 @@ export type FilterOption = SelectListOption;
 export type FilterSelectProps = Omit<
   SelectListProps,
   "label" | "labelId" | "renderControl" | "countLabel" | "disabled" | "control"
-> & { rowLabel?: string };
+> & { rowLabel?: string; wrapName?: boolean };
 
 /** Filters keep their own names-only line, chips and badge; forms alone show a count. */
-export function FilterSelect({ rowLabel, ...props }: FilterSelectProps) {
+export function FilterSelect({ rowLabel, wrapName = false, ...props }: FilterSelectProps) {
   const labelId = useId();
   return (
     <div data-filter-select={props.id}>
@@ -21,7 +21,7 @@ export function FilterSelect({ rowLabel, ...props }: FilterSelectProps) {
           : {
               labelId,
               renderControl: (control) => (
-                <FilterRow label={rowLabel} labelId={labelId}>
+                <FilterRow label={rowLabel} labelId={labelId} wrapName={wrapName}>
                   {control}
                 </FilterRow>
               ),

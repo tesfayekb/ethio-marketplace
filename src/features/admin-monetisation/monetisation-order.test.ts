@@ -126,7 +126,12 @@ describe("monetisationSteps (D313)", () => {
     ]);
     expect(steps[0]?.detail).toBe("Paid levels on: Market AA, Market BB");
     expect(steps[0]?.hash).toBe(MONETISATION_ANCHORS.markets);
-    expect(Object.keys(MONETISATION_ANCHORS).sort()).toEqual(["level", "markets", "reach"]);
+    expect(Object.keys(MONETISATION_ANCHORS).sort()).toEqual([
+      "level",
+      "markets",
+      "rates",
+      "reach",
+    ]);
   });
 
   it("MNO-2 Products needs a row until one level AND one reach are enabled", () => {

@@ -30,7 +30,8 @@ import {
  * `admin_save_listing_package`, `admin_save_level_override`,
  * `admin_clear_level_override`, `admin_save_package_price`,
  * `admin_edit_package_price`, `admin_end_package_price` and
- * `admin_save_market_settings`.
+ * `admin_save_market_settings`. The exchange rates section adds its own read
+ * (`admin_fx_rates`) and two writes (`admin_fx_hand_set`, `admin_fx_hand_clear`).
  *
  * Law F4 — no phantom success: every door error is thrown; a failed read is a
  * typed `ReaderError`; `useMonetisationError` reads the door's refusal code
@@ -62,6 +63,106 @@ export async function listMonetisation(): Promise<MonetisationConsole> {
     overrides: readRows(answer, "overrides", readOverride),
     prices: readRows(answer, "prices", readPrice),
   };
+}
+
+/* ------------------------------ the rates read ------------------------------ */
+
+/** A rate: the currency's units for one unit of the reference currency, as the door names it. */
+export interface FxServiceRate {
+  perUsd: number;
+  /** The service's day, "YYYY-MM-DD". */
+  day: string;
+}
+export interface FxHandRate {
+  perUsd: number;
+  note: string | null;
+  setAt: string;
+}
+export interface FxAppliedRate {
+  perUsd: number;
+  appliedAt: string;
+}
+/** One currency of `admin_fx_rates()`: each rate absent (null) or as stored. */
+export interface FxRateRow {
+  currency: string;
+  service: FxServiceRate | null;
+  hand: FxHandRate | null;
+  applied: FxAppliedRate | null;
+}
+export interface FxRates {
+  /** The newest day any rate was stored for; null before the first. */
+  day: string | null;
+  currencies: FxRateRow[];
+}
+
+function ratesMalformed(what: string): ReaderError {
+  return new ReaderError({ class: "malformed", message: `admin_fx_rates: ${what}` });
+}
+
+function ratesText(row: object, name: string): string {
+  const value: unknown = Reflect.get(row, name);
+  if (typeof value !== "string") throw ratesMalformed(`${name} is not text`);
+  return value;
+}
+
+function ratesTextOrNull(row: object, name: string): string | null {
+  const value: unknown = Reflect.get(row, name);
+  return value === null || value === undefined ? null : ratesText(row, name);
+}
+
+/** A rate's number as stored: a finite number, never a stand-in. */
+function ratesNumber(row: object): number {
+  const value: unknown = Reflect.get(row, "perUsd");
+  if (typeof value !== "number" || !Number.isFinite(value))
+    throw ratesMalformed("perUsd is not a number");
+  return value;
+}
+
+/** A rate's own object, or null when the answer holds none for it. */
+function ratesPart<T>(row: object, name: string, read: (part: object) => T): T | null {
+  const value: unknown = Reflect.get(row, name);
+  return value === null || value === undefined ? null : read(rowOf(value, name));
+}
+
+/**
+ * THE RATES ANSWER'S SHAPE, field by field (the console's way, monetisation-rows.ts): a field of
+ * another shape is a malformed read, never a default.
+ */
+export function readFxRates(data: unknown): FxRates {
+  const answer = rowOf(data, "admin_fx_rates");
+  return {
+    day: ratesTextOrNull(answer, "day"),
+    currencies: readRows(answer, "currencies", (entry) => {
+      const row = rowOf(entry, "a currency");
+      return {
+        currency: ratesText(row, "currency"),
+        service: ratesPart(row, "service", (part) => ({
+          perUsd: ratesNumber(part),
+          day: ratesText(part, "day"),
+        })),
+        hand: ratesPart(row, "hand", (part) => ({
+          perUsd: ratesNumber(part),
+          note: ratesTextOrNull(part, "note"),
+          setAt: ratesText(part, "setAt"),
+        })),
+        applied: ratesPart(row, "applied", (part) => ({
+          perUsd: ratesNumber(part),
+          appliedAt: ratesText(part, "appliedAt"),
+        })),
+      };
+    }),
+  };
+}
+
+/**
+ * L5A2 (ruling 6) — the exchange rates section's ONE READ: the staff reader `admin_fx_rates()`,
+ * every currency in use with its service, hand and applied rates, in the answer's order. It reads
+ * no table (CF-LEVEL-1, CF-PRICE-1 are untouched): the door answers, the shape above narrows.
+ */
+export async function listFxRates(): Promise<FxRates> {
+  const { data, error } = await rpc("admin_fx_rates");
+  if (error) throw readFailed(error);
+  return readFxRates(data);
 }
 
 /* --------------------------------- doors --------------------------------- */
@@ -237,6 +338,42 @@ export async function saveMarket(input: SaveMarketInput): Promise<void> {
     ...(input.launchDays === null ? {} : { p_launch_days: input.launchDays }),
   });
   refused(error);
+}
+
+/** The door's bound on a hand rate's note (`badValue`). */
+export const HAND_NOTE_MAX = 200;
+/** The door's bound on a hand rate: above zero and below this (`badValue`). */
+export const HAND_RATE_BELOW = 1_000_000_000_000;
+
+/** A write door's answer is `{ ok: true }`; anything else is no success (F4). */
+function accepted(data: unknown, door: string): void {
+  const ok: unknown =
+    data !== null && typeof data === "object" ? Reflect.get(data, "ok") : undefined;
+  if (ok !== true) throw new MonetisationDoorError(`${door}: answer out of shape`, "");
+}
+
+export interface SetHandRateInput {
+  currency: string;
+  /** The currency's units for one unit of the reference currency. */
+  perUsd: number;
+  /** null = no note (the door stores none). */
+  note: string | null;
+}
+
+export async function setHandRate(input: SetHandRateInput): Promise<void> {
+  const { data, error } = await rpc("admin_fx_hand_set", {
+    p_currency: input.currency,
+    p_per_usd: input.perUsd,
+    p_note: input.note ?? "",
+  });
+  refused(error);
+  accepted(data, "admin_fx_hand_set");
+}
+
+export async function clearHandRate(currency: string): Promise<void> {
+  const { data, error } = await rpc("admin_fx_hand_clear", { p_currency: currency });
+  refused(error);
+  accepted(data, "admin_fx_hand_clear");
 }
 
 /* ------------------------------- the shapes ------------------------------- */

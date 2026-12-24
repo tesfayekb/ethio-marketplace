@@ -4,18 +4,22 @@ import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
 import {
+  clearHandRate,
   clearOverride,
   editPrice,
   endPrice,
+  listFxRates,
   listMonetisation,
   saveMarket,
   saveOverride,
   savePrice,
   saveProduct,
+  setHandRate,
   type SaveMarketInput,
   type SaveOverrideInput,
   type SavePriceInput,
   type SaveProductInput,
+  type SetHandRateInput,
 } from "./monetisation-service";
 
 /**
@@ -77,4 +81,24 @@ export function useEndPrice() {
 
 export function useSaveMarket() {
   return useSettledWrite((input: SaveMarketInput) => saveMarket(input));
+}
+
+/**
+ * L5A2 (ruling 6) — the exchange rates section's own read, in the console's namespace: a failure
+ * is the section's alone, and every write of the console settles it with the rest.
+ */
+export function useFxRates() {
+  return useQuery({
+    queryKey: [...ADMIN_MONETISATION_KEY, "rates"],
+    queryFn: listFxRates,
+    staleTime: 15_000,
+  });
+}
+
+export function useSetHandRate() {
+  return useSettledWrite((input: SetHandRateInput) => setHandRate(input));
+}
+
+export function useClearHandRate() {
+  return useSettledWrite((input: { currency: string }) => clearHandRate(input.currency));
 }

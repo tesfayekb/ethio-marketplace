@@ -340,4 +340,23 @@ describe("FilterSheet (L5A1)", () => {
     fireEvent.click(show());
     expect(onShow).toHaveBeenCalledWith(expect.objectContaining({ fuel: ["petrol"] }));
   });
+
+  it("FSHT-12 every row's name in the list's panel is shown whole: a select's, a range's, the price's with its currency, and a switch's wrap and none is cut uf:S1.42", () => {
+    render(<Harness />);
+    const sheet = openSheet();
+    const names = Array.from(sheet.querySelectorAll("[data-filter-row] > label"));
+    expect(names.map((label) => label.textContent)).toEqual([
+      "Fuel",
+      "Area",
+      "Price",
+      "Currency",
+      "With photos only",
+    ]);
+    for (const label of names) {
+      const classes = label.className.split(/\s+/);
+      expect(classes, label.textContent ?? "").not.toContain("truncate");
+      expect(classes, label.textContent ?? "").toContain("break-words");
+      expect(label).not.toHaveAttribute("title");
+    }
+  });
 });

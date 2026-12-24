@@ -9,6 +9,7 @@ import { Await, useRouterState } from "@tanstack/react-router";
 
 import { useShell, type LocationNode } from "@/components/shell-context";
 import { Spinner } from "@/components/brand/spinner";
+import { FeedFindBar } from "@/components/marketplace/feed-find-bar";
 import { InviteCard, type Invite } from "@/components/marketplace/invite-card";
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { PageCard } from "@/components/shell/page-card";
@@ -18,6 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCategoryTree } from "@/features/categories/category-tree";
 import { feedSections, inviteSpot, placeCount, type InviteSpot } from "@/features/feed/feed-page";
+import { narrows, useFindAddress } from "@/features/feed/find-address";
 import { useCardPhotos } from "@/features/feed/use-card-photos";
 import type { HeldFirstPage } from "@/features/feed/held-first-page";
 import { useFeed, useHeldFirstPage } from "@/features/feed/use-feed";
@@ -106,6 +108,9 @@ export function Feed() {
   const place: LocationNode | null = locationPath[locationPath.length - 1] ?? null;
   const placeId = place?.id ?? null;
   const inputsKnown = feedInputsReady && (categoryLookup === "none" || categoryLookup === "found");
+  // L5A2 — the find the address holds: the feed reads it, the bar and the area line write it.
+  const findAddress = useFindAddress();
+  const find = findAddress.find;
   // D234 S5 — the feed's first page as the server answered it inside the page (the root loader).
   const firstFeed = useRouterState({
     select: (state) =>
@@ -129,6 +134,7 @@ export function Feed() {
     placeId,
     enabled: inputsKnown,
     firstPage: firstFeed,
+    find,
   });
   // D234 S6 — until this feed's own first read lands, it draws the page the server
   // read inside the page (the very page that read then takes), headed by the place
@@ -140,6 +146,7 @@ export function Feed() {
     categoryId: selectedCategoryId,
     placeId,
     firstReadDone,
+    find,
   });
   const showHeld = held !== null;
   const shownPath = held !== null ? held.places : locationPath;
@@ -221,6 +228,11 @@ export function Feed() {
         );
   const hintId = useId();
   const firstStep = shownCards[0]?.step ?? 1;
+  // L5A2 (ruling 3) — while a find narrows the list the feed draws no invitation: what such a
+  // list says when nothing matches, and for a currency with no rate, is the find bar's
+  // on-demand part's (feed-find.tsx), which stands alone above this body.
+  const narrowed = narrows(find);
+  const invited = narrowed ? null : invite;
 
   let body: ReactNode;
   if (categoryLookup === "missing") {
@@ -242,8 +254,12 @@ export function Feed() {
         <LoadingState shape="spinner" label={t("feed.loading")} />
       </div>
     );
+  } else if (error && narrowed && find.price !== undefined && goneCode === "noRate") {
+    body = null;
   } else if (error) {
     body = <FeedError testid="feed-error" retryTestid="feed-retry" error={error} onRetry={retry} />;
+  } else if (shownCards.length === 0 && narrowed) {
+    body = null;
   } else if (shownCards.length === 0 && invite !== null) {
     // D215 — an empty list shows the invitation alone; the old empty box is retired.
     body = <InviteFirst invite={invite} at="alone" />;
@@ -264,7 +280,7 @@ export function Feed() {
           </p>
         ) : null}
         {/* D119 — nothing in the chosen place: its invitation comes first. */}
-        {spot === "lead" && invite !== null ? <InviteFirst invite={invite} at="lead" /> : null}
+        {spot === "lead" && invited !== null ? <InviteFirst invite={invited} at="lead" /> : null}
         {sections.map((section, sectionIndex) => {
           let label: string | null = null;
           if (section.label?.kind === "all") label = t("nav.allListings");
@@ -299,11 +315,11 @@ export function Feed() {
                     />
                   </li>
                 ))}
-                {invite !== null &&
+                {invited !== null &&
                 ((spot === "afterPlace" && section.step === 1 && sectionIndex === 0) ||
                   (spot === "end" && sectionIndex === sections.length - 1)) ? (
                   <li key="invite">
-                    <InviteCard invite={invite} at={spot} />
+                    <InviteCard invite={invited} at={spot} />
                   </li>
                 ) : null}
               </ul>
@@ -415,6 +431,19 @@ export function Feed() {
         />
       </div>
 
+      {/* L5A2 — the find bar: a row of its own, between the heading and the list. Its two
+          buttons ride in the first paint; the rest of it arrives on demand (ruling 3). */}
+      {categoryLookup === "missing" || categoryLookup === "failed" ? null : (
+        <FeedFindBar
+          address={findAddress}
+          categoryId={selectedCategoryId}
+          placeId={shownPlace?.id ?? null}
+          place={shownPlace ? nameOf(shownPlace) : null}
+          failure={error}
+          isLoading={isLoading && !showHeld}
+          noneHere={shownCards.length === 0 || firstStep > 1}
+        />
+      )}
       {placeCleared ? (
         <p
           role="status"

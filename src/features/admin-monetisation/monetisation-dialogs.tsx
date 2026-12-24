@@ -52,6 +52,7 @@ export function MonetisationDialogActions({
   submitTestId,
   submitLabel,
   destructive = false,
+  danger = false,
 }: {
   onCancel: () => void;
   onSubmit: () => void;
@@ -60,6 +61,8 @@ export function MonetisationDialogActions({
   submitTestId: string;
   submitLabel: string;
   destructive?: boolean;
+  /** DR-4's name for a dialog's red submit; `destructive` remains for the console's older callers. */
+  danger?: boolean;
 }) {
   const { t } = useI18n();
   return (
@@ -76,7 +79,7 @@ export function MonetisationDialogActions({
       <Button
         type="button"
         size="touch"
-        variant={destructive ? "destructive" : "default"}
+        variant={destructive || danger ? "destructive" : "default"}
         data-testid={submitTestId}
         disabled={busy}
         onClick={onSubmit}

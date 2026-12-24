@@ -46,6 +46,11 @@ export type ShellValue = {
   setLocationPath: (path: LocationNode[]) => void;
   /** The market whose tree the picker reads, or null when nothing is chosen. */
   locationCountry: string | null;
+  /**
+   * L5A2 — the viewing market's own currency (the market of `locationCountry`), as data from the
+   * open markets' read; null while no market is chosen or its row names none.
+   */
+  marketCurrency: string | null;
   /** Picks (or clears) the market; clearing forgets the saved area. */
   selectLocationCountry: (code: string | null) => void;
   /** True while the shown area comes from the edge guess, not from a pick. */

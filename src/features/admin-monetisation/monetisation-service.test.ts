@@ -20,16 +20,19 @@ vi.mock("@/lib/supabase-door", () => ({
 
 import {
   MonetisationDoorError,
+  clearHandRate,
   clearOverride,
   editPrice,
   endPrice,
+  listFxRates,
   listMonetisation,
   saveMarket,
   saveOverride,
   savePrice,
   saveProduct,
+  setHandRate,
 } from "./monetisation-service";
-import { MONETISATION_DOOR_REFUSALS } from "./monetisation-refusals";
+import { MONETISATION_DOOR_REFUSALS, RATES_DOOR_REFUSALS } from "./monetisation-refusals";
 
 /**
  * P-1b M-a, M-b and M-c, then F1-6b — the doors, read for the codes they
@@ -435,5 +438,133 @@ describe("the monetisation console's seam (P-1b)", () => {
     });
     door.answer = { ...CONSOLE, products: [{ ...reach, max_regions: "three" }] };
     await expect(listMonetisation()).rejects.toMatchObject({ failure: { class: "malformed" } });
+  });
+});
+
+/** Scratch codes (ISO 4217's own test codes): the section names no real currency. */
+const RATES_ANSWER = {
+  day: "2026-12-23",
+  currencies: [
+    {
+      currency: "XTS",
+      service: { perUsd: 57.123456, day: "2026-12-23" },
+      hand: { perUsd: 58.5, note: "bank holiday", setAt: "2026-12-23T08:00:00+00:00" },
+      applied: { perUsd: 58.5, appliedAt: "2026-12-23T09:07:00+00:00" },
+    },
+    { currency: "XXA", service: null, hand: null, applied: null },
+  ],
+};
+
+describe("the exchange rates section's seam (L5A2, ruling 6)", () => {
+  beforeEach(() => {
+    door.answer = null;
+    door.rpc = null;
+    door.calls = [];
+  });
+
+  it("FXS-1 the rates read calls the staff reader with no argument and answers the day and each currency in the answer's order, an absent rate as null and never a number", async () => {
+    door.answer = RATES_ANSWER;
+    const rates = await listFxRates();
+    expect(door.calls).toEqual([{ name: "admin_fx_rates", args: undefined }]);
+    expect(rates).toEqual({
+      day: "2026-12-23",
+      currencies: [
+        {
+          currency: "XTS",
+          service: { perUsd: 57.123456, day: "2026-12-23" },
+          hand: { perUsd: 58.5, note: "bank holiday", setAt: "2026-12-23T08:00:00+00:00" },
+          applied: { perUsd: 58.5, appliedAt: "2026-12-23T09:07:00+00:00" },
+        },
+        { currency: "XXA", service: null, hand: null, applied: null },
+      ],
+    });
+    // No rate stored yet: no day, and a hand rate with no note.
+    door.answer = {
+      day: null,
+      currencies: [
+        {
+          currency: "XTS",
+          service: null,
+          hand: { perUsd: 2, note: null, setAt: "2026-12-23T08:00:00+00:00" },
+          applied: null,
+        },
+      ],
+    };
+    const early = await listFxRates();
+    expect(early.day).toBeNull();
+    expect(early.currencies[0]?.hand).toEqual({
+      perUsd: 2,
+      note: null,
+      setAt: "2026-12-23T08:00:00+00:00",
+    });
+  });
+
+  it("FXS-2 a refused read, and an answer of another shape, is a typed ReaderError and never an empty list or a stand-in number", async () => {
+    door.rpc = rpcError("permissionDenied", "P0D01");
+    await expect(listFxRates()).rejects.toBeInstanceOf(ReaderError);
+    door.rpc = null;
+    for (const answer of [
+      null,
+      [],
+      { day: "2026-12-23" },
+      { day: 20261223, currencies: [] },
+      { day: null, currencies: [{ service: null, hand: null, applied: null }] },
+      {
+        day: null,
+        currencies: [{ currency: "XTS", service: { perUsd: "57", day: "2026-12-23" } }],
+      },
+      { day: null, currencies: [{ currency: "XTS", service: { perUsd: 57 } }] },
+      { day: null, currencies: [{ currency: "XTS", hand: { perUsd: null, setAt: "x" } }] },
+      { day: null, currencies: [{ currency: "XTS", applied: 3 }] },
+    ]) {
+      door.answer = answer;
+      await expect(listFxRates(), JSON.stringify(answer)).rejects.toMatchObject({
+        name: "ReaderError",
+        failure: { class: "malformed" },
+      });
+    }
+  });
+
+  it("FXS-3 the two writes send the door's own arguments, a missing note as blank text; an answer that is not ok is no success", async () => {
+    door.answer = { ok: true };
+    await setHandRate({ currency: "XTS", perUsd: 58.5, note: "bank holiday" });
+    await setHandRate({ currency: "XTS", perUsd: 0.000123, note: null });
+    await clearHandRate("XTS");
+    expect(door.calls).toEqual([
+      {
+        name: "admin_fx_hand_set",
+        args: { p_currency: "XTS", p_per_usd: 58.5, p_note: "bank holiday" },
+      },
+      { name: "admin_fx_hand_set", args: { p_currency: "XTS", p_per_usd: 0.000123, p_note: "" } },
+      { name: "admin_fx_hand_clear", args: { p_currency: "XTS" } },
+    ]);
+    for (const answer of [null, {}, { ok: false }, "ok"]) {
+      door.answer = answer;
+      await expect(setHandRate({ currency: "XTS", perUsd: 1, note: null })).rejects.toBeInstanceOf(
+        MonetisationDoorError,
+      );
+      await expect(clearHandRate("XTS")).rejects.toBeInstanceOf(MonetisationDoorError);
+    }
+  });
+
+  it("FXS-4 each code the two doors refuse with is thrown and read to the rates' own words; an unknown code reads the console's generic line", async () => {
+    const wordsOf = async (code: string, call: () => Promise<void>) => {
+      door.rpc = rpcError(code, "P0D01");
+      const failure = await call().catch((error: unknown) => error);
+      expect(failure).toBeInstanceOf(MonetisationDoorError);
+      return readRefusal(failure, RATES_DOOR_REFUSALS).key;
+    };
+    const set = () => setHandRate({ currency: "XTS", perUsd: 1, note: null });
+    const clear = () => clearHandRate("XTS");
+    expect(await wordsOf("unknownCurrency", set)).toBe("admin.rates.refusal.unknownCurrency");
+    expect(await wordsOf("badValue", set)).toBe("admin.rates.refusal.badValue");
+    expect(await wordsOf("nothingChanged", clear)).toBe("admin.rates.refusal.nothingChanged");
+    expect(await wordsOf("permissionDenied", set)).toBe("admin.packages.error.denied");
+    expect(await wordsOf("stepUpRequired", clear)).toBe("admin.packages.error.stepUp");
+    expect(await wordsOf("someOtherCode", set)).toBe("admin.packages.error.unknown");
+    // The console's other doors keep their own reading of the same two codes.
+    expect(
+      readRefusal(new MonetisationDoorError("badValue", "P0D01"), MONETISATION_DOOR_REFUSALS).key,
+    ).toBe("admin.packages.error.unknownCountry");
   });
 });

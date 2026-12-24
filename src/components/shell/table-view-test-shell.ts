@@ -19,6 +19,7 @@ export function tableViewTestShell(account: string | null | undefined) {
     locationPath: [],
     setLocationPath: noop,
     locationCountry: null,
+    marketCurrency: null,
     selectLocationCountry: noop,
     guessInUse: false,
     guessNode: null,
