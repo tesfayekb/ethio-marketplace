@@ -937,4 +937,8 @@ NOT RUN: the same 29 steps section 5 names, for the same reasons.
 
 **Limits.** File 14 is not yet on ethio-staging. ethio-prod was not read by me. No owed run: no browser test ran on this machine. Scratch scripts under `/tmp/ethio-scratch/cursor-stage3-x2/` are the operator's to remove.
 
-**CI.** The last run, 51631855765 on `7ba6eddc0`: **FAILURE**, one job, the staging check, which waited for file 14. This push: pending.
+**CI.** Before this push, run 51631855765 on `7ba6eddc0`: **FAILURE**, one job, the staging check, which waited for file 14. This push (`68bd6de5e`), run 51676942720: **SUCCESS**. 46 checks passed and 2 were skipped (the Lovable branch guard, promote). The staging check passed, so file 14 is on ethio-staging. Lanes: 20 of 20, `passed=3483; failed=0; flaky=0; skipped=458`.
+
+Read from the run's evidence: the server-error census names four messages off the allowlist, `screening-start screening job [account id] rules | first | second | apply refused transport` (18 lines; non-gating), and the measured lane spread is over its 25 % limit (lane 1, +30 %; DEC-375 b).
+
+#257 was merged at 22:43:00Z (`fedff2491`), before the run's last job ended at 22:45:42Z; that job was the secrets scan, and it passed. So this paragraph is on the branch only, not on dev.
