@@ -16,39 +16,84 @@ export const FEED_FALLBACK_GRID =
 /** One row at every width: the fourth card shows from sm, the fifth from lg. */
 const SLOTS = ["", "", "", "hidden sm:block", "hidden lg:block"] as const;
 
+/** The height of the find bar's row of two buttons (find-buttons.tsx reads it for both). */
+export const FIND_ROW_HEIGHT = "h-11 md:pointer-fine:h-9";
+/** The feed's heading row (feed.tsx): its tallest part is the Guide's touch-size button. */
+const HEADING_ROW = "h-11";
+/** The chips' row of the find bar's on-demand part: Clear all's height, under the bar's gap. */
+const CHIPS_ROW = `mt-2 ${FIND_ROW_HEIGHT}`;
+/**
+ * The area line (area-line.tsx) as measured with its English sentence and a one-word place: two
+ * lines over its switch row on a phone, three lines beside the switch from md, one row from lg.
+ * The sentence wraps by the place's name and the language, so this is the usual box, not a promise.
+ */
+const AREA_ROW = "mt-2 h-21 md:h-15 lg:h-11 lg:pointer-fine:h-9";
+
 /**
  * INC-945 — the feed's place while its first page streams: the first row of cards in the
  * cards' own shape (listing-card.tsx's size classes), so nothing below moves when they land.
  * Screen readers hear the spinner's words (`feed.loading`).
+ *
+ * L5A2 (ruling 3) — above the cards it holds the feed's heading row and the find bar's row as two
+ * plain empty boxes of those rows' heights. `part="find"` is the place of the find bar's
+ * on-demand part instead (feed-find-bar.tsx): empty boxes for the rows that part will draw — the
+ * chips' when the find narrows the list, the area line's when a place is chosen — and nothing
+ * when it will draw neither.
  */
-export function FeedFallback() {
+export function FeedFallback({
+  part = "feed",
+  chips = false,
+  area = false,
+}: {
+  part?: "feed" | "find";
+  chips?: boolean;
+  area?: boolean;
+}) {
   const { t } = useI18n();
+  if (part === "find") {
+    return (
+      <>
+        {chips ? (
+          <div data-testid="find-rest-chips" aria-hidden="true" className={CHIPS_ROW} />
+        ) : null}
+        {area ? <div data-testid="find-rest-area" aria-hidden="true" className={AREA_ROW} /> : null}
+      </>
+    );
+  }
   return (
     <section data-testid="feed-fallback" role="status" className="mt-6 first:mt-0">
       <span className="sr-only">{t("feed.loading")}</span>
-      <ul aria-hidden="true" className={FEED_FALLBACK_GRID}>
-        {SLOTS.map((slot, index) => (
-          <li key={index} className={slot}>
-            <div
-              data-testid="feed-fallback-card"
-              className={cn(CARD_SURFACE, "@container flex h-full flex-col")}
-            >
-              <div className={CARD_PICTURE_FRAME}>
-                <div className="aspect-4/3 w-full rounded-t-card bg-photo-empty" />
+      <div data-testid="feed-fallback-heading" aria-hidden="true" className={HEADING_ROW} />
+      <div
+        data-testid="feed-fallback-find"
+        aria-hidden="true"
+        className={`mt-3 ${FIND_ROW_HEIGHT}`}
+      />
+      <div className="mt-4">
+        <ul aria-hidden="true" className={FEED_FALLBACK_GRID}>
+          {SLOTS.map((slot, index) => (
+            <li key={index} className={slot}>
+              <div
+                data-testid="feed-fallback-card"
+                className={cn(CARD_SURFACE, "@container flex h-full flex-col")}
+              >
+                <div className={CARD_PICTURE_FRAME}>
+                  <div className="aspect-4/3 w-full rounded-t-card bg-photo-empty" />
+                </div>
+                <div className={CARD_BODY}>
+                  <p className={CARD_TITLE_LINE}>
+                    <span className="inline-block h-[1lh] w-3/4 rounded-sm bg-muted" />
+                  </p>
+                  <p className={CARD_PRICE_LINE}>
+                    <span className="inline-block h-[1lh] w-1/2 rounded-sm bg-muted" />
+                  </p>
+                  <p className={cn(CARD_PLACE_LINE, "border-card-rule")} />
+                </div>
               </div>
-              <div className={CARD_BODY}>
-                <p className={CARD_TITLE_LINE}>
-                  <span className="inline-block h-[1lh] w-3/4 rounded-sm bg-muted" />
-                </p>
-                <p className={CARD_PRICE_LINE}>
-                  <span className="inline-block h-[1lh] w-1/2 rounded-sm bg-muted" />
-                </p>
-                <p className={cn(CARD_PLACE_LINE, "border-card-rule")} />
-              </div>
-            </div>
-          </li>
-        ))}
-      </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
     </section>
   );
 }

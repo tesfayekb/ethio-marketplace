@@ -28,22 +28,24 @@ S1.19 | - | Next page fails: FeedError `feed-more-error` with Retry; feed.tsx:28
 S1.20 | FS-11 | Signed out / signed in
 S1.21 | - | Sign-in ending mid-way
 S1.22 | - | Amharic page
-S1.23 | FWIR-22,FWIR-25,FBAR-1,FBAR-2 | Find bar `feed-find` between the heading and the list: Filters button `find-filters` (`prim.table.filters`) with its badge, Sort button `find-sort` (`find.sort.button`); a plain list reads and counts nothing, the first approach reads the filters and the rates; none on an unknown category; feed-find.tsx, find-bar.tsx
+S1.23 | FWIR-22,FWIR-25,FBAR-1,FBAR-2 | Find bar `feed-find` between the heading and the list: Filters button `find-filters` (`prim.table.filters`) with its badge counted from the address, Sort button `find-sort` (`find.sort.button`), both in the first paint (find-buttons.tsx); a plain list reads and counts nothing, the first approach reads the filters and the rates; none on an unknown category
 S1.24 | FWIR-10,FADR-4,FSHT-4 | Filter sheet Show (`find.show.*`): the draft becomes the find and is written to the address as a new history entry; the rows are the filters' answer's, the viewing market's currency first; feed-find.tsx, find-address.ts
-S1.25 | FWIR-24,FBAR-3,FBAR-4 | Chips `find-chips-chip-<key>` with remove (`prim.table.removeFilter`), Clear all (`prim.table.clearAll`) and the sort sheet's choice: each writes the address once; Clear all keeps the order and the area
+S1.25 | FWIR-24,FBAR-3,FBAR-4,FBAR-11 | Chips `find-chips-chip-<key>` with remove (`prim.table.removeFilter`), Clear all (`prim.table.clearAll`) and the sort sheet's choice: each writes the address once; Clear all keeps the order and the area; find-parts.tsx
 S1.26 | FWIR-11,FWIR-19 | A filter in the link that no longer parses: the address is replaced once and `find-dropped` says `find.dropped` once; every parameter that is not a find's survives
-S1.27 | FWIR-13,FBAR-9 | Results line `find-count`: `find.countIn.one` / `.other` / `.over` with a place, `find.count.*` with none; no line for a count with no number
-S1.28 | FWIR-14 | Nothing matches `find-none`: `find.none` / `find.none.everywhere`, then the wider areas' rows if any; actions `find-remove-last` (`find.none.removeLast`), `find-clear-all` (`prim.table.clearAll`), `find-change-area` (`find.none.changeArea`, with a place only)
-S1.29 | FWIR-15 | A filtered list fails: the feed's notice with Retry, and `find-clear` (`find.clear`) writes the find without its filters
-S1.30 | FWIR-16 | Too many requests on a filtered list: the one failure notice's own words (`failure.rateLimited*`), with `find-clear`
-S1.31 | FWIR-17 | Refusal 409 `noRate` (api/-find-query.ts): `find-no-rate` says `find.price.noRate`; `find-use-market` (`find.price.useMarket`) writes the price in the viewing market's currency; `find-clear`
+S1.27 | FWIR-13,FBAR-9,FBAR-12 | Results line `find-count`, beside the buttons: `find.countIn.one` / `.other` / `.over` with a place, `find.count.*` with none; no line for a count with no number; find-parts.tsx
+S1.28 | FWIR-14,FWIR-30 | Nothing matches `find-none`, alone above the wider areas' rows if any, with no invitation card: `find.none` / `find.none.everywhere`; actions `find-remove-last` (`find.none.fewer`), `find-clear-all` (`prim.table.clearAll`), `find-change-area` (`find.none.changeArea`, with a place only)
+S1.29 | FWIR-15,FWIR-31 | A filtered list fails: `find-clear` (`find.clear`) writes the find without its filters, above the feed's notice with Retry
+S1.30 | FWIR-16,FWIR-31 | Too many requests on a filtered list: the one failure notice's own words (`failure.rateLimited*`), with `find-clear`
+S1.31 | FWIR-17,FWIR-31 | Refusal 409 `noRate` (api/-find-query.ts): `find-no-rate` says `find.price.noRate` and the feed draws no notice of its own; `find-use-market` (`find.price.useMarket`) writes the price in the viewing market's currency; `find-clear`
 S1.32 | FWIR-18 | Rates older than seven days or none, under a find with a price: note `find-own-only` (`find.price.ownOnly`)
 S1.33 | FWIR-23 | The filters' or the rates' read fails: the one failure notice `find-read-failed` with Retry; the bar still works
-S1.34 | FARE-1,FARE-2,FARE-4 | Area line `find-area-line`: `find.area.nearby` / `find.area.only`; none with no place; area-line.tsx
+S1.34 | FARE-1,FARE-2,FARE-4 | Area line `find-area-line`, inside the find bar's on-demand part: `find.area.nearby` / `find.area.only`; none with no place; area-line.tsx
 S1.35 | FARE-3,FWIR-25 | Only here switch `find-area-here` (`find.area.onlyHere`): writes `here=1` to the address
 S1.36 | FWIR-8 | A category with no curated filter: the panel shows the price and With photos only alone
 S1.37 | FWIR-12,FADR-4,FWIR-21 | Reload and Back restore the find from the address alone; a find's address never draws the plain feed's first page
 S1.38 | FWIR-26,FCNT-3 | A count with no number: the sheet's button reads `find.show.plain` "Show listings" and still works
+S1.39 | FWIR-27,FHB-4 | A plain address's first paint: of the find bar the two buttons alone, nothing else asked for (feed-find-bar.tsx); while the feed streams, its place holds the heading row and the bar's row (feed-fallback.tsx)
+S1.40 | FWIR-28,FWIR-29,FWIR-29b,FBAR-8,FHB-5 | The rest of the find bar on demand (feed-find.tsx, behind the member layer): at once for an address that holds a find name, else at the first pointer or focus on either button; its place holds its rows meanwhile; a press before it is in opens its sheet as it arrives
 screen S2 | /l/$slug | Screen 2 — the ad page: `src/routes/l.$slug.tsx` (363 lines)
 S2.1 | AP-11 | Gone page: `adPage.gone.title` "This ad is no longer available" / "ይህ ማስታወቂያ ከእንግዲህ አይገኝም" (en-base:260, am-base:241); link `adPage.gone.home` "Back to Home" / "ወደ መነሻ ተመለስ" (en:263, am:243); l.$slug.tsx:98-106
 S2.2 | AP-26,AP-40,AP-56,AP-9,PP-22 | Photo gallery: main photo, previous/next, thumbnails, viewer (photo-gallery.tsx:142-429)

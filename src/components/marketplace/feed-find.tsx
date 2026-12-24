@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useShell } from "@/components/shell-context";
 import { FailureNotice } from "@/components/shell/failure-notice";
@@ -26,7 +26,29 @@ import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 import { refusalCode } from "@/lib/refusal";
 
-import { FindBar } from "./find-bar";
+import { AreaLine } from "./area-line";
+import { FindParts, type FindSheet } from "./find-parts";
+
+/** What the find bar's first paint hands its on-demand part (feed-find-bar.tsx). */
+export interface FeedFindProps {
+  address: FindAddress;
+  categoryId: string | null;
+  placeId: string | null;
+  /** The name of the place the list covers, or null for everywhere. */
+  place: string | null;
+  /** The feed's first read's failure, or null. */
+  failure: unknown;
+  isLoading: boolean;
+  /** No card in the chosen place itself (the list may still hold wider areas' cards). */
+  noneHere: boolean;
+  /** The sheet the bar's buttons opened, and its closing. */
+  sheet: FindSheet;
+  onSheet: (sheet: FindSheet) => void;
+  /** The results line's place beside the buttons. */
+  countSlot: HTMLElement | null;
+  /** A person has reached for a button (pointer, focus or press). */
+  approached: boolean;
+}
 
 /** The panel before the filters' answer arrives: no row and no price, photos-only alone. */
 const NO_PANEL: FindFilters = { filters: [], price: { enabled: false }, version: "none" };
@@ -71,29 +93,34 @@ function useFindChange(address: FindAddress): (next: FindSpec) => void {
 }
 
 /**
- * L5A2 — THE FIND BAR'S WIRING on a list page: the find from the address (find-address.ts), the
- * category's filters, the count and the rates through the feed's readers (find-reads.ts), the
- * rows through find-rows.ts with the viewing market's currency first, and FindBar drawing them.
- * Show, a chip, the sort and Clear all write the address; Back and reload restore from it alone.
+ * L5A2 — THE FIND BAR'S ON-DEMAND PART on a list page (ruling 3): everything of the bar but its
+ * two buttons. The find from the address (find-address.ts), the category's filters, the count
+ * and the rates through the feed's readers (find-reads.ts), the rows through find-rows.ts with
+ * the viewing market's currency first; FindParts draws the chips, the results line and the two
+ * sheets, then come this part's notices, the area line and what a find's list says when it is
+ * not its cards. Show, a chip, the sort, Clear all and Only here write the address; Back and
+ * reload restore from it alone.
  *
- * WHEN IT READS: nothing for a plain list. The filters and the rates are read at a person's
- * first approach to the bar (pointer or focus) or when the address already holds a filter or a
- * price (their chips need the names); the count is asked while the filter sheet is open (for its
- * draft) and for an address that narrows the list (the results line).
+ * WHEN IT READS: the filters and the rates at a person's first approach to a button (pointer,
+ * focus or press) or when the address already holds a filter or a price (their chips need the
+ * names); the count while the filter sheet is open (for its draft) and for an address that
+ * narrows the list (the results line). An address that holds only an order or Only here reads
+ * nothing.
  */
 export function FeedFind({
   address,
   categoryId,
   placeId,
   place,
-}: {
-  address: FindAddress;
-  categoryId: string | null;
-  placeId: string | null;
-  /** The name of the place the list covers, or null for everywhere. */
-  place: string | null;
-}) {
-  const { t, tv, language } = useI18n();
+  failure,
+  isLoading,
+  noneHere,
+  sheet,
+  onSheet,
+  countSlot,
+  approached,
+}: FeedFindProps) {
+  const { t, language } = useI18n();
   const { marketCurrency } = useShell();
   const { find, dropped, rewrite } = address;
   const change = useFindChange(address);
@@ -107,8 +134,6 @@ export function FeedFind({
     rewrite();
   }, [droppedText, rewrite]);
 
-  const [approached, setApproached] = useState(false);
-  const approach = useCallback(() => setApproached(true), []);
   const wanted = approached || find.filters.length > 0 || find.price !== undefined;
   const [panel, setPanel] = useState<{ of: string | null; answer: FindFilters } | null>(null);
   const [rates, setRates] = useState<Rates | null>(null);
@@ -146,7 +171,7 @@ export function FeedFind({
     find,
     language,
     currencies,
-    words: {
+    labels: {
       price: t("find.price"),
       currency: t("find.currency"),
       period: t("find.period"),
@@ -162,8 +187,12 @@ export function FeedFind({
     },
   });
 
-  const [open, setOpen] = useState(false);
+  const open = sheet === "filters";
   const [draft, setDraft] = useState<FindSpec | null>(null);
+  // A draft never outlives its sheet.
+  useEffect(() => {
+    if (!open) setDraft(null);
+  }, [open]);
   const { count, retry } = useFindCount({
     asked: open || narrows(find),
     categoryId,
@@ -173,13 +202,8 @@ export function FeedFind({
 
   const ownOnly = find.price !== undefined && rates !== null && ratesState(rates) !== "fresh";
   return (
-    <div
-      data-testid="feed-find"
-      className="mt-3 flex min-w-0 flex-col gap-2"
-      onPointerEnter={approach}
-      onFocusCapture={approach}
-    >
-      <FindBar
+    <>
+      <FindParts
         testid="find"
         rows={parts.rows}
         {...(parts.price === undefined ? {} : { price: parts.price })}
@@ -197,68 +221,64 @@ export function FeedFind({
           change(findOfDraft(values, parts, find));
         }}
         place={place}
-        onFiltersOpen={(next) => {
-          approach();
-          setOpen(next);
-          if (!next) setDraft(null);
-        }}
+        sheet={sheet}
+        onSheet={onSheet}
+        countSlot={countSlot}
       />
       {readFailure !== null ? (
-        <FailureNotice
-          error={readFailure}
-          testid="find-read-failed"
-          size="line"
-          onRetry={() => setAgain((n) => n + 1)}
-        />
+        <div className="mt-2">
+          <FailureNotice
+            error={readFailure}
+            testid="find-read-failed"
+            size="line"
+            onRetry={() => setAgain((n) => n + 1)}
+          />
+        </div>
       ) : null}
       {ownOnly ? (
-        <p data-testid="find-own-only" className="text-sm text-muted-foreground">
+        <p data-testid="find-own-only" className="mt-2 text-sm text-muted-foreground">
           {t("find.price.ownOnly")}
         </p>
       ) : null}
       {saidDropped ? (
-        <p role="status" data-testid="find-dropped" className="text-sm text-muted-foreground">
+        <p role="status" data-testid="find-dropped" className="mt-2 text-sm text-muted-foreground">
           {t("find.dropped")}
         </p>
       ) : null}
-    </div>
+      <AreaLine place={place} here={find.here} onHere={(here) => address.show({ ...find, here })} />
+      <FindStates
+        address={address}
+        place={place}
+        failure={failure}
+        isLoading={isLoading}
+        noneHere={noneHere}
+      />
+    </>
   );
 }
 
 /**
- * L5A2 — WHAT A FIND'S LIST SAYS when it is not its cards. Around the feed's own body:
- *  - nothing matches in the chosen place: the sentence, then the wider areas' rows the feed drew
- *    (if any), and three actions — Remove last filter, Clear all, Change area;
- *  - the list failed: the feed's own notice with Retry (its words for too many requests are the
- *    one failure notice's), and Clear filters;
- *  - no rate for the price's currency: the sentence, the market's currency offered, Clear filters.
- * A list no filter narrows is the feed's own, unchanged.
+ * L5A2 — WHAT A FIND'S LIST SAYS when it is not its cards, drawn above the feed's own body
+ * (ruling 3: with the on-demand part; the feed draws no invitation and no empty body under it):
+ *  - nothing matches in the chosen place: the sentence and three actions — Fewer filters, Clear
+ *    all, Change area; the wider areas' rows the feed drew (if any) follow;
+ *  - the list failed: Clear filters, above the feed's own notice with Retry (its words for too
+ *    many requests are the one failure notice's);
+ *  - no rate for the price's currency: the sentence, the market's currency offered, Clear
+ *    filters; the feed draws no notice of its own for it.
+ * For a list no filter narrows it draws nothing.
  */
-export function FindResults({
+export function FindStates({
   address,
   place,
   failure,
   isLoading,
   noneHere,
-  empty,
-  children,
-}: {
-  address: FindAddress;
-  /** The name of the place the list covers, or null for everywhere. */
-  place: string | null;
-  /** The feed's first read's failure, or null. */
-  failure: unknown;
-  isLoading: boolean;
-  /** No card in the chosen place itself (the list may still hold wider areas' cards). */
-  noneHere: boolean;
-  /** No card at all. */
-  empty: boolean;
-  children: ReactNode;
-}) {
+}: Pick<FeedFindProps, "address" | "place" | "failure" | "isLoading" | "noneHere">) {
   const { t, tv } = useI18n();
   const { marketCurrency } = useShell();
   const { find, show } = address;
-  if (!narrows(find)) return <>{children}</>;
+  if (!narrows(find)) return null;
 
   const clear = (
     <Button
@@ -276,7 +296,7 @@ export function FindResults({
     if (refusalCode(failure) === "noRate" && price !== undefined) {
       const offer = marketCurrency !== null && marketCurrency !== price.currency;
       return (
-        <div role="alert" data-testid="find-no-rate" className="flex min-w-0 flex-col gap-3">
+        <div role="alert" data-testid="find-no-rate" className="mt-4 flex min-w-0 flex-col gap-3">
           <p className="min-w-0 text-sm text-foreground">
             {tv("find.price.noRate", { currency: price.currency })}
           </p>
@@ -296,53 +316,45 @@ export function FindResults({
         </div>
       );
     }
-    return (
-      <>
-        {children}
-        <div className="mt-3 flex min-w-0 flex-wrap gap-2">{clear}</div>
-      </>
-    );
+    return <div className="mt-4 flex min-w-0 flex-wrap gap-2">{clear}</div>;
   }
-  if (isLoading || !noneHere) return <>{children}</>;
+  if (isLoading || !noneHere) return null;
   return (
-    <>
-      <div data-testid="find-none" className="mb-4 flex min-w-0 flex-col gap-3">
-        <p role="status" className="min-w-0 text-sm text-foreground">
-          {place === null ? t("find.none.everywhere") : tv("find.none", { place })}
-        </p>
-        <div className="flex min-w-0 flex-wrap gap-2">
+    <div data-testid="find-none" className="mt-4 flex min-w-0 flex-col gap-3">
+      <p role="status" className="min-w-0 text-sm text-foreground">
+        {place === null ? t("find.none.everywhere") : tv("find.none", { place })}
+      </p>
+      <div className="flex min-w-0 flex-wrap gap-2">
+        <Button
+          type="button"
+          variant="outline"
+          className={ACTION}
+          data-testid="find-remove-last"
+          onClick={() => show(withoutLastFilter(find))}
+        >
+          {t("find.none.fewer")}
+        </Button>
+        <Button
+          type="button"
+          variant="outline"
+          className={ACTION}
+          data-testid="find-clear-all"
+          onClick={() => show(withoutFilters(find))}
+        >
+          {t("prim.table.clearAll")}
+        </Button>
+        {place === null ? null : (
           <Button
             type="button"
             variant="outline"
             className={ACTION}
-            data-testid="find-remove-last"
-            onClick={() => show(withoutLastFilter(find))}
+            data-testid="find-change-area"
+            onClick={goToAreaPicker}
           >
-            {t("find.none.removeLast")}
+            {t("find.none.changeArea")}
           </Button>
-          <Button
-            type="button"
-            variant="outline"
-            className={ACTION}
-            data-testid="find-clear-all"
-            onClick={() => show(withoutFilters(find))}
-          >
-            {t("prim.table.clearAll")}
-          </Button>
-          {place === null ? null : (
-            <Button
-              type="button"
-              variant="outline"
-              className={ACTION}
-              data-testid="find-change-area"
-              onClick={goToAreaPicker}
-            >
-              {t("find.none.changeArea")}
-            </Button>
-          )}
-        </div>
+        )}
       </div>
-      {empty ? null : children}
-    </>
+    </div>
   );
 }

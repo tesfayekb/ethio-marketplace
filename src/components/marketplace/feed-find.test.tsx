@@ -18,8 +18,10 @@ import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * L5A2 — FWIR-10…FWIR-18, FWIR-22…FWIR-24 and FWIR-26: the find bar's wiring on a list page and every
- * state of a find's list. Seams: the shell's context (the viewing market's currency), the three
- * readers (find-reads.ts) and the layer gate; the address is a held find whose `show` is watched.
+ * state of a find's list. The bar is the real one (feed-find-bar.tsx): its two buttons, and its
+ * on-demand part (feed-find.tsx) arriving as it does on a page. Seams: the shell's context (the
+ * viewing market's currency), the three readers (find-reads.ts), the member layer (in) and its
+ * gate; the address is a held find whose `show` is watched.
  * The words are the real catalogues. The currencies are ISO 4217's test codes and the place is a
  * scratch name: no market, currency or place is the rule here.
  */
@@ -44,6 +46,7 @@ vi.mock("@/i18n", async (original) => {
   const { i18nStandIn } = await import("@/test/i18n-stand-in");
   return {
     ...(await original<typeof import("@/i18n")>()),
+    useStringsLayers: () => ({ state: "ready" }),
     useI18n: () => ({
       ...i18nStandIn(site.language === "am" ? AM : EN, site.language),
       setLanguage: () => {},
@@ -64,7 +67,8 @@ vi.mock("@/features/feed/find-reads", async (original) => ({
   },
 }));
 
-const { FeedFind, FindResults } = await import("./feed-find");
+const { FindStates } = await import("./feed-find");
+const { FeedFindBar } = await import("./feed-find-bar");
 
 const PANEL: FindFiltersAnswer = {
   filters: [
@@ -115,7 +119,7 @@ function Page({
 }) {
   const [find, setFind] = useState(start);
   return (
-    <FeedFind
+    <FeedFindBar
       address={{
         find,
         dropped,
@@ -128,6 +132,9 @@ function Page({
       categoryId={null}
       placeId={place === null ? null : PLACE_ID}
       place={place}
+      failure={null}
+      isLoading={false}
+      noneHere={false}
     />
   );
 }
@@ -138,28 +145,21 @@ function Results({
   failure = null as unknown,
   isLoading = false,
   noneHere = false,
-  empty = false,
-  children = <p data-testid="scratch-body">the feed's own body</p>,
 }: {
   find?: FindSpec;
   place?: string | null;
   failure?: unknown;
   isLoading?: boolean;
   noneHere?: boolean;
-  empty?: boolean;
-  children?: ReactNode;
 }) {
   return (
-    <FindResults
+    <FindStates
       address={{ find, dropped: [], show: shows, rewrite }}
       place={place}
       failure={failure}
       isLoading={isLoading}
       noneHere={noneHere}
-      empty={empty}
-    >
-      {children}
-    </FindResults>
+    />
   );
 }
 
@@ -180,8 +180,13 @@ const chipKeys = () =>
     document.querySelectorAll('[data-testid^="find-chips-chip-"]:not([data-testid$="-remove"])'),
     (chip) => chip.getAttribute("data-testid")?.replace("find-chips-chip-", ""),
   );
-/** Lets the bar's readers answer and its one write land. */
-const settle = () => act(async () => {});
+/** Lets the bar's on-demand part arrive, its readers answer and its one write land. */
+const settle = async () => {
+  await act(async () => {
+    await new Promise((done) => setTimeout(done, 0));
+  });
+  await act(async () => {});
+};
 
 beforeAll(async () => {
   await loadSelectList();
@@ -209,7 +214,7 @@ describe("the find bar on a list page (L5A2)", () => {
     expect(reads.filters).not.toHaveBeenCalled();
     expect(reads.rates).not.toHaveBeenCalled();
     expect(reads.asked.every((input) => !input.asked)).toBe(true);
-    fireEvent.pointerEnter(screen.getByTestId("feed-find"));
+    fireEvent.pointerEnter(screen.getByTestId("find-filters"));
     await settle();
     fireEvent.focus(screen.getByTestId("find-sort"));
     await settle();
@@ -351,7 +356,7 @@ describe("the find bar on a list page (L5A2)", () => {
     }
     reads.rates.mockResolvedValue(NO_RATES);
     render(<Page start={{ ...EMPTY_FIND, photos: true }} />);
-    fireEvent.pointerEnter(screen.getByTestId("feed-find"));
+    fireEvent.pointerEnter(screen.getByTestId("find-filters"));
     await settle();
     expect(note()).toBeNull();
   });
@@ -372,18 +377,17 @@ describe("the find bar on a list page (L5A2)", () => {
 });
 
 describe("what a find's list says when it is not its cards (L5A2)", () => {
-  it("FWIR-14 nothing matches: the sentence with and without a place in both languages, the wider areas' rows when there are any, and three actions that work uf:S1.28", () => {
+  it("FWIR-14 nothing matches: the sentence with and without a place in both languages, and three actions that work; nothing while the list loads or for a list no filter narrows uf:S1.28", () => {
     const picker = document.createElement("div");
     picker.setAttribute("aria-labelledby", "location-row-label location-row-label-short");
     picker.innerHTML = '<button type="button">scratch picker</button>';
     document.body.append(picker);
     try {
-      const view = render(<Results noneHere empty />);
+      const view = render(<Results noneHere />);
       const none = screen.getByTestId("find-none");
       expect(within(none).getByRole("status")).toHaveTextContent(
         `No listings match these filters in ${PLACE}.`,
       );
-      expect(screen.queryByTestId("scratch-body")).toBeNull();
       fireEvent.click(within(none).getByRole("button", { name: "Remove last filter" }));
       expect(shows).toHaveBeenLastCalledWith(withoutLastFilter(NARROWED));
       fireEvent.click(within(none).getByRole("button", { name: "Clear all" }));
@@ -392,70 +396,57 @@ describe("what a find's list says when it is not its cards (L5A2)", () => {
       expect(document.activeElement).toBe(picker.querySelector("button"));
       view.unmount();
 
-      // Wider areas hold cards: the sentence, then the feed's own rows.
-      const wider = render(<Results noneHere />);
-      expect(screen.getByTestId("find-none")).toBeInTheDocument();
-      expect(screen.getByTestId("scratch-body")).toBeInTheDocument();
-      wider.unmount();
-
       // No place: nothing to change, and the sentence names none.
-      const everywhere = render(<Results noneHere empty place={null} />);
+      const everywhere = render(<Results noneHere place={null} />);
       expect(screen.getByRole("status")).toHaveTextContent("No listings match these filters.");
       expect(screen.queryByRole("button", { name: "Change area" })).toBeNull();
       everywhere.unmount();
 
       site.language = "am";
-      const amharic = render(<Results noneHere empty />);
+      const amharic = render(<Results noneHere />);
       expect(screen.getByRole("status").textContent).toBe(
         am["find.none"].replace("{place}", PLACE),
       );
-      expect(screen.getByRole("button", { name: am["find.none.removeLast"] })).toBeInTheDocument();
+      expect(screen.getByRole("button", { name: am["find.none.fewer"] })).toBeInTheDocument();
       expect(screen.getByRole("button", { name: am["find.none.changeArea"] })).toBeInTheDocument();
       amharic.unmount();
       site.language = "en";
 
-      // While the list loads, and for a list no filter narrows, the feed's body is its own.
-      const loading = render(<Results noneHere empty isLoading />);
-      expect(screen.queryByTestId("find-none")).toBeNull();
-      expect(screen.getByTestId("scratch-body")).toBeInTheDocument();
+      // While the list loads, when the place holds cards, and for a list no filter narrows: nothing.
+      const loading = render(<Results noneHere isLoading />);
+      expect(loading.container).toBeEmptyDOMElement();
       loading.unmount();
-      render(<Results noneHere empty find={{ ...EMPTY_FIND, sort: "new", here: true }} />);
-      expect(screen.queryByTestId("find-none")).toBeNull();
-      expect(screen.getByTestId("scratch-body")).toBeInTheDocument();
+      const some = render(<Results />);
+      expect(some.container).toBeEmptyDOMElement();
+      some.unmount();
+      const plain = render(<Results noneHere find={{ ...EMPTY_FIND, sort: "new", here: true }} />);
+      expect(plain.container).toBeEmptyDOMElement();
     } finally {
       picker.remove();
     }
   });
 
-  it("FWIR-15 the list fails: the feed's own notice with its Retry stays, and Clear filters writes the find without its filters uf:S1.29", async () => {
-    const retry = vi.fn();
+  it("FWIR-15 the list fails: Clear filters writes the find without its filters, and nothing says that nothing matches uf:S1.29", async () => {
     const failure = await routeFailure(answered(500, "internal"));
-    render(
-      <Results failure={failure}>
-        <FailureNotice error={failure} testid="scratch-error" onRetry={retry} />
-      </Results>,
-    );
-    fireEvent.click(
-      within(screen.getByTestId("scratch-error")).getByRole("button", { name: "Retry" }),
-    );
-    expect(retry).toHaveBeenCalledTimes(1);
+    render(<Results failure={failure} noneHere />);
     fireEvent.click(screen.getByRole("button", { name: "Clear filters" }));
     expect(shows).toHaveBeenCalledWith(withoutFilters(NARROWED));
     expect(screen.queryByTestId("find-none")).toBeNull();
+    expect(screen.queryByTestId("find-no-rate")).toBeNull();
   });
 
-  it("FWIR-16 too many requests are said in the one failure notice's own words, with Clear filters beside them uf:S1.30", async () => {
+  it("FWIR-16 too many requests: Clear filters stands by, and the words are the feed's one failure notice's, never this part's uf:S1.30", async () => {
     const failure = await routeFailure(answered(429, "rateLimited"));
-    render(
-      <Results failure={failure}>
-        <FailureNotice error={failure} testid="scratch-error" onRetry={() => {}} />
-      </Results>,
-    );
+    const view = render(<Results failure={failure} />);
+    expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument();
+    expect(screen.queryByTestId("find-no-rate")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    view.unmount();
+    // The one failure notice says it in its own words for this failure.
+    render(<FailureNotice error={failure} testid="scratch-error" onRetry={() => {}} />);
     const notice = screen.getByTestId("scratch-error");
     expect(await failureReasonOf(notice)).toBe("rateLimited");
     expect(notice).toHaveTextContent(en["failure.rateLimitedSoon"]);
-    expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument();
-    expect(screen.queryByTestId("find-no-rate")).toBeNull();
   });
 
   it("FWIR-17 no rate for the price's currency: the sentence names it, the market's currency is offered and writes the find, Clear filters works; no offer when the market has none or is that currency uf:S1.31", async () => {
@@ -464,7 +455,6 @@ describe("what a find's list says when it is not its cards (L5A2)", () => {
     const block = screen.getByTestId("find-no-rate");
     expect(block).toHaveAttribute("role", "alert");
     expect(block).toHaveTextContent("Prices in XXA cannot be compared just now");
-    expect(screen.queryByTestId("scratch-body")).toBeNull();
     fireEvent.click(within(block).getByRole("button", { name: "Use XTS" }));
     expect(shows).toHaveBeenLastCalledWith({
       ...NARROWED,

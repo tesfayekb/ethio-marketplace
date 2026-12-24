@@ -65,8 +65,8 @@ export interface FindRowsInput {
   language: string;
   /** The currencies offered, the default first: data, from the page. */
   currencies: readonly string[];
-  /** The page's words: the three fixed rows' names and a period's name. */
-  words: {
+  /** The page's labels: the three fixed rows' names and a period's name. */
+  labels: {
     price: string;
     currency: string;
     period: string;
@@ -203,7 +203,7 @@ function periodsOpen(panel: FindFiltersAnswer): boolean {
  * category with no curated filter draws the price and photos alone.
  */
 export function findRows(input: FindRowsInput): FindRows {
-  const { panel, find, currencies, words, onFind } = input;
+  const { panel, find, currencies, labels, onFind } = input;
   const changed = () => {};
   const rows = panel.filters.flatMap((filter) => {
     const row = rowOf(filter, input);
@@ -212,7 +212,7 @@ export function findRows(input: FindRowsInput): FindRows {
   const photos: TableSwitchFilter = {
     id: PHOTOS_ID,
     chipKey: "photos",
-    name: words.photos,
+    name: labels.photos,
     kind: "switch",
     kept: false,
     value: find.photos,
@@ -236,17 +236,17 @@ export function findRows(input: FindRowsInput): FindRows {
   const price: PriceRow = {
     id: PRICE_ID,
     chipKey: "price",
-    name: words.price,
+    name: labels.price,
     kind: "price",
     currencies: offered.map((code) => ({ value: code, label: code })),
-    currencyName: words.currency,
+    currencyName: labels.currency,
     ...(periods
       ? {
           periods: FIND_PERIODS.map((period) => ({
             value: period,
-            label: words.periodName(period),
+            label: labels.periodName(period),
           })),
-          periodName: words.period,
+          periodName: labels.period,
         }
       : {}),
     kept: false,

@@ -71,6 +71,22 @@ export function mergeFind(base: FindSpec, next: FindSpec, onto: FindSpec): FindS
   };
 }
 
+/**
+ * How many filters the address holds: each filter, the price and photos-only count one. The
+ * Filters button's badge reads this, from the address alone, before anything else has loaded.
+ */
+export function activeCount(find: FindSpec): number {
+  return find.filters.length + (find.price === undefined ? 0 : 1) + (find.photos ? 1 : 0);
+}
+
+/**
+ * True when the address holds a find name: one the find kept (its words, order, area, a filter)
+ * or one it dropped. A list page loads the rest of its bar for such an address at once.
+ */
+export function holdsFind(address: Pick<FindAddress, "find" | "dropped">): boolean {
+  return findQuery(address.find) !== "" || address.dropped.length > 0;
+}
+
 /** True when the find narrows the list: a filter, a price or photos-only (never the order or the area). */
 export function narrows(find: FindSpec): boolean {
   return find.photos || find.price !== undefined || find.filters.length > 0;

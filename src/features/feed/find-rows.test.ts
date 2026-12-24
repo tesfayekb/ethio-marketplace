@@ -40,7 +40,7 @@ const PANEL: FindFiltersAnswer = {
   price: { enabled: true, period: "once", periodLocked: true },
   version: "v1",
 };
-const WORDS: FindRowsInput["words"] = {
+const WORDS: FindRowsInput["labels"] = {
   price: "Price",
   currency: "Currency",
   period: "Price period",
@@ -55,7 +55,7 @@ function rowsOf(over: Partial<FindRowsInput> = {}) {
     find: EMPTY_FIND,
     language: "en",
     currencies: ["XTS", "XXA"],
-    words: WORDS,
+    labels: WORDS,
     onFind,
     ...over,
   };

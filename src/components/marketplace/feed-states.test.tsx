@@ -59,6 +59,14 @@ vi.mock("@/features/feed/find-address", async (original) => ({
   ...(await original<typeof import("@/features/feed/find-address")>()),
   useFindAddress: () => findAddress.value,
 }));
+// L5A2 (ruling 3) — the find bar's on-demand part reads nothing here: its three readers are seams.
+vi.mock("@/features/feed/find-reads", async (original) => ({
+  ...(await original<typeof import("@/features/feed/find-reads")>()),
+  readFindFilters: () =>
+    Promise.resolve({ filters: [], price: { enabled: false }, version: "none" }),
+  readRates: () => Promise.resolve({ day: null, rates: {} }),
+  useFindCount: () => ({ count: { state: "loading" }, retry: () => {} }),
+}));
 vi.mock("@/i18n", async (original) => {
   const { en: EN } = await import("@/i18n/locales/en");
   const { am: AM } = await import("@/i18n/locales/am");
@@ -160,7 +168,7 @@ beforeEach(() => {
 });
 
 describe("L5A2 the feed reads the address's find", () => {
-  it("FWIR-25 the feed hands the address's find to its read and to its held first page, and draws the bar and the area line between the heading and the list; an unknown category draws neither uf:S1.23", () => {
+  it("FWIR-25 the feed hands the address's find to its read and to its held first page, and draws the bar between the heading and the list, the area line inside it; an unknown category draws neither uf:S1.23 uf:S1.35", async () => {
     const find = { sort: "new", here: true, photos: true, filters: [] };
     findAddress.value.find = find;
     shell.value.locationPath = [
@@ -169,6 +177,8 @@ describe("L5A2 the feed reads the address's find", () => {
     const view = render(<Feed />);
     expect(feed.options?.["find"]).toBe(find);
     expect(feed.heldOptions?.["find"]).toBe(find);
+    // The area line arrives with the bar's on-demand part.
+    await screen.findByTestId("find-area");
     const order = Array.from(
       screen
         .getByTestId("feed-container")
@@ -178,6 +188,7 @@ describe("L5A2 the feed reads the address's find", () => {
       (part) => part.getAttribute("data-testid"),
     );
     expect(order).toEqual(["feed-heading", "feed-find", "find-area"]);
+    expect(screen.getByTestId("feed-find")).toContainElement(screen.getByTestId("find-area"));
     // The area line's switch writes the find with "only here" turned, through the address.
     fireEvent.click(screen.getByRole("switch", { name: en["find.area.onlyHere"] }));
     expect(findAddress.value.show).toHaveBeenCalledWith({ ...find, here: false });
@@ -186,6 +197,94 @@ describe("L5A2 the feed reads the address's find", () => {
     render(<Feed />);
     expect(screen.queryByTestId("feed-find")).toBeNull();
     expect(screen.queryByTestId("find-area")).toBeNull();
+  });
+
+  it("FWIR-30 while a find narrows the list the feed draws no invitation card, alone, leading or closing the list; the nothing-matches part stands alone, above the wider areas' rows uf:S1.28", async () => {
+    shell.value.locationPath = [
+      { id: "p1", name_en: "Scratch place", name_am: null, level: "city", parent_id: null },
+    ];
+    const lists = {
+      empty: { cards: [], ladder: [] },
+      wider: {
+        cards: [{ id: "c1", step: 2, level: 0 }],
+        ladder: [{ step: 2, place: null }],
+      },
+      here: {
+        cards: [{ id: "c1", step: 1, level: 0 }],
+        ladder: [{ step: 1, place: "p1" }],
+      },
+    };
+    // A plain find: the invitation is drawn in each of the three lists.
+    for (const list of Object.values(lists)) {
+      feed.value = { ...IDLE, ...list };
+      const plain = render(<Feed />);
+      expect(screen.getAllByTestId("feed-invite").length).toBe(1);
+      expect(screen.queryByTestId("find-none")).toBeNull();
+      plain.unmount();
+    }
+    // The same lists under a find that narrows: no invitation anywhere.
+    findAddress.value.find = { sort: "best", here: false, photos: true, filters: [] };
+    feed.value = { ...IDLE, ...lists.empty };
+    const empty = render(<Feed />);
+    const none = await screen.findByTestId("find-none");
+    expect(none).toHaveTextContent("No listings match these filters in Scratch place.");
+    expect(screen.queryByTestId("feed-invite")).toBeNull();
+    expect(screen.queryByTestId("feed-section")).toBeNull();
+    empty.unmount();
+    feed.value = { ...IDLE, ...lists.wider };
+    const wider = render(<Feed />);
+    expect(await screen.findByTestId("find-none")).toBeInTheDocument();
+    expect(screen.queryByTestId("feed-invite")).toBeNull();
+    expect(screen.queryByTestId("feed-step-none")).toBeNull();
+    expect(screen.getAllByTestId("scratch-card")).toHaveLength(1);
+    expect(
+      screen.getByTestId("find-none").compareDocumentPosition(screen.getByTestId("feed-section")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    wider.unmount();
+    feed.value = { ...IDLE, ...lists.here };
+    render(<Feed />);
+    await screen.findByTestId("find-area");
+    expect(screen.getAllByTestId("scratch-card")).toHaveLength(1);
+    expect(screen.queryByTestId("feed-invite")).toBeNull();
+    expect(screen.queryByTestId("find-none")).toBeNull();
+  });
+
+  it("FWIR-31 a narrowed list that fails keeps the feed's one notice with Retry, in its own words for too many requests, with Clear filters above it; a currency with no rate is said by the bar's part alone uf:S1.29 uf:S1.30 uf:S1.31", async () => {
+    const find = {
+      sort: "best",
+      here: false,
+      photos: true,
+      price: { max: 5000, currency: "XXA" },
+      filters: [],
+    };
+    findAddress.value.find = find;
+    const retry = vi.fn();
+    const limited = await routeFailure(answered(429, "rateLimited"));
+    feed.value = { ...IDLE, error: limited, retry };
+    const view = render(<Feed />);
+    const notice = await screen.findByTestId("feed-error");
+    expect(await failureReasonOf(notice)).toBe("rateLimited");
+    expect(notice).toHaveTextContent(await noticeWords(limited));
+    fireEvent.click(screen.getByTestId("feed-retry"));
+    expect(retry).toHaveBeenCalledTimes(1);
+    const clear = await screen.findByTestId("find-clear");
+    expect(clear).toHaveTextContent(en["find.clear"]);
+    expect(clear.compareDocumentPosition(notice) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.click(clear);
+    expect(findAddress.value.show).toHaveBeenCalledWith({
+      sort: "best",
+      here: false,
+      photos: false,
+      filters: [],
+    });
+    view.unmount();
+    feed.value = { ...IDLE, error: await routeFailure(answered(409, "noRate")) };
+    render(<Feed />);
+    expect(await screen.findByTestId("find-no-rate")).toHaveTextContent(
+      "Prices in XXA cannot be compared just now",
+    );
+    expect(screen.queryByTestId("feed-error")).toBeNull();
   });
 });
 
