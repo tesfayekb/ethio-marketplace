@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import { AiBulkBar } from "./ai-bulk-bar";
 import {
@@ -36,7 +37,11 @@ vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
 // and the context's reader answers an empty catalogue (its own cases: ai-bulk-bar-context.test.tsx).
 vi.mock("@/features/permissions/usePermissions", () => ({
   usePermissions: () => ({
-    permissions: ["attributes:view", "categories:view", "locations:view"],
+    permissions: [
+      doorPermission("admin_list_attributes"),
+      doorPermission("admin_list_categories"),
+      doorPermission("admin_list_locations"),
+    ],
     loading: false,
     error: null,
   }),

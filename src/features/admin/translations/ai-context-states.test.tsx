@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -213,8 +213,7 @@ describe("the names' context at the bar and in a row's place (lane LRT)", () => 
       await pressBar();
 
       const reading = await screen.findByTestId("ai-bulk-context-reading");
-      expect(reading).toHaveAttribute("role", "status");
-      expect(reading).toHaveTextContent(WORDS.reading);
+      expect(within(reading).getByRole("status")).toHaveTextContent(WORDS.reading);
       expect(start).toBeDisabled();
       expect(screen.getByTestId("ai-bulk-bar")).toHaveAttribute("data-run-state", "running");
       expect(aiTranslateEntities).not.toHaveBeenCalled();
@@ -292,8 +291,7 @@ describe("the names' context at the bar and in a row's place (lane LRT)", () => 
       const button = drawRow();
       fireEvent.click(button);
       const reading = await screen.findByTestId(`entity-context-reading-${SLUG}`);
-      expect(reading).toHaveAttribute("role", "status");
-      expect(reading).toHaveTextContent(WORDS.reading);
+      expect(within(reading).getByRole("status")).toHaveTextContent(WORDS.reading);
       expect(button).toBeDisabled();
       expect(aiTranslateEntities).not.toHaveBeenCalled();
       expect(seams.read.mock.calls[0]?.[0]).toEqual(["category"]);

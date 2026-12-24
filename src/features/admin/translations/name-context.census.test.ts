@@ -125,7 +125,7 @@ describe("NCG — every text reaches the translator through its maker", () => {
 
       // Each maker is written in its home, and the bulk runs and the rows' buttons call them.
       for (const [maker, home] of Object.entries(MAKERS))
-        expect(read.get(home), home).toMatch(new RegExp(`export function ${maker}\\(`));
+        expect(read.get(home), home).toContain(`export function ${maker}(`);
       const calls = (file: string, call: RegExp) => expect(read.get(file), file).toMatch(call);
       calls("src/features/admin/translations/bulk-collect.ts", /items\.push\(uiItemOf\(/);
       calls("src/features/admin/translations/strings-page.tsx", /mutateAsync\(\[uiItemOf\(/);

@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
@@ -344,13 +345,11 @@ export function AiBulkBar({
           </p>
         ) : null}
         {context.state === "reading" ? (
-          <span
-            role="status"
-            data-testid="ai-bulk-context-reading"
-            className="text-sm text-muted-foreground"
-          >
-            {t("admin.translations.ai.context.loading")}
-          </span>
+          <LoadingState
+            shape="spinner"
+            testid="ai-bulk-context-reading"
+            label={t("admin.translations.ai.context.loading")}
+          />
         ) : null}
         {progress ? (
           <span

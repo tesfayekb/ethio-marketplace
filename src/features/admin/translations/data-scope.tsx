@@ -648,13 +648,11 @@ export function EntityEditor({
       </div>
 
       {context.state === "reading" ? (
-        <p
-          role="status"
-          data-testid={`entity-context-reading-${id}`}
-          className="text-sm text-muted-foreground"
-        >
-          {t("admin.translations.ai.context.loading")}
-        </p>
+        <LoadingState
+          shape="spinner"
+          testid={`entity-context-reading-${id}`}
+          label={t("admin.translations.ai.context.loading")}
+        />
       ) : context.state === "failed" ? (
         <FailureNotice
           size="line"
