@@ -24,13 +24,13 @@
 | 14 | 870 | 110 | applied 730/730 | 193 | 0 | 0 | 1 | 194 |
 | 15 | 901 | 103 | applied 730/730 | 208 | 0 | 0 | 26 | 234 |
 | 16 | 884 | 95 | applied 730/730 | 184 | 0 | 0 | 8 | 192 |
-| repeat | 895 | 80 | applied 730/730 | 143 | 1 | 0 | 0 | 144 |
-| TOTAL | — | — | — | 3310 | 1 | 0 | 456 | 3767 |
+| repeat | 918 | 73 | applied 730/730 | 144 | 0 | 0 | 0 | 144 |
+| TOTAL | — | — | — | 3311 | 0 | 0 | 456 | 3767 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
 - Slowest lane: webkit 1075 s
 - Repeat lane (DEC-283): Repeat cost: weights from run 51439372211 (2026-12-23), docs/tracking/lane-weights.json at evidence 98a72e55c (run 51439372211; 0 of 61 files unread); mean 11.5 s a repeated test, 137.9 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 3.0 s; Repeat: each 6 on both projects; 12 tests selected, 12 repeated; budget 1053 s at 11.5 s a test; directly changed: 1 of 1 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 6 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 10, email 12, webkit 13, 1 13, 2 9, 3 10, 4 10, 5 10, 6 11, 7 13, 8 14, 9 12, 10 13, 11 13, 12 8, 13 16, 14 16, 15 14, 16 13, repeat 10
+- Database session samples during each start (INC-944): smoke 10, email 12, webkit 13, 1 13, 2 9, 3 10, 4 10, 5 10, 6 11, 7 13, 8 14, 9 12, 10 13, 11 13, 12 8, 13 16, 14 16, 15 14, 16 13, repeat 9
 - Lane plan (DEC-375 b): 16 lanes over 155 files, weights from run 51439372211 (2026-12-23), docs/tracking/lane-weights.json at evidence 98a72e55c (run 51439372211; 0 of 61 files unread); mean 1052 s, largest 1053 s (+0 %); alone: none; unweighed (median 43 s): none; repeat budget 1053 s; planned/test seconds: 1 1051/624, 2 1053/581, 3 1051/616, 4 1052/480, 5 1052/514, 6 1053/565, 7 1053/621, 8 1051/738, 9 1052/634, 10 1051/569, 11 1052/575, 12 1052/518, 13 1052/616, 14 1051/637, 15 1052/664, 16 1053/666
 - Teardown:
   - smoke: [e2e:teardown] deleted 8 user(s) owned by process 51560562547-localproof
@@ -78,11 +78,5 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 lane seed: screening-gates.sql applied
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
-
-## Lane repeat
-- Step failure:
-Step smoke: outcome failure
-  repeat-cap: failed
-- admin-guides.spec.ts / Admin › the Guide on every block (P-1c, D313) / AG-1 every admin section draws, part 1 of 5: every table's toolbar holds exactly one Guide whose frame carries the anchor; no Guide points at a frame the page has not / mobile-360 — Error: [e2e:ag] AG-1 /admin/safety/readings: the staff gate's read of the session failed, and its notice stands in place of the section (INC-1382)
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
