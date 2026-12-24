@@ -275,6 +275,17 @@ export function fetchFailure(step: Step, output: string): string | undefined {
   return undefined;
 }
 
+const AUDIT_STEP = "dependency-audit › Audit";
+
+/** The audit gate could not reach the advisory service (scripts/audit-gate.sh says so): it did not
+ *  run, which is NOT RUN with that reason; a finding stays a FAIL. */
+export function auditNotRun(step: Step, output: string): string | undefined {
+  if (step.key !== AUDIT_STEP) return undefined;
+  return output.includes("could not reach the advisory service. This gate did NOT run.")
+    ? "the advisory service could not be reached from this machine; CI's verdict is the judge"
+    : undefined;
+}
+
 /** R3 for the laws step's Semgrep (housekeeping turn 3): laws-changed.ts exits NOT_RUN_EXIT with its
  *  `[laws] NOT RUN — <reason>` line when the pinned rules or `pip install semgrep==<v>` failed. Both
  *  are required: Semgrep's own scan also exits 3 (a target it cannot parse), which stays a FAIL. */
@@ -466,7 +477,11 @@ const BUDGET_STEP = "bundle-budget › Check the first-paint budget";
 /** A run step's line from its exit and output: PASS (or the NEAR-only budget), R3's NOT RUN, FAIL. */
 export function stepLine(step: Step, r: { code: number; output: string }, seconds: number): Line {
   const notFetched =
-    r.code !== 0 ? (fetchFailure(step, r.output) ?? lawsNotRun(step, r.code, r.output)) : undefined;
+    r.code !== 0
+      ? (fetchFailure(step, r.output) ??
+        lawsNotRun(step, r.code, r.output) ??
+        auditNotRun(step, r.output))
+      : undefined;
   const nearOnly =
     step.key === BUDGET_STEP &&
     r.code !== 0 &&

@@ -30,6 +30,7 @@ import {
   LAWS_SEMGREP,
   LAWS_STEPS,
   fastLine,
+  auditNotRun,
   fetchFailure,
   lawsNotRun,
   lineText,
@@ -146,6 +147,16 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
     expect(fetchFailure(pinned, "leaks found: 1")).toBeUndefined();
     const unpinned = steps.find((s) => s.key === "string-scan › Run string scan");
     expect(unpinned && fetchFailure(unpinned, "curl: (6) Could not resolve host")).toBeUndefined();
+    // the audit runs where the advisory service answers; unreachable is NOT RUN, a finding a FAIL
+    const audit = steps.find((s) => s.key === "dependency-audit › Audit");
+    expect(audit).toBeDefined();
+    if (audit === undefined) return;
+    const unreachable =
+      "::error::'bun audit' could not reach the advisory service. This gate did NOT run.";
+    expect(auditNotRun(audit, unreachable)).toMatch(/could not be reached/);
+    expect(
+      auditNotRun(audit, "::error::High or critical vulnerabilities reported by 'bun audit'."),
+    ).toBeUndefined();
   });
 
   it("TCK-12 the Typecheck step runs CI's own `bun run typecheck` (both projects): a planted failing scripts project is FAIL (housekeeping turn 3c)", () => {
