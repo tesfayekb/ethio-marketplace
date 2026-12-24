@@ -104,6 +104,10 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
   ],
   [
+    "cases.answered",
+    { group: "account", priority: "important", panel: "account", locked: false, may_mute: true },
+  ],
+  [
     "listing.held",
     { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
   ],
@@ -128,6 +132,10 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     { group: "messages", priority: "important", panel: "selling", locked: false, may_mute: true },
   ],
   [
+    "messages.received_shop",
+    { group: "messages", priority: "important", panel: "selling", locked: false, may_mute: true },
+  ],
+  [
     "messages.report_closed",
     { group: "messages", priority: "routine", panel: "account", locked: false, may_mute: true },
   ],
@@ -140,7 +148,23 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     { group: "community", priority: "important", panel: "selling", locked: false, may_mute: true },
   ],
   [
+    "shop.member_changed",
+    { group: "account", priority: "important", panel: "selling", locked: true, may_mute: false },
+  ],
+  [
+    "shop.strike",
+    { group: "account", priority: "important", panel: "selling", locked: false, may_mute: true },
+  ],
+  [
     "staff.item_failed",
+    { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "staff.legal_case",
+    { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "staff.privacy_case",
     { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false },
   ],
   [
@@ -152,8 +176,20 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     { group: "staff", priority: "urgent", panel: "admin", locked: false, may_mute: false },
   ],
   [
+    "staff.standing_case",
+    { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "staff.support_case",
+    { group: "staff", priority: "routine", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
     "standing.limit",
     { group: "account", priority: "urgent", panel: "account", locked: true, may_mute: false },
+  ],
+  [
+    "standing.paused",
+    { group: "account", priority: "important", panel: "account", locked: true, may_mute: false },
   ],
   [
     "standing.strike",

@@ -1,5 +1,5 @@
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -52,7 +52,13 @@ import {
   reasonPolicies,
   rowIndex,
 } from "./judge";
-import { DOOR_CLASSES, lineRuleErrors, parseManifest, scopeModeOf } from "./manifest";
+import {
+  DOOR_CLASSES,
+  RESOURCE_FUNCTIONS,
+  lineRuleErrors,
+  parseManifest,
+  scopeModeOf,
+} from "./manifest";
 import { liveGrants, openRuleFindings, parseOpenRules, type OpenRuleEvidence } from "./open-rules";
 import {
   declaredPolicyCalls,
@@ -1341,6 +1347,106 @@ describe("check-doors (CF-DOORS)", () => {
     // The role core is the answer, never a finding.
     expect(joinFired(joinBody("PERFORM public.has_permission_core(v_ctx.uid, 'a', 'b');"))).toEqual(
       [],
+    );
+  });
+
+  it("DOORS-28 a door on its row's resource names every resource in order, asks it of a known function alone and opts out of no step-up (cursor-stage3-x2)", () => {
+    const line = (permission: string, stepUp = "row") =>
+      `e2e_planted_staff(uuid) | staff | authenticated | ${permission} | ${stepUp} | staff_moderation | - | global | staff | - | -`;
+    const fired = (permission: string, resource: string, action = "work") =>
+      judge(
+        [
+          {
+            key: "e2e_planted_staff(uuid)",
+            name: "e2e_planted_staff",
+            body: `BEGIN PERFORM public.door_context('staff', ${resource}, '${action}', 'staff_moderation', NULL, 'global'); RETURN jsonb_build_object('ok', true); EXCEPTION WHEN SQLSTATE 'P0D01' THEN RETURN public.door_refused('x', 'draft', SQLERRM); END`,
+            volatility: "v",
+            definer: true,
+            anon: false,
+            authenticated: true,
+            trigger: false,
+            where: "planted",
+          },
+        ],
+        parseManifest(line(permission)),
+      )
+        .filter((finding) => finding.kind === "class-mismatch")
+        .map((finding) => finding.what);
+    const DESKS = "legal_requests+privacy_requests+support:work";
+    // the grammar: two or more resources, each once, in order, one action
+    const parsed = parseManifest(line(DESKS));
+    expect(parsed.errors).toEqual([]);
+    const read = parsed.lines.get("e2e_planted_staff(uuid)");
+    expect(read?.rowResources).toEqual(["legal_requests", "privacy_requests", "support"]);
+    expect(read?.permission).toEqual({ resource: "legal_requests", action: "work" });
+    expect(
+      parseManifest(line("support:work")).lines.get("e2e_planted_staff(uuid)")?.rowResources,
+    ).toEqual([]);
+    for (const bad of [
+      "support+legal_requests:work",
+      "support+support:work",
+      "support+:work",
+      "+support:work",
+      "legal_requests+support:view+work",
+      "legal_requests+support",
+    ])
+      expect(parseManifest(line(bad)).errors.length, bad).toBeGreaterThan(0);
+    // no such line opts out of a step-up: each permission's own row decides
+    expect(JSON.stringify(parseManifest(line(DESKS, "none:DEC-1")).errors)).toContain(
+      "opts out of no step-up",
+    );
+    // the judge: the known function of this very set, on one name, with the line's action
+    expect(fired(DESKS, "public.staff_desk_resource(v_desk)")).toEqual([]);
+    expect(fired(DESKS, "public.staff_desk_resource(v_case.desk)")).toEqual([]);
+    for (const [resource, asked] of [
+      ["public.ai_review_resource(v_desk)", "screening+standing"],
+      ["public.e2e_other_resource(v_desk)", "no known function"],
+      ["'support'", "no known function"],
+      ["p_resource", "no known function"],
+      ["coalesce(p_resource, public.staff_desk_resource(v_desk))", "no known function"],
+    ] as const)
+      expect(fired(DESKS, resource), resource).toEqual([
+        `door_context asks its row's resource of ${asked}:work for ${DESKS}`,
+      ]);
+    expect(fired(DESKS, "public.staff_desk_resource(v_desk)", "view")).toEqual([
+      `door_context asks its row's resource of legal_requests+privacy_requests+support:view for ${DESKS}`,
+    ]);
+    // a line of one resource never passes with a function's answer
+    expect(fired("support:work", "public.staff_desk_resource(v_desk)")).not.toEqual([]);
+
+    // RESOURCE_FUNCTIONS is what the migrations say: the desks that hold letters, and the review's own CASE
+    const folder = join(ROOT, "supabase", "migrations");
+    const sql = readdirSync(folder)
+      .filter((file) => file.endsWith(".sql"))
+      .sort()
+      .map((file) => readFileSync(join(folder, file), "utf8"))
+      .join("\n");
+    const desks = [...sql.matchAll(/INSERT INTO public\.staff_desks\s*\([^)]*\)\s*VALUES([^;]*);/g)]
+      .flatMap((hit) => [...(hit[1] ?? "").matchAll(/\('\w+', '(\w+)', true,/g)])
+      .map((hit) => hit[1])
+      .sort();
+    expect(RESOURCE_FUNCTIONS["staff_desk_resource"]).toEqual(desks);
+    const review = [
+      ...sql.matchAll(
+        /CREATE (?:OR REPLACE )?FUNCTION public\.ai_review_resource\([^$]*AS (\$\w*\$)([\s\S]*?)\1/g,
+      ),
+    ].at(-1)?.[2];
+    expect(RESOURCE_FUNCTIONS["ai_review_resource"]).toEqual(
+      [...(review ?? "").matchAll(/(?:THEN|ELSE) '(\w+)'/g)].map((hit) => hit[1]).sort(),
+    );
+    // not vacuous: doors of the tree carry the form, by both functions' sets
+    const real = parseManifest(
+      readFileSync(join(ROOT, "scripts", "doors", "manifest.txt"), "utf8"),
+    );
+    const sets = new Set(
+      [...real.lines.values()]
+        .filter((entry) => entry.rowResources.length > 0)
+        .map((entry) => entry.rowResources.join("+")),
+    );
+    expect([...sets].sort()).toEqual(
+      Object.values(RESOURCE_FUNCTIONS)
+        .map((set) => set.join("+"))
+        .sort(),
     );
   });
 

@@ -12,10 +12,14 @@ door#accept_legal(uuid[],text,boolean,boolean) | no-content | stores an acceptan
 door#appeal_listing(uuid,text) | own-path | the seller's sentence of a first appeal is judged by the second AI through its own appeal job, made by screening_enqueue under the ad's lock (cursor-stage2-b3, DEC-563)
 door#appeal_strike(uuid,text) | own-path | the person's sentence of a first appeal of a message's or a question's strike, judged by the appeal judge through its own appeal job, made by screening_enqueue; never for a severe code (DEC-447, cursor-stage3-x1 ruling 1)
 door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
+door#case_open(text,text,text,uuid,jsonb) | no-content | stores a person's letter to a staff desk, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
+door#case_reply(uuid,text,uuid) | no-content | stores a person's letter in their own case, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
+door#case_seen(uuid,bigint) | no-content | marks the caller's own read position in a case; it stores a number and no text of a person (cursor-stage3-x2)
 door#change_home_country(character) | no-content | stores a country code
 door#check_seller_alias(text) | no-content | answers whether a name is free; stores nothing a person reads
 door#clear_seller_place() | no-content | clears a place
 door#conversation_archive(uuid,boolean) | no-content | sets or clears the caller's own archive time on a conversation; it stores a time and no text of a person (cursor-stage3-b1)
+door#conversation_assign(uuid,uuid) | no-content | names the shop's person who answers a conversation; it stores an id and no text of a person (cursor-stage3-x2)
 door#conversation_block(uuid) | no-content | writes the caller's own block of the other person of a conversation; it stores ids and no text of a person (cursor-stage3-x1)
 door#conversation_end(uuid) | no-content | sets the caller's own end time on a conversation; it stores a time and no text of a person (cursor-stage3-x1)
 door#conversation_report(uuid,bigint,text,text) | own-path | stores a reason from a short list and, with other alone, the reporter's note, which staff alone read and no judge is given (DEC-715); the reported message is read again by the pipeline's second judge through its own job (DEC-682)
@@ -25,9 +29,11 @@ door#edit_my_listing(uuid,jsonb,uuid[],text) | hook | an edit of typed text send
 door#end_impersonation(uuid) | no-content | ends a view-as session
 door#get_attribute_options(uuid) | no-content | a reader
 door#get_posting_schema(uuid) | no-content | a reader
+door#join_code_make() | no-content | makes the caller's own join code; the server writes it and no text of a person is stored (cursor-stage3-x2)
 door#listing_question_answer(uuid,text,boolean) | own-path | the seller's public answer, judged by the pipeline as the kind question through the question's job and public only once it passed (DEC-672); a private answer is a message message_store writes with its own job (DEC-707)
-door#listing_question_ask(uuid,text) | own-path | a question under an ad, judged by the pipeline as the kind question through its own job, shown only once it passed and the seller answered publicly; it is the asker's text, not the ad's, so the posting hold does not reach it (DEC-672)
+door#listing_question_ask(text,text) | own-path | a question under an ad, judged by the pipeline as the kind question through its own job, shown only once it passed and the seller answered publicly; it is the asker's text, not the ad's, so the posting hold does not reach it (DEC-672)
 door#mark_sold(uuid) | no-content | a state
+door#minor_appeal_open(text) | own-path | the person's statement of an under-18 pause, read by the appeal's own judge and by staff, never by another person (DEC-715, cursor-stage3-x2)
 door#move_listing_photo(uuid,uuid,integer) | no-content | an order
 door#my_notices_seen(text) | no-content | marks the caller's own notice list read; it stores a time and no text of a person
 door#my_panel_seen(text) | no-content | marks the caller's own notice panel read; it stores a time and no text of a person
@@ -52,6 +58,13 @@ door#set_listing_photos_soon(uuid,boolean) | no-content | a flag
 door#set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) | at-publish | a draft's place lines are judged at Publish; a published ad's place lines change only through the edit door (INC-1468)
 door#set_listing_reach(uuid,text) | no-content | a reach
 door#set_listing_reserved(uuid,boolean) | no-content | a flag
+door#shop_leave(uuid) | no-content | ends the caller's own membership of a shop; it stores no text of a person (cursor-stage3-x2)
+door#shop_member_add(uuid,text,text) | no-content | adds a person to a shop by their join code with a role from a short list; it stores no text of a person (cursor-stage3-x2)
+door#shop_member_preview(uuid,text) | no-content | a reader of the public name behind a join code (cursor-stage3-x2)
+door#shop_member_remove(uuid,uuid) | no-content | ends a membership of a shop; it stores no text of a person (cursor-stage3-x2)
+door#shop_member_role_set(uuid,uuid,text) | no-content | sets a member's role from a short list; it stores no text of a person (cursor-stage3-x2)
+door#shop_open() | no-content | opens the caller's shop, named by the business name the name check judged; it stores no text of its own (cursor-stage3-x2)
+door#shop_state_set(uuid,boolean) | no-content | opens or closes a shop; it stores a state (cursor-stage3-x2)
 door#submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) | at-publish | saves a draft; a draft is judged when it is published
 door#suggest_seller_aliases(text,text,text,uuid) | no-content | answers suggestions; stores nothing a person reads
 door#transition_listing(uuid,text) | no-content | the owner's own state moves (close, sold, reopen, delete); it sends no ad to review (DEC-402)

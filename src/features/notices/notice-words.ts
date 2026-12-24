@@ -80,6 +80,11 @@ const KIND = {
     tells: "notices.tells.appealResult",
     audience: "member",
   },
+  "cases.answered": {
+    name: "notices.kind.caseAnswered",
+    tells: "notices.tells.caseAnswered",
+    audience: "member",
+  },
   "listing.held": {
     name: "notices.kind.held",
     tells: "notices.tells.held",
@@ -110,6 +115,11 @@ const KIND = {
     tells: "notices.tells.receivedSelling",
     audience: "member",
   },
+  "messages.received_shop": {
+    name: "notices.kind.receivedShop",
+    tells: "notices.tells.receivedShop",
+    audience: "member",
+  },
   "messages.report_closed": {
     name: "notices.kind.reportClosed",
     tells: "notices.tells.reportClosed",
@@ -125,9 +135,29 @@ const KIND = {
     tells: "notices.tells.questionToAnswer",
     audience: "member",
   },
+  "shop.member_changed": {
+    name: "notices.kind.shopMembers",
+    tells: "notices.tells.shopMembers",
+    audience: "member",
+  },
+  "shop.strike": {
+    name: "notices.kind.shopStrike",
+    tells: "notices.tells.shopStrike",
+    audience: "member",
+  },
   "staff.item_failed": {
     name: "notices.kind.itemFailed",
     tells: "notices.tells.itemFailed",
+    audience: "staff",
+  },
+  "staff.legal_case": {
+    name: "notices.kind.legalCase",
+    tells: "notices.tells.legalCase",
+    audience: "staff",
+  },
+  "staff.privacy_case": {
+    name: "notices.kind.privacyCase",
+    tells: "notices.tells.privacyCase",
     audience: "staff",
   },
   "staff.setting_changed": {
@@ -140,9 +170,24 @@ const KIND = {
     tells: "notices.tells.severeHold",
     audience: "staff",
   },
+  "staff.standing_case": {
+    name: "notices.kind.standingCase",
+    tells: "notices.tells.standingCase",
+    audience: "staff",
+  },
+  "staff.support_case": {
+    name: "notices.kind.supportCase",
+    tells: "notices.tells.supportCase",
+    audience: "staff",
+  },
   "standing.limit": {
     name: "notices.kind.limit",
     tells: "notices.tells.limit",
+    audience: "member",
+  },
+  "standing.paused": {
+    name: "notices.kind.paused",
+    tells: "notices.tells.paused",
     audience: "member",
   },
   "standing.strike": {
@@ -197,6 +242,11 @@ const PLAIN = {
   "standing.limit": "notices.event.limit",
   "standing.strike": "notices.event.strike",
   "ads.saved_gone": "notices.event.savedGone",
+  "cases.answered": "notices.event.caseAnswered",
+  "messages.received_shop": "notices.event.receivedShop",
+  "shop.member_changed": "notices.event.shopMembers",
+  "shop.strike": "notices.event.shopStrike",
+  "standing.paused": "notices.event.paused",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 const BY_DECISION = {
@@ -215,6 +265,14 @@ const BY_APPEAL_STATE = {
 const STAFF_ITEM = {
   "staff.severe_hold": "admin.safety.notices.event.severeHold",
   "staff.item_failed": "admin.safety.notices.event.itemFailed",
+} as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
+
+/** A waiting case, by its desk (cursor-stage3-x2): the sentence alone until the desks have their pages. */
+const STAFF_CASE = {
+  "staff.legal_case": "admin.safety.notices.event.legalCase",
+  "staff.privacy_case": "admin.safety.notices.event.privacyCase",
+  "staff.standing_case": "admin.safety.notices.event.standingCase",
+  "staff.support_case": "admin.safety.notices.event.supportCase",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 const SETTING_CHANGED: MessageKey = "admin.safety.notices.event.settingChanged";
@@ -278,6 +336,8 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
   }
   const staffItem = ownValue(STAFF_ITEM, event);
   if (staffItem !== undefined) return { key: staffItem, link: { to: "/admin/safety/exceptions" } };
+  const staffCase = ownValue(STAFF_CASE, event);
+  if (staffCase !== undefined) return { key: staffCase };
   if (event === "staff.setting_changed") {
     const action = ownValue(BY_ACTION, facts["action"] ?? "");
     return action === undefined

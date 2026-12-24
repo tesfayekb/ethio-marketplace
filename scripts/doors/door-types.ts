@@ -239,9 +239,18 @@ function permissionsText(
   routes: Map<string, Map<string, string | null>>,
 ): string {
   const entries: string[] = [];
+  const rowDoors: string[] = [];
   for (const [name, lines] of byName) {
     const first = lines[0];
     if (first?.permission === undefined || first.permission === null) continue;
+    // a door on its row's resource asks no one permission: it is in ROW_RESOURCE_DOORS below
+    if (first.rowResources.length > 0) {
+      if (lines.length > 1) throw new Error(`door-types: ${name} has overloads`);
+      const { action } = first.permission;
+      const all = first.rowResources.map((resource) => `"${resource}:${action}"`);
+      rowDoors.push(`  ${name}: [${all.join(", ")}],`);
+      continue;
+    }
     const permission = `${first.permission.resource}:${first.permission.action}`;
     const stepUp = stepUpOf(first);
     for (const other of lines)
@@ -269,6 +278,11 @@ function permissionsText(
     "} as const;",
     "",
     "export type PermissionedDoor = keyof typeof DOOR_PERMISSIONS;",
+    "",
+    "/** Each door whose row names its resource (a case's desk, a decision's kind), with every permission it can ask. */",
+    "export const ROW_RESOURCE_DOORS = {",
+    ...rowDoors,
+    "} as const;",
     "",
     ...routesText(routes),
   ].join("\n");

@@ -17,7 +17,10 @@ import { type Finding } from "./messages-store";
  * ladder's one fact; a second writer is a second ladder. On every function's last declaration, no
  * body inserts into, updates, deletes from, merges into or truncates `standing_strikes` or
  * `standing_limits` but `standing_apply`'s (the overturn of a strike, its limit's end and the case for
- * staff are its own steps: `standing_appeal_overturned` calls it).
+ * staff are its own steps: `standing_appeal_overturned` calls it), and the two service-only functions a
+ * PERSON'S OWN DECISION goes through (cursor-stage3-x2, contract 11), which are no second ladder: they
+ * count nothing. `standing_track_close` hangs a closing for good on a strike that stands;
+ * `standing_restore` puts back a strike whose appeal the AI wrongly granted.
  *
  * CF-MSG-9 (contract 10, INC-1674) — A BUILT KIND'S VERDICT HAS ITS REMOVER. A verdict is final
  * (`screening_verdicts_final` refuses its deletion) unless its item is gone. An ad's verdict goes with
@@ -46,6 +49,8 @@ import { type Finding } from "./messages-store";
 
 export const LADDER_TABLES: readonly string[] = ["standing_strikes", "standing_limits"];
 export const LADDER_WRITER = "standing_apply";
+/** The writers of a person's own decision on a person (admin_standing_decide, admin_ai_decision_review). */
+export const DECISION_WRITERS: readonly string[] = ["standing_restore", "standing_track_close"];
 export const REMOVER_FUNCTION = "screening_verdicts_final";
 export const VERDICT_REMOVER = "screening_verdicts_gone";
 /** The kind the ad's own cascade removes; every other built kind needs its own remover. */
@@ -77,6 +82,11 @@ export function ladderFindings(catalogue: Catalogue): Finding[] {
   const findings: Finding[] = [];
   for (const fn of catalogue.functions.values()) {
     if (fn.name === LADDER_WRITER) continue;
+    if (
+      DECISION_WRITERS.includes(fn.name) &&
+      ![...fn.roles].some((role) => role !== "service_role")
+    )
+      continue;
     const written = ladderWritesOf(fn.body, LADDER_TABLES);
     if (written.length > 0)
       findings.push({

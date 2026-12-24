@@ -15,7 +15,9 @@
  *   staff-reader | helper. The class fixes the gates owed.
  * - `roles` — `anon,authenticated` (public-door, public-reader; a helper a visitor's row
  *   policy calls) or `authenticated`.
- * - `permission` — `resource:action` (staff, staff-reader) or `-`.
+ * - `permission` — `resource:action` (staff, staff-reader) or `-`. A door whose resource is its row's
+ *   (cursor-stage3-x2: a case's desk, a decision's kind) names every one, in order, joined by `+`
+ *   (`legal_requests+privacy_requests+support:work`), and its body asks one of RESOURCE_FUNCTIONS.
  * - `step-up` — `row` (the permission row decides), `none:<record>` (a recorded
  *   opt-out: DEC-336 allows the two of D129 and C2h, no third) or `-`.
  * - `dial` — the rate_dials action (every door has one, DEC-336) or `-` (a reader, a helper).
@@ -102,6 +104,8 @@ export type ManifestLine = {
   class: DoorClass;
   roles: Array<"anon" | "authenticated">;
   permission: { resource: string; action: string } | null;
+  /** The resources of a door whose row names its resource, in order (`permission` is the first); empty for every other line. */
+  rowResources: string[];
   /** An add-or-edit door (`<resource>:create+update`): `permission` is its create, and it also asks the resource's update. */
   alsoUpdate: boolean;
   stepUp: "row" | { none: string } | null;
@@ -127,6 +131,18 @@ const KEY_ARGUMENT = /^[a-z][a-z0-9 _]*(?:\[\])*$/;
 const PERMISSION = /^[a-z][a-z0-9_]*:[a-z][a-z0-9_]*$/;
 /** The add-or-edit form: exactly `<resource>:create+update`, one resource. */
 const CREATE_AND_UPDATE = /^[a-z][a-z0-9_]*:create\+update$/;
+/** The row's-resource form: two or more resources in order, one action. */
+const ROW_RESOURCES = /^[a-z][a-z0-9_]*(?:\+[a-z][a-z0-9_]*)+:[a-z][a-z0-9_]*$/;
+/**
+ * The functions a door may take its resource from, and what each answers to the doors that ask it
+ * (DOORS-28 holds both to the migrations' own rows and text). No other expression is a resource:
+ * `staff_desk_resource` answers the desks that hold letters (the standing desk's cases have doors
+ * of their own), `ai_review_resource` the owner of the decision under review.
+ */
+export const RESOURCE_FUNCTIONS: Readonly<Record<string, readonly string[]>> = {
+  staff_desk_resource: ["legal_requests", "privacy_requests", "support"],
+  ai_review_resource: ["screening", "standing"],
+};
 const NAME_WORD = /^[a-z][a-z0-9_]*$/;
 const CODE = /^[a-z][A-Za-z]*$/;
 
@@ -174,7 +190,15 @@ function parseLine(text: string, line: number): { value?: ManifestLine; error?: 
     return { error: `malformed roles ${roles}` };
   let permissionValue: ManifestLine["permission"] = null;
   let alsoUpdate = false;
-  if (permission !== "-") {
+  let rowResources: string[] = [];
+  if (ROW_RESOURCES.test(permission)) {
+    const [resources = "", action = ""] = permission.split(":");
+    rowResources = resources.split("+");
+    const [first = ""] = rowResources;
+    if ([...new Set(rowResources)].sort().join("+") !== resources)
+      return { error: `malformed permission ${permission}: each resource once, in order` };
+    permissionValue = { resource: first, action };
+  } else if (permission !== "-") {
     alsoUpdate = permission.includes("+");
     const own = alsoUpdate ? permission.replace("+update", "") : permission;
     if (alsoUpdate ? !CREATE_AND_UPDATE.test(permission) : !PERMISSION.test(permission))
@@ -220,6 +244,7 @@ function parseLine(text: string, line: number): { value?: ManifestLine; error?: 
     class: cls as DoorClass,
     roles: roleList as Array<"anon" | "authenticated">,
     permission: permissionValue,
+    rowResources,
     alsoUpdate,
     stepUp: stepUpValue,
     dial,
@@ -248,6 +273,10 @@ export function lineRuleErrors(line: ManifestLine): string[] {
     errors.push("only a staff door adds or edits (create+update)");
   if (line.class === "staff" && line.stepUp === null)
     errors.push("a staff door's step-up is row or none:<record>");
+  if (line.rowResources.length > 0 && line.stepUp !== null && line.stepUp !== "row")
+    errors.push(
+      "a door on its row's resource opts out of no step-up: each permission's row decides",
+    );
   if (line.class !== "staff" && line.stepUp !== null)
     errors.push("only a staff door names a step-up");
   const isDoor = line.class === "owner" || line.class === "staff" || line.class === "public-door";

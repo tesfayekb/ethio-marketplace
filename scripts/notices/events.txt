@@ -4,17 +4,26 @@
 # Judged by scripts/conformance/notice-events.test.ts (CF-NTC-1, CF-NTC-4) and, against the table, by NTC-10.
 ads.saved_gone | member | -
 appeal.result | member | -
+cases.answered | member | -
 listing.held | member | -
 listing.needs_edits | member | -
 listing.person_decision | member | -
 listing.refused | member | -
 messages.received_buying | member | -
 messages.received_selling | member | -
+messages.received_shop | member | -
 messages.report_closed | member | -
 questions.published | member | -
 questions.to_answer | member | -
+shop.member_changed | member | -
+shop.strike | member | -
 staff.item_failed | staff | screening:view
+staff.legal_case | staff | legal_requests:view
+staff.privacy_case | staff | privacy_requests:view
 staff.setting_changed | staff | screening:switch
 staff.severe_hold | staff | screening:decide
+staff.standing_case | staff | standing:view
+staff.support_case | staff | support:view
 standing.limit | member | -
+standing.paused | member | -
 standing.strike | member | -

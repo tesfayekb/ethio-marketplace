@@ -17,6 +17,11 @@ import { walkFiles } from "./kit";
  * - CF-MSG-3: every function a browser role can execute that reads `messages` filters by the
  *   caller's own party row — `conversation_parties` compared on `user_id` with the caller's id from
  *   the door shell (`v_uid`, `v_ctx.uid`) or `auth.uid()`, never an id the caller passes in;
+ *   A staff member is no party: a staff door (`door_context('staff'…)`) reads `messages` for a
+ *   message's place, state and counts, and its words are CF-MSG-14's;
+ * - CF-MSG-14 (cursor-stage3-x2, contract 6): no function a browser role can execute reads the `body`
+ *   of `messages` but the two parties' own doors and `admin_conversation_open`, the one door that
+ *   answers a staff member a conversation's words, after its reason and its log row;
  * - CF-MSG-4: the working limit of a message's body is one number — the `message_body_limit()` the
  *   store enforces and the `MESSAGE_BODY_LIMIT` the send route's rules check first;
  * - CF-MSG-5 (task b2): only `screening_apply` and `message_fallback` set a message's `state`;
@@ -67,6 +72,45 @@ export function filtersByCallersParty(body: string): boolean {
   return PARTY_FILTER.test(body);
 }
 
+/** The one door that answers a staff member a message's words (CF-MSG-14). */
+export const READING_DOOR = "admin_conversation_open";
+/** The service-only functions that answer a message's words: a door a browser runs calls none of them. */
+export const WORD_FUNCTIONS: readonly string[] = [
+  "age_item",
+  "age_words_next",
+  "minor_check_claim",
+  "minor_appeal_claim",
+  "screening_material",
+];
+const STAFF_GATE = /\bdoor_context\s*\(\s*'staff(?:-reader)?'/i;
+const MESSAGES_ALIAS = flaggedPattern(
+  "gi",
+)`\\b(?:FROM|JOIN)\\s+(?:public\\.)?"?messages"?(?:\\s+(?:AS\\s+)?(\\w+))?`;
+const MESSAGES_ROW = flaggedPattern("gi")`\\b(\\w+)\\s+(?:public\\.)?"?messages"?%ROWTYPE`;
+const NOT_AN_ALIAS = /^(?:where|on|using|join|left|inner|order|group|limit|for|union|set)$/i;
+
+/** Whether a body reads a message's words: `alias.body`, a bare `body` beside an unaliased table, a row variable's `body`, a whole row, or a call of a function that answers them. */
+export function readsMessageWords(body: string): boolean {
+  if (WORD_FUNCTIONS.some((name) => flaggedPattern("i")`\\b${name}\\s*\\(`.test(body))) return true;
+  const holders = [...body.matchAll(MESSAGES_ROW)].map((hit) => hit[1] ?? "");
+  for (const hit of body.matchAll(MESSAGES_ALIAS)) {
+    const alias = hit[1] ?? "";
+    if (alias === "" || NOT_AN_ALIAS.test(alias)) {
+      if (/(?<![\w.])body\b/i.test(body)) return true;
+      holders.push("messages");
+    } else holders.push(alias);
+  }
+  // a derived table that hands the whole row on (`SELECT x.* FROM messages x`), its `body` read outside it
+  if (
+    /\w\.body\b/i.test(body) &&
+    holders.some((name) => flaggedPattern("i")`\\b${name}\\.\\*`.test(body))
+  )
+    return true;
+  return holders.some((name) =>
+    flaggedPattern("i")`\\b${name}\\.body\\b|\\bto_jsonb?\\s*\\(\\s*${name}\\s*\\)`.test(body),
+  );
+}
+
 function browserCallable(fn: CatalogueFunction): boolean {
   return callableBy(fn, "anon") || callableBy(fn, "authenticated");
 }
@@ -90,7 +134,13 @@ export function storeFindings(catalogue: Catalogue): Finding[] {
           ...at,
           what: `${fn.name} writes ${written.join(" and ")} and a browser role can execute it`,
         });
-      if (readsMessages(fn.body) && !filtersByCallersParty(fn.body))
+      const staff = STAFF_GATE.test(fn.body);
+      if (staff && fn.name !== READING_DOOR && readsMessageWords(fn.body))
+        findings.push({
+          ...at,
+          what: `${fn.name} reads a message's words for a staff member; only ${READING_DOOR} may`,
+        });
+      if (!staff && readsMessages(fn.body) && !filtersByCallersParty(fn.body))
         findings.push({
           ...at,
           what: `${fn.name} reads messages for a browser role without filtering by the caller's party row`,

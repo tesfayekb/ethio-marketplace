@@ -129,7 +129,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         keys.add(line.key);
         if (line.second !== undefined) keys.add(line.second);
       }
-    expect(keys.size).toBe(33);
+    expect(keys.size).toBe(42);
     for (const key of keys) {
       expect(Object.prototype.hasOwnProperty.call(en, key), `en lacks ${key}`).toBe(true);
       expect(Object.prototype.hasOwnProperty.call(am, key), `am lacks ${key}`).toBe(true);
@@ -155,14 +155,16 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     expect(noticeKindTells("toString")).toBeNull();
   });
   it("NW-11 the staff kinds are the listed events for staff, in the list's order, and the member kinds are the rest; the staff switch is named for its channel", () => {
-    expect(STAFF_NOTICE_KINDS.length).toBe(3);
+    expect(STAFF_NOTICE_KINDS.length).toBe(7);
     expect(WORDED_EVENTS.filter((event) => STAFF_NOTICE_KINDS.includes(event))).toEqual([
       ...STAFF_NOTICE_KINDS,
     ]);
     // Each staff kind's own sentence is a staff page's (noticeLine leads it to an admin page or none).
     for (const event of STAFF_NOTICE_KINDS) {
       const link = noticeLine({ event, facts: { action: "screening.dial_set" } }).link;
-      expect(link?.to.startsWith("/admin/"), event).toBe(true);
+      // a waiting case has its sentence alone until the desks have their pages (cursor-stage3-x2)
+      if (/^staff\.\w+_case$/.test(event)) expect(link, event).toBeUndefined();
+      else expect(link?.to.startsWith("/admin/"), event).toBe(true);
     }
     for (const event of WORDED_EVENTS.filter((name) => !STAFF_NOTICE_KINDS.includes(name)))
       expect(

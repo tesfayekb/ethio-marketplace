@@ -20,22 +20,32 @@ export const EVENT_READS: Readonly<Record<NoticeEvent, string | null>> = {
   // the saver has nothing to do: the ad is gone
   "ads.saved_gone": null,
   "appeal.result": "my_listing_result",
+  "cases.answered": "my_case",
   "listing.held": "my_listing_result",
   "listing.needs_edits": "my_listing_result",
   "listing.person_decision": "my_listing_result",
   "listing.refused": "my_listing_result",
   "messages.received_buying": "conversation_messages",
   "messages.received_selling": "conversation_messages",
+  "messages.received_shop": "conversation_messages",
   // the reporter is told the outcome; nothing to do
   "messages.report_closed": null,
   // the asker is told the answer is up; it is public on the ad
   "questions.published": null,
   "questions.to_answer": "my_listing_questions",
+  // the owner is told what changed; the shop's own page shows its people
+  "shop.member_changed": null,
+  "shop.strike": "shop_activity",
   "staff.item_failed": "admin_screening_exceptions",
+  "staff.legal_case": "admin_cases",
+  "staff.privacy_case": "admin_cases",
   // names a setting's change, not a row awaiting a decision
   "staff.setting_changed": null,
   "staff.severe_hold": "admin_screening_exceptions",
+  "staff.standing_case": "admin_standing_cases",
+  "staff.support_case": "admin_cases",
   "standing.limit": "my_standing",
+  "standing.paused": "my_standing",
   "standing.strike": "my_standing",
 };
 

@@ -9,6 +9,7 @@ screening.dial_seal | yes | a dial's bounds are a setting
 screening.dial_set | yes | a dial's value is a setting
 screening.exception_decide | no | a decision on one ad: the seller is told by the ad's own event
 screening.market_open | yes | a market's switch is a setting
+screening.message_reverse | no | a decision on one message: its sender is told by appeal.result
 screening.policy_meaning | yes | a code's meaning is a setting
 screening.policy_set | yes | a code's kind, market and activity are settings
 screening.reading_mark | no | a mark on one reading, not a setting

@@ -28,6 +28,10 @@ export const REPORT_REFUSALS = {
     nothingChanged: "messages.report.refused.already",
     // The one bad value a person can meet: the chosen message was removed since it was drawn.
     badValue: "messages.report.refused.gone",
+    // Stage 3 x2 (DEC-715): too many reports that a person found unfounded. The general sentence until
+    // these two have words of their own.
+    reasonUnavailable: "failure.refused",
+    reportingPaused: "failure.refused",
   },
   generic: "messages.report.failed",
 } as const satisfies DoorFamily<{ doors: "conversation_report" }>;

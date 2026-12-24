@@ -5,7 +5,9 @@
 #   held      — a row the caller holds by a grant; a date or an INC-n (none today).
 # A line for a door that does compare is idle and fails; a line for a door that is not personal is stale and fails.
 # Seeded from the census table of docs/governance/reports/cursor-bundle-6.report.md §13 item 2 (its reasons, word for word where short).
+case_open | delegates: case_start writes the case with the person the door gives it (auth.uid() of the gate's v_ctx.uid); it reads no other person's row (cursor-stage3-x2) | DEC-471
 check_seller_alias | public: answers whether an alias is free to the caller; no person's row returned | DEC-471
+conversation_assign | delegates: shop_right compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
 get_attribute_options | public: an attribute's option list (catalogue data), dial options_read | DEC-471
 get_attribute_options_version_read | public: a catalogue version string; no person's data | DEC-471
 get_my_permissions | delegates: has_permission_core compares p_user_id with auth.uid(); the door asks it for the gate's v_ctx.uid (cursor bundle C4, INC-1387) | DEC-471
@@ -13,7 +15,16 @@ get_posting_schema | public: a category's posting schema (catalogue data), dial 
 has_permission | delegates: has_permission_core compares p_user_id with auth.uid() | DEC-471
 listing_contact_refusals_read | public: a pure check of the argument the caller passed; reads no row | DEC-471
 listing_is_public | public: a pure check of a status and a date the caller already holds; no row read | DEC-471
+listing_question_ask | delegates: message_gate compares the ad's seller with the person the door gives it (v_ctx.uid), and the question is written as theirs (cursor-stage3-x2) | DEC-471
+my_listing_questions | delegates: acts_for answers the sellers the person the door gives it (v_ctx.uid) may answer for, and the questions are theirs (cursor-stage3-x2) | DEC-471
 my_standing | delegates: standing_state compares the strike's and the limit's person_id with the person the door gives it (auth.uid() of the gate's v_ctx.uid) (cursor-stage3-x1) | DEC-471
+shop_activity | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_leave | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_add | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_preview | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_remove | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_role_set | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_state_set | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
 sold_cutoff | public: a date computed from a setting; no row | DEC-471
 suggest_seller_aliases | public: alias suggestions from the category name and the caller's words; no person's row | DEC-471
 translation_scope_ok_read | public: a pure check of the caller's translator scope | DEC-471

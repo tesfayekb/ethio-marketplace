@@ -7,10 +7,13 @@
  */
 export const DOOR_PERMISSIONS = {
   admin_accept_category_image: { permission: "categories:assets", stepUp: "row" },
+  admin_account_decisions: { permission: "standing:view", stepUp: null },
   admin_ad_translation_jobs: { permission: "screening:view", stepUp: null },
   admin_add_category_pointer: { permission: "categories:restructure", stepUp: "row" },
   admin_add_legal_translation: { permission: "legal:publish", stepUp: "row" },
   admin_add_screening_test_items: { permission: "screening:policy", stepUp: "row" },
+  admin_age_phrase_set: { permission: "standing:decide", stepUp: "row" },
+  admin_age_phrases: { permission: "standing:decide", stepUp: null },
   admin_ai_features: { permission: "services:view", stepUp: null },
   admin_ai_spend_days: { permission: "services:view", stepUp: null },
   admin_allow_listing_photo: { permission: "listings:review", stepUp: "row" },
@@ -20,10 +23,16 @@ export const DOOR_PERMISSIONS = {
   admin_attribute_option_coverage: { permission: "attributes:update", stepUp: null },
   admin_audit_facets: { permission: "audit_logs:view", stepUp: null },
   admin_audit_stats: { permission: "audit_logs:view", stepUp: null },
+  admin_case_counts: { permission: "admin_panel:access", stepUp: null },
   admin_clear_level_override: { permission: "packages:update", stepUp: "row" },
   admin_commit_attribute_import: { permission: "attributes:import", stepUp: "row" },
   admin_commit_category_import: { permission: "categories:import", stepUp: "row" },
   admin_commit_location_import: { permission: "locations:import", stepUp: "row" },
+  admin_conversation_end: { permission: "conversations:act", stepUp: "row" },
+  admin_conversation_open: { permission: "conversations:read", stepUp: "row" },
+  admin_conversation_openings: { permission: "audit_logs:view", stepUp: null },
+  admin_conversation_unblock: { permission: "conversations:act", stepUp: "row" },
+  admin_conversations: { permission: "conversations:view", stepUp: null },
   admin_create_category: { permission: "categories:create", stepUp: "row" },
   admin_create_role: { permission: "roles:create", stepUp: "row" },
   admin_decide_appeal: { permission: "screening:decide", stepUp: "row" },
@@ -33,6 +42,9 @@ export const DOOR_PERMISSIONS = {
   admin_delete_language: { permission: "languages:delete", stepUp: "row" },
   admin_delete_location: { permission: "locations:delete", stepUp: "row" },
   admin_delete_role: { permission: "roles:delete", stepUp: "row" },
+  admin_desk_answer_delete: { permission: "support:answers", stepUp: "row" },
+  admin_desk_answer_set: { permission: "support:answers", stepUp: "row" },
+  admin_desk_answers: { permission: "support:answers", stepUp: null },
   admin_discard_legal_draft: { permission: "legal:edit", stepUp: "row" },
   admin_edit_listing: { permission: "listings:enforce", stepUp: "row" },
   admin_edit_package_price: { permission: "packages:update", stepUp: "row" },
@@ -92,8 +104,12 @@ export const DOOR_PERMISSIONS = {
   admin_mail_streams: { permission: "services:view", stepUp: null },
   admin_mark_legal_reviewed: { permission: "legal:edit", stepUp: "row" },
   admin_mark_reading: { permission: "screening:mark", stepUp: "row" },
+  admin_market_feature_ready: { permission: "markets:update", stepUp: "row" },
+  admin_market_feature_set: { permission: "markets:update", stepUp: "row" },
   admin_markets: { permission: "countries:view", stepUp: null },
   admin_merge_attributes: { permission: "attributes:restructure", stepUp: "row" },
+  admin_message_decision_reverse: { permission: "screening:decide", stepUp: "row" },
+  admin_message_decisions: { permission: "screening:view", stepUp: null },
   admin_move_category_pointer: { permission: "categories:restructure", stepUp: "row" },
   admin_move_listing: { permission: "listings:enforce", stepUp: "row" },
   admin_move_location: { permission: "locations:restructure", stepUp: "row" },
@@ -173,6 +189,9 @@ export const DOOR_PERMISSIONS = {
   admin_set_translation_style: { permission: "translations:manage", stepUp: "row" },
   admin_set_translation_term: { permission: "translations:manage", stepUp: "row" },
   admin_set_translator_languages: { permission: "translations:manage", stepUp: "row" },
+  admin_standing_case: { permission: "standing:view", stepUp: null },
+  admin_standing_cases: { permission: "standing:view", stepUp: null },
+  admin_standing_decide: { permission: "standing:decide", stepUp: "row" },
   admin_start_screening_test: { permission: "screening:policy", stepUp: "row" },
   admin_start_translation_test: { permission: "translations:manage", stepUp: "row" },
   admin_stop_screening: { permission: "screening:stop", stepUp: "row" },
@@ -223,6 +242,20 @@ export const DOOR_PERMISSIONS = {
 } as const;
 
 export type PermissionedDoor = keyof typeof DOOR_PERMISSIONS;
+
+/** Each door whose row names its resource (a case's desk, a decision's kind), with every permission it can ask. */
+export const ROW_RESOURCE_DOORS = {
+  admin_ai_decision_review: ["screening:decide", "standing:decide"],
+  admin_case: ["legal_requests:view", "privacy_requests:view", "support:view"],
+  admin_case_assign: ["legal_requests:work", "privacy_requests:work", "support:work"],
+  admin_case_confirm_address: ["legal_requests:work", "privacy_requests:work", "support:work"],
+  admin_case_note: ["legal_requests:work", "privacy_requests:work", "support:work"],
+  admin_case_reply: ["legal_requests:work", "privacy_requests:work", "support:work"],
+  admin_case_state: ["legal_requests:work", "privacy_requests:work", "support:work"],
+  admin_case_take: ["legal_requests:work", "privacy_requests:work", "support:work"],
+  admin_cases: ["legal_requests:view", "privacy_requests:view", "support:view"],
+  admin_desk_staff: ["legal_requests:view", "privacy_requests:view", "support:view"],
+} as const;
 
 /**
  * Each API route's permission by method: its `auth: { staff }`, or the import registry's

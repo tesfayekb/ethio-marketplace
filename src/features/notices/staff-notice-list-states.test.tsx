@@ -69,8 +69,14 @@ describe("StaffNoticeList states (Stage 2, LS2H Part 1)", () => {
           expect(row).not.toHaveTextContent(item.event);
           expect(row).toHaveTextContent(formatDate("dayTime", item.created_at, lang));
           // Two setting rows share one sentence, so each link is read inside its own row.
-          const link = within(row).getByRole("link", { name: w(line.key) });
-          expect(link).toHaveAttribute("href", line.link?.to);
+          // A waiting case has no page to lead to yet (cursor-stage3-x2): its sentence stands alone.
+          if (line.link === undefined) {
+            expect(row).toHaveTextContent(w(line.key));
+            expect(within(row).queryByRole("link")).toBeNull();
+          } else {
+            const link = within(row).getByRole("link", { name: w(line.key) });
+            expect(link).toHaveAttribute("href", line.link.to);
+          }
           if (line.second !== undefined) expect(row).toHaveTextContent(w(line.second));
         });
         const dots = screen.getAllByTestId("staff-notice-row-unseen");

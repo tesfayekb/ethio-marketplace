@@ -1,9 +1,16 @@
 import { splitTopLevel, type DroppedGrant, type UnseenGrant } from "./catalogue";
 import { pattern } from "../lib/pattern";
 import { CALLED_NAME, DYNAMIC_SQL, rowIndex, walkChain, type RowIndex } from "./chain";
-import { doorContextCall, doorContextCalls, literalOf } from "./door-context";
+import { ownValue } from "../../src/lib/own-key";
+import { doorContextCall, doorContextCalls, literalOf, type ContextArg } from "./door-context";
 export { doorContextCall, type ContextArg } from "./door-context";
-import { CONTEXT_CLASS, scopeModeOf, type Manifest, type ManifestLine } from "./manifest";
+import {
+  CONTEXT_CLASS,
+  RESOURCE_FUNCTIONS,
+  scopeModeOf,
+  type Manifest,
+  type ManifestLine,
+} from "./manifest";
 import { OPEN_RULE_KINDS, openRuleFindings, type OpenRuleEvidence } from "./open-rules";
 import { REGISTER_KINDS, registerFindings, type RegisterEvidence } from "./permission-register";
 import { STAFF_RULE_KINDS, staffRuleFindings, type StaffRuleEvidence } from "./staff-rules";
@@ -239,6 +246,13 @@ function addOrEditFindings(row: DoorRow, line: ManifestLine): Finding[] {
   return found;
 }
 
+/** The resources a door_context's resource argument can answer when it is one call of RESOURCE_FUNCTIONS, joined; null for anything else. */
+function rowResourcesAsked(arg: ContextArg | undefined): string | null {
+  if (arg === null || arg === undefined || !("expression" in arg)) return null;
+  const name = /^public\.([a-z_][a-z0-9_]*)\([a-z_][a-z0-9_.]*\)$/.exec(arg.expression)?.[1];
+  return name === undefined ? null : (ownValue(RESOURCE_FUNCTIONS, name)?.join("+") ?? null);
+}
+
 function pairFindings(row: DoorRow, line: ManifestLine, index: RowIndex): Finding[] {
   const found: Finding[] = [];
   const add = (kind: FindingKind, what: string) =>
@@ -266,7 +280,15 @@ function pairFindings(row: DoorRow, line: ManifestLine, index: RowIndex): Findin
   const cls = literalOf(ctx[0]);
   if (cls !== expected)
     add("class-mismatch", `door_context class ${cls ?? "?"} for a ${line.class} line`);
-  if (isStaff(line)) {
+  if (isStaff(line) && line.rowResources.length > 0) {
+    const asked = rowResourcesAsked(ctx[1]);
+    const action = literalOf(ctx[2]);
+    if (asked !== line.rowResources.join("+") || action !== line.permission?.action)
+      add(
+        "class-mismatch",
+        `door_context asks its row's resource of ${asked ?? "no known function"}:${action ?? "?"} for ${line.rowResources.join("+")}:${line.permission?.action}`,
+      );
+  } else if (isStaff(line)) {
     const resource = literalOf(ctx[1]);
     const action = literalOf(ctx[2]);
     if (resource !== line.permission?.resource || action !== line.permission?.action)

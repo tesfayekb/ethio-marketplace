@@ -4,8 +4,12 @@
 #        shared  - any door writes it through the door mechanism (the audit trail, the dial counts, the refusal counts);
 #        none    - no staff door writes it: a member's own rows, a job's rows, a derived index, reference data set by migration.
 ad_translation_jobs | none | the ad translation worker's queue
+age_checks | standing | the under-18 rule's check of one report or phrase: opened by the report door and the word check, answered by the minute job or by admin_standing_decide with standing:decide
+age_phrases | standing | the word check's phrases, set by admin_age_phrase_set with standing:decide
+age_word_queue | none | the word check's queue of delivered messages and live ads, filled by triggers and emptied by the minute job
 ai_calls | none | the AI gateway's log, written by the service role
 ai_calls_prune_runs | none | job heartbeat
+ai_decision_reviews | standing | a person's review of a decision the AI made alone, written by admin_ai_decision_review and admin_message_decision_reverse
 ai_features | services | the AI features' switches and budgets
 ai_spend_days | none | the AI gateway's daily spend, written by the service role
 alias_history | profiles | a renamed seller's former names
@@ -23,12 +27,14 @@ category_country_exclusions | categories |
 category_import_revisions | categories | the category import's undo record
 category_tree_pointers | categories |
 contact_reveals | none | a member's own reveals
-conversation_blocks | none | a block between two people, written only by conversation_block and conversation_unblock_staff (bundle 2's desk)
+conversation_blocks | conversations | a block between two people, written only by conversation_block and conversation_unblock_staff (admin_conversation_unblock)
+conversation_openings | conversations | who opened whose conversation, when and why: one row per opening, written by the reading door alone
 conversation_parties | none | a conversation's two people and what each has read, written only by the message store and the caller's own marks
 conversations | none | one conversation per buyer and ad, written only by the message store
 countries | countries |
 country_root_order | countries | a country's order of root categories
 currencies | none | reference data set by migration
+desk_answers | support | the answers the help page and the desk assistant use, set with support:answers
 door_refusals | shared | the door mechanism's refusal counts
 entity_translations | translations | names and help in other languages
 error_reports | none | written by the error intake
@@ -48,6 +54,7 @@ job_leases | none | the job runner
 job_pauses | operations | a paused job; Resume clears it
 job_runs | none | the job runner
 job_runs_prune_runs | none | job heartbeat
+join_codes | none | a member's own short-lived code for joining a shop, written only by the shop doors
 languages | languages |
 legal_acceptances | none | a member's own acceptances
 legal_documents | legal |
@@ -78,11 +85,15 @@ location_import_revisions | locations | the location import's undo record
 locations | locations |
 mail_streams | services | a mail stream's sender and daily budget; a person with services:manage sets one through admin_mail_stream_set
 mail_suppressions | none | an address that bounced or complained, written by the service role
+market_feature_kinds | none | reference data set by migration: the features a market can hold
+market_features | markets | each market's features: not ready, ready or on, written only by market_feature_write
 market_settings | packages | a market's paid-levels settings (the Monetisation console)
 markets | markets | the market registry
 message_mail_pace | none | each person's message e-mail pace, written only by the outbox and read-mark triggers
 messages | none | the messages of a conversation, written only by the message store
 migration_marks | none | the migration ledger
+minor_appeals | standing | a paused person's appeal: opened by minor_appeal_open, answered by the minute job or by admin_standing_decide with standing:decide
+minor_pauses | standing | the pauses under the under-18 rule, each with the person's own words, written only by minor_pause_write, minor_pause_end and minor_pause_resume
 name_checks | name_checks | held seller names
 name_folds | none | derived
 name_folds_runs | none | job heartbeat
@@ -106,6 +117,7 @@ rate_dials | none | reference data set by migration
 rate_limits | shared | the dial counts
 rate_limits_prune_runs | none | job heartbeat
 rate_overrides | none | set by migration or the service role
+report_reasons | none | reference data set by migration: a report's reasons and the policy code each stands for
 resources | roles | the catalogue: rows arrive by migration, never by a door
 reveal_flags | none | a member's own rows
 role_permissions | roles | which permissions a role holds
@@ -131,10 +143,19 @@ seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
 seller_tools | none | a person's Away mode and reply speed, written only by seller_away_set, seller_away_return_core (the job seller-away-return) and reply_speed_core (the minute run)
+shop_activity_rows | none | what was done in a shop and by whom, written only by shop_log
+shop_people | none | a shop's members and their roles, written only by the shop doors
+shop_role_rights | none | reference data set by migration: what each shop role may do
+shops | none | one shop per owner, opened and closed by the owner's doors; suspended and given back with the owner's account by account_status_set
 site_words | none | reference data set by migration
-staff_cases | none | a case for staff about one person (a fourth strike, a report the second judge did not settle), written only by the ladder and the report doors until bundle 2's desks
-standing_limits | none | a person's limits on a track, written only by standing_apply
-standing_strikes | none | a person's strikes on a track, written only by standing_apply
+staff_case_addresses | support | the one confirmation link of a typed address
+staff_case_kinds | none | reference data set by migration: what a case can be about and which desk holds it
+staff_case_letters | support | the letters of a case, from both sides, and its internal notes, written only by case_letter_write
+staff_case_mails | support | a case's outgoing mails, one per letter, claimed by the minute job
+staff_cases | support | every case: a letter at the support, privacy or legal desk (each desk asks its own resource, staff_desk_resource) or a case about a person at the standing desk, written by the case functions, the ladder, the report doors and admin_standing_decide
+staff_desks | none | reference data set by migration: the desks and the resource each one's doors ask
+standing_limits | standing | a person's limits on a track, written by standing_apply, and by standing_track_close and standing_restore for a person's own decision
+standing_strikes | standing | a person's strikes on a track, written by standing_apply, and by standing_restore for a person's own decision
 storage_purges | none | the purge job's queue
 translation_style | translations | each language's style guide for the machine pipeline
 translation_terms | translations | the translation glossary: source words and the target a language uses
@@ -192,6 +213,62 @@ effect | admin_delete_language | translator_languages | a deleted language leave
 effect | admin_set_country_active | locations | opening a country creates its root place
 effect | admin_update_profile | name_checks | a rename re-checks the name
 effect | admin_set_language_ai_approval | languages | the switch is the translation system's setting kept on the language's row: it opens only under a passed test and asks translations:manage, as the kit's own settings do (stage2-t4)
+effect | admin_ai_decision_review | listing_photo_reviews | the one screening_apply, shared with ads: its ad branch closes a photo's review
+effect | admin_ai_decision_review | listing_photos | the one screening_apply, shared with ads: its ad branch answers a photo's state
+effect | admin_ai_decision_review | listing_questions | the one screening_apply, shared with questions: it writes a question's or an answer's state
+effect | admin_ai_decision_review | listing_revisions | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine, which keeps a revision
+effect | admin_ai_decision_review | listings | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine
+effect | admin_ai_decision_review | messages | a person's decision on a message goes through screening_apply, which shows or hides it
+effect | admin_ai_decision_review | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_ai_decision_review | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_ai_decision_review | screening_jobs | a person's decision closes the item's open job
+effect | admin_ai_decision_review | staff_cases | a decision about the words closes the case about them
+effect | admin_case_reply | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_case_reply | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_conversation_end | conversation_parties | both sides' end marks, written with the conversation's end
+effect | admin_decide_appeal | listing_photo_reviews | the one screening_apply, shared with ads: its ad branch closes a photo's review
+effect | admin_decide_appeal | listing_photos | the one screening_apply, shared with ads: its ad branch answers a photo's state
+effect | admin_decide_appeal | listing_questions | the one screening_apply, shared with questions: it writes a question's or an answer's state
+effect | admin_decide_appeal | messages | a person's decision on a message goes through screening_apply, which shows or hides it
+effect | admin_decide_appeal | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_decide_appeal | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_decide_appeal | staff_cases | a decision about the words closes the case about them
+effect | admin_decide_appeal | standing_limits | a decision about the words writes or ends their strike's limit through standing_apply
+effect | admin_decide_appeal | standing_strikes | a decision about the words writes or overturns their strike through standing_apply
+effect | admin_message_decision_reverse | ai_decision_reviews | a reversed decision is marked reviewed
+effect | admin_message_decision_reverse | listing_photo_reviews | the one screening_apply, shared with ads: its ad branch closes a photo's review
+effect | admin_message_decision_reverse | listing_photos | the one screening_apply, shared with ads: its ad branch answers a photo's state
+effect | admin_message_decision_reverse | listing_questions | the one screening_apply, shared with questions: it writes a question's or an answer's state
+effect | admin_message_decision_reverse | listing_revisions | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine, which keeps a revision
+effect | admin_message_decision_reverse | listings | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine
+effect | admin_message_decision_reverse | messages | a person's decision on a message goes through screening_apply, which shows or hides it
+effect | admin_message_decision_reverse | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_message_decision_reverse | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_message_decision_reverse | screening_jobs | a person's decision closes the item's open job
+effect | admin_message_decision_reverse | staff_cases | a decision about the words closes the case about them
+effect | admin_message_decision_reverse | standing_limits | a decision about the words writes or ends their strike's limit through standing_apply
+effect | admin_message_decision_reverse | standing_strikes | a decision about the words writes or overturns their strike through standing_apply
+effect | admin_save_market_settings | market_features | a feature's row is the market's own switch: market_feature_write, the one writer
+effect | admin_set_account_status | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_set_account_status | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_set_account_status | shop_activity_rows | the shop's log says its suspension and its return (shop_log)
+effect | admin_set_account_status | shops | a suspended owner's shop is suspended with them, and closed when the account is given back (account_status_set)
+effect | admin_standing_decide | listing_photo_reviews | the one screening_apply, shared with ads: its ad branch closes a photo's review
+effect | admin_standing_decide | listing_photos | the one screening_apply, shared with ads: its ad branch answers a photo's state
+effect | admin_standing_decide | listing_questions | the one screening_apply, shared with questions: it writes a question's or an answer's state
+effect | admin_standing_decide | listing_revisions | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine, which keeps a revision
+effect | admin_standing_decide | listings | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine
+effect | admin_standing_decide | messages | a person's decision on a message goes through screening_apply, which shows or hides it
+effect | admin_standing_decide | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_standing_decide | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_standing_decide | profiles | suspend goes through the one writer of an account's status (account_status_set)
+effect | admin_standing_decide | screening_appeals | a decision that undoes an earlier one closes the open appeal about it
+effect | admin_standing_decide | screening_jobs | a person's decision closes the item's open job
+effect | admin_standing_decide | screening_readings | the one screening_apply writes the reading of an overturned verdict
+effect | admin_standing_decide | screening_verdicts | a person's decision is a verdict of its own (pass person), which screening_apply applies
+effect | admin_standing_decide | shop_activity_rows | the shop's log says its suspension and its return (shop_log)
+effect | admin_standing_decide | shops | a suspended owner's shop is suspended with them, and closed when the account is given back (account_status_set)
+effect | admin_standing_decide | staff_cases | a decision about the words closes the case about them
 #
 # READERS that ask a permission other than view, each for the one act whose screen it feeds.
 #   reader | <door> | <reason>
@@ -212,6 +289,9 @@ reader | admin_screening_facts | the review queue
 reader | admin_screening_queue | the review queue
 reader | impersonated_get_profile | the impersonation session's own read
 reader | impersonated_list_listings | the impersonation session's own read
+reader | admin_age_phrases | the phrases' console: the list is read by those who set it (standing:decide)
+reader | admin_case_counts | the console's own badge: the panel's entry opens it, and each desk's count is answered to that desk's holders alone
+reader | admin_desk_answers | the answers' console: the list is read by those who write it (support:answers)
 #
 # REFERENCE READS: a short list of another resource's names, asked under the permission of the console that draws it.
 #   reference | <door> | <asks> | <console and why>
@@ -294,5 +374,6 @@ also | admin_screening_readings | screening:dials | enrich | a pass mark's value
 verb | admin_import_translations | the translations import asks update: a translator imports what a translator may edit (a decision on the within-resource list)
 verb | admin_import_translation_terms | the glossary import asks manage: a file of terms is the kit's configuration, as the single door's, and not a translator's edit (stage2-t2, a decision on the within-resource list)
 verb | admin_undo_import | the translations import's undo asks manage (the same decision)
+verb | admin_desk_answer_delete | an answer is written, changed and deleted by one permission, support:answers: a desk's text, not a console's row
 reference | admin_ad_translation_jobs | screening:view | the screening area's own read (screening:view); it counts the jobs of the ad translation queue, which runs on the screening area's model switch and budget, and answers counts by state and language with no ad's column, text or person; the word translation in its name is the queue's, not the translations kit's rows
 reference | admin_screening_notices | screening:view | the screening area's own read (screening:view); it reads the staff notices of the area's events and joins no ad's columns, and the word screening in its name is the area's, not the review queue's ads

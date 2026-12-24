@@ -49,6 +49,9 @@ export const AI_FEATURES = [
   "screening_test_second",
   // Stage 2 B8: the ad translation (DEC-149, DEC-565), its own switch and day budget, apart from the screens' console.
   "ad_translation",
+  // Cursor stage 3 x2: the desk assistant (contract 7) and the under-18 rule's two tasks (contract 11), each its own switch and day budget.
+  "desk_assistant",
+  "age_check",
 ] as const;
 
 export type AiFeature = (typeof AI_FEATURES)[number];

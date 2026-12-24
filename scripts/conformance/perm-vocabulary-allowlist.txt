@@ -1,2 +1,11 @@
 # P-1 (scripts/conformance/perm-vocabulary.test.ts, CF-PERM-1): a resource or action a migration seeds without its admin.roles.perm.* key in en-admin.ts and am-admin.ts. A new permission ships its keys in the same change (rule 10, Strings); an allowance is a dated exception.
 # key "resource:<name>" or "action:<name>" | reason | until (YYYY-MM-DD, INC-n or DEC-n)
+action:act | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+action:answers | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+action:read | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+action:work | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+resource:conversations | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+resource:legal_requests | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+resource:privacy_requests | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+resource:standing | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28
+resource:support | its words are not in the task's package (cursor-stage3-x2); no role holds it and no screen shows it until the staff desks' screens, which ship them | 2027-02-28

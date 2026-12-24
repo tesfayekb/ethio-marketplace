@@ -31,6 +31,7 @@ import {
   serviceText,
 } from "./messages-doors";
 import {
+  DECISION_WRITERS,
   LADDER_TABLES,
   LADDER_WRITER,
   ladderFindings,
@@ -53,6 +54,8 @@ import {
   limitProblems,
   migrationFiles,
   readsMessages,
+  readsMessageWords,
+  READING_DOOR,
   ruleLimitOf,
   rulesText,
   setsMessageState,
@@ -61,6 +64,7 @@ import {
   stateFindings,
   storeFindings,
   STORE_FUNCTION,
+  WORD_FUNCTIONS,
   writesOf,
 } from "./messages-store";
 
@@ -281,13 +285,26 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
         .map((entry) => entry.name)
         .sort();
       // not vacuous: the two read doors, the report door, the strike's appeal door (cursor-stage3-x1) and
-      // the panels' unread counts (cursor-stage3-x1b) read messages, and the tree passes
+      // the panels' unread counts (cursor-stage3-x1b) read messages, the shop's two readers for its people,
+      // and the staff's (cursor-stage3-x2: a message's place, state and counts, CF-MSG-14 below); the tree passes
       expect(readers).toEqual([
+        "admin_ai_decision_review",
+        "admin_conversation_open",
+        "admin_conversations",
+        "admin_decide_appeal",
+        "admin_message_decision_reverse",
+        "admin_message_decisions",
+        "admin_screening_exceptions",
+        "admin_standing_case",
+        "admin_standing_cases",
+        "admin_standing_decide",
         "appeal_strike",
         "conversation_messages",
         "conversation_report",
         "my_conversations",
+        "my_shops",
         "my_unseen",
+        "shop_conversations",
       ]);
       expect(storeFindings(real)).toEqual([]);
 
@@ -578,6 +595,62 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
   );
 
   it(
+    "CF-MSG-14 no staff door reads a message's words but the reading door, and no word is read by a service function's name",
+    () => {
+      const real = realCatalogue();
+      // not vacuous: the reading door is declared for signed-in people, reads the words, and the tree passes
+      const door = [...real.functions.values()].find((entry) => entry.name === READING_DOOR);
+      expect(door !== undefined && callableBy(door, "authenticated")).toBe(true);
+      expect(readsMessageWords(door?.body ?? "")).toBe(true);
+      const names = new Set([...real.functions.values()].map((entry) => entry.name));
+      for (const name of WORD_FUNCTIONS) expect(names.has(name), name).toBe(true);
+      expect(storeFindings(real)).toEqual([]);
+
+      const gate =
+        "  v_ctx := public.door_context('staff-reader', 'conversations', 'view', NULL, NULL, 'filter');\n";
+      const staff = (name: string, statement: string) =>
+        what([fn(name, "p_id uuid", gate + statement, "browser")]);
+      // planted bypasses: every way a staff door could answer the words
+      for (const statement of [
+        "  RETURN (SELECT jsonb_agg(m.body) FROM public.messages m);",
+        "  RETURN (SELECT jsonb_agg(body) FROM public.messages WHERE id = p_id);",
+        "  RETURN (SELECT jsonb_agg(to_jsonb(m)) FROM public.conversations c JOIN public.messages m ON m.conversation_id = c.id);",
+        "  RETURN (SELECT i.words FROM public.age_item('message', p_id) i);",
+        "  RETURN (SELECT jsonb_agg(m.body) FROM (SELECT x.* FROM public.messages x WHERE x.id = p_id) m);",
+      ])
+        expect(staff("admin_peek", statement), statement).toEqual([
+          "admin_peek reads a message's words for a staff member; only admin_conversation_open may",
+        ]);
+      expect(
+        readsMessageWords(
+          "DECLARE v_msg public.messages%ROWTYPE; BEGIN SELECT * INTO v_msg FROM public.messages x; RETURN v_msg.body; END",
+        ),
+      ).toBe(true);
+      // the place, the state and the counts of a message pass, and so does the reading door itself
+      expect(
+        staff("admin_places", "  RETURN (SELECT jsonb_agg(m.seq) FROM public.messages m);"),
+      ).toEqual([]);
+      expect(
+        staff(READING_DOOR, "  RETURN (SELECT jsonb_agg(m.body) FROM public.messages m);"),
+      ).toEqual([]);
+      // a staff gate only named in a comment is no gate
+      expect(
+        what([
+          fn(
+            "read_masked",
+            "p_id uuid",
+            "  -- door_context('staff', 'x', 'view')\n  RETURN (SELECT jsonb_agg(m.seq) FROM public.messages m);",
+            "browser",
+          ),
+        ]),
+      ).toEqual([
+        "read_masked reads messages for a browser role without filtering by the caller's party row",
+      ]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
     "CF-MSG-7 only standing_apply writes the strike and limit tables",
     () => {
       const real = realCatalogue();
@@ -617,6 +690,15 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
         expect(what(body(statement)), statement).toEqual([
           `ladder_probe writes ${table}; only ${LADDER_WRITER} may`,
         ]);
+      // a person's own decision has two named writers, and only while no browser role can run them
+      for (const name of DECISION_WRITERS) {
+        const write = "  UPDATE public.standing_limits SET ended_at = NULL;";
+        expect([...real.functions.values()].some((entry) => entry.name === name)).toBe(true);
+        expect(what(fn(name, "p_person uuid", write, "service"))).toEqual([]);
+        expect(what(fn(name, "p_person uuid", write, "browser"))).toEqual([
+          `${name} writes standing_limits; only ${LADDER_WRITER} may`,
+        ]);
+      }
       // both tables in one body are both named
       expect(
         what(

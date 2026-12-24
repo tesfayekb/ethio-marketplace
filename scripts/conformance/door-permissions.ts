@@ -61,7 +61,9 @@ export function manifestPermissions(root: string): Set<string> {
   const manifest = parseManifest(readFileSync(join(root, "scripts/doors/manifest.txt"), "utf8"));
   const out = new Set<string>();
   for (const line of manifest.lines.values())
-    if (line.permission !== null) out.add(`${line.permission.resource}:${line.permission.action}`);
+    if (line.permission !== null)
+      for (const resource of [line.permission.resource, ...line.rowResources])
+        out.add(`${resource}:${line.permission.action}`);
   return out;
 }
 
