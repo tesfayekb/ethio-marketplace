@@ -453,9 +453,7 @@ export function StepReview({
       ? undefined
       : CHANNEL_KEYS.find((entry) => entry.key === preferred)?.nameKey;
   const preferredLine =
-    preferredName === undefined
-      ? null
-      : tv("post.review.preferred", { channel: t(preferredName) });
+    preferredName === undefined ? null : tv("post.review.preferred", { channel: t(preferredName) });
 
   const sections: {
     step: number;

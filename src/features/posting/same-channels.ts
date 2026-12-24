@@ -40,6 +40,17 @@ export function withPreferred(
   return choice === PREFERRED_MESSAGES ? rest : { ...rest, preferred: choice };
 }
 
+/** The contacts a seller may put first: Messages, then each channel shown with a value, in the channels' order. */
+export function preferredChoices(pref: Record<string, unknown>): Preferred[] {
+  return [
+    PREFERRED_MESSAGES,
+    ...CHANNELS.filter((channel) => {
+      const entry = channelOf(pref, channel);
+      return entry.show && entry.value.trim() !== "";
+    }),
+  ];
+}
+
 /**
  * Bundle 4 step 23 — the channels compared the way the profile keeps them:
  * each channel's value and show switch, and the contact put first (DEC-722: absent equals

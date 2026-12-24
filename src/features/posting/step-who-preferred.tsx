@@ -6,6 +6,7 @@ import {
   CHANNELS,
   channelOf,
   PREFERRED_MESSAGES,
+  preferredChoices,
   preferredOf,
   type Preferred,
 } from "./same-channels";
@@ -18,17 +19,6 @@ const CHOICE_LABEL: Readonly<Record<Preferred, MessageKey>> = {
   telegram: "post.who.channel.telegram",
   whatsapp: "post.who.channel.whatsapp",
 };
-
-/** The contacts a seller may put first: Messages, then each channel shown with a value, in the channels' order. */
-export function preferredChoices(pref: Record<string, unknown>): Preferred[] {
-  return [
-    PREFERRED_MESSAGES,
-    ...CHANNELS.filter((channel) => {
-      const entry = channelOf(pref, channel);
-      return entry.show && entry.value.trim() !== "";
-    }),
-  ];
-}
 
 /**
  * lovable-lx2 part 1 (DEC-722) — "BEST WAY TO REACH YOU", under the posting step's channels: one

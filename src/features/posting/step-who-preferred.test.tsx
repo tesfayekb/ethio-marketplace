@@ -11,8 +11,8 @@ vi.mock("@/i18n", async (original) => ({
   useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key), "en"), language: "en" }),
 }));
 
-import { preferredOf, withPreferred, type Preferred } from "./same-channels";
-import { preferredChoices, StepWhoPreferred } from "./step-who-preferred";
+import { preferredChoices, preferredOf, withPreferred, type Preferred } from "./same-channels";
+import { StepWhoPreferred } from "./step-who-preferred";
 
 const shown = (value: string) => ({ show: true, value });
 const one = { messages: true, phone: shown("+10000000001") };
@@ -22,7 +22,7 @@ const four = { ...two, phone2: shown("+10000000002"), whatsapp: shown("+10000000
 const names = () => screen.getAllByRole("radio").map((radio) => radio.getAttribute("data-testid"));
 
 describe("Best way to reach you, in the posting step (DEC-722)", () => {
-  it("SWP-1 with no channel shown nothing is asked; a hidden channel with a value is no channel shown uf:S7s7.14", () => {
+  it("BWR-1 with no channel shown nothing is asked; a hidden channel with a value is no channel shown uf:S7s7.14", () => {
     const { container, rerender } = render(
       <StepWhoPreferred
         contactPref={{ messages: true }}
@@ -43,7 +43,7 @@ describe("Best way to reach you, in the posting step (DEC-722)", () => {
     expect(container).toBeEmptyDOMElement();
   });
 
-  it("SWP-2 the choices are Messages, then each channel shown with a value in the channels' order, for one, two and four channels; Messages is chosen at first uf:S7s7.14", () => {
+  it("BWR-2 the choices are Messages, then each channel shown with a value in the channels' order, for one, two and four channels; Messages is chosen at first uf:S7s7.14", () => {
     const draw = (pref: Record<string, unknown>) => (
       <StepWhoPreferred contactPref={pref} reset={false} refusal={null} onChoose={vi.fn()} />
     );
@@ -67,12 +67,12 @@ describe("Best way to reach you, in the posting step (DEC-722)", () => {
       "post-who-preferred-whatsapp",
     ]);
     // A channel shown with no value yet is no choice.
-    expect(preferredChoices({ messages: true, phone: shown(" "), telegram: shown("a_b_c") })).toEqual(
-      ["messages", "telegram"],
-    );
+    expect(
+      preferredChoices({ messages: true, phone: shown(" "), telegram: shown("a_b_c") }),
+    ).toEqual(["messages", "telegram"]);
   });
 
-  it("SWP-3 a chosen channel is stored under preferred, Messages takes the key out, and a stored channel is the one chosen uf:S7s7.14", () => {
+  it("BWR-3 a chosen channel is stored under preferred, Messages takes the key out, and a stored channel is the one chosen uf:S7s7.14", () => {
     const chosen: Preferred[] = [];
     function Form() {
       const [pref, setPref] = useState<Record<string, unknown>>(two);
@@ -101,7 +101,7 @@ describe("Best way to reach you, in the posting step (DEC-722)", () => {
     expect(preferredOf(two)).toBe("messages");
   });
 
-  it("SWP-4 set back to Messages says so, with the choice and without it, and the door's refusal reads under the choice uf:S7s7.14", () => {
+  it("BWR-4 set back to Messages says so, with the choice and without it, and the door's refusal reads under the choice uf:S7s7.14", () => {
     const { rerender } = render(
       <StepWhoPreferred contactPref={one} reset refusal={null} onChoose={vi.fn()} />,
     );

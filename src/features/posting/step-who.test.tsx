@@ -319,7 +319,7 @@ it("UFW-38 carried contact is named on the contact screen uf:S7s7.11", async () 
     true,
   );
 });
-it("SWP-5 choosing a contact stores it at once; hiding that channel takes the key out, sets the choice back to Messages and says why uf:S7s7.14", async () => {
+it("BWR-5 choosing a contact stores it at once; hiding that channel takes the key out, sets the choice back to Messages and says why uf:S7s7.14", async () => {
   words.real = true;
   const sent: Array<[Record<string, unknown>, boolean]> = [];
   function Form() {

@@ -383,7 +383,7 @@ it("UFW-44 an unreachable Publish says the draft is unsaved uf:S7s8.8", async ()
   expect(screen.getByTestId("post-review-failed")).toHaveTextContent(en["post.save.unsaved"]);
   state.publish.mockResolvedValue({ ok: true });
 });
-it("UFW-46 the review names the preferred contact only when it is a channel buyers see uf:S7s8.12", async () => {
+it("RVPC-1 the review names the preferred contact only when it is a channel buyers see uf:S7s8.12", async () => {
   const kept = values.contactPref;
   try {
     values.contactPref = {
