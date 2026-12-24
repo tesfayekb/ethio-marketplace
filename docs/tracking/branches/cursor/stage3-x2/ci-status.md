@@ -1,32 +1,32 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `95752eb56763a08435a6197473426fb886983c00` (short `95752eb`)
+- Commit: `f9c18bbef3ee1101c9482d8f2fbea9ad2bff14ac` (short `f9c18bb`)
 - Conclusion: **FAILURE**
-- Completed (UTC): 2026-12-24T01:36:35Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51481695566
+- Completed (UTC): 2026-12-24T01:53:16Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51484259946
 - Lanes: skipped: draft pull request
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Lovable branch guard ran (INC-1460) | success |
-| Scope (docs-only push, DEC-365) | success |
-| Gitleaks secrets scan | success |
-| Component tests | failure |
 | Build, typecheck, lint | success |
 | Red law: no third push after two reds (INC-1681) | success |
-| Hardcoded string scan (enforcing) | success |
-| E2E preflight (migration parity, staging) | failure |
-| i18n used-on map is fresh (U4i ②) | success |
+| Component tests | failure |
+| Gitleaks secrets scan | success |
+| Import gate guard (with self-test) | success |
+| Lovable branch guard ran (INC-1460) | success |
 | Changed test files, each alone | success |
+| Listing-write seam guard (with self-test) | success |
+| Hardcoded string scan (enforcing) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Migration linter (with self-test) | success |
+| Scope (docs-only push, DEC-365) | success |
 | Dependency vulnerability audit (enforcing on high/critical) | success |
 | Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Import gate guard (with self-test) | success |
-| Listing-write seam guard (with self-test) | success |
-| Migration linter (with self-test) | success |
 | Semgrep (enforcing on ERROR) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| E2E preflight (migration parity, staging) | failure |
+| i18n used-on map is fresh (U4i ②) | success |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped |
 | First-paint bundle budget (gzipped ceiling) | skipped |

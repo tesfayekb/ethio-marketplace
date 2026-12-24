@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51481695566
-- Commit: `95752eb56763a08435a6197473426fb886983c00`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51484259946
+- Commit: `f9c18bbef3ee1101c9482d8f2fbea9ad2bff14ac`
 - Attempt: 1
-- Written (UTC): 2026-12-24T01:36:47.074Z
+- Written (UTC): 2026-12-24T01:53:27.597Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -101,8 +101,8 @@ No warning step ran in this run.
 ```text
  [32m✓[39m [30m[42m unit [49m[39m src/components/shell/sign-in-return.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
  [32m✓[39m [30m[42m unit [49m[39m src/features/posting/step-details-limits.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m [30m[42m unit [49m[39m src/routes/root-reads-once.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m [30m[42m unit [49m[39m src/features/admin-screening/use-screening-gone.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/features/admin-screening/use-screening-gone.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/routes/root-reads-once.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
  [32m✓[39m [30m[42m unit [49m[39m src/features/admin/users/admin-users-service-gone.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
  [32m✓[39m [30m[42m unit [49m[39m src/features/admin-listings/listing-refusals-gone.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
 
@@ -137,8 +137,8 @@ No warning step ran in this run.
 
 [2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1052 passed[39m[22m[90m (1053)[39m
 [2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m7830 passed[39m[22m[90m (7831)[39m
-[2m   Start at [22m 01:22:07
-[2m   Duration [22m 541.87s[2m (transform 27.67s, setup 152.79s, import 228.32s, tests 857.71s, environment 254.09s)[22m
+[2m   Start at [22m 01:39:01
+[2m   Duration [22m 556.48s[2m (transform 29.69s, setup 158.72s, import 235.74s, tests 872.14s, environment 261.47s)[22m
 
 JSON report written to /home/runner/work/_temp/vitest-report.json
 error: script "test:unit" exited with code 1
@@ -146,7 +146,7 @@ error: script "test:unit" exited with code 1
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/4f1d4b53-91c5-45c2-9d9c-866bf4abf45b' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/7a9deb83-4de3-414d-a659-bd14d41d288e' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
@@ -219,7 +219,7 @@ STAGING BEHIND: apply 20261223231100_e5190b7c-3da8-4f16-9c40-b1d27f86ea12.sql to
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/7afa2ba4-15fd-4587-bf85-9011d90396ae' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/3936466d-bb85-45c7-b84b-3bef78721e82' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
