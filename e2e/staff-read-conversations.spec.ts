@@ -61,13 +61,16 @@ test.describe("STAFF — reading a conversation (stage 3, x2)", () => {
 
   test("SRC-2 an opening without a reason is refused and logs nothing", async ({ request }) => {
     const { conversation, staffer } = await scene(request, READER);
-    for (const reason of [null, "short"]) {
+    for (const [what, given] of [
+      ["no reason", null],
+      ["a short one", "short"],
+    ] as const) {
       const call = await staffer.staff.rpc("admin_conversation_open", {
         p_conversation: conversation,
-        p_reason: reason,
+        p_reason: given,
       });
       expect(call.data, "SRC-2: a refusal carries no text").toBeNull();
-      expect(call.error, `SRC-2: ${String(reason)}`).toContain("reasonRequired");
+      expect(call.error, `SRC-2: ${what}`).toContain("reasonRequired");
     }
     expect(await msgOpenings(conversation, "SRC-2"), "SRC-2: nothing logged").toEqual([]);
   });
