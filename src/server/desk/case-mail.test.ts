@@ -55,7 +55,11 @@ function adminOf(rows: unknown[]) {
       }),
     }),
   } as never;
-  return { admin, recorded: () => calls.filter((call) => call.name === "case_mail_record") };
+  return {
+    admin,
+    calls,
+    recorded: () => calls.filter((call) => call.name === "case_mail_record"),
+  };
 }
 const reply = (language: string | null, body: string) => ({
   letter: randomUUID(),
@@ -92,14 +96,15 @@ describe("CTI-9 — staff replies by mail", () => {
     ]);
   });
 
-  it("CTI-9b with no words nothing is sent and the reply is recorded unsent; with no provider none is claimed", async () => {
+  it("CTI-9b with no words or no provider no reply is claimed, so none spends a try", async () => {
     state.words = {};
     const fake = adminOf([reply(null, "A reply.")]);
-    expect(await caseReplyMailWork(fake.admin)).toEqual({ sent: 0, unsent: 1 });
+    expect(await caseReplyMailWork(fake.admin)).toEqual({ sent: 0, unsent: 0 });
     expect(state.mails).toEqual([]);
+    expect(fake.calls).toEqual([]);
     state.configured = false;
     const none = adminOf([reply(null, "A reply.")]);
     expect(await caseReplyMailWork(none.admin)).toEqual({ sent: 0, unsent: 0 });
-    expect(none.recorded()).toEqual([]);
+    expect(none.calls).toEqual([]);
   });
 });

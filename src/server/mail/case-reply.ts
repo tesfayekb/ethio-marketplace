@@ -20,6 +20,11 @@ export type CaseReplyInput = {
 
 const KEYS = ["mail.case.reply.subject", "mail.case.reply.body", "mail.footer.why"] as const;
 
+/** The first of the mail's keys with no word, or null when the words can frame a reply. */
+export function missingCaseReplyWord(words: Readonly<Record<string, string>>): string | null {
+  return KEYS.find((key) => (ownValue(words, key) ?? "").trim() === "") ?? null;
+}
+
 export function renderCaseReply(input: CaseReplyInput): RenderedMail | Missing {
   const said: string[] = [];
   for (const key of KEYS) {

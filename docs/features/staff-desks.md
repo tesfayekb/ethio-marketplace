@@ -30,7 +30,8 @@ parses. A signed-in letter opens a `contact` case for the caller. A signed-out o
 its address unconfirmed, and one confirmation e-mail goes to that address with a one-time link to
 `/api/public/contact/confirm`, which answers every token the same. Staff replies to such a case are
 mailed by `src/server/desk/case-mail.ts`. The mail's words are catalogue keys (`mail.*`); while they
-are not in the catalogue the mail is not sent.
+are not in the catalogue the confirmation is not sent, and the staff replies wait unclaimed (a claim
+counts as a try, and the third try ends a reply).
 
 ## The desk assistant
 

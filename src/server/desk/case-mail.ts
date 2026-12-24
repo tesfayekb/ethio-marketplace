@@ -4,7 +4,8 @@ import { siteHref } from "@/lib/safe-href";
 import { uuid } from "@/lib/schemas/primitives";
 import { noticeDoors } from "@/server/jobs/notice-send";
 import type { Admin } from "@/server/jobs/job-core";
-import { renderCaseReply } from "@/server/mail/case-reply";
+import { log } from "@/server/log";
+import { missingCaseReplyWord, renderCaseReply } from "@/server/mail/case-reply";
 import { wordsReader } from "@/server/mail/mail-words";
 import { renderMail } from "@/server/mail/render";
 import { fromLine, mailConfigured, sendMail } from "@/server/mail/resend";
@@ -112,40 +113,41 @@ export type ReplyCounts = { sent: number; unsent: number };
 export async function caseReplyMailWork(admin: Admin): Promise<ReplyCounts> {
   const counts: ReplyCounts = { sent: 0, unsent: 0 };
   if (!mailConfigured()) return counts;
+  // A claim counts as a try and the third ends a reply: with no sender or no words, claim nothing.
+  const frame = await mailFrame(admin);
+  const reader = wordsReader(admin);
+  if (frame === null || missingCaseReplyWord((await reader.base()).words) !== null) {
+    log.warn("[case-mail] no sender or no words: the staff replies wait");
+    return counts;
+  }
   const { data, error } = await admin.rpc("case_mail_claim", { p_limit: REPLY_BATCH });
   if (error) throw new Error(`case_mail_claim: ${error.message}`);
   const rows = z.array(ReplyRow).safeParse(data);
   if (!rows.success) throw new Error("case_mail_claim: answer out of shape");
-  if (rows.data.length === 0) return counts;
-  const frame = await mailFrame(admin);
-  const reader = wordsReader(admin);
 
   for (const row of rows.data) {
     let sent = false;
-    if (frame !== null) {
-      const words =
-        row.language === null ? await reader.base() : await reader.language(row.language);
-      const rendered = renderCaseReply({
-        language: words.code,
-        dir: words.dir,
-        letter: row.body,
-        sender: { name: frame.sender.name },
-        footer: frame.footer,
-        words: words.words,
+    const words = row.language === null ? await reader.base() : await reader.language(row.language);
+    const rendered = renderCaseReply({
+      language: words.code,
+      dir: words.dir,
+      letter: row.body,
+      sender: { name: frame.sender.name },
+      footer: frame.footer,
+      words: words.words,
+    });
+    if (!("missing" in rendered)) {
+      const outcome = await sendMail({
+        to: row.email,
+        from: frame.sender.from,
+        replyTo: frame.sender.replyTo,
+        subject: rendered.subject,
+        text: rendered.text,
+        html: rendered.html,
+        headers: rendered.headers,
+        idempotencyKey: `case-reply:${row.letter}`,
       });
-      if (!("missing" in rendered)) {
-        const outcome = await sendMail({
-          to: row.email,
-          from: frame.sender.from,
-          replyTo: frame.sender.replyTo,
-          subject: rendered.subject,
-          text: rendered.text,
-          html: rendered.html,
-          headers: rendered.headers,
-          idempotencyKey: `case-reply:${row.letter}`,
-        });
-        sent = outcome.kind === "sent";
-      }
+      sent = outcome.kind === "sent";
     }
     const recorded = await admin.rpc("case_mail_record", { p_letter: row.letter, p_sent: sent });
     if (recorded.error) throw new Error(`case_mail_record: ${recorded.error.message}`);
