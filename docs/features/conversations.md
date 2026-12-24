@@ -375,7 +375,8 @@ switched on; each state is proven by a component test with fixtures.
 
 ## Not here
 
-The staff desks that work cases and reports and lift blocks (bundle 2), shops, an appeal judge for a
+The staff desks that work cases and reports and lift blocks, and shops, are in
+`staff-desks.md`. Not here: an appeal judge for a
 hidden message or question (the appeal is opened and read back, and an overturn ends the strike, but
 the message judges answer a call of the appeal pass as a failed try, `messageJudgesWith`), and every
 screen but the ones above: the questions under an ad (INC-1714) and the "away" line on a visible ad

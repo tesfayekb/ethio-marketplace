@@ -72,7 +72,7 @@ function adminOf(rows: Row[], approved: Array<{ key: string; question: string }>
     };
     return chain;
   };
-  const admin = {
+  const admin: Admin = {
     rpc: async (name: string, args: Record<string, unknown>) => {
       calls.push({ name, args });
       if (name === "desk_assist_claim") return { data: rows, error: null };
@@ -81,7 +81,7 @@ function adminOf(rows: Row[], approved: Array<{ key: string; question: string }>
       return { data: true, error: null };
     },
     from: query,
-  } as never as Admin;
+  } as never;
   const of = (name: string) => calls.filter((call) => call.name === name);
   return { admin, reads, of };
 }

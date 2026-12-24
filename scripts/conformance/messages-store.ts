@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { callableBy, type Catalogue, type CatalogueFunction } from "../doors/catalogue";
 import { flaggedPattern, pattern } from "../lib/pattern";
 import { walkFiles } from "./kit";
+import { sqlCodeOf } from "./migration-reader";
 
 /**
  * Stage 3 b1 (THE SYSTEM header's CONFORMANCE GUARD) — THE CONVERSATIONS STORE'S CENSUS. A message
@@ -26,7 +27,11 @@ import { walkFiles } from "./kit";
  *   store enforces and the `MESSAGE_BODY_LIMIT` the send route's rules check first;
  * - CF-MSG-5 (task b2): only `screening_apply` and `message_fallback` set a message's `state`;
  * - CF-MSG-6 (task b2): while the `message` kind is built, every kind-switched screening function's
- *   last declaration answers it.
+ *   last declaration answers it;
+ * - CF-MSG-15 (cursor-stage3-x2, contract 9): every conversation door, and the store and its gate,
+ *   ask `conversation_side` or `acts_for`, and none compares the caller with the seller itself;
+ * - CF-MSG-16 (cursor-stage3-x2, contract 12): the store moves a seen or archive mark only where
+ *   the message's kind is not `auto`.
  *
  * The tables are the three of contract 2; `conversation_parties` is written by the two owner doors
  * (the caller's own seen mark and archive time) and is not one of the two tables CF-MSG-1 and
@@ -150,6 +155,66 @@ export function storeFindings(catalogue: Catalogue): Finding[] {
   return findings.sort(
     (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.what.localeCompare(b.what),
   );
+}
+
+/** The conversation doors the brief names beside those that take `p_conversation` (contract 9). */
+export const PARTY_DOORS: readonly string[] = [
+  "listing_question_answer",
+  "my_listing_questions",
+  "my_unseen",
+];
+/** The server's two store functions, which take the caller as `p_sender`. */
+const SERVER_PARTY_FUNCTIONS: readonly string[] = ["message_gate", STORE_FUNCTION];
+const ASKS_PARTY = /\b(?:conversation_side|acts_for)\s*\(/i;
+const CALLER = /v_uid\b|v_ctx\.uid\b|auth\.uid\s*\(\s*\)|p_sender\b/;
+const SELLER = /\b(?:c|v_conv)\.seller_id\b/;
+const COMPARED = /\s*(?:=|<>|IS\s+(?:NOT\s+)?DISTINCT\s+FROM)\s*/;
+const BARE_SELLER = flaggedPattern(
+  "i",
+)`${SELLER}${COMPARED}${CALLER}|${CALLER}${COMPARED}${SELLER}`;
+
+/** CF-MSG-15: every conversation door asks the party function, never compares the caller with the seller itself. */
+export function partyFindings(catalogue: Catalogue): Finding[] {
+  const findings: Finding[] = [];
+  for (const fn of catalogue.functions.values()) {
+    const taken = fn.argNames.includes("p_conversation") || PARTY_DOORS.includes(fn.name);
+    const server = SERVER_PARTY_FUNCTIONS.includes(fn.name);
+    const code = sqlCodeOf(fn.body);
+    if (!server && (!taken || !browserCallable(fn) || STAFF_GATE.test(fn.body))) continue;
+    const at = { file: fn.file, line: fn.line };
+    if (!ASKS_PARTY.test(code))
+      findings.push({ ...at, what: `${fn.name} takes a conversation and asks no party function` });
+    if (BARE_SELLER.test(code))
+      findings.push({ ...at, what: `${fn.name} compares the caller with the seller itself` });
+  }
+  return findings;
+}
+
+const BLOCKS =
+  /\bEND\s+IF\b|\b(?:ELSE)?IF\b[^;]*?\bTHEN\b|\bELSIF\b[^;]*?\bTHEN\b|\bUPDATE\s+(?:public\.)?conversation_parties\b[^;]*;/gi;
+const NOT_AUTO = /\bp_kind\s*<>\s*'auto'/i;
+const MOVES_MARKS = /\bSET\b[^;]*\b(?:last_seen_seq|archived_at)\b\s*=/i;
+
+/** CF-MSG-16: in the store, a seen or archive mark moves only where the message is not automatic. */
+export function autoMarkFindings(catalogue: Catalogue): Finding[] {
+  const findings: Finding[] = [];
+  for (const fn of catalogue.functions.values()) {
+    if (fn.name !== STORE_FUNCTION) continue;
+    const open: string[] = [];
+    for (const hit of sqlCodeOf(fn.body).matchAll(BLOCKS)) {
+      const token = hit[0];
+      if (/^END\s+IF/i.test(token)) open.pop();
+      else if (/^ELSIF/i.test(token)) open.splice(-1, 1, token);
+      else if (/^(?:ELSE)?IF/i.test(token)) open.push(token);
+      else if (MOVES_MARKS.test(token) && !open.some((condition) => NOT_AUTO.test(condition)))
+        findings.push({
+          file: fn.file,
+          line: fn.line,
+          what: `${fn.name} moves a seen or archive mark for an automatic message`,
+        });
+    }
+  }
+  return findings;
 }
 
 /** The number `message_body_limit()` returns: the `SELECT <n>` of its last declaration's body. */

@@ -32,7 +32,7 @@ vi.mock("@/server/log", () => ({
 }));
 
 const { caseMinuteWork } = await import("@/server/jobs/case-minute");
-const run = { admin: {} } as never as JobRun;
+const run: JobRun = { admin: {} } as never;
 
 beforeEach(() => {
   state.steps = [];

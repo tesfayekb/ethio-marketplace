@@ -1,0 +1,12 @@
+# CF-MKD-1: a function that still reads a limit without its market's row.
+# function | reason | until
+standing_apply | reads the site's standing days; the market's row follows | INC-1728
+standing_state | reads the site's clean days behind a door | INC-1728
+notice_outbox_pace | reads the site's mail pace in the notices' trigger | INC-1728
+saved_reply_set | reads a limit with no country | INC-1728
+seller_away_set | reads the away days with no country | INC-1728
+seller_reply_speed | reads the reply-speed window with no country | INC-1728
+message_remind_core | one reminder window for the whole site | DEC-727
+reply_speed_core | one reply-speed window for the whole site | DEC-727
+reply_speed_due | one reply-speed window for the whole site | DEC-727
+case_contact_open | a signed-out person has no market | DEC-727

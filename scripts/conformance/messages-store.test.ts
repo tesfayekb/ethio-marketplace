@@ -47,12 +47,15 @@ import {
 } from "./messages-ladder";
 import {
   AD_ONLY_FUNCTIONS,
+  autoMarkFindings,
   builtKindsOf,
   insertsOf,
   KIND_FUNCTIONS,
   kindFindings,
   limitProblems,
   migrationFiles,
+  PARTY_DOORS,
+  partyFindings,
   readsMessages,
   readsMessageWords,
   READING_DOOR,
@@ -646,6 +649,61 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
       ).toEqual([
         "read_masked reads messages for a browser role without filtering by the caller's party row",
       ]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-15 every conversation door asks the party function, never a comparison with the seller of its own",
+    () => {
+      const real = realCatalogue();
+      const names = new Set([...real.functions.values()].map((entry) => entry.name));
+      for (const name of PARTY_DOORS) expect(names.has(name), name).toBe(true);
+      expect(partyFindings(real)).toEqual([]);
+
+      const judged = (body: string) =>
+        partyFindings(planted(fn("conversation_probe", "p_conversation uuid", body, "browser")))
+          .map((hit) => hit.what)
+          .filter((line) => line.startsWith("conversation_probe"));
+      expect(
+        judged(
+          "  RETURN (SELECT 1 FROM public.conversations c WHERE c.id = p_conversation AND c.seller_id = v_ctx.uid);",
+        ),
+      ).toEqual([
+        "conversation_probe takes a conversation and asks no party function",
+        "conversation_probe compares the caller with the seller itself",
+      ]);
+      expect(
+        judged(
+          "  IF public.conversation_side(p_conversation, v_ctx.uid) IS NULL THEN RETURN NULL; END IF;\n  RETURN '{}';",
+        ),
+      ).toEqual([]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-16 a message of kind auto moves no seen or archive mark",
+    () => {
+      const real = realCatalogue();
+      const store = [...real.functions.values()].find((entry) => entry.name === STORE_FUNCTION);
+      expect(store?.body).toContain("last_seen_seq = v_seq");
+      expect(autoMarkFindings(real)).toEqual([]);
+
+      const judged = (body: string) =>
+        autoMarkFindings(
+          catalogueOf([{ file: FILE, sql: fn(STORE_FUNCTION, "p_kind text", body, "service") }]),
+        ).map((hit) => hit.what);
+      const move =
+        "  UPDATE public.conversation_parties SET last_seen_seq = 1, archived_at = NULL WHERE user_id = p_sender;";
+      // the old update, moved whatever the kind
+      expect(judged(`${move}\n  RETURN '{}';`)).toEqual([
+        "message_store moves a seen or archive mark for an automatic message",
+      ]);
+      expect(
+        judged(`  IF p_kind <> 'auto' THEN\n  NULL;\n  END IF;\n${move}\n  RETURN '{}';`),
+      ).toEqual(["message_store moves a seen or archive mark for an automatic message"]);
+      expect(judged(`  IF p_kind <> 'auto' THEN\n${move}\n  END IF;\n  RETURN '{}';`)).toEqual([]);
     },
     TREE_SCAN_MS,
   );

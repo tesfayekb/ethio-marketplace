@@ -38,7 +38,7 @@ const { ageCheckWork } = await import("@/server/age/age-run");
 type Work = { words?: unknown[]; checks?: unknown[]; appeals?: unknown[] };
 function adminOf(work: Work) {
   const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
-  const admin = {
+  const admin: Admin = {
     rpc: async (name: string, args: Record<string, unknown>) => {
       calls.push({ name, args });
       if (name === "age_words_next") return { data: work.words ?? [], error: null };
@@ -46,7 +46,7 @@ function adminOf(work: Work) {
       if (name === "minor_appeal_claim") return { data: work.appeals ?? [], error: null };
       return { data: "recorded", error: null };
     },
-  } as never as Admin;
+  } as never;
   const of = (name: string) => calls.filter((call) => call.name === name).map((call) => call.args);
   return { admin, of, names: () => calls.map((call) => call.name) };
 }

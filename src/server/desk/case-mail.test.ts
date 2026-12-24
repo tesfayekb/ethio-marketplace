@@ -38,7 +38,7 @@ const { caseReplyMailWork } = await import("@/server/desk/case-mail");
 const EMAIL = ["person", "example.invalid"].join("@");
 function adminOf(rows: unknown[]) {
   const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
-  const admin = {
+  const admin: Admin = {
     rpc: async (name: string, args: Record<string, unknown>) => {
       calls.push({ name, args });
       return { data: name === "case_mail_claim" ? rows : true, error: null };
@@ -54,7 +54,7 @@ function adminOf(rows: unknown[]) {
         }),
       }),
     }),
-  } as never as Admin;
+  } as never;
   return { admin, recorded: () => calls.filter((call) => call.name === "case_mail_record") };
 }
 const reply = (language: string | null, body: string) => ({

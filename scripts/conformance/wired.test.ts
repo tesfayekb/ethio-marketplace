@@ -924,6 +924,26 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // sheet offers is one conversation_report accepts.
     expect(messagesStoreTest).toContain("CF-MSG-12");
     expect(messagesStoreTest).toContain("CF-MSG-13");
+    // CF-MSG-15 and CF-MSG-16 (cursor-stage3-x2), in the same file: every conversation door asks the party
+    // function, and the store moves no seen or archive mark for an automatic message.
+    expect(messagesStoreTest).toContain("CF-MSG-15");
+    expect(messagesStoreTest).toContain("CF-MSG-16");
+    // cursor-stage3-x2's censuses, discovered by the same glob; each reads the migrations' newest function
+    // bodies: the shop's rights and the staff's never meet; a market switch is read through its reader and
+    // every market has every row; the ad page's doors take the public id; the cases' letters have one
+    // writer and no member reads a note; an under-18 pause stands on a quote; a limit is read with its
+    // market's row (market-dials-allowlist.txt).
+    for (const [census, last] of [
+      ["shop-rights", "CF-SHOP-2"],
+      ["market-features", "CF-MKF-2"],
+      ["public-id-doors", "CF-PUBID-1"],
+      ["case-store", "CF-CASE-2"],
+      ["age-check", "CF-AGE-1"],
+      ["market-dials", "CF-MKD-1"],
+    ])
+      expect(readFileSync(join(ROOT, `scripts/conformance/${census}.test.ts`), "utf8")).toContain(
+        last,
+      );
     // scheduled-jobs.test.ts CF-JOBS-1…4 (cursor bundle C2a, Part B) is discovered by the same glob; it reads
     // the migrations in file order through scheduled-jobs.ts: every cron line is a scheduled_jobs row's
     // (same interval, job_run for a sql job, job_call for a route job), no body or CHECK lists a job.
