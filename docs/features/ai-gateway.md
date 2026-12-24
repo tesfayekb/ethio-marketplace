@@ -113,6 +113,16 @@ task version record (GWC-16) and the sentence is rendered last, quoted, under `A
 also answers off (`budget`) while a feature's UTC day spend is at its `daily_budget_cents`; a new day needs
 no write.
 
+## The desk and under-age tasks (cursor-stage3-x2)
+
+`desk_sort` and `desk_answer` (feature `desk_assistant`, `judgesPerson` false, model env
+`GEMINI_TEXT_MODEL`, stand-in flag `E2E_FAKE_ASSIST`) sort a help case and name one approved answer
+or none; their words are in `src/server/desk/desk-tasks.ts`. `minor_check` and `minor_appeal`
+(feature `age_check`, `judgesPerson`, model env `AGE_CHECK_MODEL`, stand-in flag
+`E2E_FAKE_SCREENING`) read a stated age and an appeal against it; their words are in
+`src/server/age/age-tasks.ts`, and a pause stands only on a quote found in the person's own text.
+Each has a 20-second deadline and temperature 0. Both features ship off.
+
 ## The message judges (cursor-stage3-b2)
 
 `screening_message_first` and `screening_message_second` (src/server/ai/tasks.ts) are the two judges of a
