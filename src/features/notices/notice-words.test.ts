@@ -48,11 +48,45 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
   });
 
   it("NW-3 an appeal's result is said by its state", () => {
-    for (const state of ["overturned", "upheld", "left"])
+    for (const state of ["overturned", "upheld", "left", "person"])
       expect(noticeLine({ event: "appeal.result", facts: { listing: AD, state } })).toEqual({
         key: `notices.event.appeal.${state}`,
         link: adLink,
       });
+  });
+
+  it("NW-12 an appeal of words that are no ad's, of a pause and of a limit each say their own sentence, and never name an ad (INC-1730)", () => {
+    const said = (facts: Record<string, string>) => noticeLine({ event: "appeal.result", facts });
+    expect(said({ state: "overturned" })).toEqual({ key: "notices.event.appeal.accepted" });
+    expect(said({ state: "left" })).toEqual({ key: "notices.event.appeal.leftWords" });
+    expect(said({ state: "upheld" })).toEqual({ key: "notices.event.appeal.upheld" });
+    expect(said({ state: "person" })).toEqual({ key: "notices.event.appeal.person" });
+    expect(said({ kind: "minor", state: "person" })).toEqual({
+      key: "notices.event.appeal.person",
+    });
+    expect(said({ kind: "minor", state: "granted" })).toEqual({
+      key: "notices.event.appeal.released",
+    });
+    expect(said({ kind: "minor", state: "kept" })).toEqual({
+      key: "notices.event.appeal.pauseKept",
+    });
+    expect(said({ kind: "limit", state: "granted" })).toEqual({
+      key: "notices.event.appeal.limitEnded",
+    });
+    for (const key of ["accepted", "leftWords", "person", "released", "pauseKept", "limitEnded"])
+      expect(text(`notices.event.appeal.${key}`), key).not.toMatch(/\bad (?:is|changed)\b/);
+  });
+
+  it("NW-13 a track closed for good says which one; a pause, and a kind this module does not know, say the pause", () => {
+    const said = (facts: Record<string, string>) => noticeLine({ event: "standing.paused", facts });
+    expect(said({ kind: "posting", state: "closed" })).toEqual({
+      key: "notices.event.closedPosting",
+    });
+    expect(said({ kind: "messaging", state: "closed" })).toEqual({
+      key: "notices.event.closedMessaging",
+    });
+    expect(said({ state: "paused" })).toEqual({ key: "notices.event.paused" });
+    expect(said({ kind: "toString", state: "closed" })).toEqual({ key: "notices.event.paused" });
   });
 
   it("NW-4 a severe hold and a failed item lead staff to Exceptions", () => {
@@ -111,7 +145,13 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     const facts = [
       {},
       ...["pass", "reduce", "refuse", "hold"].map((decision) => ({ decision })),
-      ...["overturned", "upheld", "left"].map((state) => ({ state })),
+      ...["overturned", "upheld", "left", "person"].flatMap((state) => [
+        { state },
+        { state, listing: AD },
+      ]),
+      ...["granted", "kept"].map((state) => ({ kind: "minor", state })),
+      { kind: "limit", state: "granted" },
+      ...["posting", "messaging"].map((kind) => ({ kind, state: "closed" })),
       ...[
         "dial_set",
         "dial_seal",
@@ -129,7 +169,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         keys.add(line.key);
         if (line.second !== undefined) keys.add(line.second);
       }
-    expect(keys.size).toBe(42);
+    expect(keys.size).toBe(50);
     for (const key of keys) {
       expect(Object.prototype.hasOwnProperty.call(en, key), `en lacks ${key}`).toBe(true);
       expect(Object.prototype.hasOwnProperty.call(am, key), `am lacks ${key}`).toBe(true);

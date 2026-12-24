@@ -325,6 +325,11 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.roles.perm.resource.services": "አገልግሎቶች",
   "admin.roles.perm.resource.translations": "ትርጉሞች",
   "admin.roles.perm.resource.user_roles": "የተጠቃሚ ሚናዎች",
+  "admin.roles.perm.resource.conversations": "ውይይቶች",
+  "admin.roles.perm.resource.legal_requests": "የሕግ ጥያቄዎች",
+  "admin.roles.perm.resource.privacy_requests": "የግላዊነት ጥያቄዎች",
+  "admin.roles.perm.resource.standing": "ስለ ሰዎች የቀረቡ ጉዳዮች",
+  "admin.roles.perm.resource.support": "ድጋፍ",
   "admin.roles.perm.help.account_panel.access": "እያንዳንዱ የገባ መለያ ይህ አለው፤ ምንም የሠራተኞች ገጽ አይከፍትም።",
   "admin.roles.perm.help.admin_panel.access":
     "የአስተዳደር ክፍሉን ይከፍታል፤ በውስጡ ያለ እያንዳንዱ ገጽ የራሱንም ፈቃድ ይጠይቃል።",
@@ -403,6 +408,23 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "የተርጓሚ ቋንቋዎችንና የቁልፍ ማስታወሻዎችን ያስቀምጡ፤ ቁልፎችን ያመሳስሉ፤ የትርጉም ማስገባትንም ይመልሱ።",
   "admin.roles.perm.help.translations.update": "ትርጉሞችን ይጻፉ፤ ከፋይልም ያስገቧቸው።",
   "admin.roles.perm.help.translations.view": "ትርጉሞቹን፣ ታሪካቸውንና ሽፋናቸውን ይመልከቱ፤ ወደ ውጭም ይላኳቸው።",
+  "admin.roles.perm.help.conversations.act": "ምክንያት በመስጠት ውይይትን ይጨርሱ ወይም እገዳን ያንሱ።",
+  "admin.roles.perm.help.conversations.read":
+    "ምክንያት ከሰጡ በኋላ የውይይትን ቃላት ያንብቡ። የተከፈተበት እያንዳንዱ ጊዜ ይመዘገባል።",
+  "admin.roles.perm.help.conversations.view":
+    "በውይይት ውስጥ እነማን እንዳሉና ስንት መልእክቶች እንዳሉት ይመልከቱ፤ ቃላቱን ግን አያዩም።",
+  "admin.roles.perm.help.legal_requests.view": "የሚመጡትን የሕግ ጥያቄዎች ይመልከቱ።",
+  "admin.roles.perm.help.legal_requests.work":
+    "የሕግ ጥያቄዎችን ይውሰዱ፣ መልስ ይስጡባቸው፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ።",
+  "admin.roles.perm.help.privacy_requests.view": "ሰዎች የሚልኳቸውን የግላዊነት ጥያቄዎች ይመልከቱ።",
+  "admin.roles.perm.help.privacy_requests.work":
+    "የግላዊነት ጥያቄዎችን ይውሰዱ፣ መልስ ይስጡባቸው፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ።",
+  "admin.roles.perm.help.standing.decide": "ስለ ሰዎች በቀረቡ ጉዳዮች ላይ ይወስኑ፤ የዕድሜ ፍተሻውን ሐረጎችም ያስተዳድሩ።",
+  "admin.roles.perm.help.standing.view":
+    "የአንድን ሰው ቅጣቶች፣ ገደቦችና ጊዜያዊ እገዳዎች እንዲሁም ስለ እሱ የቀረቡትን ጉዳዮች ይመልከቱ።",
+  "admin.roles.perm.help.support.answers": "የድጋፍ ሰጪን የጸደቁ መልሶች ይጻፉ፣ ይለውጡ ወይም ይሰርዙ።",
+  "admin.roles.perm.help.support.view": "የድጋፍ ጉዳዮችን ይመልከቱ።",
+  "admin.roles.perm.help.support.work": "የድጋፍ ጉዳዮችን ይውሰዱ፣ መልስ ይስጡባቸው፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ።",
   "admin.roles.members.title": "አባላት",
   "admin.roles.members.count.one": "{count} አባል ይህን ሚና ይዟል",
   "admin.roles.members.count.other": "{count} አባላት ይህን ሚና ይዘዋል",
@@ -469,6 +491,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.feature.screening_test_first": "የማስታወቂያ ፍተሻ ሙከራ፣ የመጀመሪያ ዳኛ",
   "admin.ai.feature.screening_test_second": "የማስታወቂያ ፍተሻ ሙከራ፣ ሁለተኛ ዳኛ",
   "admin.ai.feature.ad_translation": "የማስታወቂያ ትርጉም",
+  "admin.ai.feature.desk_assistant": "የድጋፍ ረዳት",
+  "admin.ai.feature.age_check": "የዕድሜ ፍተሻ",
   "admin.ai.about.photo_screen": "ሻጮች የሚጭኗቸውን ፎቶዎች ሁሉ ይመረምራል (Google Gemini)።",
   "admin.ai.about.writing_helper": "ሻጩ ሲጠይቅ የማስታወቂያውን ርዕስና መግለጫ ይጠቁማል (Google Gemini)።",
   "admin.ai.about.name_check":
@@ -486,6 +510,10 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "ቋንቋን የሚያረጋግጡትን የሙከራ ማስታወቂያዎች ለሁለተኛው ዳኛ ያቀርባል፤ የሻጭን ማስታወቂያ አይነካም (Google Gemini)።",
   "admin.ai.about.ad_translation":
     "የንቁ ማስታወቂያን የሻጩን ቃላት ለአንባቢዎች ወደ ሌሎቹ የጣቢያው ቋንቋዎች ይተረጉማል፤ ማንም ከማየቱ በፊት እያንዳንዱ ትርጉም በኮድ ይፈተሻል (Google Gemini)።",
+  "admin.ai.about.desk_assistant":
+    "አዲስ የድጋፍ ጉዳዮችን በዓይነት ይለያል፤ የሚስማማ የጸደቀ መልስ ካለም ለእገዛ ጥያቄ በእሱ ይመልሳል (Google Gemini)።",
+  "admin.ai.about.age_check":
+    "አንድ ሰው ለአካለ መጠን እንዳልደረሰ የገለጸ የሚመስልበትን መልእክት ወይም ማስታወቂያ፣ እንዲሁም በጊዜያዊ እገዳ ላይ የቀረበን ይግባኝ ያነባል (Google Gemini)።",
   "admin.ai.state.on": "በርቷል",
   "admin.ai.state.off": "ጠፍቷል",
   "admin.ai.state.tipOn": "አገልግሎቱ በሥራ ላይ ነው።",
@@ -1622,6 +1650,10 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.attributes.import.error.failed": "ማስገባቱ ሊጠናቀቅ አልቻለም።",
   "admin.attributes.import.error.reason": "ምክንያት፦ {reason}",
   "admin.roles.perm.action.import": "ማስገባት",
+  "admin.roles.perm.action.act": "እርምጃ መውሰድ",
+  "admin.roles.perm.action.answers": "የጸደቁ መልሶች",
+  "admin.roles.perm.action.read": "ቃላቱን ማንበብ",
+  "admin.roles.perm.action.work": "ጉዳዮችን ማስተናገድ",
   "admin.attributes.inherited.badge": "ከ{origin} የተወረሰ",
   "admin.attributes.inherited.openOrigin": "የመነሻ ምድብ ክፈት",
   "admin.attributes.col.usage": "የሚጠቀሙት",

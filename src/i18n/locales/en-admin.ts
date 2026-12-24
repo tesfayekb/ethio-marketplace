@@ -328,6 +328,11 @@ export const enAdmin = {
   "admin.roles.perm.resource.services": "Services",
   "admin.roles.perm.resource.translations": "Translations",
   "admin.roles.perm.resource.user_roles": "User roles",
+  "admin.roles.perm.resource.conversations": "Conversations",
+  "admin.roles.perm.resource.legal_requests": "Legal requests",
+  "admin.roles.perm.resource.privacy_requests": "Privacy requests",
+  "admin.roles.perm.resource.standing": "Cases about people",
+  "admin.roles.perm.resource.support": "Support",
   "admin.roles.perm.help.account_panel.access":
     "Every signed-in account has it; it opens no staff page.",
   "admin.roles.perm.help.admin_panel.access":
@@ -425,6 +430,23 @@ export const enAdmin = {
   "admin.roles.perm.help.translations.update": "Write translations, and import them from a file.",
   "admin.roles.perm.help.translations.view":
     "See the translations, their history and coverage, and export them.",
+  "admin.roles.perm.help.conversations.act": "End a conversation or lift a block, with a reason.",
+  "admin.roles.perm.help.conversations.read":
+    "Read a conversation's words, after giving a reason. Each opening is logged.",
+  "admin.roles.perm.help.conversations.view":
+    "See who is in a conversation and how many messages it has, never the words.",
+  "admin.roles.perm.help.legal_requests.view": "See the legal requests that come in.",
+  "admin.roles.perm.help.legal_requests.work": "Take, answer, hand over and close legal requests.",
+  "admin.roles.perm.help.privacy_requests.view": "See the privacy requests people send.",
+  "admin.roles.perm.help.privacy_requests.work":
+    "Take, answer, hand over and close privacy requests.",
+  "admin.roles.perm.help.standing.decide":
+    "Decide the cases about people, and manage the phrases of the age check.",
+  "admin.roles.perm.help.standing.view":
+    "See a person's strikes, limits and pauses, and the cases about them.",
+  "admin.roles.perm.help.support.answers": "Write, change and delete Support's approved answers.",
+  "admin.roles.perm.help.support.view": "See the Support cases.",
+  "admin.roles.perm.help.support.work": "Take, answer, hand over and close Support cases.",
   "admin.roles.members.title": "Members",
   "admin.roles.members.count.one": "{count} member holds this role",
   "admin.roles.members.count.other": "{count} members hold this role",
@@ -492,6 +514,8 @@ export const enAdmin = {
   "admin.ai.feature.screening_test_first": "Ad check test, first judge",
   "admin.ai.feature.screening_test_second": "Ad check test, second judge",
   "admin.ai.feature.ad_translation": "Ad translation",
+  "admin.ai.feature.desk_assistant": "Support assistant",
+  "admin.ai.feature.age_check": "Age check",
   "admin.ai.about.photo_screen": "Checks every photo sellers upload (Google Gemini).",
   "admin.ai.about.writing_helper":
     "Suggests an ad's title and description when the seller asks (Google Gemini).",
@@ -512,6 +536,10 @@ export const enAdmin = {
     "Asks the second judge about the test ads that prove a language, never a seller's ad (Google Gemini).",
   "admin.ai.about.ad_translation":
     "Puts a live ad's own words into the other site languages for readers; code checks each translation before anyone sees it (Google Gemini).",
+  "admin.ai.about.desk_assistant":
+    "Sorts new Support cases, and answers a help question with an approved answer when one fits (Google Gemini).",
+  "admin.ai.about.age_check":
+    "Reads a message or an ad in which a person seems to say they are under the adult age, and the appeal of a pause (Google Gemini).",
   "admin.ai.state.on": "On",
   "admin.ai.state.off": "Off",
   "admin.ai.state.tipOn": "The feature is in use.",
@@ -1727,6 +1755,10 @@ export const enAdmin = {
   "admin.attributes.import.error.failed": "The import could not be completed.",
   "admin.attributes.import.error.reason": "Reason: {reason}",
   "admin.roles.perm.action.import": "Import",
+  "admin.roles.perm.action.act": "Act",
+  "admin.roles.perm.action.answers": "Approved answers",
+  "admin.roles.perm.action.read": "Read the words",
+  "admin.roles.perm.action.work": "Work on cases",
   "admin.attributes.inherited.badge": "Inherited from {origin}",
   "admin.attributes.inherited.openOrigin": "Open origin category",
   "admin.attributes.col.usage": "Used by",

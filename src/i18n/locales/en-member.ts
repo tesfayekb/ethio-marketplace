@@ -927,6 +927,15 @@ export const enMember = {
   "notices.event.appeal.overturned": "Your appeal was accepted. Your ad is live.",
   "notices.event.appeal.upheld": "Your appeal was not accepted.",
   "notices.event.appeal.left": "Your appeal was closed because the ad changed.",
+  "notices.event.appeal.accepted": "We looked again and accepted what you wrote.",
+  "notices.event.appeal.leftWords":
+    "Your appeal was closed because the words it was about changed.",
+  "notices.event.appeal.person":
+    "A person on our team will now decide your appeal. You don't need to do anything.",
+  "notices.event.appeal.released":
+    "The pause on your account has ended. You can post ads and send messages again.",
+  "notices.event.appeal.pauseKept": "Your appeal was not accepted. Your account stays paused.",
+  "notices.event.appeal.limitEnded": "We looked again and ended a limit on your account.",
   "notices.general": "You have a new notice.",
   "notices.unseen": "New",
   "notices.more": "Show more",
@@ -1016,6 +1025,9 @@ export const enMember = {
   "notices.kind.receivedShop": "Messages to your shop",
   "notices.tells.receivedShop": "A buyer wrote to your shop.",
   "notices.event.receivedShop": "A buyer sent your shop a message.",
+  "notices.event.closedPosting": "You can no longer post ads on ethio.com. Open it to see why.",
+  "notices.event.closedMessaging":
+    "You can no longer send messages on ethio.com. Open it to see why.",
   "notices.kind.supportCase": "Support cases",
   "notices.tells.supportCase": "A person wrote to Support.",
   "admin.safety.notices.event.supportCase": "A new Support case is waiting.",
@@ -1147,6 +1159,10 @@ export const enMember = {
   "messages.report.minorLine":
     "Our team reads this report. Nothing happens to their account before that.",
   "messages.report.refused.badNote": "Write up to 280 characters, or leave it empty.",
+  "messages.report.refused.reasonUnavailable":
+    "You can't use this reason for now, because your earlier reports with it were not confirmed. Choose another reason.",
+  "messages.report.refused.reportingPaused":
+    "You can't send reports for now, because several of your earlier reports were not confirmed. You can still block this person.",
   "messages.report.failed": "Your report could not be sent.",
   "messages.block.title": "Block {name}?",
   "messages.block.titleNoName": "Block this person?",

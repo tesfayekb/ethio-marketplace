@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   DOOR_PERMISSIONS,
   ROUTE_PERMISSIONS,
+  ROW_RESOURCE_DOORS,
 } from "@/features/permissions/door-permissions.generated";
 import { ADMIN_PANEL_PERMISSION } from "@/features/permissions/service";
 import { enAdmin } from "@/i18n/locales/en-admin";
@@ -10,7 +11,8 @@ import { enAdmin } from "@/i18n/locales/en-admin";
 /**
  * PL2 — THE ROLE EDITOR SAYS WHAT EACH PERMISSION GOVERNS. Every permission a role can be granted
  * is one the door map asks (`DOOR_PERMISSIONS`: each door's permission and an add-or-edit door's
- * `update`; `ROUTE_PERMISSIONS`: each route method's) or one of the two panel markers (the admin
+ * `update`; `ROW_RESOURCE_DOORS`: each permission of a door whose resource is its row's;
+ * `ROUTE_PERMISSIONS`: each route method's) or one of the two panel markers (the admin
  * panel's, and the member's account panel, which the user role carries). Each has its help line
  * `admin.roles.perm.help.<resource>.<action>` in en-admin.ts; am-admin.ts is typed by en-admin.ts's
  * keys, so the Amharic line exists with it (the compiler judges it). A help line no such permission
@@ -30,6 +32,10 @@ function askedPermissions(): Set<string> {
     const cell: { permission: string; update?: string } = entry;
     asked.add(cell.permission);
     if (cell.update !== undefined) asked.add(cell.update);
+  }
+  // a door whose resource is its row's (a desk's case, a decision's kind) names every permission it can ask
+  for (const permissions of Object.values(ROW_RESOURCE_DOORS)) {
+    for (const permission of permissions) asked.add(permission);
   }
   for (const methods of Object.values(ROUTE_PERMISSIONS)) {
     for (const permission of Object.values(methods as Record<string, string | null>)) {

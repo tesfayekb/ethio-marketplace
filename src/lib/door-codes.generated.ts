@@ -78,13 +78,29 @@ export type DoorCodeMap = {
     | "caseClosed"
     | "caseNotFound"
     | "nothingChanged"
-    | "permissionDenied";
+    | "permissionDenied"
+    | "unknownDial";
   readonly admin_case_confirm_address: "badValue" | "caseNotFound" | "nothingChanged";
   readonly admin_case_counts: never;
-  readonly admin_case_note: "badValue" | "caseNotFound";
-  readonly admin_case_reply: "addressUnconfirmed" | "badValue" | "caseClosed" | "caseNotFound";
-  readonly admin_case_state: "badValue" | "caseClosed" | "caseNotFound" | "nothingChanged";
-  readonly admin_case_take: "caseClosed" | "caseNotFound" | "caseTaken" | "nothingChanged";
+  readonly admin_case_note: "badValue" | "caseNotFound" | "unknownDial";
+  readonly admin_case_reply:
+    | "addressUnconfirmed"
+    | "badValue"
+    | "caseClosed"
+    | "caseNotFound"
+    | "unknownDial";
+  readonly admin_case_state:
+    | "badValue"
+    | "caseClosed"
+    | "caseNotFound"
+    | "nothingChanged"
+    | "unknownDial";
+  readonly admin_case_take:
+    | "caseClosed"
+    | "caseNotFound"
+    | "caseTaken"
+    | "nothingChanged"
+    | "unknownDial";
   readonly admin_cases: "badValue";
   readonly admin_clear_level_override: "badValue" | "overrideNotFound";
   readonly admin_commit_attribute_import:
@@ -842,9 +858,9 @@ export type DoorCodeMap = {
     | "impersonateSuperAdmin"
     | "sessionActive"
     | "unknownUser";
-  readonly case_open: "badValue" | "notSignedIn";
-  readonly case_reply: "badValue" | "caseNotFound" | "notSignedIn";
-  readonly case_seen: "badValue" | "caseNotFound" | "notSignedIn";
+  readonly case_open: "badValue" | "notSignedIn" | "unknownDial";
+  readonly case_reply: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
+  readonly case_seen: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
   readonly change_home_country: never;
   readonly check_seller_alias: never;
   readonly clear_seller_place: never;

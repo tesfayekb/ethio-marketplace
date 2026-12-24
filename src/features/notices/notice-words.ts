@@ -260,6 +260,32 @@ const BY_APPEAL_STATE = {
   overturned: "notices.event.appeal.overturned",
   upheld: "notices.event.appeal.upheld",
   left: "notices.event.appeal.left",
+  person: "notices.event.appeal.person",
+} as const satisfies Record<string, MessageKey>;
+/** The states whose sentence names the ad, said for words that are no ad's (INC-1730): a message, a question. */
+const APPEAL_OF_WORDS = {
+  overturned: "notices.event.appeal.accepted",
+  left: "notices.event.appeal.leftWords",
+} as const satisfies Record<string, MessageKey>;
+/** What stood on the account itself, by the notice's kind and state: the under-18 rule's pause, a limit. */
+const APPEAL_OF_ACCOUNT = {
+  "minor:granted": "notices.event.appeal.released",
+  "minor:kept": "notices.event.appeal.pauseKept",
+  "limit:granted": "notices.event.appeal.limitEnded",
+} as const satisfies Record<string, MessageKey>;
+
+function appealKey(facts: NoticeFacts): MessageKey | undefined {
+  const state = facts["state"] ?? "";
+  const ofAccount = ownValue(APPEAL_OF_ACCOUNT, `${facts["kind"] ?? ""}:${state}`);
+  if (ofAccount !== undefined) return ofAccount;
+  const ofWords = facts["listing"] === undefined ? ownValue(APPEAL_OF_WORDS, state) : undefined;
+  return ofWords ?? ownValue(BY_APPEAL_STATE, state);
+}
+
+/** A track a person closed for good, by which one it is; every other pause says the event's own sentence. */
+const CLOSED_TRACK = {
+  posting: "notices.event.closedPosting",
+  messaging: "notices.event.closedMessaging",
 } as const satisfies Record<string, MessageKey>;
 
 const STAFF_ITEM = {
@@ -324,6 +350,10 @@ function withLink(key: MessageKey, link: NoticeLink | undefined): NoticeLine {
 /** A notice's sentence, its second line and its place; the general line for anything unknown. */
 export function noticeLine(notice: NoticeInput): NoticeLine {
   const { event, facts } = notice;
+  if (event === "standing.paused" && facts["state"] === "closed") {
+    const closed = ownValue(CLOSED_TRACK, facts["kind"] ?? "");
+    if (closed !== undefined) return { key: closed };
+  }
   const plain = ownValue(PLAIN, event);
   if (plain !== undefined) return withLink(plain, adLink(facts));
   if (event === "listing.person_decision") {
@@ -331,8 +361,7 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
     return withLink(key ?? GENERAL_NOTICE, adLink(facts));
   }
   if (event === "appeal.result") {
-    const key = ownValue(BY_APPEAL_STATE, facts["state"] ?? "");
-    return withLink(key ?? GENERAL_NOTICE, adLink(facts));
+    return withLink(appealKey(facts) ?? GENERAL_NOTICE, adLink(facts));
   }
   const staffItem = ownValue(STAFF_ITEM, event);
   if (staffItem !== undefined) return { key: staffItem, link: { to: "/admin/safety/exceptions" } };

@@ -869,6 +869,13 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "notices.event.appeal.overturned": "ይግባኝዎ ተቀባይነት አግኝቷል። ማስታወቂያዎ ቀጥታ ነው።",
   "notices.event.appeal.upheld": "ይግባኝዎ ተቀባይነት አላገኘም።",
   "notices.event.appeal.left": "ማስታወቂያው ስለተለወጠ ይግባኝዎ ተዘግቷል።",
+  "notices.event.appeal.accepted": "በድጋሚ ተመልክተን የጻፉትን ተቀብለናል።",
+  "notices.event.appeal.leftWords": "ይግባኙ የቀረበባቸው ቃላት ስለተለወጡ ይግባኝዎ ተዘግቷል።",
+  "notices.event.appeal.person": "በይግባኝዎ ላይ አሁን የቡድናችን አባል ይወስናል። እርስዎ ምንም ማድረግ አይጠበቅብዎትም።",
+  "notices.event.appeal.released":
+    "በመለያዎ ላይ የነበረው ጊዜያዊ እገዳ አብቅቷል። አሁን እንደገና ማስታወቂያ መለጠፍና መልእክት መላክ ይችላሉ።",
+  "notices.event.appeal.pauseKept": "ይግባኝዎ ተቀባይነት አላገኘም። መለያዎ እንደታገደ ይቆያል።",
+  "notices.event.appeal.limitEnded": "በድጋሚ ተመልክተን በመለያዎ ላይ የነበረውን ገደብ አንስተናል።",
   "notices.general": "አዲስ ማሳወቂያ አለዎት።",
   "notices.unseen": "አዲስ",
   "notices.more": "ተጨማሪ አሳይ",
@@ -951,6 +958,8 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "notices.kind.receivedShop": "ለሱቅዎ የመጡ መልእክቶች",
   "notices.tells.receivedShop": "አንድ ገዢ ለሱቅዎ ጽፏል።",
   "notices.event.receivedShop": "አንድ ገዢ ለሱቅዎ መልእክት ልኳል።",
+  "notices.event.closedPosting": "ከእንግዲህ በ ethio.com ላይ ማስታወቂያ መለጠፍ አይችሉም። ምክንያቱን ለማየት ይክፈቱት።",
+  "notices.event.closedMessaging": "ከእንግዲህ በ ethio.com ላይ መልእክት መላክ አይችሉም። ምክንያቱን ለማየት ይክፈቱት።",
   "notices.kind.supportCase": "የድጋፍ ጉዳዮች",
   "notices.tells.supportCase": "አንድ ሰው ለድጋፍ ሰጪ ጽፏል።",
   "admin.safety.notices.event.supportCase": "አዲስ የድጋፍ ጉዳይ እየጠበቀ ነው።",
@@ -1075,6 +1084,10 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "messages.report.note": "በጥቂት ቃላት ይንገሩን",
   "messages.report.minorLine": "ቡድናችን ይህን ሪፖርት ያነባል። ከዚያ በፊት በአካውንታቸው ላይ ምንም አይደረግም።",
   "messages.report.refused.badNote": "እስከ 280 ቁምፊዎች ይጻፉ፣ ወይም ባዶ ይተዉት።",
+  "messages.report.refused.reasonUnavailable":
+    "ከዚህ በፊት በዚህ ምክንያት ያቀረቧቸው ሪፖርቶች ስላልተረጋገጡ ለጊዜው ይህን ምክንያት መጠቀም አይችሉም። ሌላ ምክንያት ይምረጡ።",
+  "messages.report.refused.reportingPaused":
+    "ከዚህ በፊት ያቀረቧቸው በርካታ ሪፖርቶች ስላልተረጋገጡ ለጊዜው ሪፖርት መላክ አይችሉም። ይህን ሰው አሁንም ማገድ ይችላሉ።",
   "messages.report.failed": "ሪፖርትዎ ሊላክ አልቻለም።",
   "messages.block.title": "{name}ን ያግዱ?",
   "messages.block.titleNoName": "ይህን ሰው ያግዱ?",
