@@ -88,8 +88,10 @@ describe("the one list of a seller's contact channels, and a refused reveal's li
     }
   });
 
-  it("CCH-3 readListingMessaging asks listing_messaging by the ad's public id: a visitor's answer is open alone; a signed-in caller's carries own and the conversation; an answer out of shape and a failed call are typed failures", async () => {
-    rpc.mockResolvedValue({ data: { open: true }, error: null });
+  it("CCH-3 readListingMessaging asks listing_messaging by the ad's public id: a visitor's answer carries no own and no conversation; a signed-in caller's carries both; an answer out of shape and a failed call are typed failures", async () => {
+    // the door's answer also holds the away end and the closing code, which this read does not take
+    const rest = { away_until: null, closed: null };
+    rpc.mockResolvedValue({ data: { open: true, ...rest }, error: null });
     expect(await readListingMessaging("ab12cd34ef")).toEqual({
       open: true,
       own: false,
@@ -97,13 +99,21 @@ describe("the one list of a seller's contact channels, and a refused reveal's li
     });
     expect(rpc).toHaveBeenLastCalledWith("listing_messaging", { p_listing: "ab12cd34ef" });
     rpc.mockResolvedValue({
-      data: { open: true, own: false, conversation: "11111111-1111-4111-8111-111111111111" },
+      data: {
+        open: true,
+        own: false,
+        conversation: "11111111-1111-4111-8111-111111111111",
+        ...rest,
+      },
       error: null,
     });
     expect((await readListingMessaging("ab12cd34ef")).conversation).toBe(
       "11111111-1111-4111-8111-111111111111",
     );
-    rpc.mockResolvedValue({ data: { open: false, own: true, conversation: null }, error: null });
+    rpc.mockResolvedValue({
+      data: { open: false, own: true, conversation: null, away_until: null, closed: "blocked" },
+      error: null,
+    });
     expect(await readListingMessaging("ab12cd34ef")).toEqual({
       open: false,
       own: true,

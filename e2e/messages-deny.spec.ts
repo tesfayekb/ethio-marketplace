@@ -761,14 +761,16 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
     const asSeller = await asPerson(seller);
     const asBuyer = await asPerson(buyer);
 
-    expect(await messagingOf(visitor, ad.publicId, "MRD-2 visitor")).toEqual({ open: true });
+    // Nobody is away; `closed` is null while open, and the one neutral code when an ad there is shut.
+    const open = { open: true, away_until: null, closed: null };
+    expect(await messagingOf(visitor, ad.publicId, "MRD-2 visitor")).toEqual(open);
     expect(await messagingOf(asSeller, ad.publicId, "MRD-2 owner")).toEqual({
-      open: true,
+      ...open,
       own: true,
       conversation: null,
     });
     expect(await messagingOf(asBuyer, ad.publicId, "MRD-2 buyer")).toEqual({
-      open: true,
+      ...open,
       own: false,
       conversation: null,
     });
@@ -780,15 +782,22 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
     });
     expect(sent.status, JSON.stringify(sent.body)).toBe(200);
     expect(await messagingOf(asBuyer, ad.publicId, "MRD-2 buyer after")).toEqual({
-      open: true,
+      ...open,
       own: false,
       conversation: sent.body["conversation"],
     });
 
     // An ad that is not there, and a market whose messages are off, both answer closed.
-    expect(await messagingOf(visitor, "2345678923", "MRD-2 no ad")).toEqual({ open: false });
+    const shut = { open: false, away_until: null };
+    expect(await messagingOf(visitor, "2345678923", "MRD-2 no ad")).toEqual({
+      ...shut,
+      closed: null,
+    });
     await switchMessages(market.code, false);
-    expect(await messagingOf(visitor, ad.publicId, "MRD-2 market off")).toEqual({ open: false });
+    expect(await messagingOf(visitor, ad.publicId, "MRD-2 market off")).toEqual({
+      ...shut,
+      closed: "blocked",
+    });
   });
 
   /** The automatic messages of a conversation. */
