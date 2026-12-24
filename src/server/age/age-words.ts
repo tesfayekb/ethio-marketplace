@@ -20,12 +20,17 @@ export type AgePhrase = { kind: "age" | "school"; form: string };
 const NUMBER = "{n}";
 const LATIN = /\p{Script=Latin}/u;
 /** What may follow a number that ends a sentence, after any spaces. U+1361 is a word space, no mark. */
-const SENTENCE_END =
-  "(?=$|[\\r\\n]| ?(?:(?!\\u1361)\\p{Terminal_Punctuation}|\\u2026|\\p{Pe}|\\p{Pf}|[\"'](?!\\p{L})|\\p{Extended_Pictographic}|\\p{Regional_Indicator}))";
+const SENTENCE_END = new RegExp(
+  "(?=$|[\\r\\n]| ?(?:(?!\\u1361)\\p{Terminal_Punctuation}|\\u2026|\\p{Pe}|\\p{Pf}|[\"'](?!\\p{L})|\\p{Extended_Pictographic}|\\p{Regional_Indicator}))",
+  "u",
+);
 /** A separator that joins the number to more digits: 5.5, 1,000, 15:30, 3/4. */
-const NOT_JOINED_AFTER = "(?![.,:/'\\u066B\\u066C]\\p{Nd})";
+const NOT_JOINED_AFTER = new RegExp("(?![.,:/'\\u066B\\u066C]\\p{Nd})", "u");
 /** Before a number that opens a form: no digit, and no digit joined by a separator or a dash. */
-const NOT_JOINED_BEFORE = "(?<!\\p{Nd})(?<!\\p{Nd}[.,:/'\\u066B\\u066C])(?<!\\p{Nd} ?\\p{Pd} ?)";
+const NOT_JOINED_BEFORE = new RegExp(
+  "(?<!\\p{Nd})(?<!\\p{Nd}[.,:/'\\u066B\\u066C])(?<!\\p{Nd} ?\\p{Pd} ?)",
+  "u",
+);
 
 export function foldWords(text: string): string {
   return text
@@ -39,26 +44,35 @@ function escaped(part: string): string {
   return part.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
 }
 
-/** One form as a pattern over folded text; the number, when the form has one, is its one group. */
+/** A form's Latin edge: no Latin letter or digit before it, no Latin letter after it. */
+const LATIN_BEFORE = new RegExp("(?<![\\p{Script=Latin}\\p{Nd}])", "u");
+const LATIN_AFTER = new RegExp("(?!\\p{Script=Latin})", "u");
+/** The number of a form: one to three digits that touch no other digit; its one group. */
+const NUMBER_GROUP = new RegExp("(?<![0-9])([0-9]{1,3})(?![0-9])", "u");
+/** Nothing: a part a form does not have. */
+const NOTHING = new RegExp("", "u");
+
+/**
+ * One form as a pattern over folded text; the number, when the form has one, is its one group. Every
+ * part that enters the pattern is another pattern's source or the form's own text escaped whole.
+ */
 function patternOf(form: string): RegExp | null {
   const folded = foldWords(form).trim();
   if (folded === "") return null;
   const at = folded.indexOf(NUMBER);
   const first = folded[0] ?? "";
   const last = folded[folded.length - 1] ?? "";
-  const open =
-    at === 0 ? NOT_JOINED_BEFORE : LATIN.test(first) ? "(?<![\\p{Script=Latin}\\p{Nd}])" : "";
+  const open = at === 0 ? NOT_JOINED_BEFORE : LATIN.test(first) ? LATIN_BEFORE : NOTHING;
   const ends = at !== -1 && at + NUMBER.length === folded.length;
-  const close = ends
-    ? `${NOT_JOINED_AFTER}${SENTENCE_END}`
-    : LATIN.test(last)
-      ? "(?!\\p{Script=Latin})"
-      : "";
-  const body =
-    at === -1
-      ? escaped(folded)
-      : `${escaped(folded.slice(0, at))}(?<![0-9])([0-9]{1,3})(?![0-9])${escaped(folded.slice(at + NUMBER.length))}`;
-  return new RegExp(`${open}${body}${close}`, "gu");
+  const joined = ends ? NOT_JOINED_AFTER : NOTHING;
+  const close = ends ? SENTENCE_END : LATIN.test(last) ? LATIN_AFTER : NOTHING;
+  const before = at === -1 ? folded : folded.slice(0, at);
+  const after = at === -1 ? "" : folded.slice(at + NUMBER.length);
+  const number = at === -1 ? NOTHING : NUMBER_GROUP;
+  return new RegExp(
+    `${open.source}${escaped(before)}${number.source}${escaped(after)}${joined.source}${close.source}`,
+    "gu",
+  );
 }
 
 /** Whether the words hold one of the phrases, said of an age under `minAge` or of being at school. */

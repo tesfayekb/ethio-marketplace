@@ -81,10 +81,10 @@ export type Database = {
         Row: {
           ai_at: string | null
           ai_model: string | null
-          ai_note: string | null
           ai_outcome: string | null
           ai_quote: string | null
           ai_reason: string | null
+          ai_remark: string | null
           ai_shadow: boolean | null
           ai_version: string | null
           case_id: string | null
@@ -109,10 +109,10 @@ export type Database = {
         Insert: {
           ai_at?: string | null
           ai_model?: string | null
-          ai_note?: string | null
           ai_outcome?: string | null
           ai_quote?: string | null
           ai_reason?: string | null
+          ai_remark?: string | null
           ai_shadow?: boolean | null
           ai_version?: string | null
           case_id?: string | null
@@ -137,10 +137,10 @@ export type Database = {
         Update: {
           ai_at?: string | null
           ai_model?: string | null
-          ai_note?: string | null
           ai_outcome?: string | null
           ai_quote?: string | null
           ai_reason?: string | null
+          ai_remark?: string | null
           ai_shadow?: boolean | null
           ai_version?: string | null
           case_id?: string | null
@@ -4300,10 +4300,10 @@ export type Database = {
         Row: {
           ai_at: string | null
           ai_model: string | null
-          ai_note: string | null
           ai_outcome: string | null
           ai_quote: string | null
           ai_reason: string | null
+          ai_remark: string | null
           ai_shadow: boolean | null
           ai_version: string | null
           claim: string | null
@@ -4323,10 +4323,10 @@ export type Database = {
         Insert: {
           ai_at?: string | null
           ai_model?: string | null
-          ai_note?: string | null
           ai_outcome?: string | null
           ai_quote?: string | null
           ai_reason?: string | null
+          ai_remark?: string | null
           ai_shadow?: boolean | null
           ai_version?: string | null
           claim?: string | null
@@ -4346,10 +4346,10 @@ export type Database = {
         Update: {
           ai_at?: string | null
           ai_model?: string | null
-          ai_note?: string | null
           ai_outcome?: string | null
           ai_quote?: string | null
           ai_reason?: string | null
+          ai_remark?: string | null
           ai_shadow?: boolean | null
           ai_version?: string | null
           claim?: string | null

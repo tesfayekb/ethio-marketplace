@@ -1361,58 +1361,86 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
 
     const markets = overview.switches.markets.map((market) => market.country);
     const expected = expectedDialRows(dials, markets);
-    await expect(page.getByTestId("safety-dials-pagination-range")).toHaveText(
-      `${expected.length === 0 ? 0 : 1}–${expected.length} ${en["prim.table.of"]} ${expected.length}`,
+    // The list is longer than the largest page (every dial for the site and for each market), so it
+    // is read page by page: each page's range, and every expected row on the page that draws it.
+    const pageRows = 100;
+    const privateNumbers = new Map(
+      holderDials
+        .filter((row) => row.private)
+        .map((row) => [
+          `safety-dial-${row.dial}-${row.country ?? "site"}`,
+          [row.value, row.floor, row.ceiling],
+        ]),
     );
-    for (const row of expected) {
-      const own = dials.some((entry) => entry.dial === row.dial && entry.country === row.country);
-      const id = `safety-dial-${row.dial}-${row.country ?? "site"}`;
-      const drawn = page.getByTestId(twinId(page, id));
-      await expect(drawn).toBeVisible();
-      const words = ownValue(DIAL_WORDS, row.dial);
-      await expect(drawn).toContainText(words === undefined ? row.dial : en[words.name]);
-      const market =
-        row.country === null
-          ? en["admin.safety.dials.wholeSite"]
-          : formatCountryName(row.country, "en");
-      await expect(drawn).toContainText(
-        own && row.country !== null ? fill(en["admin.safety.dials.marketOwn"], { market }) : market,
+    const seen = new Set<string>();
+    for (let from = 0; from === 0 || from < expected.length; from += pageRows) {
+      if (from > 0) await page.getByTestId("safety-dials-pagination-next").click();
+      await expect(page.getByTestId("safety-dials-pagination-range")).toHaveText(
+        `${expected.length === 0 ? 0 : from + 1}–${Math.min(expected.length, from + pageRows)} ${en["prim.table.of"]} ${expected.length}`,
       );
-      if (!own) await expect(drawn).toContainText(en["admin.safety.dials.followsSite"]);
-      await expect(drawn).toContainText(
-        en[row.sealed ? "admin.safety.dials.sealed" : "admin.safety.dials.unsealed"],
-      );
-      await expect(
-        page.getByTestId(`safety-dial-actions-${row.dial}-${row.country ?? "site"}-edit`),
-      ).toHaveCount(0);
-
-      const value = drawn.getByTestId(`safety-dial-value-${row.dial}-${row.country ?? "site"}`);
-      if (!row.sealed) {
-        await expect(value).toHaveText(en["admin.safety.dials.unset"]);
-      } else if (row.set !== undefined) {
-        await expect(value).toHaveText(
-          en[row.set ? "admin.safety.dials.set" : "admin.safety.dials.unset"],
-        );
-      } else if (row.is_switch) {
-        await expect(value).toHaveText(
-          en[row.value === 1 ? "admin.safety.overview.on" : "admin.safety.overview.off"],
-        );
-      } else {
-        expect(typeof row.value, `ASF-3: ${row.dial} has a number`).toBe("number");
-        expect(typeof row.floor, `ASF-3: ${row.dial} has a floor`).toBe("number");
-        expect(typeof row.ceiling, `ASF-3: ${row.dial} has a ceiling`).toBe("number");
-        if (row.value === undefined || row.floor === undefined || row.ceiling === undefined) {
-          throw new Error(`[e2e:asf] ${row.dial} lacks its sealed numbers`);
+      for (const row of expected) {
+        const own = dials.some((entry) => entry.dial === row.dial && entry.country === row.country);
+        const id = `safety-dial-${row.dial}-${row.country ?? "site"}`;
+        const drawn = page.getByTestId(twinId(page, id));
+        if (seen.has(id) || (await drawn.count()) === 0) continue;
+        seen.add(id);
+        await expect(drawn).toBeVisible();
+        // a private number of the holder's is never drawn in the viewer's row
+        for (const value of privateNumbers.get(id) ?? []) {
+          if (value !== undefined) {
+            await expect(drawn).not.toContainText(formatNumber(value, "en", "exact"));
+          }
         }
-        await expect(value).toHaveText(formatNumber(row.value, "en", "exact"));
+        const words = ownValue(DIAL_WORDS, row.dial);
+        await expect(drawn).toContainText(words === undefined ? row.dial : en[words.name]);
+        const market =
+          row.country === null
+            ? en["admin.safety.dials.wholeSite"]
+            : formatCountryName(row.country, "en");
         await expect(drawn).toContainText(
-          fill(en["admin.safety.dials.sealedLimits"], {
-            lowest: formatNumber(row.floor, "en", "exact"),
-            highest: formatNumber(row.ceiling, "en", "exact"),
-          }),
+          own && row.country !== null
+            ? fill(en["admin.safety.dials.marketOwn"], { market })
+            : market,
         );
+        if (!own) await expect(drawn).toContainText(en["admin.safety.dials.followsSite"]);
+        await expect(drawn).toContainText(
+          en[row.sealed ? "admin.safety.dials.sealed" : "admin.safety.dials.unsealed"],
+        );
+        await expect(
+          page.getByTestId(`safety-dial-actions-${row.dial}-${row.country ?? "site"}-edit`),
+        ).toHaveCount(0);
+
+        const value = drawn.getByTestId(`safety-dial-value-${row.dial}-${row.country ?? "site"}`);
+        if (!row.sealed) {
+          await expect(value).toHaveText(en["admin.safety.dials.unset"]);
+        } else if (row.set !== undefined) {
+          await expect(value).toHaveText(
+            en[row.set ? "admin.safety.dials.set" : "admin.safety.dials.unset"],
+          );
+        } else if (row.is_switch) {
+          await expect(value).toHaveText(
+            en[row.value === 1 ? "admin.safety.overview.on" : "admin.safety.overview.off"],
+          );
+        } else {
+          expect(typeof row.value, `ASF-3: ${row.dial} has a number`).toBe("number");
+          expect(typeof row.floor, `ASF-3: ${row.dial} has a floor`).toBe("number");
+          expect(typeof row.ceiling, `ASF-3: ${row.dial} has a ceiling`).toBe("number");
+          if (row.value === undefined || row.floor === undefined || row.ceiling === undefined) {
+            throw new Error(`[e2e:asf] ${row.dial} lacks its sealed numbers`);
+          }
+          await expect(value).toHaveText(formatNumber(row.value, "en", "exact"));
+          await expect(drawn).toContainText(
+            fill(en["admin.safety.dials.sealedLimits"], {
+              lowest: formatNumber(row.floor, "en", "exact"),
+              highest: formatNumber(row.ceiling, "en", "exact"),
+            }),
+          );
+        }
       }
     }
+    expect(seen.size, "ASF-3: every expected row is drawn on one page or another").toBe(
+      expected.length,
+    );
 
     for (const privateRow of holderDials.filter((row) => row.private)) {
       const viewerRow = dials.find(
@@ -1422,14 +1450,6 @@ test.describe("AI AND SAFETY — the Stage 2 screens at their real doors", () =>
       expect(viewerRow).not.toHaveProperty("value");
       expect(viewerRow).not.toHaveProperty("floor");
       expect(viewerRow).not.toHaveProperty("ceiling");
-      const drawn = page.getByTestId(
-        twinId(page, `safety-dial-${privateRow.dial}-${privateRow.country ?? "site"}`),
-      );
-      for (const value of [privateRow.value, privateRow.floor, privateRow.ceiling]) {
-        if (value !== undefined) {
-          await expect(drawn).not.toContainText(formatNumber(value, "en", "exact"));
-        }
-      }
     }
   });
 
