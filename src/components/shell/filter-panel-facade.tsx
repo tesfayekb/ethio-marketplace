@@ -24,6 +24,8 @@ function filterPlaceholderClass(filter: TableFilter): string | null {
 export function FilterPanelBody(props: {
   filters: readonly TableFilter[];
   words: TableFilterWords;
+  /** L5A2 (ruling 5) — every row's name is shown whole, wrapped; the default cuts it to one line. */
+  wrapNames?: boolean;
 }) {
   const [implementation, setImplementation] = useState(readyFilterPanel);
   useEffect(() => {

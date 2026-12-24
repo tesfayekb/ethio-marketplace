@@ -8,6 +8,7 @@ import { useSettling } from "@/lib/use-settling";
 import { MarketsSection } from "./markets-section";
 import { monetisationSteps } from "./monetisation-order";
 import { ProductsSection } from "./products-section";
+import { RatesSection } from "./rates-section";
 import { ADMIN_MONETISATION_KEY, useMonetisation } from "./use-monetisation";
 import { useMonetisationNames } from "./use-monetisation-names";
 import { useMayCall } from "@/features/permissions/use-may-call";
@@ -19,7 +20,8 @@ import { useMayCall } from "@/features/permissions/use-may-call";
  * read), then the blocks — Markets · Levels · Reach; a level's per-category
  * perks and every product's prices sit inside the product's own row
  * (products-section.tsx), never in a page-wide table. Every block carries its
- * Guide; the page keeps one h1.
+ * Guide; the page keeps one h1. Last, the exchange rates (rates-section.tsx): its
+ * own read and Guide, no step of the strip.
  *
  * Gate tier: `packages:view` opens the section (the /admin layout owns it);
  * every write re-checks `packages:update` AND step-up inside its door (F3), so
@@ -41,6 +43,10 @@ export function AdminMonetisationPage() {
   const mayPriceEnd = mayCall({ door: "admin_end_package_price" });
   const mayOverrideSave = mayCall({ door: "admin_save_level_override" });
   const mayOverrideClear = mayCall({ door: "admin_clear_level_override" });
+  // L5A2 (ruling 6) — the exchange rates section, by the reader's and the two writes' own doors.
+  const mayRates = mayCall({ door: "admin_fx_rates" });
+  const mayRateSet = mayCall({ door: "admin_fx_hand_set" });
+  const mayRateClear = mayCall({ door: "admin_fx_hand_clear" });
   const query = useMonetisation();
   const products = query.data?.products ?? [];
   const overrides = query.data?.overrides ?? [];
@@ -109,6 +115,14 @@ export function AdminMonetisationPage() {
             mayOverrideClear={mayOverrideClear}
             {...shared}
           />
+          {mayRates ? (
+            <RatesSection
+              guard={guard}
+              maySet={mayRateSet}
+              mayClear={mayRateClear}
+              settling={settling}
+            />
+          ) : null}
         </div>
       )}
     </StepUpGate>

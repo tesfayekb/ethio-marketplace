@@ -16,11 +16,30 @@ const shell = vi.hoisted(() => ({
     categoryLookup: "failed" as "failed" | "found" | "none" | "missing",
     locationPath: [] as unknown[],
     feedInputsReady: true,
+    marketCurrency: null as string | null,
+  },
+}));
+const findAddress = vi.hoisted(() => ({
+  value: {
+    find: { sort: "best", here: false, photos: false, filters: [] } as {
+      sort: string;
+      here: boolean;
+      photos: boolean;
+      filters: unknown[];
+    },
+    dropped: [] as string[],
+    show: vi.fn(),
+    rewrite: vi.fn(),
   },
 }));
 
 vi.mock("@/lib/on-demand-failure", () => cure);
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
+// L5A2 — the find the address holds is a seam: a plain find, so the feed is the feed it was.
+vi.mock("@/features/feed/find-address", async (original) => ({
+  ...(await original<typeof import("@/features/feed/find-address")>()),
+  useFindAddress: () => findAddress.value,
+}));
 vi.mock("@/i18n", () => ({
   useI18n: () => ({ ...i18nStandIn(), language: "en", entities: {}, star: null }),
 }));

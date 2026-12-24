@@ -307,12 +307,15 @@ export function feedSections(cards: FeedListing[], ladder: string[]): FeedSectio
  * cursor — the browser's read (use-feed.ts) and the server's first page
  * (D234 S5, src/server/first-screen.ts) build it here, so the server's answer
  * is handed over only when it is the very page the browser would ask for.
+ * L5A2 — a find rides after them as its own query text (`findFeedQuery`, find-spec.ts); "" is
+ * the plain list.
  */
 export function feedPath(
   categoryId: string | null,
   placeId: string | null,
   after: string | null,
   size: number | null = null,
+  find = "",
 ): `/api/${string}` {
   const params = new URLSearchParams();
   if (categoryId !== null) params.set("category", categoryId);
@@ -320,6 +323,7 @@ export function feedPath(
   if (after !== null) params.set("after", after);
   // D234 S6 — a list that asks another page size (the similar ads, ad-page/similar.ts) says so.
   if (size !== null) params.set("size", String(size));
+  for (const [name, value] of new URLSearchParams(find)) params.set(name, value);
   const query = params.toString();
   return query === "" ? "/api/feed" : `/api/feed?${query}`;
 }

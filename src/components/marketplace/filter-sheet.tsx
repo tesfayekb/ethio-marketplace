@@ -20,6 +20,8 @@ export interface FilterSheetProps {
   testid: string;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** "Only in <place>", the first row; a list with no place chosen draws none. */
+  here?: TableSwitchFilter;
   /** The category's rows, in the order they are drawn. */
   rows: readonly TableFilter[];
   /** The price row, after the rows; a list with no price draws none. */
@@ -45,6 +47,7 @@ function oneValue(filter: TableFilter): TableFilter {
 /** The sheet's content: mounted with each opening, so a draft never outlives its sheet. */
 function FilterSheetDraft({
   testid,
+  here,
   rows,
   price,
   photos,
@@ -55,7 +58,12 @@ function FilterSheetDraft({
   close,
 }: Omit<FilterSheetProps, "open" | "onOpenChange"> & { close: () => void }) {
   const { t, tv } = useI18n();
-  const all = [...rows, ...(price === undefined ? [] : [price]), photos].map(oneValue);
+  const all = [
+    ...(here === undefined ? [] : [here]),
+    ...rows,
+    ...(price === undefined ? [] : [price]),
+    photos,
+  ].map(oneValue);
   const draft = useFilterDraft(all);
   const state = tableFilterState(draft.filters);
   const said = useRef(state);
@@ -85,6 +93,7 @@ function FilterSheetDraft({
       <PanelBody>
         <FilterPanelBody
           filters={draft.filters}
+          wrapNames
           words={{
             all: t("prim.table.all"),
             search: t("prim.filter.search"),
@@ -134,8 +143,8 @@ function FilterSheetDraft({
 }
 
 /**
- * L5A1 — THE FILTER SHEET of a list of ads: the category's rows, then the price, then "With photos
- * only", drawn by the shell's one panel body (fetched on demand, as a table's panel fetches it).
+ * L5A1 — THE FILTER SHEET of a list of ads: "Only in <place>" when a place is chosen (L5A2 ruling
+ * 4), then the category's rows, then the price, then "With photos only", drawn by the shell's one panel body (fetched on demand, as a table's panel fetches it).
  * It edits a DRAFT and hands it over on Show; closing any other way changes nothing. Reset empties
  * the draft. A count that failed is said in the body's last row with Retry, and Show still works.
  * From the bottom on a phone, at the side from md.

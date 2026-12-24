@@ -12,6 +12,7 @@ import {
   autoExtendPath,
   deriveInitialArea,
   initialCountries,
+  parseMarkets,
   pathToNode,
   resolveGuess,
   type GuessFacts,
@@ -75,11 +76,41 @@ const TREE: TreeNode[] = [
   node(ID.only, ID.bahirdar, "sub_city", { slug: "only" }),
 ];
 const MARKETS: OpenMarket[] = [
-  { code: "ET", nameEn: "Ethiopia", anchorSlug: null, anchorId: ID.et, displayOrder: 0 },
+  {
+    code: "ET",
+    nameEn: "Ethiopia",
+    anchorSlug: null,
+    anchorId: ID.et,
+    displayOrder: 0,
+    currency: null,
+  },
 ];
 const NO_GEO: GuessFacts = { country: null, regionCode: null, city: null, lat: null, lng: null };
 const saved = (id: string, country = "ET"): SavedArea => ({ country, id, at: null });
 const ids = (path: ShellLocationNode[]) => path.map((entry) => entry.id);
+
+describe("parseMarkets (L5A2: a market's own currency)", () => {
+  it("MCUR-1 each open market keeps its currency as the route answered it: upper-cased, the one currency shape, or null", () => {
+    const markets = parseMarkets({
+      countries: [
+        { code: "qa", name_en: "Scratch A", display_order: 1, currency_code: "xts" },
+        { code: "QB", name_en: "Scratch B", display_order: 2, currency_code: " XXA " },
+        { code: "QC", name_en: "Scratch C", display_order: 3, currency_code: null },
+        { code: "QD", name_en: "Scratch D", display_order: 4, currency_code: "dollars" },
+        { code: "QE", name_en: "Scratch E", display_order: 5 },
+        { code: "QF", name_en: "Scratch F", display_order: 6, currency_code: 840 },
+      ],
+    });
+    expect(markets.map((market) => [market.code, market.currency])).toEqual([
+      ["QA", "XTS"],
+      ["QB", "XXA"],
+      ["QC", null],
+      ["QD", null],
+      ["QE", null],
+      ["QF", null],
+    ]);
+  });
+});
 
 describe("deriveInitialArea (D234 S5)", () => {
   it("DIA-1 a saved place the tree holds is the path to it, extended through single-option levels", () => {

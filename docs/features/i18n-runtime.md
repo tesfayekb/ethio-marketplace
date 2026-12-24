@@ -85,7 +85,7 @@ Dates and numbers format with formatLocale(language) (src/lib/format-locale.ts):
 
 DEC-231's admin layer is now one of the named `STRINGS_LAYERS`: admin and member, each with English and Amharic files. The base part alone rides on every page's first download. A route declares the layers its screens show with `staticData: { strings: [...] }`; a layout's declaration covers the routes under it.
 
-The root's `StringsLayerGate` asks through `useStringsLayers` and draws the route once every declared layer is ready. It shows a spinner while loading, or an error line with the shared Button's Try again action on failure. Each English part is kept under a failed language part (INC-816), so translated-layer failure leaves English text, never blank text. `useAdminStrings` is retired; the admin permission gate remains the authority for its screens.
+The root's `StringsLayerGate` asks through `useStringsLayers` and draws the route once every declared layer is ready. An ask for a layer that is loading or ready is no new request (DEC-628 A). It shows a spinner while loading, or an error line with the shared Button's Try again action on failure. Each English part is kept under a failed language part (INC-816), so translated-layer failure leaves English text, never blank text. `useAdminStrings` is retired; the admin permission gate remains the authority for its screens.
 
 `scripts/conformance/strings-layers.ts` decides each key's file from the pages that reach its readers and those pages' declarations. Keys no page shows stay where they are (INC-903). `en.ts` and `am.ts` join every part for tests and scripts; the first paint reads only the base part.
 

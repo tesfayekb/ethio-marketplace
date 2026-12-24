@@ -13,9 +13,12 @@ import type { TableFilter, TableFilterWords } from "./table-filters";
 export function FilterPanelBody({
   filters,
   words,
+  wrapNames = false,
 }: {
   filters: readonly TableFilter[];
   words: TableFilterWords;
+  /** L5A2 (ruling 5) — every row's name is shown whole, wrapped; the default cuts it to one line. */
+  wrapNames?: boolean;
 }) {
   const [openSelect, setOpenSelect] = useState<string | null>(null);
   // The panel's body arrives on demand; it fetches its selects' open list as it mounts, so a
@@ -40,6 +43,7 @@ export function FilterPanelBody({
             id={filter.id}
             testId={filter.id}
             rowLabel={filter.name}
+            wrapName={wrapNames}
             open={openSelect === filter.id}
             onOpenChange={(open) => setOpenSelect(open ? filter.id : null)}
             options={filter.options}
@@ -71,6 +75,7 @@ export function FilterPanelBody({
             id={filter.id}
             testId={filter.id}
             name={filter.name}
+            wrapName={wrapNames}
             value={filter.value}
             onChange={filter.onChange}
             unit={filter.unit}
@@ -81,11 +86,12 @@ export function FilterPanelBody({
             key={filter.id}
             filter={filter}
             words={words}
+            wrapNames={wrapNames}
             openSelect={openSelect}
             onOpenSelect={setOpenSelect}
           />
         ) : filter.kind === "text" ? (
-          <FilterRow key={filter.id} label={filter.name} htmlFor={filter.id}>
+          <FilterRow key={filter.id} label={filter.name} htmlFor={filter.id} wrapName={wrapNames}>
             <FilterText
               id={filter.id}
               testId={filter.id}
@@ -95,7 +101,7 @@ export function FilterPanelBody({
             />
           </FilterRow>
         ) : filter.kind === "switch" ? (
-          <FilterRow key={filter.id} label={filter.name} htmlFor={filter.id}>
+          <FilterRow key={filter.id} label={filter.name} htmlFor={filter.id} wrapName={wrapNames}>
             <Switch
               id={filter.id}
               data-testid={filter.id}

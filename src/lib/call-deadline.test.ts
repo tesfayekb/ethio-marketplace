@@ -151,4 +151,22 @@ describe("the one deadline of every browser call (DEC-477)", () => {
       vi.unstubAllGlobals();
     }
   });
+
+  it("CDL-8 the count's class runs out at five seconds, well inside a read's: a call given the class is cut at it", async () => {
+    vi.useFakeTimers();
+    expect(CALL_DEADLINES_MS.count).toBe(5_000);
+    expect(CALL_DEADLINES_MS.count).toBeLessThan(CALL_DEADLINES_MS.read);
+    const count = fetchWithDeadline(stalled(), "/api/feed/count", undefined, "count").then(
+      () => "answered",
+      (failure: unknown) => failure,
+    );
+    let done = false;
+    void count.then(() => (done = true));
+    await vi.advanceTimersByTimeAsync(CALL_DEADLINES_MS.count - 1);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await count).toBeInstanceOf(TypeError);
+    // The address alone never gives the class: a GET of a route is a read unless the caller names it.
+    expect(classOfCall("GET", "/api/feed/count")).toBe("read");
+  });
 });

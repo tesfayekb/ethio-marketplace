@@ -12,7 +12,7 @@ import {
   CARD_PRICE_LINE,
   CARD_TITLE_LINE,
 } from "./listing-card";
-import { FEED_FALLBACK_GRID, FeedFallback } from "./feed-fallback";
+import { FEED_FALLBACK_GRID, FeedFallback, FIND_ROW_HEIGHT } from "./feed-fallback";
 
 const lang = vi.hoisted(() => ({ current: "en" as "en" | "am" }));
 vi.mock("@/i18n", () => ({
@@ -76,4 +76,49 @@ it("FHB-3 the fallback is a status named with the spinner's words, in English an
   expect(screen.getByRole("status")).toHaveTextContent(am["feed.loading"]);
   expect(screen.getByRole("status")).not.toHaveTextContent(en["feed.loading"]);
   lang.current = "en";
+});
+
+it("FHB-4 the fallback holds the feed's heading row and the find bar's row above the cards: two plain empty boxes of those rows' heights, the bar's the height its two buttons take", () => {
+  render(<FeedFallback />);
+  const fallback = screen.getByTestId("feed-fallback");
+  const heading = screen.getByTestId("feed-fallback-heading");
+  const find = screen.getByTestId("feed-fallback-find");
+  const list = screen.getByRole("list", { hidden: true });
+  // In the page's order: the heading row, the bar's row, the cards.
+  expect(Array.from(fallback.children).slice(1, 3)).toEqual([heading, find]);
+  expect(fallback.children[3]).toContainElement(list);
+  expect(fallback.children[3]).toHaveClass("mt-4");
+  for (const row of [heading, find]) {
+    expect(row).toBeEmptyDOMElement();
+    expect(row).toHaveAttribute("aria-hidden", "true");
+  }
+  // The heading row is the Guide button's touch size; the bar's row sits under the bar's own gap.
+  expect(classesOf(heading.className)).toEqual(["h-11"]);
+  expect(classesOf(find.className)).toEqual(["mt-3", ...classesOf(FIND_ROW_HEIGHT)]);
+  // One source for the bar's row height: both buttons of the bar take it, and the bar sits under mt-3.
+  const buttons = readFileSync("src/components/marketplace/find-buttons.tsx", "utf8");
+  expect(buttons.match(/FIND_ROW_HEIGHT\)/g)).toHaveLength(2);
+  expect(readFileSync("src/components/marketplace/feed-find-bar.tsx", "utf8")).toContain(
+    '<div data-testid="feed-find" className="mt-3 min-w-0">',
+  );
+  expect(readFileSync("src/components/marketplace/feed.tsx", "utf8")).toContain(
+    '<div className="mt-4">{body}</div>',
+  );
+});
+
+it("FHB-5 the place of the find bar's on-demand part holds only the rows that part will draw: the chips' row for a find that narrows, the area line's for a chosen place, nothing otherwise", () => {
+  const none = render(<FeedFallback part="find" />);
+  expect(none.container).toBeEmptyDOMElement();
+  none.unmount();
+  const both = render(<FeedFallback part="find" chips area />);
+  expect(screen.queryByRole("status")).toBeNull();
+  expect(Array.from(both.container.children, (row) => row.getAttribute("data-testid"))).toEqual([
+    "find-rest-chips",
+    "find-rest-area",
+  ]);
+  expect(classesOf(screen.getByTestId("find-rest-chips").className)).toEqual([
+    "mt-2",
+    ...classesOf(FIND_ROW_HEIGHT),
+  ]);
+  for (const row of Array.from(both.container.children)) expect(row).toBeEmptyDOMElement();
 });
