@@ -14,6 +14,7 @@ import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 import { routeFailure, type RouteAnswer } from "@/lib/route-client";
 import type { FindFiltersAnswer, RatesAnswer } from "@/lib/schemas/find-reads";
+import { failureReasonOf } from "@/test/failure-reason";
 
 /**
  * L5A2 — FWIR-10…FWIR-18, FWIR-22…FWIR-24 and FWIR-26: the find bar's wiring on a list page and every
@@ -451,7 +452,7 @@ describe("what a find's list says when it is not its cards (L5A2)", () => {
       </Results>,
     );
     const notice = screen.getByTestId("scratch-error");
-    expect(notice).toHaveAttribute("data-failure-reason", "rateLimited");
+    expect(await failureReasonOf(notice)).toBe("rateLimited");
     expect(notice).toHaveTextContent(en["failure.rateLimitedSoon"]);
     expect(screen.getByRole("button", { name: "Clear filters" })).toBeInTheDocument();
     expect(screen.queryByTestId("find-no-rate")).toBeNull();

@@ -1,5 +1,6 @@
 import { useId } from "react";
 
+import { FilterRow } from "@/components/shell/filter-row";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n";
 
@@ -24,16 +25,16 @@ export function AreaLine({
   return (
     <div
       data-testid="find-area"
-      className="mt-2 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 text-sm text-muted-foreground"
+      className="mt-2 flex min-w-0 flex-col gap-x-4 text-sm text-muted-foreground md:flex-row md:items-center md:justify-between"
     >
       <p data-testid="find-area-line" className="min-w-0">
         {here ? tv("find.area.only", { place }) : tv("find.area.nearby", { place })}
       </p>
-      <div className="flex min-h-11 shrink-0 items-center gap-2">
-        <label htmlFor={id} className="text-foreground">
-          {t("find.area.onlyHere")}
-        </label>
-        <Switch id={id} data-testid="find-area-here" checked={here} onCheckedChange={onHere} />
+      {/* A list filter, in the filters' own row (DEC-338): its name beside its switch. */}
+      <div className="w-full shrink-0 md:w-64">
+        <FilterRow label={t("find.area.onlyHere")} htmlFor={id}>
+          <Switch id={id} data-testid="find-area-here" checked={here} onCheckedChange={onHere} />
+        </FilterRow>
       </div>
     </div>
   );
