@@ -2,17 +2,17 @@
 -- cursor-stage3-x2 file 3 (docs/governance/briefs/cursor-stage3-x2.md):
 --   contract 12, AN AUTOMATIC MESSAGE IS NOT THE PERSON'S ACT (INC-1710): message_store leaves the seen and archive marks of
 --   the person an automatic message speaks for as they are.
--- Chained after the mark 20261224020100; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030100; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020100') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 3: the mark 20261224020100 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030100') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 3: the mark 20261224030100 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020200') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 3: a mark at or past 20261224020200 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030200') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 3: a mark at or past 20261224030200 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.message_store(uuid,text,uuid,uuid,text,text,uuid)'::regprocedure)
      IS DISTINCT FROM '29de294533c2f93b43722cb75b1e441f' THEN
@@ -326,4 +326,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-3
-INSERT INTO public.migration_marks (version) VALUES ('20261224020200') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030200') ON CONFLICT DO NOTHING;

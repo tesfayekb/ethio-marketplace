@@ -3,17 +3,17 @@
 --   contract 6, THE READING DOOR AND THE DECISIONS ON MESSAGES (DEC-684, DEC-690): conversations listed with no word, opened
 --   by one door after a reason, with its log; ended and unblocked by staff; the AI's decisions on messages listed, and a
 --   wrong hide undone by the writer that made it, through one core for a person's decision.
--- Chained after the mark 20261224020700; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030700; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020700') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 9: the mark 20261224020700 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030700') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 9: the mark 20261224030700 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020800') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 9: a mark at or past 20261224020800 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030800') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 9: a mark at or past 20261224030800 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.screening_gate(text,uuid,text)'::regprocedure)
      IS DISTINCT FROM '01e754d4f12232aac855afc2b6e28da4' THEN
@@ -734,6 +734,30 @@ COMMENT ON FUNCTION public.screening_severe_stop(text, uuid, character) IS
 REVOKE ALL ON FUNCTION public.screening_severe_stop(text, uuid, character) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.screening_severe_stop(text, uuid, character) TO service_role;
 
+CREATE FUNCTION public.standing_restore(p_kind text, p_item uuid)
+RETURNS boolean
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public
+AS $restore$
+DECLARE
+  v_strike public.standing_strikes%ROWTYPE;
+BEGIN
+  UPDATE public.standing_strikes s SET overturned_at = NULL WHERE s.item_kind = p_kind AND s.item_id = p_item AND s.overturned_at IS NOT NULL RETURNING * INTO v_strike;
+  IF NOT FOUND THEN
+    RETURN false;
+  END IF;
+  UPDATE public.standing_limits lm SET ended_at = NULL WHERE lm.strike_id = v_strike.id;
+  PERFORM public.notify_emit('standing.strike', v_strike.person_id, NULL, 'strike-back:' || v_strike.id::text, jsonb_build_object('kind', v_strike.track, 'level', v_strike.step::text));
+  RETURN true;
+END
+$restore$;
+COMMENT ON FUNCTION public.standing_restore(text, uuid) IS
+  'cursor-stage3-x2 (contract 11): puts back a strike, with what is left of its limit, that was overturned, when a person refuses its words again.';
+REVOKE ALL ON FUNCTION public.standing_restore(text, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.standing_restore(text, uuid) TO service_role;
+
 CREATE FUNCTION public.message_decision_undo(p_message uuid, p_reviewer uuid, p_note text)
 RETURNS text
 LANGUAGE plpgsql
@@ -748,6 +772,10 @@ DECLARE
   v_appeal  uuid;
   v_to      text;
 BEGIN
+  -- held before anything is read, in the one order (DEC-566), so that two reviewers of one message never both decide it
+  PERFORM 1 FROM public.listings l WHERE l.id = (SELECT c.listing_id FROM public.messages m JOIN public.conversations c ON c.id = m.conversation_id WHERE m.id = p_message) FOR UPDATE;
+  PERFORM 1 FROM public.screening_appeals a WHERE a.item_kind = 'message' AND a.item_id = p_message AND a.state = 'open' FOR UPDATE;
+  PERFORM 1 FROM public.conversations c WHERE c.id = (SELECT m.conversation_id FROM public.messages m WHERE m.id = p_message) FOR UPDATE;
   SELECT m.* INTO v_msg FROM public.messages m WHERE m.id = p_message AND m.state IN ('delivered', 'hidden') AND m.judged_at IS NOT NULL;
   IF NOT FOUND THEN
     RETURN 'unchanged';
@@ -767,6 +795,8 @@ BEGIN
     PERFORM public.message_person_decide(p_message, 'refuse', coalesce(
       (SELECT e ->> 'code' FROM jsonb_array_elements(v_last.codes) e JOIN public.screening_policy p ON p.code = e ->> 'code' WHERE p.kind = 'rule' LIMIT 1),
       (SELECT r.code FROM public.report_reasons r WHERE r.reason = 'other')), p_reviewer);
+    -- a strike of these words that an appeal had ended stands again
+    PERFORM public.standing_restore('message', p_message);
     v_to := 'hidden';
   ELSE
     v_verdict := public.message_person_decide(p_message, 'pass', NULL, p_reviewer);
@@ -774,7 +804,8 @@ BEGIN
     IF FOUND THEN
       -- its close ends the strike and tells the sender, by the triggers that stand on it
       PERFORM public.screening_appeal_close_core(v_appeal, 'overturned', v_verdict);
-    ELSE
+    ELSIF v_msg.sender_id IS NOT NULL THEN
+      -- a sender whose account is gone has no strike and hears nothing
       PERFORM public.standing_apply(v_msg.sender_id, 'messaging', 'message', p_message, NULL);
       PERFORM public.notify_emit('appeal.result', v_msg.sender_id, NULL, 'reverse:' || p_message::text,
                                  jsonb_build_object('appeal', p_message::text, 'level', '2', 'state', 'overturned'));
@@ -1134,6 +1165,7 @@ DECLARE
   v_two    uuid;
   v_three  uuid;
   v_four   uuid;
+  v_five  uuid;
   v_block  uuid;
   v_case   uuid := gen_random_uuid();
   v_why    text := 'A report about this conversation';
@@ -1281,12 +1313,21 @@ BEGIN
     UPDATE public.messages SET state = 'hidden', hidden_at = now(), judged_at = now() WHERE id = v_four AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_s::text)::text, true);
     v_got := (public.admin_message_decision_reverse(v_four, v_why) ->> 'state');
+    -- the words of one whose account is gone are given back too, and nobody is told
+    PERFORM set_config('request.jwt.claims', '{}', true);
+    v_five := (public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'Fifth secret words') ->> 'message')::uuid;
+    UPDATE public.screening_jobs SET state = 'done', outcome = 'superseded', lease_until = NULL WHERE item_id = v_five AND state = 'queued' AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version, created_at)
+    VALUES ('message', v_five, 'second', public.screening_fingerprint('message', v_five), 'refuse', '[{"code": "scam", "box": "description", "evidence": "secret"}]'::jsonb, 'e2e-mig', clock_timestamp());
+    UPDATE public.messages SET state = 'hidden', hidden_at = now(), judged_at = now(), hidden_code = 'scam', sender_id = NULL WHERE id = v_five AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_s::text)::text, true);
+    v_got := v_got || ' ' || coalesce(public.admin_message_decision_reverse(v_five, v_why) ->> 'state', 'refused');
     PERFORM set_config('request.jwt.claims', '{}', true);
     PERFORM public.screening_person_verdict('message', v_four, 'hold', v_s);
     UPDATE public.messages SET state = 'hidden', hidden_at = now() WHERE id = v_four AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_s::text)::text, true);
     v_got := v_got || ' ' || (public.admin_message_decision_reverse(v_four, v_why) ->> 'message');
-    IF v_got IS DISTINCT FROM 'delivered severeStays' THEN RAISE EXCEPTION 'cursor-stage3-x2 file 9 proof (g): %', v_got; END IF;
+    IF v_got IS DISTINCT FROM 'delivered delivered severeStays' THEN RAISE EXCEPTION 'cursor-stage3-x2 file 9 proof (g): %', v_got; END IF;
     PERFORM set_config('request.jwt.claims', '{}', true);
     PERFORM public.screening_person_verdict('message', v_four, 'refuse', v_s);
     -- (f)
@@ -1342,4 +1383,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-9
-INSERT INTO public.migration_marks (version) VALUES ('20261224020800') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030800') ON CONFLICT DO NOTHING;

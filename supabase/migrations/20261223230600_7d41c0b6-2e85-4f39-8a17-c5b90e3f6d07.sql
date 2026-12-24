@@ -3,17 +3,17 @@
 --   contract 8, SHOPS AND THEIR MEMBERS (DEC-660, DEC-497): the shop, its people, each role's rights as rows and the one
 --   function that answers a right, the join codes kept as hashes, a conversation's assignee, the activity log, and the doors.
 --   The feature shops stays off in every market.
--- Chained after the mark 20261224020500; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030500; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020500') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 7: the mark 20261224020500 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030500') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 7: the mark 20261224030500 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020600') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 7: a mark at or past 20261224020600 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030600') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 7: a mark at or past 20261224030600 is already recorded';
   END IF;
 END
 $precheck$;
@@ -952,4 +952,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-7
-INSERT INTO public.migration_marks (version) VALUES ('20261224020600') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030600') ON CONFLICT DO NOTHING;

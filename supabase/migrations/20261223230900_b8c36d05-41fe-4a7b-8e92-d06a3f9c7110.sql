@@ -2,17 +2,17 @@
 -- cursor-stage3-x2 file 10 (docs/governance/briefs/cursor-stage3-x2.md):
 --   contract 11, A KEPT APPEAL REACHES A PERSON (INC-1724): the appeal of a strike that limits its person now, kept by the AI,
 --   opens the second level by itself, for an ad, a message and a question alike; a person decides all three.
--- Chained after the mark 20261224020800; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030800; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020800') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 10: the mark 20261224020800 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030800') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 10: the mark 20261224030800 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020900') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 10: a mark at or past 20261224020900 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030900') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 10: a mark at or past 20261224030900 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.screening_ask_check(uuid,uuid)'::regprocedure)
      IS DISTINCT FROM '5afd6bff3145e4f37bd4f87e91d06d52' THEN
@@ -441,4 +441,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-10
-INSERT INTO public.migration_marks (version) VALUES ('20261224020900') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030900') ON CONFLICT DO NOTHING;

@@ -2,17 +2,17 @@
 -- cursor-stage3-x2 file 6 (docs/governance/briefs/cursor-stage3-x2.md):
 --   contract 7, THE DESK ASSISTANT'S STORE (DEC-497): the approved answers with their doors and their public reader, a case's
 --   turn with the assistant, and the two new AI features desk_assistant and age_check, both off.
--- Chained after the mark 20261224020400; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030400; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020400') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 6: the mark 20261224020400 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030400') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 6: the mark 20261224030400 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020500') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 6: a mark at or past 20261224020500 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030500') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 6: a mark at or past 20261224030500 is already recorded';
   END IF;
 END
 $precheck$;
@@ -482,4 +482,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-6
-INSERT INTO public.migration_marks (version) VALUES ('20261224020500') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030500') ON CONFLICT DO NOTHING;

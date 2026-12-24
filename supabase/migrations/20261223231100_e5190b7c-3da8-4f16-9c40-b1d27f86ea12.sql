@@ -3,17 +3,17 @@
 --   contract 11, A PERSON'S DECISION ABOUT A PERSON (DEC-715, DEC-725): the standing cases listed and decided, each through the
 --   writer that already does it; the word check's phrases managed as rows; the AI's decisions about people listed and reviewed,
 --   and undone where a person disagrees.
--- Chained after the mark 20261224021000; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224031000; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224021000') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 12: the mark 20261224021000 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224031000') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 12: the mark 20261224031000 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224021100') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 12: a mark at or past 20261224021100 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224031100') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 12: a mark at or past 20261224031100 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.admin_set_account_status(uuid,text,text)'::regprocedure)
      IS DISTINCT FROM 'a0a03ca83a23ae2640bc5749d5f2e49c' THEN
@@ -111,30 +111,6 @@ COMMENT ON FUNCTION public.standing_track_close(uuid, text, uuid) IS
 REVOKE ALL ON FUNCTION public.standing_track_close(uuid, text, uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.standing_track_close(uuid, text, uuid) TO service_role;
 
-CREATE FUNCTION public.standing_restore(p_kind text, p_item uuid)
-RETURNS boolean
-LANGUAGE plpgsql
-VOLATILE
-SECURITY DEFINER
-SET search_path = public
-AS $body$
-DECLARE
-  v_strike public.standing_strikes%ROWTYPE;
-BEGIN
-  UPDATE public.standing_strikes s SET overturned_at = NULL WHERE s.item_kind = p_kind AND s.item_id = p_item AND s.overturned_at IS NOT NULL RETURNING * INTO v_strike;
-  IF NOT FOUND THEN
-    RETURN false;
-  END IF;
-  UPDATE public.standing_limits lm SET ended_at = NULL WHERE lm.strike_id = v_strike.id;
-  PERFORM public.notify_emit('standing.strike', v_strike.person_id, NULL, 'strike-back:' || v_strike.id::text, jsonb_build_object('kind', v_strike.track, 'level', v_strike.step::text));
-  RETURN true;
-END
-$body$;
-COMMENT ON FUNCTION public.standing_restore(text, uuid) IS
-  'cursor-stage3-x2 (contract 11): puts back a strike, with what is left of its limit, whose appeal the AI wrongly granted.';
-REVOKE ALL ON FUNCTION public.standing_restore(text, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.standing_restore(text, uuid) TO service_role;
-
 CREATE FUNCTION public.question_person_hide(p_question uuid, p_code text, p_reviewer uuid)
 RETURNS boolean
 LANGUAGE plpgsql
@@ -204,6 +180,11 @@ BEGIN
                    ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false) THEN
     RETURN 'person';
   END IF;
+  -- the ad or the question has other words now than the ones the appeal was about: its answer says nothing of them (a message's words never change)
+  IF v_a.item_kind <> 'message'
+     AND (SELECT v.fingerprint FROM public.screening_verdicts v WHERE v.id = v_a.verdict_id) IS DISTINCT FROM public.screening_fingerprint(v_a.item_kind, v_a.item_id) THEN
+    RETURN 'unchanged';
+  END IF;
   SELECT l.status INTO v_status FROM public.listings l WHERE v_a.item_kind = 'listing' AND l.id = v_a.item_id;
 
   IF v_a.state = 'upheld' THEN
@@ -211,7 +192,7 @@ BEGIN
     IF NOT public.screening_item_refused(v_a.item_kind, v_a.item_id) THEN
       RETURN 'unchanged';
     END IF;
-    IF v_a.item_kind = 'listing' AND NOT public.has_permission(p_reviewer, 'screening', 'decide') THEN
+    IF v_a.item_kind = 'listing' AND NOT (SELECT s.allowed FROM public.has_permission_scoped(p_reviewer, 'screening', 'decide', v_a.home_country_code, 'match') s) THEN
       PERFORM public.door_refuse('permissionDenied');
     END IF;
     INSERT INTO public.screening_appeals (item_kind, item_id, listing_id, verdict_id, appellant_id, home_country_code, sentence, level)
@@ -235,7 +216,7 @@ BEGIN
     IF v_status IS NULL OR v_status NOT IN ('active', 'reduced') THEN
       RETURN 'unchanged';
     END IF;
-    IF NOT public.has_permission(p_reviewer, 'listings', 'review') THEN
+    IF NOT (SELECT s.allowed FROM public.has_permission_scoped(p_reviewer, 'listings', 'review', v_a.home_country_code, 'match') s) THEN
       PERFORM public.door_refuse('permissionDenied');
     END IF;
     -- by the state law's own two moves; the person's verdict and the seller's notice are written there
@@ -480,6 +461,8 @@ BEGIN
       IF v_state IS NULL THEN PERFORM public.door_refuse('messageNotFound'); END IF;
       IF v_state <> 'hidden' THEN
         PERFORM public.message_person_decide(v_case.message_id, 'refuse', public.report_confirm_code(v_case.message_id, v_case.reason), v_ctx.uid);
+        -- a strike of these words that an appeal had ended stands again
+        PERFORM public.standing_restore('message', v_case.message_id);
       END IF;
     END IF;
     PERFORM public.standing_case_close(v_case.id, CASE WHEN p_decision = 'confirm' THEN 'confirmed' ELSE 'cleared' END, p_decision, v_ctx.uid, v_reason);
@@ -686,6 +669,10 @@ BEGIN
   IF NOT FOUND THEN PERFORM public.door_refuse('nothingChanged'); END IF;
 
   IF NOT p_agree THEN
+    -- the person's row first, as every writer of a pause, a limit or their case holds it
+    IF p_kind IN ('limit', 'minor', 'minor_appeal') THEN
+      PERFORM 1 FROM public.profiles p WHERE p.user_id = v_person FOR UPDATE;
+    END IF;
     -- what a person has settled since is theirs: the pause, its appeal or its case; the words a limit stands on
     IF (p_kind = 'limit' AND coalesce((SELECT v.pass = 'person' FROM public.screening_verdicts v WHERE v.item_kind = v_strike.item_kind AND v.item_id = v_strike.item_id
                                           AND v.decision IS NOT NULL ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false))
@@ -710,7 +697,12 @@ BEGIN
       PERFORM public.notify_emit('appeal.result', v_person, NULL, 'review:' || p_item::text, jsonb_build_object('kind', 'limit', 'state', 'granted'));
     ELSIF p_kind = 'minor' AND v_state = 'pause' THEN
       SELECT p.id INTO v_pause FROM public.minor_pauses p WHERE p.check_id = p_item AND p.ended_at IS NULL;
-      v_done := coalesce(public.minor_pause_end(v_pause, v_ctx.uid, v_note), false);
+      IF v_pause IS NULL AND NOT EXISTS (SELECT 1 FROM public.minor_pauses p WHERE p.check_id = p_item) THEN
+        -- the person was paused already by another text, so this answer made no pause of its own: a person decides its case
+        PERFORM public.minor_to_person(p_item);
+      ELSE
+        v_done := coalesce(public.minor_pause_end(v_pause, v_ctx.uid, v_note), false);
+      END IF;
     ELSIF p_kind = 'minor' THEN
       -- a wrong clear pauses nobody by itself: a person decides the case, with the words that prove it
       PERFORM public.minor_to_person(p_item);
@@ -746,7 +738,7 @@ GRANT EXECUTE ON FUNCTION public.admin_set_account_status(uuid,text,text) TO aut
 -- viewer refused, a short reason refused; (f) the AI's decisions listed; agreeing changes the mark alone, twice refused; disagreeing ends the pause,
 -- puts back a wrongly granted one, overturns a limit, sends a wrong clear to a person; a freeze stays; (g) the answer to an appeal undone for a
 -- message, a question and an ad: a kept one granted at the second level, a granted one refused again with its strike; what a person settled stays; (h) every report of words wrongly cleared waits again; a
--- shadow answer is no decision; a kept appeal of a pause undone ends it; a message agreed with keeps its state, one disagreed with moves.
+-- shadow answer is no decision; a kept appeal of a pause undone ends it; a message agreed with keeps its state, one disagreed with moves; (i) an answer of pause that made none.
 DO $proof$
 DECLARE
   v_hex    text := replace(gen_random_uuid()::text, '-', '');
@@ -759,6 +751,7 @@ DECLARE
   v_c      uuid := gen_random_uuid();
   v_s      uuid := gen_random_uuid();
   v_w      uuid := gen_random_uuid();
+  v_f      uuid := gen_random_uuid();
   v_ad     uuid := gen_random_uuid();
   v_anc    uuid;
   v_region uuid;
@@ -773,6 +766,7 @@ DECLARE
   v_case  uuid;
   v_check uuid;
   v_id    uuid;
+  v_later uuid;
   v_shop  uuid;
   v_row   record;
   v_kind  text;
@@ -794,12 +788,12 @@ BEGIN
     END IF;
     INSERT INTO auth.users (id, email, raw_user_meta_data, aud, role, created_at, updated_at)
     SELECT u, v_tag || '-' || substr(u::text, 1, 8) || '@example.invalid', '{}'::jsonb, 'authenticated', 'authenticated', now(), now()
-      FROM unnest(ARRAY[v_a, v_b, v_c, v_s, v_w]) u;
+      FROM unnest(ARRAY[v_a, v_b, v_c, v_s, v_w, v_f]) u;
     UPDATE public.profiles p
        SET seller_type = 'person', first_name = 'Scratch', last_name = 'Person', seller_alias = 'scratch_' || substr(p.user_id::text, 1, 8) || '_' || substr(v_hex, 1, 6)
-     WHERE p.user_id IN (v_a, v_b, v_c, v_s, v_w) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p.user_id AND u.email LIKE 'e2e-mig-%');
+     WHERE p.user_id IN (v_a, v_b, v_c, v_s, v_w, v_f) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = p.user_id AND u.email LIKE 'e2e-mig-%');
     INSERT INTO public.legal_acceptances (user_id, version_id, language, method)
-    SELECT u, v.id, public.language_code('base'), 'e2e-mig' FROM unnest(ARRAY[v_a, v_b, v_c, v_s, v_w]) u
+    SELECT u, v.id, public.language_code('base'), 'e2e-mig' FROM unnest(ARRAY[v_a, v_b, v_c, v_s, v_w, v_f]) u
       JOIN public.legal_versions v ON v.status = 'published' AND v.effective_at <= now();
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open') ON CONFLICT DO NOTHING;
@@ -820,7 +814,7 @@ BEGIN
     INSERT INTO public.listing_locations (listing_id, location_id, position) VALUES (v_ad, v_city, 1);
     SELECT l.public_id INTO v_pub FROM public.listings l WHERE l.id = v_ad;
     INSERT INTO public.rate_overrides (user_id, action, max_count)
-    SELECT u, act, 1000 FROM unnest(ARRAY[v_a, v_b, v_c, v_s, v_w]) u, unnest(ARRAY['conversation_open', 'message_send', 'conversation_mark', 'message_report', 'appeal', 'staff_moderation', 'staff_config']) act ON CONFLICT DO NOTHING;
+    SELECT u, act, 1000 FROM unnest(ARRAY[v_a, v_b, v_c, v_s, v_w, v_f]) u, unnest(ARRAY['conversation_open', 'message_send', 'conversation_mark', 'message_report', 'appeal', 'staff_moderation', 'staff_config']) act ON CONFLICT DO NOTHING;
     -- the pause reads its switch itself, so no scratch row can stand for it: opened inside the rolled-back block
     UPDATE public.pause_switches SET paused = false
      WHERE switch = 'messages' AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_a AND u.email LIKE 'e2e-mig-%'); -- park (DEC-350)
@@ -844,6 +838,24 @@ BEGIN
     SELECT o.id, p.id FROM public.roles o, public.permissions p JOIN public.resources r ON r.id = p.resource_id
      WHERE o.name = v_tag || '-see' AND (r.name, p.action) IN (('standing', 'view'));
     INSERT INTO public.user_roles (user_id, role_id, scope_type, scope_country) SELECT v_w, o.id, 'global', NULL FROM public.roles o WHERE o.name = v_tag || '-see';
+    -- one who decides about people here, and about ads in another market alone
+    INSERT INTO public.countries (code, name_en, is_active) VALUES ('XY', v_tag || ' other', true);
+    INSERT INTO public.markets (country_code, status) VALUES ('XY', 'open') ON CONFLICT DO NOTHING;
+    INSERT INTO auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
+    VALUES (gen_random_uuid(), v_f, v_tag || '-f', 'totp', 'verified', now(), now());
+    INSERT INTO auth.sessions (id, user_id, created_at, updated_at, aal) VALUES (v_f, v_f, now(), now(), 'aal2');
+    INSERT INTO auth.mfa_amr_claims (id, session_id, created_at, updated_at, authentication_method)
+    VALUES (gen_random_uuid(), v_f, now(), now(), 'totp');
+    INSERT INTO public.roles (name, description) VALUES (v_tag || '-far', v_tag);
+    INSERT INTO public.role_permissions (role_id, permission_id)
+    SELECT o.id, p.id FROM public.roles o, public.permissions p JOIN public.resources r ON r.id = p.resource_id
+     WHERE o.name = v_tag || '-far' AND (r.name, p.action) IN (('standing', 'decide'));
+    INSERT INTO public.user_roles (user_id, role_id, scope_type, scope_country) SELECT v_f, o.id, 'country', v_code FROM public.roles o WHERE o.name = v_tag || '-far';
+    INSERT INTO public.roles (name, description) VALUES (v_tag || '-ads', v_tag);
+    INSERT INTO public.role_permissions (role_id, permission_id)
+    SELECT o.id, p.id FROM public.roles o, public.permissions p JOIN public.resources r ON r.id = p.resource_id
+     WHERE o.name = v_tag || '-ads' AND (r.name, p.action) IN (('screening', 'decide'), ('listings', 'review'));
+    INSERT INTO public.user_roles (user_id, role_id, scope_type, scope_country) SELECT v_f, o.id, 'country', 'XY' FROM public.roles o WHERE o.name = v_tag || '-ads';
     INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.minor', v_code, 1, 0, 1, true, true);
     -- e2e-mig- park (DEC-350): switched inside the rolled-back block alone
     UPDATE public.ai_features SET enabled = true, off_reason = NULL, off_at = NULL WHERE feature = 'age_check' AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
@@ -1046,7 +1058,22 @@ BEGIN
     v_got := (SELECT string_agg(coalesce(public.admin_ai_decision_review('message', m.id, m.seq = 4, CASE WHEN m.seq = 5 THEN v_why END) ->> 'message', 'done'), ' ' ORDER BY m.seq) FROM public.messages m WHERE m.conversation_id = v_conv AND m.seq IN (4, 5));
     v_got := v_got || ' ' || (SELECT string_agg(m.state, ' ' ORDER BY m.seq) FROM public.messages m WHERE m.conversation_id = v_conv AND m.seq IN (4, 5));
     IF v_got IS DISTINCT FROM 'done done delivered hidden' THEN RAISE EXCEPTION 'cursor-stage3-x2 file 12 proof (h, messages): %', v_got; END IF;
-    -- (g) six refusals of v_c appealed, three kept and three granted by the appeal judge's own claimed job
+    -- (i) a second answer of pause about one paused already made no pause of its own: disagreed with, its case goes to a person and the pause stands
+    PERFORM set_config('request.jwt.claims', '{}', true);
+    v_check := public.minor_case_open('words', 'message', (public.message_store(v_c, NULL, v_conv, gen_random_uuid(), 'I am 12') ->> 'message')::uuid);
+    v_id := public.minor_case_open('words', 'message', (public.message_store(v_c, NULL, v_conv, gen_random_uuid(), 'I am 13') ->> 'message')::uuid);
+    v_got := '';
+    FOR v_row IN SELECT * FROM public.minor_check_claim(20) c WHERE c.id IN (v_check, v_id) ORDER BY c.own LOOP
+      v_got := v_got || public.minor_check_record(v_row.id, v_row.claim, 'pause', v_row.own, 'ownAge', 'n', 'v1', 'm1') || ' ';
+    END LOOP;
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_s::text)::text, true);
+    v_got := v_got || coalesce(public.admin_ai_decision_review('minor', v_id, false, v_why) ->> 'message', 'done');
+    v_got := v_got || ' ' || public.minor_paused(v_c)::text;
+    v_got := v_got || ' ' || (SELECT c.state FROM public.staff_cases c JOIN public.age_checks k ON k.case_id = c.id WHERE k.id = v_id);
+    v_got := v_got || ' ' || coalesce(public.admin_ai_decision_review('minor', v_check, false, v_why) ->> 'message', 'done');
+    v_got := v_got || ' ' || public.minor_paused(v_c)::text;
+    IF v_got IS DISTINCT FROM 'paused paused done true open done false' THEN RAISE EXCEPTION 'cursor-stage3-x2 file 12 proof (i): %', v_got; END IF;
+    -- (g) seven refusals of v_c appealed, three kept and four granted by the appeal judge's own claimed job
     PERFORM set_config('request.jwt.claims', '{}', true);
     INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed) VALUES ('auto_decide.listing', v_code, 1, 0, 1, true, true);
     v_n := (SELECT max(m.seq) FROM public.messages m WHERE m.conversation_id = v_conv);
@@ -1054,11 +1081,12 @@ BEGIN
     PERFORM public.message_store(v_c, NULL, v_conv, gen_random_uuid(), 'Granted secret words');
     PERFORM public.message_store(v_c, NULL, v_conv, gen_random_uuid(), 'Upheld secret words');
     INSERT INTO public.listing_questions (listing_id, asker_id, body, country_code) VALUES (v_ad, v_c, 'Granted secret question', v_code) RETURNING id INTO v_id;
+    INSERT INTO public.listing_questions (listing_id, asker_id, body, country_code) VALUES (v_ad, v_c, 'Another secret question', v_code) RETURNING id INTO v_later;
     UPDATE public.listings SET status = 'rejected' WHERE id = v_ad AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_a AND u.email LIKE 'e2e-mig-%');
     v_got := '';
     FOR v_kind, v_item, v_kept IN
       SELECT x.kind, x.item, x.kept FROM (SELECT m.seq AS n, 'message' AS kind, m.id AS item, m.seq <> v_n + 2 AS kept FROM public.messages m WHERE m.conversation_id = v_conv AND m.seq > v_n
-        UNION ALL VALUES (104, 'question', v_id, false), (105, 'listing', v_ad, true), (106, 'listing', v_ad, false)) x ORDER BY x.n LOOP
+        UNION ALL VALUES (104, 'question', v_id, false), (105, 'question', v_later, false), (106, 'listing', v_ad, true), (107, 'listing', v_ad, false)) x ORDER BY x.n LOOP
       UPDATE public.listings SET status = 'rejected' WHERE id = v_item AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_a AND u.email LIKE 'e2e-mig-%');
       UPDATE public.screening_jobs SET state = 'done', outcome = 'superseded', lease_until = NULL WHERE item_id = v_item AND state IN ('queued', 'claimed') AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_c AND u.email LIKE 'e2e-mig-%');
       INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, pass, fingerprint, decision, codes, rules_version, created_at)
@@ -1088,6 +1116,8 @@ BEGIN
         -- undone while it is the ad's newest appeal: a kept one shows it, a granted one refuses it
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_w::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_w::text)::text, true);
         v_got := v_got || (public.admin_ai_decision_review('appeal', v_ap, false, v_why) ->> 'message') || ' ';
+        PERFORM set_config('request.jwt.claims', json_build_object('sub', v_f::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_f::text)::text, true);
+        v_got := v_got || (public.admin_ai_decision_review('appeal', v_ap, false, v_why) ->> 'message') || ' ';
         PERFORM set_config('request.jwt.claims', json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_s::text)::text, true);
         v_got := v_got || coalesce(public.admin_ai_decision_review('appeal', v_ap, false, v_why) ->> 'message', 'done');
         v_got := v_got || ' ' || (SELECT l.status FROM public.listings l WHERE l.id = v_ad) || ' ';
@@ -1108,9 +1138,24 @@ BEGIN
             || (SELECT (s.overturned_at IS NULL)::text FROM public.standing_strikes s WHERE s.item_id = v_items[v_i]);
     END LOOP;
     v_got := v_got || ' ' || (SELECT string_agg(a.state, ',') FROM public.screening_appeals a WHERE a.item_id = v_items[1] AND a.level = 2);
-    IF v_got IS DISTINCT FROM 'permissionDenied done active permissionDenied done rejected 1 done delivered false done hidden true personDecided hidden true done hidden true overturned' THEN
+    IF v_got IS DISTINCT FROM 'permissionDenied permissionDenied done active permissionDenied permissionDenied done rejected 1 done delivered false done hidden true personDecided hidden true done hidden true overturned' THEN
       RAISE EXCEPTION 'cursor-stage3-x2 file 12 proof (g): %', v_got;
     END IF;
+    -- a question answered since has other words than its appeal judged: the undo touches neither the answer nor the strike
+    UPDATE public.listing_questions SET answer = 'A good answer', answer_public = true, answered_by = v_a, answered_at = now(), answer_state = 'passed', answer_judged_at = now(), published_at = now() WHERE id = v_later AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_c AND u.email LIKE 'e2e-mig-%');
+    v_got := (public.admin_ai_decision_review('appeal', v_aps[5], false, v_why) ->> 'message');
+    v_got := v_got || ' ' || (SELECT q.state || ' ' || q.answer_state FROM public.listing_questions q WHERE q.id = v_later);
+    v_got := v_got || ' ' || (SELECT (s.overturned_at IS NULL)::text FROM public.standing_strikes s WHERE s.item_id = v_later);
+    -- a message a person has given back is reported: a person reads it, no judge; confirmed, it hides and its strike stands again
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_a::text, 'role', 'authenticated', 'aal', 'aal1', 'session_id', v_a::text)::text, true);
+    v_case := (public.conversation_report(v_conv, v_n + 1, 'scam') ->> 'case')::uuid;
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_s::text)::text, true);
+    v_got := v_got || ' ' || (SELECT c.state FROM public.staff_cases c WHERE c.id = v_case);
+    v_got := v_got || ' ' || (SELECT count(*) FROM public.screening_jobs j WHERE j.item_id = v_items[1] AND j.state IN ('queued', 'claimed'));
+    v_got := v_got || ' ' || (public.admin_standing_decide(v_case, 'confirm', v_why) ->> 'decision');
+    v_got := v_got || ' ' || (SELECT m.state FROM public.messages m WHERE m.id = v_items[1]);
+    v_got := v_got || ' ' || (SELECT (s.overturned_at IS NULL)::text FROM public.standing_strikes s WHERE s.item_id = v_items[1]);
+    IF v_got IS DISTINCT FROM 'nothingChanged passed passed false open 0 confirm hidden true' THEN RAISE EXCEPTION 'cursor-stage3-x2 file 12 proof (g, since): %', v_got; END IF;
     RAISE EXCEPTION 'cursor-stage3-x2-file-12-proof-ok';
   END;
 EXCEPTION WHEN raise_exception THEN
@@ -1124,4 +1169,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-12
-INSERT INTO public.migration_marks (version) VALUES ('20261224021100') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224031100') ON CONFLICT DO NOTHING;

@@ -12,8 +12,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261223160000') THEN
     RAISE EXCEPTION 'cursor-stage3-x2 file 1: the mark 20261223160000 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020000') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 1: a mark at or past 20261224020000 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030000') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 1: a mark at or past 20261224030000 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.message_gate(uuid,uuid,uuid,uuid)'::regprocedure)
      IS DISTINCT FROM 'f61a742d624b1f445f5b442a06a1485c' THEN
@@ -1259,4 +1259,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-1
-INSERT INTO public.migration_marks (version) VALUES ('20261224020000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030000') ON CONFLICT DO NOTHING;

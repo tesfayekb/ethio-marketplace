@@ -3,17 +3,17 @@
 --   contracts 9 and 10, WHO IS BEHIND A PARTY (DEC-497 (7)): one function answers who may act for a conversation's seller side,
 --   and every conversation door asks it; a shop's message records its writer, its first answerer takes the conversation, a
 --   strike is its writer's and carries the shop; one function answers who is told. A seller with no shop is one person, as before.
--- Chained after the mark 20261224020600; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030600; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020600') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 8: the mark 20261224020600 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030600') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 8: the mark 20261224030600 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020700') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 8: a mark at or past 20261224020700 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030700') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 8: a mark at or past 20261224030700 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.message_gate(uuid,uuid,uuid,uuid)'::regprocedure)
      IS DISTINCT FROM 'e7a944ce1b538fe70ed41ac1513c67e7' THEN
@@ -2307,4 +2307,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-8
-INSERT INTO public.migration_marks (version) VALUES ('20261224020700') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030700') ON CONFLICT DO NOTHING;

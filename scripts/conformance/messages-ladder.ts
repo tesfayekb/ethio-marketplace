@@ -20,7 +20,7 @@ import { type Finding } from "./messages-store";
  * staff are its own steps: `standing_appeal_overturned` calls it), and the two service-only functions a
  * PERSON'S OWN DECISION goes through (cursor-stage3-x2, contract 11), which are no second ladder: they
  * count nothing. `standing_track_close` hangs a closing for good on a strike that stands;
- * `standing_restore` puts back a strike whose appeal the AI wrongly granted.
+ * `standing_restore` puts back an ended strike when a person refuses its words again.
  *
  * CF-MSG-9 (contract 10, INC-1674) — A BUILT KIND'S VERDICT HAS ITS REMOVER. A verdict is final
  * (`screening_verdicts_final` refuses its deletion) unless its item is gone. An ad's verdict goes with

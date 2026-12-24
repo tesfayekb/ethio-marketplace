@@ -3,17 +3,17 @@
 --   contract 11, THE UNDER-18 RULE (DEC-715, DEC-725, DEC-726): the word check's phrases as rows, one check per person and text,
 --   a pause that stands only on the person's own quoted words, its appeal, and the limits of one whose reports prove unfounded.
 --   The adult age is a dial, the market's switch ships at 0, the AI feature age_check ships off.
--- Chained after the mark 20261224020900; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030900; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020900') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 11: the mark 20261224020900 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030900') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 11: the mark 20261224030900 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224021000') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 11: a mark at or past 20261224021000 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224031000') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 11: a mark at or past 20261224031000 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.message_frozen(uuid)'::regprocedure)
      IS DISTINCT FROM 'd3f4b7f804f72f78f9547eb096e48773' THEN
@@ -463,6 +463,8 @@ DECLARE
   v_item  record;
   v_due   timestamptz;
 BEGIN
+  -- the person's row before their check and their case, as every writer of either holds it
+  PERFORM 1 FROM public.profiles p WHERE p.user_id = (SELECT k.person_id FROM public.age_checks k WHERE k.id = p_check) FOR UPDATE;
   UPDATE public.age_checks k SET state = CASE WHEN k.state = 'waiting' THEN 'person' ELSE k.state END, claim = NULL, lease_until = NULL
    WHERE k.id = p_check RETURNING k.* INTO v_check;
   v_due := now() + make_interval(days => public.screening_dial('standing_person_days', v_check.home_country_code)::integer);
@@ -653,6 +655,12 @@ SECURITY DEFINER
 SET search_path = public
 AS $core$
 BEGIN
+  -- found: the ad, then the conversation, before the rows that hang on them and on the person, as a judge's answer about the same words holds them
+  IF p_found IS TRUE THEN
+    PERFORM 1 FROM public.listings l WHERE l.id = CASE p_kind WHEN 'listing' THEN p_item
+      ELSE (SELECT c.listing_id FROM public.messages m JOIN public.conversations c ON c.id = m.conversation_id WHERE m.id = p_item) END FOR KEY SHARE;
+    PERFORM 1 FROM public.conversations c WHERE p_kind = 'message' AND c.id = (SELECT m.conversation_id FROM public.messages m WHERE m.id = p_item) FOR KEY SHARE;
+  END IF;
   DELETE FROM public.age_word_queue q WHERE q.item_kind = p_kind AND q.item_id = p_item AND q.turn = p_turn;
   IF NOT FOUND OR p_found IS NOT TRUE THEN
     RETURN NULL;
@@ -673,11 +681,19 @@ SECURITY DEFINER
 SET search_path = public
 AS $claim$
 DECLARE
-  v_off boolean := NOT public.age_check_on();
+  v_off    boolean := NOT public.age_check_on();
+  v_check  uuid;
+  v_person uuid;
 BEGIN
   -- switched off, or its tries used up: a person decides, and nobody is paused meanwhile
-  PERFORM public.minor_to_person(k.id) FROM public.age_checks k
-    WHERE k.state = 'waiting' AND (v_off OR (k.tries >= 3 AND (k.lease_until IS NULL OR k.lease_until < now())));
+  FOR v_check, v_person IN SELECT k.id, k.person_id FROM public.age_checks k
+    WHERE k.state = 'waiting' AND (v_off OR (k.tries >= 3 AND (k.lease_until IS NULL OR k.lease_until < now()))) ORDER BY k.created_at LOOP
+    -- someone decides about them this moment: the next minute reads it again
+    PERFORM 1 FROM public.profiles p WHERE p.user_id = v_person FOR UPDATE SKIP LOCKED;
+    IF FOUND AND EXISTS (SELECT 1 FROM public.age_checks k WHERE k.id = v_check AND k.state = 'waiting') THEN
+      PERFORM public.minor_to_person(v_check);
+    END IF;
+  END LOOP;
   IF v_off THEN
     RETURN;
   END IF;
@@ -710,6 +726,7 @@ AS $core$
 DECLARE
   v_tries smallint;
 BEGIN
+  PERFORM 1 FROM public.profiles p WHERE p.user_id = (SELECT k.person_id FROM public.age_checks k WHERE k.id = p_check) FOR UPDATE;
   UPDATE public.age_checks k SET claim = NULL, lease_until = NULL WHERE k.id = p_check AND k.state = 'waiting' AND k.claim = p_claim RETURNING k.tries INTO v_tries;
   IF NOT FOUND THEN
     RETURN 'stale';
@@ -804,12 +821,19 @@ SECURITY DEFINER
 SET search_path = public
 AS $claim$
 DECLARE
-  v_off   boolean := NOT public.age_check_on();
-  v_pause uuid;
+  v_off    boolean := NOT public.age_check_on();
+  v_pause  uuid;
+  v_person uuid;
 BEGIN
-  FOR v_pause IN UPDATE public.minor_appeals a SET state = 'left', decided_at = now(), claim = NULL, lease_until = NULL
-                  WHERE a.level = 1 AND a.state = 'open' AND (v_off OR (a.tries >= 3 AND (a.lease_until IS NULL OR a.lease_until < now()))) RETURNING a.pause_id LOOP
-    PERFORM public.minor_appeal_to_person(v_pause);
+  FOR v_pause, v_person IN SELECT p.id, p.person_id FROM public.minor_appeals a JOIN public.minor_pauses p ON p.id = a.pause_id
+    WHERE a.level = 1 AND a.state = 'open' AND (v_off OR (a.tries >= 3 AND (a.lease_until IS NULL OR a.lease_until < now()))) ORDER BY a.created_at LOOP
+    -- the person's row first; someone decides about them this moment: the next minute reads it again
+    PERFORM 1 FROM public.profiles p WHERE p.user_id = v_person FOR UPDATE SKIP LOCKED;
+    CONTINUE WHEN NOT FOUND;
+    UPDATE public.minor_appeals a SET state = 'left', decided_at = now(), claim = NULL, lease_until = NULL WHERE a.pause_id = v_pause AND a.level = 1 AND a.state = 'open';
+    IF FOUND THEN
+      PERFORM public.minor_appeal_to_person(v_pause);
+    END IF;
   END LOOP;
   IF v_off THEN
     RETURN;
@@ -843,6 +867,7 @@ AS $core$
 DECLARE
   v_a public.minor_appeals%ROWTYPE;
 BEGIN
+  PERFORM 1 FROM public.profiles f WHERE f.user_id = (SELECT p.person_id FROM public.minor_pauses p JOIN public.minor_appeals a ON a.pause_id = p.id WHERE a.id = p_appeal) FOR UPDATE;
   UPDATE public.minor_appeals a SET claim = NULL, lease_until = NULL WHERE a.id = p_appeal AND a.level = 1 AND a.state = 'open' AND a.claim = p_claim RETURNING * INTO v_a;
   IF NOT FOUND THEN
     RETURN 'stale';
@@ -922,6 +947,7 @@ BEGIN
   v_ctx := public.door_context('owner', NULL, NULL, 'appeal');
   IF v_ctx.uid IS NULL THEN PERFORM public.door_refuse('notSignedIn'); END IF;
   IF v_text IS NULL OR char_length(v_text) < 10 THEN PERFORM public.door_refuse('badValue', 'statement'); END IF;
+  PERFORM 1 FROM public.profiles p WHERE p.user_id = v_ctx.uid FOR UPDATE;
   SELECT * INTO v_pause FROM public.minor_pauses p WHERE p.person_id = v_ctx.uid AND p.ended_at IS NULL FOR UPDATE;
   IF NOT FOUND THEN PERFORM public.door_refuse('notRefused'); END IF;
   IF EXISTS (SELECT 1 FROM public.minor_appeals a WHERE a.pause_id = v_pause.id) THEN PERFORM public.door_refuse('alreadyAppealed'); END IF;
@@ -1365,6 +1391,7 @@ DECLARE
   v_job  uuid;
   v_note text;
   v_stop text;
+  v_read boolean;
 BEGIN
   v_ctx := public.door_context('owner', NULL, NULL, 'message_report');
   IF v_ctx.uid IS NULL THEN PERFORM public.door_refuse('notSignedIn'); END IF;
@@ -1398,19 +1425,23 @@ BEGIN
   v_stop := public.reporter_limit(v_ctx.uid, v_conv.country_code);
   IF v_stop = 'reportingPaused' THEN PERFORM public.door_refuse('reportingPaused'); END IF;
   IF v_stop = 'reasonUnavailable' AND p_reason = 'minor' THEN PERFORM public.door_refuse('reasonUnavailable'); END IF;
+  -- a message a person of the staff has already delivered is no judge's to take back: its report goes to a person at once (DEC-601)
+  v_read := coalesce((SELECT v.pass = 'person' FROM public.screening_verdicts v WHERE v.item_kind = 'message' AND v.item_id = v_msg.id AND v.decision IS NOT NULL
+                       ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false);
   -- the ad's row first, as the store holds it, before the case and the job (the lock order: an ad, then the rows that hang on it)
   PERFORM 1 FROM public.listings l WHERE l.id = v_conv.listing_id FOR KEY SHARE;
+  PERFORM 1 FROM public.conversations c WHERE c.id = v_conv.id FOR KEY SHARE;
   INSERT INTO public.staff_cases (kind, person_id, reporter_id, conversation_id, message_id, reason, note, state, home_country_code)
   VALUES ('report', v_msg.sender_id, v_ctx.uid, v_conv.id, v_msg.id, p_reason, v_note,
           -- cursor-stage3-x2 (DEC-725): every report is read first; one about a child by its own check, which leaves it to a person when in doubt
-          'review', v_conv.country_code)
+          CASE WHEN v_read AND p_reason <> 'minor' THEN 'open' ELSE 'review' END, v_conv.country_code)
   ON CONFLICT (reporter_id, message_id) WHERE kind = 'report' DO NOTHING
   RETURNING id INTO v_case;
   IF v_case IS NULL THEN PERFORM public.door_refuse('nothingChanged'); END IF;
   -- the second judge re-reads the message through the pipeline (file 5 lets a reported, delivered message be claimed)
   IF p_reason = 'minor' THEN
     PERFORM public.minor_case_open('report', 'message', v_msg.id, v_case);
-  ELSE
+  ELSIF NOT v_read THEN
     v_job := public.screening_enqueue('message', v_msg.id);
   END IF;
   RETURN jsonb_build_object('ok', true, 'case', v_case);
@@ -1802,4 +1833,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-11
-INSERT INTO public.migration_marks (version) VALUES ('20261224021000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224031000') ON CONFLICT DO NOTHING;

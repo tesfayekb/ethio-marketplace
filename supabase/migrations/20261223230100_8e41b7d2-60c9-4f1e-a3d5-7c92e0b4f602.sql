@@ -3,17 +3,17 @@
 --   contracts 2 and 3, THE PREFERRED CONTACT AND THE AD PAGE'S DOORS (DEC-722, INC-1714, INC-1715): contact_pref takes
 --   preferred; the ad's document, the two reveals and the ad's public read answer it; the two question doors take the ad's
 --   public id; listing_messaging answers the seller's away end; a Posting strike names the ad's internal id.
--- Chained after the mark 20261224020000; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030000; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020000') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 2: the mark 20261224020000 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030000') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 2: the mark 20261224030000 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020100') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 2: a mark at or past 20261224020100 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030100') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 2: a mark at or past 20261224030100 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.listing_contact_refusals(jsonb)'::regprocedure)
      IS DISTINCT FROM 'd8b57864116db16570058346b4a9e04e' THEN
@@ -683,4 +683,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-2
-INSERT INTO public.migration_marks (version) VALUES ('20261224020100') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030100') ON CONFLICT DO NOTHING;

@@ -3,17 +3,17 @@
 --   contracts 4 and 5, CASES AND THEIR LETTERS (DEC-683, DEC-463): the desks and the kinds as rows, staff_cases widened, its
 --   letters by one writer and its moves by one mover, the member's and the staff's doors, the typed address with its one
 --   confirmation, the replies on their way by mail, and the prune.
--- Chained after the mark 20261224020300; its own mark is the last line. Proofs on scratch rows only, under a sentinel
+-- Chained after the mark 20261224030300; its own mark is the last line. Proofs on scratch rows only, under a sentinel
 -- rollback.
 
 -- >>> BEGIN PRE-CHECK
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224020300') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 5: the mark 20261224020300 is not recorded';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030300') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 5: the mark 20261224030300 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224020400') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 5: a mark at or past 20261224020400 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030400') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 5: a mark at or past 20261224030400 is already recorded';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.door_refusal_status(text)'::regprocedure)
      IS DISTINCT FROM 'e56f8d74850a4a5343230f5d4052ebfa' THEN
@@ -1600,4 +1600,4 @@ EXCEPTION WHEN raise_exception THEN
 END
 $proof$;
 -- <<< END PROOF cursor-stage3-x2-file-5
-INSERT INTO public.migration_marks (version) VALUES ('20261224020400') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261224030400') ON CONFLICT DO NOTHING;
