@@ -386,6 +386,7 @@ BEGIN
       RAISE EXCEPTION 'cursor-stage3-x2 file 13 proof: a scratch code already exists';
     END IF;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true);
+    INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open') ON CONFLICT DO NOTHING;
     v_site := public.screening_dial('case_due_days.contact', NULL)::integer;
     v_keep := public.screening_dial('case_retention_days', NULL)::integer;
     INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
