@@ -122,3 +122,13 @@ it("FHB-5 the place of the find bar's on-demand part holds only the rows that pa
   ]);
   for (const row of Array.from(both.container.children)) expect(row).toBeEmptyDOMElement();
 });
+
+it("FHB-6 the place of a line that arrives at a press is one empty line of the caller's own text, silent", () => {
+  const { container } = render(<FeedFallback part="line" />);
+  const line = screen.getByTestId("held-line");
+  expect(Array.from(container.children)).toEqual([line]);
+  expect(line).toBeEmptyDOMElement();
+  expect(line).toHaveAttribute("aria-hidden", "true");
+  expect(classesOf(line.className)).toContain("h-[1lh]");
+  expect(screen.queryByRole("status")).toBeNull();
+});

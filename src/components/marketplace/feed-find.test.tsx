@@ -248,11 +248,11 @@ describe("the find bar on a list page (L5A2)", () => {
     expect(chipKeys()).toEqual(["furnished", "photos"]);
   });
 
-  it("FWIR-24 the sort, a chip and Clear all each write the address once; Clear all leaves the order and the area alone uf:S1.25", async () => {
+  it("FWIR-24 the sort, a chip and Clear all each write the address once; Clear all takes every chip, Only here among them, and leaves the order alone uf:S1.25", async () => {
     render(<Page start={{ ...NARROWED, sort: "new", here: true }} />);
     await settle();
-    expect(chipKeys()).toEqual(["fuel", "furnished", "price", "photos"]);
-    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("4");
+    expect(chipKeys()).toEqual(["here", "fuel", "furnished", "price", "photos"]);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("5");
     fireEvent.click(screen.getByRole("button", { name: "Remove filter — Diesel" }));
     await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
     expect(shows.mock.calls[0]?.[0].filters).toEqual([
@@ -261,16 +261,85 @@ describe("the find bar on a list page (L5A2)", () => {
     await settle();
     fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
     await waitFor(() => expect(shows).toHaveBeenCalledTimes(2));
-    expect(shows.mock.calls[1]?.[0]).toEqual({ ...EMPTY_FIND, sort: "new", here: true });
+    expect(shows.mock.calls[1]?.[0]).toEqual({ ...EMPTY_FIND, sort: "new" });
     await settle();
     expect(chipKeys()).toEqual([]);
+    expect(screen.queryByTestId("find-filters-count")).toBeNull();
     fireEvent.click(screen.getByTestId("find-sort"));
     const sort = await screen.findByRole("dialog", { name: "Sort" });
     fireEvent.click(within(sort).getByRole("radio", { name: /^Price: low to high/ }), {
       detail: 1,
     });
     await waitFor(() => expect(shows).toHaveBeenCalledTimes(3));
-    expect(shows.mock.calls[2]?.[0]).toEqual({ ...EMPTY_FIND, sort: "price_asc", here: true });
+    expect(shows.mock.calls[2]?.[0]).toEqual({ ...EMPTY_FIND, sort: "price_asc" });
+  });
+
+  it("FARE-3 with a place the panel's first row is the Only-here switch, named with the place in both languages; pointer, keyboard and its label turn it, and Show writes it; with no place the panel has no such row uf:S1.35", async () => {
+    const view = render(<Page />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const sheet = await screen.findByRole("dialog", { name: "Filters" });
+    await settle();
+    const name = `Only in ${PLACE}`;
+    const control = within(sheet).getByRole("switch", { name });
+    expect(control).toHaveAttribute("data-testid", "find-area-here");
+    expect(within(sheet).getAllByRole("switch")[0]).toBe(control);
+    expect(control).not.toBeChecked();
+    fireEvent.click(control);
+    expect(control).toBeChecked();
+    fireEvent.click(within(sheet).getByText(name));
+    expect(control).not.toBeChecked();
+    control.focus();
+    expect(document.activeElement).toBe(control);
+    fireEvent.click(control);
+    // The draft is counted with it, and nothing is written before Show.
+    await settle();
+    expect(reads.asked.at(-1)?.find).toMatchObject({ here: true });
+    expect(shows).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("find-filter-sheet-show"));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(shows).toHaveBeenCalledWith({ ...EMPTY_FIND, here: true });
+    view.unmount();
+
+    site.language = "am";
+    const amharic = render(<Page start={{ ...EMPTY_FIND, here: true }} />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const panel = await screen.findByRole("dialog", { name: am["prim.table.filters"] });
+    await settle();
+    expect(
+      within(panel).getByRole("switch", {
+        name: am["find.area.onlyHereRow"].replace("{place}", PLACE),
+      }),
+    ).toBeChecked();
+    amharic.unmount();
+
+    site.language = "en";
+    render(<Page place={null} start={{ ...EMPTY_FIND, here: true }} />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const bare = await screen.findByRole("dialog", { name: "Filters" });
+    await settle();
+    expect(within(bare).queryByTestId("find-area-here")).toBeNull();
+    expect(chipKeys()).toEqual([]);
+  });
+
+  it("FWIR-34 Only here on is a chip named with the place, the first one, and counts in the badge; its remove writes the find without it uf:S1.41", async () => {
+    render(<Page start={{ ...EMPTY_FIND, here: true, photos: true }} />);
+    await settle();
+    expect(chipKeys()).toEqual(["here", "photos"]);
+    expect(screen.getByTestId("find-chips-chip-here")).toHaveTextContent(`Only in ${PLACE}`);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("2");
+    // The area line says the same, as a sentence.
+    expect(screen.getByTestId("find-area-line")).toHaveTextContent(
+      `Showing listings in ${PLACE} only.`,
+    );
+    fireEvent.click(screen.getByRole("button", { name: `Remove filter — Only in ${PLACE}` }));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(shows).toHaveBeenCalledWith({ ...EMPTY_FIND, photos: true });
+    await settle();
+    expect(chipKeys()).toEqual(["photos"]);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("1");
+    expect(screen.getByTestId("find-area-line")).toHaveTextContent(
+      `Showing listings in ${PLACE} and nearby areas.`,
+    );
   });
 
   it("FWIR-11 a dropped parameter is replaced in the address once and said once, in both languages; a person's next change takes the line away uf:S1.26", async () => {

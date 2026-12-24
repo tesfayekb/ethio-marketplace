@@ -72,11 +72,17 @@ export function mergeFind(base: FindSpec, next: FindSpec, onto: FindSpec): FindS
 }
 
 /**
- * How many filters the address holds: each filter, the price and photos-only count one. The
- * Filters button's badge reads this, from the address alone, before anything else has loaded.
+ * How many filters the address holds: each filter, the price, photos-only and "only here" count
+ * one (ruling 4: Only here is a filter of the panel). The Filters button's badge reads this, from
+ * the address alone, before anything else has loaded.
  */
 export function activeCount(find: FindSpec): number {
-  return find.filters.length + (find.price === undefined ? 0 : 1) + (find.photos ? 1 : 0);
+  return (
+    find.filters.length +
+    (find.price === undefined ? 0 : 1) +
+    (find.photos ? 1 : 0) +
+    (find.here ? 1 : 0)
+  );
 }
 
 /**
@@ -87,17 +93,25 @@ export function holdsFind(address: Pick<FindAddress, "find" | "dropped">): boole
   return findQuery(address.find) !== "" || address.dropped.length > 0;
 }
 
-/** True when the find narrows the list: a filter, a price or photos-only (never the order or the area). */
+/**
+ * True when the find narrows what the chosen area holds: a filter, a price or photos-only. The
+ * order never does, and "only here" sets the area the list covers, not what matches in it: an
+ * empty place keeps its invitation.
+ */
 export function narrows(find: FindSpec): boolean {
   return find.photos || find.price !== undefined || find.filters.length > 0;
 }
 
-/** The find with nothing that narrows it: its words, its order and "only here" are kept. */
+/**
+ * The find with no filter: its words and its order are kept. "Only here" is a filter of the panel
+ * (ruling 4) and goes with the others, as the chips' Clear all takes it; the chosen place is not
+ * the find's and stays.
+ */
 export function withoutFilters(find: FindSpec): FindSpec {
   return {
     ...(find.q === undefined ? {} : { q: find.q }),
     sort: find.sort,
-    here: find.here,
+    here: false,
     photos: false,
     filters: [],
   };

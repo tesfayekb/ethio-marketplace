@@ -1208,5 +1208,5 @@ export const enMember = {
   "find.price.ownOnly": "Comparing each ad in its own currency only",
   "find.area.nearby": "Showing listings in {place} and nearby areas. Change the area above.",
   "find.area.only": "Showing listings in {place} only.",
-  "find.area.onlyHere": "Only here",
+  "find.area.onlyHereRow": "Only in {place}",
 } as const;

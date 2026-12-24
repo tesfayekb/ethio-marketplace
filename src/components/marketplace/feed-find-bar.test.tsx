@@ -155,25 +155,24 @@ describe("the find bar's first paint (L5A2, ruling 3)", () => {
     expect(reads.counted).toEqual([]);
   });
 
-  it("FWIR-29 the first pointer on a button asks for the member layer and the part, once; the part's place holds the area line's row while the layer loads, and the same buttons stay uf:S1.40", async () => {
+  it("FWIR-29 the first pointer on a button asks for the member layer and the part, once, and the same buttons stay uf:S1.40", async () => {
     layer.state = "loading";
     const view = render(<Bar />);
     const filters = screen.getByTestId("find-filters");
     const sort = screen.getByTestId("find-sort");
     expect(part.asked).toBe(0);
     fireEvent.pointerEnter(filters);
-    // The layer is asked for; until it is in, the place of the area line's row is held, empty.
+    // The layer is asked for; a plain address's part has no row to hold.
     expect(layer.asked[0]).toBe("member");
-    expect(screen.getByTestId("find-rest-area")).toBeEmptyDOMElement();
+    expect(screen.queryByTestId("find-rest-area")).toBeNull();
     expect(screen.queryByTestId("find-rest-chips")).toBeNull();
     expect(screen.queryByTestId("layer-gate")).toBeNull();
     expect(part.asked).toBe(0);
     layer.state = "ready";
     view.rerender(<Bar />);
-    await waitFor(() => expect(screen.getByTestId("find-area")).toBeInTheDocument());
-    expect(part.asked).toBe(1);
+    await waitFor(() => expect(part.asked).toBe(1));
     expect(screen.getByTestId("layer-gate")).toHaveAttribute("data-layers", "member");
-    expect(screen.queryByTestId("find-rest-area")).toBeNull();
+    await waitFor(() => expect(reads.filters).toHaveBeenCalledTimes(1));
     // An approach reads the filters and the rates, once; a plain list is not counted.
     await settle();
     fireEvent.pointerEnter(sort);
@@ -195,6 +194,33 @@ describe("the find bar's first paint (L5A2, ruling 3)", () => {
     expect(layer.asked[0]).toBe("member");
     expect(screen.queryByTestId("find-rest-area")).toBeNull();
     expect(screen.queryByTestId("find-rest-chips")).toBeNull();
+  });
+
+  it("FWIR-33 a plain address with a place chosen draws no area line and holds no row for one, before and after the first approach to a button: nothing moves uf:S1.34", async () => {
+    layer.state = "loading";
+    const view = render(<Bar />);
+    expect(screen.queryByTestId("find-area")).toBeNull();
+    fireEvent.pointerEnter(screen.getByTestId("find-filters"));
+    // While the layer loads the part's place is empty: no row of the area line's, none of the chips'.
+    expect(layer.asked[0]).toBe("member");
+    expect(screen.queryByTestId("find-rest-area")).toBeNull();
+    expect(screen.queryByTestId("find-rest-chips")).toBeNull();
+    layer.state = "ready";
+    view.rerender(<Bar />);
+    await waitFor(() => expect(reads.filters).toHaveBeenCalledTimes(1));
+    await settle();
+    expect(screen.queryByTestId("find-area")).toBeNull();
+    expect(screen.queryByTestId("find-rest-area")).toBeNull();
+    view.unmount();
+    // A find in the address draws it: held while the part is on its way, then the sentence.
+    layer.state = "loading";
+    const held = render(<Bar find={{ ...EMPTY_FIND, here: true }} />);
+    expect(screen.getByTestId("find-rest-area")).toBeEmptyDOMElement();
+    expect(screen.getByTestId("find-rest-chips")).toBeEmptyDOMElement();
+    layer.state = "ready";
+    held.rerender(<Bar find={{ ...EMPTY_FIND, here: true }} />);
+    await waitFor(() => expect(screen.getByTestId("find-area")).toBeInTheDocument());
+    expect(screen.queryByTestId("find-rest-area")).toBeNull();
   });
 
   it("FWIR-28 a find name in the address loads the part at once and draws the chips; the badge counts the address's filters before anything has loaded uf:S1.40", async () => {

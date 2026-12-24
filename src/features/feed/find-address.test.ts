@@ -161,10 +161,11 @@ describe("the find's address (L5A2)", () => {
     expect(narrows({ ...EMPTY_FIND, photos: true })).toBe(true);
     expect(narrows({ ...EMPTY_FIND, price: { max: 5, currency: "XTS" } })).toBe(true);
     expect(narrows({ ...EMPTY_FIND, filters: FULL.filters })).toBe(true);
+    // Only here is a filter of the panel (ruling 4): it goes with the others.
     expect(withoutFilters({ ...FULL, q: "corolla" })).toEqual({
       q: "corolla",
       sort: "new",
-      here: true,
+      here: false,
       photos: false,
       filters: [],
     });
@@ -178,11 +179,12 @@ describe("the find's address (L5A2)", () => {
     expect(narrows(withoutLastFilter(third))).toBe(false);
   });
 
-  it("FADR-5 the Filters badge's number is the address's own: one for each filter, one for the price, one for photos-only; the words, the order and Only here count nothing", () => {
+  it("FADR-5 the Filters badge's number is the address's own: one for each filter, one for the price, one for photos-only, one for Only here; the words and the order count nothing", () => {
     expect(activeCount(EMPTY_FIND)).toBe(0);
-    expect(activeCount({ ...EMPTY_FIND, q: "scratch", sort: "new", here: true })).toBe(0);
+    expect(activeCount({ ...EMPTY_FIND, q: "scratch", sort: "new" })).toBe(0);
+    expect(activeCount({ ...EMPTY_FIND, here: true })).toBe(1);
     expect(activeCount({ ...EMPTY_FIND, photos: true })).toBe(1);
-    expect(activeCount(FULL)).toBe(FULL.filters.length + 2);
+    expect(activeCount(FULL)).toBe(FULL.filters.length + 2 + (FULL.here ? 1 : 0));
     expect(activeCount(withoutFilters(FULL))).toBe(0);
   });
 

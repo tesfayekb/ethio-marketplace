@@ -21,7 +21,7 @@ import {
   type Rates,
 } from "@/features/feed/find-reads";
 import { findOfDraft, findRows } from "@/features/feed/find-rows";
-import type { FindSpec } from "@/features/feed/find-spec";
+import { findQuery, type FindSpec } from "@/features/feed/find-spec";
 import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 import { refusalCode } from "@/lib/refusal";
@@ -97,15 +97,15 @@ function useFindChange(address: FindAddress): (next: FindSpec) => void {
  * two buttons. The find from the address (find-address.ts), the category's filters, the count
  * and the rates through the feed's readers (find-reads.ts), the rows through find-rows.ts with
  * the viewing market's currency first; FindParts draws the chips, the results line and the two
- * sheets, then come this part's notices, the area line and what a find's list says when it is
- * not its cards. Show, a chip, the sort, Clear all and Only here write the address; Back and
- * reload restore from it alone.
+ * sheets, then come this part's notices, the area line (for a find in the address) and what a
+ * find's list says when it is not its cards. Show, a chip, the sort and Clear all write the
+ * address; Back and reload restore from it alone.
  *
  * WHEN IT READS: the filters and the rates at a person's first approach to a button (pointer,
  * focus or press) or when the address already holds a filter or a price (their chips need the
  * names); the count while the filter sheet is open (for its draft) and for an address that
  * narrows the list (the results line). An address that holds only an order or Only here reads
- * nothing.
+ * nothing: its chip's name is the page's own.
  */
 export function FeedFind({
   address,
@@ -120,7 +120,7 @@ export function FeedFind({
   countSlot,
   approached,
 }: FeedFindProps) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const { marketCurrency } = useShell();
   const { find, dropped, rewrite } = address;
   const change = useFindChange(address);
@@ -176,6 +176,7 @@ export function FeedFind({
       currency: t("find.currency"),
       period: t("find.period"),
       photos: t("find.photosOnly"),
+      here: place === null ? null : tv("find.area.onlyHereRow", { place }),
       periodName: (period) => {
         const key = ownValue(PERIOD_NAME, period);
         return key === undefined ? period : t(key);
@@ -205,6 +206,7 @@ export function FeedFind({
     <>
       <FindParts
         testid="find"
+        {...(parts.here === undefined ? {} : { here: parts.here })}
         rows={parts.rows}
         {...(parts.price === undefined ? {} : { price: parts.price })}
         photos={parts.photos}
@@ -245,7 +247,9 @@ export function FeedFind({
           {t("find.dropped")}
         </p>
       ) : null}
-      <AreaLine place={place} here={find.here} onHere={(here) => address.show({ ...find, here })} />
+      {/* Only for a find in the address: a plain list draws no area line, so nothing moves when a
+          button is first touched (ruling 4). */}
+      {findQuery(find) === "" ? null : <AreaLine place={place} here={find.here} />}
       <FindStates
         address={address}
         place={place}

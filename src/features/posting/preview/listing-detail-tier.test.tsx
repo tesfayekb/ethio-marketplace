@@ -17,6 +17,8 @@ vi.mock("@/i18n", async (original) => ({
     entities: { map: {}, lang: "en" },
   }),
 }));
+// The viewing market: none chosen, so no approximate price is offered here (APX-1, APX-6 own it).
+vi.mock("@/components/shell-context", () => ({ useShell: () => ({ marketCurrency: null }) }));
 vi.mock("@/components/shell/location-data", async (original) => ({
   ...(await original<typeof import("@/components/shell/location-data")>()),
   useCountryTree: vi.fn(() => ({ loadedCountry: null, nodes: [] })),

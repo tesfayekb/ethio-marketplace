@@ -3,7 +3,14 @@ import { describe, expect, it, vi } from "vitest";
 import type { FindFiltersAnswer } from "@/lib/schemas/find-reads";
 
 import { EMPTY_FIND, findSearch, parseFind, type FindSpec } from "./find-spec";
-import { findDraft, findOfDraft, findRows, findWord, type FindRowsInput } from "./find-rows";
+import {
+  findDraft,
+  findOfDraft,
+  findRowList,
+  findRows,
+  type FindRowsInput,
+  findWord,
+} from "./find-rows";
 
 /**
  * L5A2 — FWIR-6…FWIR-9: the panel's rows from the filters' answer, and the draft as a find. The
@@ -45,6 +52,7 @@ const WORDS: FindRowsInput["labels"] = {
   currency: "Currency",
   period: "Price period",
   photos: "With photos only",
+  here: null,
   periodName: (period) => `per ${period}`,
 };
 
@@ -238,6 +246,39 @@ describe("the panel's rows and its draft (L5A2)", () => {
     expect(findOfDraft({ [fuel.id]: "diesel", [parts.photos.id]: "yes" }, again, shown)).toEqual(
       shown,
     );
+  });
+
+  it("FARE-5 with a place chosen the first row is the Only-here switch, named by the page with the place; it holds the find's value, writes a whole find and is the draft's; with no place there is no such row", () => {
+    const named = { ...WORDS, here: "Only in Scratchville" };
+    const off = rowsOf({ labels: named });
+    const row = off.parts.here;
+    if (row === undefined) throw new Error("FARE-5 row");
+    expect(findRowList(off.parts)[0]).toBe(row);
+    expect(row).toMatchObject({
+      id: "find-area-here",
+      chipKey: "here",
+      kind: "switch",
+      name: "Only in Scratchville",
+      value: false,
+    });
+    row.onChange(true);
+    expect(off.onFind).toHaveBeenLastCalledWith({ ...EMPTY_FIND, here: true });
+    const on = rowsOf({ labels: named, find: { ...EMPTY_FIND, here: true, photos: true } });
+    expect(on.parts.here?.value).toBe(true);
+    on.parts.here?.clear();
+    expect(on.onFind).toHaveBeenLastCalledWith({ ...EMPTY_FIND, here: false, photos: true });
+    // The draft holds the row, and Show's draft writes it; a draft without it keeps the find's.
+    expect(findDraft(on.parts)[row.id]).toBe(true);
+    expect(findOfDraft({ [row.id]: false }, on.parts, { ...EMPTY_FIND, here: true }).here).toBe(
+      false,
+    );
+    expect(findOfDraft({ [row.id]: true }, off.parts, EMPTY_FIND).here).toBe(true);
+    expect(findOfDraft({}, on.parts, { ...EMPTY_FIND, here: true }).here).toBe(true);
+    // No place: no row, in the parts or in the list, and the draft never touches the find's.
+    const none = rowsOf({ find: { ...EMPTY_FIND, here: true } }).parts;
+    expect(none.here).toBeUndefined();
+    expect(findRowList(none).map((entry) => entry.id)).not.toContain(row.id);
+    expect(findOfDraft({ [row.id]: false }, none, { ...EMPTY_FIND, here: true }).here).toBe(true);
   });
 
   it("FWIR-8 a category with no curated filter draws the price and photos alone; no price when the answer has none or no currency is offered", () => {

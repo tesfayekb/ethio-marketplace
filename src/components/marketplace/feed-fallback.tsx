@@ -24,10 +24,10 @@ const HEADING_ROW = "h-11";
 const CHIPS_ROW = `mt-2 ${FIND_ROW_HEIGHT}`;
 /**
  * The area line (area-line.tsx) as measured with its English sentence and a one-word place: two
- * lines over its switch row on a phone, three lines beside the switch from md, one row from lg.
- * The sentence wraps by the place's name and the language, so this is the usual box, not a promise.
+ * lines of its text on a phone, one from md. The sentence wraps by the place's name and the
+ * language, so this is the usual box, not a promise.
  */
-const AREA_ROW = "mt-2 h-21 md:h-15 lg:h-11 lg:pointer-fine:h-9";
+const AREA_ROW = "mt-2 h-10 md:h-5";
 
 /**
  * INC-945 — the feed's place while its first page streams: the first row of cards in the
@@ -38,18 +38,22 @@ const AREA_ROW = "mt-2 h-21 md:h-15 lg:h-11 lg:pointer-fine:h-9";
  * plain empty boxes of those rows' heights. `part="find"` is the place of the find bar's
  * on-demand part instead (feed-find-bar.tsx): empty boxes for the rows that part will draw — the
  * chips' when the find narrows the list, the area line's when a place is chosen — and nothing
- * when it will draw neither.
+ * when it will draw neither. `part="line"` is one line of the caller's own text, empty: the place
+ * of a line that arrives at a press (the ad's approximate price, listing-detail.tsx).
  */
 export function FeedFallback({
   part = "feed",
   chips = false,
   area = false,
 }: {
-  part?: "feed" | "find";
+  part?: "feed" | "find" | "line";
   chips?: boolean;
   area?: boolean;
 }) {
   const { t } = useI18n();
+  if (part === "line") {
+    return <div data-testid="held-line" aria-hidden="true" className="h-[1lh] min-w-0" />;
+  }
   if (part === "find") {
     return (
       <>

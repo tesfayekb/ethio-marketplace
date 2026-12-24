@@ -39,6 +39,7 @@ const SortSheet = resilientLazy<Parameters<typeof SortSheetPart>[0]>(
  */
 export function FindParts({
   testid,
+  here,
   rows,
   price,
   photos,
@@ -54,6 +55,8 @@ export function FindParts({
   countSlot,
 }: {
   testid: string;
+  /** "Only in <place>": the sheet's first row and, when on, the first chip; absent with no place. */
+  here?: TableSwitchFilter;
   rows: readonly TableFilter[];
   price?: Extract<TableFilter, { kind: "price" }>;
   photos: TableSwitchFilter;
@@ -74,7 +77,12 @@ export function FindParts({
   const [met, setMet] = useState({ filters: sheet === "filters", sort: sheet === "sort" });
   if (sheet !== null && !met[sheet]) setMet({ ...met, [sheet]: true });
   const named = place !== undefined && place !== null;
-  const filters = [...rows, ...(price === undefined ? [] : [price]), photos];
+  const filters = [
+    ...(here === undefined ? [] : [here]),
+    ...rows,
+    ...(price === undefined ? [] : [price]),
+    photos,
+  ];
   const line =
     count.state === "ready" ? (
       <p data-testid={`${testid}-count`} className="ms-auto text-sm text-muted-foreground">
@@ -102,6 +110,7 @@ export function FindParts({
             testid={`${testid}-filter-sheet`}
             open={sheet === "filters"}
             onOpenChange={(open) => onSheet(open ? "filters" : null)}
+            {...(here === undefined ? {} : { here })}
             rows={rows}
             {...(price === undefined ? {} : { price })}
             photos={photos}

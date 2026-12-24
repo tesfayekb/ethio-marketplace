@@ -168,7 +168,7 @@ beforeEach(() => {
 });
 
 describe("L5A2 the feed reads the address's find", () => {
-  it("FWIR-25 the feed hands the address's find to its read and to its held first page, and draws the bar between the heading and the list, the area line inside it; an unknown category draws neither uf:S1.23 uf:S1.35", async () => {
+  it("FWIR-25 the feed hands the address's find to its read and to its held first page, and draws the bar between the heading and the list, the area line inside it; an unknown category draws neither uf:S1.23 uf:S1.41", async () => {
     const find = { sort: "new", here: true, photos: true, filters: [] };
     findAddress.value.find = find;
     shell.value.locationPath = [
@@ -189,9 +189,18 @@ describe("L5A2 the feed reads the address's find", () => {
     );
     expect(order).toEqual(["feed-heading", "feed-find", "find-area"]);
     expect(screen.getByTestId("feed-find")).toContainElement(screen.getByTestId("find-area"));
-    // The area line's switch writes the find with "only here" turned, through the address.
-    fireEvent.click(screen.getByRole("switch", { name: en["find.area.onlyHere"] }));
-    expect(findAddress.value.show).toHaveBeenCalledWith({ ...find, here: false });
+    // Only here is a chip of the bar, named with the place; its remove writes the address.
+    expect(screen.getByTestId("find-area-line")).toHaveTextContent(
+      en["find.area.only"].replace("{place}", "Scratch place"),
+    );
+    fireEvent.click(
+      screen.getByRole("button", {
+        name: `${en["prim.table.removeFilter"]} — ${en["find.area.onlyHereRow"].replace("{place}", "Scratch place")}`,
+      }),
+    );
+    await vi.waitFor(() =>
+      expect(findAddress.value.show).toHaveBeenCalledWith({ ...find, here: false }),
+    );
     view.unmount();
     shell.value.categoryLookup = "missing";
     render(<Feed />);

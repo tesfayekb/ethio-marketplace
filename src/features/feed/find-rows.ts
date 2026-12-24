@@ -51,6 +51,8 @@ export type FindRow = Extract<TableFilter, { kind: "select" | "switch" | "range"
 
 /** The parts a find bar takes, as the find holds them. */
 export interface FindRows {
+  /** "Only in <place>": the panel's first row; absent while no place is chosen. */
+  here?: TableSwitchFilter;
   rows: FindRow[];
   /** Absent when the category has no price or no currency is offered. */
   price?: PriceRow;
@@ -71,6 +73,8 @@ export interface FindRowsInput {
     currency: string;
     period: string;
     photos: string;
+    /** "Only in <place>", the chosen place already in it; null while no place is chosen. */
+    here: string | null;
     periodName: (period: string) => string;
   };
   /** Said with the whole new find when a row or a chip changes it. */
@@ -84,6 +88,8 @@ const YES = "yes";
 
 const PRICE_ID = "find-price";
 const PHOTOS_ID = "find-photos";
+/** The "Only here" switch's id, kept from the area line it first stood in (C9). */
+const HERE_ID = "find-area-here";
 const rowId = (key: string) => `find-f-${key}`;
 
 /** A number as a box holds it. */
@@ -198,9 +204,10 @@ function periodsOpen(panel: FindFiltersAnswer): boolean {
 }
 
 /**
- * The rows of a find's bar and panel: the answer's filters in the answer's order, then the price
- * when the answer's price is enabled and a currency is offered, then "With photos only". A
- * category with no curated filter draws the price and photos alone.
+ * The rows of a find's bar and panel: "Only in <place>" first when a place is chosen (ruling 4),
+ * then the answer's filters in the answer's order, then the price when the answer's price is
+ * enabled and a currency is offered, then "With photos only". A category with no curated filter
+ * draws the price and photos alone.
  */
 export function findRows(input: FindRowsInput): FindRows {
   const { panel, find, currencies, labels, onFind } = input;
@@ -209,6 +216,21 @@ export function findRows(input: FindRowsInput): FindRows {
     const row = rowOf(filter, input);
     return row === null ? [] : [row];
   });
+  const here: TableSwitchFilter | undefined =
+    labels.here === null
+      ? undefined
+      : {
+          id: HERE_ID,
+          chipKey: "here",
+          name: labels.here,
+          kind: "switch",
+          kept: false,
+          value: find.here,
+          onChange: (on) => onFind({ ...find, here: on }),
+          clear: () => onFind({ ...find, here: false }),
+          changed,
+        };
+  const area = here === undefined ? {} : { here };
   const photos: TableSwitchFilter = {
     id: PHOTOS_ID,
     chipKey: "photos",
@@ -225,7 +247,7 @@ export function findRows(input: FindRowsInput): FindRows {
     find.price === undefined || currencies.includes(find.price.currency)
       ? currencies
       : [...currencies, find.price.currency];
-  if (!panel.price.enabled || offered.length === 0) return { rows, photos };
+  if (!panel.price.enabled || offered.length === 0) return { ...area, rows, photos };
   const periods = periodsOpen(panel);
   const value: TablePriceValue = {
     min: boxText(find.price?.min),
@@ -255,13 +277,22 @@ export function findRows(input: FindRowsInput): FindRows {
     clear: () => onFind(withPrice(find, undefined)),
     changed,
   };
-  return { rows, price, photos };
+  return { ...area, rows, price, photos };
+}
+
+/** The parts' rows in the order they are drawn: the area's, the category's, the price, photos. */
+export function findRowList(parts: FindRows): TableFilter[] {
+  return [
+    ...(parts.here === undefined ? [] : [parts.here]),
+    ...parts.rows,
+    ...(parts.price === undefined ? [] : [parts.price]),
+    parts.photos,
+  ];
 }
 
 /** The rows' values by row id: the draft a sheet opens with. */
 export function findDraft(parts: FindRows): FilterDraftValues {
-  const all = [...parts.rows, ...(parts.price === undefined ? [] : [parts.price]), parts.photos];
-  return Object.fromEntries(all.map((row) => [row.id, row.value]));
+  return Object.fromEntries(findRowList(parts).map((row) => [row.id, row.value]));
 }
 
 const isList = (value: unknown): value is readonly string[] => Array.isArray(value);
@@ -271,8 +302,8 @@ const isPrice = (value: unknown): value is TablePriceValue => isBoxes(value) && 
 
 /**
  * A sheet's draft as a find: the rows' values by row id (what Show hands over), read against the
- * rows the sheet drew. The find's words, order and "only here" are not the panel's and are kept;
- * a row the draft does not hold keeps the find's own value; a box that does not read asks nothing.
+ * rows the sheet drew. The find's words and order are not the panel's and are kept; a row the
+ * draft does not hold keeps the find's own value; a box that does not read asks nothing.
  */
 export function findOfDraft(values: FilterDraftValues, parts: FindRows, find: FindSpec): FindSpec {
   let next = find;
@@ -299,5 +330,7 @@ export function findOfDraft(values: FilterDraftValues, parts: FindRows, find: Fi
   }
   const photos = ownValue<unknown>(values, parts.photos.id);
   if (typeof photos === "boolean") next = { ...next, photos };
+  const here = parts.here === undefined ? undefined : ownValue<unknown>(values, parts.here.id);
+  if (typeof here === "boolean") next = { ...next, here };
   return next;
 }

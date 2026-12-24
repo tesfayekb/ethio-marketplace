@@ -2,6 +2,7 @@ import { Suspense, useCallback, useEffect, useState } from "react";
 
 import { StringsLayerGate } from "@/components/shell/strings-layer-gate";
 import { activeCount, holdsFind, narrows } from "@/features/feed/find-address";
+import { findQuery } from "@/features/feed/find-spec";
 import { useStringsLayers, type StringsLayer } from "@/i18n";
 import { resilientLazy } from "@/lib/resilient-lazy";
 
@@ -15,7 +16,14 @@ const NO_LAYER: readonly StringsLayer[] = [];
 
 /** The on-demand part's place while it downloads and when it cannot: the rows it will draw. */
 function FindRestBox({ address, place }: Pick<FeedFindProps, "address" | "place">) {
-  return <FeedFallback part="find" chips={narrows(address.find)} area={place !== null} />;
+  const { find } = address;
+  return (
+    <FeedFallback
+      part="find"
+      chips={narrows(find) || (find.here && place !== null)}
+      area={place !== null && findQuery(find) !== ""}
+    />
+  );
 }
 
 // Everything of the bar but its two buttons, in one part: the chips, the results line, the area

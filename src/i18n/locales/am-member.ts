@@ -1135,5 +1135,5 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "find.price.ownOnly": "እያንዳንዱ ማስታወቂያ በራሱ ገንዘብ ብቻ ይወዳደራል",
   "find.area.nearby": "በ{place} እና በአቅራቢያው ያሉ ማስታወቂያዎች እየታዩ ነው። አካባቢውን ከላይ ይቀይሩ።",
   "find.area.only": "በ{place} ብቻ ያሉ ማስታወቂያዎች እየታዩ ነው።",
-  "find.area.onlyHere": "እዚህ ብቻ",
+  "find.area.onlyHereRow": "በ{place} ብቻ",
 };
