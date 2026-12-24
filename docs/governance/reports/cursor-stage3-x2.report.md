@@ -4,7 +4,7 @@ Base: de4b60884 (the brief's; the lane was cut from dev `a346ae6dc`, Departures)
 
 Review: READY · 0 BLOCKER · 1 MAJOR · 11 MINOR · on 98697ac · tree c0e22e641ae146c4b1255b2cd35f9f63f8ff066c
 
-Review: READY · 0 BLOCKER · 1 MAJOR · 12 MINOR · on 93ab1f3 · tree 1ae85273f9f0416560e6e167ec914c235c7e5a53
+Review: NOT READY · 1 BLOCKER · 1 MAJOR · 11 MINOR · on 93ab1f3 · tree 1ae85273f9f0416560e6e167ec914c235c7e5a53
 
 CI for the final commit: no run: #257 conflicts with dev (ruling 2, point 8).
 
@@ -825,8 +825,8 @@ NOT RUN: the same 29 steps section 5 names, for the same reasons.
 - The merge resolved one file by hand, `scripts/route-budgets.mjs` (`git show --remerge-diff af34f9d2a`).
 - The self-review read this ruling's diff and that resolution, not the whole lane again.
 
-**Findings of the review.** The new MINOR: file 14's mark `20261224031300` was already behind the clock at its commit (rule 30, THE MARK'S VALUE). The ruling fixes the file's bytes, so it stands. Its pre-check refuses an apply where a mark at or past it is recorded. MAJOR 1 (the case mails' words, LX2) stands.
+**Findings of the review.** Correction: the report pushed in `7ba6eddc0` listed file 14's mark as a MINOR and said READY. It is a BLOCKER: ethio-staging records `20261224180000`, so the file's pre-check refuses it there (`cursor-stage3-x2.stop-4.md`). MAJOR 1 (the case mails' words, LX2) stands.
 
 **Limits.** The nine edited tests and `ASF-3`'s page walk have not run in a browser (no owed run); CI is their first run. The serial lane's tests did not run on `df255d3f5`. Run 51605678420 names three `screening-start … refused transport` messages off the server-error census's list, in lanes 1, 11, 15, 16 and repeat; non-gating, none in a failed test's log (ruling 3).
 
-**CI.** Base (dev `efa16aa1f`): **SUCCESS**, run 51625308667. Branch before this push (`df255d3f5`): **FAILURE**, run 51605678420, answered by this ruling. This push: not yet run.
+**CI.** Base (dev `efa16aa1f`): **SUCCESS**, run 51625308667. Branch before this push (`df255d3f5`): **FAILURE**, run 51605678420, answered by this ruling. This push (`7ba6eddc0`): **FAILURE**, run 51631855765, one job: the staging preflight, `STAGING BEHIND: apply 20261223231300_…`. 45 checks passed and 2 were skipped; the 16 numbered lanes, smoke, e-mail, webkit and repeat all passed. One test passed on retry: `AG-1`, `mobile-360` (INC-1382). This run's server-error census was not read. Dev moved during the run to `744aacc9c` (#260); `git merge-tree` names no conflict.
