@@ -32,6 +32,15 @@ const state = vi.hoisted(() => ({
   logs: [] as string[],
   /** The messages' minute work (cursor-stage3-x1): what its two count doors answer, and the step that fails. */
   minute: { reminded: 2, speeds: 3, fails: null as null | "review" | "remind" | "speed" },
+  /** The cases' and the age rule's minute work: the rpc names made before each of its calls. */
+  cases: [] as string[][],
+}));
+
+// the cases' and the age rule's minute work has its own tests (case-minute.test.ts): here it is a counted step
+vi.mock("@/server/jobs/case-minute", () => ({
+  caseMinuteWork: async () => {
+    state.cases.push(state.rpc.map((call) => call.name));
+  },
 }));
 
 vi.mock("@/server/supabase/user-client", async (importOriginal) => ({
@@ -458,7 +467,22 @@ describe("the judge at once of a message (MJW-7 to MJW-10)", () => {
  * Cursor stage 3 x1 (contracts 4, 6 and 8) — THE MESSAGES' MINUTE WORK under the screening run's lease,
  * MMW-1 to MMW-3. The review of reports is a counted step here (report-review.test.ts judges it).
  */
-describe("the messages' minute work (MMW-1 to MMW-3)", () => {
+describe("the messages' minute work (MMW-1 to MMW-4)", () => {
+  it("MMW-4 the cases' and the age rule's work runs once, after the reply speeds, still inside the lease; a step that failed before it stops it", async () => {
+    state.cases.length = 0;
+    state.claims.push([CLEAN_JOB]);
+    await run();
+    expect(state.cases).toHaveLength(1);
+    expect(state.cases[0]?.at(-1)).toBe("reply_speed_run");
+    expect(state.cases[0]).not.toContain("job_lease_release");
+
+    state.cases.length = 0;
+    state.minute.fails = "speed";
+    state.claims.push([CLEAN_JOB]);
+    expect(await run()).toMatchObject({ outcome: "failed" });
+    expect(state.cases).toEqual([]);
+  });
+
   it("MMW-1 after the pipeline's own work, inside the lease: the review (judges open), the reminders, the reply speeds", async () => {
     state.claims.push([CLEAN_JOB]);
     const result = await run();

@@ -298,6 +298,8 @@ export const ROUTE_PERMISSIONS = {
   "/api/map/tiles": { GET: null, POST: null },
   "/api/media/photo-links": { POST: null },
   "/api/messages/send": { POST: null },
+  "/api/public/contact": { POST: null },
+  "/api/public/contact/confirm": { GET: null, POST: null },
   "/api/public/jobs/$job": { POST: null },
   "/api/public/mail-events": { POST: null },
   "/api/public/unsubscribe": { GET: null, POST: null },

@@ -96,8 +96,13 @@ function filled(word: string, facts: RenderInput["facts"], escape: boolean): Wor
   return first === undefined ? { ok: true, value } : { ok: false, missing: first };
 }
 
+/** A mail's text without control characters and without space at its ends. */
+export function mailClean(text: string): string {
+  return text.replace(CONTROL, "").trim();
+}
+
 /** Paragraphs for a blank line, a line break for a single one; every character escaped. */
-function htmlParagraphs(text: string): string {
+export function htmlParagraphs(text: string): string {
   return text
     .replace(/\r\n?/g, "\n")
     .split(/\n{2,}/)
@@ -134,7 +139,7 @@ export function renderMail(input: RenderInput): RenderedMail | Missing {
   const bodyHtml = filled(bodyWord.value, facts, true);
   if (!bodyHtml.ok) return { missing: bodyHtml.missing };
 
-  const clean = (text: string) => text.replace(CONTROL, "").trim();
+  const clean = mailClean;
   const subject = clean(subjectText.value).replace(/\s*[\r\n]+\s*/g, " ");
   if (subject === "") return { missing: `mail.${event}.subject` };
   const operator = clean(input.footer.operator);

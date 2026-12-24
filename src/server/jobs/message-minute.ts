@@ -1,3 +1,4 @@
+import { caseMinuteWork } from "@/server/jobs/case-minute";
 import type { JobRun } from "@/server/jobs/job-core";
 import { log } from "@/server/log";
 import { reviewReports } from "@/server/messages/report-review";
@@ -15,7 +16,8 @@ import { reviewReports } from "@/server/messages/report-review";
  *   3  `reply_speed_run` — the typical reply time of the sellers `reply_speed_due` names, refreshed
  *      (contract 6): the sellers of conversations with a message delivered since the newest stored
  *      figure, and at most 500 sellers whose stored figure is over a day old, oldest first; never
- *      every seller.
+ *      every seller;
+ *   4  `caseMinuteWork` — the cases' and the age rule's minute work (cursor-stage3-x2, case-minute.ts).
  *
  * Both functions are the service role's own and answer a count. A failure of any step THROWS: the run
  * fails loudly with the counts the pipeline had made (`runLeasedJob`), and the work repeats next
@@ -41,4 +43,5 @@ export async function messageMinuteWork(run: JobRun, judges: { open: boolean }):
   log.info(
     `[message-minute] reports confirmed ${reports.confirmed} cleared ${reports.cleared} staff ${reports.staff} pending ${reports.pending} unchanged ${reports.unchanged}; reminded ${reminded}; reply speeds ${speeds}`,
   );
+  await caseMinuteWork(run);
 }

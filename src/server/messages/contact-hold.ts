@@ -22,7 +22,9 @@ import { hideContact, holdsContact } from "./rules";
  *     and never to a seller's (DEC-710).
  *
  * The other side is read only when the sender is a party of the conversation it names, or from the
- * ad it names; a way in that names nobody the sender may write to reads nothing more, and the store
+ * ad it names; it is the parties of the OTHER ROLE (cursor-stage3-x2: a shop's side holds several
+ * people, so a member never reads a colleague as the other side). A way in that names nobody the
+ * sender may write to reads nothing more, and the store
  * answers it as it always did. Every read is a read: nothing here writes, spends a dial or sends.
  * A database failure or an answer out of shape THROWS (the route mechanism's outer catch answers
  * its one typed server error): a message is never stored unhidden because a strike could not be read.
@@ -45,7 +47,7 @@ export type ContactWay = {
 /** The one thing read of a person's standing here: the live strikes of the messaging track (DEC-711). */
 const StandingAnswer = z.object({ messaging: z.object({ strikes: z.number().int().min(0) }) });
 
-const PartyRows = z.array(z.object({ user_id: uuid }));
+const PartyRows = z.array(z.object({ user_id: uuid, role: z.enum(["buyer", "seller"]) }));
 const SellerRow = z.object({ seller_id: uuid }).nullable();
 
 /** Whether `person` carries a live strike on the messaging track. */
@@ -57,20 +59,21 @@ async function carriesStrike(service: Admin, person: string): Promise<boolean> {
   return answer.data.messaging.strikes > 0;
 }
 
-/** The person the sender writes to: the other party of the conversation, or the ad's seller; else null. */
-async function otherSide(service: Admin, way: ContactWay): Promise<string | null> {
+/** The people the sender writes to: the parties of the other role, or the ad's seller; else nobody. */
+async function otherSide(service: Admin, way: ContactWay): Promise<string[]> {
   if (way.conversation !== null) {
     const { data, error } = await service
       .from("conversation_parties")
-      .select("user_id")
+      .select("user_id, role")
       .eq("conversation_id", way.conversation);
     if (error) throw new Error(`conversation_parties: ${error.message}`);
     const parsed = PartyRows.safeParse(data);
     if (!parsed.success) throw new Error("conversation_parties: answer out of shape");
-    if (!parsed.data.some((row) => row.user_id === way.sender)) return null;
-    return parsed.data.find((row) => row.user_id !== way.sender)?.user_id ?? null;
+    const own = parsed.data.find((row) => row.user_id === way.sender);
+    if (own === undefined) return [];
+    return parsed.data.filter((row) => row.role !== own.role).map((row) => row.user_id);
   }
-  if (way.listing === null) return null;
+  if (way.listing === null) return [];
   const { data, error } = await service
     .from("listings")
     .select("seller_id")
@@ -80,15 +83,16 @@ async function otherSide(service: Admin, way: ContactWay): Promise<string | null
   const parsed = SellerRow.safeParse(data);
   if (!parsed.success) throw new Error("listings: answer out of shape");
   return parsed.data === null || parsed.data.seller_id === way.sender
-    ? null
-    : parsed.data.seller_id;
+    ? []
+    : [parsed.data.seller_id];
 }
 
 /** The text the store is to keep: as it came, or with each phone number and e-mail address hidden. */
 export async function textToStore(service: Admin, way: ContactWay): Promise<string> {
   if (!holdsContact(way.text)) return way.text;
   if (await carriesStrike(service, way.sender)) return hideContact(way.text);
-  const other = await otherSide(service, way);
-  if (other !== null && (await carriesStrike(service, other))) return hideContact(way.text);
+  for (const other of await otherSide(service, way)) {
+    if (await carriesStrike(service, other)) return hideContact(way.text);
+  }
   return way.text;
 }

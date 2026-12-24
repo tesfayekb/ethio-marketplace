@@ -1,12 +1,1 @@
 
-age_words_done | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-age_words_next | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-case_address_confirm | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-case_contact_mailed | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-case_contact_open | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-case_mail_claim | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-case_mail_record | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-minor_appeal_claim | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-minor_appeal_record | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-minor_check_claim | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31
-minor_check_record | its caller is STEP 5's server file, written after this migration's stop (cursor-stage3-x2) | 2027-03-31

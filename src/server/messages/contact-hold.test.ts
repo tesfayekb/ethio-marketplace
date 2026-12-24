@@ -29,6 +29,8 @@ const world = {
   /** The live strikes of the posting track, by person. */
   posting: new Map<string, number>(),
   parties: new Map<string, string[]>(),
+  /** A party's role where a test sets one; else the sender is the buyer and the rest are sellers. */
+  roles: new Map<string, "buyer" | "seller">(),
   sellers: new Map<string, string>(),
   reads: [] as string[],
   failure: null as { message: string } | null,
@@ -59,7 +61,10 @@ vi.mock("@/integrations/supabase/client.server", () => ({
       select: () => ({
         eq: (_column: string, value: string) => {
           world.reads.push(`from ${table}`);
-          const rows = (world.parties.get(value) ?? []).map((user_id) => ({ user_id }));
+          const rows = (world.parties.get(value) ?? []).map((user_id) => ({
+            user_id,
+            role: world.roles.get(user_id) ?? (user_id === SENDER ? "buyer" : "seller"),
+          }));
           const seller = world.sellers.get(value);
           return Object.assign(Promise.resolve({ data: rows, error: null }), {
             maybeSingle: () =>
@@ -89,6 +94,7 @@ beforeEach(() => {
   world.strikes = new Map();
   world.posting = new Map();
   world.parties = new Map([[CONVERSATION, [SENDER, OTHER]]]);
+  world.roles = new Map();
   world.sellers = new Map([[LISTING, OTHER]]);
   world.reads = [];
   world.failure = null;
@@ -229,6 +235,31 @@ describe("the rules module under a strike (contract 2)", () => {
         "standing_state: answer out of shape",
       );
     }
+  });
+
+  it("STA-10 the other side is read by its role: a buyer's detail is hidden when any person on the seller's side is struck, and a shop member never reads a colleague as the other side", async () => {
+    const colleague = randomUUID();
+    const buyer = randomUUID();
+    // the sender is the buyer: the second seller-side person carries the strike
+    world.parties.set(CONVERSATION, [SENDER, OTHER, colleague]);
+    world.strikes.set(colleague, 1);
+    expect(await textToStore(supabaseAdmin, way())).toBe(`Call me on ${MARKS.phone} tonight`);
+    // the sender is a member of the shop: the colleague is on their own side, the buyer is the other
+    world.reads = [];
+    world.parties.set(CONVERSATION, [colleague, SENDER, buyer]);
+    world.roles = new Map([
+      [SENDER, "seller"],
+      [colleague, "seller"],
+      [buyer, "buyer"],
+    ]);
+    expect(await textToStore(supabaseAdmin, way())).toBe(`Call me on ${PHONE} tonight`);
+    expect(world.reads).toEqual([
+      "rpc standing_state sender",
+      "from conversation_parties",
+      "rpc standing_state other",
+    ]);
+    world.strikes.set(buyer, 1);
+    expect(await textToStore(supabaseAdmin, way())).toBe(`Call me on ${MARKS.phone} tonight`);
   });
 
   it("STA-9 a posting strike alone replaces nothing, on either side, and a messaging strike beside it still does", async () => {

@@ -193,6 +193,13 @@ export const DIALS = {
    * seconds); the route counts it, no door does; change one, change the other.
    */
   mailUnsubscribe: { action: "mail:unsubscribe", limit: { fallback: 30 }, windowSeconds: 3600 },
+  /**
+   * cursor-stage3-x2 (contract 5) — src/routes/api/public/contact.ts, both after the parse: the
+   * contact intake per network address (declared on the route) and, signed out, per typed address
+   * (spent by the handler). The route counts them; no door does.
+   */
+  contactNetwork: { action: "contact:network", limit: { fallback: 3 }, windowSeconds: 3600 },
+  contactAddress: { action: "contact:address", limit: { fallback: 3 }, windowSeconds: 3600 },
   /** INC-951 3b (D1 M5a) — counted by the doors (rate_gate), equal to their rate_dials rows. */
   /** listing photo allow/review, admin edit and move — one decision every 6 seconds for an hour. */
   /** INC-951 3c (D1 M6a) — staff settings and catalogue saves, one every 6 seconds for an hour. */

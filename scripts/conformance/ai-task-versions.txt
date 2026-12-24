@@ -8,6 +8,10 @@ ad_translation | 1 | 2a58f35046387e59b69b027cc3a47c82d8bda4af696c80620c6a9b14802
 background_removal | 1 | b8478fd9fcf5816cb9328993540f220fc3c3c345720985715d0fa1825744eff4
 category_icon | 1 | 6b3f4bc756b32da186aff5d162ed3f4986d9a7f1d57848f555ffba3d09728c95
 category_image | 1 | 87396bb8c79a781957c8a94af411cebcaa85ca4fc4fb6942665bf59bcff219bc
+desk_answer | 1 | 2dcafbf4e40fafcbc46f22af5f150ca9662071c98adee27cfe1c9f78a55154aa
+desk_sort | 1 | f7864c0dc0799d8e3bb4ad1bd30c43736b3d39caf0d950e794fb6c15f92d6019
+minor_appeal | 1 | b66a09b4ed568c6be7537b03ae4fcf3d50b4bf117dde3f6a2bebea2e92b6ae52
+minor_check | 1 | 8e7e498d34cad990e3586f3e328c615d109beec6b421358b2e53c517a08bcc42
 name_check | 1 | 31b0b3a9fe6d52127b3f2e99ece9254cf7ec038c3af31ef8c423b13393a045d1
 photo_screen | 1 | 951dc0853fdadb3bcbceda5cc4f1238113b66a89e6d8d6b3dda61c221ef231dd
 screening_first | 4 | be92d0f6490a6edd530edafbf87269c4ef647171ca09961f74fdc6eb007ccc1c
