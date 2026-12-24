@@ -664,6 +664,7 @@ A14.24 | - | Term list file import: Import file shown only when its door may be 
 A14.25 | - | Term list file import refused before any call: not a term list CSV, no entries, over the limit, a line of more than four cells by its entry's number (kit-import.tsx, kit-file.ts)
 A14.26 | - | Term list file import result: added, changed and unchanged; each refused entry by its number with its reason; the refused entries not listed counted; the list read again; the file forgotten (kit-import.tsx, kit-service.ts)
 A14.27 | - | Term list file import whole-call refusals (over the limit, a file not sent as entries, the language, the base language, permission) and a failed call with Import again for the same file (kit-import.tsx)
+A14.28 | NXC-1,NXC-2,NXC-3,NXC-4,NXC-5 | AI translate with context: the bar and a name row's button say when the names' context is being read, could not be read (the failure notice with Retry) or cannot be read by the role, and nothing is sent then; an interface text travels with its note and with where it is used
 screen A15 | /admin/legal | Screen A15 — Legal: `admin.legal.tsx` → admin/legal/legal-page.tsx (P), legal-facts-card.tsx (C)
 A15.1 | LGA-1,LGA-10,LGA-15,LGA-2 | Documents by kind and country; status, metadata, unaccepted count (P:95-203, :323-406)
 A15.2 | LGA-10,LGA-21 | Read in place, view, history list (P:204-291)

@@ -35,6 +35,7 @@ import { useSettling } from "@/lib/use-settling";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { AiBulkBar } from "./ai-bulk-bar";
 import { ApproveAllBar } from "./approve-bar";
+import { uiItemOf } from "./bulk-collect";
 import { DataScope } from "./data-scope";
 import { HistoryDrawer } from "./history-drawer";
 import { KitScope } from "./kit-scope";
@@ -1032,10 +1033,8 @@ export function StringEditor({
             disabled={ai.isPending || row.sourceValue === null}
             onClick={() =>
               run(async () => {
-                const result = await ai.mutateAsync([
-                  // U4i ① — the note rides along to the provider boundary.
-                  { key: row.key, source: row.sourceValue ?? "", context: row.context },
-                ]);
+                // U4i ①, lane LRT — the note and the screens ride along, through the one maker.
+                const result = await ai.mutateAsync([uiItemOf(row, usedOn)]);
                 const failure = result.failed[0];
                 // F4 — a per-item refusal is an ERROR here, never a quiet no-op.
                 if (failure) throw new Error(failure.reason);

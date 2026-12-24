@@ -1,7 +1,7 @@
 import { offered } from "@/i18n/read-with-values";
 import { Sparkles } from "lucide-react";
 import { PanelHeader, PanelBody, PanelFooter } from "@/components/ui/dialog-parts-facade";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 
 import {
@@ -14,12 +14,20 @@ import {
 } from "@/components/ui/alert-dialog";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
+import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
 import { readFailed } from "@/lib/reader-failure";
 
-import { collectEntities, collectUi, type UsageMap } from "./bulk-collect";
+import {
+  NameContextRefused,
+  collectEntities,
+  collectUi,
+  nameItemMaker,
+  type UsageMap,
+} from "./bulk-collect";
 import { addToTally, emptyTally, type PressTally } from "./press-outcomes";
 import { PressOutcomesSummary } from "./press-outcomes-summary";
 import {
@@ -106,6 +114,16 @@ export function AiBulkBar({
   } | null>(null);
   const [errorKey, setErrorKey] = useState<MessageKey | null>(null);
   const [errorDetail, setErrorDetail] = useState<string | null>(null);
+  /**
+   * Lane LRT — the names' context of a content run: being read (the button waits), not readable
+   * (the one notice with Retry) or not allowed to this role (its own sentence). Nothing is sent
+   * in the last two: a name never travels on bare words.
+   */
+  const { mayCall } = useMayCall();
+  const client = useQueryClient();
+  const [context, setContext] = useState<
+    { state: "idle" | "reading" | "refused" } | { state: "failed"; error: unknown }
+  >({ state: "idle" });
 
   /**
    * INC-287 — the filter scopes BOTH sweeps. The Data tab's search is the
@@ -140,11 +158,36 @@ export function AiBulkBar({
     setSummary(null);
     setErrorKey(null);
     setErrorDetail(null);
+    setContext({ state: "idle" });
 
-    const items =
-      scope === "entity"
-        ? await collectEntities(lang, search)
-        : await collectUi(lang, search, usage);
+    let unread = false;
+    const makerFor = async (kinds: Parameters<typeof nameItemMaker>[0]) => {
+      setContext({ state: "reading" });
+      try {
+        const make = await nameItemMaker(kinds, { mayCall, client });
+        setContext({ state: "idle" });
+        return make;
+      } catch (failure: unknown) {
+        unread = true;
+        setContext(
+          failure instanceof NameContextRefused
+            ? { state: "refused" }
+            : { state: "failed", error: failure },
+        );
+        throw failure;
+      }
+    };
+    let items: AiTranslateItem[] | AiEntityItem[];
+    try {
+      items =
+        scope === "entity"
+          ? await collectEntities(lang, search, makerFor)
+          : await collectUi(lang, search, usage);
+    } catch (failure: unknown) {
+      // The names' context said why in its own place; a page's failure is the run's own error.
+      if (unread) return;
+      throw failure;
+    }
 
     if (items.length === 0) {
       setSummary({ done: 0, flagged: 0, flagFailure: null, failed: [], tally: emptyTally() });
@@ -204,7 +247,7 @@ export function AiBulkBar({
     });
   };
 
-  const busy = progress !== null || translate.isPending;
+  const busy = progress !== null || translate.isPending || context.state === "reading";
 
   /**
    * INC-119 stays the law with a filter set: the count is believed only when
@@ -301,6 +344,13 @@ export function AiBulkBar({
               : t("admin.translations.ai.noStrings")}
           </p>
         ) : null}
+        {context.state === "reading" ? (
+          <LoadingState
+            shape="spinner"
+            testid="ai-bulk-context-reading"
+            label={t("admin.translations.ai.context.loading")}
+          />
+        ) : null}
         {progress ? (
           <span
             role="status"
@@ -341,6 +391,20 @@ export function AiBulkBar({
             </p>
           ) : null}
         </div>
+      ) : null}
+
+      {context.state === "failed" ? (
+        <FailureNotice
+          size="line"
+          testid="ai-bulk-context-error"
+          error={context.error}
+          onRetry={start}
+          subject={t("admin.translations.ai.context.failed")}
+        />
+      ) : context.state === "refused" ? (
+        <p role="alert" data-testid="ai-bulk-context-refused" className="text-sm text-destructive">
+          {t("admin.translations.ai.context.refused")}
+        </p>
       ) : null}
 
       {errorKey ? (

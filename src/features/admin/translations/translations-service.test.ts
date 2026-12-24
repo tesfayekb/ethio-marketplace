@@ -2,6 +2,15 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { RouteAnswer, RouteInit, RoutePath } from "@/lib/route-client";
 
+import { entityItemOf, nameCatalogueOf } from "./name-context";
+
+/** Lane LRT — a name item as its one maker writes it (a name the catalogue does not hold: no note). */
+const NAME_ITEM = entityItemOf(
+  { entityType: "category", entityId: "x", field: "name", sourceValue: "s" },
+  nameCatalogueOf({}),
+  500,
+);
+
 /**
  * Foundations turn 19 — the machine-translation client on callRoute
  * (CHANGE 5, ruling R4): the route's per-item reason codes map to existing
@@ -192,7 +201,7 @@ describe("the machine-translation client (Foundations turn 19)", () => {
     expect(
       await aiTranslateEntities({
         lang: "am",
-        items: [{ key: "category:x", source: "s", type: "category", id: "x", field: "name" }],
+        items: [NAME_ITEM],
       }),
     ).toEqual({
       done: 2,
@@ -619,7 +628,7 @@ describe("what a press's answer says of each text (lane LTR-4)", () => {
     route.answer = answered(200, { done: 1, flagged: 0, failed: [] });
     const bare = await aiTranslateEntities({
       lang: "am",
-      items: [{ key: "category:x", source: "s", type: "category", id: "x", field: "name" }],
+      items: [NAME_ITEM],
     });
     expect(bare).toMatchObject({ done: 1, outcomes: [], unshaped: 0 });
 

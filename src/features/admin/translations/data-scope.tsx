@@ -1,6 +1,7 @@
 import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { Field } from "@/components/forms/field";
+import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
 import { ColumnsButton } from "@/components/shell/columns-button";
@@ -19,12 +20,14 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n/types";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { AiBulkBar, type CountState } from "./ai-bulk-bar";
 import { ApproveAllBar } from "./approve-bar";
+import { NameContextRefused, nameItemMaker } from "./bulk-collect";
 import {
   entityRowSlug,
   pickEntityStats,
@@ -461,7 +464,7 @@ interface MutationAction {
   (): Promise<void>;
 }
 
-function EntityEditor({
+export function EntityEditor({
   row,
   lang,
   rtl,
@@ -494,6 +497,16 @@ function EntityEditor({
   const [saved, setSaved] = useState(false);
   // INC-119b — every marker keys on the ENTITY identity, never a translation id.
   const id = entityRowSlug(row);
+  /**
+   * Lane LRT — the name's context, read when AI translate is pressed: being read (the button
+   * waits), not readable (the one notice with Retry) or not allowed to this role (its own
+   * sentence). Nothing is sent in the last two.
+   */
+  const { mayCall } = useMayCall();
+  const client = useQueryClient();
+  const [context, setContext] = useState<
+    { state: "idle" | "reading" | "refused" } | { state: "failed"; error: unknown }
+  >({ state: "idle" });
 
   const run = (action: MutationAction) => {
     setSaved(false);
@@ -505,6 +518,30 @@ function EntityEditor({
         setErrorKey(translationRefusalKey(failure));
         setErrorDetail(serverMessage(failure));
       });
+  };
+
+  const pressAi = () => {
+    setSaved(false);
+    setErrorKey(null);
+    setErrorDetail(null);
+    setContext({ state: "reading" });
+    void nameItemMaker([row.entityType], { mayCall, client }).then(
+      (make) => {
+        setContext({ state: "idle" });
+        run(async () => {
+          const result = await ai.mutateAsync([make(row)]);
+          const failure = result.failed[0];
+          // F4 — a per-item refusal is an ERROR here, never a quiet no-op.
+          if (failure) throw new Error(failure.reason);
+        });
+      },
+      (failure: unknown) =>
+        setContext(
+          failure instanceof NameContextRefused
+            ? { state: "refused" }
+            : { state: "failed", error: failure },
+        ),
+    );
   };
 
   return (
@@ -562,23 +599,8 @@ function EntityEditor({
             variant="outline"
             className="min-h-11"
             data-testid={`entity-ai-${id}`}
-            disabled={ai.isPending || row.sourceValue === null}
-            onClick={() =>
-              run(async () => {
-                const result = await ai.mutateAsync([
-                  {
-                    key: `${row.entityType}:${row.entityId}`,
-                    source: row.sourceValue ?? "",
-                    type: row.entityType,
-                    id: row.entityId,
-                    field: row.field,
-                  },
-                ]);
-                const failure = result.failed[0];
-                // F4 — a per-item refusal is an ERROR here, never a quiet no-op.
-                if (failure) throw new Error(failure.reason);
-              })
-            }
+            disabled={ai.isPending || context.state === "reading" || row.sourceValue === null}
+            onClick={pressAi}
           >
             {ai.isPending ? t("admin.translations.ai.pending") : t("admin.translations.ai.row")}
           </Button>
@@ -625,6 +647,29 @@ function EntityEditor({
         ) : null}
       </div>
 
+      {context.state === "reading" ? (
+        <LoadingState
+          shape="spinner"
+          testid={`entity-context-reading-${id}`}
+          label={t("admin.translations.ai.context.loading")}
+        />
+      ) : context.state === "failed" ? (
+        <FailureNotice
+          size="line"
+          testid={`entity-context-error-${id}`}
+          error={context.error}
+          onRetry={pressAi}
+          subject={t("admin.translations.ai.context.failed")}
+        />
+      ) : context.state === "refused" ? (
+        <p
+          role="alert"
+          data-testid={`entity-context-refused-${id}`}
+          className="text-sm text-destructive"
+        >
+          {t("admin.translations.ai.context.refused")}
+        </p>
+      ) : null}
       {saved ? (
         <p
           role="status"
