@@ -29,10 +29,8 @@ import {
 } from "@/components/ui/dialog-parts-facade";
 import { Link } from "@tanstack/react-router";
 
-import { FeedFallback } from "@/components/marketplace/feed-fallback";
 import { ListingPicture } from "@/components/marketplace/listing-picture";
-import { useShell } from "@/components/shell-context";
-import type { ApproxPriceProps } from "@/features/ad-page/approx-price";
+import { ApproxPrice } from "@/features/ad-page/approx-price";
 import { Button } from "@/components/ui/button";
 import {
   Dialog,
@@ -112,64 +110,6 @@ const MapLarge = resilientLazy(
   MapLargeUnavailable,
   { inPlace: true },
 );
-
-/** L5A2 (ruling 4) — the approximate price's place while it downloads and when it cannot: its one line. */
-function ApproxPriceHeld() {
-  return <FeedFallback part="line" />;
-}
-// The rates' read, the conversion and every state of the line arrive at the button's press.
-const ApproxPrice = resilientLazy<ApproxPriceProps>(
-  () => import("@/features/ad-page/approx-price").then((mod) => mod.ApproxPrice),
-  "the approximate price",
-  ApproxPriceHeld,
-);
-
-/**
- * L5A2 (ruling 4) — UNDER A FIXED PRICE IN ANOTHER CURRENCY THAN THE VIEWING MARKET'S: one button,
- * "≈ other currencies". Both currencies are data (the ad's own; the viewing market's from the
- * shell), and the same currency, or no market chosen, draws nothing. A press draws the amount in
- * the market's currency beside it (approx-price.tsx, on demand) and a second press takes it away;
- * when the rates cannot work it out, the button turns disabled and that part's line says why.
- */
-function ApproxPriceRow({ amount, currency }: { amount: number; currency: string }) {
-  const { t } = useI18n();
-  const market = useShell().marketCurrency ?? null;
-  const describes = useId();
-  const [open, setOpen] = useState(false);
-  const [unavailable, setUnavailable] = useState(false);
-  const cannot = useCallback(() => setUnavailable(true), []);
-  if (market === null || market.toUpperCase() === currency.toUpperCase()) return null;
-  return (
-    <div
-      data-testid="listing-detail-approx"
-      className="flex min-w-0 flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
-    >
-      <Button
-        type="button"
-        variant="link"
-        className="h-11 px-0 text-muted-foreground underline md:pointer-fine:h-9"
-        data-testid="listing-detail-approx-button"
-        aria-expanded={open}
-        aria-describedby={unavailable ? describes : undefined}
-        disabled={unavailable}
-        onClick={() => setOpen((shown) => !shown)}
-      >
-        {t("price.approx.button")}
-      </Button>
-      {open ? (
-        <Suspense fallback={<ApproxPriceHeld />}>
-          <ApproxPrice
-            amount={amount}
-            currency={currency}
-            market={market}
-            describes={describes}
-            onUnavailable={cannot}
-          />
-        </Suspense>
-      ) : null}
-    </div>
-  );
-}
 
 type MapPlaceProps = { precision: PinPrecision; audience?: "seller" | "buyer" };
 
@@ -971,7 +911,7 @@ export function ListingDetail(view: ListingDetailView) {
                 view.priceAmount !== null &&
                 view.priceCurrency !== null &&
                 view.priceCurrency !== "" && (
-                  <ApproxPriceRow amount={view.priceAmount} currency={view.priceCurrency} />
+                  <ApproxPrice amount={view.priceAmount} currency={view.priceCurrency} />
                 )}
               {view.save?.refusal && (
                 <p

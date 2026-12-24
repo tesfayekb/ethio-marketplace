@@ -10,15 +10,15 @@ import type { RatesAnswer } from "@/lib/schemas/find-reads";
 import { ListingDetail, type ListingDetailView } from "./listing-detail";
 
 /**
- * L5A2 (ruling 4) — APX-1 and APX-6: the button under an ad's price, as the ad's detail draws it
- * on every mount. The detail and the on-demand part are the real ones; the seams are the shell's
- * context (the viewing market's currency) and the rates' reader. The currencies are ISO 4217's
+ * L5A2 (rulings 4 and 5) — APX-1, APX-4b and APX-6: the approximate price under an ad's price, as
+ * the ad's detail draws it on every mount. The detail and the part are the real ones; the seams
+ * are the shell's context (the viewing market's currency) and the rates' reader, whose module is
+ * counted when it is first asked for. The currencies are ISO 4217's
  * test codes: no currency, market or language is the rule here.
  */
 const site = vi.hoisted(() => ({ language: "en" }));
 const shell = vi.hoisted(() => ({ value: { marketCurrency: "XXA" as string | null } }));
-const reads = vi.hoisted(() => ({ rates: vi.fn() }));
-const part = vi.hoisted(() => ({ asked: 0 }));
+const reads = vi.hoisted(() => ({ rates: vi.fn(), asked: 0 }));
 
 vi.mock("@/i18n", async (original) => {
   const { en: EN } = await import("@/i18n/locales/en");
@@ -50,14 +50,14 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("../map/map-preview", () => ({ MapPreview: () => null }));
 vi.mock("../map/map-large", () => ({ MapLarge: () => null }));
-vi.mock("@/features/feed/find-reads", async (original) => ({
-  ...(await original<typeof import("@/features/feed/find-reads")>()),
-  readRates: reads.rates,
-}));
-// The on-demand part itself, counted when its module is first asked for.
-vi.mock("@/features/ad-page/approx-price", async (original) => {
-  part.asked += 1;
-  return await original<typeof import("@/features/ad-page/approx-price")>();
+// The rates read's module, counted when it is first asked for: nothing of the detail's own
+// imports reaches it, so the count stays 0 until the button's press.
+vi.mock("@/features/feed/find-reads", async (original) => {
+  reads.asked += 1;
+  return {
+    ...(await original<typeof import("@/features/feed/find-reads")>()),
+    readRates: reads.rates,
+  };
 });
 
 const DAY_MS = 86_400_000;
@@ -120,7 +120,7 @@ describe("the approximate price's button under an ad's price (L5A2, ruling 4)", 
     expect(reads.rates).not.toHaveBeenCalled();
   });
 
-  it("APX-1 an ad priced in another currency draws the button alone under its price, in both languages, for every actor, and asks for nothing; a press brings the part, reads the rates once and draws the amount in the market's currency; a second press takes it away uf:S2.33 uf:S2.34", async () => {
+  it("APX-1 an ad priced in another currency draws the button under its price with its line's place held empty, in both languages, for every actor, and asks for nothing of the rates read; a press fetches the read, reads the rates once and draws the amount in the market's currency in that place; a second press takes it away uf:S2.33 uf:S2.34", async () => {
     for (const actor of ["owner", "staff"] as const) {
       const other = render(<ListingDetail {...AD} actor={actor} />);
       expect(button()).toHaveTextContent(en["price.approx.button"]);
@@ -135,46 +135,49 @@ describe("the approximate price's button under an ad's price (L5A2, ruling 4)", 
     render(<ListingDetail {...AD} />);
     const row = screen.getByTestId("listing-detail-approx");
     const press = screen.getByRole("button", { name: "≈ other currencies" });
-    // Under the price, in a row of its own, and nothing but the button in it.
+    const line = screen.getByTestId("approx-price-line");
+    // Under the price, in a row of its own: the button and its line's place, empty, from the
+    // first paint, so a press moves nothing below.
     expect(
       screen.getByTestId("listing-detail-price").compareDocumentPosition(row) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
-    expect(row.children).toHaveLength(1);
+    expect(Array.from(row.children)).toEqual([press, line]);
+    expect(line).toBeEmptyDOMElement();
+    expect(line.className.split(" ")).toContain("min-h-[1lh]");
     expect(press).toHaveAttribute("aria-expanded", "false");
     expect(press).toBeEnabled();
     await settle();
-    expect(part.asked).toBe(0);
+    expect(reads.asked).toBe(0);
     expect(reads.rates).not.toHaveBeenCalled();
 
     press.focus();
     fireEvent.click(press);
     expect(press).toHaveAttribute("aria-expanded", "true");
-    // The line's place is held, empty, while the part is on its way.
-    expect(screen.getByTestId("held-line")).toBeEmptyDOMElement();
     await waitFor(() => expect(reads.rates).toHaveBeenCalledTimes(1));
     await settle();
-    expect(part.asked).toBe(1);
-    expect(screen.queryByTestId("held-line")).toBeNull();
+    expect(reads.asked).toBe(1);
     expect(screen.getByTestId("approx-price-amount").textContent).toBe(
       `≈ ${moneyText(5750, "XXA", "en")}`,
     );
-    expect(row).toContainElement(screen.getByTestId("approx-price"));
+    expect(line).toContainElement(screen.getByTestId("approx-price"));
+    expect(Array.from(row.children)).toEqual([press, line]);
     expect(screen.getByTestId("listing-detail-approx-button")).toBe(press);
 
     fireEvent.click(press);
     expect(press).toHaveAttribute("aria-expanded", "false");
     expect(screen.queryByTestId("approx-price")).toBeNull();
+    expect(line).toBeEmptyDOMElement();
   });
 
-  it("APX-4b when the rates cannot work the amount out the button turns disabled and is described by the part's one line uf:S2.36", async () => {
+  it("APX-4b when the rates hold no rate for the currency the button turns disabled and is described by the line that says No rate for this currency today uf:S2.36", async () => {
     reads.rates.mockResolvedValue({ day: day(1), rates: { XXA: 115 } });
     render(<ListingDetail {...AD} />);
     const press = screen.getByRole("button", { name: en["price.approx.button"] });
     fireEvent.click(press);
     await waitFor(() => expect(press).toBeDisabled());
     const line = screen.getByTestId("approx-price-unavailable");
-    expect(line.textContent).toBe(en["failure.refused"]);
+    expect(line.textContent).toBe(en["price.approx.none"]);
     expect(press).toHaveAttribute("aria-describedby", line.id);
     expect(screen.queryByTestId("approx-price")).toBeNull();
   });

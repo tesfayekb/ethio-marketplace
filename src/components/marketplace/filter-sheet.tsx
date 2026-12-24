@@ -93,6 +93,7 @@ function FilterSheetDraft({
       <PanelBody>
         <FilterPanelBody
           filters={draft.filters}
+          wrapNames
           words={{
             all: t("prim.table.all"),
             search: t("prim.filter.search"),

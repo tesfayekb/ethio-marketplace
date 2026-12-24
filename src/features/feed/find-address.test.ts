@@ -180,12 +180,16 @@ describe("the find's address (L5A2)", () => {
   });
 
   it("FADR-5 the Filters badge's number is the address's own: one for each filter, one for the price, one for photos-only, one for Only here; the words and the order count nothing", () => {
-    expect(activeCount(EMPTY_FIND)).toBe(0);
-    expect(activeCount({ ...EMPTY_FIND, q: "scratch", sort: "new" })).toBe(0);
-    expect(activeCount({ ...EMPTY_FIND, here: true })).toBe(1);
-    expect(activeCount({ ...EMPTY_FIND, photos: true })).toBe(1);
-    expect(activeCount(FULL)).toBe(FULL.filters.length + 2 + (FULL.here ? 1 : 0));
-    expect(activeCount(withoutFilters(FULL))).toBe(0);
+    expect(activeCount(EMPTY_FIND, true)).toBe(0);
+    expect(activeCount({ ...EMPTY_FIND, q: "scratch", sort: "new" }, true)).toBe(0);
+    expect(activeCount({ ...EMPTY_FIND, here: true }, true)).toBe(1);
+    // Ruling 5: with no place chosen, Only here is no filter and counts nothing.
+    expect(activeCount({ ...EMPTY_FIND, here: true }, false)).toBe(0);
+    expect(activeCount({ ...EMPTY_FIND, here: true, photos: true }, false)).toBe(1);
+    expect(activeCount({ ...EMPTY_FIND, photos: true }, true)).toBe(1);
+    expect(activeCount({ ...FULL, here: true }, true)).toBe(FULL.filters.length + 3);
+    expect(activeCount({ ...FULL, here: true }, false)).toBe(FULL.filters.length + 2);
+    expect(activeCount(withoutFilters(FULL), true)).toBe(0);
   });
 
   it("FADR-6 an address holds a find name when the find kept one — words, an order, Only here, a filter — or dropped one; a plain address holds none", () => {

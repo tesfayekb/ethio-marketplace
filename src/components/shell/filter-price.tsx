@@ -18,6 +18,7 @@ export function FilterPrice({
   words,
   openSelect,
   onOpenSelect,
+  wrapNames = false,
 }: {
   filter: Pick<
     TablePriceFilter,
@@ -26,6 +27,8 @@ export function FilterPrice({
   words: TableFilterWords;
   openSelect: string | null;
   onOpenSelect: (id: string | null) => void;
+  /** L5A2 (ruling 5) — each row's name shown whole, wrapped. */
+  wrapNames?: boolean;
 }) {
   const { id, value, onChange } = filter;
   const currency = priceCurrency(filter);
@@ -44,6 +47,7 @@ export function FilterPrice({
         id={id}
         testId={id}
         name={filter.name}
+        wrapName={wrapNames}
         value={{ min: value.min, max: value.max }}
         onChange={(next) => onChange({ ...value, ...next, currency })}
         unit={filter.currencies.find((option) => option.value === currency)?.label ?? currency}
@@ -53,6 +57,7 @@ export function FilterPrice({
         id={currencyId}
         testId={currencyId}
         rowLabel={filter.currencyName}
+        wrapName={wrapNames}
         open={openSelect === currencyId}
         onOpenChange={(open) => onOpenSelect(open ? currencyId : null)}
         options={filter.currencies}
@@ -69,6 +74,7 @@ export function FilterPrice({
           id={periodId}
           testId={periodId}
           rowLabel={filter.periodName ?? ""}
+          wrapName={wrapNames}
           open={openSelect === periodId}
           onOpenChange={(open) => onOpenSelect(open ? periodId : null)}
           options={filter.periods}

@@ -120,6 +120,26 @@ describe("a plain list's first paint (L5A2, ruling 3)", () => {
     expect(feed.get(NOTICE)).toBe(FEED);
   });
 
+  it("APX-8 the ad's detail reaches the approximate price's part by a static import, and through it neither the rates read with its shapes nor the feed's placeholder: the read is the part's one import() (ruling 5)", () => {
+    const DETAIL = "src/features/posting/preview/listing-detail.tsx";
+    const PART = "src/features/ad-page/approx-price.tsx";
+    const READS = "src/features/feed/find-reads.ts";
+    const KEPT_OUT = [
+      READS,
+      "src/lib/schemas/find-reads.ts",
+      "src/components/marketplace/feed-fallback.tsx",
+    ];
+    for (const file of [DETAIL, PART, ...KEPT_OUT]) expect(existsSync(file)).toBe(true);
+    const detail = closure(DETAIL);
+    expect(detail.get(PART)).toBe(DETAIL);
+    expect(
+      KEPT_OUT.filter((file) => detail.has(file)).map((file) => chainTo(detail, file)),
+    ).toEqual([]);
+    const source = readFileSync(PART, "utf8");
+    expect(source.match(/import\(/g)).toHaveLength(1);
+    expect(source).toContain('import("@/features/feed/find-reads")');
+  });
+
   it("FWIR-32b the walk sees a planted static import and ignores a type-only one", () => {
     const planted = closure("src/components/marketplace/feed-find.tsx");
     expect(planted.has("src/components/marketplace/area-line.tsx")).toBe(true);

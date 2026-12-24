@@ -38,22 +38,18 @@ const AREA_ROW = "mt-2 h-10 md:h-5";
  * plain empty boxes of those rows' heights. `part="find"` is the place of the find bar's
  * on-demand part instead (feed-find-bar.tsx): empty boxes for the rows that part will draw — the
  * chips' when the find narrows the list, the area line's when a place is chosen — and nothing
- * when it will draw neither. `part="line"` is one line of the caller's own text, empty: the place
- * of a line that arrives at a press (the ad's approximate price, listing-detail.tsx).
+ * when it will draw neither.
  */
 export function FeedFallback({
   part = "feed",
   chips = false,
   area = false,
 }: {
-  part?: "feed" | "find" | "line";
+  part?: "feed" | "find";
   chips?: boolean;
   area?: boolean;
 }) {
   const { t } = useI18n();
-  if (part === "line") {
-    return <div data-testid="held-line" aria-hidden="true" className="h-[1lh] min-w-0" />;
-  }
   if (part === "find") {
     return (
       <>

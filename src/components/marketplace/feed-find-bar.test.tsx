@@ -250,6 +250,28 @@ describe("the find bar's first paint (L5A2, ruling 3)", () => {
     }
   });
 
+  it("FWIR-35 Only here in the address with no place chosen is no filter: the badge counts nothing for it, no chip is drawn and no row is held; with a place it counts one uf:S1.41", async () => {
+    const here: FindSpec = { ...EMPTY_FIND, here: true };
+    layer.state = "loading";
+    const none = render(<Bar find={here} place={null} />);
+    expect(screen.queryByTestId("find-filters-count")).toBeNull();
+    expect(screen.queryByTestId("find-rest-chips")).toBeNull();
+    layer.state = "ready";
+    none.rerender(<Bar find={here} place={null} />);
+    await waitFor(() => expect(screen.getByTestId("layer-gate")).toBeInTheDocument());
+    await settle();
+    expect(screen.queryByTestId("find-filters-count")).toBeNull();
+    expect(chipKeys()).toEqual([]);
+    none.unmount();
+    // The other filters still count, and Only here adds nothing to them.
+    const others = render(<Bar find={{ ...NARROWED, here: true }} place={null} />);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("2");
+    others.unmount();
+    render(<Bar find={{ ...NARROWED, here: true }} />);
+    expect(screen.getByTestId("find-filters-count")).toHaveTextContent("3");
+    await waitFor(() => expect(chipKeys()).toEqual(["here", "fuel", "photos"]));
+  });
+
   it("FBAR-8 a press before the part is in is kept: the sheet opens inside the member layer's gate as the part arrives uf:S1.40", async () => {
     layer.state = "loading";
     const view = render(<Bar />);

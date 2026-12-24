@@ -16,3 +16,27 @@ export function formatLocale(language: string): string {
     return FALLBACK_TAG;
   }
 }
+
+/**
+ * L5A2 (ruling 5) — A LANGUAGE'S SECOND CALENDAR, as its own row names it. The provider hands
+ * over what its one languages read answered (src/i18n/provider.tsx); the date formatter asks by
+ * language (src/lib/format.ts) and builds the calendar there. A language whose row names none
+ * has none: no code names a calendar, a language or a country.
+ */
+const calendars = new Map<string, string>();
+
+/** The languages' rows as read: each row's own calendar replaces what was held before. */
+export function registerCalendars(
+  rows: readonly { code: string; calendar?: string | null }[],
+): void {
+  calendars.clear();
+  for (const row of rows) {
+    if (typeof row.calendar === "string" && row.calendar !== "")
+      calendars.set(row.code, row.calendar);
+  }
+}
+
+/** The second calendar the language's row names, or null for none. */
+export function calendarOf(language: string): string | null {
+  return calendars.get(language) ?? null;
+}

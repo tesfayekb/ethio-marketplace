@@ -440,6 +440,7 @@ export const enBase = {
   "price.approx.amount": "≈ {amount}",
   "price.approx.rate": "rate of {date}",
   "price.approx.failed": "We couldn't load the rates.",
+  "price.approx.none": "No rate for this currency today.",
   "price.commission": "{percent}% commission",
   "admin.nav.alert.legalReview": "Review due",
   "admin.nav.alert.jobsAttention": "Needs attention",

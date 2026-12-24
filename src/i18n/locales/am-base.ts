@@ -411,6 +411,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "price.approx.amount": "≈ {amount}",
   "price.approx.rate": "የ{date} የምንዛሪ ተመን",
   "price.approx.failed": "የምንዛሪ ተመኖችን መጫን አልቻልንም።",
+  "price.approx.none": "ለዚህ ገንዘብ ዛሬ የምንዛሪ ተመን የለም።",
   "price.commission": "{percent}% ኮሚሽን",
   "admin.nav.alert.legalReview": "ግምገማ ደርሷል",
   "admin.nav.alert.jobsAttention": "ትኩረት ይፈልጋል",

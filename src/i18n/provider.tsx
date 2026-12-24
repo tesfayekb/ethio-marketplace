@@ -13,6 +13,7 @@ import {
 import { fetchPreferredLanguage, savePreferredLanguage } from "@/features/auth/preferred-language";
 import { isE2E } from "@/lib/env-flags";
 import { fetchWithDeadline } from "@/lib/call-deadline";
+import { registerCalendars } from "@/lib/format-locale";
 
 import { loadOnce } from "@/lib/load-once";
 
@@ -105,6 +106,11 @@ export type PublicLanguage = {
    * (or absent) means everywhere. Read by `menuLanguages` alone; the gate reads the whole list.
    */
   country_codes?: string[];
+  /**
+   * L5A2 (ruling 5) — the language's second calendar, as its row names it; none (or absent)
+   * means dates are read in the one calendar. Handed to the date formatter by `registerCalendars`.
+   */
+  calendar?: string | null;
 };
 
 /** Compiled seed used until the gate answers; `en` is the base row by law. */
@@ -139,7 +145,7 @@ async function fetchPublicLanguages(): Promise<PublicLanguage[] | null> {
   if (project === null) return null;
   const { url, key } = project;
   const query =
-    "select=code,name_en,name_native,rtl,sort,country_codes" +
+    "select=code,name_en,name_native,rtl,sort,country_codes,calendar" +
     "&or=(enabled_public.eq.true,is_base.eq.true)" +
     "&order=sort.asc";
   // U4g-21 (INC-113) — INVARIANT: A GATE LIST IS NEVER CACHED ACROSS LOADS.
@@ -389,6 +395,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         setGateReady(true);
         return;
       }
+      // L5A2 (ruling 5) — the rows' calendars reach the date formatter before the list is drawn.
+      registerCalendars(rows);
       setPublicLanguages(rows);
       setGateDegraded(false);
       setGateReady(true);

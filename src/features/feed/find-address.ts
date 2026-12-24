@@ -72,16 +72,18 @@ export function mergeFind(base: FindSpec, next: FindSpec, onto: FindSpec): FindS
 }
 
 /**
- * How many filters the address holds: each filter, the price, photos-only and "only here" count
- * one (ruling 4: Only here is a filter of the panel). The Filters button's badge reads this, from
- * the address alone, before anything else has loaded.
+ * How many filters the address holds: each filter, the price and photos-only count one, and
+ * "only here" counts one when a place is chosen (ruling 4: Only here is a filter of the panel;
+ * ruling 5: with no place it is no filter, has no row and no chip, and counts nothing). The
+ * Filters button's badge reads this, from the address and the chosen place alone, before
+ * anything else has loaded.
  */
-export function activeCount(find: FindSpec): number {
+export function activeCount(find: FindSpec, placed: boolean): number {
   return (
     find.filters.length +
     (find.price === undefined ? 0 : 1) +
     (find.photos ? 1 : 0) +
-    (find.here ? 1 : 0)
+    (find.here && placed ? 1 : 0)
   );
 }
 

@@ -91,7 +91,7 @@ export function FeedFindBar({
       <div data-testid="find" className="min-w-0">
         <FindButtons
           testid="find"
-          badge={activeCount(find)}
+          badge={activeCount(find, place !== null)}
           sort={find.sort}
           onOpen={open}
           onApproach={approach}
