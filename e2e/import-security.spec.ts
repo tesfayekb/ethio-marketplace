@@ -4,6 +4,7 @@ import { expect, test } from "./fixtures";
 import { signInStaff } from "./helpers/staff-factor";
 import { gotoReady, signInJobSuperAdmin } from "./helpers/ui";
 import { adminClient, createUser, leaseUser } from "./helpers/users";
+import { deadlineFetch } from "./helpers/deadline-fetch";
 import { inOneWindow, withinPreviewBudget } from "./helpers/rate-window";
 import { rand, bandOnly, destroyCategory, grantRole } from "./helpers/categories";
 
@@ -1041,7 +1042,7 @@ test.describe("IMPORT-GATE audit", () => {
     const before = await importRows(plain.id, "import.%", "import:%");
     for (const family of ["attributes", "categories", "locations", "translations"]) {
       const batch = crypto.randomUUID();
-      const response = await fetch(`${url}/rest/v1/rpc/import_gate_audit`, {
+      const response = await deadlineFetch(`${url}/rest/v1/rpc/import_gate_audit`, {
         method: "POST",
         headers: {
           apikey: key,

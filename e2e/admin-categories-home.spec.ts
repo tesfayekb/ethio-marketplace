@@ -24,6 +24,7 @@ import {
 } from "./helpers/categories";
 import { destroyAttribute } from "./helpers/admin-attributes";
 import { readStoredSession } from "./helpers/session";
+import { deadlineFetch } from "./helpers/deadline-fetch";
 
 /**
  * Bundle 7 Part E — THE CATEGORY DOORS (CT-38..CT-41).
@@ -274,7 +275,7 @@ test.describe("Bundle 7 category doors", () => {
         ["DELETE", `${base}/rest/v1/${table}?id=eq.${id}`, undefined],
       ];
       for (const [method, url, body] of attempts) {
-        const response = await fetch(url, { method, headers, body });
+        const response = await deadlineFetch(url, { method, headers, body });
         const text = await response.text();
         // Refused means the privilege check answered (42501), not a row miss.
         if (!(response.status === 401 || response.status === 403) || !text.includes("42501")) {
@@ -374,7 +375,7 @@ test.describe("Bundle 7 category doors", () => {
     expect(token, "CT-45 the page holds the admin's session").toBeTruthy();
     /** The console's own door, called with the admin's session. */
     const move = async (parentId: string) => {
-      const response = await fetch(
+      const response = await deadlineFetch(
         `${process.env["E2E_SUPABASE_URL"]!}/rest/v1/rpc/admin_move_category_pointer`,
         {
           method: "POST",

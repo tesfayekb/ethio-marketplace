@@ -3349,6 +3349,7 @@ test.describe("L4b location picker", () => {
         read = await uiPage.evaluate<LocationsRead>(async () => {
           const response = await fetch("/api/locations", {
             headers: { accept: "application/json" },
+            signal: AbortSignal.timeout(20_000),
           });
           const text = await response.text();
           const parsed = JSON.parse(text) as { countries?: { code?: string }[] };

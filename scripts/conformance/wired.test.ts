@@ -702,6 +702,8 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     for (const [file, id] of [
       ["scripts/ci/job-time.test.ts", "CF-JOBTIME-2"],
       ["scripts/ci/gh-read.test.ts", "CF-GHAPI-1"],
+      // every fetch under e2e/ carries a deadline
+      ["scripts/conformance/e2e-deadline.test.ts", "CF-E2E-DEADLINE-1"],
     ] as const)
       expect(readFileSync(join(ROOT, file), "utf8")).toContain(id);
     // slow-tests.test.ts CF-SLOW-1…7 (cursor bundle C5, INC-1394): ci.yml's component-test job writes

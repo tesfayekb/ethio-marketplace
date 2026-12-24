@@ -36,6 +36,7 @@ import type { Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
 import { errorText } from "../../src/lib/error-text";
+import { deadlineFetch } from "./deadline-fetch";
 import { authStorageKey, keyBeside, SUPABASE_PREFIX } from "../../src/lib/session-key";
 
 export type PersistedSession = {
@@ -187,7 +188,7 @@ export async function passwordGrant(
   const cached = grants.get(cacheKey);
   if (!opts.fresh && cached && isFresh(cached)) return cached;
 
-  const response = await fetch(`${supabaseUrl()}/auth/v1/token?grant_type=password`, {
+  const response = await deadlineFetch(`${supabaseUrl()}/auth/v1/token?grant_type=password`, {
     method: "POST",
     headers: {
       apikey: publishableKey(),
@@ -227,7 +228,7 @@ export async function anonRpc(
   fn: string,
   args: Record<string, unknown>,
 ): Promise<{ status: number; body: unknown }> {
-  const response = await fetch(`${supabaseUrl()}/rest/v1/rpc/${fn}`, {
+  const response = await deadlineFetch(`${supabaseUrl()}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: {
       apikey: publishableKey(),
