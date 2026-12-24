@@ -4,6 +4,8 @@ Base: de4b60884 (the brief's; the lane was cut from dev `a346ae6dc`, Departures)
 
 Review: READY · 0 BLOCKER · 1 MAJOR · 11 MINOR · on 98697ac · tree c0e22e641ae146c4b1255b2cd35f9f63f8ff066c
 
+Review: READY · 0 BLOCKER · 1 MAJOR · 12 MINOR · on 93ab1f3 · tree 1ae85273f9f0416560e6e167ec914c235c7e5a53
+
 CI for the final commit: no run: #257 conflicts with dev (ruling 2, point 8).
 
 ## 1. Done / not done, by part and step
@@ -774,3 +776,57 @@ register row — — | One reader of the Actions API | `scripts/ci/gh-read.ts` |
 register row — — | A browser test's own request has a deadline | `e2e/helpers/deadline-fetch.ts` | `CF-E2E-DEADLINE-1` (`scripts/conformance/e2e-deadline.test.ts`) | none | — | cursor-stage3-x2
 
 register row — — | A job's time against its ceiling | `scripts/ci/job-times.ts`, `job-times.json` | `CF-JOBTIME-1`, `CF-JOBTIME-2` (`scripts/ci/job-time.test.ts`) | none | — | cursor-stage3-x2
+
+INC — closed by ruling 3: INC-1736 (the column `ai_remark`)
+
+## Ruling 3 — the first full CI run
+
+Ruling: `docs/governance/briefs/cursor-stage3-x2-ruling-3.md` (sha256 `dafc6744857deaa839d64e63619629e54dd590d9e8c2d1ecfd52399d0ec3226e`). Patch sha256 `d9d2f2e082c3040f573f0c11b63bffd67b0ea77e92a5e36bdad93ca7ded2fe1a`. It was applied whole with `git apply --index` on the operator's merge `af34f9d2a`, and `git write-tree` then answered `b4b7ed7acaa77d26ffd34d8b72cf3ca18a7b4190`, the ruling's tree. Final code commit: `93ab1f3f7`.
+
+**Done.** File 14 renames the column to `ai_remark`. Nine older tests expect the new answers. The job `cases-prune` has its name. `age-words.ts` builds its pattern from `.source`.
+
+**Files** (`git diff --name-only af34f9d2a..93ab1f3f7`):
+
+```
+docs/governance/briefs/cursor-stage3-x2-ruling-3.md
+e2e/ad-translation-jobs.spec.ts
+e2e/admin-screening.spec.ts
+e2e/admin-services.spec.ts
+e2e/messages-safety.spec.ts
+e2e/messages-seller-tools.spec.ts
+e2e/screening-pipeline.spec.ts
+src/features/admin-operations/job-names.ts
+src/i18n/locales/am-admin.ts
+src/i18n/locales/en-admin.ts
+src/integrations/supabase/types.ts
+src/server/age/age-words.ts
+supabase/migrations/20261223231300_d41b7e60-93c5-4a2f-8e17-5b0c96fa2d38.sql
+```
+
+**String.** `admin.operations.jobs.name.cases_prune`: "Closed case clean-up" · "የተዘጉ ጉዳዮች ማጽዳት".
+
+**Migration.** File 14, sha256 `39650dc2d1ffc047629729266424e958c971a940b0ce89e546c9fc92ed470d04`: `apply d41b7e60 → expect mark 20261224031300`.
+
+`db:proof PASS (production-shaped) — applied 744/744, the turn's 14 file(s) applied after the reference rows were planted, acceptance check OK (196 write doors), CLI 2.120.0, cold, 172 s`
+
+**Checks.** `bun run typecheck` and `bun run lint`: clean. The laws before the commit: `Test Files 223 passed (223)`, `Tests 1313 passed | 1 skipped (1314)`. The gate on the tree of the new Review line:
+
+`checks (fast): 29 PASS · 0 FAIL · 1117s`
+
+`checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1198s`
+
+NOT RUN: the same 29 steps section 5 names, for the same reasons.
+
+**Departures.**
+
+- `job-names.ts`, `am-admin.ts` and `age-words.ts` are in scope as the edits two standing guards demand (ruling 3, point 4). `en-admin.ts` holds the same key's English, in the same patch.
+- The ruling names Claude Sonnet 5.5; this chat ran Claude Sonnet 5.6.
+- The ruling expects the branch ahead by one merge commit. `git status` said 19: one commit on the first-parent line, `af34f9d2a`, and the 18 of dev it brought. Read as met.
+- The merge resolved one file by hand, `scripts/route-budgets.mjs` (`git show --remerge-diff af34f9d2a`).
+- The self-review read this ruling's diff and that resolution, not the whole lane again.
+
+**Findings of the review.** The new MINOR: file 14's mark `20261224031300` was already behind the clock at its commit (rule 30, THE MARK'S VALUE). The ruling fixes the file's bytes, so it stands. Its pre-check refuses an apply where a mark at or past it is recorded. MAJOR 1 (the case mails' words, LX2) stands.
+
+**Limits.** The nine edited tests and `ASF-3`'s page walk have not run in a browser (no owed run); CI is their first run. The serial lane's tests did not run on `df255d3f5`. Run 51605678420 names three `screening-start … refused transport` messages off the server-error census's list, in lanes 1, 11, 15, 16 and repeat; non-gating, none in a failed test's log (ruling 3).
+
+**CI.** Base (dev `efa16aa1f`): **SUCCESS**, run 51625308667. Branch before this push (`df255d3f5`): **FAILURE**, run 51605678420, answered by this ruling. This push: not yet run.
