@@ -1,77 +1,111 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# Lane LRT — plan: a name carries its context; one press translates a language again
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+CI read first: lovable/next `b7df262` SUCCESS (run 51560562547); dev `a52431a` SUCCESS (run 51583449317). Head `a52431a2c`, tree clean; this turn changes only this plan.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Item 1 — context for names (first build turn, needs nothing from CTA)
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+**Builder** — `src/features/admin/translations/name-context.ts`, pure, no import of a service:
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+```text
+nameCatalogueOf(parts: { attributes?, links?, categories?, places? }): NameCatalogue   // indexes by id, once
+nameNote(address: { type: EntityType; id: string; field: string }, catalogue: NameCatalogue): string
+entityItemOf(row: EntityTranslationRow, catalogue: NameCatalogue): AiEntityItem        // the ONE maker of a name item
+```
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+- `nameNote` joins whole facts with "; ", most useful first, adds a fact only while the note stays inside 500 characters (limit restated beside `USED_ON_*` in bulk-collect.ts, proven equal to `TRANSLATE_CONTEXT_MAX` by test); a fact that does not fit is dropped whole, never cut. Lists: five names, then "and N more". English only (`nameEn`, `labelEn`, `helpTextEn`, `unit`); a place's kind is the row's own `level` value, no word of mine (K4).
+- A field that is neither the name nor `option:<value>` (the question's other fields) says which field of which question; the fields the reader lists are confirmed at build.
+- `entityItemOf` gives the key its field through the existing `entityRowKey` (`type:id:field`, translations-service.ts:1047) and the note as `context`.
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+**Readers** (existing, unchanged, each read once a run and kept in the query cache): `listAttributes` (attributes-service.ts:181), `listAttributeCategories` (:583), `listCategories` (categories-service.ts:67), `listLocations("")` (locations-service.ts:108). New `name-catalogue.ts`: `readNameCatalogue(types)` reads only what the types need (a place row reads places alone), behind `loadOnce` + `reportOnDemandFailure`; switched by `useMayCall` on each reader's door.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+**Callers changed**: `collectEntities` (bulk-collect.ts:84) and the row's button (data-scope.tsx:568) both call `entityItemOf`; `AiEntityItem` becomes a type only the builder can make.
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+**Readers of the key** (now `type:id:field`): the route only echoes it (translate.ts:196–252; line 140 reads keys for the interface scope alone); ai-bulk-bar.tsx failed list; press-outcomes.ts `held`; press-outcomes-summary.tsx `data-key`; data-scope.tsx `result.failed[0]`; tests bulk-collect.test.ts:104, ai-bulk-bar.test.tsx:467, translations-service.test.ts:195 and :622, press-outcomes.test.tsx. No e2e file reads it.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+**States**: catalogue loading (bar says so, button waits); failed → the one FailureNotice with Retry, run not started; refused (role lacks a view) → its own sentence, run not started. Row button: the same, in the row's place.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+**Guard** — `src/features/admin/translations/name-context.census.test.ts`: a syntax-tree census over `src/` — every argument reaching `aiTranslateEntities` / `useAiTranslateEntities().mutateAsync` comes from `entityItemOf`, and no other file writes an object with `type`, `id`, `field`, `source`; a planted hand-built item fails.
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+**Tests**: `name-context.test.ts` (each kind; order; the 500 limit at a whole fact; "and N more"; two answers of one question get two keys), `name-catalogue.test.ts` (reads by type, once; failed; refused), bulk-collect.test.ts, ai-bulk-bar.test.tsx, a row-press case in a data-scope test.
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+## Item 2 — translate again (after CTA lands)
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+Files, all in `src/features/admin/translations/`:
+- `bulk-collect.ts`: `pageUi` / `pageEntities` (one page after a key; the old collectors use them).
+- `translations-service.ts`: `postTranslate` takes `again: { person }`, `TRANSLATE_AGAIN_CALL_MS = 200_000`, reads `left` and a 429's `resetsAt`.
+- `press-outcomes.ts` + `press-outcomes-summary.tsx`: the tally gains replaced, and left by `why`; held drawn as today.
+- `again-run.ts` (pure runner: read a page → skip approved while approval is off → press → tally → next key; stop rules for `approvalOff` and all-`catalogue`; wait until `resetsAt`; stop on request).
+- `again-run-store.ts`: one subscribed store per tab (not per mount), so the run goes on while the person opens another console page; the bar reads it with `useSyncExternalStore`.
+- `again-place.ts`: the kept place (language, scope, filter, last key, the person choice) per account, through the guarded read/write that table-view-store.ts already uses (shared, not copied — K1).
+- `again-dialog.tsx`, `again-status.tsx`; `ai-bulk-bar.tsx` gains the second button and a `filters` prop; strings-page.tsx and data-scope.tsx pass filters and the language's `aiApproval` (`useLanguages`, already read).
+- Tests beside each; the translations feature doc.
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+Count before start: total minus approved, two one-row reads of the door the run walks.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+## Controls a person meets (360 / 768 / 1280)
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+| Control or response | 360 | 768, 1280 |
+|---|---|---|
+| "Translate again" button beside the fill button | own line, full touch height | same row |
+| Confirm dialog: count, the "only a better text replaces" line, approval-off line, person tick (Field), whole language / shown rows choice | narrow sheet, footer at the bottom | narrow dialog |
+| Offer: Go on / Start over | two buttons, wrap | one row |
+| Running line: asked, replaced, kept, held, left, failed; Stop | lines wrap, keys break | one block |
+| Waiting line with the time (`formatDate`) | wraps | one line |
+| Stopped: approval switched off / names come from the catalogue's files / catalogue unreadable / role cannot read | notice under the bar | same |
+| End summary with held reasons | as today's summary | same |
+
+## New English strings (admin layer, `en-admin.ts`; Amharic from you)
+
+Item 1:
+- `admin.translations.ai.context.loading` — "Reading the names' context…"
+- `admin.translations.ai.context.failed` — "The names' context could not be read, so nothing was sent."
+- `admin.translations.ai.context.refused` — "Your role cannot read the categories, questions or places, so names cannot be sent with their context."
+
+Item 2:
+- `…again.action` "Translate again" · `…again.title` "Translate this language again?"
+- `…again.count` (.one/.other) "{count} texts will be asked about."
+- `…again.rule` "A text is replaced only by a better one."
+- `…again.scope.all` "Everything in this language" · `…again.scope.shown` "Only the rows shown now"
+- `…again.person` "Include texts a person wrote"
+- `…again.approvalOff` "AI approval is off for this language: approved texts are left out."
+- `…again.start` "Start run" · `…again.stop` "Stop run" · `…again.resume` "Go on" · `…again.restart` "Start over"
+- `…again.offer` "An earlier run stopped part-way."
+- `…again.running` "{asked} of {total} asked…"
+- `…again.waiting` "The hour's limit is reached. The run goes on at {time}."
+- `…again.stopped` "Stopped. Nothing written is lost."
+- `…again.stoppedApproval` "Stopped: AI approval was switched off for this language."
+- `…again.stoppedCatalogue` "Stopped: these names are written in the catalogue's own files."
+- `…again.signIn` "Sign in again to go on."
+- `…again.elsewhere` "A run is going on in another tab."
+- `…again.outcome.replaced|kept|held|person|approvalOff|changed|catalogue|failed` — "{count} replaced." / "{count} kept: the old text is as good." / "{count} held:" / "{count} left: a person wrote them." / "{count} left: approved, and AI approval is off." / "{count} left: changed meanwhile." / "{count} left: written in the catalogue's files." / "{count} failed."
+
+## First paint and first download
+
+- `/admin/translations_/$lang`: at first paint newly imports, item 1: nothing (builder, catalogue reader and the three feature services arrive on demand); item 2: `again-run-store.ts`, `again-place.ts`, the bar's button and status. `again-run.ts` and `again-dialog.tsx` on demand.
+- `/admin/translations`: nothing new.
+- Every `/admin/*` page: the admin layer's words grow by the keys above (about 35). I change no ceiling line.
+- Entry and visitor pages: nothing.
+
+## Mechanism rows used
+
+5 (permission, step-up), 19 (strings layers), 22 (`readAllPages`), 28 (guard kit), 52 (on-demand failure), 161 (refusal reader), 183 (failure notice), 194 (`useMayCall`), 232–237 (kit, mark, tasks, checks, verdict).
+
+## Censuses I expect to meet
+
+on-demand-failure, on-demand-imports, import-cycles, strings-layers, user-facing, read-numbers, refusal-readers, door-permissions, type-casts, non-null, markets, hardcoded strings, test ids; the new one under `bunx vitest run census`.
+
+## Conflicts with my Knowledge, and what returns to you
+
+1. E2: the translations feature would import three other features' services (no new database call), and item 2 sends a new argument (`again`). Both need your word.
+2. Second sign-in: a run that waits past the hour may outlive the second sign-in's window. If the route then refuses, "goes on by itself" cannot hold; I would pause with "Sign in again to go on". Does `translations:machine` ask for it?
+3. A role lacking one of the three views: I propose the whole names run does not start. Or should the types it can read still run?
+4. Two tabs: I propose a stamp in the kept place, refreshed at each press; another tab then says a run is going on. Agreed?
+5. `listLocations("")` reads every market's places once a run (over 1,000 rows). A door for one place would be lighter; that is yours.
+6. Browser rows (the run across pages, the wait) are Cursor's (J3).
+
+## Places that send a text without its context (K2, not touched unless ruled)
+
+- bulk-collect.ts:63–74 — the interface bulk run sends no `context`, though the row holds it and the row's button sends it (strings-page.tsx:1037).
+- strings-page.tsx:1037 — the row's button sends no `usedOn`, though the page holds the map (:584).
+- bulk-collect.ts:95–103 and data-scope.tsx:568–576 — names with no context: this lane.
+- `POST /api/translate-test` and the ad translation jobs are server paths I did not read.
