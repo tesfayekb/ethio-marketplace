@@ -213,7 +213,7 @@ AG-1 every section draws; since turn (c) it asks EVERY section (no
 toolbar, every other section's every `data-table-toolbar` holds exactly one
 Guide and its frame; since INC-1556 it is one test a part, six sections a part
 (`parts()`, `e2e/helpers/parts.ts`), so a new section joins a part with no edit ·
-AG-8 Monetisation's three Guides on the page, five once a level is open · AG-2 the
+AG-8 Monetisation's four Guides on the page, six once a level is open · AG-2 the
 four parts; the column lines are the shown columns in order; a hidden column
 loses its line · AG-3 the next link closes the sheet and lands on the named
 block (hash, in view, focused) · AG-4 Escape returns the focus to the control ·

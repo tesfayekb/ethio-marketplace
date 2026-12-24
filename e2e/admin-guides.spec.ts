@@ -186,17 +186,18 @@ test.describe("Admin › the Guide on every block (P-1c, D313)", () => {
     });
   }
 
-  test("AG-8 the Monetisation console draws three Guides, and a product's open row brings its two inner tables' Guides", async ({
+  test("AG-8 the Monetisation console draws four Guides, and a product's open row brings its two inner tables' Guides", async ({
     page,
   }) => {
     await signInJobSuperAdmin(page);
-    // Monetisation: three Guides on the page; a product's open row brings its two inner tables' Guides.
+    // Monetisation: four Guides on the page (the rates table's is the fourth, L5A2); a product's open row
+    // brings its two inner tables' Guides.
     await openConsole(page);
-    await expect(guideControls(page)).toHaveCount(3);
+    await expect(guideControls(page)).toHaveCount(4);
     const level = productToggle(page, await firstLevel());
     await level.click();
     await expect(level).toHaveAttribute("aria-expanded", "true");
-    await expect(guideControls(page)).toHaveCount(5);
+    await expect(guideControls(page)).toHaveCount(6);
     await expectNoHorizontalOverflow(page);
   });
 

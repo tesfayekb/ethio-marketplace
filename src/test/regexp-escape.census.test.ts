@@ -98,14 +98,23 @@ export function patternsBuiltFromText(files: string[]): string[] {
   const hits: string[] = [];
   for (const path of files) {
     const file = relative(process.cwd(), path).split("\\").join("/");
-    visitTs(path, (node, source) => {
-      if (!ts.isNewExpression(node) || !ts.isIdentifier(node.expression)) return;
-      if (node.expression.text !== "RegExp") return;
-      const pattern = node.arguments?.[0];
-      if (pattern === undefined || valuesOf(pattern).every(isEscapedWhole)) return;
-      const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
-      hits.push(`${file}:${line} ${node.getText(source).split(/\r?\n/)[0] ?? ""}`);
-    });
+    // INC-1932 — only a file that names the constructor is parsed: parsing every file of three
+    // trees took the test to its time limit on a loaded runner. A file without the name holds no
+    // `new RegExp(`, so the find is the same.
+    const text = readFileSync(path, "utf8");
+    if (!text.includes("RegExp")) continue;
+    visitTs(
+      path,
+      (node, source) => {
+        if (!ts.isNewExpression(node) || !ts.isIdentifier(node.expression)) return;
+        if (node.expression.text !== "RegExp") return;
+        const pattern = node.arguments?.[0];
+        if (pattern === undefined || valuesOf(pattern).every(isEscapedWhole)) return;
+        const line = source.getLineAndCharacterOfPosition(node.getStart(source)).line + 1;
+        hits.push(`${file}:${line} ${node.getText(source).split(/\r?\n/)[0] ?? ""}`);
+      },
+      text,
+    );
   }
   return hits;
 }
