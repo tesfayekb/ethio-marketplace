@@ -10,7 +10,9 @@ import { createElement } from "react";
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
+  activeCount,
   addressWithFind,
+  holdsFind,
   mergeFind,
   narrows,
   useFindAddress,
@@ -174,5 +176,27 @@ describe("the find's address (L5A2)", () => {
     const third = withoutLastFilter(second);
     expect(third.filters).toEqual(FULL.filters.slice(0, 1));
     expect(narrows(withoutLastFilter(third))).toBe(false);
+  });
+
+  it("FADR-5 the Filters badge's number is the address's own: one for each filter, one for the price, one for photos-only; the words, the order and Only here count nothing", () => {
+    expect(activeCount(EMPTY_FIND)).toBe(0);
+    expect(activeCount({ ...EMPTY_FIND, q: "scratch", sort: "new", here: true })).toBe(0);
+    expect(activeCount({ ...EMPTY_FIND, photos: true })).toBe(1);
+    expect(activeCount(FULL)).toBe(FULL.filters.length + 2);
+    expect(activeCount(withoutFilters(FULL))).toBe(0);
+  });
+
+  it("FADR-6 an address holds a find name when the find kept one — words, an order, Only here, a filter — or dropped one; a plain address holds none", () => {
+    expect(holdsFind({ find: EMPTY_FIND, dropped: [] })).toBe(false);
+    for (const find of [
+      { ...EMPTY_FIND, q: "scratch" },
+      { ...EMPTY_FIND, sort: "new" as const },
+      { ...EMPTY_FIND, here: true },
+      { ...EMPTY_FIND, photos: true },
+      FULL,
+    ]) {
+      expect(holdsFind({ find, dropped: [] })).toBe(true);
+    }
+    expect(holdsFind({ find: EMPTY_FIND, dropped: ["sort"] })).toBe(true);
   });
 });
