@@ -759,7 +759,6 @@ export const enMember = {
   "post.step.specifications": "Specifications",
   "post.who.aliasLabel": "Your seller name",
   "post.who.businessLabel": "Business name",
-  "post.who.channel.messages": "Messages on ethio.com",
   "post.who.countryLabel": "Your home country",
   "post.who.firstNameLabel": "First name",
   "post.who.lastNameLabel": "Last name",
@@ -1095,6 +1094,7 @@ export const enMember = {
   "messages.sheet.showContacts": "Show contacts",
   "messages.sheet.noContacts": "This seller shows no contact details.",
   "messages.sheet.already": "You already wrote to this seller about this ad.",
+  "messages.sheet.away": "This seller is away until {date}. They'll answer when they're back.",
   "messages.sheet.open": "Open conversation",
   "messages.sent.delivered": "Your message was sent.",
   "messages.sent.pending": "Your message was sent. The seller sees it after a short safety check.",
@@ -1154,14 +1154,14 @@ export const enMember = {
   "messages.report.refused.already": "You've already reported this message.",
   "messages.report.refused.gone": "This message is no longer there. Choose another.",
   "messages.report.note": "Tell us in a few words",
-  "messages.report.minorLine":
-    "Our team reads this report. Nothing happens to their account before that.",
   "messages.report.refused.badNote": "Write up to 280 characters, or leave it empty.",
   "messages.report.refused.reasonUnavailable":
     "You can't use this reason for now, because your earlier reports with it were not confirmed. Choose another reason.",
   "messages.report.refused.reportingPaused":
     "You can't send reports for now, because several of your earlier reports were not confirmed. You can still block this person.",
   "messages.report.failed": "Your report could not be sent.",
+  "messages.report.minorNote":
+    "We check what they wrote. A report alone changes nothing on their account.",
   "messages.block.title": "Block {name}?",
   "messages.block.titleNoName": "Block this person?",
   "messages.block.body":

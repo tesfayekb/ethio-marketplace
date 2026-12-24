@@ -726,7 +726,6 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "post.step.specifications": "ዝርዝሮች",
   "post.who.aliasLabel": "የሻጭ ስምዎ",
   "post.who.businessLabel": "የድርጅት ስም",
-  "post.who.channel.messages": "በethio.com መልዕክቶች",
   "post.who.countryLabel": "የሚኖሩበት አገር",
   "post.who.firstNameLabel": "የመጀመሪያ ስም",
   "post.who.lastNameLabel": "የአባት ስም",
@@ -1076,7 +1075,6 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "messages.report.refused.already": "ይህን መልእክት አስቀድመው ሪፖርት አድርገዋል።",
   "messages.report.refused.gone": "ይህ መልእክት ከአሁን በኋላ የለም። ሌላ ይምረጡ።",
   "messages.report.note": "በጥቂት ቃላት ይንገሩን",
-  "messages.report.minorLine": "ቡድናችን ይህን ሪፖርት ያነባል። ከዚያ በፊት በአካውንታቸው ላይ ምንም አይደረግም።",
   "messages.report.refused.badNote": "እስከ 280 ቁምፊዎች ይጻፉ፣ ወይም ባዶ ይተዉት።",
   "messages.report.refused.reasonUnavailable":
     "ከዚህ በፊት በዚህ ምክንያት ያቀረቧቸው ሪፖርቶች ስላልተረጋገጡ ለጊዜው ይህን ምክንያት መጠቀም አይችሉም። ሌላ ምክንያት ይምረጡ።",

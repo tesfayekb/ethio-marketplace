@@ -57,6 +57,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 
 import { CONVERSATION_A } from "./message-fixture";
+import { formatDate } from "@/lib/format";
 import { MessageSheet } from "./message-sheet";
 
 const LISTING = "ab12cd34ef";
@@ -67,7 +68,11 @@ function Host({
   conversation = null,
   contact = { kind: "idle" },
   offered = true,
+  awayUntil = null,
+  preferred = null,
 }: {
+  awayUntil?: string | null;
+  preferred?: "phone" | "phone2" | "telegram" | "whatsapp" | null;
   conversation?: string | null;
   contact?: ContactState;
   offered?: boolean;
@@ -86,6 +91,8 @@ function Host({
         contact={contact}
         onReveal={onReveal}
         offered={offered}
+        awayUntil={awayUntil}
+        preferred={preferred}
         whatsappText="I'm interested in your ethio.com ad: /l/ad"
         enterSends={!page.phone}
       />
@@ -398,6 +405,40 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
     expect(screen.getByTestId("message-sheet-no-contacts")).toHaveTextContent(
       "This seller shows no contact details.",
     );
+  });
+
+  it("MSHT-15 the seller is away: the line with the day stands above the box, which still sends; none without an away end uf:S2.40", async () => {
+    const until = "2031-03-04T12:00:00Z";
+    const view = render(<Host awayUntil={until} />);
+    const away = await screen.findByTestId("message-sheet-away");
+    expect(away).toHaveTextContent(
+      `This seller is away until ${formatDate("day", until, "en")}. They'll answer when they're back.`,
+    );
+    const words = await box();
+    expect(away.compareDocumentPosition(words) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    fireEvent.change(words, { target: { value: "Is it there?" } });
+    fireEvent.click(sendButton());
+    await waitFor(() => expect(service.sendFirstMessage).toHaveBeenCalledTimes(1));
+    view.unmount();
+    render(<Host />);
+    await box();
+    expect(screen.queryByTestId("message-sheet-away")).toBeNull();
+  });
+
+  it("MSHT-16 the sheet's list puts the seller's preferred channel first with Preferred, and marks nothing when the seller prefers Messages uf:S2.37", async () => {
+    const revealed = {
+      kind: "revealed",
+      channels: { phone: "+251911000000", telegram: "@abebe" },
+    } as const;
+    const view = render(<Host contact={revealed} preferred="telegram" />);
+    await screen.findByTestId("message-sheet-others");
+    expect(
+      screen.getAllByTestId("message-sheet-channel").map((row) => row.getAttribute("data-channel")),
+    ).toEqual(["telegram", "phone"]);
+    expect(screen.getByTestId("message-sheet-channel-preferred")).toHaveTextContent("Preferred");
+    view.rerender(<Host contact={revealed} />);
+    expect(screen.queryByTestId("message-sheet-channel-preferred")).toBeNull();
+    expect(screen.queryByText("Messages on ethio.com")).toBeNull();
   });
 
   it("MSHT-14 a seller who shows no channel: Other ways says so at once, with no Show contacts and no reveal asked uf:S2.32", async () => {

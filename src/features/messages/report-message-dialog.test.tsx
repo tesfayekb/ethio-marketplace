@@ -278,14 +278,14 @@ describe("Report a message (LX1 part 3)", () => {
     expect(service.blockConversation).not.toHaveBeenCalled();
   });
 
-  it("MRPT-7 Something else alone offers the box Tell us in a few words, optional, and its words go as the note; any other reason draws no box and sends none; Seems under 18 says a person of the team reads it first uf:S24.16", async () => {
+  it("MRPT-7 Something else alone offers the box Tell us in a few words, optional, and its words go as the note; any other reason draws no box and sends none; Seems under 18 says what they wrote is checked and that a report alone changes nothing on their account uf:S24.16", async () => {
     draw();
     for (const reason of ["scam", "harassment", "spam", "minor"] as const) {
       await choose(reason);
       expect(screen.queryByTestId("message-report-note")).toBeNull();
     }
     expect(screen.getByTestId("message-report-minor")).toHaveTextContent(
-      "Our team reads this report. Nothing happens to their account before that.",
+      "We check what they wrote. A report alone changes nothing on their account.",
     );
     await choose("other");
     expect(screen.queryByTestId("message-report-minor")).toBeNull();

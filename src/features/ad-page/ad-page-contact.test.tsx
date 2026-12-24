@@ -93,7 +93,11 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
     onReveal,
     contact,
     offered,
+    awayUntil,
+    preferred,
   }: {
+    awayUntil: string | null;
+    preferred: string | null;
     open: boolean;
     conversation: string | null;
     listing: string;
@@ -109,6 +113,8 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
         data-conversation={conversation ?? ""}
         data-contact={contact.kind}
         data-offered={String(offered)}
+        data-away={awayUntil ?? ""}
+        data-preferred={preferred ?? ""}
       >
         <button type="button" onClick={onReveal}>
           sheet reveal
@@ -299,14 +305,15 @@ describe("LX1 part 2 — Show contact on the public ad page", () => {
       expect(message()).toBeEnabled();
     });
 
-    it("ACT-8 where the market takes no message yet the block says so in the button's place, and no look is spent uf:S2.32", async () => {
+    it("ACT-8 where the tap's ask answers that the ad takes no message, the block says this seller can't be messaged now in the button's place, never coming soon, and no look is spent uf:S2.32 uf:S2.39", async () => {
       noChannel();
       page.messaging.mockResolvedValue({ open: false, own: false, conversation: null });
       render(<AdPage />);
       fireEvent.click(message());
-      expect(await screen.findByTestId("listing-contact-messages-soon")).toHaveTextContent(
-        "Messages are not open in this market yet. They open soon.",
+      expect(await screen.findByTestId("listing-contact-seller-closed")).toHaveTextContent(
+        "You can't message this seller right now.",
       );
+      expect(screen.queryByTestId("listing-contact-messages-soon")).toBeNull();
       expect(screen.queryByTestId("listing-contact-message")).toBeNull();
       expect(screen.getByTestId("listing-contact-messages-only")).toBeInTheDocument();
       expect(page.reveal).not.toHaveBeenCalled();
@@ -337,5 +344,123 @@ describe("LX1 part 2 — Show contact on the public ad page", () => {
         "true",
       );
     });
+
+    it("ACT-11 the document says the market has messages off: an ad with no channel says so at once with no button, and nothing is asked uf:S2.38", () => {
+      noChannel();
+      page.doc = { ...(page.doc as PublicListingDoc), messaging: false };
+      render(<AdPage />);
+      expect(screen.getByTestId("listing-contact-messages-soon")).toHaveTextContent(
+        "Messaging on ethio.com is not switched on yet. It is coming soon.",
+      );
+      expect(screen.queryByTestId("listing-contact-message")).toBeNull();
+      expect(screen.queryByTestId("listing-contact-seller-closed")).toBeNull();
+      expect(page.messaging).not.toHaveBeenCalled();
+    });
+  });
+
+  it("ACT-12 the document says the market has messages off: Show contact reveals without asking listing_messaging; with the key absent the tap asks as before uf:S2.38", async () => {
+    page.doc = { ...(page.doc as PublicListingDoc), messaging: false };
+    const first = render(<AdPage />);
+    fireEvent.click(show());
+    expect(await screen.findByTestId("listing-contact-phone")).toHaveTextContent("+251911000000");
+    expect(page.messaging).not.toHaveBeenCalled();
+    expect(page.reveal).toHaveBeenCalledTimes(1);
+    first.unmount();
+    const { messaging: _absent, ...cached } = page.doc as PublicListingDoc;
+    page.doc = cached;
+    render(<AdPage />);
+    fireEvent.click(show());
+    expect(await screen.findByTestId("listing-contact-phone")).toBeInTheDocument();
+    expect(page.messaging).toHaveBeenCalledTimes(1);
+  });
+
+  it("ACT-13 the market has messages on and this seller takes none now (closed): with channels the contacts are revealed, and no closed sentence is drawn uf:S2.39", async () => {
+    page.doc = { ...(page.doc as PublicListingDoc), messaging: true };
+    page.messaging.mockResolvedValue({
+      open: false,
+      own: false,
+      conversation: null,
+      awayUntil: null,
+      closed: true,
+    });
+    render(<AdPage />);
+    fireEvent.click(show());
+    expect(await screen.findByTestId("listing-contact-phone")).toHaveTextContent("+251911000000");
+    expect(screen.queryByTestId("listing-contact-seller-closed")).toBeNull();
+    expect(screen.queryByTestId("message-sheet-stub")).toBeNull();
+  });
+
+  it("ACT-14 a preferred channel is listed first with Preferred before and after the reveal, in the block and for the sheet; an answer without the key reads as Messages uf:S2.37", async () => {
+    page.doc = {
+      ...(page.doc as PublicListingDoc),
+      contact_channels: ["phone", "telegram", "whatsapp"],
+      preferred: "telegram",
+      messaging: false,
+    };
+    page.reveal.mockResolvedValue({
+      ok: true,
+      channels: { phone: "+251911000000", telegram: "seller_handle", whatsapp: "+251911000001" },
+    });
+    const first = render(<AdPage />);
+    const rows = () =>
+      screen
+        .getAllByTestId("listing-detail-channel")
+        .map((row) => row.getAttribute("data-channel"));
+    expect(rows()).toEqual(["telegram", "phone", "whatsapp"]);
+    expect(screen.getAllByTestId("listing-detail-channel-preferred")).toHaveLength(1);
+    expect(screen.getAllByTestId("listing-detail-channel")[0]).toHaveTextContent(
+      "TelegramPreferred",
+    );
+    fireEvent.click(show());
+    expect(await screen.findByTestId("listing-contact-telegram")).toHaveTextContent(
+      "seller_handle",
+    );
+    expect(rows()).toEqual(["telegram", "phone", "whatsapp"]);
+    expect(screen.getAllByTestId("listing-detail-channel")[0]).toHaveTextContent("Preferred");
+    first.unmount();
+    // The sheet is handed the same channel, and the seller's away end.
+    page.doc = { ...(page.doc as PublicListingDoc), messaging: true };
+    page.messaging.mockResolvedValue({
+      open: true,
+      own: false,
+      conversation: null,
+      awayUntil: "2031-03-04T00:00:00Z",
+      closed: false,
+    });
+    const second = render(<AdPage />);
+    fireEvent.click(show());
+    const sheet = await screen.findByTestId("message-sheet-stub");
+    expect(sheet).toHaveAttribute("data-preferred", "telegram");
+    expect(sheet).toHaveAttribute("data-away", "2031-03-04T00:00:00Z");
+    second.unmount();
+    // No key: Messages; with messages off it is neither marked nor listed.
+    const { preferred: _none, ...plain } = page.doc as PublicListingDoc;
+    page.doc = { ...plain, messaging: false };
+    render(<AdPage />);
+    expect(rows()).toEqual(["phone", "telegram", "whatsapp"]);
+    expect(screen.queryByTestId("listing-detail-channel-preferred")).toBeNull();
+    expect(screen.queryByTestId("listing-detail-messages-row")).toBeNull();
+  });
+
+  it("ACT-15 Messages preferred and the market's messages on: the row Messages on ethio.com leads the block with Preferred, and is no channel row; a preferred word that names no shown channel reads as Messages uf:S2.37", () => {
+    page.doc = {
+      ...(page.doc as PublicListingDoc),
+      contact_channels: ["phone", "telegram"],
+      preferred: "messages",
+      messaging: true,
+    };
+    const first = render(<AdPage />);
+    const list = screen.getByTestId("listing-detail-messages-row").parentElement;
+    expect(list?.firstElementChild).toBe(screen.getByTestId("listing-detail-messages-row"));
+    expect(screen.getByTestId("listing-detail-messages-row")).toHaveTextContent(
+      "Messages on ethio.comPreferred",
+    );
+    expect(screen.getAllByTestId("listing-detail-channel")).toHaveLength(2);
+    expect(screen.queryByTestId("listing-detail-channel-preferred")).toBeNull();
+    first.unmount();
+    page.doc = { ...(page.doc as PublicListingDoc), preferred: "whatsapp" };
+    render(<AdPage />);
+    expect(screen.getByTestId("listing-detail-messages-row")).toBeInTheDocument();
+    expect(screen.queryByTestId("listing-detail-channel-preferred")).toBeNull();
   });
 });

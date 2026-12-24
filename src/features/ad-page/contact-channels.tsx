@@ -33,6 +33,8 @@ export function ContactChannels({
   ink,
   rowTestId,
   idPrefix,
+  preferred = null,
+  messagesRowTestId,
 }: {
   channels: readonly ContactChannel[];
   /** The revealed values, or null before the reveal. */
@@ -42,11 +44,38 @@ export function ContactChannels({
   ink: string;
   rowTestId: string;
   idPrefix: string;
+  /** DEC-722 — the channel the seller put first: listed first, with the mark. */
+  preferred?: ContactChannel | null;
+  /**
+   * DEC-722 — given where the seller prefers Messages and the market has them on: a first row
+   * "Messages on ethio.com" with the mark, under this id (never a channel row's).
+   */
+  messagesRowTestId?: string;
 }) {
   const { t } = useI18n();
+  const first = preferred !== null && channels.includes(preferred) ? preferred : null;
+  const ordered =
+    first === null ? channels : [first, ...channels.filter((channel) => channel !== first)];
+  const mark = (testid: string) => (
+    <span
+      data-testid={testid}
+      className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground"
+    >
+      {t("adPage.contact.preferred")}
+    </span>
+  );
   return (
     <ul className="divide-y divide-border text-sm">
-      {channels.map((channel) => {
+      {messagesRowTestId === undefined ? null : (
+        <li
+          data-testid={messagesRowTestId}
+          className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-2"
+        >
+          <span className="text-foreground">{t("post.who.channel.messages")}</span>
+          {mark(`${messagesRowTestId}-preferred`)}
+        </li>
+      )}
+      {ordered.map((channel) => {
         const value = revealed?.[channel];
         const shown = typeof value === "string" && value !== "" ? value : null;
         const href =
@@ -64,8 +93,12 @@ export function ContactChannels({
             data-channel={channel}
             className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-2"
           >
-            <span className="me-auto text-foreground" data-testid={`${rowTestId}-label`}>
+            <span
+              className="me-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-foreground"
+              data-testid={`${rowTestId}-label`}
+            >
               {t(CHANNEL_LABEL[channel])}
+              {channel === first ? mark(`${rowTestId}-preferred`) : null}
             </span>
             {shown !== null ? (
               href !== null ? (

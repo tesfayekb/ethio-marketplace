@@ -95,6 +95,20 @@ describe("ad page view mapping", () => {
     doc.contact_channels = [];
     expect(adPageView(doc, "en").contactPref).toEqual({});
   });
+  it("AV-2b a preferred channel travels with the shown channels; Messages, an absent key and a channel that is not shown carry no key (DEC-722)", () => {
+    const doc = document();
+    doc.contact_channels = ["phone", "telegram"];
+    doc.preferred = "telegram";
+    expect(adPageView(doc, "en").contactPref).toEqual({
+      phone: { show: true },
+      telegram: { show: true },
+      preferred: "telegram",
+    });
+    doc.preferred = "messages";
+    expect(adPageView(doc, "en").contactPref).not.toHaveProperty("preferred");
+    doc.preferred = "whatsapp";
+    expect(adPageView(doc, "en").contactPref).not.toHaveProperty("preferred");
+  });
   it("AV-3 sold outranks reserved and reduced; plain has no ribbon", () => {
     const doc = document();
     expect(adPageView(doc, "en").ribbon).toBeNull();

@@ -7,6 +7,7 @@ import type { ContactChannel, ContactState } from "@/features/ad-page/contact";
 import { certifyRefusal } from "@/features/legal/certify-refusal";
 import { policyName } from "@/features/screening/seller-words";
 import { useI18n, type MessageKey } from "@/i18n";
+import { formatDate } from "@/lib/format";
 import { refusalCode } from "@/lib/refusal";
 
 import { FirstMessageNotice } from "./first-message-notice";
@@ -53,6 +54,10 @@ export type MessageSheetBodyProps = {
   whatsappText: string;
   /** Enter sends on a computer, never on a phone. */
   enterSends: boolean;
+  /** INC-1715 — the end of the seller's away time, said above the box; null while not away. */
+  awayUntil?: string | null;
+  /** DEC-722 — the channel the seller put first: listed first with the mark; null for Messages. */
+  preferred?: ContactChannel | null;
 };
 
 /**
@@ -76,8 +81,10 @@ export function MessageSheetBody({
   offered,
   whatsappText,
   enterSends,
+  awayUntil = null,
+  preferred = null,
 }: MessageSheetBodyProps) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const navigate = useNavigate();
   const attempt = useRef<{ clientId: string; words: string } | null>(null);
   const busy = useRef(false);
@@ -216,6 +223,11 @@ export function MessageSheetBody({
               {t("messages.starter.hint")}
             </p>
           </div>
+          {awayUntil === null ? null : (
+            <p role="status" data-testid="message-sheet-away" className="text-sm text-foreground">
+              {tv("messages.sheet.away", { date: formatDate("day", awayUntil, language) })}
+            </p>
+          )}
           <MessageComposer
             sending={sending}
             enterSends={enterSends}
@@ -246,6 +258,7 @@ export function MessageSheetBody({
               ink="text-primary"
               rowTestId="message-sheet-channel"
               idPrefix="message-sheet-contact"
+              preferred={preferred}
             />
           )
         ) : (

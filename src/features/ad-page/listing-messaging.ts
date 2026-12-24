@@ -9,13 +9,20 @@ export const LISTING_MESSAGING_REFUSALS = {} as const satisfies DoorFamily<{
 
 /**
  * What the ad page asks before it offers a message: whether the ad takes a first message here
- * (its market has messaging on), whether the ad is the caller's own, and the caller's
- * conversation about it when one exists.
+ * (its market has messaging on and its seller takes messages now), whether the ad is the caller's
+ * own, the caller's conversation about it when one exists, and the seller's away end.
  */
 export type ListingMessaging = Readonly<{
   open: boolean;
   own: boolean;
   conversation: string | null;
+  /** INC-1715 — the end of the seller's away time, while the seller is away; null otherwise. */
+  awayUntil: string | null;
+  /**
+   * The seller takes no message now though the market does (a closed shop, a paused account): the
+   * door's one neutral word. No screen may guess which.
+   */
+  closed: boolean;
 }>;
 
 function malformed(door: string): ReaderError {
@@ -33,7 +40,13 @@ export async function readListingMessaging(publicId: string): Promise<ListingMes
   const conversation = answer["conversation"];
   if (conversation !== null && conversation !== undefined && typeof conversation !== "string")
     throw malformed(door);
+  const away = answer["away_until"];
+  if (away !== null && away !== undefined && typeof away !== "string") throw malformed(door);
+  const closed = answer["closed"];
+  if (closed !== null && closed !== undefined && typeof closed !== "string") throw malformed(door);
   return {
+    awayUntil: typeof away === "string" && away !== "" ? away : null,
+    closed: typeof closed === "string" && closed !== "",
     open: answer["open"],
     own: answer["own"] === true,
     conversation: typeof conversation === "string" && conversation !== "" ? conversation : null,
