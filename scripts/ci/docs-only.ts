@@ -21,6 +21,8 @@ import { createHash } from "node:crypto";
 import { appendFileSync, mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
+import { ghRead } from "./gh-read";
+
 /** How many indexed runs the lookup reads, newest first. */
 export const MAX_CANDIDATES = 5;
 /** The workflow whose runs prove a tree. */
@@ -269,26 +271,12 @@ export function decide(treeId: string | null, selfRunId: number, probe: Probe): 
   );
 }
 
-function run(command: string, args: string[]): { ok: boolean; out: string } {
-  const result = spawnSync(command, args, { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 });
-  if (result.status !== 0 && result.stderr) process.stderr.write(result.stderr);
-  return { ok: result.status === 0, out: result.stdout ?? "" };
-}
-
-/** One Actions API read under the deadline wrapper (30 s, two tries); null when it failed. */
+/** One Actions API read through the one reader (two tries); null when it failed. */
 function api(path: string, jq: string): string | null {
-  const read = run("bash", [
-    "scripts/ci/with-deadline.sh",
-    "30",
-    "2",
-    "--",
-    "gh",
-    "api",
-    path,
-    "--jq",
-    jq,
-  ]);
-  return read.ok ? read.out : null;
+  const read = ghRead(path, jq, 2);
+  if (read.ok) return read.text;
+  if (read.stderr) process.stderr.write(read.stderr);
+  return null;
 }
 
 function parsed<T>(text: string | null, parse: (text: string) => T | null): T | "unreadable" {
