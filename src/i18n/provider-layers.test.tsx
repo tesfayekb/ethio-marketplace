@@ -1,4 +1,5 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
+import { useContext, useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { enBase } from "./locales/en-base";
@@ -19,6 +20,8 @@ const BASE_KEY = Object.keys(enBase)[0] as string;
 
 const loaders = vi.hoisted(() => ({
   calls: [] as string[],
+  ready: null as Record<string, string> | null,
+  words: vi.fn(() => Promise.resolve({ bundle: null, reason: "test" })),
   pending: new Map<
     string,
     { resolve: (value: Record<string, string>) => void; reject: (reason: unknown) => void }
@@ -36,7 +39,7 @@ vi.mock("@/features/auth/preferred-language", () => ({
   savePreferredLanguage: () => Promise.resolve({ ok: true }),
 }));
 vi.mock("./bundle", () => ({
-  fetchUiBundle: () => Promise.resolve({ bundle: null, reason: "test" }),
+  fetchUiBundle: loaders.words,
   fetchEntityBundle: () => Promise.resolve({ bundle: null, reason: "test" }),
 }));
 vi.mock("./compiled-catalog", async (importOriginal) => {
@@ -48,6 +51,7 @@ vi.mock("./compiled-catalog", async (importOriginal) => {
       code === "en"
         ? () => {
             loaders.calls.push(layer);
+            if (loaders.ready) return Promise.resolve(loaders.ready);
             return new Promise<Record<string, string>>((resolve, reject) => {
               loaders.pending.set(layer, { resolve, reject });
             });
@@ -57,7 +61,14 @@ vi.mock("./compiled-catalog", async (importOriginal) => {
 });
 
 const { I18nProvider } = await import("./provider");
-const { useI18n, useStringsLayers } = await import("./i18n-context");
+const { AuthIdentityWriterContext, useI18n, useStringsLayers } = await import("./i18n-context");
+
+function ReadyGate() {
+  const write = useContext(AuthIdentityWriterContext);
+  useEffect(() => write({ settled: true, userId: null }), [write]);
+  const member = useStringsLayers(["member"]);
+  return member.state === "ready" ? <Asker /> : null;
+}
 
 function Probe({ ask }: { ask: boolean }) {
   const { t, has } = useI18n();
@@ -96,6 +107,8 @@ function mount(ask: boolean) {
 
 beforeEach(() => {
   loaders.calls = [];
+  loaders.ready = null;
+  loaders.words.mockClear();
   loaders.pending.clear();
   window.localStorage.clear();
   vi.stubGlobal(
@@ -112,6 +125,22 @@ afterEach(() => {
 });
 
 describe("strings layers in the provider (DEC-258)", () => {
+  it("PSL-7 a child asking in the ready commit causes one words read, not two (DEC-628 A)", async () => {
+    render(
+      <I18nProvider>
+        <ReadyGate />
+      </I18nProvider>,
+    );
+    await waitFor(() => expect(loaders.pending.has("member")).toBe(true));
+    await act(async () => {
+      loaders.ready = { [KEY]: TEXT };
+      loaders.pending.get("member")?.resolve(loaders.ready);
+    });
+    await waitFor(() => expect(screen.getByTestId("state").textContent).toBe("ready"));
+    expect(loaders.words).toHaveBeenCalledTimes(1);
+    expect(loaders.calls).toEqual(["member"]);
+  });
+
   it("PSL-1 a layer no screen asks for is never loaded, and its keys are absent", async () => {
     mount(false);
     await act(async () => undefined);

@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useReducer,
   useRef,
   useState,
   type ReactNode,
@@ -243,6 +244,24 @@ function everyLayer<T>(value: T): Record<StringsLayer, T> {
   >;
 }
 
+type LayerLoad = {
+  states: Record<StringsLayer, LayerState>;
+  requests: Record<StringsLayer, number>;
+};
+
+function layerLoad(
+  current: LayerLoad,
+  action: StringsLayer | ((states: LayerLoad["states"]) => LayerLoad["states"]),
+): LayerLoad {
+  if (typeof action !== "string") return { ...current, states: action(current.states) };
+  // DEC-628 A — decide from the same state the ready commit updates, not a later ref effect.
+  if (current.states[action] === "loading" || current.states[action] === "ready") return current;
+  return {
+    states: { ...current.states, [action]: "loading" },
+    requests: { ...current.requests, [action]: current.requests[action] + 1 },
+  };
+}
+
 /** URL override (`?lang=xx`) — validated against the gate like every other source. */
 function requestedFromUrl(): string | null {
   try {
@@ -330,24 +349,14 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   const [englishMessages, setEnglishMessages] = useState<Partial<Messages>>(enFirstPaint);
   // DEC-258 — a strings layer loads only when a route that shows it asks
   // (useStringsLayers, through the shell's gate). Each layer's request count is
-  // its retry counter: each request, first or repeated, re-runs the load effect.
-  const [layerStates, setLayerStates] = useState<Record<StringsLayer, LayerState>>(() =>
-    everyLayer<LayerState>("idle"),
+  // its retry counter: an idle or failed layer's ask re-runs the load effect.
+  const [{ states: layerStates, requests: layerRequests }, dispatchLayer] = useReducer(
+    layerLoad,
+    undefined,
+    () => ({ states: everyLayer<LayerState>("idle"), requests: everyLayer(0) }),
   );
-  const [layerRequests, setLayerRequests] = useState<Record<StringsLayer, number>>(() =>
-    everyLayer(0),
-  );
-  // A layer already in is not asked again: a screen that mounts later finds it ready.
-  const layerStatesRef = useRef(layerStates);
-  useEffect(() => {
-    layerStatesRef.current = layerStates;
-  }, [layerStates]);
   const requestStringsLayer = useCallback((layer: StringsLayer) => {
-    if (layerStatesRef.current[layer] === "ready") return;
-    setLayerRequests((current) => ({ ...current, [layer]: current[layer] + 1 }));
-    setLayerStates((current) =>
-      current[layer] === "ready" ? current : { ...current, [layer]: "loading" },
-    );
+    dispatchLayer(layer);
   }, []);
   // U4d — entity names for the active language. Identity is stable while the
   // language is unchanged and the fetch is pending (INC-090 identity law).
@@ -767,7 +776,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
         loaded.map(({ en, lang }) => layerOutcome({ en, lang, wasReady: false })),
       );
       if (loaded.length === 0 || cancelled) return;
-      setLayerStates((current) => {
+      dispatchLayer((current) => {
         const next = { ...current };
         for (const { layer, en, lang } of loaded) {
           next[layer] = layerOutcome({ en, lang, wasReady: current[layer] === "ready" }).state;
