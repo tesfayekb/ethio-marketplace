@@ -1,6 +1,6 @@
 # Lane LRT — plan: a name carries its context; one press translates a language again
 
-CI read first: lovable/next `b7df262` SUCCESS (run 51560562547); dev `a52431a` SUCCESS (run 51583449317). Head `a52431a2c`, tree clean. Nothing changed in this turn.
+CI read first: lovable/next `b7df262` SUCCESS (run 51560562547); dev `a52431a` SUCCESS (run 51583449317). Head `a52431a2c`, tree clean; this turn changes only this plan.
 
 ## Item 1 — context for names (first build turn, needs nothing from CTA)
 
@@ -26,7 +26,7 @@ entityItemOf(row: EntityTranslationRow, catalogue: NameCatalogue): AiEntityItem 
 
 **Guard** — `src/features/admin/translations/name-context.census.test.ts`: a syntax-tree census over `src/` — every argument reaching `aiTranslateEntities` / `useAiTranslateEntities().mutateAsync` comes from `entityItemOf`, and no other file writes an object with `type`, `id`, `field`, `source`; a planted hand-built item fails.
 
-**Tests**: `name-context.test.ts` (each kind; order; the 500 limit at a whole fact; "and N more"; two answers of one question get two keys; a second market's and language's rows give the same English shape), `name-catalogue.test.ts` (reads by type, once; failed; refused), bulk-collect.test.ts, ai-bulk-bar.test.tsx, a row-press case in a data-scope test. Ids checked free at build (K7).
+**Tests**: `name-context.test.ts` (each kind; order; the 500 limit at a whole fact; "and N more"; two answers of one question get two keys), `name-catalogue.test.ts` (reads by type, once; failed; refused), bulk-collect.test.ts, ai-bulk-bar.test.tsx, a row-press case in a data-scope test.
 
 ## Item 2 — translate again (after CTA lands)
 
@@ -38,7 +38,7 @@ Files, all in `src/features/admin/translations/`:
 - `again-run-store.ts`: one subscribed store per tab (not per mount), so the run goes on while the person opens another console page; the bar reads it with `useSyncExternalStore`.
 - `again-place.ts`: the kept place (language, scope, filter, last key, the person choice) per account, through the guarded read/write that table-view-store.ts already uses (shared, not copied — K1).
 - `again-dialog.tsx`, `again-status.tsx`; `ai-bulk-bar.tsx` gains the second button and a `filters` prop; strings-page.tsx and data-scope.tsx pass filters and the language's `aiApproval` (`useLanguages`, already read).
-- Tests beside each; `docs/features/` translations doc; user-facing rows (yours).
+- Tests beside each; the translations feature doc.
 
 Count before start: total minus approved, two one-row reads of the door the run walks.
 
@@ -109,7 +109,3 @@ on-demand-failure, on-demand-imports, import-cycles, strings-layers, user-facing
 - strings-page.tsx:1037 — the row's button sends no `usedOn`, though the page holds the map (:584).
 - bulk-collect.ts:95–103 and data-scope.tsx:568–576 — names with no context: this lane.
 - `POST /api/translate-test` and the ad translation jobs are server paths I did not read.
-
-## Not done in this turn
-
-No file but this plan; no check run.
