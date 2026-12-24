@@ -1,31 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `a52431a2c5183fd3870758b94c136fbdf9912940` (short `a52431a`)
+- Commit: `efa16aa1f0ac74f9efbe0d7193afc59cb833f58b` (short `efa16aa`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2026-12-24T12:28:09Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51583449317
-- Lanes: skipped — the code tree was proven by run 51560562547 (pull_request, lovable/next, head b7df262)
+- Completed (UTC): 2026-12-24T16:42:54Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51625308667
+- Lanes: skipped — the code tree was proven by run 51608874583 (pull_request, lovable/next, head 5aa6266)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Scope (docs-only push, DEC-365) | success |
-| Migration linter (with self-test) | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Changed test files, each alone | success |
-| Component tests | success |
-| Hardcoded string scan (enforcing) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Import gate guard (with self-test) | success |
 | Gitleaks secrets scan | success |
-| Lovable branch guard ran (INC-1460) | success |
-| Listing-write seam guard (with self-test) | success |
-| Build, typecheck, lint | success |
+| Component tests | success |
+| Import gate guard (with self-test) | success |
+| Scope (docs-only push, DEC-365) | success |
 | E2E preflight (migration parity, staging) | success |
+| Lovable branch guard ran (INC-1460) | success |
 | Semgrep (enforcing on ERROR) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| Listing-write seam guard (with self-test) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Build, typecheck, lint | success |
+| Migration linter (with self-test) | success |
+| Hardcoded string scan (enforcing) | success |
 | Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Changed test files, each alone | success |
 | Red law: no third push after two reds (INC-1681) | skipped |
 | E2E (Playwright, ethio-staging) | success |
 | First-paint bundle budget (gzipped ceiling) | skipped (proven tree) |
