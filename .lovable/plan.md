@@ -100,8 +100,8 @@ on-demand-failure, on-demand-imports, import-cycles, strings-layers, user-facing
 2. Second sign-in: a run that waits past the hour may outlive the second sign-in's window. If the route then refuses, "goes on by itself" cannot hold; I would pause with "Sign in again to go on". Does `translations:machine` ask for it?
 3. A role lacking one of the three views: I propose the whole names run does not start. Or should the types it can read still run?
 4. Two tabs: I propose a stamp in the kept place, refreshed at each press; another tab then says a run is going on. Agreed?
-5. `listLocations("")` reads every market's places once a run (over 1,000 rows). A door that answers one place with what it lies in would be lighter; that is yours.
-6. e2e rows (the run across pages, the 429 wait) are Cursor's (J3).
+5. `listLocations("")` reads every market's places once a run (over 1,000 rows). A door for one place would be lighter; that is yours.
+6. Browser rows (the run across pages, the wait) are Cursor's (J3).
 
 ## Places that send a text without its context (K2, not touched unless ruled)
 
