@@ -137,6 +137,11 @@ What a buyer asks for is read in one place and judged in one place:
   `find_passing` once for all of them and returns the passing ones in that order.
 - `find_page`, `find_count` (capped at 1000) and `find_filters` (a category's filter panel, versioned) are the
   readers; `listing_cards` is the one card builder, used by `feed_page` and `seller_feed_page` too.
+- A filter shows once its link has a `filter_rank` (1 to 99; `links.csv`, set by the curator's file). Each filter also
+  says what the posting form knows of it: `depends_on` (the filter its list hangs under), each such option's `parent`,
+  and `when` (the form's condition). `src/features/feed/find-dependence.ts` alone reads them (DEC-940): a hanging list
+  waits for its parent's answer and offers what belongs to it; a conditional filter leaves when an answer rules it out,
+  and stands from the start only when the form asks it for at least half of the controlling question's answers.
 - The answers table `listing_facets` and `feed_index.cmp_price` are written by `listing_find_refresh` from the feed
   triggers, the photo triggers and a row trigger on price and attribute edits; the job `find-refresh` drains
   `find_refresh_queue`, `facet-sizes` recounts, and `feed_index_check_sweep` repairs any ad whose rows differ.

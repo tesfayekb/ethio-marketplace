@@ -142,6 +142,7 @@ describe("toCsv", () => {
       "visible_when",
       "display_order",
       "fact_rank",
+      "filter_rank",
     ]);
     for (const [family, id] of [
       ["locations", "countries"],

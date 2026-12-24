@@ -44,6 +44,16 @@ function oneValue(filter: TableFilter): TableFilter {
     : filter;
 }
 
+/** A drafted choice its list no longer offers (another make's model) is drawn as no choice. */
+function offeredValue(filter: TableFilter): TableFilter {
+  return filter.kind === "select"
+    ? {
+        ...filter,
+        value: filter.value.filter((value) => filter.options.some((o) => o.value === value)),
+      }
+    : filter;
+}
+
 /** The sheet's content: mounted with each opening, so a draft never outlives its sheet. */
 function FilterSheetDraft({
   testid,
@@ -92,7 +102,7 @@ function FilterSheetDraft({
       </PanelHeader>
       <PanelBody>
         <FilterPanelBody
-          filters={draft.filters}
+          filters={draft.filters.map(offeredValue)}
           wrapNames
           words={{
             all: t("prim.table.all"),

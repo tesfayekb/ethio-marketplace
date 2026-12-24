@@ -41,6 +41,7 @@ export function FindParts({
   testid,
   here,
   rows,
+  sheetRows = rows,
   price,
   photos,
   sort,
@@ -58,6 +59,8 @@ export function FindParts({
   /** "Only in <place>": the sheet's first row and, when on, the first chip; absent with no place. */
   here?: TableSwitchFilter;
   rows: readonly TableFilter[];
+  /** The rows the open sheet draws when its draft asks for others than the chips' (INC-1938). */
+  sheetRows?: readonly TableFilter[];
   price?: Extract<TableFilter, { kind: "price" }>;
   photos: TableSwitchFilter;
   sort: FindSort;
@@ -111,7 +114,7 @@ export function FindParts({
             open={sheet === "filters"}
             onOpenChange={(open) => onSheet(open ? "filters" : null)}
             {...(here === undefined ? {} : { here })}
-            rows={rows}
+            rows={sheetRows}
             {...(price === undefined ? {} : { price })}
             photos={photos}
             count={count}

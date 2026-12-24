@@ -17,19 +17,25 @@ import { z } from "zod";
 
 const word = z.string().nullable().optional();
 
-/** One choice of a select filter: its stored value and its labels by language. */
-export const findFilterOption = z.looseObject({ value: z.string() });
+/** One choice of a select filter: its stored value, its labels by language and its parent answer. */
+export const findFilterOption = z.looseObject({ value: z.string(), parent: word });
 
 /** The other system's unit of a number filter, and what one stored unit is in it. */
 const otherUnit = z.object({ unit: z.string().min(1), factor: z.number().positive() });
 
-/** One filter of a category's panel, in the answer's own order. */
+/**
+ * One filter of a category's panel, in the answer's own order. `depends_on` names the filter its
+ * options hang under and `when` is the posting form's condition for the question, as stored; both
+ * are read by src/features/feed/find-dependence.ts alone (INC-1938).
+ */
 export const findFilterAnswer = z.looseObject({
   key: z.string().min(1),
   type: z.string().min(1),
   unit: word,
   other: otherUnit.nullable().optional(),
   options: z.array(findFilterOption).nullable().optional(),
+  depends_on: word,
+  when: z.unknown().optional(),
 });
 
 /** The filters' route: the filters, the category's price rule and the answer's version. */

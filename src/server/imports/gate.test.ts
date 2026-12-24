@@ -123,7 +123,7 @@ describe("DEC-103 — the option ceiling is 1,500", () => {
   });
 });
 
-it("links accepts the old trailing display_order or new fact_rank header, never reversed", () => {
+it("links accepts a file that stops at display_order, at fact_rank or at filter_rank, never reversed", () => {
   const family = familyOf("attributes");
   if (!family) throw new Error("attributes family missing");
   const spec = fileOf(family, "links");
@@ -132,6 +132,9 @@ it("links accepts the old trailing display_order or new fact_rank header, never 
     "category_path,category_slug,attribute_key,is_required,is_filterable,card_rank,origin,allowed_options,default_value,visible_when,display_order";
   expect(parseFamilyFile(spec, header + "\n").error).toBeNull();
   expect(parseFamilyFile(spec, header + ",fact_rank\n").error).toBeNull();
+  expect(parseFamilyFile(spec, header + ",fact_rank,filter_rank\n").error).toBeNull();
+  // the last column alone does not stand in for the one before it
+  expect(parseFamilyFile(spec, header + ",filter_rank\n").error).toBe("badHeader");
   expect(
     parseFamilyFile(spec, header.replace("display_order", "fact_rank,display_order") + "\n").error,
   ).toBe("badHeader");

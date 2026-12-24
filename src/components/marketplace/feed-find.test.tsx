@@ -248,6 +248,59 @@ describe("the find bar on a list page (L5A2)", () => {
     expect(chipKeys()).toEqual(["furnished", "photos"]);
   });
 
+  it("FWIR-50 the open sheet follows its draft: a make chosen brings that make's models and another make takes them back; Show asks only what still fits uf:S1.24", async () => {
+    const list = (key: string, parent: string | null, options: [string, string | null][]) => ({
+      key,
+      type: "single_select",
+      name_en: key,
+      depends_on: parent,
+      options: options.map(([value, under]) => ({ value, label_en: value, parent: under })),
+    });
+    reads.filters.mockResolvedValue({
+      ...PANEL,
+      filters: [
+        list("make", null, [
+          ["m1", null],
+          ["m2", null],
+        ]),
+        list("model", "make", [
+          ["x1", "m1"],
+          ["x2", "m2"],
+        ]),
+      ],
+    });
+    const choose = async (name: string, value: string) => {
+      fireEvent.click(within(sheet).getByRole("combobox", { name }));
+      fireEvent.click(await screen.findByRole("option", { name: value }));
+      await settle();
+    };
+    render(<Page />);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    const sheet = await screen.findByRole("dialog", { name: "Filters" });
+    await settle();
+    expect(within(sheet).queryByRole("combobox", { name: "model" })).toBeNull();
+    await choose("make", "m1");
+    fireEvent.click(within(sheet).getByRole("combobox", { name: "model" }));
+    expect(await screen.findByRole("option", { name: "x1" })).toBeInTheDocument();
+    expect(screen.queryByRole("option", { name: "x2" })).toBeNull();
+    fireEvent.click(screen.getByRole("option", { name: "x1" }));
+    await settle();
+    expect(reads.asked.at(-1)?.find).toMatchObject({
+      filters: [
+        { key: "make", kind: "is", value: "m1" },
+        { key: "model", kind: "is", value: "x1" },
+      ],
+    });
+    await choose("make", "m2");
+    expect(within(sheet).getByRole("combobox", { name: "model" })).not.toHaveTextContent("x1");
+    fireEvent.click(screen.getByTestId("find-filter-sheet-show"));
+    await waitFor(() => expect(shows).toHaveBeenCalledTimes(1));
+    expect(shows).toHaveBeenCalledWith({
+      ...EMPTY_FIND,
+      filters: [{ key: "make", kind: "is", value: "m2" }],
+    });
+  });
+
   it("FWIR-24 the sort, a chip and Clear all each write the address once; Clear all takes every chip, Only here among them, and leaves the order alone uf:S1.25", async () => {
     render(<Page start={{ ...NARROWED, sort: "new", here: true }} />);
     await settle();

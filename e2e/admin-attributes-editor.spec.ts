@@ -1985,12 +1985,12 @@ test.describe("C3 attributes console", () => {
     });
     expect(exported.status()).toBe(200);
     const grid = parseCsvGrid(await exported.text());
-    expect(grid[0]?.at(-1)).toBe("fact_rank");
+    expect(grid[0]?.slice(-2)).toEqual(["fact_rank", "filter_rank"]);
     expect(
       keys.map((key) => {
         const found = grid.slice(1).find((cells) => cells[1] === slug && cells[2] === key);
         if (!found) throw new Error(`AT-83 export missing: ${key}`);
-        return found.at(-1);
+        return found.at(-2);
       }),
     ).toEqual(["1", "2", ""]);
   });

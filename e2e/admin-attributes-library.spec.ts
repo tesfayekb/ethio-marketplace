@@ -986,7 +986,7 @@ test.describe("C3 attributes console", () => {
       "attribute_key,label_en,label_am,type,options,depends_on,unit,min,max,decimals,format,preset,max_length,help_text_en,help_text_am,is_per_variant (read-only),direct_link_count (read-only),unit_am",
     );
     expect(links.slice(1).split("\r\n")[0]).toBe(
-      "category_path (read-only),category_slug,attribute_key,is_required,is_filterable,card_rank,origin (read-only),allowed_options,default_value,visible_when,display_order,fact_rank",
+      "category_path (read-only),category_slug,attribute_key,is_required,is_filterable,card_rank,origin (read-only),allowed_options,default_value,visible_when,display_order,fact_rank,filter_rank",
     );
 
     // FORMULA SAFETY: the "="-opening label is prefixed with a single quote
@@ -1004,17 +1004,18 @@ test.describe("C3 attributes console", () => {
     const childRow = links.split("\r\n").find((line) => line.includes(`,${childSlug},${key},`));
     expect(childRow, "AT-15 the inherited link is missing from links.csv").toBeTruthy();
     /**
-     * The origin is no longer the last cell: the FIVE per-link cells trail it
-     * (`allowed_options`, `default_value`, `visible_when`, `display_order`, `fact_rank` —
-     * fact_rank empty unless the link is ranked). Only the order carries a value here.
+     * The origin is no longer the last cell: the SIX per-link cells trail it
+     * (`allowed_options`, `default_value`, `visible_when`, `display_order`, `fact_rank`,
+     * `filter_rank` — the two ranks empty unless the link is ranked). Only the order carries a
+     * value here.
      */
     expect(childRow!, `AT-15 the inherited row's trailing cells: ${childRow}`).toMatch(
-      new RegExp(`,${parentSlug},,,,\\d+,$`),
+      new RegExp(`,${parentSlug},,,,\\d+,,$`),
     );
     // The parent's own row names ITSELF as the origin.
     const parentRow = links.split("\r\n").find((line) => line.includes(`,${parentSlug},${key},`));
     expect(parentRow!, `AT-15 the parent row's trailing cells: ${parentRow}`).toMatch(
-      new RegExp(`,${parentSlug},,,,\\d+,$`),
+      new RegExp(`,${parentSlug},,,,\\d+,,$`),
     );
   });
 
@@ -1210,17 +1211,17 @@ test.describe("C3 attributes console", () => {
     const links = texts.get(`${fixture.parentSlug}-links.csv`)!;
     const lines = links.slice(1).split("\r\n").filter(Boolean);
     expect(lines[0]).toBe(
-      "category_path (read-only),category_slug,attribute_key,is_required,is_filterable,card_rank,origin (read-only),allowed_options,default_value,visible_when,display_order,fact_rank",
+      "category_path (read-only),category_slug,attribute_key,is_required,is_filterable,card_rank,origin (read-only),allowed_options,default_value,visible_when,display_order,fact_rank,filter_rank",
     );
     // ONLY the subtree: every data row's category_slug is parent or child.
     const slugs = new Set(lines.slice(1).map((line) => line.split(",")[1]));
     expect([...slugs].sort()).toEqual([fixture.childSlug, fixture.parentSlug].sort());
     const childRow = lines.find((line) => line.includes(`,${fixture.childSlug},${fixture.keyA},`));
     expect(childRow, "AT-18 the inherited row is missing").toBeTruthy();
-    // The origin is no longer the last cell: the FIVE per-link cells trail it
+    // The origin is no longer the last cell: the SIX per-link cells trail it
     // (R-GATE added `visible_when` and `display_order`; only the order has a value).
     expect(childRow!, `AT-18 the inherited row's trailing cells: ${childRow}`).toMatch(
-      new RegExp(`,${fixture.parentSlug},,,,\\d+,$`),
+      new RegExp(`,${fixture.parentSlug},,,,\\d+,,$`),
     );
   });
 
