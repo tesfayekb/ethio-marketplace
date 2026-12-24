@@ -1,14 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { TRANSLATE_USED_ON_ITEM_MAX, TRANSLATE_USED_ON_MAX } from "@/lib/schemas/translate";
+import {
+  TRANSLATE_CONTEXT_MAX,
+  TRANSLATE_USED_ON_ITEM_MAX,
+  TRANSLATE_USED_ON_MAX,
+} from "@/lib/schemas/translate";
 
 import {
+  NOTE_CHARS_MAX,
   USED_ON_NAMES_MAX,
   USED_ON_NAME_CHARS_MAX,
   collectEntities,
   collectUi,
   usedOnOf,
 } from "./bulk-collect";
+import { entityItemOf, nameCatalogueOf } from "./name-context";
 import {
   listEntityTranslations,
   listTranslations,
@@ -50,6 +56,7 @@ describe("the screens an interface text carries to a press (lane LTR-4)", () => 
   it("BCU-1 the console's limits equal the route's", () => {
     expect(USED_ON_NAMES_MAX).toBe(TRANSLATE_USED_ON_MAX);
     expect(USED_ON_NAME_CHARS_MAX).toBe(TRANSLATE_USED_ON_ITEM_MAX);
+    expect(NOTE_CHARS_MAX).toBe(TRANSLATE_CONTEXT_MAX);
   });
 
   it("BCU-2 the map's names, a long name left out never cut, more names than the limit kept to its first", () => {
@@ -101,8 +108,15 @@ describe("the screens an interface text carries to a press (lane LTR-4)", () => 
       ],
       totalCount: 1,
     });
-    const items = await collectEntities("am", "");
+    const kindsAsked: string[][] = [];
+    const items = await collectEntities("am", "", async (kinds) => {
+      kindsAsked.push(kinds);
+      return (made) => entityItemOf(made, nameCatalogueOf({}), NOTE_CHARS_MAX);
+    });
     expect(items).toHaveLength(1);
     expect(items[0]).not.toHaveProperty("usedOn");
+    // Lane LRT — the key carries the field, and the maker is asked once, for the kinds in hand.
+    expect(items[0]?.key).toBe("category:x:name");
+    expect(kindsAsked).toEqual([["category"]]);
   });
 });

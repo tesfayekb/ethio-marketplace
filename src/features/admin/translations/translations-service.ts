@@ -948,15 +948,24 @@ export async function aiTranslate(input: {
 /**
  * U4j — the DATA scope's AI seam. Same route, same gates; `scope: 'entity'`
  * switches the route's single writer to `admin_machine_entity_translation`.
- * `key` is the reporting handle only (`<type>:<id>`); the writer addresses the
- * row by type/id/field.
+ * `key` is the reporting handle only (`<type>:<id>:<field>`, `entityRowKey`: two answers of one
+ * question are two keys); the writer addresses the row by type/id/field.
  */
+declare const NAME_ITEM: unique symbol;
+
 export interface AiEntityItem {
   key: string;
   source: string;
   type: EntityType;
   id: string;
   field: string;
+  /** Lane LRT — the name's note: where it stands in the catalogue (name-context.ts). */
+  context?: string;
+  /**
+   * Lane LRT — only the one maker (`entityItemOf`, name-context.ts) makes a name item: the mark
+   * exists in the types alone, so an item written by hand does not typecheck.
+   */
+  readonly [NAME_ITEM]: true;
 }
 
 export async function aiTranslateEntities(input: {

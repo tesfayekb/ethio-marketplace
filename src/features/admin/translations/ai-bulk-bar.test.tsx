@@ -5,10 +5,12 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import { AiBulkBar } from "./ai-bulk-bar";
 import { loadFailureReader } from "@/components/shell/failure-reason";
-import { collectEntities, collectUi } from "./bulk-collect";
+import { NOTE_CHARS_MAX, collectEntities, collectUi } from "./bulk-collect";
+import { entityItemOf, nameCatalogueOf } from "./name-context";
 import {
   aiTranslate,
   entityRowKey,
@@ -38,6 +40,29 @@ vi.mock("@/i18n", () => ({
 const reports = vi.hoisted(() => ({ report: vi.fn() }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
 
+// Lane LRT — the bar follows the doors of the names' context; this file's presses hold them all,
+// and the context's reader answers an empty catalogue (its own cases: ai-bulk-bar-context.test.tsx).
+vi.mock("@/features/permissions/usePermissions", () => ({
+  usePermissions: () => ({
+    permissions: [
+      doorPermission("admin_list_attributes"),
+      doorPermission("admin_list_categories"),
+      doorPermission("admin_list_locations"),
+    ],
+    loading: false,
+    error: null,
+  }),
+}));
+vi.mock("./name-catalogue", async () => {
+  const { entityItemOf: make, nameCatalogueOf: index } = await import("./name-context");
+  const empty = index({});
+  return {
+    readNameItems: async () => ({
+      kind: "ready",
+      make: (row: Parameters<typeof make>[0]) => make(row, empty, 500),
+    }),
+  };
+});
 vi.mock("./translations-service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./translations-service")>()),
   listTranslations: vi.fn(),
@@ -464,7 +489,11 @@ describe("the bulk translate's collectors (BT-U1)", () => {
       return { rows: rows.slice(start, start + (filters.limit ?? 25)), totalCount: 130 - start };
     });
 
-    const items = await collectEntities("am", "");
+    const items = await collectEntities(
+      "am",
+      "",
+      async () => (made) => entityItemOf(made, nameCatalogueOf({}), NOTE_CHARS_MAX),
+    );
 
     expect(items).toHaveLength(130);
     expect(new Set(items.map((item) => item.id)).size).toBe(130);

@@ -1067,6 +1067,10 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.translations.ai.progress": "ከ{total} ውስጥ {done} ተልኳል…",
   "admin.translations.ai.summary": "{done} ተተርጉመዋል፣ {flagged} ተለይተዋል፣ {failed} አልተሳኩም።",
   "admin.translations.ai.failedList": "ያልተተረጎሙ: {keys}",
+  "admin.translations.ai.context.loading": "የስሞቹን አውድ በማንበብ ላይ…",
+  "admin.translations.ai.context.failed": "የስሞቹን አውድ ማንበብ አልተቻለም፤ ስለዚህ ምንም አልተላከም።",
+  "admin.translations.ai.context.refused":
+    "የእርስዎ ሚና ምድቦችን፣ ባህሪያትን ወይም አካባቢዎችን ማንበብ አይችልም፤ ስለዚህ ስሞችን ከአውዳቸው ጋር መላክ አይቻልም። መዳረሻ ከፈለጉ አስተዳዳሪን ይጠይቁ።",
   "admin.translations.ai.outcome.approved": "{count} በAI ጸድቀዋል።",
   "admin.translations.ai.outcome.passed": "{count} አልፈዋል፤ ሰውን በመጠበቅ ላይ።",
   "admin.translations.ai.outcome.held": "{count} ተይዘዋል፦",

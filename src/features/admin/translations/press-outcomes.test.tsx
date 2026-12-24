@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { doorPermission } from "@/features/permissions/use-may-call";
 
 import { AiBulkBar } from "./ai-bulk-bar";
 import {
@@ -32,6 +33,29 @@ vi.mock("@/i18n", () => ({
   }),
 }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: vi.fn() }));
+// Lane LRT — the bar follows the doors of the names' context; this file's presses hold them all,
+// and the context's reader answers an empty catalogue (its own cases: ai-bulk-bar-context.test.tsx).
+vi.mock("@/features/permissions/usePermissions", () => ({
+  usePermissions: () => ({
+    permissions: [
+      doorPermission("admin_list_attributes"),
+      doorPermission("admin_list_categories"),
+      doorPermission("admin_list_locations"),
+    ],
+    loading: false,
+    error: null,
+  }),
+}));
+vi.mock("./name-catalogue", async () => {
+  const { entityItemOf: make, nameCatalogueOf: index } = await import("./name-context");
+  const empty = index({});
+  return {
+    readNameItems: async () => ({
+      kind: "ready",
+      make: (row: Parameters<typeof make>[0]) => make(row, empty, 500),
+    }),
+  };
+});
 vi.mock("./translations-service", async (importOriginal) => ({
   ...(await importOriginal<typeof import("./translations-service")>()),
   listTranslations: vi.fn(),
