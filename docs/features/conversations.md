@@ -382,3 +382,9 @@ the message judges answer a call of the appeal pass as a failed try, `messageJud
 screen but the ones above: the questions under an ad (INC-1714) and the "away" line on a visible ad
 of an away seller (INC-1715) wait for bundle 2's database task; the Seen switch, the e-mail contact
 channel and saved replies filled in from the seller's ads come later.
+
+## The sheet's away line and preferred channel, and the report's line (lovable-lx2 part 1)
+
+Built: the message sheet says "This seller is away until {date}. They'll answer when they're back." above the box when `listing_messaging` answers `away_until` (INC-1715; the box still sends, and the page asks nothing new before the tap); the sheet's list of contacts puts the seller's preferred channel first with the mark (DEC-722), and marks nothing when the seller prefers Messages; the report dialog's line with Seems under 18 is `messages.report.minorNote` (DEC-724; `minorLine` is retired). Tests: `message-sheet.test.tsx` MSHT-15, MSHT-16; `report-message-dialog.test.tsx` MRPT-7. Rows S2.40, S2.37, S24.16.
+
+Not built yet in this part: the choice Private message or Public question and the public form (DEC-672), Questions and answers under the ad with Ask seller, the seller's Questions view, the two question notices' links.

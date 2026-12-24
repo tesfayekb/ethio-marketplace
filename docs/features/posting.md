@@ -1579,3 +1579,11 @@ SWR-2; `use-edit-draft.test.ts` EW-7; MLA-19 (an ad on a level opens
 its photo box at its own cap); PW-82 (room follows the real cap), PW-90,
 PW-193 (after the types patch and the migration: a nationwide ad's edit shows
 no city limit, EN and AM).
+
+## The preferred contact (lovable-lx2 part 1, DEC-722)
+
+Under the channels the Contact step draws "Best way to reach you" (`step-who-preferred.tsx`): Messages, then each channel that is shown and holds a value, in the channels' order; Messages is chosen at first. It is drawn only while a channel is shown. The choice is stored as `contact_pref.preferred` only when it is a channel (`withPreferred`): Messages takes the key out, so an ad and a profile saved before the choice keep their bytes. A chosen channel that is then hidden or emptied goes back to Messages at once, with the line `post.who.preferred.reset`.
+
+`sameChannels` compares the choice too (`preferredOf`: an absent key, `messages` and any word that is no channel are the same choice), so a preference changed alone is saved in the wizard, in the owner's edit and in the staff edit. `checkContactPref` mirrors `listing_contact_refusals`: a word that is not one of the five is `badShape`, a channel that is not shown `preferredNotShown` ("Choose a contact that buyers can see."), both on `contact_pref.preferred`, which both step maps (`field-refusals.ts`, the review's own) place on step 7. The review adds "Best way to reach you: {channel}" only for a channel buyers see.
+
+Tests: `step-who-preferred.test.tsx` SWP-1 to SWP-4; `step-who.test.tsx` SWP-5; `step-review.test.tsx` UFW-46; `same-channels.test.ts` SCH-5; `validate.test.ts` VCP-1; `edit-step-changes.test.ts` ES-5b; `admin-listings/edit-listing.test.ts` LE-10b. Rows S7s7.14, S7s8.12, S10.11, A7.7.
