@@ -247,6 +247,16 @@ describe("the seller's edit, complete (bundle 16 turn E2b, D187)", () => {
     ).toEqual({ coverage: ["city-1", "city-2", "city-3"] });
   });
 
+  it("LE-10b a preference changed alone travels from the Contact box; the same choice does not uf:A7.7", () => {
+    const values = valuesOf(own(), null);
+    const preferred = { ...values, contactPref: { ...values.contactPref, preferred: "phone" } };
+    expect(editChanges(own(), preferred, false, { contact: true })).toEqual({
+      contact_pref: { messages: true, phone, preferred: "phone" },
+    });
+    const messages = { ...values, contactPref: { ...values.contactPref, preferred: "messages" } };
+    expect(editChanges(own(), messages, false, { contact: true })).toBeNull();
+  });
+
   it("LE-10 the channels travel only when they differ (value or show) AND the seller worked in the Contact box", () => {
     const values = valuesOf(own(), null);
     const hidden = { ...values, contactPref: { messages: true, phone: { ...phone, show: false } } };

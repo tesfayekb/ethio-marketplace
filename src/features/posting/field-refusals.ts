@@ -44,6 +44,7 @@ export const POSTING_FIELDS: FieldRegistry = {
   "contact_pref.telegram": { label: "post.who.channel.telegram", step: 7 },
   "contact_pref.whatsapp": { label: "post.who.channel.whatsapp", step: 7 },
   "contact_pref.phone2": { step: 7 },
+  "contact_pref.preferred": { label: "post.who.preferred.label", step: 7 },
   messages: { label: "post.who.channel.messages", step: 7 },
   phone: { label: "post.who.channel.phone", step: 7 },
   telegram: { label: "post.who.channel.telegram", step: 7 },
@@ -100,6 +101,7 @@ function fieldTarget(field: string): HTMLElement | null {
     "contact_pref.phone2": "value-phone2",
     "contact_pref.telegram": "value-telegram",
     "contact_pref.whatsapp": "value-whatsapp",
+    "contact_pref.preferred": "preferred-messages",
   };
   const contact = ownValue(who, field);
   return (

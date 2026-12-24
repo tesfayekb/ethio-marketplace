@@ -590,6 +590,9 @@ export const enMember = {
   "post.who.optionalLine":
     "Buyers reach you faster with a number. It is shown only if you tick the box beside it, and only to buyers who are signed in.",
   "post.who.showToSignedIn": "Show to signed-in buyers",
+  "post.who.preferred.label": "Best way to reach you",
+  "post.who.preferred.help": "Buyers see this one first.",
+  "post.who.preferred.reset": "Set back to Messages, because buyers don't see that contact.",
   "post.who.countryWhereHint": "Where you live. We use it for your default currency.",
   "post.who.phoneLibFailed": "The phone box could not be loaded.",
   "post.who.aliasRules": "5 to 30 small Latin letters, numbers or _. Start with a letter.",
@@ -607,6 +610,7 @@ export const enMember = {
   "post.review.edit": "Edit",
   "post.review.placesCount.one": "{count} place",
   "post.review.placesCount.other": "{count} places",
+  "post.review.preferred": "Best way to reach you: {channel}",
   "post.specs.parentFirst": "Choose {parent} first.",
   "post.specs.fromModel": "From the model — edit if different.",
   "post.specs.modelDiffers": "This model says something different.",

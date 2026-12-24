@@ -67,7 +67,7 @@ export function checkContactPref(pref: Record<string, unknown>): Refusal[] {
   const out: Refusal[] = [];
   if (pref["messages"] !== true) out.push(refusal("contact_pref.messages", "messagesRequired"));
   for (const key of Object.keys(pref)) {
-    if (!["messages", "phone", "phone2", "telegram", "whatsapp"].includes(key)) {
+    if (!["messages", "phone", "phone2", "telegram", "whatsapp", "preferred"].includes(key)) {
       out.push(refusal(`contact_pref.${key}`, "unknownKey"));
     }
   }
@@ -91,6 +91,21 @@ export function checkContactPref(pref: Record<string, unknown>): Refusal[] {
       `contact_pref.${channel}`,
     );
     if (found !== null) out.push(found);
+  }
+  // DEC-722 — the contact put first: one of the five words, and a channel only while it is shown.
+  if ("preferred" in pref) {
+    const preferred = pref["preferred"];
+    const words: readonly unknown[] = ["messages", "phone", "phone2", "telegram", "whatsapp"];
+    if (typeof preferred !== "string" || !words.includes(preferred)) {
+      out.push(refusal("contact_pref.preferred", "badShape"));
+    } else if (preferred !== "messages") {
+      const entry = pref[preferred];
+      const shown =
+        entry !== null &&
+        typeof entry === "object" &&
+        (entry as Record<string, unknown>)["show"] === true;
+      if (!shown) out.push(refusal("contact_pref.preferred", "preferredNotShown"));
+    }
   }
   return out;
 }

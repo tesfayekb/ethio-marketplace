@@ -13,7 +13,17 @@ import type { MessageKey } from "@/i18n";
 import { Field } from "./field";
 import { controlClass } from "@/components/forms/control-class";
 import { PhoneNumberField } from "./phone-number-field";
-import { CHANNELS, channelOf, sameChannels, type Channel } from "./same-channels";
+import {
+  CHANNELS,
+  channelOf,
+  PREFERRED_MESSAGES,
+  preferredOf,
+  sameChannels,
+  withPreferred,
+  type Channel,
+  type Preferred,
+} from "./same-channels";
+import { StepWhoPreferred } from "./step-who-preferred";
 import { loadPhoneLib, type PhoneLib } from "./phone-parse";
 import { ALIAS_RULE_REASON, NON_LATIN_RE, aliasRuleLocal } from "./alias-rules";
 import {
@@ -562,9 +572,21 @@ export function StepWho({
     const base = contactRef.current;
     const current = channelOf(base, channel);
     const next = { ...current, ...patch };
-    const pref = { ...base, messages: true, [channel]: next };
+    const changed = { ...base, messages: true, [channel]: next };
+    // DEC-722 — the contact put first goes back to Messages once buyers no longer see it.
+    const lost = preferredOf(base) === channel && (!next.show || next.value.trim() === "");
+    const pref = lost ? withPreferred(changed, PREFERRED_MESSAGES) : changed;
+    if (lost) setPreferredReset(true);
     contactRef.current = pref;
-    onChange(pref, patch.show !== undefined);
+    onChange(pref, patch.show !== undefined || lost);
+  };
+  /** DEC-722 — whether the step set the preferred contact back to Messages. */
+  const [preferredReset, setPreferredReset] = useState(false);
+  const choosePreferred = (choice: Preferred) => {
+    const pref = withPreferred({ ...contactRef.current, messages: true }, choice);
+    contactRef.current = pref;
+    setPreferredReset(false);
+    onChange(pref, true);
   };
 
   /** INC-407 — phone boxes holding text the library has not read yet. */
@@ -1162,6 +1184,15 @@ export function StepWho({
             </div>
           );
         })}
+        <StepWhoPreferred
+          contactPref={contactPref}
+          reset={preferredReset}
+          refusal={
+            draftRefusalOf("contact_pref.preferred") ??
+            refusalFor(identityRefusals, "contact_pref.preferred")
+          }
+          onChoose={choosePreferred}
+        />
       </div>
 
       {/* --------------------------- the home country ------------------------- */}

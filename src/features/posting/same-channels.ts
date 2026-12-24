@@ -15,11 +15,38 @@ export function channelOf(
   };
 }
 
+/** DEC-722 — the contact a seller puts first: Messages, or one of the channels. */
+export const PREFERRED_MESSAGES = "messages";
+export type Preferred = typeof PREFERRED_MESSAGES | Channel;
+
+/**
+ * DEC-722 — the stored choice of the contact buyers see first. An absent key, the word `messages`
+ * and anything that is not a channel read alike, as Messages (`listing_preferred_contact`).
+ */
+export function preferredOf(pref: Record<string, unknown>): Preferred {
+  const stored = pref["preferred"];
+  return CHANNELS.find((channel) => channel === stored) ?? PREFERRED_MESSAGES;
+}
+
+/**
+ * DEC-722 — the choice written into a contact object: a channel is stored under `preferred`,
+ * Messages takes the key out, so an ad saved before the choice existed keeps its bytes.
+ */
+export function withPreferred(
+  pref: Record<string, unknown>,
+  choice: Preferred,
+): Record<string, unknown> {
+  const { preferred: _dropped, ...rest } = pref;
+  return choice === PREFERRED_MESSAGES ? rest : { ...rest, preferred: choice };
+}
+
 /**
  * Bundle 4 step 23 — the channels compared the way the profile keeps them:
- * each channel's value and show switch. Equal channels make no identity call.
+ * each channel's value and show switch, and the contact put first (DEC-722: absent equals
+ * Messages). Equal channels make no identity call.
  */
 export function sameChannels(a: Record<string, unknown>, b: Record<string, unknown>): boolean {
+  if (preferredOf(a) !== preferredOf(b)) return false;
   return CHANNELS.every((channel) => {
     const left = channelOf(a, channel);
     const right = channelOf(b, channel);

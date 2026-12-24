@@ -118,6 +118,15 @@ describe("edit-step-changes", () => {
     ).toEqual({});
   });
 
+  it("ES-5b a preference changed alone is a change the owner's edit sends; the same choice sends nothing uf:S10.11", () => {
+    const pref = { ...baseline.contactPref, preferred: "phone" };
+    expect(stepChanges(7, baseline, same({ contactPref: pref }), text, "seller")).toEqual({
+      contact_pref: pref,
+    });
+    const messages = { ...baseline.contactPref, preferred: "messages" };
+    expect(stepChanges(7, baseline, same({ contactPref: messages }), text, "seller")).toEqual({});
+  });
+
   it("ES-5 the contact step sends the channels when one changes; staff never send a key their door refuses", () => {
     const pref = { messages: true, phone: { show: false, value: "+251911000000" } };
     expect(stepChanges(7, baseline, same({ contactPref: pref }), text, "seller")).toEqual({

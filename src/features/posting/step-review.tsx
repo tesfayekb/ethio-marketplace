@@ -56,6 +56,7 @@ import {
   type SellerIdentity,
 } from "./posting-service";
 import { PreviewSheet } from "./preview/preview-sheet";
+import { channelOf, PREFERRED_MESSAGES, preferredOf } from "./same-channels";
 import { SellerLine } from "./seller-line";
 import { SellerReviewNotice } from "@/features/seller/seller-review-notice";
 import type { DraftValues } from "./use-draft";
@@ -97,6 +98,7 @@ const FIELD_STEPS: Record<string, number> = {
   poster_expires_at: 8,
   coverage: 6,
   contact_pref: 7,
+  "contact_pref.preferred": 7,
   messages: 7,
   phone: 7,
   telegram: 7,
@@ -444,6 +446,16 @@ export function StepReview({
     .map((entry) => t(entry.nameKey))
     .concat(t("post.who.channel.messages"))
     .join(" · ");
+  // DEC-722 — the contact put first is named only when it is not Messages and buyers see it.
+  const preferred = preferredOf(values.contactPref);
+  const preferredName =
+    preferred === PREFERRED_MESSAGES || !channelOf(values.contactPref, preferred).show
+      ? undefined
+      : CHANNEL_KEYS.find((entry) => entry.key === preferred)?.nameKey;
+  const preferredLine =
+    preferredName === undefined
+      ? null
+      : tv("post.review.preferred", { channel: t(preferredName) });
 
   const sections: {
     step: number;
@@ -662,6 +674,14 @@ export function StepReview({
               >
                 {section.value === "" ? t("post.review.notGiven") : section.value}
               </dd>
+              {section.seller === true && preferredLine !== null ? (
+                <dd
+                  className="col-start-1 min-w-0 break-words text-sm text-foreground"
+                  data-testid="post-review-preferred"
+                >
+                  {preferredLine}
+                </dd>
+              ) : null}
               {section.negotiable === true && (
                 <dd className="col-start-1 min-w-0">
                   <NegotiableBadge />

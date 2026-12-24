@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { checkChannel, normalizeTelegram } from "./validate";
+import { checkChannel, checkContactPref, normalizeTelegram } from "./validate";
 
 /**
  * Walk fix 7 — ONE TELEGRAM SHAPE, "@handle". A pasted link, a bare handle and
@@ -27,5 +27,30 @@ describe("normalizeTelegram (walk fix 7)", () => {
     expect(checkChannel("telegram", normalizeTelegram(`a`.repeat(40)), false)?.reason).toBe(
       "badHandle",
     );
+  });
+});
+
+describe("checkContactPref mirrors the door on the contact put first (DEC-722)", () => {
+  const pref = {
+    messages: true,
+    phone: { show: true, value: "+251911000000" },
+    whatsapp: { show: false, value: "+251911000001" },
+  };
+  it("VCP-1 absent, messages and a shown channel pass; a hidden or missing channel is preferredNotShown; any other word or type is badShape, each on contact_pref.preferred", () => {
+    expect(checkContactPref(pref)).toEqual([]);
+    expect(checkContactPref({ ...pref, preferred: "messages" })).toEqual([]);
+    expect(checkContactPref({ ...pref, preferred: "phone" })).toEqual([]);
+    expect(checkContactPref({ ...pref, preferred: "whatsapp" })).toEqual([
+      { field: "contact_pref.preferred", reason: "preferredNotShown" },
+    ]);
+    expect(checkContactPref({ ...pref, preferred: "phone2" })).toEqual([
+      { field: "contact_pref.preferred", reason: "preferredNotShown" },
+    ]);
+    expect(checkContactPref({ ...pref, preferred: "email" })).toEqual([
+      { field: "contact_pref.preferred", reason: "badShape" },
+    ]);
+    expect(checkContactPref({ ...pref, preferred: 1 })).toEqual([
+      { field: "contact_pref.preferred", reason: "badShape" },
+    ]);
   });
 });

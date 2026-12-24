@@ -319,6 +319,36 @@ it("UFW-38 carried contact is named on the contact screen uf:S7s7.11", async () 
     true,
   );
 });
+it("SWP-5 choosing a contact stores it at once; hiding that channel takes the key out, sets the choice back to Messages and says why uf:S7s7.14", async () => {
+  words.real = true;
+  const sent: Array<[Record<string, unknown>, boolean]> = [];
+  function Form() {
+    const [pref, setPref] = useState<Record<string, unknown>>({
+      messages: true,
+      telegram: { show: true, value: "abebe_owner" },
+    });
+    const change = useCallback((next: Record<string, unknown>, immediate: boolean) => {
+      sent.push([next, immediate]);
+      setPref(next);
+    }, []);
+    return <StepWho contactPref={pref} refusals={[]} onChange={change} />;
+  }
+  render(<Form />);
+  fireEvent.click(await screen.findByRole("radio", { name: en["post.who.channel.telegram"] }));
+  expect(sent.at(-1)).toEqual([
+    { messages: true, telegram: { show: true, value: "abebe_owner" }, preferred: "telegram" },
+    true,
+  ]);
+  fireEvent.click(screen.getByTestId("post-who-show-telegram"));
+  expect(sent.at(-1)).toEqual([
+    { messages: true, telegram: { show: false, value: "abebe_owner" } },
+    true,
+  ]);
+  expect(screen.getByTestId("post-who-preferred-reset")).toHaveTextContent(
+    en["post.who.preferred.reset"],
+  );
+  expect(screen.queryByTestId("post-who-preferred")).not.toBeInTheDocument();
+});
 it("UFW-39 a messages refusal has its catalogue words uf:S7s7.12", async () => {
   words.real = true;
   await act(async () => {
