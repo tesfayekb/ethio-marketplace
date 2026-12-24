@@ -477,6 +477,7 @@ describe("CI counts a cursor branch's red pushes (INC-1681)", () => {
     const judge: Array<[string, string]> = [
       "scripts/ci/check-red-law.ts",
       "scripts/ci/with-deadline.sh",
+      "scripts/ci/gh-read.ts",
       ".cursor/hooks/judge-git.ts",
       ".cursor/hooks/args.ts",
       ".cursor/hooks/hook-types.ts",

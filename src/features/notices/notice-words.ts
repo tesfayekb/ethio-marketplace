@@ -80,6 +80,11 @@ const KIND = {
     tells: "notices.tells.appealResult",
     audience: "member",
   },
+  "cases.answered": {
+    name: "notices.kind.caseAnswered",
+    tells: "notices.tells.caseAnswered",
+    audience: "member",
+  },
   "listing.held": {
     name: "notices.kind.held",
     tells: "notices.tells.held",
@@ -110,6 +115,11 @@ const KIND = {
     tells: "notices.tells.receivedSelling",
     audience: "member",
   },
+  "messages.received_shop": {
+    name: "notices.kind.receivedShop",
+    tells: "notices.tells.receivedShop",
+    audience: "member",
+  },
   "messages.report_closed": {
     name: "notices.kind.reportClosed",
     tells: "notices.tells.reportClosed",
@@ -125,9 +135,29 @@ const KIND = {
     tells: "notices.tells.questionToAnswer",
     audience: "member",
   },
+  "shop.member_changed": {
+    name: "notices.kind.shopMembers",
+    tells: "notices.tells.shopMembers",
+    audience: "member",
+  },
+  "shop.strike": {
+    name: "notices.kind.shopStrike",
+    tells: "notices.tells.shopStrike",
+    audience: "member",
+  },
   "staff.item_failed": {
     name: "notices.kind.itemFailed",
     tells: "notices.tells.itemFailed",
+    audience: "staff",
+  },
+  "staff.legal_case": {
+    name: "notices.kind.legalCase",
+    tells: "notices.tells.legalCase",
+    audience: "staff",
+  },
+  "staff.privacy_case": {
+    name: "notices.kind.privacyCase",
+    tells: "notices.tells.privacyCase",
     audience: "staff",
   },
   "staff.setting_changed": {
@@ -140,9 +170,24 @@ const KIND = {
     tells: "notices.tells.severeHold",
     audience: "staff",
   },
+  "staff.standing_case": {
+    name: "notices.kind.standingCase",
+    tells: "notices.tells.standingCase",
+    audience: "staff",
+  },
+  "staff.support_case": {
+    name: "notices.kind.supportCase",
+    tells: "notices.tells.supportCase",
+    audience: "staff",
+  },
   "standing.limit": {
     name: "notices.kind.limit",
     tells: "notices.tells.limit",
+    audience: "member",
+  },
+  "standing.paused": {
+    name: "notices.kind.paused",
+    tells: "notices.tells.paused",
     audience: "member",
   },
   "standing.strike": {
@@ -197,6 +242,11 @@ const PLAIN = {
   "standing.limit": "notices.event.limit",
   "standing.strike": "notices.event.strike",
   "ads.saved_gone": "notices.event.savedGone",
+  "cases.answered": "notices.event.caseAnswered",
+  "messages.received_shop": "notices.event.receivedShop",
+  "shop.member_changed": "notices.event.shopMembers",
+  "shop.strike": "notices.event.shopStrike",
+  "standing.paused": "notices.event.paused",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 const BY_DECISION = {
@@ -210,11 +260,45 @@ const BY_APPEAL_STATE = {
   overturned: "notices.event.appeal.overturned",
   upheld: "notices.event.appeal.upheld",
   left: "notices.event.appeal.left",
+  person: "notices.event.appeal.person",
+} as const satisfies Record<string, MessageKey>;
+/** The states whose sentence names the ad, said for words that are no ad's (INC-1730): a message, a question. */
+const APPEAL_OF_WORDS = {
+  overturned: "notices.event.appeal.accepted",
+  left: "notices.event.appeal.leftWords",
+} as const satisfies Record<string, MessageKey>;
+/** What stood on the account itself, by the notice's kind and state: the under-18 rule's pause, a limit. */
+const APPEAL_OF_ACCOUNT = {
+  "minor:granted": "notices.event.appeal.released",
+  "minor:kept": "notices.event.appeal.pauseKept",
+  "limit:granted": "notices.event.appeal.limitEnded",
+} as const satisfies Record<string, MessageKey>;
+
+function appealKey(facts: NoticeFacts): MessageKey | undefined {
+  const state = facts["state"] ?? "";
+  const ofAccount = ownValue(APPEAL_OF_ACCOUNT, `${facts["kind"] ?? ""}:${state}`);
+  if (ofAccount !== undefined) return ofAccount;
+  const ofWords = facts["listing"] === undefined ? ownValue(APPEAL_OF_WORDS, state) : undefined;
+  return ofWords ?? ownValue(BY_APPEAL_STATE, state);
+}
+
+/** A track a person closed for good, by which one it is; every other pause says the event's own sentence. */
+const CLOSED_TRACK = {
+  posting: "notices.event.closedPosting",
+  messaging: "notices.event.closedMessaging",
 } as const satisfies Record<string, MessageKey>;
 
 const STAFF_ITEM = {
   "staff.severe_hold": "admin.safety.notices.event.severeHold",
   "staff.item_failed": "admin.safety.notices.event.itemFailed",
+} as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
+
+/** A waiting case, by its desk (cursor-stage3-x2): the sentence alone until the desks have their pages. */
+const STAFF_CASE = {
+  "staff.legal_case": "admin.safety.notices.event.legalCase",
+  "staff.privacy_case": "admin.safety.notices.event.privacyCase",
+  "staff.standing_case": "admin.safety.notices.event.standingCase",
+  "staff.support_case": "admin.safety.notices.event.supportCase",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 const SETTING_CHANGED: MessageKey = "admin.safety.notices.event.settingChanged";
@@ -266,6 +350,10 @@ function withLink(key: MessageKey, link: NoticeLink | undefined): NoticeLine {
 /** A notice's sentence, its second line and its place; the general line for anything unknown. */
 export function noticeLine(notice: NoticeInput): NoticeLine {
   const { event, facts } = notice;
+  if (event === "standing.paused" && facts["state"] === "closed") {
+    const closed = ownValue(CLOSED_TRACK, facts["kind"] ?? "");
+    if (closed !== undefined) return { key: closed };
+  }
   const plain = ownValue(PLAIN, event);
   if (plain !== undefined) return withLink(plain, adLink(facts));
   if (event === "listing.person_decision") {
@@ -273,11 +361,12 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
     return withLink(key ?? GENERAL_NOTICE, adLink(facts));
   }
   if (event === "appeal.result") {
-    const key = ownValue(BY_APPEAL_STATE, facts["state"] ?? "");
-    return withLink(key ?? GENERAL_NOTICE, adLink(facts));
+    return withLink(appealKey(facts) ?? GENERAL_NOTICE, adLink(facts));
   }
   const staffItem = ownValue(STAFF_ITEM, event);
   if (staffItem !== undefined) return { key: staffItem, link: { to: "/admin/safety/exceptions" } };
+  const staffCase = ownValue(STAFF_CASE, event);
+  if (staffCase !== undefined) return { key: staffCase };
   if (event === "staff.setting_changed") {
     const action = ownValue(BY_ACTION, facts["action"] ?? "");
     return action === undefined

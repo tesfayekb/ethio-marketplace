@@ -6,6 +6,8 @@
  * `mailFor` answers the subjects of the messages addressed to one address, newest first, read from the
  * sink's own search — never from the product. A shape that is not the sink's answer throws.
  */
+import { deadlineFetch } from "./deadline-fetch";
+
 const SINK = "http://127.0.0.1:31324";
 
 /** True when this run's backend is the temporary one, whose sink this helper can read. */
@@ -14,7 +16,7 @@ export function hasMailSink(): boolean {
 }
 
 export async function mailFor(address: string): Promise<{ subject: string }[]> {
-  const response = await fetch(
+  const response = await deadlineFetch(
     `${SINK}/api/v1/search?query=${encodeURIComponent(`to:${address}`)}`,
   );
   if (!response.ok) throw new Error(`[e2e:mail] the mail sink answered ${response.status}.`);

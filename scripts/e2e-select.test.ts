@@ -179,6 +179,10 @@ describe("the conversations store's area (cursor stage 3 b1)", () => {
       "e2e/messages-judge.spec.ts",
       "e2e/messages-safety.spec.ts",
       "e2e/messages-seller-tools.spec.ts",
+      "e2e/shops-deny.spec.ts",
+      "e2e/shops.spec.ts",
+      "e2e/staff-inbox.spec.ts",
+      "e2e/staff-read-conversations.spec.ts",
     ];
     expect(selectSpecs(["src/server/messages/rules.ts"])).toEqual(specs);
     // A route file is also in the `routes` area (src/routes/**), which selects its own two specs.

@@ -448,7 +448,12 @@ test.describe("ADMIN SCREENING", () => {
       p_channel: "phone",
     });
     expect(revealed.error, "SC-17: the reveal asked for a second factor (D129)").toBeNull();
-    expect(revealed.data).toEqual({ ok: true, channel: "phone", value: "+251911000101" });
+    expect(revealed.data).toEqual({
+      ok: true,
+      channel: "phone",
+      value: "+251911000101",
+      preferred: "messages",
+    });
     expect(await revealRows(ad.id)).toEqual([
       { actor_id: reviewer.id, action: "listing.contact_revealed", meta: { channel: "phone" } },
     ]);
@@ -464,7 +469,12 @@ test.describe("ADMIN SCREENING", () => {
       p_channel: "whatsapp",
     });
     expect(shown.error).toBeNull();
-    expect(shown.data).toEqual({ ok: true, channel: "whatsapp", value: "+251911000303" });
+    expect(shown.data).toEqual({
+      ok: true,
+      channel: "whatsapp",
+      value: "+251911000303",
+      preferred: "messages",
+    });
     const rows = await revealRows(ad.id);
     expect(rows).toHaveLength(1);
     expect(rows[0]).toEqual({

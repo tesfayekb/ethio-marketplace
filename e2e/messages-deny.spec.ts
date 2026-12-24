@@ -4,11 +4,12 @@ import type { APIRequestContext } from "@playwright/test";
 
 import { en } from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
-import { doorAnswer } from "./helpers/door-answer";
+import { doorAnswer, doorRefusal } from "./helpers/door-answer";
 import { asAnonymous, asPerson, type RestCaller } from "./helpers/door-callers";
 import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
 import { updateListingRow } from "./helpers/listing-seed";
 import { anchorOf, seedScratchChain } from "./helpers/locations";
+import { writeMarketFeature } from "./helpers/market-features";
 import { seedCategoryBranch } from "./helpers/posting";
 import {
   freshMember,
@@ -104,11 +105,7 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
   }
 
   async function switchMessages(code: string, open: boolean) {
-    const written = await adminClient()
-      .from("markets")
-      .update({ messaging_open: open })
-      .eq("country_code", code);
-    expect(written.error, "switching the scratch market's messages").toBeNull();
+    await writeMarketFeature(code, "messages", open);
   }
 
   /** POST the send route as `person`, the way a browser's client does: a bearer and a JSON body. */
@@ -764,14 +761,16 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
     const asSeller = await asPerson(seller);
     const asBuyer = await asPerson(buyer);
 
-    expect(await messagingOf(visitor, ad.publicId, "MRD-2 visitor")).toEqual({ open: true });
+    // Nobody is away; `closed` is null while open, and the one neutral code when an ad there is shut.
+    const open = { open: true, away_until: null, closed: null };
+    expect(await messagingOf(visitor, ad.publicId, "MRD-2 visitor")).toEqual(open);
     expect(await messagingOf(asSeller, ad.publicId, "MRD-2 owner")).toEqual({
-      open: true,
+      ...open,
       own: true,
       conversation: null,
     });
     expect(await messagingOf(asBuyer, ad.publicId, "MRD-2 buyer")).toEqual({
-      open: true,
+      ...open,
       own: false,
       conversation: null,
     });
@@ -783,15 +782,22 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
     });
     expect(sent.status, JSON.stringify(sent.body)).toBe(200);
     expect(await messagingOf(asBuyer, ad.publicId, "MRD-2 buyer after")).toEqual({
-      open: true,
+      ...open,
       own: false,
       conversation: sent.body["conversation"],
     });
 
     // An ad that is not there, and a market whose messages are off, both answer closed.
-    expect(await messagingOf(visitor, "2345678923", "MRD-2 no ad")).toEqual({ open: false });
+    const shut = { open: false, away_until: null };
+    expect(await messagingOf(visitor, "2345678923", "MRD-2 no ad")).toEqual({
+      ...shut,
+      closed: null,
+    });
     await switchMessages(market.code, false);
-    expect(await messagingOf(visitor, ad.publicId, "MRD-2 market off")).toEqual({ open: false });
+    expect(await messagingOf(visitor, ad.publicId, "MRD-2 market off")).toEqual({
+      ...shut,
+      closed: "blocked",
+    });
   });
 
   /** The automatic messages of a conversation. */
@@ -867,5 +873,69 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
       await autoOf(text(where.body["conversation"], "MRD-3: where"), "MRD-3 where"),
       "MRD-3: the city, never a pin",
     ).toMatchObject([{ body: city.data?.name_en }]);
+  });
+
+  test("MKF-1 a market's feature off refuses a first message and on admits it", async ({
+    request,
+  }) => {
+    const { market, buyer, ad } = await scene({ open: false });
+    const first = { listing: ad.publicId, client_id: randomUUID(), text: "Is it there?" };
+    expect(await send(request, buyer, first), "MKF-1: off").toEqual({
+      status: 422,
+      body: { error: "messagingClosed" },
+    });
+    expect(await stored(buyer), "MKF-1: nothing written, no dial spent").toEqual(NOTHING);
+
+    await switchMessages(market.code, true);
+    const on = await send(request, buyer, first);
+    expect(on.status, `MKF-1: on ${JSON.stringify(on.body)}`).toBe(200);
+  });
+
+  test("PCT-1 a preferred channel that is not shown is refused and a shown one leads the reveal", async () => {
+    const { market, seller, buyer, ad } = await scene({ open: true });
+    // An edit rechecks the ad's place against the open places; a scratch market is born closed.
+    const anchor = await anchorOf(market.code);
+    const openAnchor = await adminClient()
+      .from("locations")
+      .update({ is_active: true })
+      .eq("id", anchor.id);
+    expect(openAnchor.error, "PCT-1: opening the scratch anchor").toBeNull();
+    const openCountry = await adminClient()
+      .from("countries")
+      .update({ is_active: true })
+      .eq("code", market.code);
+    expect(openCountry.error, "PCT-1: opening the scratch country").toBeNull();
+    const owner = await asPerson(seller);
+    const channels = {
+      messages: true,
+      phone: { show: true, value: "+251911000001" },
+      phone2: { show: false, value: "+251911000002" },
+      telegram: { show: true, value: "@scratch_seller" },
+    };
+    const save = (preferred: string) =>
+      owner.rpc("edit_my_listing", {
+        p_listing_id: ad.id,
+        p_changes: { contact_pref: { ...channels, preferred } },
+      });
+    const prefOf = async () => {
+      const read = await adminClient()
+        .from("listings")
+        .select("contact_pref")
+        .eq("id", ad.id)
+        .single();
+      expect(read.error, "PCT-1: reading the choice").toBeNull();
+      return read.data?.contact_pref;
+    };
+    const before = await prefOf();
+    doorRefusal(await save("phone2"), "preferredNotShown", "PCT-1: a channel not shown");
+    expect(await prefOf(), "PCT-1: nothing was saved").toEqual(before);
+
+    doorAnswer(await save("telegram"), "PCT-1: a shown channel");
+    const reveal = doorAnswer(
+      await (await asPerson(buyer)).rpc("reveal_listing_contact", { p_public_id: ad.publicId }),
+      "PCT-1: the reveal",
+    );
+    expect(reveal["preferred"], "PCT-1: named").toBe("telegram");
+    expect(reveal["order"], "PCT-1: the preferred one first").toEqual(["telegram", "phone"]);
   });
 });

@@ -28,6 +28,9 @@ export const REPORT_REFUSALS = {
     nothingChanged: "messages.report.refused.already",
     // The one bad value a person can meet: the chosen message was removed since it was drawn.
     badValue: "messages.report.refused.gone",
+    // Stage 3 x2 (DEC-715): too many of this person's reports proved unfounded.
+    reasonUnavailable: "messages.report.refused.reasonUnavailable",
+    reportingPaused: "messages.report.refused.reportingPaused",
   },
   generic: "messages.report.failed",
 } as const satisfies DoorFamily<{ doors: "conversation_report" }>;
@@ -64,6 +67,8 @@ export const SAFETY_STEPS: Readonly<Record<string, SafetyStep>> = {
   nothingChanged: "close",
   conversationNotFound: "allMessages",
   badValue: "choose",
+  reasonUnavailable: "choose",
+  reportingPaused: "close",
 };
 
 export const SAVED_REPLY_REFUSALS = {

@@ -7,6 +7,7 @@ import { expect, test } from "./fixtures";
 import { signInStaff } from "./helpers/staff-factor";
 import { isCardTwin } from "./helpers/layout";
 import { pageDoor } from "./helpers/door-callers";
+import { readMarketFeature, writeMarketFeature } from "./helpers/market-features";
 import { destroyCountry } from "./helpers/countries";
 import {
   OPEN_MARKET_LS11_MS,
@@ -210,13 +211,18 @@ async function readPrices(key: string) {
 async function readMarket(code: string | null) {
   let query = adminClient()
     .from("market_settings")
-    .select(
-      "id, country_code, free_regular_ads, included_reach, paid_levels, launch_credits, launch_days, paid_levels_since",
-    );
+    .select("id, country_code, free_regular_ads, included_reach, launch_credits, launch_days");
   query = code === null ? query.is("country_code", null) : query.eq("country_code", code);
   const { data, error } = await query.maybeSingle();
   if (error) throw new Error(`${TAG} reading the market ${code ?? "default"}: ${error.message}`);
-  return data;
+  if (data === null) return null;
+  // the paid switch and its mark live on the market's row of the feature paid_ads (DEC-720)
+  const paid = await readMarketFeature(code, "paid_ads");
+  return {
+    ...data,
+    paid_levels: paid?.state === "on",
+    paid_levels_since: paid?.on_since ?? null,
+  };
 }
 
 /**
@@ -229,11 +235,19 @@ async function unpricedPairs(
   nowIso: string,
 ): Promise<Array<{ key: string; market: string | null }>> {
   const supabase = adminClient();
-  const markets = await supabase
-    .from("market_settings")
+  // the markets on: those with settings of their own (or the default row) whose paid_ads is on
+  const settings = await supabase.from("market_settings").select("country_code");
+  if (settings.error) throw new Error(`${TAG} reading the markets: ${settings.error.message}`);
+  const on = await supabase
+    .from("market_features")
     .select("country_code")
-    .eq("paid_levels", true);
-  if (markets.error) throw new Error(`${TAG} reading the markets on: ${markets.error.message}`);
+    .eq("feature", "paid_ads")
+    .eq("state", "on");
+  if (on.error) throw new Error(`${TAG} reading the markets on: ${on.error.message}`);
+  const onCodes = new Set((on.data ?? []).map((row) => row.country_code));
+  const markets = {
+    data: (settings.data ?? []).filter((row) => onCodes.has(row.country_code)),
+  };
   const products = await supabase
     .from("listing_packages")
     .select("key")
@@ -1380,7 +1394,7 @@ test.describe("P-1b Admin › Monetisation", () => {
       // read them); neither are its authors.
       const market = await client
         .from("market_settings")
-        .select("id, free_regular_ads, included_reach, paid_levels")
+        .select("id, free_regular_ads, included_reach")
         .limit(1);
       expect(market.error?.code, `MON-13 ${who}: the market's own columns were readable`).toBe(
         "42501",
@@ -1445,12 +1459,11 @@ test.describe("P-1b Admin › Monetisation", () => {
         country_code: code,
         free_regular_ads: 1,
         included_reach: await firstReach(),
-        paid_levels: true,
         launch_credits: 10,
         launch_days: 30,
-        paid_levels_since: new Date().toISOString(),
       });
     if (error) throw new Error(`${TAG} seeding the market ${code} on failed: ${error.message}`);
+    await writeMarketFeature(code, "paid_ads", true);
   }
 
   test(

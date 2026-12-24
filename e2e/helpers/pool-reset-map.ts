@@ -71,6 +71,32 @@ export const POOL_EXEMPT_TABLES = {
     "EXEMPT — user_id rows cascade with the account; saved texts are proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x1)",
   listing_questions:
     "EXEMPT — asker_id rows cascade with the account; questions are proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x1)",
+  age_checks:
+    "EXEMPT — person_id rows cascade with the account; the under-18 rule is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  minor_pauses:
+    "EXEMPT — person_id rows cascade with the account and with their check; a pause is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  minor_appeals:
+    "EXEMPT — rows cascade with their pause; a pause's appeal is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  ai_decision_reviews:
+    "EXEMPT — attribution; reviewer_id names the staff member who reviewed a decision, and no member's lease reads a review (cursor-stage3-x2)",
+  conversation_openings:
+    "EXEMPT — attribution; staff_id names the staff member who opened a conversation, and no member's lease reads the log (cursor-stage3-x2)",
+  desk_answers:
+    "EXEMPT — attribution; approved_by names the staff member who approved a desk's text (cursor-stage3-x2)",
+  market_features:
+    "EXEMPT — attribution; changed_by names the staff member who changed a market's feature (cursor-stage3-x2)",
+  staff_case_letters:
+    "EXEMPT — rows cascade with their case, and author_id goes null with the account; a case's letters are proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  staff_case_addresses:
+    "EXEMPT — rows cascade with their case, and confirmed_by goes null with the account; a case's address is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  shops:
+    "EXEMPT — owner_id rows cascade with the account; a shop is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  shop_people:
+    "EXEMPT — user_id rows cascade with the account and with the shop; a membership is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  shop_activity_rows:
+    "EXEMPT — rows cascade with the shop, and the people they name go null with the account; a shop's activity is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  join_codes:
+    "EXEMPT — user_id row cascades with the account; a join code is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
   entity_translations: "updated_by / approved_by are attribution",
   fx_hand_rates:
     "EXEMPT — attribution: a hand rate stays when its setter's account is reset (cursor-s5-a)",

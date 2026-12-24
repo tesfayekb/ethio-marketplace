@@ -654,6 +654,10 @@ describe("the one AI call", () => {
       | "screening_appeal"
       | "screening_message_first"
       | "screening_message_second"
+      | "desk_sort"
+      | "desk_answer"
+      | "minor_check"
+      | "minor_appeal"
     >();
     expectTypeOf<OutputOf<"name_check">>().toEqualTypeOf<{
       imitates: boolean;
@@ -1129,6 +1133,8 @@ describe("the translation tokens, the person-marks and a translation's audit has
         .map((task) => task.id)
         .sort(),
     ).toEqual([
+      "minor_appeal",
+      "minor_check",
       "name_check",
       "photo_screen",
       "screening_appeal",

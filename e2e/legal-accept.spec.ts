@@ -4,6 +4,7 @@ import { en } from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
 
 import { passwordGrant, storageKey } from "./helpers/session";
+import { deadlineFetch } from "./helpers/deadline-fetch";
 import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
 import { gotoReady, signInViaSession } from "./helpers/ui";
 import { adminClient, createUser, leaseUser } from "./helpers/users";
@@ -208,7 +209,7 @@ test.describe("Legal acceptance", () => {
     const url = process.env["E2E_SUPABASE_URL"];
     const key = process.env["E2E_SUPABASE_PUBLISHABLE_KEY"];
     if (!url || !key) throw new Error("[e2e:legal-accept] missing staging config");
-    const accepted = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/rpc/accept_legal`, {
+    const accepted = await deadlineFetch(`${url.replace(/\/+$/, "")}/rest/v1/rpc/accept_legal`, {
       method: "POST",
       headers: {
         apikey: key,

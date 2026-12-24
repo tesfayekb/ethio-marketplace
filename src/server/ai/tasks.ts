@@ -24,6 +24,26 @@ import {
   messageAnswerOk,
   messageStandIn,
 } from "@/server/screening/message-judge";
+import {
+  deskAnswerOk,
+  deskAnswerOutput,
+  deskAnswerStandIn,
+  deskSortOk,
+  deskSortOutput,
+  deskSortStandIn,
+  INSTRUCTION_DESK_ANSWER,
+  INSTRUCTION_DESK_SORT,
+} from "@/server/desk/desk-tasks";
+import {
+  INSTRUCTION_MINOR_APPEAL,
+  INSTRUCTION_MINOR_CHECK,
+  minorAppealOk,
+  minorAppealOutput,
+  minorAppealStandIn,
+  minorCheckOk,
+  minorCheckOutput,
+  minorCheckStandIn,
+} from "@/server/age/age-tasks";
 import { AI_FEATURES, type AiFeature } from "./meter";
 import { fakeTranslate, stripFakeMark } from "./translate-tokens";
 
@@ -1121,6 +1141,98 @@ export const AI_TASKS = [
     fakeFlag: "E2E_FAKE_SCREENING",
     fake: judgeStandIn,
     validate: judgeAnswerOk,
+  }),
+  /**
+   * Cursor stage 3 x2 (contract 7, DEC-497) — THE DESK ASSISTANT'S TWO TASKS, on their own feature
+   * `desk_assistant` (its switch, its day budget): a new case is sorted, and a help case may be named
+   * one approved answer. Their words and shapes are in src/server/desk/desk-tasks.ts.
+   */
+  defineTask({
+    id: "desk_sort",
+    version: 1,
+    feature: "desk_assistant",
+    judgesPerson: false,
+    provider: "gemini-text",
+    model: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.5-flash-lite" },
+    timeoutMs: 20_000,
+    temperature: 0,
+    instruction: INSTRUCTION_DESK_SORT,
+    fields: [
+      { key: "subject", label: "Subject", max: 120 },
+      { key: "letter", label: "Letter", kind: "lines", max: 4000 },
+      { key: "kinds", label: "Kinds", kind: "list", max: 32, maxItems: 8 },
+    ],
+    output: deskSortOutput,
+    validate: deskSortOk,
+    fakeFlag: "E2E_FAKE_ASSIST",
+    fake: deskSortStandIn,
+  }),
+  defineTask({
+    id: "desk_answer",
+    version: 1,
+    feature: "desk_assistant",
+    judgesPerson: false,
+    provider: "gemini-text",
+    model: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.5-flash-lite" },
+    timeoutMs: 20_000,
+    temperature: 0,
+    instruction: INSTRUCTION_DESK_ANSWER,
+    fields: [
+      { key: "subject", label: "Subject", max: 120 },
+      { key: "letter", label: "Letter", kind: "lines", max: 4000 },
+      { key: "answers", label: "Answers", kind: "list", max: 280, maxItems: 40 },
+    ],
+    output: deskAnswerOutput,
+    validate: deskAnswerOk,
+    fakeFlag: "E2E_FAKE_ASSIST",
+    fake: deskAnswerStandIn,
+  }),
+  /**
+   * Cursor stage 3 x2 (contract 11, DEC-725) — THE UNDER-18 RULE'S TWO TASKS, on their own feature
+   * `age_check`, so they never spend a judge's budget and can be stopped alone. They are given the
+   * person's own words and the last message before them, quoted, the adult age from its dial, and
+   * nothing else. Their words and shapes are in src/server/age/age-tasks.ts.
+   */
+  defineTask({
+    id: "minor_check",
+    version: 1,
+    feature: "age_check",
+    judgesPerson: true,
+    provider: "gemini-text",
+    model: { env: "AGE_CHECK_MODEL", fallback: REVIEWER_MODEL.fallback },
+    timeoutMs: 20_000,
+    temperature: 0,
+    instruction: INSTRUCTION_MINOR_CHECK,
+    fields: [
+      { key: "age", label: "Adult age", kind: "code", max: 3, allow: /^[0-9]{1,3}$/ },
+      { key: "own", label: "Own", kind: "lines", max: 4000 },
+      { key: "before", label: "Before", kind: "lines", max: 4000, none: true },
+    ],
+    output: minorCheckOutput,
+    validate: minorCheckOk,
+    fakeFlag: "E2E_FAKE_SCREENING",
+    fake: minorCheckStandIn,
+  }),
+  defineTask({
+    id: "minor_appeal",
+    version: 1,
+    feature: "age_check",
+    judgesPerson: true,
+    provider: "gemini-text",
+    model: { env: "AGE_CHECK_MODEL", fallback: REVIEWER_MODEL.fallback },
+    timeoutMs: 20_000,
+    temperature: 0,
+    instruction: INSTRUCTION_MINOR_APPEAL,
+    fields: [
+      { key: "age", label: "Adult age", kind: "code", max: 3, allow: /^[0-9]{1,3}$/ },
+      { key: "quoted", label: "Quoted", kind: "lines", max: 4000 },
+      { key: "before", label: "Before", kind: "lines", max: 4000, none: true },
+      { key: "statement", label: "Statement", kind: "lines", max: 500 },
+    ],
+    output: minorAppealOutput,
+    validate: minorAppealOk,
+    fakeFlag: "E2E_FAKE_SCREENING",
+    fake: minorAppealStandIn,
   }),
 ] as const;
 

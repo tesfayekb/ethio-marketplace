@@ -9,6 +9,7 @@ import { planAttributeReap, type ReapRow } from "./helpers/attribute-reap-plan";
 import { chunkByLength } from "./helpers/chunk-by-length";
 import { planLanguageReap } from "./helpers/language-reap-plan";
 import { destroyLegalChain } from "./helpers/legal-scratch";
+import { deadlineFetch } from "./helpers/deadline-fetch";
 import { retryingFetch } from "./helpers/net-retry";
 import { planScopedBaseReap, type ScopedBaseHolder } from "./helpers/scoped-base-roles";
 import { removeScratchMarketRows } from "./helpers/scratch-market-rows";
@@ -337,7 +338,7 @@ export async function authFetch(
   path: string,
   init: { method: string; body?: unknown; accessToken?: string },
 ): Promise<Record<string, unknown>> {
-  const response = await fetch(`${authBaseUrl()}${path}`, {
+  const response = await deadlineFetch(`${authBaseUrl()}${path}`, {
     method: init.method,
     headers: {
       "content-type": "application/json",

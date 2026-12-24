@@ -14,7 +14,7 @@
  * block could never fire. Both are REMOVED. What Playwright does write for a
  * failure is test-results/<slug>/error-context.md — the page snapshot at the
  * moment of death — and CI now uploads those; the reporter quotes each
- * failure's last 20 lines.
+ * failure's main part, headings and alerts first (INC-1720, `pagePart`).
  *
  * Laws it honours:
  *  - F1/F4: nothing secret is ever written. Every quoted text passes through
@@ -501,10 +501,44 @@ export function reportEmptySearch(root: string, label: string): void {
   for (const path of paths) console.error(`  searched: ${path}`);
 }
 
-/** Last `count` lines of a context file, redacted. */
+const indentOf = (line: string) => line.length - line.trimStart().length;
+
+/** The lines of the node at `at`: its own and every deeper one after it. */
+function subtree(lines: readonly string[], at: number): number[] {
+  const depth = indentOf(lines[at] ?? "");
+  const out = [at];
+  for (let next = at + 1; next < lines.length; next += 1) {
+    if (indentOf(lines[next] ?? "") <= depth) break;
+    out.push(next);
+  }
+  return out;
+}
+
+/**
+ * INC-1720 — the page's main part, headings and alerts first: the main part's headings, every
+ * alert of the page with its words, then the main part's other lines, at most `count` in all. A
+ * snapshot with no main part gives its last `count` lines.
+ */
+export function pagePart(text: string, count = 20): string {
+  const lines = text.replace(/\s+$/, "").split("\n");
+  const main = lines.findIndex((line) => /^\s*- main\b/.test(line));
+  if (main < 0) return lines.slice(-count).join("\n");
+  const inMain = subtree(lines, main);
+  const first = [
+    ...inMain.filter((at) => /^\s*- heading\b/.test(lines[at] ?? "")),
+    ...lines.flatMap((line, at) =>
+      /^\s*- alert(?:dialog)?\b/.test(line) ? subtree(lines, at) : [],
+    ),
+  ];
+  return [...new Set([...first, ...inMain])]
+    .slice(0, count)
+    .map((at) => lines[at] ?? "")
+    .join("\n");
+}
+
+/** The quoted part of a context file (pagePart), redacted. */
 export function contextTail(path: string, count = 20): string {
-  const text = redact(readFileSync(path, "utf8"));
-  return text.replace(/\s+$/, "").split("\n").slice(-count).join("\n");
+  return pagePart(redact(readFileSync(path, "utf8")), count);
 }
 
 /* -------------------------------------------------------------------------- */
@@ -2280,9 +2314,10 @@ async function main() {
       // INC-462 / DEC-143 — a timed-out test names the action it waited on.
       "page.waitForTimeout",
       "- Source: `shard 2`",
-      // The quoted tail of the REAL page snapshot.
+      // The quoted main part of the REAL page snapshot, its headings first.
       "Context:",
-      "© 2026 ethio.com — All rights reserved.",
+      'heading "Listings near you" [level=1]',
+      'heading "Nothing here yet in your area" [level=2]',
       // The no-context branch, named by the slug it looked for.
       "Context: context file not found for `tmp-capture-CAP-2-a-test-level-timeout-records-no-failed-step-desktop-1280`",
       "smoke: no results file — the process failed outside test results (setup/teardown/preflight).",
@@ -2300,6 +2335,18 @@ async function main() {
     const missing = required.filter((needle) => !out.includes(needle));
     if (missing.length > 0) {
       console.error("SELF-TEST FAILED — missing from rendered report:", missing);
+      process.exit(1);
+    }
+    // INC-1720 — the footer is not the page: it is quoted only when a snapshot has no main part.
+    const footer = "© 2026 ethio.com — All rights reserved.";
+    const [captured = ""] = [...contexts.values()];
+    const snapshot = readFileSync(captured, "utf8");
+    const noMain = pagePart(snapshot.replace("- main [", "- region ["));
+    const quoted = contextTail(captured);
+    if (quoted.includes(footer) || !snapshot.includes(footer) || !noMain.includes(footer)) {
+      console.error(
+        "SELF-TEST FAILED — the context must quote the main part, the tail only without one.",
+      );
       process.exit(1);
     }
     // INC-086 — THE WIPEOUT CASE. Every source wrote a results.json that

@@ -921,6 +921,15 @@ export const enMember = {
   "notices.event.appeal.overturned": "Your appeal was accepted. Your ad is live.",
   "notices.event.appeal.upheld": "Your appeal was not accepted.",
   "notices.event.appeal.left": "Your appeal was closed because the ad changed.",
+  "notices.event.appeal.accepted": "We looked again and accepted what you wrote.",
+  "notices.event.appeal.leftWords":
+    "Your appeal was closed because the words it was about changed.",
+  "notices.event.appeal.person":
+    "A person on our team will now decide your appeal. You don't need to do anything.",
+  "notices.event.appeal.released":
+    "The pause on your account has ended. You can post ads and send messages again.",
+  "notices.event.appeal.pauseKept": "Your appeal was not accepted. Your account stays paused.",
+  "notices.event.appeal.limitEnded": "We looked again and ended a limit on your account.",
   "notices.general": "You have a new notice.",
   "notices.unseen": "New",
   "notices.more": "Show more",
@@ -992,6 +1001,39 @@ export const enMember = {
   "notices.tells.questionPublished": "The seller answered your question.",
   "notices.event.questionPublished":
     "The seller answered your question. It now shows under the ad.",
+  // cursor-stage3-x2, contract 10: the nine new kinds of notice
+  "notices.kind.caseAnswered": "Your requests to ethio.com",
+  "notices.tells.caseAnswered": "ethio.com Support answered you.",
+  "notices.event.caseAnswered":
+    "ethio.com Support answered your request. Open it to read the answer.",
+  "notices.kind.paused": "A pause on your account",
+  "notices.tells.paused": "Your account is paused.",
+  "notices.event.paused": "Your account is paused. Open it to see why, and to appeal.",
+  "notices.kind.shopMembers": "Changes to your shop's members",
+  "notices.tells.shopMembers": "Your shop's members changed.",
+  "notices.event.shopMembers": "A member of your shop was added, removed or given a new role.",
+  "notices.kind.shopStrike": "Warnings on your shop",
+  "notices.tells.shopStrike": "A reply from your shop broke the rules.",
+  "notices.event.shopStrike":
+    "A reply sent from your shop broke the rules. Open it to see what happened.",
+  "notices.kind.receivedShop": "Messages to your shop",
+  "notices.tells.receivedShop": "A buyer wrote to your shop.",
+  "notices.event.receivedShop": "A buyer sent your shop a message.",
+  "notices.event.closedPosting": "You can no longer post ads on ethio.com. Open it to see why.",
+  "notices.event.closedMessaging":
+    "You can no longer send messages on ethio.com. Open it to see why.",
+  "notices.kind.supportCase": "Support cases",
+  "notices.tells.supportCase": "A person wrote to Support.",
+  "admin.safety.notices.event.supportCase": "A new Support case is waiting.",
+  "notices.kind.privacyCase": "Privacy requests",
+  "notices.tells.privacyCase": "A person sent a privacy request.",
+  "admin.safety.notices.event.privacyCase": "A new privacy request is waiting.",
+  "notices.kind.legalCase": "Legal requests",
+  "notices.tells.legalCase": "A legal request came in.",
+  "admin.safety.notices.event.legalCase": "A new legal request is waiting.",
+  "notices.kind.standingCase": "Cases about people",
+  "notices.tells.standingCase": "A case needs a person's decision.",
+  "admin.safety.notices.event.standingCase": "A case about a person waits for a decision.",
   // LX1 part 1 (INC-1689) — the two inboxes, the conversation and the composer.
   "messages.filter.archived": "Archived",
   "messages.empty.selling": "No buyer has written to you yet.",
@@ -1111,6 +1153,10 @@ export const enMember = {
   "messages.report.minorLine":
     "Our team reads this report. Nothing happens to their account before that.",
   "messages.report.refused.badNote": "Write up to 280 characters, or leave it empty.",
+  "messages.report.refused.reasonUnavailable":
+    "You can't use this reason for now, because your earlier reports with it were not confirmed. Choose another reason.",
+  "messages.report.refused.reportingPaused":
+    "You can't send reports for now, because several of your earlier reports were not confirmed. You can still block this person.",
   "messages.report.failed": "Your report could not be sent.",
   "messages.block.title": "Block {name}?",
   "messages.block.titleNoName": "Block this person?",

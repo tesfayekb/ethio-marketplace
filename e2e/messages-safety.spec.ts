@@ -545,7 +545,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     return found.data ?? [];
   }
 
-  test("RPM-1 a minor report opens a staff case, and neither person's standing or conversation changes", async ({
+  test("RPM-1 a minor report opens a case that waits for the under-18 check, and neither person's standing or conversation changes", async ({
     request,
   }) => {
     const scene = await msgScene(reap, 1);
@@ -562,11 +562,11 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
 
     expect(
       await casesBy(scene.buyer, "RPM-1"),
-      "RPM-1: a case open for staff at once, with no note",
+      "RPM-1: a case at once, waiting for the under-18 check (DEC-725), with no note",
     ).toEqual([
       {
         kind: "report",
-        state: "open",
+        state: "review",
         reason: "minor",
         note: null,
         person_id: scene.seller.id,

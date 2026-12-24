@@ -15,6 +15,7 @@ import {
   type AdminMenuRowKind,
 } from "./helpers/ui";
 import { adminClient, createUser, leaseUser, grantScratchRole } from "./helpers/users";
+import { deadlineFetch } from "./helpers/deadline-fetch";
 import { ADMIN_SECTIONS } from "../src/features/admin/sections";
 import { PSEUDO_LANG } from "../src/features/admin/translations/pseudo";
 import { errorText } from "../src/lib/error-text";
@@ -154,7 +155,7 @@ async function accept(
   const url = process.env["E2E_SUPABASE_URL"];
   const key = process.env["E2E_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("[e2e:legal-admin] missing staging config");
-  const response = await fetch(`${url}/rest/v1/rpc/accept_legal`, {
+  const response = await deadlineFetch(`${url}/rest/v1/rpc/accept_legal`, {
     method: "POST",
     headers: {
       apikey: key,
@@ -184,7 +185,7 @@ async function rpcAs(
   const url = process.env["E2E_SUPABASE_URL"];
   const key = process.env["E2E_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("[e2e:legal-admin] missing staging config");
-  const response = await fetch(`${url}/rest/v1/rpc/${fn}`, {
+  const response = await deadlineFetch(`${url}/rest/v1/rpc/${fn}`, {
     method: "POST",
     headers: {
       apikey: key,

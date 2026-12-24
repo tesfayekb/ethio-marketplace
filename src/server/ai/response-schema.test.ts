@@ -42,6 +42,10 @@ describe("providerSchemaOf (INC-1002)", () => {
         "translation_same",
         "translation_versus",
         "writing_helper",
+        "desk_answer",
+        "desk_sort",
+        "minor_appeal",
+        "minor_check",
       ].sort(),
     );
     for (const task of text) expect(providerSchemaOf(task.output).type).toBe("OBJECT");

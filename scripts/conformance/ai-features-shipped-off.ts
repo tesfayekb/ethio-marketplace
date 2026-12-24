@@ -4,7 +4,7 @@ import { walkFiles } from "./kit";
 import { doBlocksOf, sqlCodeOf } from "./migration-reader";
 
 /**
- * CF-AIOFF (INC-1596): the five Stage 2 AI features ship off. No migration inserts one of them with
+ * CF-AIOFF (INC-1596): the five Stage 2 AI features and Stage 3's two ship off. No migration inserts one of them with
  * `enabled` true, or updates one by name to `enabled = true`. A rolled-back proof statement (inside
  * a DO block, its preceding line carrying the `e2e-mig-` park mark, DEC-350) is no ship.
  * The lane seed (DEC-627) opens them on CI's backends and is not read.
@@ -15,6 +15,8 @@ export const SHIPPED_OFF = [
   "screening_test_first",
   "screening_test_second",
   "ad_translation",
+  "desk_assistant",
+  "age_check",
 ] as const;
 export const MIGRATIONS_DIR = "supabase/migrations";
 

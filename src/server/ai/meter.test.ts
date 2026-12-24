@@ -88,12 +88,14 @@ describe("the AI meter (D158)", () => {
     ]);
   });
 
-  it("AIM-4 the twelve features the doors know, in the server's own list", () => {
+  it("AIM-4 the fourteen features the doors know, in the server's own list", () => {
     expect([...AI_FEATURES].sort()).toEqual([
       "ad_translation",
+      "age_check",
       "background_removal",
       "category_icons",
       "category_images",
+      "desk_assistant",
       "name_check",
       "photo_screen",
       "screening_first",

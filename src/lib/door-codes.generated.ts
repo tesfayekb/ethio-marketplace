@@ -14,6 +14,7 @@ export type DoorCodeMap = {
     | "notApplicable"
     | "notInForce";
   readonly admin_accept_category_image: "acceptNoImage" | "unknownCategory";
+  readonly admin_account_decisions: "badValue";
   readonly admin_ad_translation_jobs: never;
   readonly admin_add_category_pointer: "catchallParent" | "permissionDenied";
   readonly admin_add_legal_translation:
@@ -31,6 +32,32 @@ export type DoorCodeMap = {
     | "noteTooLong"
     | "tooManyItems"
     | "unknownMarket";
+  readonly admin_age_phrase_set: "badValue" | "nothingChanged" | "phraseNotFound";
+  readonly admin_age_phrases: never;
+  readonly admin_ai_decision_review:
+    | "autoOff"
+    | "badValue"
+    | "enforcementOnly"
+    | "illegalTransition"
+    | "listingNotFound"
+    | "noVerdict"
+    | "notYourListing"
+    | "nothingChanged"
+    | "ownListing"
+    | "ownerDeleted"
+    | "ownerOnly"
+    | "permissionDenied"
+    | "personDecided"
+    | "personOnly"
+    | "reasonRequired"
+    | "reviewerOnly"
+    | "serviceOnly"
+    | "severeRemove"
+    | "severeRestore"
+    | "severeStays"
+    | "staleAppeal"
+    | "staleJob"
+    | "unknownDial";
   readonly admin_ai_features: never;
   readonly admin_ai_spend_days: "badValue";
   readonly admin_allow_listing_photo:
@@ -45,6 +72,36 @@ export type DoorCodeMap = {
   readonly admin_attribute_option_coverage: never;
   readonly admin_audit_facets: never;
   readonly admin_audit_stats: never;
+  readonly admin_case: "caseNotFound";
+  readonly admin_case_assign:
+    | "badValue"
+    | "caseClosed"
+    | "caseNotFound"
+    | "nothingChanged"
+    | "permissionDenied"
+    | "unknownDial";
+  readonly admin_case_confirm_address: "badValue" | "caseNotFound" | "nothingChanged";
+  readonly admin_case_counts: never;
+  readonly admin_case_note: "badValue" | "caseNotFound" | "unknownDial";
+  readonly admin_case_reply:
+    | "addressUnconfirmed"
+    | "badValue"
+    | "caseClosed"
+    | "caseNotFound"
+    | "unknownDial";
+  readonly admin_case_state:
+    | "badValue"
+    | "caseClosed"
+    | "caseNotFound"
+    | "nothingChanged"
+    | "unknownDial";
+  readonly admin_case_take:
+    | "caseClosed"
+    | "caseNotFound"
+    | "caseTaken"
+    | "nothingChanged"
+    | "unknownDial";
+  readonly admin_cases: "badValue";
   readonly admin_clear_level_override: "badValue" | "overrideNotFound";
   readonly admin_commit_attribute_import:
     | "badValue"
@@ -87,6 +144,15 @@ export type DoorCodeMap = {
     | "rootMustBeCountry"
     | "unknownCountry"
     | "unknownEntity";
+  readonly admin_conversation_end: "conversationNotFound" | "nothingChanged" | "reasonRequired";
+  readonly admin_conversation_open: "badValue" | "conversationNotFound" | "reasonRequired";
+  readonly admin_conversation_openings: "badValue";
+  readonly admin_conversation_unblock:
+    | "badValue"
+    | "nothingChanged"
+    | "permissionDenied"
+    | "reasonRequired";
+  readonly admin_conversations: "badValue";
   readonly admin_create_category: "catchallParent" | "permissionDenied" | "slugTaken";
   readonly admin_create_role: "badSlug" | "duplicateKey" | "nameRequired";
   readonly admin_decide_appeal:
@@ -149,6 +215,10 @@ export type DoorCodeMap = {
     | "rootMustBeCountry"
     | "slugMismatch";
   readonly admin_delete_role: "hasDependents" | "systemRole" | "unknownRole";
+  readonly admin_desk_answer_delete: "unknownKey";
+  readonly admin_desk_answer_set: "badValue" | "nothingChanged";
+  readonly admin_desk_answers: never;
+  readonly admin_desk_staff: "badValue";
   readonly admin_discard_legal_draft: "notDraft" | "unknownVersion";
   readonly admin_edit_listing:
     | "accountDeactivated"
@@ -270,6 +340,18 @@ export type DoorCodeMap = {
     | "noteTooLong"
     | "ownListing"
     | "unknownReading";
+  readonly admin_market_feature_ready:
+    | "badValue"
+    | "nothingChanged"
+    | "unknownCountry"
+    | "unknownFeature";
+  readonly admin_market_feature_set:
+    | "badValue"
+    | "launchRequired"
+    | "notReady"
+    | "nothingChanged"
+    | "unknownCountry"
+    | "unknownFeature";
   readonly admin_markets: never;
   readonly admin_merge_attributes:
     | "mergeAcrossDependency"
@@ -277,6 +359,32 @@ export type DoorCodeMap = {
     | "mergeNoSources"
     | "mergeTargetInSources"
     | "unknownAttribute";
+  readonly admin_message_decision_reverse:
+    | "autoOff"
+    | "badValue"
+    | "enforcementOnly"
+    | "illegalTransition"
+    | "listingNotFound"
+    | "messageNotFound"
+    | "noVerdict"
+    | "notYourListing"
+    | "nothingChanged"
+    | "ownListing"
+    | "ownerDeleted"
+    | "ownerOnly"
+    | "permissionDenied"
+    | "personDecided"
+    | "personOnly"
+    | "reasonRequired"
+    | "reviewerOnly"
+    | "serviceOnly"
+    | "severeRemove"
+    | "severeRestore"
+    | "severeStays"
+    | "staleAppeal"
+    | "staleJob"
+    | "unknownDial";
+  readonly admin_message_decisions: "badValue";
   readonly admin_move_category_pointer: "catchallParent" | "permissionDenied" | "unknownPointer";
   readonly admin_move_listing:
     | "accountDeactivated"
@@ -562,6 +670,33 @@ export type DoorCodeMap = {
     | "tooManyRows"
     | "unknownTerm";
   readonly admin_set_translator_languages: "badLanguage" | "unknownUser";
+  readonly admin_standing_case: "caseNotFound" | "unknownDial";
+  readonly admin_standing_cases: "badValue";
+  readonly admin_standing_decide:
+    | "autoOff"
+    | "badValue"
+    | "caseClosed"
+    | "caseNotFound"
+    | "enforcementOnly"
+    | "evidenceRequired"
+    | "illegalTransition"
+    | "listingNotFound"
+    | "messageNotFound"
+    | "noVerdict"
+    | "notYourListing"
+    | "ownListing"
+    | "ownerDeleted"
+    | "ownerOnly"
+    | "permissionDenied"
+    | "personOnly"
+    | "reasonRequired"
+    | "reviewerOnly"
+    | "serviceOnly"
+    | "severeRemove"
+    | "severeRestore"
+    | "staleAppeal"
+    | "staleJob"
+    | "unknownDial";
   readonly admin_start_screening_test:
     | "badValue"
     | "featureOff"
@@ -723,6 +858,9 @@ export type DoorCodeMap = {
     | "impersonateSuperAdmin"
     | "sessionActive"
     | "unknownUser";
+  readonly case_open: "badValue" | "notSignedIn" | "unknownDial";
+  readonly case_reply: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
+  readonly case_seen: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
   readonly change_home_country: never;
   readonly check_seller_alias: never;
   readonly clear_seller_place: never;
@@ -731,6 +869,15 @@ export type DoorCodeMap = {
     | "conversationNotFound"
     | "notSignedIn"
     | "nothingChanged";
+  readonly conversation_assign:
+    | "conversationNotFound"
+    | "memberNotFound"
+    | "notSignedIn"
+    | "nothingChanged"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
   readonly conversation_block:
     | "badValue"
     | "conversationNotFound"
@@ -746,7 +893,9 @@ export type DoorCodeMap = {
     | "badValue"
     | "conversationNotFound"
     | "notSignedIn"
-    | "nothingChanged";
+    | "nothingChanged"
+    | "reasonUnavailable"
+    | "reportingPaused";
   readonly conversation_seen: "badValue" | "conversationNotFound" | "notSignedIn";
   readonly copy_my_listing:
     | "listingNotFound"
@@ -790,8 +939,10 @@ export type DoorCodeMap = {
   readonly get_ui_bundle_version: never;
   readonly has_password: never;
   readonly has_permission: never;
+  readonly help_answers: "badValue";
   readonly impersonated_get_profile: "noActiveSession";
   readonly impersonated_list_listings: "noActiveSession";
+  readonly join_code_make: "acceptanceRequired" | "noPublicName" | "notSignedIn" | "unknownDial";
   readonly legal_in_force: "notSignedIn";
   readonly legal_review_overdue: never;
   readonly legal_scheduled: "notSignedIn";
@@ -816,7 +967,7 @@ export type DoorCodeMap = {
     | "nothingChanged"
     | "paused"
     | "rateLimited"
-    | "unknownDial";
+    | "shopClosed";
   readonly listing_question_ask:
     | "acceptanceRequired"
     | "accountDeactivated"
@@ -831,11 +982,21 @@ export type DoorCodeMap = {
     | "notSignedIn"
     | "ownListing"
     | "paused"
+    | "shopClosed"
     | "unknownDial";
   readonly listing_questions: "badValue";
   readonly listing_viewer_state: never;
   readonly mark_sold: "illegalTransition" | "notYourListing";
+  readonly minor_appeal_open:
+    | "alreadyAppealed"
+    | "appealWindowClosed"
+    | "badValue"
+    | "notRefused"
+    | "notSignedIn"
+    | "unknownDial";
   readonly move_listing_photo: "badValue" | "notYourListing" | "photoGone";
+  readonly my_case: "badValue" | "caseNotFound" | "notSignedIn";
+  readonly my_cases: "badValue" | "notSignedIn";
   readonly my_conversations: "badValue" | "notSignedIn";
   readonly my_last_listing_private: "notSignedIn";
   readonly my_legal_history: "notSignedIn";
@@ -860,6 +1021,7 @@ export type DoorCodeMap = {
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
   readonly my_seller_tools: "notSignedIn";
+  readonly my_shops: "notSignedIn" | "unknownDial";
   readonly my_standing: "notSignedIn" | "unknownDial";
   readonly my_unseen: "notSignedIn";
   readonly my_viewing_location: "notSignedIn";
@@ -968,6 +1130,86 @@ export type DoorCodeMap = {
     | "sameReach"
     | "unknownReach";
   readonly set_listing_reserved: "badValue" | "notLive" | "notYourListing";
+  readonly shop_activity:
+    | "badValue"
+    | "notSignedIn"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_conversations:
+    | "badValue"
+    | "notSignedIn"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_leave:
+    | "memberNotFound"
+    | "notSignedIn"
+    | "ownerStays"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_member_add:
+    | "acceptanceRequired"
+    | "badValue"
+    | "codeUnknown"
+    | "membersFull"
+    | "notSignedIn"
+    | "nothingChanged"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_member_preview:
+    | "codeUnknown"
+    | "notSignedIn"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_member_remove:
+    | "memberNotFound"
+    | "notSignedIn"
+    | "ownerStays"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_member_role_set:
+    | "badValue"
+    | "memberNotFound"
+    | "notSignedIn"
+    | "nothingChanged"
+    | "ownerStays"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_members:
+    | "notSignedIn"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "twoStepRequired"
+    | "unknownDial";
+  readonly shop_open:
+    | "acceptanceRequired"
+    | "featureOff"
+    | "noPublicName"
+    | "notSignedIn"
+    | "shopExists"
+    | "unknownDial";
+  readonly shop_state_set:
+    | "badValue"
+    | "notSignedIn"
+    | "nothingChanged"
+    | "permissionDenied"
+    | "shopNotFound"
+    | "shopSuspended"
+    | "twoStepRequired"
+    | "unknownDial";
   readonly sold_cutoff: never;
   readonly sold_visible_days: never;
   readonly submit_listing:

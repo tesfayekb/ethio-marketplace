@@ -180,6 +180,93 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     );
   });
 
+  /** The seller's unread count of a conversation, as their own list reads it. */
+  async function sellerUnread(scene: MsgScene, conversation: string, what: string) {
+    const list = msgPayload(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("my_conversations", {
+        p_role: "seller",
+        p_archived: false,
+        p_before: null,
+        p_before_id: null,
+        p_limit: 10,
+      }),
+      what,
+    );
+    const row = msgObjects(list["rows"], `${what}: the rows`).find(
+      (item) => item["conversation"] === conversation,
+    );
+    return row?.["unread"];
+  }
+
+  test("AUM-1 after a starter's answer the seller's unread count is 1", async ({ request }) => {
+    const scene = await msgScene(reap, 1);
+    const sent = await msgSend(reap, request, scene.buyer, {
+      listing: scene.ads[0],
+      client_id: randomUUID(),
+      text: `Is it still available? ${msgNonce()}`,
+      starter: "still_available",
+    });
+    expect(sent.status, `AUM-1: the send ${JSON.stringify(sent.body)}`).toBe(200);
+    const first = await msgRead(sent.body, "AUM-1");
+    expect(
+      await autoRepliesOf(first.conversation, "AUM-1"),
+      "AUM-1: the starter is answered",
+    ).toMatchObject([{ sender_id: scene.seller.id, state: "delivered" }]);
+    await msgDeliver(first.id);
+    expect(
+      await sellerUnread(scene, first.conversation, "AUM-1"),
+      "AUM-1: the buyer's message is still unread",
+    ).toBe(1);
+  });
+
+  test("AUM-2 after an Away reply the seller's unread count is 1", async ({ request }) => {
+    const scene = await msgScene(reap, 1);
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    doorAnswer(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("seller_away_set", { p_until: until, p_text: `Away ${msgNonce()}` }),
+      "AUM-2: Away on",
+    );
+    const first = await msgFirst(reap, request, scene, `Is it still there? ${msgNonce()}`);
+    const replies = await autoRepliesOf(first.conversation, "AUM-2");
+    expect(replies, "AUM-2: the Away reply").toHaveLength(1);
+    await msgDeliver(first.id);
+    await msgDeliver(String(replies[0]?.id));
+    expect(
+      await sellerUnread(scene, first.conversation, "AUM-2"),
+      "AUM-2: the buyer's message is still unread",
+    ).toBe(1);
+  });
+
+  test("AWN-1 listing_messaging answers the away end", async () => {
+    const scene = await msgScene(reap, 1);
+    const seller = await asPerson(scene.seller);
+    const anonymous = await asAnonymous();
+    const endOf = async (what: string) => {
+      const answer = msgPayload(
+        await anonymous.rpc("listing_messaging", { p_listing: scene.ads[0] }),
+        what,
+      );
+      const end = answer["away_until"];
+      return typeof end === "string" ? new Date(end).toISOString() : end;
+    };
+    expect(await endOf("AWN-1: before"), "AWN-1: no end while not away").toBeNull();
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    doorAnswer(
+      await seller.rpc("seller_away_set", { p_until: until, p_text: `Away ${msgNonce()}` }),
+      "AWN-1: Away on",
+    );
+    expect(await endOf("AWN-1: away"), "AWN-1: the end").toBe(until);
+    doorAnswer(
+      await seller.rpc("seller_away_set", { p_until: null, p_text: null }),
+      "AWN-1: Away off",
+    );
+    expect(await endOf("AWN-1: after"), "AWN-1: none again").toBeNull();
+  });
+
   test("SLT-2 a saved reply is kept, changed and deleted by its owner, and sent it is an ordinary message that waits for the judge", async ({
     request,
   }) => {
@@ -323,13 +410,13 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     ).toBe(2);
   });
 
-  /** A buyer's question under the scene's first ad, read back whole. */
-  async function askQuestion(scene: MsgScene, listing: string, words: string) {
+  /** A buyer's question under the scene's first ad, asked by the ad's public id as the ad page asks it, read back whole. */
+  async function askQuestion(scene: MsgScene, words: string) {
     const answer = doorAnswer(
       await (
         await asPerson(scene.buyer)
       ).rpc("listing_question_ask", {
-        p_listing: listing,
+        p_listing: String(scene.ads[0]),
         p_text: words,
       }),
       "the question",
@@ -354,7 +441,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     return read.data;
   }
 
-  /** The public read of the ad's published questions, as an anonymous visitor makes it. */
+  /** The public read of the ad's published questions, by its public id, as an anonymous visitor makes it. */
   async function publicRead(
     listing: string,
     limit: number,
@@ -383,10 +470,10 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
 
   test("MQS-1 a question is unseen until it passes and the seller's public answer passes too, then the pair is read by anyone", async () => {
     const scene = await msgScene(reap, 1);
-    const listing = await listingIdOf(scene.ads[0]);
+    const publicId = String(scene.ads[0]);
     const words = `Does it come with the charger? ${msgNonce()}`;
-    const question = await askQuestion(scene, listing, words);
-    expect(await publicRead(listing, 10, null), "MQS-1: a pending question is unseen").toEqual({
+    const question = await askQuestion(scene, words);
+    expect(await publicRead(publicId, 10, null), "MQS-1: a pending question is unseen").toEqual({
       rows: [],
       more: false,
     });
@@ -405,7 +492,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       published_at: null,
     });
     expect(
-      (await publicRead(listing, 10, null)).rows,
+      (await publicRead(publicId, 10, null)).rows,
       "MQS-1: a passed question is still unseen",
     ).toEqual([]);
     expect(
@@ -424,7 +511,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       "MQS-1: the answer waits for the judge",
     ).toMatchObject({ ok: true, state: "pending" });
     expect(
-      (await publicRead(listing, 10, null)).rows,
+      (await publicRead(publicId, 10, null)).rows,
       "MQS-1: an answer in review is unseen",
     ).toEqual([]);
 
@@ -436,7 +523,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       answer_public: true,
     });
     expect(published?.published_at, "MQS-1: the pair's time").not.toBeNull();
-    const read = await publicRead(listing, 10, null);
+    const read = await publicRead(publicId, 10, null);
     expect(read.rows, "MQS-1: anyone reads the pair").toMatchObject([
       { question, text: words, answer: reply },
     ]);
@@ -449,8 +536,8 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
 
   test("MQS-2 a question answered privately is a message to the asker and is never public", async () => {
     const scene = await msgScene(reap, 1);
-    const listing = await listingIdOf(scene.ads[0]);
-    const question = await askQuestion(scene, listing, `Can you deliver? ${msgNonce()}`);
+    const publicId = String(scene.ads[0]);
+    const question = await askQuestion(scene, `Can you deliver? ${msgNonce()}`);
     await passQuestion(question, "MQS-2 question");
 
     const words = `Yes, within the city ${msgNonce()}`;
@@ -471,7 +558,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       await questionOf(question, "MQS-2"),
       "MQS-2: the row keeps only that it was given",
     ).toMatchObject({ answer: null, answer_public: false, published_at: null });
-    expect((await publicRead(listing, 10, null)).rows, "MQS-2: not public").toEqual([]);
+    expect((await publicRead(publicId, 10, null)).rows, "MQS-2: not public").toEqual([]);
     await refusalOf(
       scene.seller,
       "listing_question_answer",
@@ -501,12 +588,13 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
       msgObjects(read["messages"], "MQS-2: the messages"),
       "MQS-2: the asker reads it",
     ).toMatchObject([{ mine: false, state: "delivered", body: words }]);
-    expect((await publicRead(listing, 10, null)).rows, "MQS-2: still not public").toEqual([]);
+    expect((await publicRead(publicId, 10, null)).rows, "MQS-2: still not public").toEqual([]);
   });
 
   test("MQS-3 the public read pages two questions with one time without a gap or a repeat", async () => {
     const scene = await msgScene(reap, 1);
     const listing = await listingIdOf(scene.ads[0]);
+    const publicId = String(scene.ads[0]);
     const db = adminClient();
     const planted: string[] = [];
     const times = [
@@ -542,7 +630,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     const seen: string[] = [];
     let start: { before: string; id: string } | null = null;
     for (let page = 0; page < 3; page += 1) {
-      const read = await publicRead(listing, 1, start);
+      const read = await publicRead(publicId, 1, start);
       expect(read.rows, `MQS-3: page ${page + 1} holds one pair`).toHaveLength(1);
       const row = read.rows[0];
       seen.push(String(row?.["question"]));
@@ -558,14 +646,14 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     // Half a page start refuses, whichever half is missing.
     const anonymous = await asAnonymous();
     const half = await anonymous.rpc("listing_questions", {
-      p_listing: listing,
+      p_listing: publicId,
       p_before: "2026-12-01T10:00:00.000Z",
       p_before_id: null,
       p_limit: 1,
     });
     expect(half.error ?? "", "MQS-3: a time with no id").toContain("badValue");
     const other = await anonymous.rpc("listing_questions", {
-      p_listing: listing,
+      p_listing: publicId,
       p_before: null,
       p_before_id: planted[0],
       p_limit: 1,
@@ -686,7 +774,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
 
   test("QTA-1 the seller reads a waiting question and another seller does not", async () => {
     const scene = await msgScene(reap, 1);
-    const listing = await listingIdOf(scene.ads[0]);
+    const publicId = String(scene.ads[0]);
     const other = await scratchFreshSeller(reap.screening);
     await seedAd(reap.screening, other, "active");
     const waitingOf = async (person: TestUser, what: string) =>
@@ -699,7 +787,7 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     const none = { rows: [], more: false };
 
     const words = `Is the box included? ${msgNonce()}`;
-    const question = await askQuestion(scene, listing, words);
+    const question = await askQuestion(scene, words);
     expect(
       await waitingOf(scene.seller, "QTA-1: before the judge"),
       "QTA-1: a question the judge has not passed is not waiting",

@@ -976,6 +976,7 @@ test.describe("U4b translations console", () => {
           target_lang: "om",
           items: [{ key: "e2e.u4c.scope", source: "Scope probe" }],
         }),
+        signal: AbortSignal.timeout(20_000),
       });
       const payload = (await response.json()) as { error?: string };
       return { status: response.status, error: payload.error ?? "" };

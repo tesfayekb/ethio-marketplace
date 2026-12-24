@@ -182,3 +182,11 @@ personDecided | a rule over the rows related to the one named: the caller change
 severeNoAppeal | a rule over the rows related to the one named: the caller changes the request
 tooManyFilters | a size, count or shape limit on the caller's input
 unknownFilter | a value from a short list the caller sent, not a row it named
+evidenceRequired | the person's own words are missing or not theirs: the caller changes the evidence
+membersFull | a rule over the rows related to the one named: the caller changes the request
+reasonRequired | a bad value in the caller's input: the caller writes a reason of 10 to 280 characters
+reasonUnavailable | a value from a short list the caller sent, not open to them for now: the caller picks another reason
+reportingPaused | a rule over the caller's own earlier reports: the caller waits, nothing to reload
+shopClosed | a rule over the rows related to the one named: the shop answers nobody while it is closed
+shopSuspended | a rule over the rows related to the one named: the shop is not the owner's to open
+twoStepRequired | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)

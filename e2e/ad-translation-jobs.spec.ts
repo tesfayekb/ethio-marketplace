@@ -675,10 +675,15 @@ test.describe("AD TRANSLATION JOBS — the queue and its two doors (stage 2, b8)
         "appeal_id",
         "asked_at",
         "codes",
+        "conversation",
         "country",
+        "due_at",
+        "kind",
         "level",
         "listing_id",
         "sentence",
+        "seq",
+        "text",
         "title",
       ]);
       expect(appealRow).toMatchObject({

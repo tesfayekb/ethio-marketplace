@@ -144,7 +144,8 @@ export function registerFindings(
     const permission = line.permission;
     if (row === undefined || permission === null) continue;
     const door = line.name;
-    const own = `${permission.resource}:${permission.action}`;
+    const resources = line.rowResources.length > 0 ? line.rowResources : [permission.resource];
+    const own = `${resources.join("+")}:${permission.action}`;
     const steps = walkChain(row, index, false);
     const written = new Set<string>();
     for (const step of steps) {
@@ -161,7 +162,7 @@ export function registerFindings(
     }
     for (const table of [...written].sort()) {
       const owner = register.tables.get(table)?.owner;
-      if (owner === permission.resource || owner === "shared") continue;
+      if (owner === "shared" || (owner !== undefined && resources.includes(owner))) continue;
       if (register.effects.has(`${door} ${table}`)) usedEffects.add(`${door} ${table}`);
       else
         addOnce(
@@ -178,7 +179,7 @@ export function registerFindings(
     }
     if (line.class === "staff-reader") {
       const subject = subjectOf(door);
-      if (subject !== null && subject !== permission.resource) {
+      if (subject !== null && !resources.includes(subject)) {
         const reference = register.references.get(door);
         if (reference === undefined)
           addOnce(
@@ -191,7 +192,7 @@ export function registerFindings(
       }
     }
     const asked = (pair: string, kinds: readonly AlsoKind[], first: AlsoKind, where: string) => {
-      if (pair === own) return;
+      if (resources.some((resource) => pair === `${resource}:${permission.action}`)) return;
       const hit = kinds.find((kind) => register.also.has(`${door} ${pair} ${kind}`));
       if (hit !== undefined) usedAlso.add(`${door} ${pair} ${hit}`);
       else

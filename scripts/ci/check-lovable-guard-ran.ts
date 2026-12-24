@@ -15,8 +15,8 @@
  *
  * Guard: scripts/ci/check-lovable-guard-ran.test.ts (CF-GUARDRAN-1…).
  */
-import { spawnSync } from "node:child_process";
 import { errorText } from "../../src/lib/error-text";
+import { ghRead } from "./gh-read";
 
 export const GUARD_WORKFLOW = "lovable-branch-guard.yml";
 /** How often the API is asked, and how long the guard's run is waited for. */
@@ -137,25 +137,12 @@ export async function guardRan(
   }
 }
 
-/** One `gh api` read under the deadline wrapper (30 s, one try: the loop asks again); null when it failed. */
-function ghRead(path: string): string | null {
-  const result = spawnSync(
-    "bash",
-    [
-      "scripts/ci/with-deadline.sh",
-      "30",
-      "1",
-      "--",
-      "gh",
-      "api",
-      path,
-      "--jq",
-      "[.workflow_runs[] | {created_at, status, conclusion}]",
-    ],
-    { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
-  );
-  if (result.status !== 0 && result.stderr) process.stderr.write(result.stderr);
-  return result.status === 0 ? result.stdout : null;
+/** The runs' read through the one reader (one try: the loop asks again); null when it failed. */
+function readGuardRuns(path: string): string | null {
+  const read = ghRead(path, "[.workflow_runs[] | {created_at, status, conclusion}]", 1);
+  if (read.ok) return read.text;
+  if (read.stderr) process.stderr.write(read.stderr);
+  return null;
 }
 
 if (import.meta.main) {
@@ -168,7 +155,7 @@ if (import.meta.main) {
       headSha: env("HEAD_SHA"),
     },
     {
-      read: ghRead,
+      read: readGuardRuns,
       now: () => Date.now(),
       sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
       log: (line) => console.log(line),

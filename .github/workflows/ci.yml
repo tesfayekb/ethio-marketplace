@@ -319,6 +319,17 @@ jobs:
         timeout-minutes: 12
         run: bash scripts/ci/with-deadline.sh 300 2 -- bun install --frozen-lockfile
       # INC-1394 (cursor bundle C5) — vitest also writes its JSON report, which the next step reads.
+      # CF-JOBTIME-1 (cursor-stage3-x2) — dev's last measured job times, from ci-evidence; unread,
+      # the committed scripts/ci/job-times.json is judged.
+      - name: Read dev's job times (CF-JOBTIME-1)
+        timeout-minutes: 5
+        run: |
+          if bash scripts/ci/with-deadline.sh 60 2 -- git fetch --depth=1 origin ci-evidence &&
+            git show FETCH_HEAD:docs/tracking/job-times.json > "$RUNNER_TEMP/job-times.json"; then
+            echo "JOB_TIMES_FILE=$RUNNER_TEMP/job-times.json" >> "$GITHUB_ENV"
+          else
+            echo "job-times: dev's times could not be read; the committed copy is judged"
+          fi
       - name: Component tests (vitest + RTL + jsdom)
         run: bun run test:unit -- --reporter=default --reporter=json --outputFile.json="${RUNNER_TEMP:-/tmp}/vitest-report.json"
       # INC-1394, DEC-535 — a component test past 0.8 of its timeout fails this step, one past 0.5 is a

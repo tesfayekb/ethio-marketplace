@@ -329,6 +329,7 @@ describe("the bench's scratch market (INC-1519)", () => {
       "locations update",
       "markets insert open",
       "market_settings insert",
+      "market_features update",
     ]);
   });
 
@@ -341,7 +342,6 @@ describe("the bench's scratch market (INC-1519)", () => {
       country_code: "QM",
       free_regular_ads: 50,
       included_reach: "country",
-      paid_levels: false,
     });
     expect(refused.error?.message).toBe("badValue:country");
   });

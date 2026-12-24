@@ -7,6 +7,7 @@ import { adminClient, leaseUser, grantScratchRole } from "./helpers/users";
 import { stripScratchRows } from "./helpers/exports";
 import { rand, bandOnly, destroyCategory, dialogDump, action } from "./helpers/categories";
 import { isCardTwin } from "./helpers/layout";
+import { deadlineFetch } from "./helpers/deadline-fetch";
 import {
   TWIN_BOUNDARY,
   librarySurface,
@@ -307,7 +308,7 @@ test.describe("C3 attributes console", () => {
     const base = (process.env["E2E_SUPABASE_URL"] ?? "").replace(/\/+$/, "");
     const key = process.env["E2E_SUPABASE_PUBLISHABLE_KEY"] ?? "";
     if (base === "" || key === "") throw new Error("[AT-33] E2E supabase env is not set");
-    const response = await fetch(`${base}/rest/v1/rpc/${name}`, {
+    const response = await deadlineFetch(`${base}/rest/v1/rpc/${name}`, {
       method: "POST",
       headers: {
         apikey: key,

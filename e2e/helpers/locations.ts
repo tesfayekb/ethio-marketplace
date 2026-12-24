@@ -7,6 +7,7 @@ import { isUserAssigned, readAnchor, scratchCountryCode, seedCountry } from "./c
 import { likePrefix, SCRATCH_PREFIXES } from "./scratch";
 import { adminClient } from "./users";
 import { chunkByLength } from "./chunk-by-length";
+import { deadlineFetch } from "./deadline-fetch";
 import { errorText } from "../../src/lib/error-text";
 
 /**
@@ -501,7 +502,7 @@ export async function readServedTree(countryCode: string): Promise<{
 }> {
   const base = process.env["E2E_BASE_URL"] ?? "http://127.0.0.1:4173";
   try {
-    const response = await fetch(`${base}/api/locations/${countryCode}`, {
+    const response = await deadlineFetch(`${base}/api/locations/${countryCode}`, {
       cache: "no-store",
       headers: { accept: "application/json" },
     });
@@ -535,7 +536,7 @@ export async function readServedNodes(countryCode: string): Promise<
   }[]
 > {
   const base = process.env["E2E_BASE_URL"] ?? "http://127.0.0.1:4173";
-  const response = await fetch(`${base}/api/locations/${countryCode}`, {
+  const response = await deadlineFetch(`${base}/api/locations/${countryCode}`, {
     cache: "no-store",
     headers: { accept: "application/json" },
   });

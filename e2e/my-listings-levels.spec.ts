@@ -12,6 +12,7 @@ import {
   seedListingRows,
 } from "./helpers/listing-seed";
 import { destroyLocation, seedScratchChain, seedSingleOptionMarket } from "./helpers/locations";
+import { writeMarketFeature } from "./helpers/market-features";
 import {
   activeCityOf,
   bearerOf,
@@ -228,9 +229,9 @@ test.describe("MY LISTINGS — an ad's level and its clocks (P-2 (a))", () => {
         country_code: market.code,
         free_regular_ads: free,
         included_reach: await includedReach(),
-        paid_levels: false,
       });
     if (settings.error) throw new Error(`${TAG} market settings seed: ${settings.error.message}`);
+    await writeMarketFeature(market.code, "paid_ads", false);
     const { parent, leaf } = await seedCategoryBranch();
     branches.push([String(parent.slug), String(leaf.slug)]);
     return {
@@ -430,9 +431,10 @@ test.describe("MY LISTINGS — an ad's level and its clocks (P-2 (a))", () => {
     const price = await priced(market, level);
     const on = await adminClient()
       .from("market_settings")
-      .update({ paid_levels: true, paid_levels_since: at(0), launch_credits: 10, launch_days: 30 })
+      .update({ launch_credits: 10, launch_days: 30 })
       .eq("country_code", market.code);
     if (on.error) throw new Error(`${TAG} turning the scratch market on: ${on.error.message}`);
+    await writeMarketFeature(market.code, "paid_ads", true);
     await signInViaSession(page, seller.email, seller.password);
 
     const before = await trace(ad);

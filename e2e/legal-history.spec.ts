@@ -2,6 +2,7 @@ import { expect, test } from "./fixtures";
 
 import { destroyLegalKind, seedLegalDocument, seedLegalVersion } from "./helpers/legal-scratch";
 import { passwordGrant } from "./helpers/session";
+import { deadlineFetch } from "./helpers/deadline-fetch";
 import { gotoReady, signInViaSession, switchLanguage } from "./helpers/ui";
 import { adminClient, leaseUser } from "./helpers/users";
 
@@ -67,7 +68,7 @@ async function accept(
   const url = process.env["E2E_SUPABASE_URL"];
   const key = process.env["E2E_SUPABASE_PUBLISHABLE_KEY"];
   if (!url || !key) throw new Error("[e2e:legal-history] missing staging config");
-  const response = await fetch(`${url.replace(/\/+$/, "")}/rest/v1/rpc/accept_legal`, {
+  const response = await deadlineFetch(`${url.replace(/\/+$/, "")}/rest/v1/rpc/accept_legal`, {
     method: "POST",
     headers: {
       apikey: key,

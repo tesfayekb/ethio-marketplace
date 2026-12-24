@@ -25,6 +25,7 @@
 import { spawnSync } from "node:child_process";
 import { reportStems } from "../../.cursor/hooks/judge-git";
 import { errorText } from "../../src/lib/error-text";
+import { ghRead } from "./gh-read";
 
 /** THE RED LAW (2): the fix pushes allowed after a red push; one red push more fails the job. */
 export const FIX_PUSHES = 1;
@@ -319,14 +320,9 @@ export function gitIn(cwd: string): Io["git"] {
 const RUN_FIELDS =
   "[.workflow_runs[] | {id, head_sha, status, conclusion, created_at, run_attempt}]";
 
-/** One `gh api` read under the deadline wrapper (30 s, a second try: a GET can be asked again). */
-function ghRead(path: string): Read {
-  const result = spawnSync(
-    "bash",
-    ["scripts/ci/with-deadline.sh", "30", "2", "--", "gh", "api", path, "--jq", RUN_FIELDS],
-    { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
-  );
-  return result.status === 0 ? { ok: true, text: result.stdout } : { ok: false, why: why(result) };
+/** The runs' read through the one reader (a second try: a GET can be asked again). */
+function readRunsPage(path: string): Read {
+  return ghRead(path, RUN_FIELDS, 2);
 }
 
 if (import.meta.main) {
@@ -340,7 +336,7 @@ if (import.meta.main) {
         headSha: env("HEAD_SHA"),
         baseRef: env("BASE_REF"),
       },
-      { git: gitIn("."), read: ghRead },
+      { git: gitIn("."), read: readRunsPage },
     );
     if (answer.ok) console.log(`red-law: ${answer.message}`);
     else {

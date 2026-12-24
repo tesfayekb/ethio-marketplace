@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { callableBy, type Catalogue, type CatalogueFunction } from "../doors/catalogue";
 import { flaggedPattern, pattern } from "../lib/pattern";
 import { walkFiles } from "./kit";
+import { sqlCodeOf } from "./migration-reader";
 
 /**
  * Stage 3 b1 (THE SYSTEM header's CONFORMANCE GUARD) — THE CONVERSATIONS STORE'S CENSUS. A message
@@ -17,11 +18,20 @@ import { walkFiles } from "./kit";
  * - CF-MSG-3: every function a browser role can execute that reads `messages` filters by the
  *   caller's own party row — `conversation_parties` compared on `user_id` with the caller's id from
  *   the door shell (`v_uid`, `v_ctx.uid`) or `auth.uid()`, never an id the caller passes in;
+ *   A staff member is no party: a staff door (`door_context('staff'…)`) reads `messages` for a
+ *   message's place, state and counts, and its words are CF-MSG-14's;
+ * - CF-MSG-14 (cursor-stage3-x2, contract 6): no function a browser role can execute reads the `body`
+ *   of `messages` but the two parties' own doors and `admin_conversation_open`, the one door that
+ *   answers a staff member a conversation's words, after its reason and its log row;
  * - CF-MSG-4: the working limit of a message's body is one number — the `message_body_limit()` the
  *   store enforces and the `MESSAGE_BODY_LIMIT` the send route's rules check first;
  * - CF-MSG-5 (task b2): only `screening_apply` and `message_fallback` set a message's `state`;
  * - CF-MSG-6 (task b2): while the `message` kind is built, every kind-switched screening function's
- *   last declaration answers it.
+ *   last declaration answers it;
+ * - CF-MSG-15 (cursor-stage3-x2, contract 9): every conversation door, and the store and its gate,
+ *   ask `conversation_side` or `acts_for`, and none compares the caller with the seller itself;
+ * - CF-MSG-16 (cursor-stage3-x2, contract 12): the store moves a seen or archive mark only where
+ *   the message's kind is not `auto`.
  *
  * The tables are the three of contract 2; `conversation_parties` is written by the two owner doors
  * (the caller's own seen mark and archive time) and is not one of the two tables CF-MSG-1 and
@@ -67,6 +77,45 @@ export function filtersByCallersParty(body: string): boolean {
   return PARTY_FILTER.test(body);
 }
 
+/** The one door that answers a staff member a message's words (CF-MSG-14). */
+export const READING_DOOR = "admin_conversation_open";
+/** The service-only functions that answer a message's words: a door a browser runs calls none of them. */
+export const WORD_FUNCTIONS: readonly string[] = [
+  "age_item",
+  "age_words_next",
+  "minor_check_claim",
+  "minor_appeal_claim",
+  "screening_material",
+];
+const STAFF_GATE = /\bdoor_context\s*\(\s*'staff(?:-reader)?'/i;
+const MESSAGES_ALIAS = flaggedPattern(
+  "gi",
+)`\\b(?:FROM|JOIN)\\s+(?:public\\.)?"?messages"?(?:\\s+(?:AS\\s+)?(\\w+))?`;
+const MESSAGES_ROW = flaggedPattern("gi")`\\b(\\w+)\\s+(?:public\\.)?"?messages"?%ROWTYPE`;
+const NOT_AN_ALIAS = /^(?:where|on|using|join|left|inner|order|group|limit|for|union|set)$/i;
+
+/** Whether a body reads a message's words: `alias.body`, a bare `body` beside an unaliased table, a row variable's `body`, a whole row, or a call of a function that answers them. */
+export function readsMessageWords(body: string): boolean {
+  if (WORD_FUNCTIONS.some((name) => flaggedPattern("i")`\\b${name}\\s*\\(`.test(body))) return true;
+  const holders = [...body.matchAll(MESSAGES_ROW)].map((hit) => hit[1] ?? "");
+  for (const hit of body.matchAll(MESSAGES_ALIAS)) {
+    const alias = hit[1] ?? "";
+    if (alias === "" || NOT_AN_ALIAS.test(alias)) {
+      if (/(?<![\w.])body\b/i.test(body)) return true;
+      holders.push("messages");
+    } else holders.push(alias);
+  }
+  // a derived table that hands the whole row on (`SELECT x.* FROM messages x`), its `body` read outside it
+  if (
+    /\w\.body\b/i.test(body) &&
+    holders.some((name) => flaggedPattern("i")`\\b${name}\\.\\*`.test(body))
+  )
+    return true;
+  return holders.some((name) =>
+    flaggedPattern("i")`\\b${name}\\.body\\b|\\bto_jsonb?\\s*\\(\\s*${name}\\s*\\)`.test(body),
+  );
+}
+
 function browserCallable(fn: CatalogueFunction): boolean {
   return callableBy(fn, "anon") || callableBy(fn, "authenticated");
 }
@@ -90,7 +139,13 @@ export function storeFindings(catalogue: Catalogue): Finding[] {
           ...at,
           what: `${fn.name} writes ${written.join(" and ")} and a browser role can execute it`,
         });
-      if (readsMessages(fn.body) && !filtersByCallersParty(fn.body))
+      const staff = STAFF_GATE.test(fn.body);
+      if (staff && fn.name !== READING_DOOR && readsMessageWords(fn.body))
+        findings.push({
+          ...at,
+          what: `${fn.name} reads a message's words for a staff member; only ${READING_DOOR} may`,
+        });
+      if (!staff && readsMessages(fn.body) && !filtersByCallersParty(fn.body))
         findings.push({
           ...at,
           what: `${fn.name} reads messages for a browser role without filtering by the caller's party row`,
@@ -100,6 +155,66 @@ export function storeFindings(catalogue: Catalogue): Finding[] {
   return findings.sort(
     (a, b) => a.file.localeCompare(b.file) || a.line - b.line || a.what.localeCompare(b.what),
   );
+}
+
+/** The conversation doors the brief names beside those that take `p_conversation` (contract 9). */
+export const PARTY_DOORS: readonly string[] = [
+  "listing_question_answer",
+  "my_listing_questions",
+  "my_unseen",
+];
+/** The server's two store functions, which take the caller as `p_sender`. */
+const SERVER_PARTY_FUNCTIONS: readonly string[] = ["message_gate", STORE_FUNCTION];
+const ASKS_PARTY = /\b(?:conversation_side|acts_for)\s*\(/i;
+const CALLER = /v_uid\b|v_ctx\.uid\b|auth\.uid\s*\(\s*\)|p_sender\b/;
+const SELLER = /\b(?:c|v_conv)\.seller_id\b/;
+const COMPARED = /\s*(?:=|<>|IS\s+(?:NOT\s+)?DISTINCT\s+FROM)\s*/;
+const BARE_SELLER = flaggedPattern(
+  "i",
+)`${SELLER}${COMPARED}${CALLER}|${CALLER}${COMPARED}${SELLER}`;
+
+/** CF-MSG-15: every conversation door asks the party function, never compares the caller with the seller itself. */
+export function partyFindings(catalogue: Catalogue): Finding[] {
+  const findings: Finding[] = [];
+  for (const fn of catalogue.functions.values()) {
+    const taken = fn.argNames.includes("p_conversation") || PARTY_DOORS.includes(fn.name);
+    const server = SERVER_PARTY_FUNCTIONS.includes(fn.name);
+    const code = sqlCodeOf(fn.body);
+    if (!server && (!taken || !browserCallable(fn) || STAFF_GATE.test(fn.body))) continue;
+    const at = { file: fn.file, line: fn.line };
+    if (!ASKS_PARTY.test(code))
+      findings.push({ ...at, what: `${fn.name} takes a conversation and asks no party function` });
+    if (BARE_SELLER.test(code))
+      findings.push({ ...at, what: `${fn.name} compares the caller with the seller itself` });
+  }
+  return findings;
+}
+
+const BLOCKS =
+  /\bEND\s+IF\b|\b(?:ELSE)?IF\b[^;]*?\bTHEN\b|\bELSIF\b[^;]*?\bTHEN\b|\bUPDATE\s+(?:public\.)?conversation_parties\b[^;]*;/gi;
+const NOT_AUTO = /\bp_kind\s*<>\s*'auto'/i;
+const MOVES_MARKS = /\bSET\b[^;]*\b(?:last_seen_seq|archived_at)\b\s*=/i;
+
+/** CF-MSG-16: in the store, a seen or archive mark moves only where the message is not automatic. */
+export function autoMarkFindings(catalogue: Catalogue): Finding[] {
+  const findings: Finding[] = [];
+  for (const fn of catalogue.functions.values()) {
+    if (fn.name !== STORE_FUNCTION) continue;
+    const open: string[] = [];
+    for (const hit of sqlCodeOf(fn.body).matchAll(BLOCKS)) {
+      const token = hit[0];
+      if (/^END\s+IF/i.test(token)) open.pop();
+      else if (/^ELSIF/i.test(token)) open.splice(-1, 1, token);
+      else if (/^(?:ELSE)?IF/i.test(token)) open.push(token);
+      else if (MOVES_MARKS.test(token) && !open.some((condition) => NOT_AUTO.test(condition)))
+        findings.push({
+          file: fn.file,
+          line: fn.line,
+          what: `${fn.name} moves a seen or archive mark for an automatic message`,
+        });
+    }
+  }
+  return findings;
 }
 
 /** The number `message_body_limit()` returns: the `SELECT <n>` of its last declaration's body. */

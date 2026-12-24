@@ -112,7 +112,7 @@ export async function freeScratchCode(db: Db): Promise<string> {
  * row names a market — C2b's trigger `market_row_check()` refuses a `market_settings` row for a
  * country with none — and the country's own delete removes it, `ON DELETE CASCADE`, after the
  * cleanup has removed the settings row), and its `market_settings` row — the free number from the
- * plan, the included reach copied from the default row, no paid levels.
+ * plan, the included reach copied from the default row — with its paid_ads feature off.
  */
 export async function createMarket(
   db: Db,
@@ -150,9 +150,17 @@ export async function createMarket(
       country_code: code,
       free_regular_ads: free,
       included_reach: fallback.included_reach,
-      paid_levels: false,
     }),
     "insert the scratch market",
+  );
+  // The paid switch is the market's row of paid_ads (DEC-720), born with the market: off.
+  must(
+    await db
+      .from("market_features")
+      .update({ state: "off", own: true })
+      .eq("country_code", code)
+      .eq("feature", "paid_ads"),
+    "switch the scratch market's paid ads off",
   );
   return anchor.id;
 }

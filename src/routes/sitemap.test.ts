@@ -207,7 +207,8 @@ describe("the sitemap routes (INC-848)", () => {
     expect(await again.text()).toBe("");
     // the index reads one number (the ads' count), never a table or the category version
     expect(state.versionCalls + state.tableCalls).toBe(0);
-    expect(state.countCalls).toBe(2);
+    // the count is held for a window (SMP-13): the repeat reads nothing
+    expect(state.countCalls).toBe(1);
   });
 
   it("SMP-2 the pages file lists the four fixed pages and one address per active category, absolute and escaped", async () => {
@@ -287,7 +288,8 @@ describe("the sitemap routes (INC-848)", () => {
     const none = await (await ask(get, "https://ethio.com/sitemap.xml")).text();
     expect(none).not.toContain("sitemap-ads");
     state.ads = Array.from({ length: 100_001 }, (_, at) => adOf(at));
-    const three = await (await ask(get, "https://ethio.com/sitemap.xml")).text();
+    // The count is held for a window (SMP-13), so the larger count is read by a fresh module.
+    const three = await (await ask(await loadGet("index"), "https://ethio.com/sitemap.xml")).text();
     expect(three).toContain("<loc>https://ethio.com/sitemap-pages.xml</loc>");
     for (const page of [1, 2, 3])
       expect(three).toContain(`<loc>https://ethio.com/sitemap-ads.xml?page=${page}</loc>`);
@@ -406,6 +408,39 @@ describe("the sitemap routes (INC-848)", () => {
     },
     SIXTY_THOUSAND_ADS_MS,
   );
+
+  it("SMP-13 the index reads the count once a window however many ask, each origin builds its own addresses, a new window reads again, and a failed read is never held (INC-1392's sibling)", async () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date("2026-12-22T10:00:00Z"));
+      state.ads = Array.from({ length: 50_001 }, (_, at) => adOf(at));
+      const get = await loadGet("index");
+      const first = await (await ask(get, "https://ethio.com/sitemap.xml")).text();
+      expect(first).toContain("<loc>https://ethio.com/sitemap-ads.xml?page=2</loc>");
+      expect(state.countCalls).toBe(1);
+      // Same window: a second ask and another origin read nothing, and each builds its own addresses.
+      state.ads = [];
+      expect(await (await ask(get, "https://ethio.com/sitemap.xml")).text()).toBe(first);
+      const other = await (await ask(get, "http://localhost:3000/sitemap.xml")).text();
+      expect(other).toContain("<loc>http://localhost:3000/sitemap-ads.xml?page=2</loc>");
+      expect(state.countCalls).toBe(1);
+      // The next window reads again.
+      vi.setSystemTime(new Date("2026-12-22T10:06:00Z"));
+      expect(await (await ask(get, "https://ethio.com/sitemap.xml")).text()).not.toContain(
+        "sitemap-ads",
+      );
+      expect(state.countCalls).toBe(2);
+      // A failed read is answered as a failure and holds nothing: the next good read answers the index.
+      vi.setSystemTime(new Date("2026-12-22T10:12:00Z"));
+      state.countError = { message: PROVIDER_ERRORS.TypeError.message };
+      expect((await ask(get, "https://ethio.com/sitemap.xml")).status).toBe(503);
+      state.countError = null;
+      expect((await ask(get, "https://ethio.com/sitemap.xml")).status).toBe(200);
+      expect(state.countCalls).toBe(4);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 
   it("SMP-11 a host the site does not list gets the canonical origin in every address of all three files, a listed host keeps its own, and the readers are asked of the server's client only (INC-846, INC-1440)", async () => {
     state.ads = [adOf(1), adOf(2)];

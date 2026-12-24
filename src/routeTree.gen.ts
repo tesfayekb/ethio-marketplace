@@ -113,6 +113,7 @@ import { Route as ApiLocationsCountryRouteImport } from './routes/api/locations.
 import { Route as ApiMapTilesRouteImport } from './routes/api/map/tiles'
 import { Route as ApiMediaPhotoLinksRouteImport } from './routes/api/media/photo-links'
 import { Route as ApiMessagesSendRouteImport } from './routes/api/messages/send'
+import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicMailEventsRouteImport } from './routes/api/public/mail-events'
 import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api/public/unsubscribe'
 import { Route as ApiUploadPhotoRouteImport } from './routes/api/upload/photo'
@@ -131,6 +132,7 @@ import { Route as ApiAdminLocationsImportRouteImport } from './routes/api/admin/
 import { Route as ApiAdminTranslationsImportRouteImport } from './routes/api/admin/translations/import'
 import { Route as ApiAttributesIdOptionsRouteImport } from './routes/api/attributes.$id.options'
 import { Route as ApiListingsPhotosIdRouteImport } from './routes/api/listings/photos.$id'
+import { Route as ApiPublicContactConfirmRouteImport } from './routes/api/public/contact.confirm'
 import { Route as ApiPublicJobsJobRouteImport } from './routes/api/public/jobs.$job'
 
 const IndexRoute = IndexRouteImport.update({
@@ -654,6 +656,11 @@ const ApiMessagesSendRoute = ApiMessagesSendRouteImport.update({
   path: '/api/messages/send',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicContactRoute = ApiPublicContactRouteImport.update({
+  id: '/api/public/contact',
+  path: '/api/public/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicMailEventsRoute = ApiPublicMailEventsRouteImport.update({
   id: '/api/public/mail-events',
   path: '/api/public/mail-events',
@@ -751,6 +758,11 @@ const ApiListingsPhotosIdRoute = ApiListingsPhotosIdRouteImport.update({
   id: '/api/listings/photos/$id',
   path: '/api/listings/photos/$id',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicContactConfirmRoute = ApiPublicContactConfirmRouteImport.update({
+  id: '/confirm',
+  path: '/confirm',
+  getParentRoute: () => ApiPublicContactRoute,
 } as any)
 const ApiPublicJobsJobRoute = ApiPublicJobsJobRouteImport.update({
   id: '/api/public/jobs/$job',
@@ -863,6 +875,7 @@ export interface FileRoutesByFullPath {
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
   '/api/messages/send': typeof ApiMessagesSendRoute
+  '/api/public/contact': typeof ApiPublicContactRouteWithChildren
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
@@ -881,6 +894,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
   '/api/listings/photos/$id': typeof ApiListingsPhotosIdRoute
+  '/api/public/contact/confirm': typeof ApiPublicContactConfirmRoute
   '/api/public/jobs/$job': typeof ApiPublicJobsJobRoute
 }
 export interface FileRoutesByTo {
@@ -987,6 +1001,7 @@ export interface FileRoutesByTo {
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
   '/api/messages/send': typeof ApiMessagesSendRoute
+  '/api/public/contact': typeof ApiPublicContactRouteWithChildren
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
@@ -1005,6 +1020,7 @@ export interface FileRoutesByTo {
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
   '/api/listings/photos/$id': typeof ApiListingsPhotosIdRoute
+  '/api/public/contact/confirm': typeof ApiPublicContactConfirmRoute
   '/api/public/jobs/$job': typeof ApiPublicJobsJobRoute
 }
 export interface FileRoutesById {
@@ -1113,6 +1129,7 @@ export interface FileRoutesById {
   '/api/map/tiles': typeof ApiMapTilesRoute
   '/api/media/photo-links': typeof ApiMediaPhotoLinksRoute
   '/api/messages/send': typeof ApiMessagesSendRoute
+  '/api/public/contact': typeof ApiPublicContactRouteWithChildren
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
@@ -1131,6 +1148,7 @@ export interface FileRoutesById {
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
   '/api/listings/photos/$id': typeof ApiListingsPhotosIdRoute
+  '/api/public/contact/confirm': typeof ApiPublicContactConfirmRoute
   '/api/public/jobs/$job': typeof ApiPublicJobsJobRoute
 }
 export interface FileRouteTypes {
@@ -1240,6 +1258,7 @@ export interface FileRouteTypes {
     | '/api/map/tiles'
     | '/api/media/photo-links'
     | '/api/messages/send'
+    | '/api/public/contact'
     | '/api/public/mail-events'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
@@ -1258,6 +1277,7 @@ export interface FileRouteTypes {
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
     | '/api/listings/photos/$id'
+    | '/api/public/contact/confirm'
     | '/api/public/jobs/$job'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -1364,6 +1384,7 @@ export interface FileRouteTypes {
     | '/api/map/tiles'
     | '/api/media/photo-links'
     | '/api/messages/send'
+    | '/api/public/contact'
     | '/api/public/mail-events'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
@@ -1382,6 +1403,7 @@ export interface FileRouteTypes {
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
     | '/api/listings/photos/$id'
+    | '/api/public/contact/confirm'
     | '/api/public/jobs/$job'
   id:
     | '__root__'
@@ -1489,6 +1511,7 @@ export interface FileRouteTypes {
     | '/api/map/tiles'
     | '/api/media/photo-links'
     | '/api/messages/send'
+    | '/api/public/contact'
     | '/api/public/mail-events'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
@@ -1507,6 +1530,7 @@ export interface FileRouteTypes {
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
     | '/api/listings/photos/$id'
+    | '/api/public/contact/confirm'
     | '/api/public/jobs/$job'
   fileRoutesById: FileRoutesById
 }
@@ -1569,6 +1593,7 @@ export interface RootRouteChildren {
   ApiMapTilesRoute: typeof ApiMapTilesRoute
   ApiMediaPhotoLinksRoute: typeof ApiMediaPhotoLinksRoute
   ApiMessagesSendRoute: typeof ApiMessagesSendRoute
+  ApiPublicContactRoute: typeof ApiPublicContactRouteWithChildren
   ApiPublicMailEventsRoute: typeof ApiPublicMailEventsRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiUploadPhotoRoute: typeof ApiUploadPhotoRoute
@@ -2319,6 +2344,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiMessagesSendRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/contact': {
+      id: '/api/public/contact'
+      path: '/api/public/contact'
+      fullPath: '/api/public/contact'
+      preLoaderRoute: typeof ApiPublicContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/mail-events': {
       id: '/api/public/mail-events'
       path: '/api/public/mail-events'
@@ -2444,6 +2476,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/api/listings/photos/$id'
       preLoaderRoute: typeof ApiListingsPhotosIdRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/public/contact/confirm': {
+      id: '/api/public/contact/confirm'
+      path: '/confirm'
+      fullPath: '/api/public/contact/confirm'
+      preLoaderRoute: typeof ApiPublicContactConfirmRouteImport
+      parentRoute: typeof ApiPublicContactRoute
     }
     '/api/public/jobs/$job': {
       id: '/api/public/jobs/$job'
@@ -2585,6 +2624,17 @@ const ApiLocationsRouteWithChildren = ApiLocationsRoute._addFileChildren(
   ApiLocationsRouteChildren,
 )
 
+interface ApiPublicContactRouteChildren {
+  ApiPublicContactConfirmRoute: typeof ApiPublicContactConfirmRoute
+}
+
+const ApiPublicContactRouteChildren: ApiPublicContactRouteChildren = {
+  ApiPublicContactConfirmRoute: ApiPublicContactConfirmRoute,
+}
+
+const ApiPublicContactRouteWithChildren =
+  ApiPublicContactRoute._addFileChildren(ApiPublicContactRouteChildren)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   NameRoute: NameRoute,
@@ -2644,6 +2694,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMapTilesRoute: ApiMapTilesRoute,
   ApiMediaPhotoLinksRoute: ApiMediaPhotoLinksRoute,
   ApiMessagesSendRoute: ApiMessagesSendRoute,
+  ApiPublicContactRoute: ApiPublicContactRouteWithChildren,
   ApiPublicMailEventsRoute: ApiPublicMailEventsRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiUploadPhotoRoute: ApiUploadPhotoRoute,

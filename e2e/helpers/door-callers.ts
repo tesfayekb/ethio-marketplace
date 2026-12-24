@@ -2,6 +2,7 @@ import type { Page } from "@playwright/test";
 
 import { errorText } from "../../src/lib/error-text";
 import { inBrowserClient } from "./browser-client";
+import { deadlineFetch } from "./deadline-fetch";
 import { passwordGrant, publishableKey, sessionUserId, supabaseUrl } from "./session";
 
 /**
@@ -51,7 +52,7 @@ function restCaller(headers: Record<string, string>): RestCaller {
   return {
     rpc: async (fn, args = {}) =>
       answerOf(
-        await fetch(`${url}/rest/v1/rpc/${fn}`, {
+        await deadlineFetch(`${url}/rest/v1/rpc/${fn}`, {
           method: "POST",
           headers,
           body: JSON.stringify(args),
@@ -59,7 +60,7 @@ function restCaller(headers: Record<string, string>): RestCaller {
       ),
     rest: async (path, init = {}) =>
       answerOf(
-        await fetch(`${url}/rest/v1/${path}`, {
+        await deadlineFetch(`${url}/rest/v1/${path}`, {
           method: init.method ?? "GET",
           headers: { ...headers, ...init.headers },
           ...(init.body === undefined ? {} : { body: JSON.stringify(init.body) }),

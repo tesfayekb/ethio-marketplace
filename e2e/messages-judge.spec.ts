@@ -6,6 +6,7 @@ import { expect, test } from "./fixtures";
 import { asPerson } from "./helpers/door-callers";
 import { laneSeeded, SEEDED_CEILING } from "./helpers/lane-seed";
 import { seedScratchChain } from "./helpers/locations";
+import { writeMarketFeature } from "./helpers/market-features";
 import {
   msgClean,
   msgFallbackRead,
@@ -102,11 +103,7 @@ test.describe("MESSAGES — judged before the other person reads (stage 3, b2)",
   async function scene(ads: number) {
     const market = await scratchMarket();
     reap.markets.push(market);
-    const opened = await adminClient()
-      .from("markets")
-      .update({ messaging_open: true })
-      .eq("country_code", market.code);
-    expect(opened.error, "switching the scratch market's messages on").toBeNull();
+    await writeMarketFeature(market.code, "messages", true);
     const seller = await scratchFreshSeller(reap);
     // The buyer needs a public name too: the gate refuses a sender with none (DEC-669).
     const buyer = await scratchFreshSeller(reap);
