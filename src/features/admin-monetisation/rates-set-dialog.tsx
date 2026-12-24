@@ -19,8 +19,9 @@ import { useMonetisationError } from "./use-monetisation-error";
  * reference currency, typed as a decimal and read as typed — a blank or unreadable answer is
  * never a number) and a note. The browser names no currency for the reference: the label speaks
  * of it in words. The door (`admin_fx_hand_set`) decides; its refusals are read by the page's
- * refusal reader over the rates' own words. Nothing closes on a failure. The note's hint (its
- * length, and that the audit log keeps it) is the dialog's description, said once (DG-11).
+ * refusal reader over the rates' own words. Nothing closes on a failure. The dialog's own
+ * description says how a hand rate is used; the note's hint (its length, and that the audit log
+ * keeps it) sits under the note (DG-11).
  */
 export function RatesSetDialog({
   row,
@@ -76,7 +77,7 @@ export function RatesSetDialog({
       openedBy={openedBy}
       title={tv("admin.rates.dialog.title", { currency: row.currency })}
       onClose={onClose}
-      description={t("admin.rates.field.noteHint")}
+      description={t("admin.rates.dialog.description")}
       size="narrow"
       footer={
         <MonetisationDialogActions
@@ -115,6 +116,11 @@ export function RatesSetDialog({
         label={t("admin.rates.field.note")}
         required={false}
         refusal={null}
+        hint={
+          <p className="min-w-0 break-words text-xs text-muted-foreground">
+            {t("admin.rates.field.noteHint")}
+          </p>
+        }
       >
         {(control) => (
           <Input

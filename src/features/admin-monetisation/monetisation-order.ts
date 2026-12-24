@@ -29,6 +29,7 @@ export const MONETISATION_ANCHORS = {
   markets: "admin-monetisation-markets",
   level: "admin-monetisation-level",
   reach: "admin-monetisation-reach",
+  rates: "admin-monetisation-rates",
 } as const;
 
 /** A product's frame ids inside its expanded row (products-section.tsx). */

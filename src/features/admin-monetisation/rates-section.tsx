@@ -19,6 +19,7 @@ import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 
 import type { FxRateRow } from "./monetisation-service";
+import { MONETISATION_ANCHORS } from "./monetisation-order";
 import { RatesRemoveDialog } from "./rates-remove-dialog";
 import { RatesSetDialog } from "./rates-set-dialog";
 import { useFxRates } from "./use-monetisation";
@@ -33,6 +34,7 @@ import { useFxRates } from "./use-monetisation";
  * The page draws the section only for a caller who may call the reader; Set by hand and Remove
  * only for a caller who may call their doors (F3: convenience — each door checks again), and both
  * pass the page's second sign-in guard. Remove is offered only on a row that holds a hand rate.
+ * Its Guide is `admin.rates`, on the page's own anchor, with Operations as the next step.
  */
 const LOCKED = ["currency"];
 
@@ -181,6 +183,11 @@ export function RatesSection({
           rowTestId={idOf}
           caption={t("admin.rates.title")}
           cardUntil="lg"
+          guide={{
+            prefix: "admin.rates",
+            anchor: MONETISATION_ANCHORS.rates,
+            next: { section: "operations" },
+          }}
           loading={query.isLoading}
           loadingState={
             <LoadingState label={t("admin.monetisation.loading")} className="text-sm" />

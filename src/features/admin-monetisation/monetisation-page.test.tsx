@@ -183,6 +183,7 @@ describe("AdminMonetisationPage (D313)", () => {
       "admin-monetisation-markets",
       "admin-monetisation-level",
       "admin-monetisation-reach",
+      "admin-monetisation-rates",
     ]) {
       expect(screen.getAllByTestId(`${anchor}-guide`).length).toBeGreaterThan(0);
       expect(document.getElementById(anchor)).not.toBeNull();

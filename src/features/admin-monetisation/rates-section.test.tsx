@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
@@ -35,6 +36,28 @@ vi.mock("@/i18n", async (original) => ({
     ),
     language: state.language,
   }),
+  useStringsLayers: () => ({ state: "ready" }),
+}));
+vi.mock("@tanstack/react-router", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-router")>()),
+  Link: ({
+    to,
+    children,
+    ...rest
+  }: {
+    to: string;
+    children: ReactNode;
+    [key: string]: unknown;
+  }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
+  useRouterState: () => ({ matches: [] }),
+}));
+vi.mock("@/features/admin/admin-context", async (original) => ({
+  ...(await original<typeof import("@/features/admin/admin-context")>()),
+  useAdminShellIfAny: () => ({ mayOpenSection: () => true }),
 }));
 vi.mock("./monetisation-service", async (original) => ({
   ...(await original<typeof import("./monetisation-service")>()),
@@ -252,7 +275,11 @@ it("FXR-6 Set by hand opens a dialog named for the currency, its amount labelled
   expect(amount).toHaveAttribute("inputmode", "decimal");
   expect(note).toHaveValue("bank holiday");
   expect(note).toHaveAttribute("maxlength", "200");
-  expect(dialog).toHaveTextContent(en["admin.rates.field.noteHint"]);
+  expect(dialog).toHaveTextContent(en["admin.rates.dialog.description"]);
+  expect(document.getElementById("monetisation-rate-set-note-hint")).toHaveTextContent(
+    en["admin.rates.field.noteHint"],
+  );
+  expect(note).toHaveAttribute("aria-describedby", "monetisation-rate-set-note-hint");
   const save = within(dialog).getByRole("button", { name: en["common.save"] });
 
   fireEvent.change(amount, { target: { value: "  " } });
@@ -378,4 +405,31 @@ it("FXR-8 Remove is offered only on a row that holds a hand rate; its confirmati
   const setOnly = await table();
   expect(within(setOnly).getByTestId("fx-rate-actions-XTS-edit")).toBeVisible();
   expect(within(setOnly).queryByTestId("fx-rate-actions-XTS-delete")).toBeNull();
+});
+
+it("FXR-10 the rates Guide explains the block, every column, how to act and its next step to Operations, in English and Amharic uf:A25.21", async () => {
+  for (const language of ["en", "am"] as const) {
+    state.language = language;
+    draw();
+    await table();
+    fireEvent.click(screen.getByTestId("admin-monetisation-rates-guide"));
+    const body = await screen.findByTestId("admin-monetisation-rates-guide-body");
+    const words = language === "en" ? en : am;
+    const word = (key: string) => {
+      const value = ownValue(words, key);
+      expect(value).toBeDefined();
+      return value ?? "";
+    };
+    expect(body).toHaveTextContent(words["admin.rates.guide.what"]);
+    for (const key of ["currency", "service", "day", "hand", "applied"] as const) {
+      const line = within(body).getByTestId(`admin-monetisation-rates-guide-col-${key}`);
+      expect(line).toHaveTextContent(word(`admin.rates.guide.col.${key}`));
+      expect(line).toHaveTextContent(word(`admin.rates.column.${key}`));
+    }
+    expect(body).toHaveTextContent(words["admin.rates.guide.how"]);
+    const next = within(body).getByTestId("admin-monetisation-rates-guide-next");
+    expect(next).toHaveTextContent(words["admin.rates.guide.next"]);
+    expect(next).toHaveAttribute("href", "/admin/operations");
+    cleanup();
+  }
 });

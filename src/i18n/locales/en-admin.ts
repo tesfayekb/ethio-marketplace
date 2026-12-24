@@ -3252,6 +3252,8 @@ export const enAdmin = {
   "admin.rates.set": "Set by hand",
   "admin.rates.remove": "Remove",
   "admin.rates.dialog.title": "Set the rate of {currency}",
+  "admin.rates.dialog.description":
+    "A hand rate is used instead of the service's rate until it is removed.",
   "admin.rates.field.amount": "Units of {currency} for one unit of the reference currency",
   "admin.rates.field.note": "Note",
   "admin.rates.field.noteHint": "Up to 200 characters. Kept in the audit log.",

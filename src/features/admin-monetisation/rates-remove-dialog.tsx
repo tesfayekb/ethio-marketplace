@@ -60,7 +60,7 @@ export function RatesRemoveDialog({
           cancelTestId={`${prefix}-cancel`}
           submitTestId={`${prefix}-confirm`}
           submitLabel={t("admin.rates.remove")}
-          destructive
+          danger
         />
       }
     >

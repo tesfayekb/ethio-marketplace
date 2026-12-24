@@ -3040,6 +3040,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.rates.set": "በእጅ አስቀምጥ",
   "admin.rates.remove": "አስወግድ",
   "admin.rates.dialog.title": "የ{currency} ተመን አስቀምጥ",
+  "admin.rates.dialog.description": "በእጅ የተቀመጠ ተመን እስኪወገድ ድረስ በአገልግሎቱ ተመን ምትክ ጥቅም ላይ ይውላል።",
   "admin.rates.field.amount": "ለአንድ የማመሳከሪያ ገንዘብ አሃድ የ{currency} መጠን",
   "admin.rates.field.note": "ማስታወሻ",
   "admin.rates.field.noteHint": "እስከ 200 ቁምፊዎች። በኦዲት መዝገብ ውስጥ ይቀመጣል።",

@@ -21,7 +21,7 @@ import { useMayCall } from "@/features/permissions/use-may-call";
  * perks and every product's prices sit inside the product's own row
  * (products-section.tsx), never in a page-wide table. Every block carries its
  * Guide; the page keeps one h1. Last, the exchange rates (rates-section.tsx): its
- * own read, no step of the strip and no Guide.
+ * own read and Guide, no step of the strip.
  *
  * Gate tier: `packages:view` opens the section (the /admin layout owns it);
  * every write re-checks `packages:update` AND step-up inside its door (F3), so
