@@ -92,7 +92,7 @@ Item 2:
 
 ## Censuses I expect to meet
 
-on-demand-failure, on-demand-imports, import-cycles, strings-layers, user-facing, read-numbers, refusal-readers, door-permissions, type-casts, non-null, markets, hardcoded strings, kit-scope.census, test-id uniqueness; the new census runs under `bunx vitest run census`.
+on-demand-failure, on-demand-imports, import-cycles, strings-layers, user-facing, read-numbers, refusal-readers, door-permissions, type-casts, non-null, markets, hardcoded strings, test ids; the new one under `bunx vitest run census`.
 
 ## Conflicts with my Knowledge, and what returns to you
 
