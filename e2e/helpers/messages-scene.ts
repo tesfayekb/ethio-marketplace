@@ -4,6 +4,7 @@ import type { APIRequestContext } from "@playwright/test";
 
 import { expect } from "../fixtures";
 import { seedScratchChain } from "./locations";
+import { writeMarketFeature } from "./market-features";
 import { SCRATCH_PREFIXES } from "./scratch";
 import { cleanAnswer, flagAnswer, runWorkerOn } from "./screening-judge";
 import {
@@ -100,11 +101,7 @@ export type MsgScene = {
 export async function msgScene(reap: MessagingReap, ads: number): Promise<MsgScene> {
   const market = await scratchMarket();
   reap.screening.markets.push(market);
-  const opened = await adminClient()
-    .from("markets")
-    .update({ messaging_open: true })
-    .eq("country_code", market.code);
-  expect(opened.error, "switching the scratch market's messages on").toBeNull();
+  await writeMarketFeature(market.code, "messages", true);
   const seller = await scratchFreshSeller(reap.screening);
   const buyer = await scratchFreshSeller(reap.screening);
   reap.people.push(seller.id, buyer.id);
@@ -437,6 +434,27 @@ export async function reapStanding(people: readonly string[]): Promise<void> {
   if (tools.error) fail("the seller tools", tools.error.message);
   const notices = await db.from("notices").delete().in("user_id", people);
   if (notices.error) fail("the notices", notices.error.message);
+}
+
+/** The rows the reading door wrote for one conversation, oldest first. */
+export async function msgOpenings(conversation: string, what: string) {
+  const read = await adminClient()
+    .from("conversation_openings")
+    .select("staff_id, case_id, reason")
+    .eq("conversation_id", conversation)
+    .order("created_at", { ascending: true });
+  expect(read.error, `${what}: reading the openings`).toBeNull();
+  return read.data ?? [];
+}
+
+/** The openings' log outlives its conversation, so a test that opened one takes its rows (J3). */
+export async function reapOpenings(conversations: readonly string[]): Promise<void> {
+  if (conversations.length === 0) return;
+  const gone = await adminClient()
+    .from("conversation_openings")
+    .delete()
+    .in("conversation_id", conversations);
+  if (gone.error) throw new Error(`[e2e:msg] taking away the openings: ${gone.error.message}`);
 }
 
 /** Throws when a verdict of any of `items` (messages or questions already deleted) is still stored. */

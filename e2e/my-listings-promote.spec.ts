@@ -7,6 +7,7 @@ import { destroyCountry } from "./helpers/countries";
 import { baselineLevelKey, seedListingRow, updateListingRow } from "./helpers/listing-seed";
 import { levelNameFor } from "./helpers/level-overrides";
 import { seedSingleOptionMarket } from "./helpers/locations";
+import { writeMarketFeature } from "./helpers/market-features";
 import {
   destroyCategoryBranch,
   destroyListingsOf,
@@ -206,9 +207,9 @@ test.describe("MY LISTINGS — Promote: the level sheet and the staff Days field
         country_code: market.code,
         free_regular_ads: 2,
         included_reach: String(reach.data.included_reach),
-        paid_levels: false,
       });
     if (settings.error) throw new Error(`${TAG} market settings seed: ${settings.error.message}`);
+    await writeMarketFeature(market.code, "paid_ads", false);
     const { parent, leaf } = await seedCategoryBranch();
     branches.push([String(parent.slug), String(leaf.slug)]);
     return {

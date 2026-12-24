@@ -180,6 +180,93 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     );
   });
 
+  /** The seller's unread count of a conversation, as their own list reads it. */
+  async function sellerUnread(scene: MsgScene, conversation: string, what: string) {
+    const list = msgPayload(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("my_conversations", {
+        p_role: "seller",
+        p_archived: false,
+        p_before: null,
+        p_before_id: null,
+        p_limit: 10,
+      }),
+      what,
+    );
+    const row = msgObjects(list["rows"], `${what}: the rows`).find(
+      (item) => item["conversation"] === conversation,
+    );
+    return row?.["unread"];
+  }
+
+  test("AUM-1 after a starter's answer the seller's unread count is 1", async ({ request }) => {
+    const scene = await msgScene(reap, 1);
+    const sent = await msgSend(reap, request, scene.buyer, {
+      listing: scene.ads[0],
+      client_id: randomUUID(),
+      text: `Is it still available? ${msgNonce()}`,
+      starter: "still_available",
+    });
+    expect(sent.status, `AUM-1: the send ${JSON.stringify(sent.body)}`).toBe(200);
+    const first = await msgRead(sent.body, "AUM-1");
+    expect(
+      await autoRepliesOf(first.conversation, "AUM-1"),
+      "AUM-1: the starter is answered",
+    ).toMatchObject([{ sender_id: scene.seller.id, state: "delivered" }]);
+    await msgDeliver(first.id);
+    expect(
+      await sellerUnread(scene, first.conversation, "AUM-1"),
+      "AUM-1: the buyer's message is still unread",
+    ).toBe(1);
+  });
+
+  test("AUM-2 after an Away reply the seller's unread count is 1", async ({ request }) => {
+    const scene = await msgScene(reap, 1);
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    doorAnswer(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("seller_away_set", { p_until: until, p_text: `Away ${msgNonce()}` }),
+      "AUM-2: Away on",
+    );
+    const first = await msgFirst(reap, request, scene, `Is it still there? ${msgNonce()}`);
+    const replies = await autoRepliesOf(first.conversation, "AUM-2");
+    expect(replies, "AUM-2: the Away reply").toHaveLength(1);
+    await msgDeliver(first.id);
+    await msgDeliver(String(replies[0]?.id));
+    expect(
+      await sellerUnread(scene, first.conversation, "AUM-2"),
+      "AUM-2: the buyer's message is still unread",
+    ).toBe(1);
+  });
+
+  test("AWN-1 listing_messaging answers the away end", async () => {
+    const scene = await msgScene(reap, 1);
+    const seller = await asPerson(scene.seller);
+    const anonymous = await asAnonymous();
+    const endOf = async (what: string) => {
+      const answer = msgPayload(
+        await anonymous.rpc("listing_messaging", { p_listing: scene.ads[0] }),
+        what,
+      );
+      const end = answer["away_until"];
+      return typeof end === "string" ? new Date(end).toISOString() : end;
+    };
+    expect(await endOf("AWN-1: before"), "AWN-1: no end while not away").toBeNull();
+    const until = new Date(Date.now() + 3 * 86_400_000).toISOString();
+    doorAnswer(
+      await seller.rpc("seller_away_set", { p_until: until, p_text: `Away ${msgNonce()}` }),
+      "AWN-1: Away on",
+    );
+    expect(await endOf("AWN-1: away"), "AWN-1: the end").toBe(until);
+    doorAnswer(
+      await seller.rpc("seller_away_set", { p_until: null, p_text: null }),
+      "AWN-1: Away off",
+    );
+    expect(await endOf("AWN-1: after"), "AWN-1: none again").toBeNull();
+  });
+
   test("SLT-2 a saved reply is kept, changed and deleted by its owner, and sent it is an ordinary message that waits for the judge", async ({
     request,
   }) => {

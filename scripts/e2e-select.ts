@@ -175,12 +175,22 @@ export const AREAS: Area[] = [
     // Stage 3 x1: the strike ladder, block, end and report (safety spec) and the seller's tools and the public
     // questions (seller-tools spec).
     name: "messages",
-    src: ["src/server/messages/**", "src/routes/api/messages/**"],
+    src: [
+      "src/server/messages/**",
+      "src/routes/api/messages/**",
+      "src/server/desk/**",
+      "src/server/age/**",
+      "src/routes/api/public/contact*.ts",
+    ],
     specs: [
       "e2e/messages-deny.spec.ts",
       "e2e/messages-judge.spec.ts",
       "e2e/messages-safety.spec.ts",
       "e2e/messages-seller-tools.spec.ts",
+      "e2e/shops-deny.spec.ts",
+      "e2e/shops.spec.ts",
+      "e2e/staff-inbox.spec.ts",
+      "e2e/staff-read-conversations.spec.ts",
     ],
   },
   {

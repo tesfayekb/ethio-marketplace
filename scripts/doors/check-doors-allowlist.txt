@@ -229,17 +229,10 @@ grant-without-caller admin_ai_decision_review(text,uuid,boolean,text) | its firs
 grant-without-caller admin_case_assign(uuid,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_case_confirm_address(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_case_counts() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case_note(uuid,text,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case_reply(uuid,text,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case_state(uuid,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case_take(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_case(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_cases(text,text,boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_conversation_end(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_conversation_open(uuid,text,uuid,bigint,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_conversation_openings(uuid,uuid,timestamp with time zone,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_conversation_unblock(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_conversations(uuid,text,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_desk_answer_delete(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_desk_answer_set(text,text,text,text,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_desk_answers() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
@@ -249,25 +242,10 @@ grant-without-caller admin_market_feature_set(text,text,boolean,text) | its firs
 grant-without-caller admin_message_decision_reverse(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_message_decisions(text,boolean,boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_standing_case(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_standing_cases(text,text,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_standing_decide(uuid,text,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller case_open(text,text,text,uuid,jsonb) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller case_reply(uuid,text,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller case_seen(uuid,bigint) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller conversation_assign(uuid,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller help_answers(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller join_code_make() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller minor_appeal_open(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller my_case(uuid,bigint,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller my_cases(timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller my_shops() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller shop_activity(uuid,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller shop_conversations(uuid,text,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller shop_leave(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller shop_member_add(uuid,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller shop_member_preview(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller shop_member_remove(uuid,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller shop_member_role_set(uuid,uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller shop_members(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller shop_open() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller shop_state_set(uuid,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
