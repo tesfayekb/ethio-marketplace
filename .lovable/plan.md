@@ -1,77 +1,81 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# lovable-lx2 part 1 — plan (changes nothing)
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+CI: dev `fedff24` SUCCESS (run 51680363413, tree proven by 51676942720); lovable/next `ec93529` SUCCESS. No red. Branch lovable/next, head fedff2491, tree clean.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## 1. The doors as read
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+Read in `src/lib/door-codes.generated.ts`, `scripts/doors/manifest.txt` and the three migrations named.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+| Door | Answer | Refusals |
+| --- | --- | --- |
+| `listing_messaging(p_listing)` | `open`, `away_until`, `closed` (null or `blocked`); signed in also `own`, `conversation` | none |
+| `listing_questions(p_listing, p_before, p_before_id, p_limit)` | null (ad not live), or `rows[{question, text, answer, published_at}]`, `more`; no `asker_name` today | `badValue` |
+| `listing_question_ask(p_listing, p_text)` | `ok, question, state: pending` | acceptanceRequired, accountDeactivated, badValue, blocked, conversationEnded, frozen, listingNotAvailable, messagingClosed, messagingLimited, noPublicName, notSignedIn, ownListing, paused, shopClosed, unknownDial |
+| `my_listing_questions(p_before, p_before_id, p_limit)` | `rows[{question, listing, title, text, asker_name, asked_at}]`, `more` | badValue, notSignedIn |
+| `listing_question_answer(p_question, p_text, p_public)` | public `ok, question, state: pending`; private `ok, question, conversation, message, state` | the ask's list without ownListing/unknownDial, plus notYourListing, nothingChanged, rateLimited; `badValue:question` |
+| `admin_markets()` | each market gains `features[{feature, state, charges}]` | none |
+| `admin_market_feature_ready(p_country, p_feature, p_note)` | `ok, country, feature, state: off` | badValue(:note), nothingChanged, unknownCountry, unknownFeature |
+| `admin_market_feature_set(p_country, p_feature, p_on, p_note)` | `ok, country, feature, state` | badValue(:note, :on), launchRequired, notReady, nothingChanged, unknownCountry, unknownFeature |
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+`listing_contact_refusals` takes `preferred`: `badShape` or `preferredNotShown` on `contact_pref.preferred`. Opening a market turns on every feature that is `off` and does not charge (`market_features_open`); the Open confirm is drawn from that rule.
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+Codes with no words yet: MESSAGE_REFUSALS lacks `ownListing`, `shopClosed`, `notYourListing`, `nothingChanged`; COUNTRY_REFUSALS lacks `launchRequired`, `notReady`, `nothingChanged`, `unknownFeature` and the `note` tail of `badValue`; the posting family lacks `preferredNotShown`. `unknownDial` is declared unreachable, as today.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+## 2. Files and tests
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+Turn 1 — the seller's choice, the ad page, the sheet, the report line (items 1 to 6, 9)
+- `src/features/posting/same-channels.ts` (+`preferredOf`, compare it) — same-channels.test.ts
+- `src/features/posting/validate.ts` (`checkContactPref`) — validate.test.ts
+- `src/features/posting/step-who.tsx`, new `step-who-preferred.tsx` (the Field; step-who is 1,299 lines) — step-who-preferred.test.tsx
+- `src/features/posting/step-review.tsx`, `field-refusals.ts` (`contact_pref.preferred` in both maps), `refusal-text.ts` — their tests
+- `src/features/posting/edit-step-changes.ts`, `use-edit-draft.ts`, `src/features/admin-listings/edit-listing.ts`: read only, they already compare by `sameChannels`; tests added in edit-step-changes.test.ts and edit-listing.test.ts for a preference changed alone
+- `src/features/ad-page/public-listing.ts` (`preferred`, `messaging`) — public-listing.test.ts
+- `src/features/ad-page/listing-messaging.ts` (`away_until`, `closed`) — new listing-messaging.test.ts
+- `src/features/ad-page/contact-channels.tsx` (order, the mark, the Messages row) — contact-channels.test.tsx
+- `src/features/posting/preview/listing-detail.tsx` (`BuyerContact`, the section's slot), `src/routes/l.$slug.tsx` (`onReveal`) — ad-page-contact.test.tsx
+- the four previews (listing-preview.tsx, my-listing-page.tsx, admin-listings/listing-page.tsx, admin-screening/screening-page.tsx): pass the ad's own `preferred` — their tests
+- `src/features/messages/messages-service.ts` (+`askQuestion`, `readPublicQuestions`), `message-refusals.ts` — their tests
+- `src/features/messages/message-sheet.tsx`, `message-sheet-body.tsx`, new `ask-choice.tsx`, `ask-preview.tsx` — message-sheet.test.tsx
+- new `src/features/ad-page/listing-questions.tsx` (shell on the page, rows on demand by `useNearViewport` + `resilientLazy`) — listing-questions.test.tsx
+- `src/features/messages/report-message-dialog.tsx` — its test
+- locales en-base.ts, en-member.ts; `scripts/conformance/user-facing-manifest.txt` and allowlist rows as you give them; `docs/features` is closed, so the doc lines go in my report.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+Turn 2 — the seller's Questions, the notices, the market's features (items 7, 8)
+- `src/routes/my-listings_.messages.tsx` (`view`), `seller-messages-page.tsx`, new `seller-questions.tsx`, `question-row.tsx`, `use-seller-questions.ts`; messages-service.ts (+`readMyQuestions`, `answerQuestion`) — messages-route.test.ts, seller-questions.test.tsx
+- `src/features/notices/notice-words.ts` (`NoticeLink` gains the two places), `notice-row.tsx` — notice-words.test.ts
+- `src/features/admin-countries/market-readiness.ts` (`features`), `countries-service.ts` (+two calls), `use-countries.ts`, `country-refusals.ts`, `country-market-part.tsx`, new `market-features.tsx`, `market-feature-confirm.tsx` — market-readiness.test.ts, market-features.test.tsx, country-market-part.test.tsx, country-refusals.test.tsx
+- en-admin.ts, en-member.ts; remove lines 237 and 238 of `scripts/doors/check-doors-allowlist.txt` (grant-without-caller of the two feature doors). No other grant line exists for this part's doors.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+## 3. New English strings (key, layer)
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+Base, downloaded by every visitor of the ad page (8 keys, about 0.5 KB raw, about 0.3 KiB gzip a language in shared-shell.js): `adPage.contact.preferred` "Preferred"; `adPage.contact.messagesRow` "Messages on ethio.com"; `adPage.contact.messagesNotOn` "Messaging on ethio.com is not switched on yet. It is coming soon." (new key, D5; `messagesSoon` retired, one reader: listing-detail.tsx:1618, manifest S2.32); `adPage.contact.sellerClosed` "You can't message this seller right now."; `adPage.questions.title` "Questions and answers"; `.answer` "Seller's answer"; `.more` "Show more questions"; `.ask` "Ask a question". Also base: `post.refusal.preferredNotShown` "Choose a contact that buyers can see." The section's failure line and Retry reuse the failure notice's words.
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+Member (arrive with the sheet, the posting step or the Seller Centre): `post.who.preferred.label` "Best way to reach you"; `.help` "Buyers see this one first."; `.reset` "Set back to Messages, because buyers don't see that contact."; `messages.sheet.away` "This seller is away until {date}. They'll answer when they're back."; `messages.ask.private` "Private message"; `.privateHelp` "Only the seller sees it."; `.public` "Public question"; `.publicHelp` "Everyone sees it under the ad once the seller answers."; `.preview` "How it will look"; `.previewAnswer` "The seller's answer comes here."; `.noContacts` "Don't write a phone number or an address."; `.send` "Ask in public"; `.sent` "Your question was sent. It shows under the ad once the seller answers it."; `.another` "Ask a public question"; `messages.refused.ownListing` "This is your own ad."; `messages.report.minorNote` "We check what they wrote. A report alone changes nothing on their account." (new key; `minorLine` retired, one reader: report-message-dialog.tsx:267, manifest S24.16); `messages.view.questions` "Questions" (Messages reuses `nav.messages`); `questions.answer` "Answer"; `.public` "Public"; `.publicHelp` "Shows under your ad with the question."; `.private` "Private"; `.privateHelp` "Goes to the buyer as a message."; `.send` "Send answer"; `.sentPublic` "Your answer was sent. It shows under your ad after a short safety check."; `.sentPrivate` "Your answer was sent to the buyer."; `.empty` "No questions to answer."; `.emptyHelp` "When a buyer asks in public, the question waits here for your answer."; `.already` "This question was already answered."
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+Admin: `admin.countries.features.title` "Features"; `.name.messages` "Messages", `.name.shops` "Shops", `.name.paid_ads` "Paid ads"; `.state.not_ready` "Checks not passed"; `.markReady` "Mark the checks as passed"; `.readyConfirm` "This doesn't switch it on. It only lets it be switched on."; `.confirmOn` "{feature} starts now in {country}."; `.confirmOff` "{feature} stops now in {country}. Nothing is deleted."; `.charges` "It charges people."; `.startWith` "These start with the market: {list}."; `.stayOff` "These stay off: {list}."; `.reason.notReady` "checks not passed"; `.reason.charges` "it charges people"; `admin.countries.error.launchRequired` "Set the launch credits and days first."
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+Words the task does not give, needed from you (I write none): the choice's group label in the sheet and in the answer box; the answer box's label; each feature's one line of what it does; the reader's words for the states on and off; the note field's label; the words of `notReady`, `unknownFeature`, `nothingChanged` (features), `badValue:note`, `shopClosed`, `notYourListing`; the monetisation link's label if it is not the menu's own word.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+## 4. Three facts asked
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+- The person's own public name is read today by `readSellerIdentity()` (posting-service.ts:1090, `profiles.seller_alias`), by the Account overview's own read and by `my_seller_line`. The preview card needs it in the sheet: I propose `readSellerIdentity`, fetched on demand when Public is chosen; a ruling is asked, since it brings a posting read into the sheet.
+- A notice's place is made by `noticeLine` (notice-words.ts): `adLink` builds `/my-listings/$listingId` only when the `listing` fact is a UUID. Both question events carry the ad's public id, so today they draw their sentence with no link at all. Turn 2 gives `questions.to_answer` the Seller Centre's Messages page with `view=questions`, and `questions.published` the ad by its public id (`/l/<id>`).
+- The ad page declares no strings layer, so everything it draws before the sheet is base.
+
+## 5. Browser tests that read these screens (Cursor's, untouched)
+
+e2e/ad-page.spec.ts AP-13, AP-23, AP-38, AP-40 (also AP-19 to AP-26 by the manifest); sage-ad-page.spec.ts SAP-2; legal-certify.spec.ts LGC-7; supabase-door.spec.ts SBE-1; my-listings-ad.spec.ts MLA-15; admin-screening.spec.ts SC-13, SC-15; post-wizard-bundle2.spec.ts PW-114, 118, 119, 122, 124, 125, 126, 128, 133, 144, 149, 185; post-wizard-place.spec.ts PW-12, PW-112; MKP-1 to MKP-7 are component tests. No spec reads the Messages pages beyond the crawl's addresses. Every existing test id stays; the block's list keeps `listing-detail-channel` rows, and the Messages row gets an id of its own so counts of channel rows do not change.
+
+## 6. Conflicts and open points
+
+1. Action labels of two or three words with no article: "Mark the checks as passed", "Ask a public question", "Ask a question" break the rule. Shorter texts are asked.
+2. `messaging` absent, no channel, the tap answers `open` false: the task gives "coming soon" to `messaging` false alone. I draw "You can't message this seller right now." there; confirm.
+3. Reader's markets without the right to write need words for on and off (none given).
+4. `docs/**` is closed here, but H1 asks for the feature docs in the same change: the lines go in the report.
+5. listing-detail.tsx (1,671 lines) and step-who.tsx grow only by calls; the new parts are files of their own.
+6. The ad page's first download grows by the section's shell, the mark and the Messages row in listing-detail.js and l._slug.js, and the base words; I name it chunk by chunk and change no ceiling.
+7. Gotchas met: the review's own step map and the edit mappings move together with `contact_pref.preferred` (both in turn 1).
+
+## 7. Checks each build turn runs
+
+`bunx vitest related --run <the touched source files>`; the tree censuses' command; `bunx vitest run scripts/test-ids.test.ts`; `bunx vitest run scripts/conformance/user-facing.test.ts scripts/conformance/strings-layers.test.ts scripts/conformance/door-words.test.ts`; `bunx vitest run src/features/messages src/features/ad-page src/features/posting src/features/admin-countries src/features/notices`; `bunx prettier --check` and `bunx eslint --max-warnings 0` on the touched files; the build entry; then the write-back of every non-task path. The sandbox's Git-dependent conformance reds are named as before; CF-SL-2 stays red until the Amharic arrives.
