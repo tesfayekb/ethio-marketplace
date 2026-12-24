@@ -1095,6 +1095,11 @@ export const enAdmin = {
   "admin.translations.ai.progress": "{done} of {total} sent…",
   "admin.translations.ai.summary": "{done} translated, {flagged} flagged, {failed} failed.",
   "admin.translations.ai.failedList": "Not translated: {keys}",
+  "admin.translations.ai.context.loading": "Reading the names' context…",
+  "admin.translations.ai.context.failed":
+    "The names' context could not be read, so nothing was sent.",
+  "admin.translations.ai.context.refused":
+    "Your role cannot read the categories, attributes or locations, so names cannot be sent with their context. Ask an administrator if you need access.",
   "admin.translations.ai.outcome.approved": "{count} approved by the AI.",
   "admin.translations.ai.outcome.passed": "{count} passed, waiting for a person.",
   "admin.translations.ai.outcome.held": "{count} held:",
