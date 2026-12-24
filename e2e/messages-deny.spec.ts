@@ -892,7 +892,19 @@ test.describe("CONVERSATIONS — the send route and the four doors, refusals and
   });
 
   test("PCT-1 a preferred channel that is not shown is refused and a shown one leads the reveal", async () => {
-    const { seller, buyer, ad } = await scene({ open: true });
+    const { market, seller, buyer, ad } = await scene({ open: true });
+    // An edit rechecks the ad's place against the open places; a scratch market is born closed.
+    const anchor = await anchorOf(market.code);
+    const openAnchor = await adminClient()
+      .from("locations")
+      .update({ is_active: true })
+      .eq("id", anchor.id);
+    expect(openAnchor.error, "PCT-1: opening the scratch anchor").toBeNull();
+    const openCountry = await adminClient()
+      .from("countries")
+      .update({ is_active: true })
+      .eq("code", market.code);
+    expect(openCountry.error, "PCT-1: opening the scratch country").toBeNull();
     const owner = await asPerson(seller);
     const channels = {
       messages: true,
