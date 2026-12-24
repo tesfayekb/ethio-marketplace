@@ -117,6 +117,8 @@ vi.mock("@/lib/use-settling", () => ({ useSettling: () => false }));
 vi.mock("./use-monetisation", () => ({
   ADMIN_MONETISATION_KEY: ["test", "admin", "monetisation"],
   useMonetisation: () => ({ data: CONSOLE, isLoading: false, error: null }),
+  // L5A2 (ruling 6) — the exchange rates section's own read: no currency in use.
+  useFxRates: () => ({ data: { day: null, currencies: [] }, isLoading: false, error: null }),
 }));
 vi.mock("./use-monetisation-names", () => ({
   useMonetisationNames: (products: { key: string; nameEn: string }[]) => ({
@@ -167,6 +169,8 @@ describe("AdminMonetisationPage (D313)", () => {
       "admin.monetisation.markets.title",
       "admin.monetisation.levels.title",
       "admin.monetisation.reach.title",
+      // L5A2 (ruling 6) — the exchange rates section, last, and no step of the strip.
+      "admin.rates.title",
     ]);
     const strip = screen.getByTestId("monetisation-order");
     expect(strip.tagName).toBe("OL");

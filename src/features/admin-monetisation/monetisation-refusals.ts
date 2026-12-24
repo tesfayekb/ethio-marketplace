@@ -126,6 +126,33 @@ export const MONETISATION_DOOR_REFUSALS = {
   also: { P0009: "raise" };
 }>;
 
+/**
+ * L5A2 (ruling 6) — THE EXCHANGE RATES SECTION'S WORDS FOR ITS TWO DOORS' CODES, for the same one
+ * reader. A family of its own: `badValue` and `unknownCurrency` mean other things at the doors
+ * above, so the two hand-rate doors read their codes here.
+ */
+export const RATES_DOOR_REFUSALS = {
+  when: { rateLimited: "admin.packages.error.rateLimitedWhen" },
+  words: {
+    notSignedIn: "admin.packages.error.denied",
+    permissionDenied: "admin.packages.error.denied",
+    accountDeactivated: "admin.packages.error.denied",
+    stepUpRequired: "admin.packages.error.stepUp",
+    P0009: "admin.packages.error.stepUp",
+    rateLimited: "admin.packages.error.rateLimited",
+    // admin_fx_hand_set
+    unknownCurrency: "admin.rates.refusal.unknownCurrency",
+    badValue: "admin.rates.refusal.badValue",
+    // admin_fx_hand_clear
+    nothingChanged: "admin.rates.refusal.nothingChanged",
+  },
+  sentences: [[/step-up required/i, "admin.packages.error.stepUp"]],
+  generic: "admin.packages.error.unknown",
+} as const satisfies DoorFamily<{
+  doors: "admin_fx_hand_set" | "admin_fx_hand_clear";
+  also: { P0009: "raise" };
+}>;
+
 /** What a dialog's problem line draws: a key, and the unread code beneath it when no words named it. */
 export interface MonetisationRefusal {
   key: MessageKey;

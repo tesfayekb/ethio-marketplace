@@ -14,6 +14,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({
   list: vi.fn(),
   save: vi.fn(),
+  rates: vi.fn(),
   guard: vi.fn(),
   permissions: [] as string[],
 }));
@@ -43,6 +44,7 @@ vi.mock("./monetisation-service", async (original) => ({
   ...(await original<typeof import("./monetisation-service")>()),
   listMonetisation: state.list,
   saveProduct: state.save,
+  listFxRates: state.rates,
 }));
 vi.mock("./use-monetisation-names", () => ({
   useMonetisationNames: (products: ProductRow[]) => ({
@@ -156,6 +158,7 @@ beforeEach(() => {
   ];
   state.list.mockResolvedValue(consoleData);
   state.save.mockResolvedValue(undefined);
+  state.rates.mockResolvedValue({ day: null, currencies: [] });
   state.guard.mockImplementation(async (action: () => Promise<unknown>) => action());
 });
 afterEach(() => {
@@ -310,4 +313,39 @@ it("UFA-73 markets, levels and reach show loading, empty and failed catalogue st
     ["reach", "admin.monetisation.empty.reachWhy"],
   ] as const)
     expect(await screen.findByTestId(`monetisation-${id}-empty`)).toHaveTextContent(en[key]);
+});
+it("FXR-9 the exchange rates section is drawn last and only for a caller who may call its reader; a caller who may not is asked no rates read; its failed read is its own and the other sections stand uf:A25.20", async () => {
+  draw();
+  const rates = await screen.findByTestId("monetisation-rates");
+  expect(within(rates).getByRole("heading", { level: 2 })).toHaveTextContent(
+    en["admin.rates.title"],
+  );
+  expect(document.querySelectorAll("h1").length).toBe(1);
+  const blocks = [...document.querySelectorAll("section")].map((block) =>
+    block.getAttribute("data-testid"),
+  );
+  expect(blocks[blocks.length - 1]).toBe("monetisation-rates");
+  expect(screen.getByTestId("monetisation-order").querySelectorAll("a").length).toBe(3);
+  expect(await within(rates).findByTestId("monetisation-rates-empty")).toHaveTextContent(
+    en["admin.rates.empty"],
+  );
+  cleanup();
+  state.rates.mockClear();
+  state.permissions = [];
+  draw();
+  await screen.findByTestId("monetisation-markets");
+  expect(screen.queryByTestId("monetisation-rates")).toBeNull();
+  expect(state.rates).not.toHaveBeenCalled();
+  cleanup();
+  state.permissions = [doorPermission("admin_list_monetisation")];
+  state.rates.mockRejectedValue(new TypeError("Failed to fetch"));
+  draw();
+  const failed = await within(await screen.findByTestId("monetisation-rates")).findByTestId(
+    "data-table-error",
+  );
+  expect(failed).toHaveTextContent(en["failure.network"]);
+  expect(within(failed).getByRole("button", { name: en["common.retry"] })).toBeVisible();
+  const markets = screen.getByTestId("monetisation-markets");
+  expect(await within(markets).findByRole("table")).toBeVisible();
+  expect(within(markets).queryByTestId("data-table-error")).toBeNull();
 });
