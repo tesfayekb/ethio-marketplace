@@ -1,35 +1,776 @@
-cursor-stage3-x2 — interim, at ruling 1's early push (the full report replaces this file at the end of the turn)
+# Stage 3 x2: the staff desks and cases, the staff reading door, the desk assistant, shops with members, a market's features, the preferred contact — report
 
-Review: READY · 0 BLOCKER · 2 MAJOR · 5 MINOR · on 44e2428 · tree da8185933321115993cf37fbcb43cfbc93b5dce8
+Base: de4b60884 (the brief's; the lane was cut from dev `a346ae6dc`, Departures) · Final commit: 98697ac3c · Brief: docs/governance/briefs/cursor-stage3-x2.md (sha256 fe544245b5014172ecda2ac6c195cea10df0df8824044d79a7cbe961030b02bf) · ruling 1 (sha256 6da08ad439f9cd009f670287a4b3e92f42d20e550877f656de398bc4c4cd419a) · ruling 2 (sha256 6a7cb42bb24f7997b9cb666e23bf9c3448f5cca04eddd2738e4ba31484370f15)
 
-## What this push carries
+Review: READY · 0 BLOCKER · 1 MAJOR · 11 MINOR · on 98697ac · tree c0e22e641ae146c4b1255b2cd35f9f63f8ff066c
 
-- Ruling 1 (`docs/governance/briefs/cursor-stage3-x2-ruling-1.md`), the types patch, file 13 with the words of the
-  ruling's patch, one line in file 13's proof, and twelve admin pages' ceilings.
-- File 13: `supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql`, sha256
-  `5cc97794c4631232561745d9c7f8c91897cd80767d27a6607c37851b81a343bd`.
-  Apply `6a0c94f2`, expect mark `20261224031200`.
-- `db:proof PASS (production-shaped) — applied 743/743, the turn's 13 file(s) applied after the reference rows were
-  planted, acceptance check OK (196 write doors), CLI 2.120.0, cold, 182 s`
-- `checks: 39 PASS · 0 FAIL · 30 NOT RUN · 1037s`
+CI for the final commit: no run: #257 conflicts with dev (ruling 2, point 8).
 
-## Departures
+## 1. Done / not done, by part and step
 
-- The types patch also adds `find_bench`, `find_passing` and `find_takes_periods`.
-- File 13's proof failed on `db:proof` with `badValue:country`: its scratch country had no market row. One line was
-  added to the proof block (`INSERT INTO public.markets … 'open' … ON CONFLICT DO NOTHING`); no function changed. The
-  file's sha256 is therefore not the patch's.
-- Twelve admin pages' ceilings rose by one (the patch's words): `/admin`, `/admin/`, `/admin/ai`, `/admin/audit`,
-  `/admin/errors`, `/admin/monetisation`, `/admin/notices`, `/admin/safety-stop`, `/admin/safety_/exceptions`,
-  `/admin/safety_/log`, `/admin/screening`, `/admin/users_/$userId`. Each line names its cause.
+| Step | State |
+|---|---|
+| STEP 0 the lane | done: `cursor/stage3-x2`, brief saved, roadmap line 3 |
+| STEP 1 the census | done: `cursor-stage3-x2.stop-1.md` |
+| STEP 2 the migrations | done: 12 files, and file 13 from ruling 1 |
+| STEP 3 the migration stop | done: stop-1, stop-2 (`PHL-1`); the twelve applied to ethio-staging; file 13 applied by the operator (the preflight answers parity) |
+| STEP 4 the types patch | done, with ruling 1's patch |
+| STEP 5 the server, the tasks, the guards | done |
+| STEP 6 contracts 14, 15, 17, 18, 19 | done; contract 16 left the task (ruling 1, point 8) |
+| STEP 7 the browser tests | done: written, and the owed run passed by id (Tests) |
+| STEP 8 the gate, the review, the report | done, but for the CI watch: no run starts while the branch conflicts with dev |
 
-## Open from the self-review
+Not done: the two case mails are not sent, for want of words (MAJOR 1; LX2, ruling 2 point 3). No screen. No market's feature was switched and nothing was marked ready.
 
-- MAJOR: `src/server/messages/contact-hold.ts` reads the other side by "not me"; it is changed in STEP 5.
-- MAJOR: the feature guides under `docs/features/` are not written yet.
-- MINOR: files above 25 KB; `checkContactPref` refuses `preferred`; allowance lines that wait for STEP 5 or LX2; no
-  query plan measured for the new lists; the lock orders not run with two sessions at once.
+## 2. Files changed
 
-## CI
+`git diff --name-only a346ae6dc..98697ac3c`. The reports added or changed by this report's own commit are not in it. `de4b60884..a346ae6dc` holds other lanes' files (#252, #256) and is left out.
 
-The staging preflight is red until file 13 is applied.
+```
+.github/workflows/ci-status-report.yml
+.github/workflows/ci.yml
+docs/features/ai-gateway.md
+docs/features/conversations.md
+docs/features/staff-desks.md
+docs/governance/briefs/cursor-stage3-x2-ruling-1.md
+docs/governance/briefs/cursor-stage3-x2-ruling-2.md
+docs/governance/briefs/cursor-stage3-x2.md
+docs/governance/reports/cursor-stage3-x2.report.md
+docs/governance/reports/cursor-stage3-x2.stop-1.md
+docs/governance/reports/cursor-stage3-x2.stop-2.md
+docs/governance/reports/cursor-stage3-x2.stop-3.md
+e2e/admin-attributes-editor.spec.ts
+e2e/admin-categories-home.spec.ts
+e2e/admin-monetisation.spec.ts
+e2e/admin-services.spec.ts
+e2e/admin-translations-console.spec.ts
+e2e/global-setup.ts
+e2e/helpers/deadline-fetch.ts
+e2e/helpers/door-callers.ts
+e2e/helpers/locations.ts
+e2e/helpers/mail-sink.ts
+e2e/helpers/market-features.ts
+e2e/helpers/messages-scene.ts
+e2e/helpers/notice-panel-paths.ts
+e2e/helpers/pool-reset-map.ts
+e2e/helpers/session.ts
+e2e/helpers/shop-scene.ts
+e2e/helpers/translations.ts
+e2e/import-security.spec.ts
+e2e/legal-accept.spec.ts
+e2e/legal-admin.spec.ts
+e2e/legal-history.spec.ts
+e2e/messages-deny.spec.ts
+e2e/messages-judge.spec.ts
+e2e/messages-seller-tools.spec.ts
+e2e/my-listings-levels.spec.ts
+e2e/my-listings-promote.spec.ts
+e2e/shell.spec.ts
+e2e/shops-deny.spec.ts
+e2e/shops.spec.ts
+e2e/staff-inbox.spec.ts
+e2e/staff-read-conversations.spec.ts
+roadmap.md
+scripts/acceptance-doors-allowlist.txt
+scripts/ci/check-lovable-guard-ran.ts
+scripts/ci/check-red-law.test.ts
+scripts/ci/check-red-law.ts
+scripts/ci/docs-only.ts
+scripts/ci/gh-read.test.ts
+scripts/ci/gh-read.ts
+scripts/ci/job-time.test.ts
+scripts/ci/job-times.json
+scripts/ci/job-times.ts
+scripts/ci/lane-weights.json
+scripts/ci/turn-checks-allowlist.txt
+scripts/ci/turn-checks.test.ts
+scripts/ci/turn-checks.ts
+scripts/conformance/age-check.test.ts
+scripts/conformance/ai-features-shipped-off.ts
+scripts/conformance/ai-task-versions.txt
+scripts/conformance/case-store.test.ts
+scripts/conformance/door-permissions.ts
+scripts/conformance/door-rows-allowlist.txt
+scripts/conformance/e2e-ai-keys.test.ts
+scripts/conformance/e2e-deadline.test.ts
+scripts/conformance/market-columns.txt
+scripts/conformance/market-dials-allowlist.txt
+scripts/conformance/market-dials.test.ts
+scripts/conformance/market-dials.ts
+scripts/conformance/market-features.test.ts
+scripts/conformance/markets.ts
+scripts/conformance/messages-callers-allowlist.txt
+scripts/conformance/messages-codes-allowlist.txt
+scripts/conformance/messages-doors.ts
+scripts/conformance/messages-ladder.ts
+scripts/conformance/messages-store.test.ts
+scripts/conformance/messages-store.ts
+scripts/conformance/planted-functions.ts
+scripts/conformance/provider-errors-allowlist.txt
+scripts/conformance/public-id-doors.test.ts
+scripts/conformance/refusal-classes.txt
+scripts/conformance/scheduled-jobs.test.ts
+scripts/conformance/screening-hooks.txt
+scripts/conformance/shop-rights.test.ts
+scripts/conformance/sitemap-cache-allowlist.txt
+scripts/conformance/wired.test.ts
+scripts/doors/check-doors-allowlist.txt
+scripts/doors/check-doors.test.ts
+scripts/doors/door-types.ts
+scripts/doors/judge.ts
+scripts/doors/manifest.ts
+scripts/doors/manifest.txt
+scripts/doors/permission-register.ts
+scripts/doors/permission-register.txt
+scripts/e2e-failure-report.ts
+scripts/e2e-select.test.ts
+scripts/e2e-select.ts
+scripts/feed-bench-market.ts
+scripts/feed-bench.test.ts
+scripts/notices/audit-actions.txt
+scripts/notices/events.txt
+scripts/public-surface-allowlist.txt
+scripts/route-budgets.mjs
+src/features/ad-page/contact-channels.test.tsx
+src/features/admin-ai/ai-service.ts
+src/features/admin-ai/ai-spend-days.test.tsx
+src/features/messages/safety-refusals.ts
+src/features/notices/notice-words.census.test.ts
+src/features/notices/notice-words.test.ts
+src/features/notices/notice-words.ts
+src/features/notices/staff-notice-list-states.test.tsx
+src/features/permissions/door-permissions.generated.ts
+src/features/permissions/permission-help.test.ts
+src/i18n/locales/am-admin.ts
+src/i18n/locales/am-member.ts
+src/i18n/locales/en-admin.ts
+src/i18n/locales/en-member.ts
+src/integrations/supabase/types.ts
+src/lib/dials.ts
+src/lib/door-codes.generated.ts
+src/lib/notice-events.ts
+src/lib/reader-failure.ts
+src/lib/schemas/contact.ts
+src/routeTree.gen.ts
+src/routes/api/public/contact.confirm.ts
+src/routes/api/public/contact.test.ts
+src/routes/api/public/contact.ts
+src/routes/sitemap.test.ts
+src/routes/sitemap[.]xml.ts
+src/server/age/age-run.test.ts
+src/server/age/age-run.ts
+src/server/age/age-tasks.ts
+src/server/age/age-words.test.ts
+src/server/age/age-words.ts
+src/server/ai/gateway.test.ts
+src/server/ai/meter.test.ts
+src/server/ai/meter.ts
+src/server/ai/response-schema.test.ts
+src/server/ai/tasks.ts
+src/server/desk/assistant.test.ts
+src/server/desk/assistant.ts
+src/server/desk/case-mail.test.ts
+src/server/desk/case-mail.ts
+src/server/desk/desk-tasks.ts
+src/server/jobs/case-minute.test.ts
+src/server/jobs/case-minute.ts
+src/server/jobs/message-minute.ts
+src/server/jobs/screening-run.test.ts
+src/server/mail/case-reply.ts
+src/server/mail/render.ts
+src/server/messages/contact-hold.test.ts
+src/server/messages/contact-hold.ts
+supabase/migrations/20261223230000_5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01.sql
+supabase/migrations/20261223230100_8e41b7d2-60c9-4f1e-a3d5-7c92e0b4f602.sql
+supabase/migrations/20261223230200_c27a95e8-1f43-4b06-9d7e-3a8b5c61d903.sql
+supabase/migrations/20261223230300_3b9e60d4-72f5-4a18-8c0b-5de1f7a42604.sql
+supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql
+supabase/migrations/20261223230500_9a2c5f37-08d1-4be6-a94f-6b73e0d5c806.sql
+supabase/migrations/20261223230600_7d41c0b6-2e85-4f39-8a17-c5b90e3f6d07.sql
+supabase/migrations/20261223230700_1fb8a3e7-90d4-4c62-b5e1-84a7d20c9e08.sql
+supabase/migrations/20261223230800_4e8d12fa-6b07-4c95-9ad3-20f7b5c81e09.sql
+supabase/migrations/20261223230900_b8c36d05-41fe-4a7b-8e92-d06a3f9c7110.sql
+supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql
+supabase/migrations/20261223231100_e5190b7c-3da8-4f16-9c40-b1d27f86ea12.sql
+supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql
+```
+
+New files (`git diff --diff-filter=A --name-only a346ae6dc..98697ac3c`, each tracked: `git ls-files` answers every one):
+
+```
+docs/features/staff-desks.md
+docs/governance/briefs/cursor-stage3-x2-ruling-1.md
+docs/governance/briefs/cursor-stage3-x2-ruling-2.md
+docs/governance/briefs/cursor-stage3-x2.md
+docs/governance/reports/cursor-stage3-x2.report.md
+docs/governance/reports/cursor-stage3-x2.stop-1.md
+docs/governance/reports/cursor-stage3-x2.stop-2.md
+docs/governance/reports/cursor-stage3-x2.stop-3.md
+e2e/helpers/deadline-fetch.ts
+e2e/helpers/market-features.ts
+e2e/helpers/shop-scene.ts
+e2e/shops-deny.spec.ts
+e2e/shops.spec.ts
+e2e/staff-inbox.spec.ts
+e2e/staff-read-conversations.spec.ts
+scripts/ci/gh-read.test.ts
+scripts/ci/gh-read.ts
+scripts/ci/job-time.test.ts
+scripts/ci/job-times.json
+scripts/ci/job-times.ts
+scripts/conformance/age-check.test.ts
+scripts/conformance/case-store.test.ts
+scripts/conformance/e2e-deadline.test.ts
+scripts/conformance/market-dials-allowlist.txt
+scripts/conformance/market-dials.test.ts
+scripts/conformance/market-dials.ts
+scripts/conformance/market-features.test.ts
+scripts/conformance/planted-functions.ts
+scripts/conformance/public-id-doors.test.ts
+scripts/conformance/shop-rights.test.ts
+src/lib/schemas/contact.ts
+src/routes/api/public/contact.confirm.ts
+src/routes/api/public/contact.test.ts
+src/routes/api/public/contact.ts
+src/server/age/age-run.test.ts
+src/server/age/age-run.ts
+src/server/age/age-tasks.ts
+src/server/age/age-words.test.ts
+src/server/age/age-words.ts
+src/server/desk/assistant.test.ts
+src/server/desk/assistant.ts
+src/server/desk/case-mail.test.ts
+src/server/desk/case-mail.ts
+src/server/desk/desk-tasks.ts
+src/server/jobs/case-minute.test.ts
+src/server/jobs/case-minute.ts
+src/server/mail/case-reply.ts
+supabase/migrations/20261223230000_5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01.sql
+supabase/migrations/20261223230100_8e41b7d2-60c9-4f1e-a3d5-7c92e0b4f602.sql
+supabase/migrations/20261223230200_c27a95e8-1f43-4b06-9d7e-3a8b5c61d903.sql
+supabase/migrations/20261223230300_3b9e60d4-72f5-4a18-8c0b-5de1f7a42604.sql
+supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql
+supabase/migrations/20261223230500_9a2c5f37-08d1-4be6-a94f-6b73e0d5c806.sql
+supabase/migrations/20261223230600_7d41c0b6-2e85-4f39-8a17-c5b90e3f6d07.sql
+supabase/migrations/20261223230700_1fb8a3e7-90d4-4c62-b5e1-84a7d20c9e08.sql
+supabase/migrations/20261223230800_4e8d12fa-6b07-4c95-9ad3-20f7b5c81e09.sql
+supabase/migrations/20261223230900_b8c36d05-41fe-4a7b-8e92-d06a3f9c7110.sql
+supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql
+supabase/migrations/20261223231100_e5190b7c-3da8-4f16-9c40-b1d27f86ea12.sql
+supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql
+```
+
+## 3. Behaviour contract — before → after
+
+Screens: none added or changed. Sentences a shipped screen shows change in three places (ruling 1's patch): an appeal's notice by what was appealed, the two report refusals' own words, the two new AI features' names.
+
+| Surface | At the base | Now |
+|---|---|---|
+| `listing_messaging` | visitor `{open}`; signed in `{open, own, conversation}` | each also `away_until` and `closed` (`null`, or `blocked` for an ad there that takes no message) |
+| the send route and `message_gate` | no shop, pause or closed track | also `shopClosed` (a closed or suspended shop), `blocked` (the other person paused), `frozen` (messaging closed for good), `messagingClosed` read from the market's feature |
+| conversation doors and `my_conversations`, `my_unseen` | the buyer and the seller | the seller's side is whoever `acts_for` answers: the seller, or a shop's members with `messages` |
+| `reveal_listing_contact`, `admin_reveal_listing_contact` | channels | the preferred one first, named in `preferred` |
+| `public_listing` | the ad | also `preferred` and `messaging` |
+| `contact_pref` in `edit_my_listing` and the other writers | no `preferred` | takes `preferred`; a channel not shown is refused `preferredNotShown` |
+| `listing_question_ask`, `listing_questions` | the ad's uuid | the ad's public id |
+| `standing_state` | a Posting strike names the public id | the ad's internal id; also the `minor` pause |
+| `message_store`, kind `auto` | moved the speaker's seen and archive marks | moves neither |
+| `promote_options`, `set_listing_level`, `set_listing_reach`, `admin_save_market_settings`, `admin_list_monetisation` | the two old columns | the market's feature rows; the same answer keys |
+| `admin_markets`; `admin_set_market` | no features; status only | answers `features`; opening a market turns on each `off` feature that charges nobody |
+| `conversation_report` | any reason | also `reasonUnavailable`, `reportingPaused` |
+| `screening_ask_check`, `appeal_to_person`'s callers, `admin_decide_appeal` | an ad's appeal | an ad's, a message's and a question's; a kept appeal of a live limit reaches a person by itself |
+| `POST /api/public/contact` | none | 200 `{ok:true}` signed in; 200 `{ok:true, confirmation:"sent"\|"notSent"}` signed out; 400 `badShape`; 429 `rateLimited` |
+| `GET`, `POST /api/public/contact/confirm` | none | 200 `{ok:true}` for a good, used, ended or unknown token alike |
+| `/sitemap.xml` | counted the ads at each request | holds the count for five minutes |
+| first messages with contact details | hidden when the seller is struck | also when any current member of the seller's shop with `messages` is struck; a former member is not counted |
+| the message minute job | messages | then the under-18 rule, the desk assistant and the staff replies (`case-minute.ts`), under the same lease |
+| CI | — | the Component tests job reads dev's job times (`CF-JOBTIME-1`); the status reporter publishes them on a green dev run |
+
+The new member, shop and staff doors are the lines of `scripts/doors/manifest.txt` (308 → 357), each with its class, permission, dial and country cell; their refusals are the contracts'. Which file declares each function, with its md5, is the table of stop-1; file 13 redeclares `case_due`, `case_reply`, `cases_prune`, `join_code_make`, `shop_member_add` and `case_contact_open` (ruling 1, point 4).
+
+## 4. Censuses
+
+- STEP 1's census, every item, with its commands: `cursor-stage3-x2.stop-1.md` §STEP 1.
+- Ruling 2, point 2, `rg -n "listing_messaging" e2e src scripts`. Readers of the answer's exact shape: `e2e/messages-deny.spec.ts` (`MRD-2`, updated), `src/features/ad-page/contact-channels.test.tsx` (`CCH-3`'s mocked answers, updated). Not exact-shape readers, unchanged: `src/features/ad-page/listing-messaging.ts` (takes `open`, `own`, `conversation`), `ad-page-contact.test.tsx` (mocks the reader, not the door), `e2e/messages-seller-tools.spec.ts` (`AWN-1` reads `away_until`), `src/routes/l.$slug.tsx`; the other hits are lists and a generated file.
+- Contract 17, `git grep -nP "(^|[^.\w])fetch\("` over `e2e/`: 19 lines in 14 files at `a346ae6dc`; 4 now: the helper `e2e/helpers/deadline-fetch.ts:20`, and three fetches inside the page (`admin-translations-console.spec.ts:969`, `helpers/translations.ts:294`, `shell.spec.ts:3350`), each with `AbortSignal.timeout(20_000)`.
+- Contract 15, spawns of `gh` in TypeScript under `scripts/`: `scripts/ci/gh-read.ts:24` alone; the other hits are tests' planted text and fake binaries.
+
+## 5. Tests
+
+Ids new in this task: `AUM-1`, `AUM-2`, `AWN-1`, `CF-AGE-1`, `CF-CASE-1`, `CF-CASE-2`, `CF-E2E-DEADLINE-1`, `CF-GHAPI-1`, `CF-JOBTIME-1`, `CF-JOBTIME-2`, `CF-MKD-1`, `CF-MKF-1`, `CF-MKF-2`, `CF-MSG-14` to `CF-MSG-16`, `CF-PUBID-1`, `CF-SHOP-1`, `CF-SHOP-2`, `CMW-1`, `CMW-2`, `CTI-1` to `CTI-8`, `CTI-9a`, `CTI-9b`, `DOORS-28`, `DSA-1` to `DSA-6`, `E2D-1`, `GHR-1`, `MKF-1`, `MMW-4`, `MPA-1` to `MPA-18`, `MPA-20`, `NW-12`, `NW-13`, `PCT-1`, `SHN-1` to `SHN-4`, `SHP-1` to `SHP-3`, `SIB-1` to `SIB-5`, `SMP-13`, `SRC-1` to `SRC-4`, `STA-10` to `STA-12`.
+
+Changed tests that stood at the base, each for a list, a count, a setup or an answer this task changes: the list in stop-1; point 10's six files; `AIRS-1`, `AIV-8`, `AIG-14`, `AIM-4`, `SEL-9`, `FB-12`, `MON-13`; `PHL-1` (ruling 1's edit); `MRD-2` and `CCH-3` (ruling 2; `CCH-3`'s title names what a visitor's answer lacks). No assertion was loosened, no wait or retry added, no timeout raised.
+
+Red first: `STA-11` and `STA-12` were red on the old `contact-hold.ts` and are green.
+
+Browser, by id, `bun run e2e:local`, `mobile-360` and `desktop-1280`, `--retries=0`:
+
+1. `SIB-1`–`SIB-5`, `SRC-1`–`SRC-4`, `SHP-1`–`SHP-3`, `SHN-1`–`SHN-4`, `AUM-1`, `AUM-2`, `AWN-1`, `MKF-1`, `PCT-1`, `MRD-2`, `SLT-1`, `STL-4`, `MSJ-1`, `CO-4`, `MON-16`, `LDR-3`, `LVP-1`: `Running 58 tests using 2 workers`; `54 passed (9.9m)`, `2 failed`, `2 skipped`. The two failures were `PCT-1` in both projects, `unknownPlace` on `coverage`: the test edited an ad of a scratch market it had not opened. The skips are `MSJ-1`, which needs CI's lane seed.
+2. After `PCT-1` opens its market's places (`98697ac3c`), `PCT-1` and `MSJ-2`: `4 passed (51.1s)`.
+
+`[ssr-error]` lines in the two run logs: 0. No spec file ran whole locally. J-audit (`e2e/**` changed): J1 scratch rows by the shared seeders; J3 the new specs remove theirs in `afterEach`; J5 no `.first()`; no `waitForTimeout`, no `test.only`; J8 no `@global-state` test added.
+
+The gate, on the tree of the Review line: `checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1068s`. Component tests in it: `Test Files 1068 passed (1068)`, `Tests 7892 passed | 1 skipped (7893)`. `bun run typecheck` and `bun run lint`: clean.
+
+NOT RUN: scope › Decide whether the lanes run; scope › Index the code tree the lanes prove; lovable-guard-ran › Judge the guard's run (INC-1460); red-law › The judge's own code, from the base (INC-1697); red-law › Count the red pushes (INC-1681); build-and-check › Workflow lint (actionlint, pinned); build-and-check › Install dependencies; component-tests › Install dependencies; changed-tests › Install dependencies; secrets-scan › Secrets scan (gitleaks, pinned); i18n-usage-map › Install dependencies; dependency-audit › Install dependencies; e2e-preflight › Cache bun install; e2e-preflight › Bun cache hit?; e2e-preflight › Install dependencies; e2e-preflight › Migration parity preflight (staging); e2e › Download shard results; e2e › Download job log tails; e2e › Download error contexts; e2e › Verify the downloaded artifacts belong to this attempt; e2e › Publish merged E2E report; e2e › Verdict; promote › Promote token present (DEC-210); promote › Configure the actions bot; promote › Fast-forward guard (ff-only law — never merge/rebase here); promote › Promote dev to main; bundle-budget › Install dependencies; semgrep › Upload SARIF; semgrep › Warn: the SARIF upload failed. The reasons the gate prints: the install steps (dependencies are installed); actionlint and gitleaks (pinned linux/x64 binaries, this machine darwin/arm64); the migration preflight (the script holds no staging credentials; run by hand, parity OK); the scope, lovable-guard and red-law judges, the artifact steps and the SARIF upload (GitHub only); the promote steps (CI only).
+
+`bun scripts/brief/check-go.ts docs/governance/briefs/cursor-stage3-x2.md --at de4b60884`:
+
+```
+[check-go] at de4b608840aa1e5b8701de083f15986b9668e90a (--at de4b60884): the tree laws and every other COUNT read its snapshot /var/folders/xb/_xhx_v4j7gl2v3y34657ymq00000gn/T/check-go-at-WhUmDC; a COUNT that is a git read runs in /Users/tesfayemackbookpro/ethio-marketplace; the allowlist and the template are read from /Users/tesfayemackbookpro/ethio-marketplace
+[check-go] no finding
+```
+
+## 6. K2 — siblings that bypass the mechanism
+
+- Limits read from the site's row alone, held by `CF-MKD-1`'s allowlist (INC-1728, DEC-727): `standing_apply`, `standing_state`, `notice_outbox_pace`, `saved_reply_set`, `seller_away_set`, `seller_reply_speed`, `message_remind_core`, `reply_speed_core`, `reply_speed_due`, `case_contact_open`.
+- Opening a scratch market's places is written three times: `e2e/helpers/locations.ts` (inside a seeder), `e2e/messages-deny.spec.ts` `MRD-3` (a test of the base, not edited) and `PCT-1`.
+- `refused()` is written in two of the new specs.
+- `gh` outside TypeScript: `scripts/ci/lane-weights-read.sh`, the Lovable branch guard and the workflows' own steps (contract 15 leaves them).
+- Looked for and held by a guard in the gate: a seller compared without the party function (`CF-MSG-15`), a switch read around the feature reader (`CF-MKF-1`), a second writer of letters (`CF-CASE-1`) or of a pause (`CF-AGE-1`).
+
+## 7. Allowlists and guards
+
+| list (lines, comments aside) | at `a346ae6dc` → now |
+|---|---|
+| `scripts/acceptance-doors-allowlist.txt` | 159 → 186 |
+| `scripts/ci/turn-checks-allowlist.txt` | 14 → 14 |
+| `scripts/conformance/ai-task-versions.txt` | 19 → 23 |
+| `scripts/conformance/door-rows-allowlist.txt` | 12 → 23 |
+| `scripts/conformance/market-columns.txt` | 45 → 58 |
+| `scripts/conformance/market-dials-allowlist.txt` | 0 → 10 |
+| `scripts/conformance/messages-callers-allowlist.txt` | 1 → 0 |
+| `scripts/conformance/messages-codes-allowlist.txt` | 0 → 4 |
+| `scripts/conformance/provider-errors-allowlist.txt` | 52 → 51 |
+| `scripts/conformance/refusal-classes.txt` | 179 → 187 |
+| `scripts/conformance/screening-hooks.txt` | 70 → 85 |
+| `scripts/conformance/sitemap-cache-allowlist.txt` | 1 → 0 |
+| `scripts/doors/check-doors-allowlist.txt` | 155 → 228 |
+| `scripts/doors/manifest.txt` | 308 → 357 |
+| `scripts/doors/permission-register.txt` | 278 → 359 |
+| `scripts/notices/audit-actions.txt` | 13 → 14 |
+| `scripts/notices/events.txt` | 16 → 25 |
+| `scripts/public-surface-allowlist.txt` | 330 → 379 |
+
+The new lines of the files that carry a reason:
+
+`scripts/acceptance-doors-allowlist.txt` (27):
+
+```
+admin_age_phrase_set(uuid,text,text,text,text,boolean) | staff | one phrase of the word check, added or changed, on or off, for every market or one; rejects callers lacking standing:decide before its mutations
+admin_ai_decision_review(text,uuid,boolean,text) | staff | a person's review of a decision the AI made alone: agreed, it changes nothing but the mark; disagreed, it is undone in the same call and its person is told; rejects callers lacking screening / standing:decide before its mutations
+admin_case_assign(uuid,uuid) | staff | the case is handed to a person who may work its desk; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_case_confirm_address(uuid,text) | staff | a staff member vouches for a typed address, with a note; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_case_note(uuid,text,uuid) | staff | a note among staff: it tells nobody and moves nothing; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_case_reply(uuid,text,uuid) | staff | a staff reply: the person is told by a notice, or a signed-out person's confirmed address is mailed by the minute job; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_case_state(uuid,text,text) | staff | the case waits on its person, or closes with a note; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_case_take(uuid) | staff | the caller becomes the case's owner; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_conversation_end(uuid,text) | staff | a staff member ends a conversation, with a reason; rejects callers lacking conversations:act before its mutations
+admin_conversation_open(uuid,text,uuid,bigint,integer) | staff | the one door through which a staff member reads a conversation's words, hidden ones marked: a reason first, its log row and audit row before the text, and nothing marked seen; rejects callers lacking conversations:read before its mutations
+admin_conversation_unblock(uuid,text) | staff | a staff member lifts a block between two people, with a reason; rejects callers lacking conversations:act before its mutations
+admin_desk_answer_delete(text) | staff | an approved answer goes, in every language; rejects callers lacking support:answers before its mutations
+admin_desk_answer_set(text,text,text,text,boolean) | staff | an approved answer in one language, on or off; the caller is who approved it; rejects callers lacking support:answers before its mutations
+admin_market_feature_ready(text,text,text) | staff | Marks a market's feature ready to be switched on, with a note; a feature already ready is refused; rejects callers lacking markets:update before its mutations
+admin_market_feature_set(text,text,boolean,text) | staff | Switches a ready feature of a market on or off, with a note where one is asked; a feature that is not ready is refused; rejects callers lacking markets:update before its mutations
+admin_message_decision_reverse(uuid,text) | staff | delivers a message the AI wrongly hid, ends its strike and that strike's limit, and tells its sender; a severe hold and a person's own decision stay; rejects callers lacking screening:decide before its mutations
+admin_standing_decide(uuid,text,text,text) | staff | a person's decision on a case about a person: ban, suspend or clear; confirm or clear; pause, release or clear. A reason always, and for a pause the person's own words; rejects callers lacking standing:decide before its mutations
+case_open(text,text,text,uuid,jsonb) | account | a signed-in person's case with a desk: help, privacy or a place request; it publishes nothing
+case_reply(uuid,text,uuid) | account | the person writes again on their own case; a closed one reopens within case_reopen_days, else the letter opens a new case; it publishes nothing
+case_seen(uuid,bigint) | account | the person has read their case up to this letter, in the form of conversation_seen: a reader moves no mark; it publishes nothing
+conversation_assign(uuid,uuid) | account | hands a shop's conversation to a member who answers for it, or with none puts it back to nobody; it publishes nothing
+minor_appeal_open(text) | account | the caller's own typed appeal of their own live pause; no document, photo or date of birth is asked for or kept; it publishes nothing
+shop_leave(uuid) | account | a member leaves a shop; its owner cannot; it publishes nothing
+shop_member_preview(uuid,text) | account | the public name behind a join code, to one who may add members; an unknown, an ended and a used code answer alike; it publishes nothing
+shop_member_remove(uuid,uuid) | account | removes a member; the conversations they had go back to nobody in the same transaction. The owner stays; it publishes nothing
+shop_member_role_set(uuid,uuid,text) | account | changes a member's role between manager and agent; a manager has two-step sign-in, and the owner stays the owner; it publishes nothing
+shop_state_set(uuid,boolean) | account | the owner closes the shop or opens it again; one a person of the staff suspended stays so; it publishes nothing
+```
+
+`scripts/ci/turn-checks-allowlist.txt` (1):
+
+```
+dependency-audit › Install dependencies | the sandbox's dependencies are already installed; a package change is its own turn | 2027-04-30
+```
+
+`scripts/conformance/door-rows-allowlist.txt` (11):
+
+```
+case_open | delegates: case_start writes the case with the person the door gives it (auth.uid() of the gate's v_ctx.uid); it reads no other person's row (cursor-stage3-x2) | DEC-471
+conversation_assign | delegates: shop_right compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+listing_question_ask | delegates: message_gate compares the ad's seller with the person the door gives it (v_ctx.uid), and the question is written as theirs (cursor-stage3-x2) | DEC-471
+my_listing_questions | delegates: acts_for answers the sellers the person the door gives it (v_ctx.uid) may answer for, and the questions are theirs (cursor-stage3-x2) | DEC-471
+shop_activity | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_leave | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_add | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_preview | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_remove | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_member_role_set | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+shop_state_set | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
+```
+
+`scripts/conformance/market-dials-allowlist.txt` (10):
+
+```
+standing_apply | reads the site's standing days; the market's row follows | INC-1728
+standing_state | reads the site's clean days behind a door | INC-1728
+notice_outbox_pace | reads the site's mail pace in the notices' trigger | INC-1728
+saved_reply_set | reads a limit with no country | INC-1728
+seller_away_set | reads the away days with no country | INC-1728
+seller_reply_speed | reads the reply-speed window with no country | INC-1728
+message_remind_core | one reminder window for the whole site | DEC-727
+reply_speed_core | one reply-speed window for the whole site | DEC-727
+reply_speed_due | one reply-speed window for the whole site | DEC-727
+case_contact_open | a signed-out person has no market | DEC-727
+```
+
+`scripts/conformance/messages-codes-allowlist.txt` (4):
+
+```
+memberNotFound | its words come with the shop's and the report's screens; until then the reader says the general sentence (cursor-stage3-x2) | 2027-02-28
+shopClosed | its words come with the shop's and the report's screens; until then the reader says the general sentence (cursor-stage3-x2) | 2027-02-28
+shopNotFound | its words come with the shop's and the report's screens; until then the reader says the general sentence (cursor-stage3-x2) | 2027-02-28
+twoStepRequired | its words come with the shop's and the report's screens; until then the reader says the general sentence (cursor-stage3-x2) | 2027-02-28
+```
+
+`scripts/doors/check-doors-allowlist.txt` (73):
+
+```
+callee-code-missing admin_commit_attribute_import(jsonb,jsonb,text,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_commit_category_import(jsonb,text,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_decide_appeal(uuid,text,text) staleJob | screening_apply refuses staleJob to a job's claim that another run took; the door makes no job's claim, so it cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_delete_attribute(uuid,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_edit_listing(uuid,jsonb,text,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_merge_attributes(uuid,uuid[]) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_retire_category(uuid,uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_set_account_status(uuid,text,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_set_listing_tier(uuid,text,text,text,integer) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_undo_attribute_import(uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_undo_category_import(uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_undo_listing_edit(uuid,timestamp with time zone,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing admin_upsert_attribute(uuid,text,text,text,jsonb,text,text,text,text,text,text,smallint,text,text,integer,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing conversation_archive(uuid,boolean) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing conversation_block(uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing conversation_end(uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing conversation_report(uuid,bigint,text,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing conversation_seen(uuid,bigint) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing listing_messaging(text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing listing_question_answer(uuid,text,boolean) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing my_listing_questions(timestamp with time zone,uuid,integer) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing my_unseen() unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing mark_sold(uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing move_listing_photo(uuid,uuid,integer) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing remove_listing_photo(uuid,uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing set_cover_photo(uuid,uuid) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing set_listing_photos_soon(uuid,boolean) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing set_listing_reach(uuid,text) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+callee-code-missing set_listing_reserved(uuid,boolean) unknownDial | screening_dial refuses a dial no row holds; every dial the chain reads is a row set by migration, so this door cannot raise it (cursor-stage3-x2) | 2027-05-31
+chain-asks-further admin_ai_decision_review listings:enforce gate | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_ai_decision_review listings:enforce step | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_ai_decision_review listings:review gate | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_ai_decision_review listings:review step | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_message_decision_reverse listings:enforce gate | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_message_decision_reverse listings:enforce step | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_message_decision_reverse listings:review gate | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_message_decision_reverse listings:review step | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_standing_decide listings:enforce gate | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_standing_decide listings:enforce step | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_standing_decide listings:review gate | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_standing_decide listings:review step | the state law names two persons, a reviewer and a decider, for an ad; the one screening_apply holds it for messages too: the door asks its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_standing_decide screening:decide gate | the state law's second person, which the one screening_apply shares with ads: the door decides about a person with its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+chain-asks-further admin_standing_decide screening:decide step | the state law's second person, which the one screening_apply shares with ads: the door decides about a person with its own one permission, and this read is no second ask (DEC-563) | 2027-05-31
+filter-off-helper admin_age_phrase_set(uuid,text,text,text,text,boolean) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
+filter-off-helper admin_market_feature_ready(text,text,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
+filter-off-helper admin_market_feature_set(text,text,boolean,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
+grant-without-caller admin_account_decisions(boolean,boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_age_phrase_set(uuid,text,text,text,text,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_age_phrases() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_ai_decision_review(text,uuid,boolean,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_case_assign(uuid,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_case_confirm_address(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_case_counts() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_case(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_conversation_end(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_conversation_openings(uuid,uuid,timestamp with time zone,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_conversation_unblock(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_answer_delete(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_answer_set(text,text,text,text,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_answers() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_staff(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_market_feature_ready(text,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_market_feature_set(text,text,boolean,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_message_decision_reverse(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_message_decisions(text,boolean,boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_standing_case(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller case_reply(uuid,text,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller case_seen(uuid,bigint) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller help_answers(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller my_cases(timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller shop_activity(uuid,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller shop_leave(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller shop_member_preview(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+```
+
+`scripts/public-surface-allowlist.txt` (51):
+
+```
+listing_question_ask | authenticated | cursor-stage3-x1 (DEC-672): owner door on auth.uid() behind door_context(owner, message_send) and message_gate; a question under a live ad not the caller's, pending until the judge passes it; since cursor-stage3-x2 the ad is named by its public id
+listing_questions | anon,authenticated | class: bounded 50; cursor-stage3-x1 (DEC-672, DEC-690): public read of a live ad's published questions and answers (both passed, answered publicly), keyset paged; names no asker; reads only; since cursor-stage3-x2 the ad is named by its public id
+admin_account_decisions | authenticated | cursor-stage3-x2: door_context(staff-reader, standing:view); every limit, freeze, under-18 pause or clear, and appeal outcome made with no person, in the caller's countries, newest first, with whether a person has reviewed it.
+admin_age_phrase_set | authenticated | cursor-stage3-x2: door_context(staff, standing:decide); one phrase of the word check, added or changed, on or off, for every market or one.
+admin_age_phrases | authenticated | cursor-stage3-x2: door_context(staff-reader, standing:decide); every phrase of the word check, on or off.
+admin_ai_decision_review | authenticated | cursor-stage3-x2: door_context(staff, screening/standing:decide); a person's review of a decision the AI made alone: agreed, it changes nothing but the mark; disagreed, it is undone in the same call and its person is told.
+admin_case | authenticated | cursor-stage3-x2: door_context(staff-reader, legal_requests/privacy_requests/support:view); one case of a desk with its person's public name and its letters, notes included.
+admin_case_assign | authenticated | cursor-stage3-x2: door_context(staff, legal_requests/privacy_requests/support:work); the case is handed to a person who may work its desk.
+admin_case_confirm_address | authenticated | cursor-stage3-x2: door_context(staff, legal_requests/privacy_requests/support:work); a staff member vouches for a typed address, with a note.
+admin_case_counts | authenticated | cursor-stage3-x2: door_context(staff-reader, admin_panel:access); for each desk the caller may see: how many cases wait for its staff, how many are due within a day and how many are overdue.
+admin_case_note | authenticated | cursor-stage3-x2: door_context(staff, legal_requests/privacy_requests/support:work); a note among staff: it tells nobody and moves nothing.
+admin_case_reply | authenticated | cursor-stage3-x2: door_context(staff, legal_requests/privacy_requests/support:work); a staff reply: the person is told by a notice, or a signed-out person's confirmed address is mailed by the minute job.
+admin_case_state | authenticated | cursor-stage3-x2: door_context(staff, legal_requests/privacy_requests/support:work); the case waits on its person, or closes with a note.
+admin_case_take | authenticated | cursor-stage3-x2: door_context(staff, legal_requests/privacy_requests/support:work); the caller becomes the case's owner.
+admin_cases | authenticated | cursor-stage3-x2: door_context(staff-reader, legal_requests/privacy_requests/support:view); a desk's cases in the caller's countries, newest letter first.
+admin_conversation_end | authenticated | cursor-stage3-x2: door_context(staff, conversations:act); a staff member ends a conversation, with a reason.
+admin_conversation_open | authenticated | cursor-stage3-x2: door_context(staff, conversations:read); the one door through which a staff member reads a conversation's words, hidden ones marked: a reason first, its log row and audit row before the text, and nothing marked seen.
+admin_conversation_openings | authenticated | cursor-stage3-x2: door_context(staff-reader, audit_logs:view); the openings of conversations, newest first, by conversation or by staff member.
+admin_conversation_unblock | authenticated | cursor-stage3-x2: door_context(staff, conversations:act); a staff member lifts a block between two people, with a reason.
+admin_conversations | authenticated | cursor-stage3-x2: door_context(staff-reader, conversations:view); conversations in the caller's countries, by person or ad, newest first: who, which ad, counts, times, ended, blocked. Never a word of one.
+admin_desk_answer_delete | authenticated | cursor-stage3-x2: door_context(staff, support:answers); an approved answer goes, in every language.
+admin_desk_answer_set | authenticated | cursor-stage3-x2: door_context(staff, support:answers); an approved answer in one language, on or off; the caller is who approved it.
+admin_desk_answers | authenticated | cursor-stage3-x2: door_context(staff-reader, support:answers); every approved answer, on or off, for its console.
+admin_desk_staff | authenticated | cursor-stage3-x2: door_context(staff-reader, legal_requests/privacy_requests/support:view); the id and name of each person who may work a desk, for the assign control.
+admin_market_feature_ready | authenticated | cursor-stage3-x2: door_context(staff, markets:update); marks a market's feature ready to be switched on, with a note; a feature already ready is refused.
+admin_market_feature_set | authenticated | cursor-stage3-x2: door_context(staff, markets:update); switches a ready feature of a market on or off, with a note where one is asked; a feature that is not ready is refused.
+admin_message_decision_reverse | authenticated | cursor-stage3-x2: door_context(staff, screening:decide); delivers a message the AI wrongly hid, ends its strike and that strike's limit, and tells its sender; a severe hold and a person's own decision stay.
+admin_message_decisions | authenticated | cursor-stage3-x2: door_context(staff-reader, screening:view); the decisions on messages in the caller's countries, newest first: state, code, which reading decided, its version and model, whether a person reviewed it. Never a word of the message.
+admin_standing_case | authenticated | cursor-stage3-x2: door_context(staff-reader, standing:view); one case about a person: their standing, the strike or the reported message's place, the reporter's reason and note, and, for the under-18 rule, the quote, the statement and both AI answers.
+admin_standing_cases | authenticated | cursor-stage3-x2: door_context(staff-reader, standing:view); the cases about people in the caller's countries, newest first, by state and by what they are about.
+admin_standing_decide | authenticated | cursor-stage3-x2: door_context(staff, standing:decide); a person's decision on a case about a person: ban, suspend or clear; confirm or clear; pause, release or clear. A reason always, and for a pause the person's own words.
+case_open | authenticated | cursor-stage3-x2: door_context(owner, case_open) on auth.uid(); a signed-in person's case with a desk: help, privacy or a place request.
+case_reply | authenticated | cursor-stage3-x2: door_context(owner, case_reply) on auth.uid(); the person writes again on their own case; a closed one reopens within case_reopen_days, else the letter opens a new case.
+case_seen | authenticated | cursor-stage3-x2: door_context(owner, conversation_mark) on auth.uid(); the person has read their case up to this letter, in the form of conversation_seen: a reader moves no mark.
+conversation_assign | authenticated | cursor-stage3-x2: door_context(owner, conversation_mark) on auth.uid(); hands a shop's conversation to a member who answers for it, or with none puts it back to nobody.
+help_answers | anon,authenticated | class: bounded 100; cursor-stage3-x2: public read; the approved answers that are on, for the Contact page's common questions.
+join_code_make | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); gives the caller one short-lived code to show to a shop; a new one ends the old, and only its hash is kept.
+minor_appeal_open | authenticated | cursor-stage3-x2: door_context(owner, appeal) on auth.uid(); the caller's own typed appeal of their own live pause; no document, photo or date of birth is asked for or kept.
+my_case | authenticated | cursor-stage3-x2: door_context(reader) on auth.uid(); one of the caller's own cases with its letters, internal notes never among them (CF-CASE-2).
+my_cases | authenticated | cursor-stage3-x2: door_context(reader) on auth.uid(); the caller's own cases, newest letter first; never an owner, a note or a summary.
+my_shops | authenticated | cursor-stage3-x2: door_context(reader) on auth.uid(); the shops the caller owns or is a member of, each with the caller's role, rights now and unread count.
+shop_activity | authenticated | cursor-stage3-x2: door_context(reader) on auth.uid(); a shop's activity, newest first, to one who manages its members.
+shop_conversations | authenticated | cursor-stage3-x2: door_context(reader) on auth.uid(); a shop's conversations to a member who answers for it: unassigned, the member's own, or all, each with the first name of who has it.
+shop_leave | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); a member leaves a shop; its owner cannot.
+shop_member_add | authenticated | cursor-stage3-x2: door_context(owner, shop_member_try) on auth.uid(); adds the person whose join code this is, as manager or agent, and ends the code; the owner has two-step sign-in, and a manager too.
+shop_member_preview | authenticated | cursor-stage3-x2: door_context(owner, shop_member_try) on auth.uid(); the public name behind a join code, to one who may add members; an unknown, an ended and a used code answer alike.
+shop_member_remove | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); removes a member; the conversations they had go back to nobody in the same transaction. The owner stays.
+shop_member_role_set | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); changes a member's role between manager and agent; a manager has two-step sign-in, and the owner stays the owner.
+shop_members | authenticated | cursor-stage3-x2: door_context(reader) on auth.uid(); a shop's members by public name and role, to any of them.
+shop_open | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); opens the caller's shop where their market has shops on; their ads are the shop's by its owner, so no ad row changes.
+shop_state_set | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); the owner closes the shop or opens it again; one a person of the staff suspended stays so.
+```
+
+Guards' planted bypasses run inside their own tests, in the gate's laws. `check-doors` static and `db:proof`'s acceptance check (196 write doors) passed.
+
+## 8. Strings
+
+62 keys new, 0 changed, 0 removed (compared by script against `a346ae6dc`). The notices' words were copied from the brief's file and the rest from ruling 1's patch; none is my own.
+
+| key | EN | AM |
+|---|---|---|
+| `admin.roles.perm.resource.conversations` | Conversations | ውይይቶች |
+| `admin.roles.perm.resource.legal_requests` | Legal requests | የሕግ ጥያቄዎች |
+| `admin.roles.perm.resource.privacy_requests` | Privacy requests | የግላዊነት ጥያቄዎች |
+| `admin.roles.perm.resource.standing` | Cases about people | ስለ ሰዎች የቀረቡ ጉዳዮች |
+| `admin.roles.perm.resource.support` | Support | ድጋፍ |
+| `admin.roles.perm.help.conversations.act` | End a conversation or lift a block, with a reason. | ምክንያት በመስጠት ውይይትን ይጨርሱ ወይም እገዳን ያንሱ። |
+| `admin.roles.perm.help.conversations.read` | Read a conversation's words, after giving a reason. Each opening is logged. | ምክንያት ከሰጡ በኋላ የውይይትን ቃላት ያንብቡ። የተከፈተበት እያንዳንዱ ጊዜ ይመዘገባል። |
+| `admin.roles.perm.help.conversations.view` | See who is in a conversation and how many messages it has, never the words. | በውይይት ውስጥ እነማን እንዳሉና ስንት መልእክቶች እንዳሉት ይመልከቱ፤ ቃላቱን ግን አያዩም። |
+| `admin.roles.perm.help.legal_requests.view` | See the legal requests that come in. | የሚመጡትን የሕግ ጥያቄዎች ይመልከቱ። |
+| `admin.roles.perm.help.legal_requests.work` | Take, answer, hand over and close legal requests. | የሕግ ጥያቄዎችን ይውሰዱ፣ መልስ ይስጡባቸው፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ። |
+| `admin.roles.perm.help.privacy_requests.view` | See the privacy requests people send. | ሰዎች የሚልኳቸውን የግላዊነት ጥያቄዎች ይመልከቱ። |
+| `admin.roles.perm.help.privacy_requests.work` | Take, answer, hand over and close privacy requests. | የግላዊነት ጥያቄዎችን ይውሰዱ፣ መልስ ይስጡባቸው፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ። |
+| `admin.roles.perm.help.standing.decide` | Decide the cases about people, and manage the phrases of the age check. | ስለ ሰዎች በቀረቡ ጉዳዮች ላይ ይወስኑ፤ የዕድሜ ፍተሻውን ሐረጎችም ያስተዳድሩ። |
+| `admin.roles.perm.help.standing.view` | See a person's strikes, limits and pauses, and the cases about them. | የአንድን ሰው ቅጣቶች፣ ገደቦችና ጊዜያዊ እገዳዎች እንዲሁም ስለ እሱ የቀረቡትን ጉዳዮች ይመልከቱ። |
+| `admin.roles.perm.help.support.answers` | Write, change and delete Support's approved answers. | የድጋፍ ሰጪን የጸደቁ መልሶች ይጻፉ፣ ይለውጡ ወይም ይሰርዙ። |
+| `admin.roles.perm.help.support.view` | See the Support cases. | የድጋፍ ጉዳዮችን ይመልከቱ። |
+| `admin.roles.perm.help.support.work` | Take, answer, hand over and close Support cases. | የድጋፍ ጉዳዮችን ይውሰዱ፣ መልስ ይስጡባቸው፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ። |
+| `admin.ai.feature.desk_assistant` | Support assistant | የድጋፍ ረዳት |
+| `admin.ai.feature.age_check` | Age check | የዕድሜ ፍተሻ |
+| `admin.ai.about.desk_assistant` | Sorts new Support cases, and answers a help question with an approved answer when one fits (Google Gemini). | አዲስ የድጋፍ ጉዳዮችን በዓይነት ይለያል፤ የሚስማማ የጸደቀ መልስ ካለም ለእገዛ ጥያቄ በእሱ ይመልሳል (Google Gemini)። |
+| `admin.ai.about.age_check` | Reads a message or an ad in which a person seems to say they are under the adult age, and the appeal of a pause (Google Gemini). | አንድ ሰው ለአካለ መጠን እንዳልደረሰ የገለጸ የሚመስልበትን መልእክት ወይም ማስታወቂያ፣ እንዲሁም በጊዜያዊ እገዳ ላይ የቀረበን ይግባኝ ያነባል (Google Gemini)። |
+| `admin.roles.perm.action.act` | Act | እርምጃ መውሰድ |
+| `admin.roles.perm.action.answers` | Approved answers | የጸደቁ መልሶች |
+| `admin.roles.perm.action.read` | Read the words | ቃላቱን ማንበብ |
+| `admin.roles.perm.action.work` | Work on cases | ጉዳዮችን ማስተናገድ |
+| `notices.event.appeal.accepted` | We looked again and accepted what you wrote. | በድጋሚ ተመልክተን የጻፉትን ተቀብለናል። |
+| `notices.event.appeal.leftWords` | Your appeal was closed because the words it was about changed. | ይግባኙ የቀረበባቸው ቃላት ስለተለወጡ ይግባኝዎ ተዘግቷል። |
+| `notices.event.appeal.person` | A person on our team will now decide your appeal. You don't need to do anything. | በይግባኝዎ ላይ አሁን የቡድናችን አባል ይወስናል። እርስዎ ምንም ማድረግ አይጠበቅብዎትም። |
+| `notices.event.appeal.released` | The pause on your account has ended. You can post ads and send messages again. | በመለያዎ ላይ የነበረው ጊዜያዊ እገዳ አብቅቷል። አሁን እንደገና ማስታወቂያ መለጠፍና መልእክት መላክ ይችላሉ። |
+| `notices.event.appeal.pauseKept` | Your appeal was not accepted. Your account stays paused. | ይግባኝዎ ተቀባይነት አላገኘም። መለያዎ እንደታገደ ይቆያል። |
+| `notices.event.appeal.limitEnded` | We looked again and ended a limit on your account. | በድጋሚ ተመልክተን በመለያዎ ላይ የነበረውን ገደብ አንስተናል። |
+| `notices.kind.caseAnswered` | Your requests to ethio.com | ለ ethio.com ያቀረቧቸው ጥያቄዎች |
+| `notices.tells.caseAnswered` | ethio.com Support answered you. | የ ethio.com ድጋፍ ሰጪ መልሶልዎታል። |
+| `notices.event.caseAnswered` | ethio.com Support answered your request. Open it to read the answer. | የ ethio.com ድጋፍ ሰጪ ለጥያቄዎ መልስ ሰጥቷል። መልሱን ለማንበብ ይክፈቱት። |
+| `notices.kind.paused` | A pause on your account | የመለያዎ ጊዜያዊ እገዳ |
+| `notices.tells.paused` | Your account is paused. | መለያዎ ለጊዜው ታግዷል። |
+| `notices.event.paused` | Your account is paused. Open it to see why, and to appeal. | መለያዎ ለጊዜው ታግዷል። ምክንያቱን ለማየትና ይግባኝ ለማለት ይክፈቱት። |
+| `notices.kind.shopMembers` | Changes to your shop's members | በሱቅዎ አባላት ላይ የተደረጉ ለውጦች |
+| `notices.tells.shopMembers` | Your shop's members changed. | የሱቅዎ አባላት ተቀይረዋል። |
+| `notices.event.shopMembers` | A member of your shop was added, removed or given a new role. | የሱቅዎ አባል ተጨምሯል፣ ተወግዷል ወይም አዲስ ሚና ተሰጥቶታል። |
+| `notices.kind.shopStrike` | Warnings on your shop | በሱቅዎ ላይ ያሉ ማስጠንቀቂያዎች |
+| `notices.tells.shopStrike` | A reply from your shop broke the rules. | ከሱቅዎ የተላከ መልስ ደንቦቹን ጥሷል። |
+| `notices.event.shopStrike` | A reply sent from your shop broke the rules. Open it to see what happened. | ከሱቅዎ የተላከ መልስ ደንቦቹን ጥሷል። የሆነውን ለማየት ይክፈቱት። |
+| `notices.kind.receivedShop` | Messages to your shop | ለሱቅዎ የመጡ መልእክቶች |
+| `notices.tells.receivedShop` | A buyer wrote to your shop. | አንድ ገዢ ለሱቅዎ ጽፏል። |
+| `notices.event.receivedShop` | A buyer sent your shop a message. | አንድ ገዢ ለሱቅዎ መልእክት ልኳል። |
+| `notices.event.closedPosting` | You can no longer post ads on ethio.com. Open it to see why. | ከእንግዲህ በ ethio.com ላይ ማስታወቂያ መለጠፍ አይችሉም። ምክንያቱን ለማየት ይክፈቱት። |
+| `notices.event.closedMessaging` | You can no longer send messages on ethio.com. Open it to see why. | ከእንግዲህ በ ethio.com ላይ መልእክት መላክ አይችሉም። ምክንያቱን ለማየት ይክፈቱት። |
+| `notices.kind.supportCase` | Support cases | የድጋፍ ጉዳዮች |
+| `notices.tells.supportCase` | A person wrote to Support. | አንድ ሰው ለድጋፍ ሰጪ ጽፏል። |
+| `admin.safety.notices.event.supportCase` | A new Support case is waiting. | አዲስ የድጋፍ ጉዳይ እየጠበቀ ነው። |
+| `notices.kind.privacyCase` | Privacy requests | የግላዊነት ጥያቄዎች |
+| `notices.tells.privacyCase` | A person sent a privacy request. | አንድ ሰው የግላዊነት ጥያቄ ልኳል። |
+| `admin.safety.notices.event.privacyCase` | A new privacy request is waiting. | አዲስ የግላዊነት ጥያቄ እየጠበቀ ነው። |
+| `notices.kind.legalCase` | Legal requests | የሕግ ጥያቄዎች |
+| `notices.tells.legalCase` | A legal request came in. | የሕግ ጥያቄ ገብቷል። |
+| `admin.safety.notices.event.legalCase` | A new legal request is waiting. | አዲስ የሕግ ጥያቄ እየጠበቀ ነው። |
+| `notices.kind.standingCase` | Cases about people | ስለ ሰዎች የቀረቡ ጉዳዮች |
+| `notices.tells.standingCase` | A case needs a person's decision. | አንድ ጉዳይ የሰው ውሳኔ ያስፈልገዋል። |
+| `admin.safety.notices.event.standingCase` | A case about a person waits for a decision. | ስለ አንድ ሰው የቀረበ ጉዳይ ውሳኔ እየጠበቀ ነው። |
+| `messages.report.refused.reasonUnavailable` | You can't use this reason for now, because your earlier reports with it were not confirmed. Choose another reason. | ከዚህ በፊት በዚህ ምክንያት ያቀረቧቸው ሪፖርቶች ስላልተረጋገጡ ለጊዜው ይህን ምክንያት መጠቀም አይችሉም። ሌላ ምክንያት ይምረጡ። |
+| `messages.report.refused.reportingPaused` | You can't send reports for now, because several of your earlier reports were not confirmed. You can still block this person. | ከዚህ በፊት ያቀረቧቸው በርካታ ሪፖርቶች ስላልተረጋገጡ ለጊዜው ሪፖርት መላክ አይችሉም። ይህን ሰው አሁንም ማገድ ይችላሉ። |
+
+The seeded word-check phrases are data rows, listed with their English in stop-1; the supervisor has read them (ruling 1, point 9).
+
+## 9. Migrations
+
+| file | sha256 | mark |
+|---|---|---|
+| `supabase/migrations/20261223230000_5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01.sql` | `801583f1ace59e54cafdaf3737b90d6265e843318f93ed94ae4693946c6c97e5` | 20261224030000 |
+| `supabase/migrations/20261223230100_8e41b7d2-60c9-4f1e-a3d5-7c92e0b4f602.sql` | `b40ae63b4ced841656cbf37c46b33cbaab23bc8419917b29cf819168bc4bcb49` | 20261224030100 |
+| `supabase/migrations/20261223230200_c27a95e8-1f43-4b06-9d7e-3a8b5c61d903.sql` | `0dfa921413ea6cf922c3099b0ffc61c977a309fd4c9367a9fa96b6fff935b050` | 20261224030200 |
+| `supabase/migrations/20261223230300_3b9e60d4-72f5-4a18-8c0b-5de1f7a42604.sql` | `94c32d8594d70fd1c1af37645b2932332981b226e59fcff4d28709501369bf4b` | 20261224030300 |
+| `supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql` | `c46cc16c8d97594594aec1117829180ebe343e134f66f9f287cd6909a30d8e1a` | 20261224030400 |
+| `supabase/migrations/20261223230500_9a2c5f37-08d1-4be6-a94f-6b73e0d5c806.sql` | `9a98b54f88f6d7b4c735c9443db89710fffc9630efe8d08ac5b3709ca8e1444f` | 20261224030500 |
+| `supabase/migrations/20261223230600_7d41c0b6-2e85-4f39-8a17-c5b90e3f6d07.sql` | `8c814f6d112947f89e1a05673a0fc277db70a106786fc1442493b7a493c8270c` | 20261224030600 |
+| `supabase/migrations/20261223230700_1fb8a3e7-90d4-4c62-b5e1-84a7d20c9e08.sql` | `43091488711ee2cb10f6207081b52179459b865dc32bc1962ad2357af9fc8895` | 20261224030700 |
+| `supabase/migrations/20261223230800_4e8d12fa-6b07-4c95-9ad3-20f7b5c81e09.sql` | `4fef4a5912b18b656d054e8ed952b1e55e5e41cb57eb79f452d80194eeeca743` | 20261224030800 |
+| `supabase/migrations/20261223230900_b8c36d05-41fe-4a7b-8e92-d06a3f9c7110.sql` | `1cf8c7f97ef8fc24f24bb10549c8272765016a410d15e9a44264b2ae15057684` | 20261224030900 |
+| `supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql` | `08e741a22a107043d62d2f5e62ceb9d2bb7b206cedcb047e57b69b36f7050647` | 20261224031000 |
+| `supabase/migrations/20261223231100_e5190b7c-3da8-4f16-9c40-b1d27f86ea12.sql` | `3566ccde88f844d7663669b524b967a605500b9ec2ac8a4c6ca604d6ce44f69c` | 20261224031100 |
+| `supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql` | `5cc97794c4631232561745d9c7f8c91897cd80767d27a6607c37851b81a343bd` | 20261224031200 |
+
+Apply pairing lines, in order: `apply 5d0f6c1e → expect mark 20261224030000`, `8e41b7d2 → …030100`, `c27a95e8 → …030200`, `3b9e60d4 → …030300`, `e6047fb1 → …030400`, `9a2c5f37 → …030500`, `7d41c0b6 → …030600`, `1fb8a3e7 → …030700`, `4e8d12fa → …030800`, `b8c36d05 → …030900`, `2fd7a841 → …031000`, `e5190b7c → …031100`, `6a0c94f2 → …031200`. All thirteen stand on ethio-staging (the preflight answers parity up to `6a0c94f2`). Production takes them in one sitting (ruling 2).
+
+`bun run db:proof --fresh` on the final tree, its last line:
+
+`db:proof PASS (production-shaped) — applied 743/743, the turn's 13 file(s) applied after the reference rows were planted, acceptance check OK (196 write doors), CLI 2.120.0, cold, 159 s`
+
+## 10. Departures
+
+Rulings and stops
+
+- The lane was cut from dev `a346ae6dc`, not the brief's `de4b60884`; the operator chose it in the chat before anything was written.
+- DEC-728 (ruling 2, point 1): a recorded departure from rule 30's "the live wrapper is never called by the proof", for exactly two calls of `public.cases_prune()`: proof (g) of file `e6047fb1` and proof (b) of file `6a0c94f2`. Both stand in a block that ends in its own rollback. The finding is closed.
+- Contract 16 left the task (ruling 1).
+- `MRD-2`, `CCH-3` (ruling 2, point 2) and `SEL-9` (point 4) edited. `SIB-4` has staff pause and release (point 5). `src/server/age/` is in scope and the contact route is `auth: "optional"` (point 6).
+- The models: stop-1 ran on Claude Opus 5.6 where the brief names 5.5; the work after ruling 2 ran on Claude Sonnet 5.6 where it names 5.5.
+
+The database and the lists
+
+- Stop-1's departures, all accepted by ruling 1 point 9 (the three files of contract 11, the manifest's row-resource form, the dials' starting values, the choices about cases, shops, the reading door and the under-18 rule).
+- The types patch adds `find_bench`, `find_passing` and `find_takes_periods`.
+- File 13's proof has one line the patch had not (a scratch market row), so its sha256 differs from ruling 1's.
+- Thirteen page ceilings rose, each line naming its cause: twelve admin pages with ruling 1's words, and `/admin/listings_/$listingId_/edit` 442 → 443 (`use-may-call.js` +207 B, `reader-failure.js` +85 B, `index.js` +35 B; local 441.7, the base 441.3).
+
+The server and the tests
+
+- The contact body has a `client` field; the dials are `contact:address` and `contact:network`; the model setting is `AGE_CHECK_MODEL`.
+- A staff reply is left unclaimed while the mail has no words.
+- Ids beyond the brief's: `CTI-9a`, `CTI-9b`, `CMW-1`, `CMW-2`, `GHR-1`, `E2D-1`, `CF-JOBTIME-2`, `STA-11`, `STA-12`.
+- Exact lists and stand-ins extended: `AIRS-1`, `AIV-8`, `AIG-14`, `SEL-9`, `FB-12`; `MON-13`'s select lost the dropped column; the stand-ins of `contact-hold.test.ts` and `screening-run.test.ts` answer more.
+- New helpers `e2e/helpers/market-features.ts`, `shop-scene.ts`, `msgOpenings` and `reapOpenings`; `SIB-3` opens its case by the service door with its own token.
+- `door-permissions.generated.ts` regenerated; lines added to `screening-hooks.txt`; `messages-callers-allowlist.txt` emptied; `MPA-16` and part of `MPA-18` read the migration's text; `scripts/conformance/planted-functions.ts` added; `CF-MKF-2` is judged by the fill triggers and by no delete; `CF-REDLAW-6`'s list gained `gh-read.ts`; 22 lines of the door allowlist closed for the doors the new tests call.
+- The messages area of `e2e-select` names the four new specs and the desk, age and contact sources.
+- Beyond the owed list, the run named one id in each extra spec that reads the changed setup: `SLT-1`, `STL-4`, `MSJ-1`, `MSJ-2`, `CO-4`, `MON-16`, `LDR-3`, `LVP-1`.
+- Scratch copies under `/tmp/ethio-scratch/cursor-stage3-x2/`, a base build among them, are the operator's to remove.
+
+## 11. CI
+
+The base: at STEP 0 and stop-1, run 51439372211 on `a346ae6dc`: SUCCESS. Dev's root `ci-status.md` as read now, a newer dev than the branch holds:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `a52431a2c5183fd3870758b94c136fbdf9912940` (short `a52431a`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-24T12:28:09Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51583449317
+```
+
+The branch's newest run, on the last pushed commit before this one (`branches/cursor/stage3-x2/ci-status.md`; reported commit equals the pushed head):
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `47ba5d096ff4b93f25336137e0cc8bac46ee444f` (short `47ba5d0`)
+- Conclusion: **FAILURE**
+- Completed (UTC): 2026-12-24T12:06:14Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51504320529
+```
+
+| run | commit | red | class and cause | closed by |
+|---|---|---|---|---|
+| 51481695566 | `95752eb56` | preflight; `PHL-1` | (a); (e) no words for the new permissions | the apply; ruling 1's words |
+| 51484259946 | `f9c18bbef` | the same two | the same | the same |
+| 51504320529 | `47ba5d096` | preflight | (a) file 13 not yet applied | the operator's apply |
+
+No re-run. For this push: no run: #257 conflicts with dev (ruling 2, point 8). `git merge-tree` of the branch against `a52431a2c` names `scripts/doors/check-doors-allowlist.txt` and `scripts/route-budgets.mjs`.
+
+## 12. Limits
+
+- **MAJOR 1, owner LX2 (ruling 2, point 3):** `mail.case.confirm.subject`, `mail.case.confirm.body`, `mail.case.reply.subject`, `mail.case.reply.body`, `mail.open` and `mail.footer.why` have no words, so no case mail is sent; a signed-out send answers `notSent` and `CTI-9b` holds the replies unclaimed.
+- No CI run judges the final commit; the browser lanes have never run on this branch (the earlier pushes were a draft or reports). Every spec in full is CI's, after the operator brings dev in.
+- `MSJ-1` is skipped on ethio-staging. The gitleaks and actionlint jobs did not run on this machine.
+- What the AI models answer is not proven: the browser and unit tests use stand-ins, and `age_check` and `desk_assistant` ship off. The model's own pause in a browser test is INC-1732.
+- No screen, so nothing was walked. No query plan was measured; the lock orders were not run with two sessions.
+
+## 13. Findings
+
+- `cases_prune` has no id-scoped core, so its proofs call the whole-table job (`supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql`, proof (g)); ruled, INC-1731.
+- With both AI features on, the new calls of `src/server/jobs/case-minute.ts`, run under the lease of `src/server/jobs/message-minute.ts`, can outlast its 120 s; INC-1733.
+- The confirm link confirms on GET, has no dial and answers bare JSON (`src/routes/api/public/contact.confirm.ts:35`); INC-1734.
+- `notices.event.appeal.overturned` was told for more than ads; ruling 1's patch chooses the sentence by what was appealed. Closed.
+- `src/features/posting/validate.ts:66`, `checkContactPref` refuses the key `preferred`: an ad that holds one, set by the door, would be refused by the posting form. LX2, before the preferred-contact step.
+- `e2e/helpers/net-retry.ts:101`, `retryingFetch` has no deadline.
+- The age check looks for the model's quote in the raw text while the model reads the cleaned text (`src/server/age/age-run.ts`); a miss goes to a person.
+- `src/routes/api/public/contact.ts:57` passes null through `as string`.
+- `CF-JOBTIME-1` judges dev's last times, so a change that speeds a job up is read one run late.
+- Files above 25 KB: ten of the migrations (split by concern; a concern's bulk is whole redeclarations).
+
+## 14. Records
+
+changelog — Stage 3 x2: the staff desks and cases, the staff reading door, the desk assistant, shops with members, a market's features, the preferred contact.
+
+INC — (later word of INC-1709) the nightly's parity smoke is red by wrangler's crash (INC-1459), not by a missing readiness wait; contract 16 left this task and INC-1709 stays open for a package turn.
+
+INC — closed by this task: INC-1710 (contract 12), INC-1711 (17), INC-1713 second half (14), INC-1714 and INC-1715 (3), INC-1688 (15), INC-1720 (18), INC-1724 (11).
+
+DEC — built: DEC-715 with DEC-724 and DEC-725, the under-18 rule; DEC-720, a market's features, and DEC-722, the preferred contact, their database side.
+
+register row — — | Who is behind a party: who may act for a conversation's seller side, and who is told | `public.acts_for`, `public.conversation_side`, `public.notice_people` | `CF-MSG-15` (`scripts/conformance/messages-store.test.ts`) | none | a shop's rights over ads | cursor-stage3-x2
+
+register row — — | The staff's cases and their letters | `case_start`, `case_move`, `case_letter_write` (the one writer), the desks and kinds as rows | `CF-CASE-1`, `CF-CASE-2` (`scripts/conformance/case-store.test.ts`) | none | a desk or a case kind is a row | cursor-stage3-x2
+
+register row — — | Staff read a person's words through one logged door | `admin_conversation_open` with `conversation_openings` | `CF-MSG-14` | the two parties' doors and the service-only writers, as the guard names them | — | cursor-stage3-x2
+
+register row — — | Shops and their rights | `public.shop_right`, `shop_role_rights` | `CF-SHOP-1`, `CF-SHOP-2` (`scripts/conformance/shop-rights.test.ts`) | none | a role or a right is a row | cursor-stage3-x2
+
+register row — — | A market's features | `market_feature_kinds`, `market_features`, `public.market_feature_on` | `CF-MKF-1`, `CF-MKF-2` (`scripts/conformance/market-features.test.ts`) | none | a feature is a row | cursor-stage3-x2
+
+register row — — | A market's own limit is read with its country | `public.screening_dial(dial, country)` | `CF-MKD-1` (`scripts/conformance/market-dials.test.ts`) | `scripts/conformance/market-dials-allowlist.txt` (INC-1728, DEC-727) | — | cursor-stage3-x2
+
+register row — — | The conversations store gains | `message_person_decide`, `standing_restore`, `standing_track_close`, `conversation_assign`; a message of kind `auto` moves no mark | `CF-MSG-14`, `CF-MSG-15`, `CF-MSG-16` | as before | — | cursor-stage3-x2
+
+register row — — | One reader of the Actions API | `scripts/ci/gh-read.ts` | `CF-GHAPI-1` (its test) | the shell reader, the branch guard and the workflows' steps | — | cursor-stage3-x2
+
+register row — — | A browser test's own request has a deadline | `e2e/helpers/deadline-fetch.ts` | `CF-E2E-DEADLINE-1` (`scripts/conformance/e2e-deadline.test.ts`) | none | — | cursor-stage3-x2
+
+register row — — | A job's time against its ceiling | `scripts/ci/job-times.ts`, `job-times.json` | `CF-JOBTIME-1`, `CF-JOBTIME-2` (`scripts/ci/job-time.test.ts`) | none | — | cursor-stage3-x2
