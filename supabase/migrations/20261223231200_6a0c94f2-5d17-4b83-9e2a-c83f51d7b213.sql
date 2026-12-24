@@ -10,8 +10,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224031100') THEN
     RAISE EXCEPTION 'cursor-stage3-x2 file 13: the mark 20261224031100 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224031200') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 13: a mark at or past 20261224031200 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224031200') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 13: this file is already applied (mark 20261224031200)';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.case_due(text,timestamptz)'::regprocedure)
      IS DISTINCT FROM '123064665be4f61b93e82f120dc66e06' THEN

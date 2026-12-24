@@ -11,8 +11,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030400') THEN
     RAISE EXCEPTION 'cursor-stage3-x2 file 6: the mark 20261224030400 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version >= '20261224030500') THEN
-    RAISE EXCEPTION 'cursor-stage3-x2 file 6: a mark at or past 20261224030500 is already recorded';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261224030500') THEN
+    RAISE EXCEPTION 'cursor-stage3-x2 file 6: this file is already applied (mark 20261224030500)';
   END IF;
 END
 $precheck$;

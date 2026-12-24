@@ -263,6 +263,33 @@ export function markFindings(
   return lines;
 }
 
+const MARKS_TABLE = /\bmigration_marks\b/i;
+const MARK_ORDER =
+  /\bversion"?\s*(?:<(?!>)|>)=?|(?:<|(?<!<)>)=?\s*(?:\w+\.)?"?version\b|\b(?:max|min)\s*\(\s*(?:\w+\.)?"?version\b|\bORDER\s+BY\s+(?:\w+\.)?"?version\b/i;
+
+/**
+ * Every statement of a `DO` block (a pre-check or a proof) that reads `migration_marks` by ORDER
+ * (`version >= '…'`, `<`, `max(version)`, `ORDER BY version`): its line (INC-1739, migration law 17).
+ * Two lanes write migrations side by side and reach a database in either order, so a file that
+ * refuses "a mark at or past mine" refuses because of another lane's newer file, on every database
+ * that lane reached first. A pre-check names marks: the one this file needs (`=`, must be there) and
+ * its own (`=`, must not); the body it redeclares is held by its md5.
+ */
+export function orderedMarkChecks(sql: string): Array<{ line: number }> {
+  const code = sqlCodeOf(sql);
+  const lines: Array<{ line: number }> = [];
+  for (const block of doBlocksOf(sql)) {
+    let at = block.offset;
+    for (const statement of block.text.split(";")) {
+      const table = MARKS_TABLE.exec(statement);
+      if (table !== null && MARK_ORDER.test(statement))
+        lines.push({ line: code.slice(0, at + table.index).split("\n").length });
+      at += statement.length + 1;
+    }
+  }
+  return lines;
+}
+
 const EXPLAIN_WORD = /\bEXPLAIN\b/i;
 const PATTERN_COMPARISON =
   /\b(?:LIKE|ILIKE|SIMILAR\s+TO)\b|!?~\*?|\b(?:POSITION|STRPOS)\s*\(|\bREGEXP_[A-Z_]+\s*\(/i;

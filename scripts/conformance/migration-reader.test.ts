@@ -13,6 +13,7 @@ import {
   judgesUuid,
   lastDeclarations,
   markFindings,
+  orderedMarkChecks,
   randomTexts,
   rawBodyMd5s,
   rawJsonCasts,
@@ -403,6 +404,57 @@ describe("one mark per file, in the order of the names (cursor-stage3-b2, ruling
         .filter((file) => file.endsWith(".sql"))
         .map((name) => ({ name, sql: readFileSync(join(dir, name), "utf8") }));
       expect(markFindings(files, "20261219010000")).toEqual([]);
+      // Timeout: reads the migrations tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
+});
+
+describe("a pre-check names marks and never orders them (INC-1739, migration law 17)", () => {
+  const check = (condition: string) =>
+    `SELECT 1;\nDO $pre$\nBEGIN\n  IF ${condition} THEN\n    RAISE EXCEPTION 'no';\n  END IF;\nEND $pre$;\n`;
+  const read = (condition: string) =>
+    `EXISTS (SELECT 1 FROM public.migration_marks WHERE ${condition})`;
+
+  it("MGR-37 a mark compared by order is found on its line, in each form; the needed mark, the file's own, an inequality, another table's version, a comment and a read outside a DO block are not", () => {
+    for (const ordered of [
+      read("version >= '29990101000000'"),
+      read("version > '29990101000000'"),
+      read("m.version <= '29990101000000'"),
+      read("'29990101000000' <= version"),
+      "(SELECT max(version) FROM public.migration_marks) > '29990101000000'",
+      "'29990101000000' < (SELECT version FROM public.migration_marks ORDER BY version DESC LIMIT 1)",
+    ])
+      expect(orderedMarkChecks(check(ordered)), ordered).toEqual([{ line: 4 }]);
+    for (const named of [
+      read("version = '29990101000000'"),
+      `NOT ${read("version = '29990101000000'")}`,
+      read("version <> '29990101000000'"),
+      "EXISTS (SELECT 1 FROM public.legal_documents WHERE version >= 2)",
+      `true -- ${read("version >= '29990101000000'")}\n `,
+    ])
+      expect(orderedMarkChecks(check(named)), named).toEqual([]);
+    expect(
+      orderedMarkChecks("SELECT max(version) FROM public.migration_marks;\n"),
+      "outside a DO block",
+    ).toEqual([]);
+  });
+
+  it(
+    "MGR-37b no file from the floor orders the marks (the floor is the first stamp of the lane that wrote the guard; the files before it are applied on every database)",
+    () => {
+      const dir = join("supabase", "migrations");
+      const judged = readdirSync(dir).filter(
+        (file) => file.endsWith(".sql") && file.slice(0, 14) >= "20261223230000",
+      );
+      expect(judged.length).toBeGreaterThan(0);
+      expect(
+        judged.flatMap((name) =>
+          orderedMarkChecks(readFileSync(join(dir, name), "utf8")).map(
+            ({ line }) => `${name}:${line}`,
+          ),
+        ),
+      ).toEqual([]);
       // Timeout: reads the migrations tree (INC-1394).
     },
     TREE_SCAN_MS,
