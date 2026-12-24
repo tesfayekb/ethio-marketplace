@@ -23,6 +23,20 @@ const shell = vi.hoisted(() => ({
     locationPath: [] as unknown[],
     setLocationPath: vi.fn(),
     feedInputsReady: true,
+    marketCurrency: null as string | null,
+  },
+}));
+const findAddress = vi.hoisted(() => ({
+  value: {
+    find: { sort: "best", here: false, photos: false, filters: [] } as {
+      sort: string;
+      here: boolean;
+      photos: boolean;
+      filters: unknown[];
+    },
+    dropped: [] as string[],
+    show: vi.fn(),
+    rewrite: vi.fn(),
   },
 }));
 const treeRead = vi.hoisted(() => ({ failure: null as unknown }));
@@ -30,6 +44,9 @@ const reports = vi.hoisted(() => ({ report: vi.fn() }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
 const feed = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,
+  /** L5A2 — what the feed handed its read and its held first page. */
+  options: null as Record<string, unknown> | null,
+  heldOptions: null as Record<string, unknown> | null,
 }));
 
 vi.mock("@/lib/on-demand-failure", async (original) => ({
@@ -37,6 +54,11 @@ vi.mock("@/lib/on-demand-failure", async (original) => ({
   refreshPage: cure.refreshPage,
 }));
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
+// L5A2 — the find the address holds is a seam: a plain find, so the feed is the feed it was.
+vi.mock("@/features/feed/find-address", async (original) => ({
+  ...(await original<typeof import("@/features/feed/find-address")>()),
+  useFindAddress: () => findAddress.value,
+}));
 vi.mock("@/i18n", async (original) => {
   const { en: EN } = await import("@/i18n/locales/en");
   const { am: AM } = await import("@/i18n/locales/am");
@@ -75,8 +97,14 @@ vi.mock("@/features/categories/category-tree", () => ({
 }));
 vi.mock("@/features/feed/use-card-photos", () => ({ useCardPhotos: () => () => null }));
 vi.mock("@/features/feed/use-feed", () => ({
-  useFeed: () => feed.value,
-  useHeldFirstPage: () => null,
+  useFeed: (options: Record<string, unknown>) => {
+    feed.options = options;
+    return feed.value;
+  },
+  useHeldFirstPage: (options: Record<string, unknown>) => {
+    feed.heldOptions = options;
+    return null;
+  },
 }));
 vi.mock("./listing-card", () => ({
   ListingCard: ({ listing }: { listing: { id: string } }) => (
@@ -127,6 +155,38 @@ beforeEach(() => {
   treeRead.failure = null;
   shell.value.locationPath = [];
   feed.value = { ...IDLE, loadMore: vi.fn(), retry: vi.fn() };
+  findAddress.value.find = { sort: "best", here: false, photos: false, filters: [] };
+  findAddress.value.show.mockReset();
+});
+
+describe("L5A2 the feed reads the address's find", () => {
+  it("FWIR-25 the feed hands the address's find to its read and to its held first page, and draws the bar and the area line between the heading and the list; an unknown category draws neither uf:S1.23", () => {
+    const find = { sort: "new", here: true, photos: true, filters: [] };
+    findAddress.value.find = find;
+    shell.value.locationPath = [
+      { id: "p1", name_en: "Scratch place", name_am: null, level: "city", parent_id: null },
+    ];
+    const view = render(<Feed />);
+    expect(feed.options?.["find"]).toBe(find);
+    expect(feed.heldOptions?.["find"]).toBe(find);
+    const order = Array.from(
+      screen
+        .getByTestId("feed-container")
+        .querySelectorAll(
+          '[data-testid="feed-heading"], [data-testid="feed-find"], [data-testid="find-area"]',
+        ),
+      (part) => part.getAttribute("data-testid"),
+    );
+    expect(order).toEqual(["feed-heading", "feed-find", "find-area"]);
+    // The area line's switch writes the find with "only here" turned, through the address.
+    fireEvent.click(screen.getByRole("switch", { name: en["find.area.onlyHere"] }));
+    expect(findAddress.value.show).toHaveBeenCalledWith({ ...find, here: false });
+    view.unmount();
+    shell.value.categoryLookup = "missing";
+    render(<Feed />);
+    expect(screen.queryByTestId("feed-find")).toBeNull();
+    expect(screen.queryByTestId("find-area")).toBeNull();
+  });
 });
 
 describe("UF-1 the feed", () => {

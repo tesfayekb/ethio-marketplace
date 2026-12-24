@@ -5,6 +5,7 @@ import { FIND_PARAMS } from "@/routes/api/-find-query";
 import {
   EMPTY_FIND,
   FIND_F_MAX,
+  FIND_NAMES,
   FIND_PERIODS,
   FIND_SORTS,
   findFeedQuery,
@@ -331,5 +332,25 @@ describe("a find and its address (L5A1)", () => {
         filters: [{ key: "fuel", kind: "is", value: "diesel" }],
       }),
     ).toBe("photos=1&pmax=500&cur=USD&per=month&f=fuel%3Adiesel");
+  });
+
+  it("FSPEC-10 FIND_NAMES is every name a find's address writes, in the order it writes them, and nothing else", () => {
+    const written = Object.keys(
+      findSearch({
+        q: "corolla",
+        sort: "new",
+        here: true,
+        photos: true,
+        price: { min: 1, max: 2, currency: "XTS", period: "month" },
+        filters: [{ key: "fuel", kind: "is", value: "diesel" }],
+      }),
+    );
+    expect(written).toEqual([...FIND_NAMES]);
+    // Every name is read back by parseFind: a name the list held and the parser did not know
+    // would be kept in the address by nobody.
+    for (const name of FIND_NAMES) {
+      const { dropped } = parseFind({ [name]: { not: "text" } });
+      expect(dropped).toContain(name);
+    }
   });
 });

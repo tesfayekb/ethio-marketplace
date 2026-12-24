@@ -34,6 +34,21 @@ export type FindSpec = {
 };
 
 export const FIND_SORTS: readonly FindSort[] = ["best", "new", "price_asc", "price_desc"];
+/**
+ * L5A2 — the find's own names in an address, in the order `findSearch` writes them. The one list:
+ * what writes an address (find-address.ts) takes every other name through untouched.
+ */
+export const FIND_NAMES: readonly string[] = [
+  "q",
+  "sort",
+  "here",
+  "photos",
+  "pmin",
+  "pmax",
+  "cur",
+  "per",
+  "f",
+];
 export const FIND_Q_MAX = 80;
 /** The periods a price may name in the address: the route's own four. */
 export const FIND_PERIODS: readonly string[] = ["once", "hour", "day", "month"];

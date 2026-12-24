@@ -9,6 +9,8 @@ import { Await, useRouterState } from "@tanstack/react-router";
 
 import { useShell, type LocationNode } from "@/components/shell-context";
 import { Spinner } from "@/components/brand/spinner";
+import { AreaLine } from "@/components/marketplace/area-line";
+import { FeedFind, FindResults } from "@/components/marketplace/feed-find";
 import { InviteCard, type Invite } from "@/components/marketplace/invite-card";
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { PageCard } from "@/components/shell/page-card";
@@ -18,6 +20,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCategoryTree } from "@/features/categories/category-tree";
 import { feedSections, inviteSpot, placeCount, type InviteSpot } from "@/features/feed/feed-page";
+import { useFindAddress } from "@/features/feed/find-address";
 import { useCardPhotos } from "@/features/feed/use-card-photos";
 import type { HeldFirstPage } from "@/features/feed/held-first-page";
 import { useFeed, useHeldFirstPage } from "@/features/feed/use-feed";
@@ -106,6 +109,9 @@ export function Feed() {
   const place: LocationNode | null = locationPath[locationPath.length - 1] ?? null;
   const placeId = place?.id ?? null;
   const inputsKnown = feedInputsReady && (categoryLookup === "none" || categoryLookup === "found");
+  // L5A2 — the find the address holds: the feed reads it, the bar and the area line write it.
+  const findAddress = useFindAddress();
+  const find = findAddress.find;
   // D234 S5 — the feed's first page as the server answered it inside the page (the root loader).
   const firstFeed = useRouterState({
     select: (state) =>
@@ -129,6 +135,7 @@ export function Feed() {
     placeId,
     enabled: inputsKnown,
     firstPage: firstFeed,
+    find,
   });
   // D234 S6 — until this feed's own first read lands, it draws the page the server
   // read inside the page (the very page that read then takes), headed by the place
@@ -140,6 +147,7 @@ export function Feed() {
     categoryId: selectedCategoryId,
     placeId,
     firstReadDone,
+    find,
   });
   const showHeld = held !== null;
   const shownPath = held !== null ? held.places : locationPath;
@@ -415,6 +423,22 @@ export function Feed() {
         />
       </div>
 
+      {/* L5A2 — the find bar and the area line: rows of their own, between the heading and the list. */}
+      {categoryLookup === "missing" || categoryLookup === "failed" ? null : (
+        <>
+          <FeedFind
+            address={findAddress}
+            categoryId={selectedCategoryId}
+            placeId={shownPlace?.id ?? null}
+            place={shownPlace ? nameOf(shownPlace) : null}
+          />
+          <AreaLine
+            place={shownPlace ? nameOf(shownPlace) : null}
+            here={find.here}
+            onHere={(here) => findAddress.show({ ...find, here })}
+          />
+        </>
+      )}
       {placeCleared ? (
         <p
           role="status"
@@ -424,7 +448,22 @@ export function Feed() {
           {t("failure.placeCleared")}
         </p>
       ) : null}
-      <div className="mt-4">{body}</div>
+      <div className="mt-4">
+        {categoryLookup === "missing" || categoryLookup === "failed" ? (
+          body
+        ) : (
+          <FindResults
+            address={findAddress}
+            place={shownPlace ? nameOf(shownPlace) : null}
+            failure={error}
+            isLoading={isLoading && !showHeld}
+            noneHere={shownCards.length === 0 || firstStep > 1}
+            empty={shownCards.length === 0}
+          >
+            {body}
+          </FindResults>
+        )}
+      </div>
       {firstFeed !== null ? (
         // D234 S5 — the first cards' covers are asked for as the server's page streams in.
         <Suspense fallback={null}>

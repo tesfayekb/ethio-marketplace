@@ -1,5 +1,6 @@
 import { fireEvent, screen, within } from "@testing-library/react";
 import { useState } from "react";
+import type React from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { loadSelectList } from "@/components/select-list-loader";
@@ -23,6 +24,21 @@ vi.mock("@/i18n", async () => {
     }),
   };
 });
+
+// L5A2 — the layer gate is a seam: it draws what it holds and says which layers it asked for.
+vi.mock("@/components/shell/strings-layer-gate", () => ({
+  StringsLayerGate: ({
+    layers,
+    children,
+  }: {
+    layers: readonly string[];
+    children: React.ReactNode;
+  }) => (
+    <div data-testid="layer-gate" data-layers={layers.join(",")}>
+      {children}
+    </div>
+  ),
+}));
 
 /** The filters a find's component tests draw: a select, a range, the price and photos-only. */
 type Price = Extract<TableFilter, { kind: "price" }>;
@@ -124,11 +140,15 @@ function Harness({
   count = { state: "ready", count: 128, over: false },
   onShow = () => {},
   onSort = () => {},
+  place,
+  onFiltersOpen,
 }: {
   start?: FindTestValues;
   count?: FindCount;
   onShow?: (values: FilterDraftValues) => void;
   onSort?: (sort: FindSort) => void;
+  place?: string | null;
+  onFiltersOpen?: (open: boolean) => void;
 }) {
   const [values, setValues] = useState(start);
   const [sort, setSort] = useState<FindSort>("best");
@@ -152,6 +172,8 @@ function Harness({
       count={count}
       onRetryCount={() => {}}
       onShow={onShow}
+      {...(place === undefined ? {} : { place })}
+      {...(onFiltersOpen === undefined ? {} : { onFiltersOpen })}
     />
   );
 }
@@ -255,5 +277,65 @@ describe("FindBar (L5A1)", () => {
       expect.objectContaining({ area: { min: "55", max: "90" }, photos: true }),
     );
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("FBAR-8 no layer is asked for before a sheet's first opening; each sheet then draws inside the member layer's gate", async () => {
+    render(<Harness />);
+    expect(screen.queryByTestId("layer-gate")).toBeNull();
+    fireEvent.click(screen.getByTestId("find-sort"));
+    await screen.findByRole("dialog", { name: "Sort" });
+    expect(screen.getByTestId("layer-gate")).toHaveAttribute("data-layers", "member");
+  });
+
+  it("FBAR-9 with a place the count line names it: one, many, over the ceiling, in both languages; with none it is the bare count", () => {
+    const line = () => screen.getByTestId("find-count").textContent;
+    const cases: [FindCount, string, string][] = [
+      [
+        { state: "ready", count: 1, over: false },
+        "1 listing in Scratchville",
+        "1 ማስታወቂያ በScratchville",
+      ],
+      [
+        { state: "ready", count: 2345, over: false },
+        "2,345 listings in Scratchville",
+        "2,345 ማስታወቂያዎች በScratchville",
+      ],
+      [
+        { state: "ready", count: 1000, over: true },
+        "1,000+ listings in Scratchville",
+        "1,000+ ማስታወቂያዎች በScratchville",
+      ],
+    ];
+    for (const [count, english, amharic] of cases) {
+      site.language = "en";
+      const view = render(<Harness count={count} place="Scratchville" />);
+      expect(line()).toBe(english);
+      view.unmount();
+      site.language = "am";
+      const other = render(<Harness count={count} place="Scratchville" />);
+      expect(line()).toBe(amharic);
+      other.unmount();
+    }
+    site.language = "en";
+    render(<Harness count={{ state: "ready", count: 7, over: false }} place={null} />);
+    expect(line()).toBe("7 listings");
+  });
+
+  it("FBAR-10 the page is told when the filter sheet opens and when it closes, by Show or by its close button; the sort sheet says nothing", async () => {
+    const onFiltersOpen = vi.fn();
+    render(<Harness onFiltersOpen={onFiltersOpen} />);
+    fireEvent.click(screen.getByTestId("find-sort"));
+    await screen.findByRole("dialog", { name: "Sort" });
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    expect(onFiltersOpen).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByTestId("find-filters"));
+    await screen.findByRole("dialog", { name: "Filters" });
+    expect(onFiltersOpen.mock.calls).toEqual([[true]]);
+    fireEvent.click(screen.getByTestId("find-filter-sheet-show"));
+    expect(onFiltersOpen.mock.calls).toEqual([[true], [false]]);
+    fireEvent.click(screen.getByTestId("find-filters"));
+    await screen.findByRole("dialog", { name: "Filters" });
+    fireEvent.click(screen.getByTestId("find-filter-sheet-close"));
+    expect(onFiltersOpen.mock.calls).toEqual([[true], [false], [true], [false]]);
   });
 });

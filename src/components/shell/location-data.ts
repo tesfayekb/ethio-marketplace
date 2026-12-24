@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from "react";
 
 import { distanceKm } from "@/lib/geo-distance";
 import { loadOnce } from "@/lib/load-once";
+import { CURRENCY_CODE } from "@/lib/locale";
 import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { callRoute, routeFailure } from "@/lib/route-client";
 import { UUID_RE } from "@/lib/uuid";
@@ -46,6 +47,8 @@ export interface OpenMarket {
    */
   anchorId: string | null;
   displayOrder: number;
+  /** L5A2 — the market's own currency as the route answered it, or null when it names none. */
+  currency: string | null;
 }
 
 export interface TreeNode {
@@ -139,6 +142,7 @@ interface MarketsPayload {
     anchor_slug?: unknown;
     anchor_id?: unknown;
     display_order?: unknown;
+    currency_code?: unknown;
   }>;
 }
 
@@ -177,6 +181,12 @@ async function fetchMarkets(): Promise<OpenMarket[]> {
  * The open markets as the route answered them (D234 S5: one reading for the
  * browser's read and the server's first page, src/server/first-screen.ts).
  */
+/** A market's currency: upper-cased, then the one currency shape, or null. */
+function currencyOf(raw: unknown): string | null {
+  const code = typeof raw === "string" ? raw.trim().toUpperCase() : "";
+  return CURRENCY_CODE.test(code) ? code : null;
+}
+
 export function parseMarkets(answer: Record<string, unknown> | null): OpenMarket[] {
   const payload = (answer ?? {}) as MarketsPayload;
   return (payload.countries ?? [])
@@ -188,6 +198,7 @@ export function parseMarkets(answer: Record<string, unknown> | null): OpenMarket
       anchorSlug: typeof row.anchor_slug === "string" ? row.anchor_slug : null,
       anchorId: typeof row.anchor_id === "string" ? row.anchor_id : null,
       displayOrder: Number(row.display_order ?? 0),
+      currency: currencyOf(row.currency_code),
     }))
     .filter((row) => CODE_RE.test(row.code))
     .sort((a, b) => a.displayOrder - b.displayOrder || compareCodes(a.nameEn, b.nameEn));

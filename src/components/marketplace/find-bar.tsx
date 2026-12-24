@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 import { FilterChips, FiltersTrigger } from "@/components/shell/filter-chips";
 import type { FilterDraftValues } from "@/components/shell/filter-draft";
 import { PressLabel } from "@/components/shell/press-label";
+import { StringsLayerGate } from "@/components/shell/strings-layer-gate";
 import type { TableFilter, TableSwitchFilter } from "@/components/shell/table-filters";
 import { Button } from "@/components/ui/button";
 import type { FindCount, FindSort } from "@/features/feed/find-spec";
@@ -38,6 +39,12 @@ const SORT_NAME = {
  * naming the current order, the active filters as chips with Clear all, and the count line. It
  * holds nothing but which sheet is open: the filters, the sort, the count and every handler are
  * the page's.
+ *
+ * L5A2 (ruling 1, decision 11) — the bar's own words ride in every page's first download; the two
+ * sheets' words stay in the member layer, which this bar's gate loads around each sheet at its
+ * first opening (DEC-718: a layer is code, loaded for a visitor who is not signed in too).
+ * `place` makes the count line name the place the list covers; `onFiltersOpen` says when the
+ * filter sheet opens and closes, so the page reads and counts only then.
  */
 export function FindBar({
   testid,
@@ -50,6 +57,8 @@ export function FindBar({
   onRetryCount,
   onDraft,
   onShow,
+  place,
+  onFiltersOpen,
 }: {
   testid: string;
   rows: readonly TableFilter[];
@@ -61,6 +70,9 @@ export function FindBar({
   onRetryCount: () => void;
   onDraft?: (values: FilterDraftValues) => void;
   onShow: (values: FilterDraftValues) => void;
+  /** The place the list covers, named in the count line; absent or null: the line names none. */
+  place?: string | null;
+  onFiltersOpen?: (open: boolean) => void;
 }) {
   const { t, tv } = useI18n();
   const [sheet, setSheet] = useState<"filters" | "sort" | null>(null);
@@ -69,12 +81,14 @@ export function FindBar({
   const openSheet = (which: "filters" | "sort") => {
     setMet((current) => ({ ...current, [which]: true }));
     setSheet(which);
+    if (which === "filters") onFiltersOpen?.(true);
   };
+  const named = place !== undefined && place !== null;
   const filters = [...rows, ...(price === undefined ? [] : [price]), photos];
   const label = t("prim.table.filters");
   const sortLabel = tv("find.sort.button", { order: t(SORT_NAME[sort]) });
   return (
-    <div data-testid={testid} className="flex min-w-0 flex-col gap-2">
+    <div data-testid={testid} className="relative flex min-w-0 flex-col gap-2">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
         <PressLabel label={label}>
           <FiltersTrigger
@@ -98,39 +112,54 @@ export function FindBar({
         </Button>
         {count.state === "ready" ? (
           <p data-testid={`${testid}-count`} className="ms-auto text-sm text-muted-foreground">
-            {count.over
-              ? tv("find.count.over", { count: count.count })
-              : tv("find.count", { count: count.count })}
+            {named
+              ? count.over
+                ? tv("find.countIn.over", { count: count.count, place })
+                : tv("find.countIn", { count: count.count, place })
+              : count.over
+                ? tv("find.count.over", { count: count.count })
+                : tv("find.count", { count: count.count })}
           </p>
         ) : null}
       </div>
       <FilterChips testid={`${testid}-chips`} filters={filters} />
-      {met.filters ? (
-        <Suspense fallback={null}>
-          <FilterSheet
-            testid={`${testid}-filter-sheet`}
-            open={sheet === "filters"}
-            onOpenChange={(open) => setSheet(open ? "filters" : null)}
-            rows={rows}
-            {...(price === undefined ? {} : { price })}
-            photos={photos}
-            count={count}
-            onRetryCount={onRetryCount}
-            {...(onDraft === undefined ? {} : { onDraft })}
-            onShow={onShow}
-          />
-        </Suspense>
-      ) : null}
-      {met.sort ? (
-        <Suspense fallback={null}>
-          <SortSheet
-            testid={`${testid}-sort-sheet`}
-            open={sheet === "sort"}
-            onOpenChange={(open) => setSheet(open ? "sort" : null)}
-            sort={sort}
-            onSort={onSort}
-          />
-        </Suspense>
+      {met.filters || met.sort ? (
+        // Out of the bar's flow: the gate's waiting line and its failure line take no room of the
+        // page's, and the sheets themselves draw on the top layer.
+        <div className="pointer-events-none absolute inset-x-0 top-full z-10 [&>*]:pointer-events-auto [&>*]:bg-background">
+          <StringsLayerGate layers={["member"]}>
+            {met.filters ? (
+              <Suspense fallback={null}>
+                <FilterSheet
+                  testid={`${testid}-filter-sheet`}
+                  open={sheet === "filters"}
+                  onOpenChange={(open) => {
+                    setSheet(open ? "filters" : null);
+                    onFiltersOpen?.(open);
+                  }}
+                  rows={rows}
+                  {...(price === undefined ? {} : { price })}
+                  photos={photos}
+                  count={count}
+                  onRetryCount={onRetryCount}
+                  {...(onDraft === undefined ? {} : { onDraft })}
+                  onShow={onShow}
+                />
+              </Suspense>
+            ) : null}
+            {met.sort ? (
+              <Suspense fallback={null}>
+                <SortSheet
+                  testid={`${testid}-sort-sheet`}
+                  open={sheet === "sort"}
+                  onOpenChange={(open) => setSheet(open ? "sort" : null)}
+                  sort={sort}
+                  onSort={onSort}
+                />
+              </Suspense>
+            ) : null}
+          </StringsLayerGate>
+        </div>
       ) : null}
     </div>
   );

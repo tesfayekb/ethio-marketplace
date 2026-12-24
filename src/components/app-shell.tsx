@@ -243,6 +243,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   });
   /** The country whose tree the picker reads; the module cache shares the fetch. */
   const treeCountry = locationCountry ?? initialCountry;
+  // L5A2 — the viewing market's own currency, as the open markets' read answered it.
+  const marketCurrency = markets.find((market) => market.code === treeCountry)?.currency ?? null;
   const {
     nodes: treeNodes,
     loadedCountry: treeLoadedCountry,
@@ -953,6 +955,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       locationPath,
       setLocationPath: persistLocationPath,
       locationCountry: treeCountry,
+      marketCurrency,
       selectLocationCountry,
       guessInUse,
       guessNode,
@@ -979,6 +982,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     locationPath,
     persistLocationPath,
     treeCountry,
+    marketCurrency,
     selectLocationCountry,
     guessInUse,
     guessNode,
