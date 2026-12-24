@@ -94,6 +94,14 @@ jobs:
             // Keep a copy outside the worktree so the push step can REGENERATE
             // the file after every fetch/reset (see below).
             fs.writeFileSync('/tmp/ci-status.md', lines.join('\n'));
+            // CF-JOBTIME-1 (cursor-stage3-x2): a green dev run's job times, in seconds.
+            if (run.head_branch === 'dev' && run.conclusion === 'success') {
+              const seconds = {};
+              for (const j of jobs.filter((one) => one.conclusion === 'success')) {
+                seconds[j.name] = Math.round((Date.parse(j.completed_at) - Date.parse(j.started_at)) / 1000);
+              }
+              fs.writeFileSync('/tmp/job-times.json', JSON.stringify({ run: run.id, seconds }, null, 2) + '\n');
+            }
 
             // ---------------------------------------------------------------
             // DEC-066 — GUARDS & BUILD FAILURE EVIDENCE.
@@ -245,8 +253,12 @@ jobs:
           mkdir -p docs/tracking
           cp /tmp/ci-status.md docs/tracking/ci-status.md
           cp /tmp/guards-last-failure.md docs/tracking/guards-last-failure.md
-          bash scripts/publish-evidence.sh "ci: update CI status report [skip ci]" \
-            docs/tracking/ci-status.md docs/tracking/guards-last-failure.md
+          files="docs/tracking/ci-status.md docs/tracking/guards-last-failure.md"
+          if [ -f /tmp/job-times.json ]; then
+            cp /tmp/job-times.json docs/tracking/job-times.json
+            files="$files docs/tracking/job-times.json"
+          fi
+          bash scripts/publish-evidence.sh "ci: update CI status report [skip ci]" $files
 
   # DEC-020 divergence repair — the ONLY sanctioned non-fast-forward path to
   # main. Operator-triggered only (workflow_dispatch), never automatic. Use it
