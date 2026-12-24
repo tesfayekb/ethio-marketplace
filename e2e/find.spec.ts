@@ -1,8 +1,9 @@
 import { createHash } from "node:crypto";
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { scratchCountryCode } from "./helpers/countries";
+import { chooseInList, openSelectList } from "./helpers/filters";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, scratchSlug, seedScratchChain } from "./helpers/locations";
 import {
@@ -13,13 +14,15 @@ import {
   seedCategoryBranch,
 } from "./helpers/posting";
 import { inOneWindow } from "./helpers/rate-window";
+import { gotoReady } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
 
 /**
  * Cursor stage 5 (C5A, contract 11) — THE FIND ENGINE THROUGH ITS ROUTES (FND-1..FND-10), signed
  * out, on scratch ads in a scratch category with scratch filterable properties. Each test's finds
  * meter on its own address (`x-e2e-catalog-find-key`); afterEach removes that address's counter and
- * the test's rows.
+ * the test's rows. FND-11 and FND-12 open the Filters panel and the Sort sheet on the category's
+ * own page (L5G, INC-1936, INC-1938): what a buyer presses, not what a route answers.
  */
 
 type Card = { id: string; categoryId: string };
@@ -103,7 +106,7 @@ test.describe("FIND ROUTES", () => {
     }
     const tag = `e2e-fnd-${rand()}`;
     addresses.push(addressKeyOf(tag));
-    return { seller, leaf: leaf.id, chain, keys, tag };
+    return { seller, leaf: leaf.id, slug: leaf.slug, chain, keys, tag };
   }
 
   type Scene = Awaited<ReturnType<typeof scene>>;
@@ -366,5 +369,134 @@ test.describe("FIND ROUTES", () => {
     expect(r.status).toBe(429);
     expect(r.body.error).toBe("rateLimited");
     expect(r.body.cards).toBeUndefined();
+  });
+
+  /**
+   * The scene's leaf with three filters as the posting form asks them: a make of three answers, a
+   * model that hangs under it, and a number the form asks for the first make alone.
+   */
+  async function dependentFilters(seed: Scene) {
+    const db = adminClient();
+    const make = `e2e_fnd_make_${rand()}`;
+    const model = `e2e_fnd_model_${rand()}`;
+    const size = `e2e_fnd_size_${rand()}`;
+    const property = async (row: Record<string, unknown>, rank: number, when?: object) => {
+      const made = await db
+        .from("attributes")
+        .insert({ name_en: row["attr_key"], ...row } as never)
+        .select("id")
+        .single<{ id: string }>();
+      if (made.error || !made.data) throw new Error(`[e2e:fnd] property: ${made.error?.message}`);
+      properties.unshift(String(row["attr_key"]));
+      const link = await db.from("category_attribute_links").insert({
+        category_id: seed.leaf,
+        attribute_id: made.data.id,
+        is_filterable: true,
+        display_order: rank,
+        filter_rank: rank,
+        ...(when === undefined ? {} : { visible_when: when }),
+      } as never);
+      if (link.error) throw new Error(`[e2e:fnd] link: ${link.error.message}`);
+      return made.data.id;
+    };
+    const makeId = await property(
+      {
+        attr_key: make,
+        attr_type: "single_select",
+        options: ["m1", "m2", "m3"].map((value) => ({ value, label_en: value })),
+      },
+      1,
+    );
+    await property(
+      {
+        attr_key: model,
+        attr_type: "single_select",
+        depends_on: makeId,
+        options: [
+          { value: "x1", label_en: "x1", parent: "m1" },
+          { value: "x2", label_en: "x2", parent: "m2" },
+        ],
+      },
+      2,
+    );
+    await property({ attr_key: size, attr_type: "number" }, 3, { key: make, in: ["m1"] });
+    return { make, model, size };
+  }
+
+  /** The leaf's list page, its finds metered on the scene's own address. */
+  async function openList(page: Page, seed: Scene) {
+    await page.route("**/api/feed**", (route) =>
+      route.continue({
+        headers: { ...route.request().headers(), "x-e2e-catalog-find-key": seed.tag },
+      }),
+    );
+    await gotoReady(page, `/c/${seed.slug}`);
+  }
+  const shown = (page: Page) =>
+    page
+      .getByTestId("listing-card")
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-listing") ?? ""));
+
+  test("FND-11 on the page a make brings its models alone and the question asked for it; Show narrows the list, a reload keeps it, and the make's chip takes its model along", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const { make, model, size } = await dependentFilters(seed);
+    const wanted = await ad(seed, { attributes: { [make]: "m1", [model]: "x1", [size]: 5 } });
+    const other = await ad(seed, { attributes: { [make]: "m2", [model]: "x2" } });
+    await openList(page, seed);
+    await expect.poll(async () => (await shown(page)).sort()).toEqual([wanted, other].sort());
+
+    await page.getByTestId("find-filters").click();
+    const panel = page.getByTestId("find-filter-sheet-panel");
+    await expect(panel.getByTestId(`find-f-${make}`)).toBeVisible();
+    // before a make is chosen neither the models nor the question asked for one make are there
+    await expect(panel.getByTestId(`find-f-${model}`)).toHaveCount(0);
+    await expect(panel.getByTestId(`find-f-${size}`)).toHaveCount(0);
+
+    await chooseInList(page, `find-f-${make}`, "m1");
+    await expect(panel.getByTestId(`find-f-${size}`)).toBeVisible();
+    await openSelectList(page, `find-f-${model}`);
+    await expect(page.getByTestId(`find-f-${model}-x1`)).toBeVisible();
+    await expect(page.getByTestId(`find-f-${model}-x2`)).toHaveCount(0);
+    await page.getByTestId(`find-f-${model}-x1`).click();
+    await page.getByTestId("find-filter-sheet-show").click();
+    await expect(panel).toHaveCount(0);
+    await expect.poll(() => shown(page)).toEqual([wanted]);
+
+    await page.reload();
+    await expect.poll(() => shown(page)).toEqual([wanted]);
+    await expect(page.getByTestId(`find-chips-chip-${model}`)).toBeVisible();
+    await page.getByTestId(`find-chips-chip-${make}-remove`).click();
+    await expect.poll(async () => (await shown(page)).sort()).toEqual([wanted, other].sort());
+    await expect(page.getByTestId(`find-chips-chip-${model}`)).toHaveCount(0);
+    expect(new URL(page.url()).searchParams.has("f")).toBe(false);
+  });
+
+  test("FND-12 on the page the Sort sheet orders the list by price both ways, and Reset empties the panel's choices before Show", async ({
+    page,
+  }) => {
+    const seed = await scene(["single_select"]);
+    const pick = seed.keys[0] ?? "";
+    const dear = await ad(seed, { amount: 30, attributes: { [pick]: "a" } });
+    const cheap = await ad(seed, { amount: 10, attributes: { [pick]: "b" } });
+    await openList(page, seed);
+    for (const [order, expected] of [
+      ["price_asc", [cheap, dear]],
+      ["price_desc", [dear, cheap]],
+    ] as const) {
+      await page.getByTestId("find-sort").click();
+      await page.getByTestId(`find-sort-sheet-choice-${order}`).click();
+      await expect(page.getByTestId("find-sort-sheet-panel")).toHaveCount(0);
+      await expect.poll(() => shown(page), `FND-12 ${order}`).toEqual(expected);
+      expect(new URL(page.url()).searchParams.get("sort")).toBe(order);
+    }
+    await page.getByTestId("find-filters").click();
+    await chooseInList(page, `find-f-${pick}`, "a");
+    await page.getByTestId("find-filter-sheet-reset").click();
+    await page.getByTestId("find-filter-sheet-show").click();
+    await expect(page.getByTestId("find-filter-sheet-panel")).toHaveCount(0);
+    expect(new URL(page.url()).searchParams.has("f")).toBe(false);
+    await expect.poll(() => shown(page)).toEqual([dear, cheap]);
   });
 });

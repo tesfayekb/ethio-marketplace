@@ -12,6 +12,7 @@ import { FALLBACK_LANGUAGE } from "@/lib/locale";
 import { ownValue } from "@/lib/own-key";
 import type { FindFilterAnswer, FindFiltersAnswer } from "@/lib/schemas/find-reads";
 
+import { filterOpen, filterOptions, settleFind } from "./find-dependence";
 import { FIND_PERIODS, type FindFilter, type FindSpec } from "./find-spec";
 
 /**
@@ -57,6 +58,8 @@ export interface FindRows {
   /** Absent when the category has no price or no currency is offered. */
   price?: PriceRow;
   photos: TableSwitchFilter;
+  /** The answer the rows were drawn from: what a draft is settled against (find-dependence.ts). */
+  panel: FindFiltersAnswer;
 }
 
 export interface FindRowsInput {
@@ -64,6 +67,11 @@ export interface FindRowsInput {
   panel: FindFiltersAnswer;
   /** The find the address holds. */
   find: FindSpec;
+  /**
+   * The find an open sheet is drafting: which rows are drawn and what a dependent list offers
+   * follow it, while every row still holds the address's value. Absent: they follow the address.
+   */
+  draft?: FindSpec;
   language: string;
   /** The currencies offered, the default first: data, from the page. */
   currencies: readonly string[];
@@ -136,17 +144,21 @@ function withPrice(find: FindSpec, price: FindSpec["price"]): FindSpec {
 /** One filter of the answer as a row, or null when the panel cannot draw or address it. */
 function rowOf(
   filter: FindFilterAnswer,
-  { find, language, onFind }: FindRowsInput,
+  { panel, find, draft, language, onFind }: FindRowsInput,
 ): FindRow | null {
   // A key the address cannot write is a filter nobody can ask for.
   if (!isParamWord(filter.key)) return null;
   const key = filter.key;
+  // A filter its own answers hold back is not drawn, unless the find holds it (its chip).
+  const judged = draft ?? find;
+  if (!filterOpen(panel, judged, filter) && !judged.filters.some((entry) => entry.key === key))
+    return null;
   const held = find.filters.find((entry) => entry.key === key);
   const base = { id: rowId(key), chipKey: key, name: findWord(filter, "name", language, key) };
   const changed = () => {};
   const clear = () => onFind(withFilter(find, key, null));
   if (SELECTS.has(filter.type)) {
-    const options: TableFilterOption[] = (filter.options ?? [])
+    const options: TableFilterOption[] = filterOptions(panel, judged, filter)
       .filter((option) => isParamWord(option.value))
       .map((option) => ({
         value: option.value,
@@ -212,8 +224,10 @@ function periodsOpen(panel: FindFiltersAnswer): boolean {
 export function findRows(input: FindRowsInput): FindRows {
   const { panel, find, currencies, labels, onFind } = input;
   const changed = () => {};
+  // A chip or a row that changes an answer takes with it the answers that hung under it.
+  const settled = { ...input, onFind: (next: FindSpec) => onFind(settleFind(panel, next)) };
   const rows = panel.filters.flatMap((filter) => {
-    const row = rowOf(filter, input);
+    const row = rowOf(filter, settled);
     return row === null ? [] : [row];
   });
   const here: TableSwitchFilter | undefined =
@@ -247,7 +261,7 @@ export function findRows(input: FindRowsInput): FindRows {
     find.price === undefined || currencies.includes(find.price.currency)
       ? currencies
       : [...currencies, find.price.currency];
-  if (!panel.price.enabled || offered.length === 0) return { ...area, rows, photos };
+  if (!panel.price.enabled || offered.length === 0) return { ...area, rows, photos, panel };
   const periods = periodsOpen(panel);
   const value: TablePriceValue = {
     min: boxText(find.price?.min),
@@ -277,7 +291,7 @@ export function findRows(input: FindRowsInput): FindRows {
     clear: () => onFind(withPrice(find, undefined)),
     changed,
   };
-  return { ...area, rows, price, photos };
+  return { ...area, rows, price, photos, panel };
 }
 
 /** The parts' rows in the order they are drawn: the area's, the category's, the price, photos. */
@@ -303,7 +317,8 @@ const isPrice = (value: unknown): value is TablePriceValue => isBoxes(value) && 
 /**
  * A sheet's draft as a find: the rows' values by row id (what Show hands over), read against the
  * rows the sheet drew. The find's words and order are not the panel's and are kept; a row the
- * draft does not hold keeps the find's own value; a box that does not read asks nothing.
+ * draft does not hold keeps the find's own value; a box that does not read asks nothing. What the
+ * draft's own answers rule out (another make's model) is not asked (find-dependence.ts).
  */
 export function findOfDraft(values: FilterDraftValues, parts: FindRows, find: FindSpec): FindSpec {
   let next = find;
@@ -332,5 +347,5 @@ export function findOfDraft(values: FilterDraftValues, parts: FindRows, find: Fi
   if (typeof photos === "boolean") next = { ...next, photos };
   const here = parts.here === undefined ? undefined : ownValue<unknown>(values, parts.here.id);
   if (typeof here === "boolean") next = { ...next, here };
-  return next;
+  return settleFind(parts.panel, next);
 }

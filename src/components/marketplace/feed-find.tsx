@@ -20,7 +20,7 @@ import {
   type FindFilters,
   type Rates,
 } from "@/features/feed/find-reads";
-import { findOfDraft, findRows } from "@/features/feed/find-rows";
+import { findOfDraft, findRows, type FindRowsInput } from "@/features/feed/find-rows";
 import { findQuery, type FindSpec } from "@/features/feed/find-spec";
 import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
@@ -166,7 +166,7 @@ export function FeedFind({
       ...(rates === null ? [] : ratedCurrencies(rates)),
     ]),
   ];
-  const parts = findRows({
+  const drawn: FindRowsInput = {
     panel: answer,
     find,
     language,
@@ -186,10 +186,13 @@ export function FeedFind({
       setSaidDropped(false);
       change(next);
     },
-  });
+  };
+  const parts = findRows(drawn);
 
   const open = sheet === "filters";
   const [draft, setDraft] = useState<FindSpec | null>(null);
+  // The open sheet's rows follow its draft: a make chosen there brings that make's models.
+  const sheetParts = open && draft !== null ? findRows({ ...drawn, draft }) : parts;
   // A draft never outlives its sheet.
   useEffect(() => {
     if (!open) setDraft(null);
@@ -208,6 +211,7 @@ export function FeedFind({
         testid="find"
         {...(parts.here === undefined ? {} : { here: parts.here })}
         rows={parts.rows}
+        sheetRows={sheetParts.rows}
         {...(parts.price === undefined ? {} : { price: parts.price })}
         photos={parts.photos}
         sort={find.sort}
@@ -217,10 +221,10 @@ export function FeedFind({
         }}
         count={count}
         onRetryCount={retry}
-        onDraft={(values: FilterDraftValues) => setDraft(findOfDraft(values, parts, find))}
+        onDraft={(values: FilterDraftValues) => setDraft(findOfDraft(values, sheetParts, find))}
         onShow={(values: FilterDraftValues) => {
           setSaidDropped(false);
-          change(findOfDraft(values, parts, find));
+          change(findOfDraft(values, sheetParts, find));
         }}
         place={place}
         sheet={sheet}

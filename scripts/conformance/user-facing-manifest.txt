@@ -29,7 +29,7 @@ S1.20 | FS-11 | Signed out / signed in
 S1.21 | - | Sign-in ending mid-way
 S1.22 | - | Amharic page
 S1.23 | FWIR-22,FWIR-25,FBAR-1,FBAR-2 | Find bar `feed-find` between the heading and the list: Filters button `find-filters` (`prim.table.filters`) with its badge counted from the address, Sort button `find-sort` (`find.sort.button`), both in the first paint (find-buttons.tsx); a plain list reads and counts nothing, the first approach reads the filters and the rates; none on an unknown category
-S1.24 | FWIR-10,FADR-4,FSHT-4 | Filter sheet Show (`find.show.*`): the draft becomes the find and is written to the address as a new history entry; the rows are the filters' answer's, the viewing market's currency first; feed-find.tsx, find-address.ts
+S1.24 | FWIR-10,FADR-4,FSHT-4,FWIR-50,FND-11 | Filter sheet Show (`find.show.*`): the draft becomes the find and is written to the address as a new history entry; the rows are the filters' answer's, the viewing market's currency first; feed-find.tsx, find-address.ts
 S1.25 | FWIR-24,FBAR-3,FBAR-4,FBAR-11 | Chips `find-chips-chip-<key>` with remove (`prim.table.removeFilter`), Clear all (`prim.table.clearAll`) and the sort sheet's choice: each writes the address once; Clear all keeps the order and the area; find-parts.tsx
 S1.26 | FWIR-11,FWIR-19 | A filter in the link that no longer parses: the address is replaced once and `find-dropped` says `find.dropped` once; every parameter that is not a find's survives
 S1.27 | FWIR-13,FBAR-9,FBAR-12 | Results line `find-count`, beside the buttons: `find.countIn.one` / `.other` / `.over` with a place, `find.count.*` with none; no line for a count with no number; find-parts.tsx
