@@ -6,7 +6,9 @@ Review: READY · 0 BLOCKER · 1 MAJOR · 11 MINOR · on 98697ac · tree c0e22e64
 
 Review: NOT READY · 1 BLOCKER · 1 MAJOR · 11 MINOR · on 93ab1f3 · tree 1ae85273f9f0416560e6e167ec914c235c7e5a53
 
-CI for the final commit: no run: #257 conflicts with dev (ruling 2, point 8).
+Review: READY · 0 BLOCKER · 1 MAJOR · 13 MINOR · on ef46e44 · tree 074999248d688c6ccfbaa9d93542d6eb0b8f37e6
+
+Final code commit after rulings 3 and 4: `ef46e44a9`. CI for it: see "Ruling 4" at the end.
 
 ## 1. Done / not done, by part and step
 
@@ -645,25 +647,24 @@ The seeded word-check phrases are data rows, listed with their English in stop-1
 
 | file | sha256 | mark |
 |---|---|---|
-| `supabase/migrations/20261223230000_5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01.sql` | `801583f1ace59e54cafdaf3737b90d6265e843318f93ed94ae4693946c6c97e5` | 20261224030000 |
-| `supabase/migrations/20261223230100_8e41b7d2-60c9-4f1e-a3d5-7c92e0b4f602.sql` | `b40ae63b4ced841656cbf37c46b33cbaab23bc8419917b29cf819168bc4bcb49` | 20261224030100 |
-| `supabase/migrations/20261223230200_c27a95e8-1f43-4b06-9d7e-3a8b5c61d903.sql` | `0dfa921413ea6cf922c3099b0ffc61c977a309fd4c9367a9fa96b6fff935b050` | 20261224030200 |
-| `supabase/migrations/20261223230300_3b9e60d4-72f5-4a18-8c0b-5de1f7a42604.sql` | `94c32d8594d70fd1c1af37645b2932332981b226e59fcff4d28709501369bf4b` | 20261224030300 |
-| `supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql` | `c46cc16c8d97594594aec1117829180ebe343e134f66f9f287cd6909a30d8e1a` | 20261224030400 |
-| `supabase/migrations/20261223230500_9a2c5f37-08d1-4be6-a94f-6b73e0d5c806.sql` | `9a98b54f88f6d7b4c735c9443db89710fffc9630efe8d08ac5b3709ca8e1444f` | 20261224030500 |
-| `supabase/migrations/20261223230600_7d41c0b6-2e85-4f39-8a17-c5b90e3f6d07.sql` | `8c814f6d112947f89e1a05673a0fc277db70a106786fc1442493b7a493c8270c` | 20261224030600 |
-| `supabase/migrations/20261223230700_1fb8a3e7-90d4-4c62-b5e1-84a7d20c9e08.sql` | `43091488711ee2cb10f6207081b52179459b865dc32bc1962ad2357af9fc8895` | 20261224030700 |
-| `supabase/migrations/20261223230800_4e8d12fa-6b07-4c95-9ad3-20f7b5c81e09.sql` | `4fef4a5912b18b656d054e8ed952b1e55e5e41cb57eb79f452d80194eeeca743` | 20261224030800 |
-| `supabase/migrations/20261223230900_b8c36d05-41fe-4a7b-8e92-d06a3f9c7110.sql` | `1cf8c7f97ef8fc24f24bb10549c8272765016a410d15e9a44264b2ae15057684` | 20261224030900 |
-| `supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql` | `08e741a22a107043d62d2f5e62ceb9d2bb7b206cedcb047e57b69b36f7050647` | 20261224031000 |
-| `supabase/migrations/20261223231100_e5190b7c-3da8-4f16-9c40-b1d27f86ea12.sql` | `3566ccde88f844d7663669b524b967a605500b9ec2ac8a4c6ca604d6ce44f69c` | 20261224031100 |
-| `supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql` | `5cc97794c4631232561745d9c7f8c91897cd80767d27a6607c37851b81a343bd` | 20261224031200 |
+| `supabase/migrations/20261223230000_5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01.sql` | `068b948b5a93dc957292e5823259aeba21f3882879df650ccdb2e58c9da474dd` | 20261224030000 |
+| `supabase/migrations/20261223230100_8e41b7d2-60c9-4f1e-a3d5-7c92e0b4f602.sql` | `0628f283c013a01ec6d59768bb7a87972a0f260b387b31d082cfe82691b63846` | 20261224030100 |
+| `supabase/migrations/20261223230200_c27a95e8-1f43-4b06-9d7e-3a8b5c61d903.sql` | `e18a5cae52fae5bb4bfe10ed4373f0df5dff2209d47ae3f4004e66c781128b5b` | 20261224030200 |
+| `supabase/migrations/20261223230300_3b9e60d4-72f5-4a18-8c0b-5de1f7a42604.sql` | `262903c01aee84eb195db9046010af45e7af78f13d470365772311c5bd8f0abb` | 20261224030300 |
+| `supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql` | `a5c5c5c5b73479fd86b9336bb31e3fd9239a944266393d0a72099aa61c266ac6` | 20261224030400 |
+| `supabase/migrations/20261223230500_9a2c5f37-08d1-4be6-a94f-6b73e0d5c806.sql` | `25bbd6f0f7406355b3cd1a4bd232a2151b7722f22581fb79b05ad443369f97c0` | 20261224030500 |
+| `supabase/migrations/20261223230600_7d41c0b6-2e85-4f39-8a17-c5b90e3f6d07.sql` | `f29f5d2a941cb4aa938d2da1d620a941bf6cecfddb4cbf8cf5a3986501ffc3ca` | 20261224030600 |
+| `supabase/migrations/20261223230700_1fb8a3e7-90d4-4c62-b5e1-84a7d20c9e08.sql` | `22924a618da1273ea1f3511964939bdb347292914f6757be4059077e72841257` | 20261224030700 |
+| `supabase/migrations/20261223230800_4e8d12fa-6b07-4c95-9ad3-20f7b5c81e09.sql` | `f392d489daf731d4965ac603ce6ff3439ed4986b56072f548ad4c820d39f0308` | 20261224030800 |
+| `supabase/migrations/20261223230900_b8c36d05-41fe-4a7b-8e92-d06a3f9c7110.sql` | `d9df1769bc3ea8929f16609fe903fd5884321ac369d85cfd3071069e1d663b0d` | 20261224030900 |
+| `supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql` | `d7bd2c83068f5905beb68140e55d5d26605cf4ecabcc60ade900f1408cf3a1f8` | 20261224031000 |
+| `supabase/migrations/20261223231100_e5190b7c-3da8-4f16-9c40-b1d27f86ea12.sql` | `2d99ad744d00e09797aedcfbb769f8e306dee032fa75635e616a4edf38d73154` | 20261224031100 |
+| `supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql` | `8d0036f283776e7e15c6879d8b4c3ae7f5fbcc8c32bda453843cccee736402e2` | 20261224031200 |
+| `supabase/migrations/20261223231300_d41b7e60-93c5-4a2f-8e17-5b0c96fa2d38.sql` | `7fa11d18c2bb7adce9f145031eb83912d45c40a8af15b2ae65680a0a53950a7a` | 20261224031300 |
 
-Apply pairing lines, in order: `apply 5d0f6c1e → expect mark 20261224030000`, `8e41b7d2 → …030100`, `c27a95e8 → …030200`, `3b9e60d4 → …030300`, `e6047fb1 → …030400`, `9a2c5f37 → …030500`, `7d41c0b6 → …030600`, `1fb8a3e7 → …030700`, `4e8d12fa → …030800`, `b8c36d05 → …030900`, `2fd7a841 → …031000`, `e5190b7c → …031100`, `6a0c94f2 → …031200`. All thirteen stand on ethio-staging (the preflight answers parity up to `6a0c94f2`). Production takes them in one sitting (ruling 2).
+The hashes are the files as ruling 4 left them. Apply pairing lines, in order: `apply 5d0f6c1e → expect mark 20261224030000`, `8e41b7d2 → …030100`, `c27a95e8 → …030200`, `3b9e60d4 → …030300`, `e6047fb1 → …030400`, `9a2c5f37 → …030500`, `7d41c0b6 → …030600`, `1fb8a3e7 → …030700`, `4e8d12fa → …030800`, `b8c36d05 → …030900`, `2fd7a841 → …031000`, `e5190b7c → …031100`, `6a0c94f2 → …031200`, `d41b7e60 → …031300`. The first thirteen stand on ethio-staging in their earlier bytes (the two lines ruling 4 changed in each are the pre-check's condition and message); file 14 is for the supervisor to apply. Production takes all fourteen in one sitting (ruling 2).
 
-`bun run db:proof --fresh` on the final tree, its last line:
-
-`db:proof PASS (production-shaped) — applied 743/743, the turn's 13 file(s) applied after the reference rows were planted, acceptance check OK (196 write doors), CLI 2.120.0, cold, 159 s`
+The `bun run db:proof --fresh` lines on the final tree are under "Ruling 4".
 
 ## 10. Departures
 
@@ -779,6 +780,10 @@ register row — — | A job's time against its ceiling | `scripts/ci/job-times.
 
 INC — closed by ruling 3: INC-1736 (the column `ai_remark`)
 
+INC — closed by ruling 4: INC-1739 (a pre-check names marks; law 17, MGR-37)
+
+register row — — | A migration's pre-check reads marks by name, never by order | `scripts/conformance/migration-reader.ts` `orderedMarkChecks` | MGR-37, MGR-37b | none; files before 20261223230000 are applied on every database | a further lane | cursor-stage3-x2
+
 ## Ruling 3 — the first full CI run
 
 Ruling: `docs/governance/briefs/cursor-stage3-x2-ruling-3.md` (sha256 `dafc6744857deaa839d64e63619629e54dd590d9e8c2d1ecfd52399d0ec3226e`). Patch sha256 `d9d2f2e082c3040f573f0c11b63bffd67b0ea77e92a5e36bdad93ca7ded2fe1a`. It was applied whole with `git apply --index` on the operator's merge `af34f9d2a`, and `git write-tree` then answered `b4b7ed7acaa77d26ffd34d8b72cf3ca18a7b4190`, the ruling's tree. Final code commit: `93ab1f3f7`.
@@ -805,7 +810,7 @@ supabase/migrations/20261223231300_d41b7e60-93c5-4a2f-8e17-5b0c96fa2d38.sql
 
 **String.** `admin.operations.jobs.name.cases_prune`: "Closed case clean-up" · "የተዘጉ ጉዳዮች ማጽዳት".
 
-**Migration.** File 14, sha256 `39650dc2d1ffc047629729266424e958c971a940b0ce89e546c9fc92ed470d04`: `apply d41b7e60 → expect mark 20261224031300`.
+**Migration.** File 14, sha256 `39650dc2d1ffc047629729266424e958c971a940b0ce89e546c9fc92ed470d04` as ruling 3 left it (ruling 4 changed it; section 9 has the current hash): `apply d41b7e60 → expect mark 20261224031300`.
 
 `db:proof PASS (production-shaped) — applied 744/744, the turn's 14 file(s) applied after the reference rows were planted, acceptance check OK (196 write doors), CLI 2.120.0, cold, 172 s`
 
@@ -830,3 +835,106 @@ NOT RUN: the same 29 steps section 5 names, for the same reasons.
 **Limits.** The nine edited tests and `ASF-3`'s page walk have not run in a browser (no owed run); CI is their first run. The serial lane's tests did not run on `df255d3f5`. Run 51605678420 names three `screening-start … refused transport` messages off the server-error census's list, in lanes 1, 11, 15, 16 and repeat; non-gating, none in a failed test's log (ruling 3).
 
 **CI.** Base (dev `efa16aa1f`): **SUCCESS**, run 51625308667. Branch before this push (`df255d3f5`): **FAILURE**, run 51605678420, answered by this ruling. This push (`7ba6eddc0`): **FAILURE**, run 51631855765, one job: the staging preflight, `STAGING BEHIND: apply 20261223231300_…`. 45 checks passed and 2 were skipped; the 16 numbered lanes, smoke, e-mail, webkit and repeat all passed. One test passed on retry: `AG-1`, `mobile-360` (INC-1382). This run's server-error census was not read. Dev moved during the run to `744aacc9c` (#260); `git merge-tree` names no conflict.
+
+## Ruling 4 — the pre-checks name marks
+
+Ruling: `docs/governance/briefs/cursor-stage3-x2-ruling-4.md` (sha256 `f37edfbdb7fdab187e74df728b7f4cf2626d73a72bc36b48d339631b1a8909d8`). Patch sha256 `79ef9b6d36296678fee6eb256420ba101e81af5a14f8b426c14f65a9be5375c0`, applied whole with `git apply --index`; `shasum -a 256 -c files.sha256` answered OK for all seventeen files. Commits: `3fb8354c3` (the ruling), `ef46e44a9` (the patch).
+
+**Done.** Each of the fourteen pre-checks refuses its own mark only (`version = …`). `orderedMarkChecks` with MGR-37 and MGR-37b, and migration law 17. Run over the fourteen files as pushed in `7ba6eddc0`, the reader finds one ordered line in each; over the patched files, none. Every body one of the fourteen redeclares is named with its md5 in its pre-check (files 4, 6 and 7 redeclare none). This closes the BLOCKER of stop 4.
+
+**Files** (`git diff --name-only 95055fec0..ef46e44a9`):
+
+```
+docs/governance/briefs/cursor-stage3-x2-ruling-4.md
+docs/governance/migrations.md
+scripts/conformance/migration-reader.test.ts
+scripts/conformance/migration-reader.ts
+supabase/migrations/20261223230000_5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01.sql
+supabase/migrations/20261223230100_8e41b7d2-60c9-4f1e-a3d5-7c92e0b4f602.sql
+supabase/migrations/20261223230200_c27a95e8-1f43-4b06-9d7e-3a8b5c61d903.sql
+supabase/migrations/20261223230300_3b9e60d4-72f5-4a18-8c0b-5de1f7a42604.sql
+supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql
+supabase/migrations/20261223230500_9a2c5f37-08d1-4be6-a94f-6b73e0d5c806.sql
+supabase/migrations/20261223230600_7d41c0b6-2e85-4f39-8a17-c5b90e3f6d07.sql
+supabase/migrations/20261223230700_1fb8a3e7-90d4-4c62-b5e1-84a7d20c9e08.sql
+supabase/migrations/20261223230800_4e8d12fa-6b07-4c95-9ad3-20f7b5c81e09.sql
+supabase/migrations/20261223230900_b8c36d05-41fe-4a7b-8e92-d06a3f9c7110.sql
+supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql
+supabase/migrations/20261223231100_e5190b7c-3da8-4f16-9c40-b1d27f86ea12.sql
+supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql
+supabase/migrations/20261223231300_d41b7e60-93c5-4a2f-8e17-5b0c96fa2d38.sql
+```
+
+**Proof**, `bun run db:proof --fresh`:
+
+`db:proof PASS — applied 744/744, acceptance check OK (196 write doors), CLI 2.120.0, cold, 157 s`
+
+`db:proof PASS (production-shaped) — applied 744/744, the turn's 14 file(s) applied after the reference rows were planted, acceptance check OK (196 write doors), CLI 2.120.0, cold, 175 s`
+
+**Checks.** `bun run typecheck` and `bun run lint`: clean. The laws before the commit: `Test Files 223 passed (223)`, `Tests 1315 passed | 1 skipped (1316)`. The gate on the tree of the Review line:
+
+`checks (fast): 29 PASS · 0 FAIL · 1137s`
+
+`checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1217s`
+
+NOT RUN: the same 29 steps section 5 names, for the same reasons.
+
+**Departures.**
+
+- The ruling names Claude Sonnet 5.5; this chat ran Claude Sonnet 5.6.
+- Rule 30, THE MARK'S VALUE: the fourteen marks are below `20261224180000`, which the databases hold. DEC-730 keeps them.
+- Thirteen files already applied on ethio-staging are edited in place, as DEC-730 rules (DEC-345).
+- This push carries two report-only commits made after `7ba6eddc0` (the corrected review line, stop 4). Stop 4 says it is not pushed: true when written; it stays as committed.
+- One code push, as ruled. The CI line of this part is written after the run, in a report-only commit (rule 00, step 10).
+- The self-review read this ruling's diff, not the whole lane again.
+
+**Findings of the review.** New MINOR: the pattern of `orderedMarkChecks` does not match `version BETWEEN …`; `rg` finds that form on a version in no migration. The patch is applied unchanged. New MINOR: the mark values, under Departures. MAJOR 1 (the case mails' words, LX2) stands.
+
+**K2.** Forty migration files on dev before the floor `20261223230000` order marks; law 17 does not judge them (ruling 4, point 2). As `file:line`:
+
+```
+20260920151351_babf25ee-e2bc-45fa-9a09-d7da53b7bb79.sql:20
+20261217135245_dd522916-0895-4f78-8c56-18285cc9fc5d.sql:19
+20261217135246_5268c028-b428-49ca-ab3a-6e0df3f03c96.sql:12
+20261217135247_b9637458-32ed-4182-80db-d9700ad781a8.sql:14
+20261217135248_31ae1882-4e59-4c37-b7ff-447810b5f6c1.sql:12
+20261217135249_343e5bfd-b054-4c0b-bdfc-ccd2a8d720b9.sql:17
+20261218063000_1806662f-36dc-4705-9dec-36413a3a8241.sql:16
+20261218063100_e6872adf-abaa-402a-afe2-aa4ff2ae0cfd.sql:17
+20261218063200_ec349601-c632-4d5e-8f8c-b82c7c18c00d.sql:23
+20261218063300_d0c2eabb-584d-4697-98a3-73a10d250af6.sql:23
+20261219010000_9d75af88-0af0-49a0-b46d-b707eb521acd.sql:23
+20261219010100_0a385a09-a96f-4433-8937-e7d543b48c31.sql:39
+20261219010200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql:33
+20261219010300_5ac71272-f68c-4753-bd30-512ef3eb7019.sql:16
+20261219160000_3c1f7a52-8e0b-4d6a-9f21-7b5e0c4d9a13.sql:27
+20261219160100_a8d24e91-5c37-4b0f-8e6a-2f19d7c3b584.sql:33
+20261219160200_6e0b9c47-1d28-4a95-b3f7-c85a2e61d0f9.sql:35
+20261219160300_d47f1a08-93e2-4c6b-a05d-1b8e7f24c9d3.sql:28
+20261219160400_1b95e3c6-7a04-4f8d-9c12-e3d6a80b5f47.sql:39
+20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql:25
+20261220100100_7448a725-c88d-4508-8715-9fc6b272b7d7.sql:31
+20261221234510_fb9ead33-c105-47df-834b-99dc3726d5b1.sql:21
+20261221234520_ac3e313e-ac81-4e1e-b0e5-20b554ca62bb.sql:26
+20261221234530_3afac905-aac4-4d87-b679-16272ac7f191.sql:16
+20261221234540_9cad2290-cdce-453a-957a-9f8c73a7363a.sql:17
+20261221234550_83c110d5-8337-458a-ba92-8cddc1e86977.sql:15
+20261222150000_4b901512-1a5b-410e-8958-65d9b49b950c.sql:26
+20261222150100_b742f8cc-c8a0-48c1-b129-0a63371499fd.sql:18
+20261222150200_078759d5-b2db-4388-8307-ae75c4784f54.sql:17
+20261222150300_25f6ddfc-7bac-42ca-85cf-4a9187265a56.sql:23
+20261222150400_f2b5a340-3419-4073-a098-41bcd3743380.sql:25
+20261222150500_815d953a-cc40-4fdc-b724-b8b570b6b211.sql:21
+20261222150600_9e6d9d4e-06f6-4011-8159-5ac798b162bd.sql:14
+20261222150700_1fc57625-f196-468d-b12b-5fffcbb610d2.sql:13
+20261222150800_7cea8c0d-f1f7-41db-8631-f855bf24365e.sql:16
+20261222150900_0443d16a-eeb0-4bba-b9ea-7da1da92c805.sql:14
+20261222151000_634ae7cc-1110-4f41-8b02-e2053a12b5d4.sql:15
+20261222205000_5b0c7f2e-9a41-4d8e-b3f6-2c1d8a7e4f90.sql:27
+20261223050400_d81d8e25-abd6-4152-a22e-3ee275a9fa84.sql:20
+20261223135121_996b2473-a007-481d-92f7-664952196044.sql:15
+```
+
+**Limits.** File 14 is not yet on ethio-staging. ethio-prod was not read by me. No owed run: no browser test ran on this machine. Scratch scripts under `/tmp/ethio-scratch/cursor-stage3-x2/` are the operator's to remove.
+
+**CI.** The last run, 51631855765 on `7ba6eddc0`: **FAILURE**, one job, the staging check, which waited for file 14. This push: pending.
