@@ -21,8 +21,8 @@ vi.mock("@tanstack/react-router", () => ({
     select({ matches: state.matches }),
 }));
 vi.mock("@/i18n", () => ({
-  STRINGS_LAYERS: ["admin", "member", "guide"],
-  isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
+  STRINGS_LAYERS: ["admin", "member", "guide", "mail"],
+  isStringsLayer: (value: string) => ["admin", "member", "guide", "mail"].includes(value),
   useI18n: () => ({ ...i18nStandIn() }),
   useStringsLayers: (layers: string[]) => {
     state.asked.push(layers);

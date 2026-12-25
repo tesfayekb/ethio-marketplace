@@ -37,8 +37,14 @@ const loaders: Partial<Record<string, () => Promise<Partial<Messages>>>> = {
  * asked for by the Guide sheet itself on its first open (BlockGuide through
  * StringsLayerGate's `layers`), never by a route, so they ride no page's first
  * download; CF-GUIDE-1 (scripts/conformance/admin-guides.ts) judges its keys.
+ *
+ * lovable-lx2 part 2b (decision D) — `mail`: the words of the mails the server sends
+ * (`mail.*`, src/i18n/locales/en-mail.ts). It is a layer so that `shippedCatalogues`, and with
+ * it the mail's reader (src/server/mail/mail-words.ts) and Sync keys, read it; NO route and no
+ * gate may declare it, so no page downloads it (scripts/conformance/strings-layers.ts judges;
+ * src/i18n/mail-words.census.test.ts proves both).
  */
-export const STRINGS_LAYERS = ["admin", "member", "guide"] as const;
+export const STRINGS_LAYERS = ["admin", "member", "guide", "mail"] as const;
 export type StringsLayer = (typeof STRINGS_LAYERS)[number];
 
 const EN_ADMIN = loadOnce(() => import("./locales/en-admin").then((m) => m.enAdmin));
@@ -47,6 +53,8 @@ const EN_MEMBER = loadOnce(() => import("./locales/en-member").then((m) => m.enM
 const AM_MEMBER = loadOnce(() => import("./locales/am-member").then((m) => m.amMember));
 const EN_GUIDE = loadOnce(() => import("./locales/en-guide").then((m) => m.enGuide));
 const AM_GUIDE = loadOnce(() => import("./locales/am-guide").then((m) => m.amGuide));
+const EN_MAIL = loadOnce(() => import("./locales/en-mail").then((m) => m.enMail));
+const AM_MAIL = loadOnce(() => import("./locales/am-mail").then((m) => m.amMail));
 const layerLoaders: Record<
   StringsLayer,
   Partial<Record<string, () => Promise<Partial<Messages>>>>
@@ -54,6 +62,7 @@ const layerLoaders: Record<
   admin: { en: () => EN_ADMIN.load(), am: () => AM_ADMIN.load() },
   member: { en: () => EN_MEMBER.load(), am: () => AM_MEMBER.load() },
   guide: { en: () => EN_GUIDE.load(), am: () => AM_GUIDE.load() },
+  mail: { en: () => EN_MAIL.load(), am: () => AM_MAIL.load() },
 };
 
 /**

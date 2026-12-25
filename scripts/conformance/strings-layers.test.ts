@@ -7,7 +7,14 @@ import { afterEach, describe, expect, it } from "vitest";
 import { STRINGS_LAYERS } from "../../src/i18n/compiled-catalog";
 import { en } from "../../src/i18n/locales/en";
 import { TREE_SCAN_MS } from "./kit";
-import { LAYERS, catalogueFile, catalogueKeys, misplaced, stringsCensus } from "./strings-layers";
+import {
+  LAYERS,
+  astray,
+  catalogueFile,
+  catalogueKeys,
+  misplaced,
+  stringsCensus,
+} from "./strings-layers";
 
 /**
  * DEC-258 (Foundations turn 30; DEC-231's admin-layer judge, generalised) —
@@ -62,6 +69,8 @@ describe("the strings layers (DEC-258)", () => {
         `[strings-layers] scanned: ${census.scanned}, pages: ${census.pages.size}, keys: ${census.home.size}`,
       );
       expect(misplaced(census, ROOT)).toEqual([]);
+      // lovable-lx2 part 2b (decision D) — the mail layer: no page, no gate, its own keys alone.
+      expect(astray(census, ROOT)).toEqual([]);
     },
     TREE_SCAN_MS,
   );
@@ -157,6 +166,31 @@ describe("the strings layers (DEC-258)", () => {
       }),
     );
     expect(beside.home.get("a.form")).toBe("base");
+  });
+
+  it("CF-SL-7 planted: a layer no page shows — a page that declares it, a gate that names it, a stray key in its file and its key in another file are each astray", () => {
+    const clean = {
+      ...PLANTED,
+      "src/i18n/locales/en-mail.ts": 'export const enMail = {\n  "mail.open": "x",\n} as const;\n',
+    };
+    expect(astray(stringsCensus(tree(clean)), tree(clean))).toEqual([]);
+    const planted = tree({
+      ...clean,
+      "src/routes/post.tsx":
+        'import { form } from "../features/form";\nexport const Route = { staticData: { strings: ["member", "mail"] }, component: form };\n',
+      "src/features/form.tsx":
+        'export const form = () => (\n  <StringsLayerGate layers={["mail"]}>\n    {"a.form"}\n  </StringsLayerGate>\n);\n',
+      "src/i18n/locales/en-mail.ts":
+        'export const enMail = {\n  "mail.open": "x",\n  "a.letter": "x",\n} as const;\n',
+      "src/i18n/locales/en-member.ts":
+        'export const enMember = {\n  "mail.stray": "x",\n} as const;\n',
+    });
+    expect(astray(stringsCensus(planted), planted)).toEqual([
+      "a.letter — in en-mail.ts, which holds only mail. keys",
+      "mail.stray — in en-member.ts, belongs in en-mail.ts",
+      "post — a page declares the mail layer",
+      "src/features/form.tsx — a gate names the mail layer",
+    ]);
   });
 
   it(

@@ -20,8 +20,8 @@ const state = vi.hoisted(() => ({
 }));
 
 vi.mock("@/i18n", () => ({
-  STRINGS_LAYERS: ["admin", "member", "guide"],
-  isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
+  STRINGS_LAYERS: ["admin", "member", "guide", "mail"],
+  isStringsLayer: (value: string) => ["admin", "member", "guide", "mail"].includes(value),
   useI18n: () => ({ ...i18nStandIn(), language: "en" }),
   useStringsLayers: (layers: string[]) => {
     state.asked.push(layers);
