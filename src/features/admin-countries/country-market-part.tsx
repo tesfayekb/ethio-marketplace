@@ -167,7 +167,7 @@ export function CountryMarketPart({
         <MarketFeatures
           code={row.code}
           country={row.nameEn}
-          features={market.features}
+          features={market.features ?? []}
           writable={!readOnly}
           guard={guard}
         />
@@ -226,7 +226,7 @@ export function CountryMarketPart({
             </>
           ) : null}
           {confirm === "open" && market !== undefined ? (
-            <MarketOpenFeatures features={market.features} />
+            <MarketOpenFeatures features={market.features ?? []} />
           ) : null}
           {confirm === "pause" ? (
             <p className="text-sm">
