@@ -13,6 +13,8 @@ vi.mock("@/i18n", async (original) => ({
   useI18n: () => i18nStandIn((key: string) => ownValue(en, key), "en"),
 }));
 
+import { REPORT_REFUSALS } from "@/features/admin-inbox/inbox-refusals";
+
 import { SafetyConfirm } from "./safety-confirm";
 
 const word = (key: string) => ownValue(en, key) ?? key;
@@ -81,7 +83,7 @@ describe("SAF-C the reason-and-confirm piece", () => {
   });
 
   // lovable-lx2 part 2a (decision F) — an act whose door takes a reason of its own length.
-  it("SAF-C5 an act with its own limits says them, refuses a reason outside them before any call, and hands back one inside them; the area's 1 to 500 stays without them", async () => {
+  it("SAF-C5 an act with its own limits says them, refuses a reason outside them before any call, and hands back one inside them; the sentence is the calling act's own family's; the area's 1 to 500 stays without them", async () => {
     const onConfirm = vi.fn();
     render(
       <SafetyConfirm
@@ -93,6 +95,7 @@ describe("SAF-C the reason-and-confirm piece", () => {
         busy={false}
         refusal={null}
         limits={{ min: 10, max: 280 }}
+        family={REPORT_REFUSALS}
         onCancel={vi.fn()}
         onConfirm={onConfirm}
       />,

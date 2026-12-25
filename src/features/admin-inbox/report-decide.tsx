@@ -188,6 +188,7 @@ export function ReportDecide({ found, guard }: { found: ReportDetail; guard: Gua
           testid="inbox-report-confirm"
           open
           limits={INBOX_LIMITS.reason}
+          family={REPORT_REFUSALS}
           title={words(choice, choice.label)}
           body={<p>{words(choice, choice.does)}</p>}
           action={t("admin.inbox.reports.decideGo")}

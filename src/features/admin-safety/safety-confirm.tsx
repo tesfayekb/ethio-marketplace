@@ -46,6 +46,11 @@ export interface SafetyConfirmProps {
   children?: ReactNode;
   /** The reason's own length, where the act's door takes another than 1 to 500. */
   limits?: { min: number; max: number };
+  /**
+   * With `limits`: the caller's own refusal family, which words `reasonLength` (a family is typed
+   * over its doors, so the sentence lives with the act's other refusals). Absent, the area's own.
+   */
+  family?: RefusalFamily;
   /** `plain` for an act that harms nothing; a dangerous act (the default) is drawn in red. */
   tone?: "danger" | "plain";
   /** The reason's label, where the act asks for another word than "Reason". */
@@ -55,12 +60,6 @@ export interface SafetyConfirmProps {
 }
 
 type ReasonCode = "noteRequired" | "noteTooLong" | "reasonLength";
-
-/** The area's words, with the one sentence of a reason whose act names its own limits. */
-const CONFIRM_REFUSALS: RefusalFamily = {
-  ...SAFETY_REFUSALS,
-  words: { ...SAFETY_REFUSALS.words, reasonLength: "admin.safety.confirm.reasonLength" },
-};
 
 /**
  * The reason's own check, before any call: blank, or longer than the doors take; with the act's
@@ -88,6 +87,7 @@ function ConfirmBody({
   refusal,
   children,
   limits,
+  family,
   tone = "danger",
   reasonLabel,
   onConfirm,
@@ -120,7 +120,7 @@ function ConfirmBody({
               </p>
             }
             refusal={local}
-            family={CONFIRM_REFUSALS}
+            family={family ?? SAFETY_REFUSALS}
             refusalValues={limits ?? { max: REASON_MAX }}
             testId={`${testid}-reason-field`}
             refusalTestId={`${testid}-reason-refusal`}

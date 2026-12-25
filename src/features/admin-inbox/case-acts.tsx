@@ -286,6 +286,7 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
           open
           tone="plain"
           limits={INBOX_LIMITS.note}
+          family={CASE_REFUSALS}
           reasonLabel={t("admin.inbox.case.noteLabel")}
           title={t(
             confirm === "close" ? "admin.inbox.case.closeTitle" : "admin.inbox.case.confirmAddress",

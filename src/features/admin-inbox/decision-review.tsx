@@ -108,6 +108,7 @@ export function useDecisionReview(guard: GuardFn) {
           testid="inbox-decision-undo"
           open
           limits={INBOX_LIMITS.reason}
+          family={DECISION_REFUSALS}
           title={t("admin.inbox.decisions.wrong")}
           body={<p>{t(active.undo)}</p>}
           action={t("admin.inbox.decisions.undoGo")}

@@ -68,3 +68,73 @@ message moves no seen or archive mark (CF-MSG-16).
 `scripts/conformance/`: `market-features`, `market-dials` (CF-MKD-1: a limit is read with its
 market's row; dated exceptions in `market-dials-allowlist.txt`), `public-id-doors`, `case-store`,
 `age-check`, `shop-rights` and `messages-store` (CF-MSG-14 to CF-MSG-16).
+
+## The staff Inbox
+
+Admin, Inbox (lovable-lx2 part 2a) is where staff meet everything that waits for a person. The menu
+group `inbox` sits right after Listings and holds five sections (`src/features/admin/sections.ts`),
+each shown by its own page's first read:
+
+| Section              | Address                      | Door                      |
+| -------------------- | ---------------------------- | ------------------------- |
+| `inbox`              | `/admin/inbox`               | `admin_cases`             |
+| `inboxReports`       | `/admin/inbox/reports`       | `admin_standing_cases`    |
+| `inboxDecisions`     | `/admin/inbox/decisions`     | `admin_account_decisions` |
+| `inboxConversations` | `/admin/inbox/conversations` | `admin_conversations`     |
+| `inboxAnswers`       | `/admin/inbox/answers`       | `admin_desk_answers`      |
+
+Every page draws `InboxFrame` (`src/features/admin-inbox/inbox-frame.tsx`): its own second sign-in
+gate, the page's heading, and the area's link row (`AreaTabs`, `src/components/shell/area-tabs.tsx`,
+the one strip the AI and safety area also draws) with the page's purpose line; the row's last link
+is Notifications. `src/features/admin-inbox/inbox-service.ts` is the one place that calls these
+doors. A door's refusal arrives as `{ ok: false, refusals }` with a successful status; the service
+turns it into a typed `ReaderError` of class `refused`, and each family's words live in
+`inbox-refusals.ts`.
+
+**A door that asks any one of several permissions.** `admin_cases` and the case writers are
+row-resource doors (`ROW_RESOURCE_DOORS`): the row's desk names the resource. `doorAsks(door)` and
+`permissionsOf(target)` (`src/features/permissions/use-may-call.ts`) answer the list; a `CallTarget`
+with `resource` asks that desk's entry alone, so a case's acts are drawn only for a person who may
+work that case's desk. `sectionGate`, the rail's items and `visibleItems` read the list. The layout
+(`src/routes/admin.tsx`) compares one permission, so the Support section's menu entry carries the
+console's own permission and its route declares `staticData: { acts: [{ door: "admin_cases" }] }`:
+`route-acts.ts` expands the door to its list and a person with no desk is turned away.
+
+**Addresses.** No address holds an id in its path. `src/lib/inbox-search.ts` checks shape alone:
+`?desk=`, `?state=closed`, `?mine=true` and `?case=<uuid>` on Support; `?kind=`, `?state=` and
+`?case=<uuid>` on Reports; `?view=`, `?scope=all` and `?checked=` on AI decisions; `?c=<uuid>`,
+`?case=<uuid>` and `?person=<uuid>` on Conversations. A typed address or a name never enters one.
+
+**Lists.** Each list is a `DataTable` with its toolbar, Filters kept in the address, Columns and a
+Guide (`admin.inbox.<list>.guide.*`). The doors page by the last row's time and id and answer
+`more`, so a list is read one page of the door at a time through the table's own keyset pager
+(`useInboxPages`, `use-inbox-pages.ts`): Previous and Next, no total and no page number. Approved
+answers is one read, paged by the table's footer.
+
+**Support.** The desks a reader may see come from `admin_case_counts` (one alone draws no choice).
+A case shows its letters by author, a staff-only note set apart, and a mailed reply's state. Take
+it, Give to… (`admin_desk_staff`), Wait for the person and Close request each run behind the second
+sign-in; an answer or a note keeps one client id until it is taken, so a retry never writes twice.
+An address not confirmed offers no answer, only Confirm it myself. The menu's mark `casesOverdue`
+(`nav-alerts.ts`) is raised when any desk has a late request and is asked only of a person who
+holds a desk's reader.
+
+**Reports.** One choice by what the case is about, a reason of 10 to 280 characters and a confirm
+that says what happens (`SafetyConfirm` with `limits`). A new pause asks the person's own words.
+
+**AI decisions.** People (`admin_account_decisions`), Messages (`admin_message_decisions`, drawn
+only for a person that door admits; no text of a message is in the list) and Ads (two links). A row
+not checked yet offers Right decision and Wrong, undo it; a freeze offers no undo.
+
+**Conversations.** The list holds no text. Reading asks for a reason first, then the second
+sign-in; the text is held in the view's own state (`conversation-view.tsx`), never in the query
+cache, every further page is the same act with the same reason, and leaving the view forgets it.
+Who opened it (`admin_conversation_openings`) is read on request, for a reader of the audit log.
+
+**Approved answers.** A question's key is made from the English question by code
+(`answer-key.ts`) and is never typed. Deleting removes every language.
+
+The four staff notices lead here: `staff.support_case`, `staff.privacy_case` and
+`staff.legal_case` to `/admin/inbox` with `?desk=`, `staff.standing_case` to
+`/admin/inbox/reports` (`src/features/notices/notice-words.ts`). A person's page in Users links to
+their conversations (`?person=`).

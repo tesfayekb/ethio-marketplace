@@ -136,6 +136,57 @@ function AnswersBody({
       .map((row) => row.code)
       .filter((code) => !answers.some((row) => row.key === key && row.language === code));
 
+  /** Change, Switch off or on and Add a language: the acts of the door that sets an answer. */
+  const changeActs = (row: DeskAnswer) => {
+    if (!maySet) return {};
+    const others = missing(row.key);
+    return {
+      edit: {
+        label: t("admin.inbox.answers.change"),
+        onSelect: () => {
+          setProblem(null);
+          setAsk({ mode: "change", answer: row });
+        },
+      },
+      more: [
+        {
+          key: "toggle",
+          label: t(row.on ? "admin.inbox.answers.switchOff" : "admin.inbox.answers.switchOn"),
+          disabled: busy,
+          onSelect: () =>
+            void run(
+              () => setDeskAnswer({ ...row, on: !row.on }),
+              () => undefined,
+            ),
+        },
+        ...(others.length === 0
+          ? []
+          : [
+              {
+                key: "language",
+                label: t("admin.inbox.answers.addLanguage"),
+                onSelect: () => {
+                  setProblem(null);
+                  setAsk({ mode: "language", key: row.key, languages: others });
+                },
+              },
+            ]),
+      ],
+    };
+  };
+  /** Delete: the act of the door that deletes a question. */
+  const removeAct = (row: DeskAnswer) =>
+    mayDelete
+      ? {
+          remove: {
+            label: t("admin.inbox.answers.deleteGo"),
+            onSelect: () => {
+              setProblem(null);
+              setRemoving(row);
+            },
+          },
+        }
+      : {};
   const [hidden, toggleColumn] = useHiddenColumns("inbox-answers");
 
   const columns: DataTableColumn<DeskAnswer>[] = [
@@ -240,73 +291,17 @@ function AnswersBody({
           />
         }
         actionsWidth="w-44"
-        rowActions={
-          maySet || mayDelete
-            ? (row) => {
-                const others = missing(row.key);
-                return (
-                  <RowActions
-                    testid={`inbox-answer-actions-${row.key}-${row.language}`}
-                    name={row.question}
-                    {...(maySet
-                      ? {
-                          edit: {
-                            label: t("admin.inbox.answers.change"),
-                            onSelect: () => {
-                              setProblem(null);
-                              setAsk({ mode: "change", answer: row });
-                            },
-                          },
-                        }
-                      : {})}
-                    {...(mayDelete
-                      ? {
-                          remove: {
-                            label: t("admin.inbox.answers.deleteGo"),
-                            onSelect: () => {
-                              setProblem(null);
-                              setRemoving(row);
-                            },
-                          },
-                        }
-                      : {})}
-                    more={
-                      maySet
-                        ? [
-                            {
-                              key: "toggle",
-                              label: t(
-                                row.on
-                                  ? "admin.inbox.answers.switchOff"
-                                  : "admin.inbox.answers.switchOn",
-                              ),
-                              disabled: busy,
-                              onSelect: () =>
-                                void run(
-                                  () => setDeskAnswer({ ...row, on: !row.on }),
-                                  () => undefined,
-                                ),
-                            },
-                            ...(others.length === 0
-                              ? []
-                              : [
-                                  {
-                                    key: "language",
-                                    label: t("admin.inbox.answers.addLanguage"),
-                                    onSelect: () => {
-                                      setProblem(null);
-                                      setAsk({ mode: "language", key: row.key, languages: others });
-                                    },
-                                  },
-                                ]),
-                          ]
-                        : []
-                    }
-                  />
-                );
-              }
-            : undefined
-        }
+        // Each act is gated by its own door (changeActs, removeAct); a row with none draws no menu.
+        rowActions={(row) => {
+          const acts = { ...changeActs(row), ...removeAct(row) };
+          return Object.keys(acts).length === 0 ? null : (
+            <RowActions
+              testid={`inbox-answer-actions-${row.key}-${row.language}`}
+              name={row.question}
+              {...acts}
+            />
+          );
+        }}
       />
       {ask === null ? (
         // A switch's refusal has no dialog to stand in: it is said above the table's end.

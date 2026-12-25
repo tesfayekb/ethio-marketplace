@@ -12,7 +12,11 @@ import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
  *
  * The codes a confirmed report or an undone decision can pass on from the shared screening writer
  * (`autoOff` … `staleJob`) are the family's generic by design: staff can mend none of them from
- * these screens, and the generic line stands beside the act with the page's Retry.
+ * these screens, and the generic line stands beside the act with the page's Retry. The three that
+ * say the ad is gone (`listingNotFound`, `notYourListing`, `ownerDeleted`) are worded as gone.
+ *
+ * `reasonLength` is the confirm box's own check of an act's reason (SafetyConfirm with `limits`),
+ * before any call: each family whose act asks a reason words it.
  */
 const GATE = {
   notSignedIn: "failure.noAccess",
@@ -33,11 +37,8 @@ type ChainCodes = Record<
   | "autoOff"
   | "enforcementOnly"
   | "illegalTransition"
-  | "listingNotFound"
   | "noVerdict"
-  | "notYourListing"
   | "ownListing"
-  | "ownerDeleted"
   | "ownerOnly"
   | "personOnly"
   | "reviewerOnly"
@@ -61,6 +62,7 @@ export const CASE_REFUSALS = {
     nothingChanged: "admin.inbox.error.nothingChanged",
     addressUnconfirmed: "admin.inbox.error.addressUnconfirmed",
     badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
   },
   sentences: SENTENCES,
   generic: "common.error",
@@ -76,7 +78,7 @@ export const CASE_REFUSALS = {
     | "admin_case_note"
     | "admin_case_state"
     | "admin_case_confirm_address";
-  also: { P0009: "raise" };
+  also: { P0009: "raise"; reasonLength: "parser" };
   unreachable: { unknownDial: typeof DIALS };
 }>;
 
@@ -90,12 +92,16 @@ export const REPORT_REFUSALS = {
     messageNotFound: "admin.inbox.error.messageNotFound",
     reasonRequired: "admin.inbox.error.reasonRequired",
     badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+    listingNotFound: "failure.gone",
+    notYourListing: "failure.gone",
+    ownerDeleted: "failure.gone",
   },
   sentences: SENTENCES,
   generic: "common.error",
 } as const satisfies DoorFamily<{
   doors: "admin_standing_cases" | "admin_standing_case" | "admin_standing_decide";
-  also: { P0009: "raise" };
+  also: { P0009: "raise"; reasonLength: "parser" };
   generic: ChainCodes;
   unreachable: { unknownDial: typeof DIALS };
 }>;
@@ -109,12 +115,16 @@ export const DECISION_REFUSALS = {
     severeStays: "admin.inbox.decisions.undo.freeze",
     reasonRequired: "admin.inbox.error.reasonRequired",
     badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+    listingNotFound: "failure.gone",
+    notYourListing: "failure.gone",
+    ownerDeleted: "failure.gone",
   },
   sentences: SENTENCES,
   generic: "common.error",
 } as const satisfies DoorFamily<{
   doors: "admin_account_decisions" | "admin_message_decisions" | "admin_ai_decision_review";
-  also: { P0009: "raise" };
+  also: { P0009: "raise"; reasonLength: "parser" };
   generic: ChainCodes;
   unreachable: { unknownDial: typeof DIALS };
 }>;
@@ -127,6 +137,7 @@ export const CONVERSATION_REFUSALS = {
     nothingChanged: "admin.inbox.error.nothingChanged",
     reasonRequired: "admin.inbox.error.reasonRequired",
     badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
   },
   sentences: SENTENCES,
   generic: "common.error",
@@ -137,7 +148,7 @@ export const CONVERSATION_REFUSALS = {
     | "admin_conversation_end"
     | "admin_conversation_unblock"
     | "admin_conversation_openings";
-  also: { P0009: "raise" };
+  also: { P0009: "raise"; reasonLength: "parser" };
 }>;
 
 export const ANSWER_REFUSALS = {

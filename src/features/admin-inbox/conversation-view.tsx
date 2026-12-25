@@ -114,6 +114,7 @@ export function ConversationView({
         </p>
       ) : read === null ? (
         <form
+          noValidate
           data-testid="inbox-conversation-ask"
           className="min-w-0 space-y-3"
           onSubmit={(event) => {
@@ -354,6 +355,7 @@ function ConversationActs({
           testid="inbox-conversation-act"
           open
           limits={INBOX_LIMITS.reason}
+          family={CONVERSATION_REFUSALS}
           tone={act === "end" ? "danger" : "plain"}
           title={t(
             act === "end" ? "admin.inbox.conversations.end" : "admin.inbox.conversations.unblock",
