@@ -296,17 +296,12 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
       "question-step-all",
       "/my-listings/messages",
     ],
-    [
-      "messagingLimited",
-      "You can't send messages for now.",
-      "question-step-notices",
-      "/account/notifications",
-    ],
+    ["messagingLimited", "You can't send messages for now.", "question-step-account", "/account"],
     [
       "frozen",
       "Your account is on hold, so you can't send messages.",
-      "question-step-notices",
-      "/account/notifications",
+      "question-step-account",
+      "/account",
     ],
     ["noPublicName", "Set a public name before you write.", "question-step-name", "/settings"],
     [

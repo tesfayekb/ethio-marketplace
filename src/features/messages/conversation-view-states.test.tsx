@@ -231,7 +231,7 @@ describe("one conversation (LX1 part 1, INC-1689)", () => {
       "/account/messages",
     ],
     ["conversationNotFound", 404, "failure.gone", "messages.back", "/account/messages"],
-    ["frozen", 422, "messages.refused.frozen", "nav.notifications", "/account/notifications"],
+    ["frozen", 422, "messages.refused.frozen", "notices.link.account", "/account"],
     [
       "messagingClosed",
       422,
@@ -243,8 +243,8 @@ describe("one conversation (LX1 part 1, INC-1689)", () => {
       "messagingLimited",
       422,
       "messages.refused.messagingLimited",
-      "nav.notifications",
-      "/account/notifications",
+      "notices.link.account",
+      "/account",
     ],
     ["noPublicName", 422, "messages.refused.noPublicName", "messages.refused.setName", "/settings"],
   ] as const)(

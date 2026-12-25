@@ -17,7 +17,7 @@ export type StepList = "/account/messages" | "/my-listings/messages";
  * refusal's reader names the step (`SendStep`, message-refusals.ts); this component is the only
  * place that turns a step into its link or button (send-step.census.test.ts).
  *
- * `notifications`, `setName` and `requests` are links of their own. `allMessages` leads
+ * `account` (where a limit or a pause says why, and until when), `setName` and `requests` are links of their own. `allMessages` leads
  * to `list`. `viewAd` leads to `ad`; on the ad's own page (`ad: "here"`) it is the step of
  * `leave`, and with no ad known it draws nothing. `leave`: nothing here can work any more, so the
  * box closes (`leave`, a button) or, where there is none to close, the way back to `list`.
@@ -31,7 +31,7 @@ export function SendStep({
   leave,
 }: {
   step: Step;
-  /** The test ids' stem: `<prefix>-step-notices`, `-name`, `-all`, `-ad`, `-requests`. */
+  /** The test ids' stem: `<prefix>-step-account`, `-name`, `-all`, `-ad`, `-requests`. */
   prefix: string;
   list?: StepList;
   /** The ad's address segment, "here" on the ad's own page, null when no ad is known. */
@@ -61,14 +61,10 @@ export function SendStep({
       </Button>
     );
   switch (step) {
-    case "notifications":
+    case "account":
       return (
-        <Link
-          to="/account/notifications"
-          data-testid={`${prefix}-step-notices`}
-          className={STEP_LINK}
-        >
-          {t("nav.notifications")}
+        <Link to="/account" data-testid={`${prefix}-step-account`} className={STEP_LINK}>
+          {t("notices.link.account")}
         </Link>
       );
     case "setName":

@@ -75,7 +75,7 @@ export const MESSAGE_REFUSALS = {
 export type SendStep =
   | "reload"
   | "requests"
-  | "notifications"
+  | "account"
   | "setName"
   | "allMessages"
   | "viewAd"
@@ -88,8 +88,8 @@ export const STEPS: Readonly<Record<string, SendStep>> = {
   blocked: "allMessages",
   conversationEnded: "allMessages",
   conversationNotFound: "allMessages",
-  frozen: "notifications",
-  messagingLimited: "notifications",
+  frozen: "account",
+  messagingLimited: "account",
   messagingClosed: "viewAd",
   noPublicName: "setName",
   listingNotAvailable: "leave",

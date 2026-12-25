@@ -258,17 +258,12 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
 
   it.each([
     ["blocked", "You can't write in this conversation.", "message-step-all", "/account/messages"],
-    [
-      "messagingLimited",
-      "You can't send messages for now.",
-      "message-step-notices",
-      "/account/notifications",
-    ],
+    ["messagingLimited", "You can't send messages for now.", "message-step-account", "/account"],
     [
       "frozen",
       "Your account is on hold, so you can't send messages.",
-      "message-step-notices",
-      "/account/notifications",
+      "message-step-account",
+      "/account",
     ],
     ["noPublicName", "Set a public name before you write.", "message-step-name", "/settings"],
     ["messagingClosed", en["messages.refused.messagingClosed"], "message-sheet-close", null],

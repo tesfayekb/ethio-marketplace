@@ -22,11 +22,11 @@ const DRAWERS = [
 ];
 
 /**
- * A comparison or a `case` of a step the component draws (notifications, setName, requests,
+ * A comparison or a `case` of a step the component draws (account, setName, requests,
  * allMessages, viewAd, leave); `retry` and `reload` are a caller's own to act on.
  */
 const OWN_SWITCH =
-  /step\s*[!=]==\s*"(?:notifications|setName|requests|allMessages|viewAd|leave)"|case\s+"(?:notifications|setName|requests|allMessages|viewAd|leave)"\s*:/;
+  /step\s*[!=]==\s*"(?:account|setName|requests|allMessages|viewAd|leave)"|case\s+"(?:account|setName|requests|allMessages|viewAd|leave)"\s*:/;
 
 /** A file is read only where it holds a refusal's step at all (a menu's own `case "leave"` is not one). */
 const ownSwitch = (text: string): boolean =>
@@ -36,7 +36,7 @@ describe("one next step of a refused send (INC-1743)", () => {
   it(
     "OSS-1 only send-step.tsx turns a step into its link or button, and its drawers are these",
     () => {
-      expect(ownSwitch('refusal.step === "notifications" ? a : b')).toBe(true);
+      expect(ownSwitch('refusal.step === "account" ? a : b')).toBe(true);
       expect(ownSwitch('switch (refusal.step) { case "leave": return x; }')).toBe(true);
       expect(ownSwitch('switch (event.type) { case "leave": return x; }')).toBe(false);
       expect(ownSwitch('refusal.step === "retry"')).toBe(false);

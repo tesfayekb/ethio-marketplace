@@ -56,7 +56,12 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
   });
 
   it("NW-12 an appeal of words that are no ad's, of a pause and of a limit each say their own sentence, and never name an ad (INC-1730)", () => {
-    const said = (facts: Record<string, string>) => noticeLine({ event: "appeal.result", facts });
+    const said = (facts: Record<string, string>) => {
+      const { place, ...line } = noticeLine({ event: "appeal.result", facts });
+      // None is about an ad of the person's: each leads to Account, where the standing is.
+      expect(place).toEqual({ to: "/account", label: "notices.link.account" });
+      return line;
+    };
     expect(said({ state: "overturned" })).toEqual({ key: "notices.event.appeal.accepted" });
     expect(said({ state: "left" })).toEqual({ key: "notices.event.appeal.leftWords" });
     expect(said({ state: "upheld" })).toEqual({ key: "notices.event.appeal.upheld" });
@@ -132,7 +137,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         facts: { listing: AD, decision: "toString" },
       }),
     ).toEqual({ key: GENERAL_NOTICE, link: adLink });
-    expect(noticeLine({ event: "appeal.result", facts: {} })).toEqual({ key: GENERAL_NOTICE });
+    expect(noticeLine({ event: "appeal.result", facts: {} }).key).toBe(GENERAL_NOTICE);
     expect(
       noticeLine({ event: "staff.setting_changed", facts: { action: "screening.other" } }),
     ).toEqual({ key: "admin.safety.notices.event.settingChanged" });
@@ -187,6 +192,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         (event) => noticeLine({ event, facts: { listing: "ab23cd45ef" } }).place !== undefined,
       ),
     ).toEqual([
+      "appeal.result",
       "cases.answered",
       "messages.received_buying",
       "messages.received_selling",

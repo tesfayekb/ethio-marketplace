@@ -462,7 +462,10 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
     return withLink(key ?? GENERAL_NOTICE, adLink(facts));
   }
   if (event === "appeal.result") {
-    return withLink(appealKey(facts) ?? GENERAL_NOTICE, adLink(facts));
+    // An answer about no ad (a pause, a limit, a message, a question) is read on Account (INC-1746).
+    const ad = adLink(facts);
+    const line = withLink(appealKey(facts) ?? GENERAL_NOTICE, ad);
+    return ad === undefined ? { ...line, place: ACCOUNT_PLACE } : line;
   }
   const staffItem = ownValue(STAFF_ITEM, event);
   if (staffItem !== undefined) return { key: staffItem, link: { to: "/admin/safety/exceptions" } };

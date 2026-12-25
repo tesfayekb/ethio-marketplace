@@ -59,6 +59,14 @@ export const enMail = {
     "A member of your shop was added, removed or given a new role. Open your shop to see its members.",
   "mail.shop.strike.subject": "A reply from your shop broke the rules",
   "mail.shop.strike.body": "A reply from your shop broke our rules. Open it to see what happened.",
+  "mail.staff.ai_credit_low.subject": "An AI provider's credit is low",
+  "mail.staff.ai_credit_low.body":
+    "An AI provider's credit is running out. Open the AI features page to add to it.",
+  "mail.staff.ai_provider_back.subject": "An AI provider is back",
+  "mail.staff.ai_provider_back.body": "An AI provider that had stopped is working again.",
+  "mail.staff.ai_provider_stopped.subject": "An AI provider has stopped",
+  "mail.staff.ai_provider_stopped.body":
+    "An AI provider refuses our calls until credit is added. Open the AI features page to see it.",
   "mail.staff.item_failed.subject": "An item could not be checked",
   "mail.staff.item_failed.body":
     "An item could not be checked after three tries. Open the staff panel to look at it.",

@@ -329,6 +329,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "nav.saved": "የተቀመጡ",
   "nav.activity": "የእኔ እንቅስቃሴ",
   "nav.notifications": "ማሳወቂያዎች",
+  "nav.requests": "ጥያቄዎቼ",
   "nav.addresses": "አድራሻዎች",
   "nav.profile": "መገለጫ",
   "nav.signInSecurity": "መግቢያ እና ደህንነት",
