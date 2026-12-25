@@ -104,6 +104,11 @@ describe("Seller settings' section Saved replies (LX1 part 3)", () => {
       `Write a reply of up to ${formatNumber(MESSAGE_TEXT_MAX, "en")} characters.`,
     );
     expect(saveButton()).toBeDisabled();
+    // INC-1744 — the refusal is the box's own: the box is marked, and the control names it.
+    expect(box()).toHaveAttribute("aria-invalid", "true");
+    expect(box().getAttribute("aria-describedby")?.split(" ")).toContain(
+      screen.getByTestId("saved-reply-too-long").id,
+    );
     fireEvent.change(box(), { target: { value: "It is new, in its box." } });
     expect(screen.queryByTestId("saved-reply-too-long")).toBeNull();
     fireEvent.click(saveButton());

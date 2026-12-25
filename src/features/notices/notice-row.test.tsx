@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
@@ -110,5 +110,62 @@ describe("a member notice that leads by its own link's words (lovable-lx2 part 1
     );
     expect(drawn.getAllByRole("link")).toHaveLength(1);
     expect(drawn.queryByTestId("notice-row-place")).toBeNull();
+  });
+
+  it("NRW-4 an answered request leads to that request; a message's notice to its conversation in the inbox of the side the person is on, never to the ad uf:S28.6", () => {
+    const CASE = "5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01";
+    const first = render(
+      <ul>
+        <NoticeRow notice={notice({ event: "cases.answered", facts: { case: CASE } })} />
+      </ul>,
+    );
+    expect(screen.getByTestId("notice-row")).toHaveTextContent(en["notices.event.caseAnswered"]);
+    expect(screen.getByRole("link", { name: "Open request" })).toHaveAttribute(
+      "href",
+      `/account/requests?r=${CASE}`,
+    );
+    first.unmount();
+    for (const [event, inbox] of [
+      ["messages.received_buying", "/account/messages"],
+      ["messages.received_selling", "/my-listings/messages"],
+    ] as const) {
+      const drawn = render(
+        <ul>
+          <NoticeRow
+            notice={notice({
+              event,
+              facts: { conversation: CASE, listing: AD },
+              listing: { id: AD, public_id: "ab23cd45ef", title: "Toyota Vitz 2012" },
+            })}
+          />
+        </ul>,
+      );
+      expect(screen.getByRole("link", { name: "Open conversation" })).toHaveAttribute(
+        "href",
+        `${inbox}?c=${CASE}`,
+      );
+      expect(screen.getAllByRole("link")).toHaveLength(1);
+      drawn.unmount();
+    }
+  });
+
+  it("NRW-5 a standing notice leads to Account, where the person's standing is, beside the ad's link where there is one uf:S28.6", () => {
+    const first = row(notice({ event: "standing.paused", facts: { state: "paused" } }));
+    expect(first.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
+    expect(first.getAllByRole("link")).toHaveLength(1);
+    cleanup();
+    const drawn = row(
+      notice({
+        event: "standing.strike",
+        facts: { listing: AD },
+        listing: { id: AD, public_id: "ab23cd45ef", title: "Toyota Vitz 2012" },
+      }),
+    );
+    expect(drawn.getByRole("link", { name: "Toyota Vitz 2012" })).toHaveAttribute(
+      "href",
+      `/my-listings/${AD}`,
+    );
+    expect(drawn.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
+    expect(drawn.getAllByRole("link")).toHaveLength(2);
   });
 });

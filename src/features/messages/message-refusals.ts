@@ -103,8 +103,15 @@ export const STEPS: Readonly<Record<string, SendStep>> = {
   shopClosed: "leave",
 };
 
-/** The limit's number for `messages.refused.badValue`, as the reader's language writes it. */
-const values = (language: string) => ({ max: formatNumber(MESSAGE_TEXT_MAX, language) });
+/** The limits a refusal's sentence may name: a message's own unless the caller's box has others. */
+export type SendLimits = Readonly<{ min?: number; max: number }>;
+const MESSAGE_LIMITS: SendLimits = { max: MESSAGE_TEXT_MAX };
+
+/** The limits' numbers for a refusal's `{min}` and `{max}`, as the reader's language writes them. */
+const values = (language: string, limits: SendLimits = MESSAGE_LIMITS) => ({
+  min: formatNumber(limits.min ?? 1, language),
+  max: formatNumber(limits.max, language),
+});
 
 export type SendRefusal = Readonly<{
   /** The family's code, `rateLimited`, or null for a failure that names none the family words. */
@@ -117,12 +124,14 @@ export type SendRefusal = Readonly<{
 /**
  * A failed send, read once: its sentence and its one next step (Try again when none is named).
  * `family` and `steps` are the conversations' own unless a caller names another (a question asked
- * or answered, question-refusals.ts).
+ * or answered, question-refusals.ts). `limits` are the box's own where it holds no message (the
+ * appeal of a pause), so a sentence that names them says the box's numbers.
  */
 export function sendRefusal(
   failure: unknown,
   family: RefusalFamily = MESSAGE_REFUSALS,
   steps: Readonly<Record<string, SendStep>> = STEPS,
+  limits: SendLimits = MESSAGE_LIMITS,
 ): SendRefusal {
   const code = refusalCode(failure);
   if (code === "rateLimited")
@@ -136,7 +145,7 @@ export function sendRefusal(
   return {
     code: step === undefined ? null : code,
     step: step ?? "retry",
-    words: (t, language) => refusalText(read, t, values(language), language),
+    words: (t, language) => refusalText(read, t, values(language, limits), language),
   };
 }
 

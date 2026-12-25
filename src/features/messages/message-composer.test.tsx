@@ -71,6 +71,49 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
       en["messages.composer.tooLong"].replace("{max}", "1,000"),
     );
     expect(send()).toBeDisabled();
+    // INC-1744 — the refusal is the box's own: the box is marked, and the control names it.
+    const refusal = screen.getByTestId("message-too-long");
+    expect(refusal).toHaveAttribute("role", "alert");
+    expect(box()).toHaveAttribute("aria-invalid", "true");
+    expect(box().getAttribute("aria-describedby")?.split(" ")).toContain(refusal.id);
+    expect(box().closest("[data-form-field]")).toHaveAttribute("data-refused", "1");
+    fireEvent.change(box(), { target: { value: "a" } });
+    expect(box()).not.toHaveAttribute("aria-invalid");
+    expect(box().closest("[data-form-field]")).not.toHaveAttribute("data-refused");
+  });
+
+  it("MCMP-8 a box with its own limit says that limit's sentence: over the most keeps Send closed; short of the least is said once Send is pressed, nothing is sent, and it goes when the words change uf:S11.14", () => {
+    render(
+      <MessageComposer
+        sending={false}
+        enterSends={false}
+        failure={null}
+        onSend={onSend}
+        label="Scratch box"
+        sendLabel="Scratch send"
+        limit={{ min: 10, max: 20, words: "paused.appeal.limits" }}
+        above={<p data-testid="scratch-above">above</p>}
+      />,
+    );
+    const own = screen.getByRole("textbox", { name: "Scratch box" });
+    expect(
+      screen.getByTestId("scratch-above").compareDocumentPosition(own) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    fireEvent.change(own, { target: { value: "short" } });
+    expect(screen.queryByTestId("message-too-long")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Scratch send" }));
+    expect(screen.getByTestId("message-too-long")).toHaveTextContent("Write 10 to 20 characters.");
+    expect(own).toHaveAttribute("aria-invalid", "true");
+    expect(onSend).not.toHaveBeenCalled();
+    fireEvent.change(own, { target: { value: "short, then longer" } });
+    expect(screen.queryByTestId("message-too-long")).toBeNull();
+    fireEvent.change(own, { target: { value: "x".repeat(21) } });
+    expect(screen.getByTestId("message-too-long")).toHaveTextContent("Write 10 to 20 characters.");
+    expect(screen.getByRole("button", { name: "Scratch send" })).toBeDisabled();
+    fireEvent.change(own, { target: { value: "x".repeat(20) } });
+    fireEvent.click(screen.getByRole("button", { name: "Scratch send" }));
+    expect(onSend).toHaveBeenCalledWith("x".repeat(20));
   });
 
   it("MCMP-4 Enter sends on a computer and Shift+Enter is a new line; on a phone Enter never sends uf:S24.11", () => {

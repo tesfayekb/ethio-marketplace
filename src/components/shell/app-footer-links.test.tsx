@@ -25,7 +25,7 @@ vi.mock("@/i18n", async () => {
 const { AppFooter } = await import("./app-footer");
 
 describe("UF-1 the footer", () => {
-  it("UFP-35 Terms, Privacy, Contact and Why ads are refused link to their pages, the other items are text, and the copyright says the rights uf:S6e.4", () => {
+  it("UFP-35 Terms, Privacy, Contact and Why ads are refused link to their pages, the other items are text, and the copyright says the rights uf:S6e.4 uf:S26.7", () => {
     render(<AppFooter />);
     expect(screen.getByRole("link", { name: en["footer.terms"] })).toHaveAttribute(
       "href",

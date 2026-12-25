@@ -1,6 +1,8 @@
 import { sendRefusal, type SendRefusal, type SendStep } from "@/features/messages/message-refusals";
 import type { DoorFamily } from "@/lib/door-family";
 
+import { CONTACT_LIMITS } from "./contact-service";
+
 /**
  * lovable-lx2 part 2b — THE REFUSALS OF CONTACT, MY REQUESTS AND THE PAUSE'S APPEAL, worded once
  * for the one reader (DEC-339). Each is read by the conversations' own reader (`sendRefusal`), so
@@ -90,5 +92,8 @@ export function requestRefusal(failure: unknown): SendRefusal {
 
 /** A refused appeal of the pause, read once. */
 export function minorAppealRefusal(failure: unknown): SendRefusal {
-  return sendRefusal(failure, MINOR_APPEAL_REFUSALS, APPEAL_STEPS);
+  return sendRefusal(failure, MINOR_APPEAL_REFUSALS, APPEAL_STEPS, {
+    min: CONTACT_LIMITS.appealMin,
+    max: CONTACT_LIMITS.appealMax,
+  });
 }

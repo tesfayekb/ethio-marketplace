@@ -79,14 +79,21 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
 
   it("NW-13 a track closed for good says which one; a pause, and a kind this module does not know, say the pause", () => {
     const said = (facts: Record<string, string>) => noticeLine({ event: "standing.paused", facts });
+    // lovable-lx2 part 2b (INC-1746) — each leads to Account, where the person's standing is.
+    const place = { to: "/account", label: "notices.link.account" };
     expect(said({ kind: "posting", state: "closed" })).toEqual({
       key: "notices.event.closedPosting",
+      place,
     });
     expect(said({ kind: "messaging", state: "closed" })).toEqual({
       key: "notices.event.closedMessaging",
+      place,
     });
-    expect(said({ state: "paused" })).toEqual({ key: "notices.event.paused" });
-    expect(said({ kind: "toString", state: "closed" })).toEqual({ key: "notices.event.paused" });
+    expect(said({ state: "paused" })).toEqual({ key: "notices.event.paused", place });
+    expect(said({ kind: "toString", state: "closed" })).toEqual({
+      key: "notices.event.paused",
+      place,
+    });
   });
 
   it("NW-4 a severe hold and a failed item lead staff to Exceptions", () => {
@@ -174,10 +181,21 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     });
     for (const key of ["notices.link.questions", "messages.head.viewAd"])
       expect(text(key), key).toBeTruthy();
-    // No other event's row gains a place.
-    for (const event of WORDED_EVENTS)
-      if (!event.startsWith("questions."))
-        expect(noticeLine({ event, facts: { listing: "ab23cd45ef" } }).place).toBeUndefined();
+    // The events whose row has a place are these, and no other (notice-places.test.ts, INC-1746).
+    expect(
+      WORDED_EVENTS.filter(
+        (event) => noticeLine({ event, facts: { listing: "ab23cd45ef" } }).place !== undefined,
+      ),
+    ).toEqual([
+      "cases.answered",
+      "messages.received_buying",
+      "messages.received_selling",
+      "questions.published",
+      "questions.to_answer",
+      "standing.limit",
+      "standing.paused",
+      "standing.strike",
+    ]);
   });
 
   it("NW-8 every key the reader can answer stands in the English and the Amharic catalogue", () => {
@@ -263,11 +281,13 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
       key: "admin.safety.notices.event.standingCase",
       link: { to: "/admin/inbox/reports" },
     });
+    // A message's notice leads to its conversation, never to the ad it is about (INC-1746).
+    const toConversation = ["messages.received_buying", "messages.received_selling"];
     for (const event of WORDED_EVENTS.filter((name) => !STAFF_NOTICE_KINDS.includes(name)))
       expect(
         noticeLine({ event, facts: { listing: AD, decision: "pass", state: "upheld" } }).link?.to,
         event,
-      ).toBe("/my-listings/$listingId");
+      ).toBe(toConversation.includes(event) ? undefined : "/my-listings/$listingId");
     expect(text(staffSwitchLabel("email"))).toBe("Email for staff notices");
     expect(staffSwitchLabel("later")).toBe("notices.settings.other");
   });
