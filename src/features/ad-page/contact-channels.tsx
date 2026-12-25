@@ -21,6 +21,22 @@ const CHANNEL_LABEL: Readonly<Record<ContactChannel, MessageKey>> = {
 };
 
 /**
+ * DEC-722 — THE ONE MARK "Preferred", beside the way the seller wants to be reached first: in the
+ * block's and the sheet's lists here and in the previews' rows (listing-detail.tsx).
+ */
+export function PreferredMark({ testid }: { testid: string }) {
+  const { t } = useI18n();
+  return (
+    <span
+      data-testid={testid}
+      className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground"
+    >
+      {t("adPage.contact.preferred")}
+    </span>
+  );
+}
+
+/**
  * LX1 part 2 — THE ONE LIST OF A SELLER'S CONTACT CHANNELS, for the ad page's contact block and
  * the message sheet's "Other ways to reach the seller": one row a channel, its name and, once the
  * reveal answered, its value as the link that channel opens (a call, Telegram, WhatsApp). The two
@@ -56,14 +72,6 @@ export function ContactChannels({
   const first = preferred !== null && channels.includes(preferred) ? preferred : null;
   const ordered =
     first === null ? channels : [first, ...channels.filter((channel) => channel !== first)];
-  const mark = (testid: string) => (
-    <span
-      data-testid={testid}
-      className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground"
-    >
-      {t("adPage.contact.preferred")}
-    </span>
-  );
   return (
     <ul className="divide-y divide-border text-sm">
       {messagesRowTestId === undefined ? null : (
@@ -72,7 +80,7 @@ export function ContactChannels({
           className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-2"
         >
           <span className="text-foreground">{t("post.who.channel.messages")}</span>
-          {mark(`${messagesRowTestId}-preferred`)}
+          <PreferredMark testid={`${messagesRowTestId}-preferred`} />
         </li>
       )}
       {ordered.map((channel) => {
@@ -98,7 +106,7 @@ export function ContactChannels({
               data-testid={`${rowTestId}-label`}
             >
               {t(CHANNEL_LABEL[channel])}
-              {channel === first ? mark(`${rowTestId}-preferred`) : null}
+              {channel === first ? <PreferredMark testid={`${rowTestId}-preferred`} /> : null}
             </span>
             {shown !== null ? (
               href !== null ? (

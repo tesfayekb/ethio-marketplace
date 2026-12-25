@@ -4,7 +4,7 @@ import type { DoorFamily } from "@/lib/door-family";
 import { formatNumber } from "@/lib/format";
 import { MESSAGE_TEXT_MAX } from "@/lib/message-limits";
 import { ownValue } from "@/lib/own-key";
-import { readRefusal, refusalCode, refusalText } from "@/lib/refusal";
+import { readRefusal, refusalCode, refusalText, type RefusalFamily } from "@/lib/refusal";
 
 /**
  * LX1 part 1 (INC-1689) — THE CONVERSATIONS' REFUSALS, worded once for the one reader (DEC-339,
@@ -36,6 +36,8 @@ export const MESSAGE_REFUSALS = {
     cardNumber: "messages.refused.cardNumber",
     bankAccount: "messages.refused.bankAccount",
     secretCode: "messages.refused.secretCode",
+    // lovable-lx2 part 1 — a closed shop takes no message (`message_gate`).
+    shopClosed: "messages.refused.shopClosed",
   },
   // The limit's words that say WHEN, for an end still to come.
   when: { messagingLimited: "messages.refused.messagingLimitedWhen" },
@@ -55,6 +57,7 @@ export const MESSAGE_REFUSALS = {
     cardNumber: "route";
     bankAccount: "route";
     secretCode: "route";
+    shopClosed: "route";
   };
   unreachable: {
     unknownDial: "met only when the messaging dials' site row is missing from the dials list, a configuration fault the failure notice words as a server failure";
@@ -65,8 +68,10 @@ export const MESSAGE_REFUSALS = {
  * The one next step a refused send offers. `mend`: the words stay in the box and the person
  * changes them, no button beside Send. `leave`: nothing here can work any more (the sheet offers
  * Close, a conversation the way back to its list). `none`: the sentence says the step itself.
+ * `reload`: the list the action came from reads itself again (a question someone else answered).
  */
 export type SendStep =
+  | "reload"
   | "notifications"
   | "setName"
   | "allMessages"
@@ -76,7 +81,7 @@ export type SendStep =
   | "leave"
   | "none";
 
-const STEPS: Readonly<Record<string, SendStep>> = {
+export const STEPS: Readonly<Record<string, SendStep>> = {
   blocked: "allMessages",
   conversationEnded: "allMessages",
   conversationNotFound: "allMessages",
@@ -92,6 +97,7 @@ const STEPS: Readonly<Record<string, SendStep>> = {
   cardNumber: "mend",
   bankAccount: "mend",
   secretCode: "mend",
+  shopClosed: "leave",
 };
 
 /** The limit's number for `messages.refused.badValue`, as the reader's language writes it. */
@@ -105,8 +111,16 @@ export type SendRefusal = Readonly<{
   words: (t: (key: MessageKey) => string, language: string) => string;
 }>;
 
-/** A failed send, read once: its sentence and its one next step (Try again when none is named). */
-export function sendRefusal(failure: unknown): SendRefusal {
+/**
+ * A failed send, read once: its sentence and its one next step (Try again when none is named).
+ * `family` and `steps` are the conversations' own unless a caller names another (a question asked
+ * or answered, question-refusals.ts).
+ */
+export function sendRefusal(
+  failure: unknown,
+  family: RefusalFamily = MESSAGE_REFUSALS,
+  steps: Readonly<Record<string, SendStep>> = STEPS,
+): SendRefusal {
   const code = refusalCode(failure);
   if (code === "rateLimited")
     return {
@@ -114,8 +128,8 @@ export function sendRefusal(failure: unknown): SendRefusal {
       step: "retry",
       words: (t, language) => refusalText(rateRead(failure), t, undefined, language),
     };
-  const read = readRefusal(failure, MESSAGE_REFUSALS);
-  const step = code === null || read.branch !== "family" ? undefined : STEPS[code];
+  const read = readRefusal(failure, family);
+  const step = code === null || read.branch !== "family" ? undefined : ownValue(steps, code);
   return {
     code: step === undefined ? null : code,
     step: step ?? "retry",

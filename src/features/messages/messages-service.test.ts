@@ -25,8 +25,10 @@ import {
   STRIKE_SEVERE,
 } from "./message-fixture";
 import {
+  answerQuestion,
   appealStrike,
   archiveConversation,
+  askQuestion,
   blockConversation,
   deleteReply,
   endAway,
@@ -35,6 +37,7 @@ import {
   newClientId,
   readConversations,
   readMessages,
+  readMyQuestions,
   readSellerTools,
   readStanding,
   REPORT_REASONS,
@@ -72,6 +75,18 @@ const rawRow = (conversation: string, at: string | null) => ({
   last_message_at: at,
   unread: 2,
   archived: false,
+});
+
+const QUESTION_A = "00000000-0000-4000-8000-0000000000a1";
+const QUESTION_B = "00000000-0000-4000-8000-0000000000a2";
+/** A row key by key as `my_listing_questions` builds it (20261223230700_1fb8a3e7). */
+const rawQuestion = (question: string, at: string) => ({
+  question,
+  listing: "ab12cd34",
+  title: "Toyota Vitz 2008",
+  text: "Does it have papers?",
+  asker_name: "Hana T.",
+  asked_at: at,
 });
 
 beforeEach(() => {
@@ -647,5 +662,112 @@ describe("the safety doors and the seller's tools (LX1 part 3)", () => {
     expect(refusalCode(await setAway(until, "x", true).catch((error: unknown) => error))).toBe(
       "acceptanceRequired",
     );
+  });
+  it("MSGS-20 askQuestion asks listing_question_ask by the ad's public id with the words alone; a returned and a raised refusal are typed failures, and an answer without its question is malformed uf:S2.42", async () => {
+    state.rpc.mockResolvedValue(ok({ ok: true, question: QUESTION_A, state: "pending" }));
+    await expect(askQuestion("ab12cd34", "Does it have papers?")).resolves.toBeUndefined();
+    expect(state.rpc).toHaveBeenLastCalledWith("listing_question_ask", {
+      p_listing: "ab12cd34",
+      p_text: "Does it have papers?",
+    });
+    for (const code of ["ownListing", "noPublicName", "blocked", "shopClosed"]) {
+      state.rpc.mockResolvedValue(returned(code));
+      expect(refusalCode(await askQuestion("ab12cd34", "x").catch((e: unknown) => e))).toBe(code);
+    }
+    state.rpc.mockResolvedValue(refused("acceptanceRequired"));
+    expect(refusalCode(await askQuestion("ab12cd34", "x").catch((e: unknown) => e))).toBe(
+      "acceptanceRequired",
+    );
+    state.rpc.mockResolvedValue(ok({ ok: true }));
+    await expect(askQuestion("ab12cd34", "x")).rejects.toMatchObject({
+      failure: { class: "malformed" },
+    });
+  });
+
+  it("MSGS-21 readMyQuestions asks my_listing_questions for 20, and for the page after the last row's time and id; a row with no asker's name reads null; an answer out of shape is malformed uf:S25.6", async () => {
+    const at = "2026-12-20T09:30:00+00:00";
+    state.rpc.mockResolvedValue(
+      ok({
+        rows: [rawQuestion(QUESTION_A, "2026-12-21T00:00:00+00:00"), rawQuestion(QUESTION_B, at)],
+        more: true,
+      }),
+    );
+    const page = await readMyQuestions();
+    expect(state.rpc).toHaveBeenLastCalledWith("my_listing_questions", {
+      p_before: null,
+      p_before_id: null,
+      p_limit: 20,
+    });
+    expect(page.items[0]).toEqual({
+      question: QUESTION_A,
+      listing: "ab12cd34",
+      title: "Toyota Vitz 2008",
+      askerName: "Hana T.",
+      text: "Does it have papers?",
+      askedAt: "2026-12-21T00:00:00+00:00",
+    });
+    expect(page.next).toBe(`${at}|${QUESTION_B}`);
+    state.rpc.mockResolvedValue(
+      ok({ rows: [{ ...rawQuestion(QUESTION_A, at), asker_name: null }], more: false }),
+    );
+    const further = await readMyQuestions(page.next);
+    expect(state.rpc).toHaveBeenLastCalledWith("my_listing_questions", {
+      p_before: at,
+      p_before_id: QUESTION_B,
+      p_limit: 20,
+    });
+    expect(further.items[0]?.askerName).toBeNull();
+    expect(further.next).toBeNull();
+    for (const data of [
+      null,
+      { rows: "none", more: false },
+      { rows: [], more: "no" },
+      { rows: [{ ...rawQuestion(QUESTION_A, at), text: "" }], more: false },
+      { rows: [{ ...rawQuestion(QUESTION_A, at), asker_name: 7 }], more: false },
+    ]) {
+      state.rpc.mockResolvedValue(ok(data));
+      const failure = await readMyQuestions().catch((error: unknown) => error);
+      expect(failure).toBeInstanceOf(ReaderError);
+      expect(readerFailure(failure).class).toBe("malformed");
+    }
+  });
+
+  it("MSGS-22 answerQuestion: a public answer names no conversation; a private one names the conversation it went to, and one that names none is malformed (the private line follows `conversation`, never `state` alone); each refusal is a typed failure uf:S25.7", async () => {
+    state.rpc.mockResolvedValue(ok({ ok: true, question: QUESTION_A, state: "pending" }));
+    await expect(answerQuestion(QUESTION_A, "Yes.", true)).resolves.toEqual({
+      conversation: null,
+    });
+    expect(state.rpc).toHaveBeenLastCalledWith("listing_question_answer", {
+      p_question: QUESTION_A,
+      p_text: "Yes.",
+      p_public: true,
+    });
+    state.rpc.mockResolvedValue(
+      ok({
+        ok: true,
+        question: QUESTION_A,
+        conversation: CONVERSATION_A,
+        message: 3,
+        state: "delivered",
+      }),
+    );
+    await expect(answerQuestion(QUESTION_A, "Yes.", false)).resolves.toEqual({
+      conversation: CONVERSATION_A,
+    });
+    expect(state.rpc).toHaveBeenLastCalledWith("listing_question_answer", {
+      p_question: QUESTION_A,
+      p_text: "Yes.",
+      p_public: false,
+    });
+    state.rpc.mockResolvedValue(ok({ ok: true, question: QUESTION_A, state: "delivered" }));
+    await expect(answerQuestion(QUESTION_A, "Yes.", false)).rejects.toMatchObject({
+      failure: { class: "malformed" },
+    });
+    for (const code of ["nothingChanged", "notYourListing", "badValue"]) {
+      state.rpc.mockResolvedValue(returned(code));
+      expect(
+        refusalCode(await answerQuestion(QUESTION_A, "x", true).catch((e: unknown) => e)),
+      ).toBe(code);
+    }
   });
 });

@@ -6,6 +6,9 @@ import { useSavedState } from "@/features/ad-page/use-saved-state";
 import { ShareAd } from "@/features/ad-page/share-ad";
 import { sharePriceText } from "@/features/ad-page/share-price-text";
 import { SimilarAds } from "@/features/ad-page/similar-ads";
+import { ListingQuestions } from "@/features/ad-page/listing-questions";
+import type { AskSellerState } from "@/features/ad-page/listing-questions-rows";
+import type { AskChoice } from "@/features/messages/message-sheet-body";
 import { ReportAd } from "@/features/ad-page/report-ad";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { cn } from "@/lib/utils";
@@ -279,6 +282,13 @@ function AdPage() {
   // only whether the ad takes a message, spends no look, and a "no" is said in the block.
   const noChannels = doc.contact_channels.length === 0;
   const [sellerClosed, setSellerClosed] = useState(false);
+  // DEC-672 — Ask seller, at the end of the questions under the ad: what its tap's ask answered,
+  // and how the sheet was opened last (Ask seller opens it with Public question chosen).
+  const [askState, setAskState] = useState<AskSellerState>("idle");
+  const [opening, setOpening] = useState<{ at: number; choice: AskChoice }>({
+    at: 0,
+    choice: "private",
+  });
   // DEC-722 — the seller's preferred channel, for the sheet's list (null where it is Messages).
   const preferredChannel =
     doc.preferred !== undefined &&
@@ -291,6 +301,7 @@ function AdPage() {
     setSheetOpen(false);
     setSheetContact({ kind: "idle" });
     setSellerClosed(false);
+    setAskState("idle");
   }, [user?.id, doc.public_id]);
   const onReveal = useCallback(() => {
     if (sheet !== null) {
@@ -331,6 +342,41 @@ function AdPage() {
       });
   }, [doc.public_id, doc.messaging, noChannels, reveal, sheet]);
   const onSheetReveal = useCallback(() => reveal(setSheetContact), [reveal]);
+  // The tap on Ask seller asks `listing_messaging` as Show contact does, once, unless the sheet
+  // already knows. Open: the sheet with Public question chosen. Not open, the caller's own ad
+  // (a shop's member) and a failed ask (logged) are said beside the button; nothing is revealed.
+  const onAsk = useCallback(() => {
+    const asPublic = () => setOpening((now) => ({ at: now.at + 1, choice: "public" }));
+    if (sheet !== null) {
+      asPublic();
+      setSheetOpen(true);
+      return;
+    }
+    if (asking.current || revealing.current) return;
+    asking.current = true;
+    setAskState("loading");
+    void readListingMessaging(doc.public_id)
+      .then(
+        (answer) => {
+          if (answer.own) {
+            setOwnAd(true);
+            setAskState("own");
+          } else if (answer.open) {
+            setAskState("idle");
+            setSheet({ conversation: answer.conversation, awayUntil: answer.awayUntil });
+            asPublic();
+            setSheetOpen(true);
+          } else setAskState("closed");
+        },
+        (error: unknown) => {
+          console.warn(`[messages] listing_messaging: ${errorText(error)}`);
+          setAskState("failed");
+        },
+      )
+      .finally(() => {
+        asking.current = false;
+      });
+  }, [doc.public_id, sheet]);
   // LX1 part 3 — the seller's usual reply time, asked after the first paint for a live ad: a
   // failed read draws no line (a wrong line is worse than none); null draws none.
   const replyMinutes = useReplySpeed(doc.public_id, !doc.is_sold);
@@ -473,6 +519,7 @@ function AdPage() {
             conversation={sheet.conversation}
             awayUntil={sheet.awayUntil}
             preferred={preferredChannel}
+            opening={opening}
             contact={sheetContact}
             onReveal={onSheetReveal}
             offered={!noChannels}
@@ -481,6 +528,20 @@ function AdPage() {
           />
         </Suspense>
       )}
+      {/* DEC-672 — the questions the seller answered in public, after the ad's details and before
+          the similar ads; the door answers none for an ad that is not live. Ask seller is for a
+          signed-in person who is not the owner, where the market's messages are not off. */}
+      <ListingQuestions
+        listing={doc.public_id}
+        ask={
+          user !== null &&
+          !doc.viewer.owner &&
+          doc.messaging !== false &&
+          (!ownsAd || askState === "own")
+            ? { state: askState, onAsk }
+            : null
+        }
+      />
       {/* D201 §12 — similar ads: never on a sold ad, never for the owner. The
           document carries no internal listing id, so the ad is excluded by its
           public id. INC-704: the component draws its own card frame, only when

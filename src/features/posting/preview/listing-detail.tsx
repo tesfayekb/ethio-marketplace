@@ -1,6 +1,10 @@
 import { CARD_SURFACE } from "@/components/layout/surface";
 import { rateText } from "@/features/ad-page/ad-page-refusals";
-import { ContactChannels, ContactRefusalLine } from "@/features/ad-page/contact-channels";
+import {
+  ContactChannels,
+  ContactRefusalLine,
+  PreferredMark,
+} from "@/features/ad-page/contact-channels";
 import { PREFERRED_MESSAGES, preferredOf } from "@/features/posting/same-channels";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { logOnDemandFailure } from "@/lib/on-demand-failure";
@@ -1190,12 +1194,7 @@ export function ListingDetail(view: ListingDetailView) {
                               >
                                 {label}
                                 {channel === preferredChannel ? (
-                                  <span
-                                    data-testid="listing-detail-channel-preferred"
-                                    className="rounded-sm bg-muted px-1.5 py-0.5 text-xs font-medium text-foreground"
-                                  >
-                                    {t("adPage.contact.preferred")}
-                                  </span>
+                                  <PreferredMark testid="listing-detail-channel-preferred" />
                                 ) : null}
                               </span>
                               {view.actor === "owner" &&

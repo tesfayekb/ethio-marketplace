@@ -19,6 +19,7 @@ const page = vi.hoisted(() => ({
   reveal: vi.fn(),
   minutes: null as number | null,
   speedAsked: [] as Array<[string, boolean]>,
+  user: { id: "buyer" } as { id: string } | null,
 }));
 
 vi.mock("@tanstack/react-start", () => ({
@@ -48,7 +49,7 @@ vi.mock("@/i18n", async (original) => ({
   }),
 }));
 vi.mock("@/components/shell-context", () => ({
-  useShell: () => ({ user: { id: "buyer" }, authLoading: false }),
+  useShell: () => ({ user: page.user, authLoading: false }),
 }));
 vi.mock("@/features/ad-page/use-saved-state", () => ({
   useSavedState: () => ({ saved: false, owner: false, count: 0, beginWrite: () => vi.fn() }),
@@ -58,6 +59,24 @@ vi.mock("@/features/seller/seller-review", () => ({
 }));
 vi.mock("@/features/ad-page/count-view", () => ({ countView: vi.fn() }));
 vi.mock("@/features/ad-page/similar-ads", () => ({ SimilarAds: () => null }));
+// The section's own states are listing-questions.test.tsx: here it is the place Ask seller is tapped.
+vi.mock("@/features/ad-page/listing-questions", () => ({
+  ListingQuestions: ({
+    listing,
+    ask,
+  }: {
+    listing: string;
+    ask: { state: string; onAsk: () => void } | null;
+  }) => (
+    <div data-testid="questions-stub" data-listing={listing} data-ask={ask?.state ?? "none"}>
+      {ask === null ? null : (
+        <button type="button" onClick={ask.onAsk}>
+          ask seller
+        </button>
+      )}
+    </div>
+  ),
+}));
 vi.mock("@/features/ad-page/share-ad", () => ({ ShareAd: () => null }));
 vi.mock("@/features/ad-page/report-ad", () => ({ ReportAd: () => null }));
 vi.mock("@/components/shell/page-guide", () => ({ PageGuide: () => null }));
@@ -95,7 +114,9 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
     offered,
     awayUntil,
     preferred,
+    opening,
   }: {
+    opening?: { at: number; choice: string };
     awayUntil: string | null;
     preferred: string | null;
     open: boolean;
@@ -115,6 +136,7 @@ vi.mock("@/features/messages/message-sheet-lazy", () => ({
         data-offered={String(offered)}
         data-away={awayUntil ?? ""}
         data-preferred={preferred ?? ""}
+        data-choice={opening?.choice ?? ""}
       >
         <button type="button" onClick={onReveal}>
           sheet reveal
@@ -187,6 +209,7 @@ beforeEach(() => {
   page.reveal.mockReset().mockResolvedValue({ ok: true, channels: { phone: "+251911000000" } });
   page.minutes = null;
   page.speedAsked.length = 0;
+  page.user = { id: "buyer" };
 });
 
 const show = () => screen.getByTestId("listing-contact-show");
@@ -462,5 +485,105 @@ describe("LX1 part 2 — Show contact on the public ad page", () => {
     render(<AdPage />);
     expect(screen.getByTestId("listing-detail-messages-row")).toBeInTheDocument();
     expect(screen.queryByTestId("listing-detail-channel-preferred")).toBeNull();
+  });
+  it("ACT-16 Ask seller is offered to a signed-in person who is not the owner where messages are not off: its tap asks listing_messaging once and opens the sheet with Public question chosen and the caller's conversation; tapped again it opens the sheet without asking, and Show contact after it asks nothing uf:S2.46", async () => {
+    page.messaging.mockResolvedValue({
+      open: true,
+      own: false,
+      conversation: "c-1",
+      awayUntil: null,
+      closed: false,
+    });
+    render(<AdPage />);
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-listing", "abcdefghjk");
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-ask", "idle");
+    fireEvent.click(screen.getByRole("button", { name: "ask seller" }));
+    const sheet = await screen.findByTestId("message-sheet-stub");
+    expect(page.messaging).toHaveBeenCalledWith("abcdefghjk");
+    expect(sheet).toHaveAttribute("data-choice", "public");
+    expect(sheet).toHaveAttribute("data-conversation", "c-1");
+    expect(page.reveal).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "sheet close" }));
+    await waitFor(() => expect(screen.queryByTestId("message-sheet-stub")).toBeNull());
+    fireEvent.click(screen.getByRole("button", { name: "ask seller" }));
+    expect(await screen.findByTestId("message-sheet-stub")).toHaveAttribute(
+      "data-choice",
+      "public",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "sheet close" }));
+    fireEvent.click(show());
+    expect(await screen.findByTestId("message-sheet-stub")).toBeInTheDocument();
+    expect(page.messaging).toHaveBeenCalledTimes(1);
+  });
+
+  it("ACT-17 a sheet Show contact opened first already knows: Ask seller opens it with Public question chosen and asks nothing uf:S2.46", async () => {
+    page.messaging.mockResolvedValue({
+      open: true,
+      own: false,
+      conversation: null,
+      awayUntil: null,
+      closed: false,
+    });
+    render(<AdPage />);
+    fireEvent.click(show());
+    expect(await screen.findByTestId("message-sheet-stub")).toHaveAttribute(
+      "data-choice",
+      "private",
+    );
+    fireEvent.click(screen.getByRole("button", { name: "sheet close" }));
+    fireEvent.click(screen.getByRole("button", { name: "ask seller" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("message-sheet-stub")).toHaveAttribute("data-choice", "public"),
+    );
+    expect(page.messaging).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    [
+      "a seller who takes no message now",
+      () => Promise.resolve({ open: false, own: false, conversation: null, closed: true }),
+      "closed",
+    ],
+    [
+      "the caller's own ad (a shop's member)",
+      () => Promise.resolve({ open: true, own: true, conversation: null, closed: false }),
+      "own",
+    ],
+    ["a failed ask", () => Promise.reject(new Error("door down")), "failed"],
+  ] as const)(
+    "ACT-18 Ask seller for %s opens no sheet and reveals nothing: the section is told, to say it beside the button uf:S2.46",
+    async (_what, answer, state) => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+      page.messaging.mockImplementation(answer);
+      render(<AdPage />);
+      fireEvent.click(screen.getByRole("button", { name: "ask seller" }));
+      await waitFor(() =>
+        expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-ask", state),
+      );
+      expect(screen.queryByTestId("message-sheet-stub")).toBeNull();
+      expect(page.reveal).not.toHaveBeenCalled();
+      expect(warn).toHaveBeenCalledTimes(state === "failed" ? 1 : 0);
+      warn.mockRestore();
+    },
+  );
+
+  it("ACT-19 no Ask seller for a signed-out visitor, for the owner, or where the document says the market's messages are off; with the key absent it is offered uf:S2.46", () => {
+    const base = page.doc as PublicListingDoc;
+    page.user = null;
+    const signedOut = render(<AdPage />);
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-ask", "none");
+    signedOut.unmount();
+    page.user = { id: "buyer" };
+    page.doc = { ...base, viewer: { owner: true, saved: false } };
+    const owner = render(<AdPage />);
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-ask", "none");
+    owner.unmount();
+    page.doc = { ...base, messaging: false };
+    const off = render(<AdPage />);
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-ask", "none");
+    off.unmount();
+    page.doc = { ...base, messaging: true };
+    render(<AdPage />);
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-ask", "idle");
   });
 });
