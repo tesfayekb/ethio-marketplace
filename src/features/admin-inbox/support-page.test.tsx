@@ -20,10 +20,21 @@ const state = vi.hoisted(() => ({
   guard: vi.fn(),
   permissions: [] as string[],
   error: null as unknown,
+  /** The site's languages, as the provider hands them. */
+  languages: [] as {
+    code: string;
+    name_en: string;
+    name_native: string;
+    rtl: boolean;
+    sort: number;
+  }[],
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
-  useI18n: () => ({ ...i18nStandIn((key) => ownValue(en, key), "en"), publicLanguages: [] }),
+  useI18n: () => ({
+    ...i18nStandIn((key) => ownValue(en, key), "en"),
+    publicLanguages: state.languages,
+  }),
   useStringsLayers: () => ({ state: "ready" }),
 }));
 vi.mock("@/features/admin/admin-context", () => ({

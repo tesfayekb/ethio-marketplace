@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { DOOR_PERMISSIONS } from "./door-permissions.generated";
+import { DOOR_PERMISSIONS, ROW_RESOURCE_DOORS } from "./door-permissions.generated";
 import { actsKeyOf, mayOpenPage } from "./route-acts";
 
 /**
@@ -32,5 +32,19 @@ describe("route acts (INC-1363)", () => {
     expect(mayOpenPage(`${enforce},categories:assets`, ["listings:view"])).toBe(false);
     // an act on an open route (no permission asked) opens the page for everyone, as useMayCall does
     expect(mayOpenPage(`${enforce},*`, [])).toBe(true);
+  });
+
+  // lovable-lx2 part 2a (decision C) — the Support page declares its reader, a row-resource door.
+  it("RAC-3 a row-resource act names every permission of its list, and the page opens for any one of them and for no other uf:A43.1", () => {
+    const key = actsKeyOf([{ acts: [{ door: "admin_cases" }] }]);
+    expect(key).toBe(ROW_RESOURCE_DOORS.admin_cases.join(","));
+    for (const one of ROW_RESOURCE_DOORS.admin_cases)
+      expect(mayOpenPage(key, [one]), one).toBe(true);
+    expect(mayOpenPage(key, ["admin_panel:access", "standing:view", "support:work"])).toBe(false);
+    expect(mayOpenPage(key, [])).toBe(false);
+    // With the row's resource named, that entry alone.
+    expect(actsKeyOf([{ acts: [{ door: "admin_cases", resource: "legal_requests" }] }])).toBe(
+      "legal_requests:view",
+    );
   });
 });

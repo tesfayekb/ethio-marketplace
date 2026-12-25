@@ -105,7 +105,9 @@ export function permissionOf(target: CallTarget): string | null {
     return ownValue(methods, target.method) ?? null;
   }
   if (isRowResourceDoor(target.door))
-    return rowResourceAsks(target.door, "resource" in target ? target.resource : undefined)[0] ?? "";
+    return (
+      rowResourceAsks(target.door, "resource" in target ? target.resource : undefined)[0] ?? ""
+    );
   return doorPermissionFor(target.door, "act" in target ? target.act : undefined);
 }
 

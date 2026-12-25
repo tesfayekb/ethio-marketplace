@@ -1,0 +1,56 @@
+import { describe, expect, it } from "vitest";
+
+import { conversationsSearch, decisionsSearch, reportsSearch, supportSearch } from "./inbox-search";
+
+const ID = "11111111-1111-4111-8111-111111111111";
+
+describe("the staff Inbox's addresses check shape alone (lovable-lx2 part 2a, decision B)", () => {
+  it("IBS-1 Support keeps a known desk, Closed, only mine and a case's UUID, and drops everything else", () => {
+    expect(supportSearch({})).toEqual({});
+    expect(supportSearch({ desk: "privacy", state: "closed", mine: true, case: ID })).toEqual({
+      desk: "privacy",
+      state: "closed",
+      mine: true,
+      case: ID,
+    });
+    expect(supportSearch({ mine: "true" })).toEqual({ mine: true });
+    expect(
+      supportSearch({ desk: "standing", state: "new", mine: "yes", case: "not-an-id", x: 1 }),
+    ).toEqual({});
+    expect(supportSearch({ desk: ["support"], case: `${ID}<script>` })).toEqual({});
+  });
+
+  it("IBS-2 Reports keeps a known kind and state and a case's UUID", () => {
+    expect(reportsSearch({ kind: "minor", state: "review", case: ID })).toEqual({
+      kind: "minor",
+      state: "review",
+      case: ID,
+    });
+    expect(reportsSearch({ kind: "freeze", state: "waiting", case: 7 })).toEqual({});
+  });
+
+  it("IBS-3 AI decisions keeps the view (People when absent), All and the checked choice", () => {
+    expect(decisionsSearch({})).toEqual({});
+    expect(decisionsSearch({ view: "messages", scope: "all", checked: "checked" })).toEqual({
+      view: "messages",
+      scope: "all",
+      checked: "checked",
+    });
+    expect(decisionsSearch({ view: "ads", checked: "all" })).toEqual({
+      view: "ads",
+      checked: "all",
+    });
+    expect(decisionsSearch({ view: "people", scope: "against", checked: "no" })).toEqual({});
+  });
+
+  it("IBS-4 Conversations keeps the conversation's, the case's and the person's UUID; a typed address or name never enters it", () => {
+    expect(conversationsSearch({ c: ID, case: ID, person: ID })).toEqual({
+      c: ID,
+      case: ID,
+      person: ID,
+    });
+    expect(
+      conversationsSearch({ c: "scratch@example.test", person: "Scratch P.", ad: "abcdefghjk" }),
+    ).toEqual({});
+  });
+});

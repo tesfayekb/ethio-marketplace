@@ -24,6 +24,8 @@ type Choice = Readonly<{
   does: MessageKey;
   /** The person's own words that show it are asked for (a new pause). */
   evidence?: true;
+  /** The label and the sentence name the track (`{track}`). */
+  tracked?: true;
 }>;
 
 /** The choices a case offers, by what it is about; a standing pause changes the under-18 pair. */
@@ -34,6 +36,7 @@ export function choicesOf(found: ReportDetail): readonly Choice[] {
         decision: "ban",
         label: "admin.inbox.reports.decide.ban",
         does: "admin.inbox.reports.does.ban",
+        tracked: true,
       },
       {
         decision: "suspend",
@@ -109,12 +112,14 @@ export function ReportDecide({ found, guard }: { found: ReportDetail; guard: Gua
   const [evidenceRefused, setEvidenceRefused] = useState(false);
   const choice = choices.find((one) => one.decision === chosen) ?? null;
   const track = found.track === null ? undefined : ownValue(TRACK_WORDS, found.track);
-  const words = (key: MessageKey) =>
-    tv(key, { track: track === undefined ? (found.track ?? "") : t(track) });
+  const trackName = track === undefined ? (found.track ?? "") : t(track);
+  /** A choice's words: the track's name filled in where the sentence names it. */
+  const words = (one: Choice, key: MessageKey) =>
+    one.tracked === true ? tv(key, { track: trackName }) : t(key);
   const options: AudienceOption<ReportDecision | "">[] = choices.map((one) => ({
     value: one.decision,
-    label: words(one.label),
-    help: words(one.does),
+    label: words(one, one.label),
+    help: words(one, one.does),
   }));
 
   const decide = async (reason: string) => {
@@ -182,8 +187,8 @@ export function ReportDecide({ found, guard }: { found: ReportDetail; guard: Gua
           testid="inbox-report-confirm"
           open
           limits={INBOX_LIMITS.reason}
-          title={words(choice.label)}
-          body={<p>{words(choice.does)}</p>}
+          title={words(choice, choice.label)}
+          body={<p>{words(choice, choice.does)}</p>}
           action={t("admin.inbox.reports.decideGo")}
           busy={busy}
           refusal={problem}

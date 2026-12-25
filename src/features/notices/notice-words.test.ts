@@ -234,7 +234,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     expect(noticeKindTells("later.event")).toBeNull();
     expect(noticeKindTells("toString")).toBeNull();
   });
-  it("NW-11 the staff kinds are the listed events for staff, in the list's order, and the member kinds are the rest; the staff switch is named for its channel", () => {
+  it("NW-11 the staff kinds are the listed events for staff, in the list's order, and the member kinds are the rest; the staff switch is named for its channel; a waiting case leads to its desk in the staff Inbox uf:A40.6", () => {
     expect(STAFF_NOTICE_KINDS.length).toBe(7);
     expect(WORDED_EVENTS.filter((event) => STAFF_NOTICE_KINDS.includes(event))).toEqual([
       ...STAFF_NOTICE_KINDS,

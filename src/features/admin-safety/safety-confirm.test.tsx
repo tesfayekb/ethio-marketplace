@@ -79,4 +79,68 @@ describe("SAF-C the reason-and-confirm piece", () => {
     draw(vi.fn(), vi.fn(), TITLE);
     expect((await screen.findByTestId("safety-test-confirm-problem")).textContent).toBe(TITLE);
   });
+
+  // lovable-lx2 part 2a (decision F) — an act whose door takes a reason of its own length.
+  it("SAF-C5 an act with its own limits says them, refuses a reason outside them before any call, and hands back one inside them; the area's 1 to 500 stays without them", async () => {
+    const onConfirm = vi.fn();
+    render(
+      <SafetyConfirm
+        testid="safety-test-confirm"
+        open
+        title={TITLE}
+        body={TITLE}
+        action={TITLE}
+        busy={false}
+        refusal={null}
+        limits={{ min: 10, max: 280 }}
+        onCancel={vi.fn()}
+        onConfirm={onConfirm}
+      />,
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Kept in the audit trail. 10 to 280 characters.");
+    const box = screen.getByTestId("safety-test-confirm-reason");
+    const go = screen.getByTestId("safety-test-confirm-go");
+    for (const bad of ["", "too short", "x".repeat(281)]) {
+      fireEvent.change(box, { target: { value: bad } });
+      fireEvent.click(go);
+      expect(screen.getByTestId("safety-test-confirm-reason-refusal")).toHaveTextContent(
+        "Write 10 to 280 characters.",
+      );
+      expect(box).toBeInvalid();
+    }
+    expect(onConfirm).not.toHaveBeenCalled();
+    fireEvent.change(box, { target: { value: "  exactly ten  " } });
+    expect(screen.queryByTestId("safety-test-confirm-reason-refusal")).toBeNull();
+    fireEvent.click(go);
+    expect(onConfirm).toHaveBeenCalledWith("exactly ten");
+  });
+
+  it("SAF-C6 a plain act draws the plain header and button; a dangerous one (the default) the red ones; the reason's label can be the act's own", async () => {
+    render(
+      <SafetyConfirm
+        testid="safety-test-confirm"
+        open
+        title={TITLE}
+        body={TITLE}
+        action={TITLE}
+        busy={false}
+        refusal={null}
+        tone="plain"
+        reasonLabel="Note"
+        onCancel={vi.fn()}
+        onConfirm={vi.fn()}
+      />,
+    );
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog.querySelector("[data-tone]")).toHaveAttribute("data-tone", "plain");
+    expect(screen.getByRole("textbox", { name: /Note/ })).toBeInTheDocument();
+    cleanup();
+    draw();
+    const red = await screen.findByRole("alertdialog");
+    expect(red.querySelector("[data-tone]")).toHaveAttribute("data-tone", "danger");
+    expect(
+      screen.getByRole("textbox", { name: new RegExp(word("admin.safety.confirm.reason")) }),
+    ).toBeInTheDocument();
+  });
 });

@@ -32,7 +32,7 @@ function returned(reason: string, detail?: string): unknown {
 const raised = (message: string) => readFailed({ message, code: "P0D01", details: "", hint: "" });
 
 describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
-  it("IBR-1 a letter desk's codes say their own words, from a returned refusal and from a raised one uf:A43.9", () => {
+  it("IRF-1 a letter desk's codes say their own words, from a returned refusal and from a raised one uf:A43.9", () => {
     const cases: [string, string][] = [
       ["caseTaken", "Someone else has this request. Ask them, or use Give to…"],
       ["caseClosed", "This request is closed."],
@@ -48,7 +48,7 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
       }
   });
 
-  it("IBR-2 a code's detail chooses its sentence: the person given to, a note, a letter; the bare code keeps the gate's uf:A43.9", () => {
+  it("IRF-2 a code's detail chooses its sentence: the person given to, a note, a letter; the bare code keeps the gate's uf:A43.9", () => {
     expect(inboxRefusal(returned("permissionDenied", "staff"), CASE_REFUSALS, t, "en").words).toBe(
       "This person can't work this desk in this country.",
     );
@@ -66,7 +66,7 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
     );
   });
 
-  it("IBR-3 a decision about oneself is refused in the words of the act it stands beside uf:A45.7 uf:A46.7", () => {
+  it("IRF-3 a decision about oneself is refused in the words of the act it stands beside uf:A45.7 uf:A46.7", () => {
     const own = returned("permissionDenied", "own");
     expect(
       inboxRefusal(own, DECISION_REFUSALS, t, "en", "admin.inbox.decisions.error.own").words,
@@ -80,7 +80,7 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
     );
   });
 
-  it("IBR-4 the decisions' and the reports' own codes, and a chained screening code the family's generic uf:A44.4 uf:A45.7", () => {
+  it("IRF-4 the decisions' and the reports' own codes, and a chained screening code the family's generic uf:A44.4 uf:A45.7", () => {
     expect(inboxRefusal(returned("severeStays"), DECISION_REFUSALS, t, "en").words).toBe(
       "A severe breach is not undone here. A person's appeal decides it.",
     );
@@ -98,7 +98,7 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
     expect(chained.words).toBe(t("common.error"));
   });
 
-  it("IBR-5 an approved answer that is gone, and its limits by the field uf:A47.4", () => {
+  it("IRF-5 an approved answer that is gone, and its limits by the field uf:A47.4", () => {
     expect(inboxRefusal(returned("unknownKey"), ANSWER_REFUSALS, t, "en").words).toBe(
       "This is no longer available.",
     );
@@ -110,7 +110,7 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
     );
   });
 
-  it("IBR-6 a failure that names no code draws the generic line and no code", () => {
+  it("IRF-6 a failure that names no code draws the generic line and no code", () => {
     const read = inboxRefusal(new Error("Failed to fetch"), CASE_REFUSALS, t, "en");
     expect(read.code).toBeNull();
     expect(read.words).toBe(t("common.error"));

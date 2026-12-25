@@ -1,8 +1,19 @@
 import { renderHook } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { DOOR_PERMISSIONS, ROUTE_PERMISSIONS } from "./door-permissions.generated";
-import { permissionOf, stepUpOf, useMayCall } from "./use-may-call";
+import {
+  DOOR_PERMISSIONS,
+  ROUTE_PERMISSIONS,
+  ROW_RESOURCE_DOORS,
+} from "./door-permissions.generated";
+import {
+  doorAsks,
+  isRowResourceDoor,
+  permissionOf,
+  permissionsOf,
+  stepUpOf,
+  useMayCall,
+} from "./use-may-call";
 import { usePermissions } from "./usePermissions";
 
 vi.mock("./usePermissions", () => ({ usePermissions: vi.fn() }));
@@ -84,5 +95,52 @@ describe("useMayCall (cursor-bundle-7c Part 3, INC-1281)", () => {
     const creator = renderHook(() => useMayCall()).result.current;
     expect(creator.mayCall({ door: "admin_upsert_attribute" })).toBe(true);
     expect(creator.mayCall({ door: "admin_upsert_attribute", act: "update" })).toBe(false);
+  });
+
+  // lovable-lx2 part 2a (decision C) — a door whose row names its resource asks any one of a list.
+  it("MAYC-7 doorAsks answers a permissioned door's one permission and a row-resource door's whole list, the manifest's", () => {
+    expect(doorAsks("admin_reorder_categories")).toEqual([
+      DOOR_PERMISSIONS.admin_reorder_categories.permission,
+    ]);
+    expect(doorAsks("admin_cases")).toEqual([...ROW_RESOURCE_DOORS.admin_cases]);
+    expect(isRowResourceDoor("admin_cases")).toBe(true);
+    expect(isRowResourceDoor("admin_case_counts")).toBe(false);
+    // A name every object carries is no door of the map.
+    expect(Object.hasOwn(ROW_RESOURCE_DOORS, "toString")).toBe(false);
+  });
+
+  it("MAYC-8 a row-resource door: any one of its list is enough; with the row's resource named, that resource's entry alone", () => {
+    expect(permissionsOf({ door: "admin_case_take" })).toEqual([
+      ...ROW_RESOURCE_DOORS.admin_case_take,
+    ]);
+    expect(permissionsOf({ door: "admin_case_take", resource: "privacy_requests" })).toEqual([
+      "privacy_requests:work",
+    ]);
+    // A resource the door has no entry for admits nobody.
+    expect(permissionsOf({ door: "admin_case_take", resource: "standing" })).toEqual([]);
+    expect(permissionsOf({ door: "admin_ai_decision_review", resource: "screening" })).toEqual([
+      "screening:decide",
+    ]);
+    answers(["privacy_requests:work"]);
+    const { mayCall } = renderHook(() => useMayCall()).result.current;
+    expect(mayCall({ door: "admin_case_take" })).toBe(true);
+    expect(mayCall({ door: "admin_case_take", resource: "privacy_requests" })).toBe(true);
+    expect(mayCall({ door: "admin_case_take", resource: "support" })).toBe(false);
+    expect(mayCall({ door: "admin_case_take", resource: "standing" })).toBe(false);
+    expect(mayCall({ door: "admin_cases" })).toBe(false);
+    answers([]);
+    expect(renderHook(() => useMayCall()).result.current.mayCall({ door: "admin_cases" })).toBe(
+      false,
+    );
+  });
+
+  it("MAYC-9 permissionOf stays one permission: a row-resource door answers its list's first entry (never looser than the door), and the empty string for a resource it has no entry for", () => {
+    expect(permissionOf({ door: "admin_cases" })).toBe(ROW_RESOURCE_DOORS.admin_cases[0]);
+    expect(permissionOf({ door: "admin_cases", resource: "support" })).toBe("support:view");
+    expect(permissionOf({ door: "admin_cases", resource: "standing" })).toBe("");
+    expect(permissionsOf({ route: "/api/feed", method: "GET" })).toBeNull();
+    expect(permissionsOf({ door: "admin_reorder_categories" })).toEqual([
+      DOOR_PERMISSIONS.admin_reorder_categories.permission,
+    ]);
   });
 });
