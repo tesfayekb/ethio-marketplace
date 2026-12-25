@@ -1,4 +1,18 @@
 export const enMember = {
+  "shop.messages.whose": "Whose messages",
+  "shop.messages.own": "My own ads",
+  "shop.messages.all": "All",
+  "shop.messages.nobody": "Nobody has it",
+  "shop.messages.mine": "With me",
+  "shop.messages.with": "With {name}",
+  "shop.messages.withYou": "With you",
+  "shop.messages.automatic": "Automatic answer",
+  "shop.messages.give": "Give to…",
+  "shop.messages.take": "Take it",
+  "shop.messages.noPerson": "Nobody",
+  "shop.messages.privacy": "Buyers see only the shop’s name.",
+  "shop.messages.noRight": "You cannot answer messages for this shop.",
+
   "shop.join.copy": "Copy code",
   "shop.title": "Shop",
   "head.shop.description": "Your shop and its people on ethio.com.",

@@ -1,3 +1,4 @@
+import type { SellerMessagesSearch } from "@/lib/shop-search";
 import type { ReactNode } from "react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
@@ -24,6 +25,8 @@ export function ConversationList({
   empty,
   to,
   current,
+  search,
+  moreError,
 }: {
   items: readonly ConversationRow[];
   next: string | null;
@@ -37,6 +40,8 @@ export function ConversationList({
   to: MessagesPath;
   /** The conversation that is open, or null. */
   current: string | null;
+  search?: SellerMessagesSearch;
+  moreError?: unknown;
 }) {
   const { t } = useI18n();
   if (error !== undefined)
@@ -55,9 +60,13 @@ export function ConversationList({
             row={row}
             to={to}
             current={row.conversation === current}
+            search={search}
           />
         ))}
       </ul>
+      {moreError === undefined ? null : (
+        <FailureNotice error={moreError} onRetry={onMore} testid="conversation-list-more-failed" />
+      )}
       {next === null ? null : (
         <Button
           variant="outline"

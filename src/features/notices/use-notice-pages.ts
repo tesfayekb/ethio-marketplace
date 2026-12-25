@@ -41,6 +41,7 @@ export function useNoticePages<T>(
   });
   const stamp = first.dataUpdatedAt;
   const [moreLoading, setMoreLoading] = useState(false);
+  const [moreFailure, setMoreFailure] = useState<{ stamp: number; error: unknown } | null>(null);
   const more = held.stamp === stamp ? held.pages : NO_PAGES;
   holding.current = more.length > 0;
   const last = more.length > 0 ? more[more.length - 1] : first.data;
@@ -48,12 +49,16 @@ export function useNoticePages<T>(
   const onMore = useCallback(() => {
     if (next === null || moreLoading) return;
     setMoreLoading(true);
+    setMoreFailure(null);
     read(next).then(
       (page) => {
         setHeld((now) => ({ stamp, pages: now.stamp === stamp ? [...now.pages, page] : [page] }));
         setMoreLoading(false);
       },
-      () => setMoreLoading(false),
+      (error: unknown) => {
+        setMoreFailure({ stamp, error });
+        setMoreLoading(false);
+      },
     );
   }, [next, moreLoading, read, stamp]);
   return {
@@ -67,5 +72,6 @@ export function useNoticePages<T>(
     onRetry: () => void first.refetch(),
     onMore,
     moreLoading,
+    moreError: moreFailure?.stamp === stamp ? moreFailure.error : undefined,
   };
 }

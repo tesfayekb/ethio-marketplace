@@ -16,6 +16,7 @@ vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key), "en"), language: "en" }),
 }));
+vi.mock("./shop-section", () => ({ ShopSection: () => null }));
 vi.mock("./notice-settings", () => ({
   NoticeSettings: ({ panel, quiet }: { panel: string; quiet?: boolean }) => (
     <div

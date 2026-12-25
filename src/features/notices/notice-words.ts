@@ -1,5 +1,6 @@
 import type { NoticePanel } from "@/config/panels.types";
 import { PUBLIC_ID_RE } from "@/features/ad-page/address";
+import type { SellerMessagesSearch } from "@/lib/shop-search";
 import type { MessageKey } from "@/i18n";
 import { NOTICE_EVENTS, type NoticeEvent } from "@/lib/notice-events";
 import { ownValue } from "@/lib/own-key";
@@ -46,12 +47,13 @@ type StaffPage =
 export type NoticePlace =
   | {
       to: "/my-listings/messages";
-      search: { view: "questions" } | { c?: string };
+      search: SellerMessagesSearch;
       label: MessageKey;
     }
   | { to: "/account/messages"; search: { c?: string }; label: MessageKey }
   | { to: "/account/requests"; search: { r?: string }; label: MessageKey }
   | { to: "/account"; label: MessageKey }
+  | { to: "/my-listings/shop"; label: MessageKey }
   | { to: "/l/$slug"; params: { slug: string }; label: MessageKey };
 
 export type NoticeLine = {
@@ -410,6 +412,17 @@ const ACCOUNT_PLACE: NoticePlace = { to: "/account", label: "notices.link.accoun
  * (notice-places.test.ts says why, event by event).
  */
 function memberPlace(event: string, facts: NoticeFacts): NoticePlace | undefined {
+  if (event === "shop.member_changed" || event === "shop.strike")
+    return { to: "/my-listings/shop", label: "shop.page.open" };
+  if (event === "messages.received_shop") {
+    const shop = idFact(facts, "shop"),
+      c = idFact(facts, "conversation");
+    return {
+      to: "/my-listings/messages",
+      search: { ...(shop === undefined ? {} : { shop }), ...(c === undefined ? {} : { c }) },
+      label: "messages.sheet.open",
+    };
+  }
   if (event === "cases.answered") {
     const r = idFact(facts, "case");
     return {

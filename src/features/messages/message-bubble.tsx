@@ -26,31 +26,37 @@ export function MessageBubble({
 }) {
   const { t, language } = useI18n();
   const removed = message.body === null;
+  const ourSide = message.mine || message.ours === true;
   return (
     <li
       data-testid="message"
-      data-mine={message.mine ? "true" : "false"}
+      data-mine={ourSide ? "true" : "false"}
       data-state={message.state}
-      className={cn("flex min-w-0 flex-col", message.mine ? "items-end" : "items-start")}
+      className={cn("flex min-w-0 flex-col", ourSide ? "items-end" : "items-start")}
     >
       <div
         className={cn(
           "max-w-[85%] min-w-0 rounded-lg px-3 py-2 text-sm",
-          message.mine ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
+          ourSide ? "bg-primary text-primary-foreground" : "bg-muted text-foreground",
           (removed || message.state === "hidden") && "opacity-70",
         )}
       >
+        {message.ours === true ? (
+          <p data-testid="message-member" className="mb-1 font-semibold">
+            {message.member ?? t("shop.messages.automatic")}
+          </p>
+        ) : null}
         {removed ? (
           <p className="italic">{t("messages.state.hidden")}</p>
         ) : (
           <p className="break-words whitespace-pre-wrap">{message.body}</p>
         )}
-        {message.at === null && !message.mine ? null : (
+        {message.at === null && !ourSide ? null : (
           <p className="mt-1 text-xs opacity-80">
             {message.at === null ? null : (
               <time dateTime={message.at}>{formatDate("dayTime", message.at, language)}</time>
             )}
-            {message.mine ? (
+            {ourSide ? (
               <span data-testid="message-state">
                 {" · "}
                 {t(stateKey(message, seenSeq))}
@@ -59,7 +65,7 @@ export function MessageBubble({
           </p>
         )}
       </div>
-      {message.warn === true && !message.mine ? (
+      {message.warn === true && !ourSide ? (
         // REQ-028 — the warning is joined to the risky message; only its receiver is given `warn`.
         <p
           role="note"

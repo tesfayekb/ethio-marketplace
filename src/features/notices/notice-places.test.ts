@@ -50,7 +50,9 @@ const TABLE: Readonly<Record<string, Row>> = {
     label: "Open conversation",
   },
   "messages.received_shop": {
-    none: "a shop's inbox is no page yet: the shops are part 3 of this lane",
+    facts: { shop: CASE, conversation: CONVERSATION },
+    place: { to: "/my-listings/messages", search: { shop: CASE, c: CONVERSATION } },
+    label: "Open conversation",
   },
   "messages.report_closed": {
     none: "a closed report has no page of its own: the sentence is the whole answer",
@@ -65,8 +67,8 @@ const TABLE: Readonly<Record<string, Row>> = {
     place: { to: "/my-listings/messages", search: { view: "questions" } },
     label: "See questions",
   },
-  "shop.member_changed": { none: "a shop's members are no page yet: the shops are part 3" },
-  "shop.strike": { none: "a shop's standing is no page yet: the shops are part 3" },
+  "shop.member_changed": { facts: {}, place: { to: "/my-listings/shop" }, label: "Open shop page" },
+  "shop.strike": { facts: {}, place: { to: "/my-listings/shop" }, label: "Open shop page" },
   "standing.limit": { facts: { listing: AD }, place: ACCOUNT, label: "Open account", ad: true },
   "standing.paused": { facts: {}, place: ACCOUNT, label: "Open account" },
   "standing.strike": { facts: { listing: AD }, place: ACCOUNT, label: "Open account", ad: true },
@@ -123,4 +125,22 @@ describe("where a member's notice leads (lovable-lx2 part 2b, INC-1746)", () => 
       });
     }
   });
+});
+
+it("SHP-N1 shop notices lead to their conversation or shop page uf:S22.9", () => {
+  expect(
+    noticeLine({
+      event: "messages.received_shop",
+      facts: { shop: CASE, conversation: CONVERSATION },
+    }).place,
+  ).toEqual({
+    to: "/my-listings/messages",
+    search: { shop: CASE, c: CONVERSATION },
+    label: "messages.sheet.open",
+  });
+  for (const event of ["shop.member_changed", "shop.strike"])
+    expect(noticeLine({ event, facts: {} }).place).toEqual({
+      to: "/my-listings/shop",
+      label: "shop.page.open",
+    });
 });

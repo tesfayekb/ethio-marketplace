@@ -422,3 +422,19 @@ A seller's held posting (INC-1751), after Publish, renewal, Resume or Reopen, sa
 or seller family's own words, or when the hold ends. Its one next step is Open account; it offers
 no Try again. Both a shell tail and a returned refusal's detail retain the end time. The staff's
 families are unchanged. The two new keys live in the base layer; their Amharic comes in ruling 2.
+
+### Shops share the one inbox
+
+Seller Messages reads `my_shops` once, offers its shops in the returned order and My own ads to
+non-owners, and uses the same inbox, row, conversation and composer. The shop list asks
+`shop_conversations` for all, unassigned or mine; the address carries `shop` and `who`. Archived
+is only a personal-inbox filter; archived shop rows in All are muted and named. The hand-over
+control reads members and calls `conversation_assign`, holding its returned name and refreshing
+the list. A departed reader is told and returned to an available inbox. Shop notices lead to this
+conversation or the Shop page. Our-side replies (`ours`) carry the member name, or Automatic
+answer; they cannot be reported or counted as incoming buyer messages. Buyers see no member names.
+
+The supplied search shape cannot encode a separate own-ads sentinel and also use absence for the
+first shop. Absence therefore selects own ads for non-owners, and the first shop for owners; an
+explicit shop id always selects that shop. The name-only assignee answer cannot prove identity:
+With you is used for the door's mine filter or an explicit Take it answer, never a name comparison.

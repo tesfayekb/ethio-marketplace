@@ -47,7 +47,9 @@ const INITIAL: ConversationPoll = {
 
 /** Where the next read starts: before my oldest message still waiting (its state may change), else after the last. */
 function afterOf(messages: readonly ConversationMessage[]): number {
-  const waiting = messages.find((message) => message.mine && message.state === "pending");
+  const waiting = messages.find(
+    (message) => (message.mine || message.ours === true) && message.state === "pending",
+  );
   if (waiting !== undefined) return waiting.seq - 1;
   return messages.at(-1)?.seq ?? 0;
 }
@@ -67,7 +69,11 @@ function merged(
 function newestOther(messages: readonly ConversationMessage[]): number {
   let newest = 0;
   for (const message of messages)
-    if (!message.mine && message.state === "delivered" && message.seq > newest)
+    if (
+      !(message.mine || message.ours === true) &&
+      message.state === "delivered" &&
+      message.seq > newest
+    )
       newest = message.seq;
   return newest;
 }

@@ -46,6 +46,13 @@ export function ShopActivityList({ shop }: { shop: string }) {
           })}
         </ul>
       )}
+      {list.moreError === undefined ? null : (
+        <FailureNotice
+          error={list.moreError}
+          onRetry={list.onMore}
+          testid="shop-activity-more-failed"
+        />
+      )}
       {list.next === null ? null : (
         <Button
           variant="outline"

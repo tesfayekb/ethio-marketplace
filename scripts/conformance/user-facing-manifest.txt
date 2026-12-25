@@ -511,6 +511,7 @@ S22.5 | - | No settings block on the page (INC-1658). Under the list in every st
 S22.6 | NRT-3,NRT-4 | Signed out: the sign-in return to /my-listings/notifications
 S22.7 | - | The link's read (INC-1666): the Seller Centre's link asks the settings door nothing, so it is drawn at once and has no read to fail and no failure line
 S22.8 | - | The notice of a question to answer (`questions.to_answer`): its sentence and `notice-row-place` "See questions", which opens the Questions view (/my-listings/messages?view=questions)
+S22.9 | - | Shop received-message, member-changed and strike notices lead to their shop conversation or page
 screen S23 | /my-listings/settings | Screen 23 — Seller settings: `src/routes/my-listings_.settings.tsx` (`requireSignedIn`) → notices/seller-settings-page.tsx (LS3B, INC-1658, DEC-702)
 S23.1 | - | Signed out: the sign-in return to /my-listings/settings; the page is drawn on the client, with the member strings, and asks not to be indexed
 S23.2 | - | The title "Seller settings" (`settings.seller`), the Guide `sellerSettings-guide`, the trail Home › Seller Centre › Seller settings, and the one current row `rail-item-ml-settings` "Seller settings" (never My listings above it, INC-1661)
@@ -553,6 +554,14 @@ S25.5 | - | Two views under the title `messages-views`, each a link: Messages an
 S25.6 | - | Questions `seller-questions` (`my_listing_questions`, 20 at a time): loading, a failed read with Retry, empty with `questions.empty` and `questions.emptyHelp`, the rows with the ad's title as the link to the ad, the asker's public name, the question as text and how long ago, and Show more for further pages
 S25.7 | - | Answer `question-row-answer` opens the one composer box with one choice under it, "Who sees the answer?": Public with its line (chosen at first) and Private with its line, and Send answer (`listing_question_answer`); sent in public the list says `questions.sentPublic`, sent in private `questions.sentPrivate` with Open conversation to the conversation the door named; the row leaves the list; a double tap sends once
 S25.8 | - | Each refused answer (ANSWER_REFUSALS): its sentence under the box, the words and the row kept, one next step (All messages, Open account, Set public name, View ad, Close, Try again; an owed acceptance goes to the acceptance screen); `nothingChanged` and `notYourListing`: the row leaves, the list reads itself again and says the sentence
+
+S25.9 | - | Whose messages: no shop, one shop and two choices, own ads for non-owner, address selection
+S25.10 | - | Shop All, Nobody has it and With me filters; empty and failed inbox, Retry and Show more
+S25.11 | - | Shop conversation row with nobody, you or another, and Archived
+S25.12 | - | Our-side messages by another hand and automatic answer are not reportable
+S25.13 | - | Hand-over Take it, another person and Nobody; returned name and refused assignment
+S25.14 | - | Removed while reading: explanation and first available choice
+S25.15 | - | Buyers see only the shop name under the composer when the shop has more than one person
 
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin

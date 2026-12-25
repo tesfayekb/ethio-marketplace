@@ -39,6 +39,10 @@ export type ConversationRow = Readonly<{
   lastMessageAt: string | null;
   unread: number;
   archived: boolean;
+  /** Shop-only first name; null when nobody has it. */
+  assignee?: string | null;
+  /** Proven by the shop’s mine filter, never inferred from a name. */
+  assignedToMe?: true;
   /** True when either person ended the conversation. */
   ended?: true;
 }>;
@@ -56,6 +60,9 @@ const STATES: readonly string[] = ["pending", "delivered", "hidden"];
 export type ConversationMessage = Readonly<{
   seq: number;
   mine: boolean;
+  /** Our side by another hand, given only to the shop’s seller side. */
+  ours?: true;
+  member?: string | null;
   body: string | null;
   state: MessageState;
   at: string | null;
@@ -129,6 +136,9 @@ const PAIR = "|";
 function conversationRow(raw: Raw, door: string): ConversationRow {
   const name = raw["other_name"];
   const at = raw["last_message_at"];
+  const assignee = raw["assignee"];
+  if (assignee !== undefined && assignee !== null && typeof assignee !== "string")
+    throw malformed(door);
   if (name !== null && typeof name !== "string") throw malformed(door);
   if (at !== null && typeof at !== "string") throw malformed(door);
   return {
@@ -139,6 +149,7 @@ function conversationRow(raw: Raw, door: string): ConversationRow {
     lastMessageAt: at,
     unread: count(raw["unread"], door),
     archived: flag(raw["archived"], door),
+    ...(assignee === undefined ? {} : { assignee }),
     ...(raw["ended"] === true ? { ended: true as const } : {}),
   };
 }
@@ -178,6 +189,57 @@ export async function readConversations(
   };
 }
 
+/** The same inbox rows and cursor, served by the shop’s one door. */
+export async function readShopConversations(
+  shop: string,
+  who?: "nobody" | "mine",
+  before: string | null = null,
+): Promise<ConversationPage> {
+  const door = "shop_conversations",
+    cut = before?.lastIndexOf(PAIR) ?? -1;
+  const { data, error } = await rpc(door, {
+    p_shop: shop,
+    p_filter: who === "nobody" ? "unassigned" : (who ?? "all"),
+    p_before: before === null || cut < 0 ? null : before.slice(0, cut),
+    p_before_id: before === null || cut < 0 ? null : before.slice(cut + 1),
+    p_limit: CONVERSATION_PAGE,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  const rows = answer["rows"];
+  if (!Array.isArray(rows)) throw malformed(door);
+  const items = rows.map((row) => ({
+    ...conversationRow(record(row, door), door),
+    ...(who === "mine" ? { assignedToMe: true as const } : {}),
+  }));
+  const last = items.at(-1);
+  return {
+    items,
+    next:
+      flag(answer["more"], door) && last !== undefined && last.lastMessageAt !== null
+        ? `${last.lastMessageAt}${PAIR}${last.conversation}`
+        : null,
+  };
+}
+/** Hand-over answers the new name; no member identity is inferred from its text. */
+export async function assignConversation(
+  conversation: string,
+  member: string | null,
+): Promise<string | null> {
+  const door = "conversation_assign";
+  const { data, error } = await rpc(door, { p_conversation: conversation, p_member: member });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  if (
+    answer["ok"] !== true ||
+    (answer["assignee"] !== null && typeof answer["assignee"] !== "string")
+  )
+    throw malformed(door);
+  return answer["assignee"];
+}
+
 function message(raw: Raw, door: string): ConversationMessage {
   const seq = count(raw["seq"], door);
   const state = stateOf(raw["state"], door);
@@ -188,6 +250,9 @@ function message(raw: Raw, door: string): ConversationMessage {
   return {
     seq,
     mine,
+    ...(raw["ours"] === true
+      ? { ours: true as const, member: raw["member"] === null ? null : text(raw["member"], door) }
+      : {}),
     body: raw["body"],
     state,
     at: text(raw["at"], door),

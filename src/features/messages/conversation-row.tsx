@@ -5,6 +5,8 @@ import { formatNumber } from "@/lib/format";
 import { relativeTime } from "@/lib/relative-time";
 import { cn } from "@/lib/utils";
 
+import type { SellerMessagesSearch } from "@/lib/shop-search";
+
 import type { ConversationRow } from "./messages-service";
 
 /** The two inboxes' pages: the row opens its conversation on its own panel's page. */
@@ -19,10 +21,12 @@ export function ConversationRowLink({
   row,
   to,
   current,
+  search,
 }: {
   row: ConversationRow;
   to: MessagesPath;
   current: boolean;
+  search?: SellerMessagesSearch;
 }) {
   const { t, tv, language } = useI18n();
   return (
@@ -33,13 +37,13 @@ export function ConversationRowLink({
     >
       <Link
         to={to}
-        search={{ c: row.conversation }}
+        search={{ ...search, c: row.conversation }}
         aria-current={current ? "true" : undefined}
         data-testid="conversation-row-link"
         className={cn(
           "grid min-h-11 grid-cols-[minmax(0,1fr)_auto] gap-x-3 rounded-md px-2 py-3 text-start outline-none hover:bg-muted focus-visible:ring-2 focus-visible:ring-ring",
           current && "bg-muted",
-          row.ended === true && "text-muted-foreground",
+          (row.ended === true || row.archived) && "text-muted-foreground",
         )}
       >
         <span className="min-w-0">
@@ -52,6 +56,18 @@ export function ConversationRowLink({
           >
             {row.title === "" ? t("messages.head.fallback") : row.title}
           </span>
+          {row.assignee === undefined ? null : (
+            <span data-testid="conversation-row-assignee" className="block text-sm">
+              {row.assignee === null
+                ? t("shop.messages.nobody")
+                : row.assignedToMe === true
+                  ? t("shop.messages.withYou")
+                  : tv("shop.messages.with", { name: row.assignee })}
+            </span>
+          )}
+          {row.assignee !== undefined && row.archived ? (
+            <span data-testid="conversation-row-archived">{t("messages.filter.archived")}</span>
+          ) : null}
           {row.otherName === null ? null : (
             <span
               data-testid="conversation-row-name"

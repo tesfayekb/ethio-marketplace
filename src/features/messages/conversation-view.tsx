@@ -1,5 +1,18 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Fragment, Suspense, useCallback, useRef, useState, type ReactNode } from "react";
+import {
+  Fragment,
+  Suspense,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
+
+import { useQuery } from "@tanstack/react-query";
+import { readShopMembers, SHOPS_KEY, type Shop } from "@/features/shops/shops-service";
+import type { SellerMessagesSearch } from "@/lib/shop-search";
+import { ConversationAssign } from "./conversation-assign";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { goneReading } from "@/components/shell/failure-reason";
@@ -66,6 +79,9 @@ export function ConversationView({
   listPath,
   role,
   onChanged,
+  shop,
+  search,
+  onShopMissing,
 }: {
   conversation: string;
   /** The inbox's loaded row of this conversation, or null when none holds it. */
@@ -75,11 +91,35 @@ export function ConversationView({
   role: ConversationRole;
   /** A message was sent or the conversation was marked seen: the inbox reads again. */
   onChanged: () => void;
+  shop?: Shop;
+  search?: SellerMessagesSearch;
+  onShopMissing?: () => void;
 }) {
   const { t, language } = useI18n();
   const navigate = useNavigate();
   const phone = useIsMobile();
   const poll = useConversationPoll(conversation, onChanged);
+  const members = useQuery({
+    queryKey: [...SHOPS_KEY, shop?.id, "members"],
+    queryFn: () => readShopMembers(shop?.id ?? ""),
+    enabled: shop !== undefined,
+    retry: false,
+  });
+  const checkedMembership = useRef<unknown>(undefined);
+  useEffect(() => {
+    if (poll.error === undefined) checkedMembership.current = undefined;
+    if (
+      shop !== undefined &&
+      checkedMembership.current !== poll.error &&
+      ["shopNotFound", "conversationNotFound", "permissionDenied"].includes(
+        refusalCode(poll.error) ?? "",
+      )
+    ) {
+      checkedMembership.current = poll.error;
+      onShopMissing?.();
+    }
+  }, [shop, poll.error, onShopMissing]);
+
   // The door's own head once a read gave it; the inbox's row until then.
   const head = poll.head ?? row;
   const refresh = poll.refresh;
@@ -174,7 +214,12 @@ export function ConversationView({
       </Link>
     );
   const allMessages = (
-    <Link to={listPath} data-testid="message-step-all" className={STEP_LINK}>
+    <Link
+      to={listPath}
+      search={search === undefined ? {} : { ...search, c: undefined }}
+      data-testid="message-step-all"
+      className={STEP_LINK}
+    >
       {t("messages.back")}
     </Link>
   );
@@ -236,7 +281,18 @@ export function ConversationView({
             </>
           )}
         </div>
-        <ConversationMenu actions={actions} phone={phone} onAction={onAction} />
+        <div className="space-y-2">
+          {shop === undefined ? null : (
+            <ConversationAssign
+              key={`${shop.id}-${conversation}`}
+              shop={shop.id}
+              conversation={conversation}
+              assignee={row?.assignee ?? null}
+              onChanged={onChanged}
+            />
+          )}
+          <ConversationMenu actions={actions} phone={phone} onAction={onAction} />
+        </div>
       </header>
       {archiveFailure === undefined ? null : (
         <ActionFailure
@@ -320,42 +376,49 @@ export function ConversationView({
                 : adLink("conversation-closed-ad", t("messages.head.viewAd"), STEP_LINK)}
             </p>
           ) : (
-            <MessageComposer
-              sending={sending}
-              enterSends={!phone}
-              failure={composerFailure}
-              onSend={send}
-              {...(role === "seller"
-                ? {
-                    tools: (put: (words: string) => void) => (
-                      <>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="touch"
-                          aria-haspopup="dialog"
-                          data-testid="saved-replies-open"
-                          onClick={() => {
-                            setPicker((n) => n + 1);
-                            setPickerOpen(true);
-                          }}
-                        >
-                          {t("messages.saved.open")}
-                        </Button>
-                        {picker > 0 ? (
-                          <Suspense fallback={null}>
-                            <LazySavedRepliesPicker
-                              open={pickerOpen}
-                              onOpenChange={setPickerOpen}
-                              onPick={put}
-                            />
-                          </Suspense>
-                        ) : null}
-                      </>
-                    ),
-                  }
-                : {})}
-            />
+            <>
+              <MessageComposer
+                sending={sending}
+                enterSends={!phone}
+                failure={composerFailure}
+                onSend={send}
+                {...(role === "seller"
+                  ? {
+                      tools: (put: (words: string) => void) => (
+                        <>
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="touch"
+                            aria-haspopup="dialog"
+                            data-testid="saved-replies-open"
+                            onClick={() => {
+                              setPicker((n) => n + 1);
+                              setPickerOpen(true);
+                            }}
+                          >
+                            {t("messages.saved.open")}
+                          </Button>
+                          {picker > 0 ? (
+                            <Suspense fallback={null}>
+                              <LazySavedRepliesPicker
+                                open={pickerOpen}
+                                onOpenChange={setPickerOpen}
+                                onPick={put}
+                              />
+                            </Suspense>
+                          ) : null}
+                        </>
+                      ),
+                    }
+                  : {})}
+              />
+              {shop !== undefined && (members.data?.length ?? 0) > 1 ? (
+                <p data-testid="shop-message-privacy" className="text-xs text-muted-foreground">
+                  {t("shop.messages.privacy")}
+                </p>
+              ) : null}
+            </>
           )}
         </>
       )}
