@@ -19,7 +19,9 @@ One mechanism for a server task that runs on a schedule (register row 72).
 - **The batch:** at most 20 `unchecked` names, least recently tried first (never tried first), then the oldest `since`.
 - **Asking:** each name goes through `aiCall("name_check")`. A switch that is off, or a spent budget, ends the run with that reason and marks nothing.
 - **Marking:** each answer is marked through `name_check_mark` for the exact text asked. A failed call is marked `unavailable`.
-- **Pausing:** 402 pauses the job with `credits`, 403 with `policy`, and a second 429 with `rate_limit`.
+- **Pausing:** 403 pauses the job with `policy`, and a second 429 with `rate_limit`. A 402 ends the run with
+  `credits` and stores no pause: the provider's own state holds the next runs at the gate and frees them once it is
+  paid (INC-1956).
 - **Time limit:** no new name starts after 40 s.
 - **Finishing:** the lease is released, and `job_run_finish` writes the counts once.
 

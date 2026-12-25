@@ -144,7 +144,8 @@ judge `AT_ONCE_MS` (3 s) inside the send route's 8 s race.
 gateway code changes: the state is kept from the call log.
 
 - **Stopped and back.** A trigger on `ai_calls` (real calls only, never a stand-in's) stops a provider on a
-  status in its `stop_statuses` (402) and brings it back on the next `ok` call, telling staff once each
+  status in its `stop_statuses` (402) and brings it back on the next `ok` call that began after the stop (one
+  already under way then changes nothing, INC-1957), telling staff once each
   (`staff.ai_provider_stopped`, `staff.ai_provider_back`).
 - **The gate.** While a provider is stopped, `ai_feature_gate` answers its features off with the reason
   `provider`. The job `ai-credit-review` opens a probe every 15 minutes: the probe features may then call

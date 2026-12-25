@@ -26,4 +26,6 @@ questions are those among its effective attribute links. A group is a top-level 
 `profiles`. Only `admin_seller_profile` reads it (the newest 20 rows).
 
 Neither table has a browser grant. Proofs: the migration
-`supabase/migrations/20261225024000_767bd9e0-1251-49f4-ac77-cfbcb0c2ee9c.sql`.
+`supabase/migrations/20261225024000_767bd9e0-1251-49f4-ac77-cfbcb0c2ee9c.sql`, and for the role questions'
+links (`seller_role_links` reads only the categories a role question is linked to and those under them,
+INC-1958) `supabase/migrations/20261225123257_a2457bc2-c8d2-4068-8dfd-188a1dcbd5c1.sql`.
