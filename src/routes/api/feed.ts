@@ -3,18 +3,17 @@ import { z } from "zod";
 
 import { DIALS } from "@/lib/dials";
 import { uuid } from "@/lib/schemas/primitives";
-import { cursor, encodeCursor } from "@/lib/schemas/cursor";
+import { cursor } from "@/lib/schemas/cursor";
 import { readFailed } from "@/lib/reader-failure";
 import { refusalCode } from "@/lib/refusal";
-import { clientError, ok, readFailure, serverError, upstreamUnavailable } from "@/server/answer";
+import { clientError, readFailure, serverError, upstreamUnavailable } from "@/server/answer";
 import { clientAddress, hashAddress } from "@/server/catalog-find.server";
 import { spend } from "@/server/dials";
 import { defineRoute, type RouteContext } from "@/server/route";
-import { errorText } from "@/lib/error-text";
-import { PHOTO_LINK_SECONDS, readAndSignPhotoLinks } from "@/server/media/links";
 import { log } from "@/server/log";
 
 import { badFindShape, FIND_PARAMS, findOf, findRefusal } from "./-find-query";
+import { pageAnswer, pageOf } from "./-page-answer";
 
 /**
  * Bundle 10 E2b — THE PUBLIC FEED'S READ DOOR.
@@ -54,16 +53,6 @@ const FeedQuery = z.object({
 });
 
 type FeedContext = RouteContext<unknown, unknown, z.infer<typeof FeedQuery>>;
-
-/** The page a reader answered, as far as this route reads it. */
-type Page = {
-  cards?: unknown;
-  levels?: unknown;
-  ladder?: unknown;
-  steps?: unknown;
-  next?: unknown;
-  find?: unknown;
-} | null;
 
 /** One page from the reader the request asks, or the route's own answer. */
 async function readPage(ctx: FeedContext, supabase: NonNullable<FeedContext["supabase"]>) {
@@ -110,21 +99,11 @@ async function readPage(ctx: FeedContext, supabase: NonNullable<FeedContext["sup
       findRefusal(refusalCode(error)) ?? readFailure(PATH, "feed read", readFailed(error, status))
     );
   }
-  const page = data as Page;
   // E3a.6 / F4 — an answer without data and without an error is a failure,
   // never an empty page.
-  if (
-    page === null ||
-    typeof page !== "object" ||
-    !Array.isArray(page.cards) ||
-    !Array.isArray(page.levels) ||
-    !Array.isArray(page.ladder) ||
-    !Array.isArray(page.steps) ||
-    (find !== null && (typeof page.find !== "object" || page.find === null))
-  ) {
-    return serverError(PATH, new Error(`${reader} returned no page`));
-  }
-  return { page: { ...page, cards: page.cards as unknown[] }, found: find !== null };
+  const page = pageOf(data, find !== null);
+  if (page === null) return serverError(PATH, new Error(`${reader} returned no page`));
+  return { page, found: find !== null };
 }
 
 async function handler(ctx: FeedContext): Promise<Response> {
@@ -133,45 +112,7 @@ async function handler(ctx: FeedContext): Promise<Response> {
   const read = await readPage(ctx, supabase);
   if (read instanceof Response) return read;
   const { page, found } = read;
-  // P-2 (c) c2a — the level rows' dictionary rides the answer once (DEC-351 §8).
-  const body: Record<string, unknown> = {
-    cards: page.cards,
-    levels: page.levels,
-    ladder: page.ladder,
-    steps: page.steps,
-    next: page.next === null || page.next === undefined ? null : encodeCursor(page.next),
-    ...(found ? { find: page.find } : {}),
-  };
-  // DEC-195 — the covers' card and thumb links ride INSIDE the answer, signed
-  // for a visitor exactly as /api/media/photo-links signs them (one shared
-  // reader-and-signer, the feed's own anonymous client), so the first page's
-  // cards ask no second request. A failed or empty signing never fails the
-  // feed: the cards answer without `coverLinks` (one [feed-links] line) and
-  // the client falls back to the request.
-  const coverIds = [
-    ...new Set(
-      (page.cards as { coverPhotoId?: unknown }[])
-        .map((card) => card.coverPhotoId)
-        .filter((id): id is string => typeof id === "string" && id !== ""),
-    ),
-  ];
-  if (coverIds.length > 0) {
-    try {
-      const links = await readAndSignPhotoLinks(supabase, coverIds, ["card", "thumb"]);
-      if (Object.keys(links).length > 0) {
-        body.coverLinks = links;
-        body.linksExpireIn = PHOTO_LINK_SECONDS;
-      } else {
-        log.error("[feed-links]", PATH, "signing answered no links");
-      }
-    } catch (linksError) {
-      log.error("[feed-links]", PATH, errorText(linksError));
-    }
-  }
-  return ok(body, {
-    cache: "public, max-age=60, stale-while-revalidate=300",
-    headers: { Vary: "Accept-Encoding" },
-  });
+  return pageAnswer(PATH, supabase, page, found ? { find: page.find } : {});
 }
 
 /** D234 S5 — the GET handler, also asked in-process by the server's first page (src/server/first-screen.ts). */

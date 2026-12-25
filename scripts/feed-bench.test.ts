@@ -8,7 +8,11 @@ import { SCRATCH_USER_DOMAIN } from "../e2e/helpers/scratch";
 import { capturedKeyAnswers, type AskKey } from "./e2e-migration-preflight";
 import {
   BATCH,
+  BENCH_WORDS,
   FIND_SHAPE_NAMES,
+  benchWordsOf,
+  findBarOf,
+  nearItsBar,
   GATE_WAIT_MINUTES,
   STAGING_REF,
   HOT,
@@ -427,6 +431,29 @@ describe("the find engine's shapes (cursor stage 5, contract 10)", () => {
     expect(findVerdict([slowCount])).toEqual(
       FIND_SHAPE_NAMES.slice(0, -1).map((name) => `NOT MEASURED: "${name}"`),
     );
+  });
+
+  it("FB-17 one title in 500 and one in 25 holds a search word, a search has the plan's bar of its own, and a shape within a tenth of its bar is named", () => {
+    const titles = Array.from({ length: 1000 }, (_, i) => benchWordsOf(i + 1));
+    const holding = (word: string) => titles.filter((title) => title.includes(word)).length;
+    expect([holding(BENCH_WORDS.rare), holding(BENCH_WORDS.some)]).toEqual([2, 40]);
+    expect(FIND_SHAPE_NAMES.filter((name) => findBarOf(name) === 150)).toEqual([
+      ...FIND_SHAPE_NAMES.filter((name) => name.startsWith("search")),
+      "count",
+    ]);
+    const at = (name: string, p95: number): ShapeResult => ({
+      name,
+      runs: 1,
+      p50: 1,
+      p95,
+      max: 1,
+      cards: 1,
+    });
+    expect(
+      [at("sort new", 90), at("sort new", 90.1), at("sort new", 100.1), at("count", 136)].map(
+        nearItsBar,
+      ),
+    ).toEqual([false, true, false, true]);
   });
 
   it("FB-16 every row answers the three properties and is priced a third each in three scratch currencies", () => {

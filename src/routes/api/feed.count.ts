@@ -9,12 +9,12 @@ import { clientError, ok, readFailure, serverError } from "@/server/answer";
 import { log } from "@/server/log";
 import { defineRoute, type RouteContext } from "@/server/route";
 
-import { badFindShape, FIND_PARAMS, findOf, findRefusal } from "./-find-query";
+import { badFindShape, FIND_PARAMS, findOf, findRefusal, WORDS } from "./-find-query";
 
 /**
  * Cursor stage 5 (C5A, contract 11)
  *
- *   GET /api/feed/count?category=<uuid>&place=<uuid>&<the feed's find parameters>
+ *   GET /api/feed/count?category=<uuid>&place=<uuid>&q=<words>&<the feed's find parameters>
  *     → { count, capped, place }
  *
  * `find_count` read by the service client under the address's `findCountAddress` dial: the panel
@@ -25,19 +25,21 @@ const PATH = "/api/feed/count";
 const CountQuery = z.object({
   category: uuid.optional(),
   place: uuid.optional(),
+  q: WORDS.optional(),
   ...FIND_PARAMS,
 });
 
 async function handler(
   ctx: RouteContext<unknown, unknown, z.infer<typeof CountQuery>>,
 ): Promise<Response> {
-  const { category, place } = ctx.query;
+  const { category, place, q } = ctx.query;
   const service = await ctx.service();
   const started = Date.now();
   const { data, error, status } = await service.rpc("find_count", {
     p_category_id: category ?? null,
     p_location_id: place ?? null,
-    p_find: findOf(ctx.query) ?? {},
+    // C5B — the words of a search are one filter more, so the panel's count holds on the results too
+    p_find: { ...findOf(ctx.query), ...(q === undefined ? {} : { q }) },
   } as never);
   const took = Date.now() - started;
   if (took > 5000) log.warn("[slow-rpc]", "find_count", took);

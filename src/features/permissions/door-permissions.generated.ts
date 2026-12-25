@@ -309,6 +309,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/public/mail-events": { POST: null },
   "/api/public/unsubscribe": { GET: null, POST: null },
   "/api/rates": { GET: null },
+  "/api/search": { GET: null },
   "/api/seller": { GET: null },
   "/api/translate": { GET: "translations:manage", POST: "translations:machine" },
   "/api/translate-test": { POST: "translations:manage" },

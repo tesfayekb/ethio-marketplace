@@ -110,9 +110,13 @@ export type ShapeName = (typeof SHAPE_NAMES)[number];
  */
 export const FIND_PAGE_TARGET_P95_MS = 100;
 export const FIND_COUNT_TARGET_P95_MS = 150;
-/** A find shape's bar: the count's, or a page's. */
-export const findBarOf = (name: string): number =>
-  name === "count" ? FIND_COUNT_TARGET_P95_MS : FIND_PAGE_TARGET_P95_MS;
+/** C5B — the plan's row "Search": the page of a search, best order or another, with a filter or none. */
+export const FIND_SEARCH_TARGET_P95_MS = 150;
+/** A find shape's bar: the count's, a search's, or a page's. */
+export const findBarOf = (name: string): number => {
+  if (name === "count") return FIND_COUNT_TARGET_P95_MS;
+  return name.startsWith("search") ? FIND_SEARCH_TARGET_P95_MS : FIND_PAGE_TARGET_P95_MS;
+};
 export const FIND_SHAPE_NAMES = [
   "one list filter",
   "three filters",
@@ -122,10 +126,27 @@ export const FIND_SHAPE_NAMES = [
   "sort new",
   "sort price low",
   "sort price high",
+  "search, a rare word",
+  "search, a word of thousands",
+  "search, a word every ad holds",
+  "search with a filter",
+  "search, newest",
   "no match",
   "count",
 ] as const;
 export type FindShapeName = (typeof FIND_SHAPE_NAMES)[number];
+
+/**
+ * Stage 5, lane C5B (contract 6) — the words the search shapes ask for, as the seeded titles hold them:
+ * one ad in 500, one in 25, and every ad ("bench" is of the bench's own prefix).
+ */
+export const BENCH_WORDS = { rare: "benchrare", some: "benchsome", every: "bench" } as const;
+export const benchWordsOf = (g: number): string =>
+  `${g % 500 === 0 ? ` ${BENCH_WORDS.rare}` : ""}${g % 25 === 0 ? ` ${BENCH_WORDS.some}` : ""}`;
+
+/** INC-1917 — a shape that met its bar with less than a tenth to spare, so noise could red the next run. */
+export const nearItsBar = (shape: ShapeResult): boolean =>
+  shape.p95 <= findBarOf(shape.name) && shape.p95 > findBarOf(shape.name) * 0.9;
 
 /** The find shapes' misses, one line each; empty when every shape met its bar and answered. */
 export function findVerdict(shapes: ShapeResult[]): string[] {
@@ -210,6 +231,12 @@ function findSection(shapes: ShapeResult[]): string[] {
     ...FIND_SHAPE_NAMES.filter((name) => !shapes.some((s) => s.name === name)).map(
       (name) => `- Not measured: "${name}"`,
     ),
+    ...shapes
+      .filter(nearItsBar)
+      .map(
+        (s) =>
+          `- Near its bar: "${s.name}" p95 ${s.p95.toFixed(2)} ms of ${findBarOf(s.name)} ms (INC-1917)`,
+      ),
     "- The find shapes are timed inside the database by find_bench, as feed_bench times feed_page.",
   ];
 }
@@ -677,7 +704,7 @@ export async function seedBench(
     location_id: loc,
     tier: tierOf(g),
     published_at: new Date(now - minutesAgo * 60000).toISOString(),
-    title: `${P}-${g}`,
+    title: `${P}-${g}${benchWordsOf(g)}`,
     description: "e2e bench listing",
     status: "active",
     home_country_code: market,
@@ -714,6 +741,11 @@ export async function seedBench(
   must(
     await db.rpc("facet_sizes_rebuild", { p_only: Object.values(facts.keys) }),
     "count bench facets",
+  );
+  // and the words the search shapes ask for
+  must(
+    await db.rpc("search_terms_rebuild", { p_only: Object.values(BENCH_WORDS) }),
+    "count bench words",
   );
   progress.seedSeconds = (Date.now() - progress.seedStart) / 1000;
   return { anchor, tops, leaves, cities, emptyCity, facts };
@@ -801,6 +833,11 @@ function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string 
     "sort new": [null, null, { sort: "new" }],
     "sort price low": [null, null, { sort: "price_asc" }],
     "sort price high": [null, null, { sort: "price_desc" }],
+    "search, a rare word": [null, null, { q: BENCH_WORDS.rare }],
+    "search, a word of thousands": [null, null, { q: BENCH_WORDS.some }],
+    "search, a word every ad holds": [null, null, { q: BENCH_WORDS.every }],
+    "search with a filter": [top, anchor, { q: BENCH_WORDS.some, f: [list] }],
+    "search, newest": [null, null, { q: BENCH_WORDS.every, sort: "new" }],
     "no match": [top, anchor, { f: [{ k: pick, v: PICK_UNANSWERED }] }],
     count: [null, null, { f: [list] }],
   };

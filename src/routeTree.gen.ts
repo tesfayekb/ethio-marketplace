@@ -56,6 +56,7 @@ import { Route as ApiFeedRouteImport } from './routes/api/feed'
 import { Route as ApiGeoRouteImport } from './routes/api/geo'
 import { Route as ApiLocationsRouteImport } from './routes/api/locations'
 import { Route as ApiRatesRouteImport } from './routes/api/rates'
+import { Route as ApiSearchRouteImport } from './routes/api/search'
 import { Route as ApiSellerRouteImport } from './routes/api/seller'
 import { Route as ApiTranslateRouteImport } from './routes/api/translate'
 import { Route as ApiTranslateTestRouteImport } from './routes/api/translate-test'
@@ -368,6 +369,11 @@ const ApiLocationsRoute = ApiLocationsRouteImport.update({
 const ApiRatesRoute = ApiRatesRouteImport.update({
   id: '/api/rates',
   path: '/api/rates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSearchRoute = ApiSearchRouteImport.update({
+  id: '/api/search',
+  path: '/api/search',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiSellerRoute = ApiSellerRouteImport.update({
@@ -817,6 +823,7 @@ export interface FileRoutesByFullPath {
   '/api/geo': typeof ApiGeoRouteWithChildren
   '/api/locations': typeof ApiLocationsRouteWithChildren
   '/api/rates': typeof ApiRatesRoute
+  '/api/search': typeof ApiSearchRoute
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/translate-test': typeof ApiTranslateTestRoute
@@ -943,6 +950,7 @@ export interface FileRoutesByTo {
   '/api/geo': typeof ApiGeoRouteWithChildren
   '/api/locations': typeof ApiLocationsRouteWithChildren
   '/api/rates': typeof ApiRatesRoute
+  '/api/search': typeof ApiSearchRoute
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/translate-test': typeof ApiTranslateTestRoute
@@ -1071,6 +1079,7 @@ export interface FileRoutesById {
   '/api/geo': typeof ApiGeoRouteWithChildren
   '/api/locations': typeof ApiLocationsRouteWithChildren
   '/api/rates': typeof ApiRatesRoute
+  '/api/search': typeof ApiSearchRoute
   '/api/seller': typeof ApiSellerRoute
   '/api/translate': typeof ApiTranslateRoute
   '/api/translate-test': typeof ApiTranslateTestRoute
@@ -1200,6 +1209,7 @@ export interface FileRouteTypes {
     | '/api/geo'
     | '/api/locations'
     | '/api/rates'
+    | '/api/search'
     | '/api/seller'
     | '/api/translate'
     | '/api/translate-test'
@@ -1326,6 +1336,7 @@ export interface FileRouteTypes {
     | '/api/geo'
     | '/api/locations'
     | '/api/rates'
+    | '/api/search'
     | '/api/seller'
     | '/api/translate'
     | '/api/translate-test'
@@ -1453,6 +1464,7 @@ export interface FileRouteTypes {
     | '/api/geo'
     | '/api/locations'
     | '/api/rates'
+    | '/api/search'
     | '/api/seller'
     | '/api/translate'
     | '/api/translate-test'
@@ -1559,6 +1571,7 @@ export interface RootRouteChildren {
   ApiGeoRoute: typeof ApiGeoRouteWithChildren
   ApiLocationsRoute: typeof ApiLocationsRouteWithChildren
   ApiRatesRoute: typeof ApiRatesRoute
+  ApiSearchRoute: typeof ApiSearchRoute
   ApiSellerRoute: typeof ApiSellerRoute
   ApiTranslateRoute: typeof ApiTranslateRoute
   ApiTranslateTestRoute: typeof ApiTranslateTestRoute
@@ -1943,6 +1956,13 @@ declare module '@tanstack/react-router' {
       path: '/api/rates'
       fullPath: '/api/rates'
       preLoaderRoute: typeof ApiRatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/search': {
+      id: '/api/search'
+      path: '/api/search'
+      fullPath: '/api/search'
+      preLoaderRoute: typeof ApiSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/seller': {
@@ -2660,6 +2680,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiGeoRoute: ApiGeoRouteWithChildren,
   ApiLocationsRoute: ApiLocationsRouteWithChildren,
   ApiRatesRoute: ApiRatesRoute,
+  ApiSearchRoute: ApiSearchRoute,
   ApiSellerRoute: ApiSellerRoute,
   ApiTranslateRoute: ApiTranslateRoute,
   ApiTranslateTestRoute: ApiTranslateTestRoute,
