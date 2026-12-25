@@ -175,7 +175,7 @@ export function ContactForm({
 
   const notSent = sent?.road === "visitor" && failure === undefined;
   const composerFailure = ((): ComposerFailure | null => {
-    if (notSent) return { words: t("contact.mail.notSent"), retry: true, step: null };
+    if (notSent) return { words: t("contact.mail.notSent"), retry: notSent, step: null };
     if (failure === undefined) return null;
     const refusal = contactRefusal(failure);
     return {

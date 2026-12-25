@@ -54,10 +54,6 @@ vi.mock("@/features/messages/messages-service", async (original) => ({
   ...(await original<typeof import("@/features/messages/messages-service")>()),
   newClientId: () => `client-${(ids.n += 1)}`,
 }));
-// The form arrives on its own chunk in the app; here it is drawn at once.
-vi.mock("./contact-form-lazy", async () => ({
-  LazyContactForm: (await import("./contact-form")).ContactForm,
-}));
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell }));
 vi.mock("@/components/shell/location-data", () => ({ useOpenMarkets: () => markets }));
 vi.mock("@/components/shell/page-guide", () => ({ PageGuide: () => null }));

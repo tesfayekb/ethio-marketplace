@@ -1,5 +1,3 @@
-import { Suspense } from "react";
-
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { useShell } from "@/components/shell-context";
@@ -9,15 +7,17 @@ import { useI18n } from "@/i18n";
 import type { ContactAbout } from "@/lib/contact-search";
 
 import { CommonQuestions } from "./common-questions";
-import { LazyContactForm } from "./contact-form-lazy";
+import { ContactForm } from "./contact-form";
 
 /** The page's Guide: the common questions, then the form; texts under `contact.guide.*`. */
 const GUIDE: BlockGuideSpec = { prefix: "contact", next: { to: "/" } };
 const GUIDE_PARTS: readonly GuidePart[] = [{ key: "questions" }, { key: "form" }];
 
 /**
- * lovable-lx2 part 2b — CONTACT, public: the common questions first, then "Write to us". The form
- * arrives on its own chunk once the page knows who reads it: a signed-in person writes a request
+ * lovable-lx2 part 2b — CONTACT, public: the common questions first, then "Write to us". The page is
+ * the route's own chunk (the route file's component is split from the entry), and the form with it:
+ * a part fetched after the first paint would need a box held for it (INC-940), and the form's height
+ * differs by reader. It is drawn once the page knows who reads it: a signed-in person writes a request
  * and reads the answer in My requests; a visitor leaves the address we answer to.
  */
 export function ContactPage({ about }: { about?: ContactAbout }) {
@@ -40,14 +40,12 @@ export function ContactPage({ about }: { about?: ContactAbout }) {
           {authLoading ? (
             waiting
           ) : (
-            <Suspense fallback={waiting}>
-              <LazyContactForm
-                // A person who signs in or out here starts the form afresh, on their own road.
-                key={user === null ? "signedOut" : "signedIn"}
-                viewer={user === null ? "signedOut" : "signedIn"}
-                about={about}
-              />
-            </Suspense>
+            <ContactForm
+              // A person who signs in or out here starts the form afresh, on their own road.
+              key={user === null ? "signedOut" : "signedIn"}
+              viewer={user === null ? "signedOut" : "signedIn"}
+              about={about}
+            />
           )}
         </div>
       </section>

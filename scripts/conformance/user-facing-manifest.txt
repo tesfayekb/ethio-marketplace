@@ -468,7 +468,7 @@ S20.2 | WFR-1,WFR-4 | `whyRefused.title`, `whyRefused.intro`; the rules under `w
 S20.3 | WFR-5 | A code with no words: `screening.reason.general` and no fix line; a severe code is never drawn
 S20.4 | WFR-6 | An empty answer `why-refused-empty` says so and keeps the seller's next steps
 S20.5 | WFR-2 | A malformed answer is a failed read, never an empty list
-screen S26 | /contact | Screen 26 — Contact: `src/routes/contact.tsx` (public, indexed, `?about=`) → contact/contact-page.tsx, common-questions.tsx and, on its own chunk, contact-form.tsx (lovable-lx2 part 2b)
+screen S26 | /contact | Screen 26 — Contact: `src/routes/contact.tsx` (public, indexed, `?about=`) → contact/contact-page.tsx, common-questions.tsx and contact-form.tsx (lovable-lx2 part 2b)
 S26.1 | - | The common questions `contact-questions` first (`help_answers` in the reader's language): each `contact-question` opens in place with its answer as plain text; none: the block is not drawn; a failed read: its line `contact-questions-failed` with Retry, and the form under it stays usable
 S26.2 | - | Write to us, signed in: "What is it about?" `contact-about` with A question or a problem (chosen at first), My personal data and A place is missing; `?about=privacy` and `?about=place` start on their choice; the subject and the message go to `case_open` under one client id; no address is asked; while the session is read the form waits
 S26.3 | - | A place is missing: a country from the site's markets `contact-country` and the place's name `contact-place`, each refused in its own box before any call, sent as the request's facts
