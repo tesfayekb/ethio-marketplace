@@ -30,7 +30,7 @@ type StaffPage =
 
 /**
  * lovable-lx2 part 1 — a place a member's row leads to by the place's own words, where no ad's
- * title can carry the link: `my_notices` answers `listing` null for the two question events (their
+ * title can carry the link: the panel doors answer `listing` null for the two question events (their
  * fact is the ad's public id, and an answer's reader does not own the ad). The questions that wait
  * for an answer, and the ad a published answer stands under.
  */
@@ -387,7 +387,8 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
   const plain = ownValue(PLAIN, event);
   if (plain !== undefined) {
     const place = questionPlace(event, facts);
-    return place === undefined ? withLink(plain, adLink(facts)) : { key: plain, place };
+    const line = withLink(plain, adLink(facts));
+    return place === undefined ? line : { ...line, place };
   }
   if (event === "listing.person_decision") {
     const key = ownValue(BY_DECISION, facts["decision"] ?? "");
