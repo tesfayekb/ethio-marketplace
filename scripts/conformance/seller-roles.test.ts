@@ -52,8 +52,9 @@ const COMPARISONS = new Set([
   ts.SyntaxKind.ExclamationEqualsEqualsToken,
 ]);
 
-export function writerFindings(files: ReadonlyArray<MigrationText>): Finding[] {
-  return [...functionTextsOf(files)]
+/** `bodies` are `functionTextsOf`'s newest bodies, read once by the caller: a tree pass is slow. */
+export function writerFindings(bodies: ReadonlyMap<string, string>): Finding[] {
+  return [...bodies]
     .filter(([fn, body]) => WRITE.test(body) && !WRITERS.includes(fn))
     .map(([fn]) => ({
       file: "supabase/migrations",
@@ -62,8 +63,8 @@ export function writerFindings(files: ReadonlyArray<MigrationText>): Finding[] {
     }));
 }
 
-export function sqlPatternFindings(files: ReadonlyArray<MigrationText>): Finding[] {
-  return [...functionTextsOf(files)]
+export function sqlPatternFindings(bodies: ReadonlyMap<string, string>): Finding[] {
+  return [...bodies]
     .filter(([fn, body]) => fn !== DEFINITION && SQL_FORMS.some((form) => form.test(body)))
     .map(([fn]) => ({
       file: "supabase/migrations",
@@ -113,24 +114,27 @@ const migrations = (): MigrationText[] =>
     sql: readFileSync(file, "utf8"),
   }));
 
-const plantedFunction = (name: string, body: string): MigrationText => ({
-  file: "supabase/migrations/29990101000000_planted.sql",
-  sql: `CREATE FUNCTION public.${name}() RETURNS void LANGUAGE plpgsql AS $$\nBEGIN\n${body}\nEND $$;\n`,
-});
+/** A planted function's body as the reader answers it, read from its own file alone. */
+const planted = (name: string, body: string): Map<string, string> =>
+  functionTextsOf([
+    {
+      file: "supabase/migrations/29990101000000_planted.sql",
+      sql: `CREATE FUNCTION public.${name}() RETURNS void LANGUAGE plpgsql AS $$\nBEGIN\n${body}\nEND $$;\n`,
+    },
+  ]);
 
 describe("a seller's usual role and the role questions (cursor-stage2-scr)", () => {
   it(
     "CF-SUR-1 only the trigger and the seller's door write a usual role; a planted third writer fails",
     () => {
-      const files = migrations();
-      expect(report(writerFindings(files))).toBe("");
-      const bodies = functionTextsOf(files);
+      const bodies = functionTextsOf(migrations());
+      expect(report(writerFindings(bodies))).toBe("");
       for (const fn of WRITERS) expect(bodies.get(fn) ?? "").toMatch(WRITE);
-      const planted = plantedFunction(
+      const third = planted(
         "planted_writer",
         "  INSERT INTO public.seller_usual_roles (user_id) VALUES (NULL);",
       );
-      expect(writerFindings([...files, planted]).map((f) => f.what)).toEqual([
+      expect(writerFindings(third).map((f) => f.what)).toEqual([
         "planted_writer writes seller_usual_roles",
       ]);
     },
@@ -140,9 +144,9 @@ describe("a seller's usual role and the role questions (cursor-stage2-scr)", () 
   it(
     "CF-SUR-2 one helper says which keys are role questions; a planted second pattern fails",
     () => {
-      const files = migrations();
-      expect(report(sqlPatternFindings(files))).toBe("");
-      expect(functionTextsOf(files).get(DEFINITION) ?? "").toMatch(NAMES);
+      const bodies = functionTextsOf(migrations());
+      expect(report(sqlPatternFindings(bodies))).toBe("");
+      expect(bodies.get(DEFINITION) ?? "").toMatch(NAMES);
       expect(
         report(walkFiles(["src"], { ext: ["ts", "tsx"] }).flatMap((f) => sourcePatternFindings(f))),
       ).toBe("");
@@ -153,9 +157,7 @@ describe("a seller's usual role and the role questions (cursor-stage2-scr)", () 
         "  PERFORM 1 FROM public.attributes a WHERE a.attr_key IN ('unit', 'provider_type');",
         "  PERFORM 1 FROM public.attributes a WHERE a.attr_key LIKE 'listed_by%';",
       ])
-        expect(
-          sqlPatternFindings([...files, plantedFunction("planted_pattern", body)]),
-        ).toHaveLength(1);
+        expect(sqlPatternFindings(planted("planted_pattern", body))).toHaveLength(1);
       for (const code of [
         'const yes = key === "listed_by";',
         "const yes = /^provider_type(-|$)/.test(key);",
