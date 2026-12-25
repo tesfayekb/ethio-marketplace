@@ -12,7 +12,7 @@ import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-part
 import { useI18n, type MessageKey } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { messageLength, REPORT_NOTE_MAX } from "@/lib/message-limits";
-import { readRefusal, refusalCode } from "@/lib/refusal";
+import { readRefusal, refusalCode, type RefusalFamily } from "@/lib/refusal";
 import { cn } from "@/lib/utils";
 
 import { ActionFailure } from "./action-failure";
@@ -26,6 +26,9 @@ import {
 } from "./messages-service";
 import { reportable } from "./reportable";
 import { REPORT_NOTE_REFUSAL, REPORT_REFUSALS } from "./safety-refusals";
+
+/** The note's own limit, worded for the Field's refusal. */
+const BAD_NOTE: RefusalFamily = { words: { badValue: REPORT_NOTE_REFUSAL } };
 
 const REASON_KEY: Readonly<Record<ReportReason, MessageKey>> = {
   scam: "messages.report.reason.scam",
@@ -237,18 +240,12 @@ export function ReportMessageDialog({
                   field="note"
                   label={t("messages.report.note")}
                   required={false}
-                  refusal={null}
-                  hint={
-                    noteTooLong || noteRefused ? (
-                      <p
-                        role="alert"
-                        data-testid="message-report-note-refused"
-                        className="text-sm text-destructive"
-                      >
-                        {t(REPORT_NOTE_REFUSAL)}
-                      </p>
-                    ) : null
+                  // INC-1744 — the note's limit is the box's own refusal.
+                  refusal={
+                    noteTooLong || noteRefused ? { field: "note", reason: "badValue" } : null
                   }
+                  family={BAD_NOTE}
+                  refusalTestId="message-report-note-refused"
                 >
                   {(field) => (
                     <Textarea

@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import { useRef, useState, type ReactNode } from "react";
+import { useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { canonicalSegment } from "@/features/ad-page/address";
@@ -13,12 +13,10 @@ import { AudienceChoice, type AudienceOption } from "./audience-choice";
 import { MessageComposer, type ComposerFailure } from "./message-composer";
 import { answerQuestion, type QuestionRow as Question } from "./messages-service";
 import { answerRefusal } from "./question-refusals";
+import { SendStep } from "./send-step";
 
 /** Who sees the seller's answer: everyone under the ad, or the buyer alone as a message. */
 type AnswerChoice = "public" | "private";
-
-const STEP_LINK =
-  "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4";
 
 /**
  * lovable-lx2 part 1 (DEC-672) — ONE QUESTION TO ANSWER: the ad's title as the link to the ad, the
@@ -72,38 +70,22 @@ export function QuestionRow({
   const composerFailure = ((): ComposerFailure | null => {
     if (failure === undefined) return null;
     const refusal = answerRefusal(failure);
-    const step: ReactNode =
-      refusal.step === "notifications" ? (
-        <Link to="/account/notifications" data-testid="question-step-notices" className={STEP_LINK}>
-          {t("nav.notifications")}
-        </Link>
-      ) : refusal.step === "setName" ? (
-        <Link to="/settings" data-testid="question-step-name" className={STEP_LINK}>
-          {t("messages.refused.setName")}
-        </Link>
-      ) : refusal.step === "allMessages" ? (
-        <Link to="/my-listings/messages" data-testid="question-step-all" className={STEP_LINK}>
-          {t("messages.back")}
-        </Link>
-      ) : refusal.step === "viewAd" ? (
-        <Link to="/l/$slug" params={ad} data-testid="question-step-ad" className={STEP_LINK}>
-          {t("messages.head.viewAd")}
-        </Link>
-      ) : refusal.step === "leave" ? (
+    const step = (
+      <SendStep
+        step={refusal.step}
+        prefix="question"
+        list="/my-listings/messages"
+        ad={ad}
         // Nothing here can work any more: the one step is to close the box.
-        <Button
-          type="button"
-          variant="outline"
-          size="touch"
-          data-testid="question-step-close"
-          onClick={() => {
+        leave={{
+          testid: "question-step-close",
+          run: () => {
             setFailure(undefined);
             setOpen(false);
-          }}
-        >
-          {t("common.close")}
-        </Button>
-      ) : null;
+          },
+        }}
+      />
+    );
     return { words: refusal.words(t, language), retry: refusal.step === "retry", step };
   })();
 

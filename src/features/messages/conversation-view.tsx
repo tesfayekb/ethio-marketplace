@@ -33,6 +33,7 @@ import {
 } from "./safety-dialogs-lazy";
 import { reportable } from "./reportable";
 import { ARCHIVE_REFUSALS } from "./safety-refusals";
+import { SendStep } from "./send-step";
 import { useConversationPoll } from "./use-conversation-poll";
 
 /** A dialog the menu opened; `n` keys a fresh mount for each opening. */
@@ -181,20 +182,15 @@ export function ConversationView({
   const composerFailure = ((): ComposerFailure | null => {
     if (failure === undefined) return null;
     const refusal = sendRefusal(failure);
-    const step =
-      refusal.step === "notifications" ? (
-        <Link to="/account/notifications" data-testid="message-step-notices" className={STEP_LINK}>
-          {t("nav.notifications")}
-        </Link>
-      ) : refusal.step === "setName" ? (
-        <Link to="/settings" data-testid="message-step-name" className={STEP_LINK}>
-          {t("messages.refused.setName")}
-        </Link>
-      ) : refusal.step === "allMessages" || refusal.step === "leave" ? (
-        allMessages
-      ) : refusal.step === "viewAd" ? (
-        adLink("message-step-ad", t("messages.head.viewAd"), STEP_LINK)
-      ) : null;
+    const step = (
+      // A conversation has no box to close: where nothing here can work, the way back to its list.
+      <SendStep
+        step={refusal.step}
+        prefix="message"
+        list={listPath}
+        ad={head === null ? null : { slug: canonicalSegment(head.title, head.listing) }}
+      />
+    );
     return { words: refusal.words(t, language), retry: refusal.step === "retry", step };
   })();
 

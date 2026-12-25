@@ -20,13 +20,16 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 import { formatNumber } from "@/lib/format";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
-import { readRefusal, refusalCode } from "@/lib/refusal";
+import { readRefusal, refusalCode, type RefusalFamily } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { ActionFailure } from "./action-failure";
 import { SELLER_TOOLS_KEY } from "./message-keys";
 import { deleteReply, readSellerTools, saveReply, type SavedReply } from "./messages-service";
 import { SAVED_REPLY_REFUSALS } from "./safety-refusals";
+
+/** The box's own limit, worded for the Field's refusal. */
+const TOO_LONG: RefusalFamily = { words: { badValue: "savedReplies.refused.badText" } };
 
 /** The reply being written: a new one (`reply` null) or one of the seller's own. */
 type Draft = Readonly<{ reply: string | null; words: string }>;
@@ -120,18 +123,11 @@ export function SavedRepliesSection() {
           label={t("savedReplies.label")}
           required={true}
           marked={false}
-          refusal={null}
-          hint={
-            tooLong ? (
-              <p
-                role="alert"
-                data-testid="saved-reply-too-long"
-                className="text-sm text-destructive"
-              >
-                {tv("savedReplies.refused.badText", { max: MESSAGE_TEXT_MAX })}
-              </p>
-            ) : null
-          }
+          // INC-1744 — the limit is the box's own refusal.
+          refusal={tooLong ? { field: "text", reason: "badValue" } : null}
+          family={TOO_LONG}
+          refusalValues={{ max }}
+          refusalTestId="saved-reply-too-long"
         >
           {(field) => (
             <Textarea

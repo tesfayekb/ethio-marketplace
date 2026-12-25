@@ -23,6 +23,7 @@ import {
   type SentMessage,
 } from "./messages-service";
 import { askRefusal } from "./question-refusals";
+import { SendStep } from "./send-step";
 import { SheetOtherWays } from "./sheet-other-ways";
 import { STARTER_WORDS, starterOf } from "./starters";
 
@@ -194,23 +195,16 @@ export function MessageSheetBody({
   const composerFailure = ((): ComposerFailure | null => {
     if (failure === undefined) return null;
     const refusal = failedAsk ? askRefusal(failure) : sendRefusal(failure);
-    const step: ReactNode =
-      refusal.step === "notifications" ? (
-        <Link to="/account/notifications" data-testid="message-step-notices" className={STEP_LINK}>
-          {t("nav.notifications")}
-        </Link>
-      ) : refusal.step === "setName" ? (
-        <Link to="/settings" data-testid="message-step-name" className={STEP_LINK}>
-          {t("messages.refused.setName")}
-        </Link>
-      ) : refusal.step === "allMessages" ? (
-        <Link to="/account/messages" data-testid="message-step-all" className={STEP_LINK}>
-          {t("messages.back")}
-        </Link>
-      ) : refusal.step === "leave" || refusal.step === "viewAd" ? (
-        // The person is on the ad already: nothing here can work, so the one step is to close.
-        close
-      ) : null;
+    const step = (
+      // The person is on the ad already: where nothing here can work, the one step is to close.
+      <SendStep
+        step={refusal.step}
+        prefix="message"
+        list="/account/messages"
+        ad="here"
+        leave={{ testid: "message-sheet-close", run: onClose }}
+      />
+    );
     return { words: refusal.words(t, language), retry: refusal.step === "retry", step };
   })();
 

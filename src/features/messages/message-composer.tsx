@@ -4,7 +4,12 @@ import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
+import { formatNumber } from "@/lib/format";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
+import type { RefusalFamily } from "@/lib/refusal";
+
+/** The box's own limit, worded for the Field's refusal. */
+const TOO_LONG: RefusalFamily = { words: { badValue: "messages.composer.tooLong" } };
 
 /** A failed send as the composer draws it: its sentence, Try again when that can work, one step. */
 export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: ReactNode }>;
@@ -53,7 +58,7 @@ export function MessageComposer({
   /** The button's words, where it sends no message. */
   sendLabel?: string;
 }) {
-  const { t, tv } = useI18n();
+  const { t, language } = useI18n();
   const id = useId();
   const [own, setOwn] = useState("");
   const words = draft === undefined ? own : draft.words;
@@ -92,14 +97,11 @@ export function MessageComposer({
         labelHidden={label === undefined}
         required={true}
         marked={false}
-        refusal={null}
-        hint={
-          tooLong ? (
-            <p role="alert" data-testid="message-too-long" className="text-sm text-destructive">
-              {tv("messages.composer.tooLong", { max: MESSAGE_TEXT_MAX })}
-            </p>
-          ) : null
-        }
+        // INC-1744 — the limit is the box's own refusal: the box is marked and names it.
+        refusal={tooLong ? { field: "text", reason: "badValue" } : null}
+        family={TOO_LONG}
+        refusalValues={{ max: formatNumber(MESSAGE_TEXT_MAX, language) }}
+        refusalTestId="message-too-long"
       >
         {(field) => (
           <Textarea

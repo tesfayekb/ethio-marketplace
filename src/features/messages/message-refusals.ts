@@ -69,9 +69,12 @@ export const MESSAGE_REFUSALS = {
  * changes them, no button beside Send. `leave`: nothing here can work any more (the sheet offers
  * Close, a conversation the way back to its list). `none`: the sentence says the step itself.
  * `reload`: the list the action came from reads itself again (a question someone else answered).
+ * `requests`: My requests, where a request that is no longer there is looked for.
+ * The one component that draws a step is send-step.tsx.
  */
 export type SendStep =
   | "reload"
+  | "requests"
   | "notifications"
   | "setName"
   | "allMessages"
