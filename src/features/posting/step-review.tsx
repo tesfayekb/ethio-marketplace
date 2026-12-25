@@ -1,3 +1,4 @@
+import { PostingHeldLink } from "./posting-held-link";
 import { priceLine as sharedPriceLine } from "./price-line";
 import { useEffect, useState, type ComponentType } from "react";
 import { Button } from "@/components/ui/button";
@@ -44,7 +45,7 @@ import type { ReasonNoteProps } from "@/features/admin-listings/reason-note";
 
 import { formatCommission } from "./price-basis";
 import { NegotiableBadge } from "@/components/marketplace/listing-card";
-import { draftRefusalKey, fill, refusalFor } from "./refusal-text";
+import { draftRefusalKey, draftRefusalText, fill, refusalFor } from "./refusal-text";
 import {
   publishListing,
   readPostingSchema,
@@ -896,9 +897,13 @@ export function StepReview({
               data-testid="post-review-refusal"
               data-field={refusal.field}
             >
-              {t(draftRefusalKey(refusal.reason))}
+              {draftRefusalText(refusal, t, language)}
             </p>
-            {step !== null && (
+            <PostingHeldLink
+              held={draftRefusalKey(refusal.reason) === "post.refusal.postingHeld"}
+              testid="post-review-open-account"
+            />
+            {step !== null && draftRefusalKey(refusal.reason) !== "post.refusal.postingHeld" && (
               <Button
                 bare
                 type="button"

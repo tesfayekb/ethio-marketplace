@@ -251,3 +251,18 @@ describe("UF-1 the member's listings", () => {
     }
   });
 });
+
+it("HPF-5 a held list action offers Open account instead of retry uf:S8.9", async () => {
+  readMyListings.mockResolvedValue(page([{ ...row, status: "closed" }]));
+  runListAction.mockResolvedValue({ ok: false, key: "post.refusal.postingHeld" });
+  draw();
+  const actions = await screen.findAllByRole("button", { name: en["myListings.action.reopen"] });
+  const action = actions[0];
+  if (action === undefined) throw new Error("missing Reopen");
+  fireEvent.click(action);
+  expect(await screen.findByTestId("my-listings-notice")).toHaveTextContent(
+    "You can't post ads for now. Your account says why.",
+  );
+  expect(screen.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});

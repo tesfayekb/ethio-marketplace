@@ -1,3 +1,4 @@
+import { PostingHeldLink } from "@/features/posting/posting-held-link";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
@@ -161,7 +162,7 @@ const MARK_LABEL: Record<ListingMark, MessageKey> = {
 };
 
 type Asking = { action: ListingAction; rows: MyListingRow[]; bulk: boolean } | null;
-type Notice = { text: string; tone: "done" | "error" } | null;
+type Notice = { text: string; tone: "done" | "error"; account?: boolean } | null;
 
 export function MyListingsPage() {
   const { t, tv, language, entities } = useI18n();
@@ -410,6 +411,7 @@ export function MyListingsPage() {
     let done = 0;
     let reason: string | null = null;
     let handled = false;
+    let postingHeld = false;
     const needsStatement: string[] = [];
     try {
       for (const row of targets) {
@@ -433,6 +435,7 @@ export function MyListingsPage() {
           break;
         }
         reason ??= actionOutcomeText(outcome, t, language);
+        postingHeld ||= outcome.key === "post.refusal.postingHeld";
         if (outcome.key === "myListings.error.rateLimited") break;
       }
     } catch {
@@ -452,12 +455,15 @@ export function MyListingsPage() {
               text: action === "delete" ? t(DELETED_KEY) : t(doneKey(action, first.soldWord)),
               tone: "done",
             }
-          : { text: reason, tone: "error" },
+          : { text: reason, tone: "error", account: postingHeld },
       );
       return;
     }
     const notChanged = targets.length - done - needsStatement.length;
-    setNotice(bulkNotice({ t, tv }, { done, notChanged, reason, needsStatement }));
+    setNotice({
+      ...bulkNotice({ t, tv }, { done, notChanged, reason, needsStatement }),
+      account: postingHeld,
+    });
   };
 
   /** D182 4 — Post a similar ad: a new draft with this ad's details, opened in the posting form. */
@@ -472,7 +478,11 @@ export function MyListingsPage() {
         void navigate({ to: "/post/$listingId", params: { listingId: outcome.listingId } });
         return;
       }
-      setNotice({ text: actionOutcomeText(outcome, t, language), tone: "error" });
+      setNotice({
+        text: actionOutcomeText(outcome, t, language),
+        tone: "error",
+        account: outcome.key === "post.refusal.postingHeld",
+      });
     } catch {
       setNotice({ text: t("myListings.error.failed"), tone: "error" });
     }
@@ -711,6 +721,7 @@ export function MyListingsPage() {
           text={notice?.text ?? null}
           className={notice?.tone === "error" ? undefined : "text-foreground"}
         />
+        <PostingHeldLink held={notice?.account === true} testid="my-listings-open-account" />
 
         <FilterChoices
           testid="my-listings-group"

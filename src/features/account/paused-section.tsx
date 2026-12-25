@@ -1,31 +1,18 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useRef, useState } from "react";
+import { Suspense, useState } from "react";
 
 import { Section } from "@/components/layout/section";
-import { minorAppealRefusal } from "@/features/contact/contact-refusals";
-import { CONTACT_LIMITS, openMinorAppeal } from "@/features/contact/contact-service";
-import {
-  MessageComposer,
-  type ComposerFailure,
-  type ComposerLimit,
-} from "@/features/messages/message-composer";
+import { Button } from "@/components/ui/button";
 import { STANDING_KEY } from "@/features/messages/message-keys";
 import { readStanding, type MinorPause } from "@/features/messages/messages-service";
-import { SendStep } from "@/features/messages/send-step";
 import { useI18n, type MessageKey } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
-import { refreshAfterWrite } from "@/lib/refresh-after-write";
+import { LazyMinorAppealDialog } from "./minor-appeal-dialog-lazy";
 
 const STEP_LINK =
   "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4";
-
-const APPEAL_LIMIT: ComposerLimit = {
-  min: CONTACT_LIMITS.appealMin,
-  max: CONTACT_LIMITS.appealMax,
-  sentence: "paused.appeal.limits",
-};
 
 /** Who decided, in our words; a code this build does not know says nothing. */
 const BY = {
@@ -47,12 +34,8 @@ const APPEAL = {
  * says the rule in one sentence with no number, the person's own quoted words as plain text, who
  * decided, and what still works. No sentence says how the check works or which words start it.
  *
- * THE APPEAL, ONCE: a box of 10 to 500 characters in the one composer and "Send my appeal"
- * (`minor_appeal_open`), with the last day. After it: the automatic check reads it, a person reads
- * it, or it was read and the pause stays. Not appealed and past the last day: the time has passed,
- * with Contact us. A refusal that means the standing changed (already appealed, no longer paused,
- * the time passed) reads the standing again, so the section draws what is true; any other failure
- * keeps the words with its sentence and one next step.
+ * lovable-lx2 part 3, item 17 — the appeal's words and last day stay here; its box, composer and call arrive only
+ * after Appeal is pressed. The dialog is mounted afresh each time and closes after a sent appeal.
  */
 export function PausedSection() {
   const standing = useQuery({ queryKey: STANDING_KEY, queryFn: readStanding, retry: false });
@@ -62,47 +45,13 @@ export function PausedSection() {
 
 function PausedAccount({ minor }: { minor: MinorPause }) {
   const { t, tv, language } = useI18n();
-  const client = useQueryClient();
-  const [sending, setSending] = useState(false);
-  const [failure, setFailure] = useState<unknown>(undefined);
+  const [open, setOpen] = useState(false);
+  const [opened, setOpened] = useState(0);
   // The appeal this page just sent, until the standing read again says the same.
   const [sentAs, setSentAs] = useState<string | null>(null);
-  const busy = useRef(false);
   const appeal = minor.appeal ?? sentAs;
   const by = ownValue(BY, minor.by);
   const state = appeal === null ? undefined : ownValue(APPEAL, appeal);
-
-  const send = async (words: string): Promise<boolean> => {
-    // A double tap sends once: the second finds the first still on its way.
-    if (busy.current) return false;
-    busy.current = true;
-    setSending(true);
-    setFailure(undefined);
-    try {
-      setSentAs(await openMinorAppeal(words.trim()));
-      void refreshAfterWrite(client, { queryKey: STANDING_KEY });
-      return true;
-    } catch (error) {
-      // The standing changed under the box: it reads again and the section draws what is true.
-      if (minorAppealRefusal(error).step === "reload")
-        void refreshAfterWrite(client, { queryKey: STANDING_KEY });
-      else setFailure(error);
-      return false;
-    } finally {
-      busy.current = false;
-      setSending(false);
-    }
-  };
-
-  const composerFailure = ((): ComposerFailure | null => {
-    if (failure === undefined) return null;
-    const refusal = minorAppealRefusal(failure);
-    return {
-      words: refusal.words(t, language),
-      retry: refusal.step === "retry",
-      step: <SendStep step={refusal.step} prefix="paused" />,
-    };
-  })();
 
   return (
     <Section
@@ -132,22 +81,23 @@ function PausedAccount({ minor }: { minor: MinorPause }) {
             </p>
           )
         ) : minor.canAppeal ? (
-          <MessageComposer
-            sending={sending}
-            enterSends={false}
-            failure={composerFailure}
-            onSend={send}
-            label={t("paused.appeal.label")}
-            sendLabel={t("paused.appeal.send")}
-            limit={APPEAL_LIMIT}
-            under={
-              <p data-testid="account-paused-last-day" className="text-sm text-muted-foreground">
-                {tv("paused.appeal.lastDay", {
-                  date: formatDate("day", minor.lastDay, language),
-                })}
-              </p>
-            }
-          />
+          <div className="space-y-2">
+            <p>{t("paused.appeal.label")}</p>
+            <p data-testid="account-paused-last-day" className="text-sm text-muted-foreground">
+              {tv("paused.appeal.lastDay", { date: formatDate("day", minor.lastDay, language) })}
+            </p>
+            <Button
+              type="button"
+              size="touch"
+              data-testid="account-paused-appeal-open"
+              onClick={() => {
+                setOpened((n) => n + 1);
+                setOpen(true);
+              }}
+            >
+              {t("standing.appeal.open")}
+            </Button>
+          </div>
         ) : (
           <div data-testid="account-paused-over" className="space-y-1">
             <p>{t("paused.appeal.over")}</p>
@@ -157,6 +107,16 @@ function PausedAccount({ minor }: { minor: MinorPause }) {
           </div>
         )}
       </div>
+      {opened === 0 || appeal !== null || !minor.canAppeal ? null : (
+        <Suspense fallback={null}>
+          <LazyMinorAppealDialog
+            key={opened}
+            open={open}
+            onOpenChange={setOpen}
+            onSent={setSentAs}
+          />
+        </Suspense>
+      )}
     </Section>
   );
 }

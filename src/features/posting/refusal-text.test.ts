@@ -106,3 +106,12 @@ describe("the doors' vocabulary, in words (refusal-text)", () => {
     expect(specsRateText(anHourAgo(), words, "en")).toBe("post.specs.rateLimited");
   });
 });
+
+it("HPF-1 a held posting has its own words and end time; an unknown code keeps the fallback", () => {
+  expect(draftRefusalKey("postingHeld")).toBe("post.refusal.postingHeld");
+  const until = inAnHour();
+  expect(
+    draftRefusalText({ field: "door", reason: "postingHeld", detail: until }, words, "en"),
+  ).toBe("post.refusal.postingHeldWhen in 1 hour");
+  expect(draftRefusalKey("newUnknownCode")).toBe("post.refusal.unknown");
+});

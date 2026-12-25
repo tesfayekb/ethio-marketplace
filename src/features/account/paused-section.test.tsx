@@ -74,8 +74,10 @@ function draw() {
     </QueryClientProvider>,
   );
 }
-const box = () =>
-  screen.findByRole("textbox", { name: "Is this wrong? Tell us in your own words." });
+const box = async () => {
+  fireEvent.click(await screen.findByRole("button", { name: /^Appeal$/ }));
+  return screen.findByRole("textbox", { name: "Is this wrong? Tell us in your own words." });
+};
 const type = (target: HTMLElement, value: string) =>
   fireEvent.change(target, { target: { value } });
 const sendAppeal = () => fireEvent.click(screen.getByRole("button", { name: "Send my appeal" }));
@@ -148,8 +150,10 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
     expect(screen.queryByTestId("account-standing-frozen")).toBeNull();
   });
 
-  it("PAS-3 the appeal, once: a box of 10 to 500 characters with the last day; shorter and longer are the box's own refusal and nothing is sent uf:S11.14", async () => {
+  it("PAS-3 Appeal opens the dialog once: a box of 10 to 500 characters with the last day; shorter and longer are the box's own refusal and nothing is sent uf:S11.14", async () => {
     draw();
+    await screen.findByTestId("account-paused");
+    expect(screen.queryByRole("textbox")).toBeNull();
     const words = await box();
     expect(screen.getByTestId("account-paused-last-day")).toHaveTextContent(
       `You can appeal once, until ${formatDate("day", LAST_DAY, "en")}.`,
@@ -184,6 +188,7 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
       fireEvent.submit(screen.getByTestId("message-composer"));
       expect(await screen.findByTestId("account-paused-appeal-state")).toHaveTextContent(words);
       expect(contact.openMinorAppeal).toHaveBeenCalledTimes(1);
+      expect(screen.queryByTestId("account-paused-appeal-dialog")).toBeNull();
       expect(
         screen.queryByRole("textbox", { name: "Is this wrong? Tell us in your own words." }),
       ).toBeNull();

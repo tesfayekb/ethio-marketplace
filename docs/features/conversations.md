@@ -406,3 +406,19 @@ Not here: an answer edited after it is published; the asker's name on a public p
 **The box.** The composer takes a box's own length (`limit`: the least, the most and their sentence) and the form's other answers above the box (`above`), so a request, a letter written again and an appeal are written in the one box. `sendRefusal` takes the same limits, so a door's refusal that names them says the box's numbers.
 
 **The refusal.** Six boxes said their refusal inside their hint, which left the box unmarked. Each now goes through the Field's `refusal` with the same words and test id: `standing-appeal-too-long`, `away-day-refused`, `away-text-refused`, `message-too-long`, `message-report-note-refused`, `saved-reply-too-long`. `src/components/forms/hint-refusal.census.test.ts` (HRF-1) refuses `role="alert"` inside a Field's `hint` anywhere under `src/`. The channel boxes' hint in posting stays: it says a part of the page did not load, with Refresh, and refuses nothing typed.
+
+## The pause's appeal and Account next steps (lovable-lx2 part 3, items 17, 15, 16)
+
+The paused section keeps its sentences, quote, last day and Appeal button on Account. Its composer,
+contact service and refusal reader arrive only after Appeal is pressed, through
+`minor-appeal-dialog-lazy.ts`. The dialog closes after a sent appeal or a refusal requiring a fresh
+standing read; other failures keep the words with their existing reason and next step. The sending
+state and the S11.13–S11.17 test ids remain; the send-step census names the dialog, not the section.
+
+The router remounts a page when its path parameters change (INC-1749), but not for search changes.
+The category feed opts out, retaining its list and address-driven filters.
+
+A seller's held posting (INC-1751), after Publish, renewal, Resume or Reopen, says why in the draft
+or seller family's own words, or when the hold ends. Its one next step is Open account; it offers
+no Try again. Both a shell tail and a returned refusal's detail retain the end time. The staff's
+families are unchanged. The two new keys live in the base layer; their Amharic comes in ruling 2.

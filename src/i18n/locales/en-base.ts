@@ -646,6 +646,8 @@ export const enBase = {
   "post.refusal.residencyUnknown":
     "We could not tell which country you are posting from. Please try again.",
   "post.refusal.coverageExceedsReach": "That is more places than this ad's reach allows.",
+  "post.refusal.postingHeld": "You can't post ads for now. Your account says why.",
+  "post.refusal.postingHeldWhen": "You can't post ads until {when}.",
   "post.refusal.rateLimited": "You have saved many times in a short while. Please wait a little.",
   "post.refusal.rateLimitedWhen": "You have saved many times in a short while. Try again {when}.",
   "post.refusal.messagesRequired": "Buyers must be able to message you.",

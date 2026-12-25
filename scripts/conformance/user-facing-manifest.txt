@@ -284,7 +284,7 @@ S7s8.3 | DLG-E8,PP-22 | Preview as buyer `post.review.previewAsBuyer` (en-member
 S7s8.4 | - | Active window and take-down switch `post.review.takeDownSwitch` "Take it down on a date" (en-member:527, am-member:504), :754-802
 S7s8.5 | LGC-1 | Statement `post.review.statement` (en-member:524), :898-899; certification tick
 S7s8.6 | LGC-1,PW-123 | Publish `post.review.publish` "Publish" / "አውጣ", busy `post.review.publishing` (en-member:505-506, am-member:484-485), :904-944
-S7s8.7 | - | Refusals `post-review-refusal` + fix button `post-review-fix` (:835-848)
+S7s8.7 | - | Refusals `post-review-refusal` + fix button `post-review-fix` (:835-848); a postingHeld refusal says why (or when it ends) with Open account to /account, no Try again
 S7s8.8 | - | Unreachable `post-review-failed` (:824-825)
 S7s8.9 | - | Acceptance asked mid-publish (`acceptanceRequired`)
 S7s8.10 | LGC-1,PS-1,PW-123 | Success: in review `post.review.reviewBody` (:484-489); share (checking / wait, :492-527); My listings `nav.myListings`, Home (:539-550)
@@ -299,7 +299,7 @@ S8.5 | - | Failed `myListings.loadError` "Your listings could not be loaded." + 
 S8.6 | LVP-1,MLA-14,MLP-6,MLP-8 | Row ⋯: Edit `myListings.edit` (:499), Open `myListings.open` (:530), Share `adPage.share.open` (:542), Promote `myListings.action.promote` "Promote ad" (:559), Post similar `myListings.action.copy` (:569), Delete `myListings.action.delete` (:518), and the state actions (reserve, sold, close, reopen, renew, resume) via `take(action)` (:553)
 S8.7 | MLA-5,MLA-7 | Confirm `my-listings-confirm` with Cancel / Yes (:875-896)
 S8.8 | MLP-7 | Bulk actions (`my-listings-bulk-*`, :660, :825), from tablet width
-S8.9 | - | Action refusals in the seller family (above)
+S8.9 | - | Action refusals in the seller family (above); a postingHeld refusal says why (or when it ends) with Open account to /account, no Try again
 S8.10 | - | Pager (DataTable keyset)
 S8.11 | - | Amharic; 768
 screen S9 | /my-listings/$listingId | Screen 9 — one ad: `src/routes/my-listings_.$listingId.tsx` (45 lines) → my-listing-page.tsx (875 lines)
@@ -308,7 +308,7 @@ S9.2 | - | Loading / error `myListings.ad.loadError` "This ad could not be loade
 S9.3 | MLA-3 | Open public page `myListings.ad.openPublic` (:475-478)
 S9.4 | MLA-13,MLA-6 | Edit (:499-506) / Continue on a draft `myListings.continue` (:515-517)
 S9.5 | FSL-3,MLA-12,MLA-3,MLA-4,MLA-5,MLA-6,MLA-7,MLA-9 | State actions (reserve, sold, close, reopen, renew, resume, delete) in the action bar (:467-575)
-S9.6 | LDR-2,LVP-1,LVP-2,LVP-5 | Promote `myListings.action.promote` (:548-553) → promote-sheet.tsx: level and reach choices
+S9.6 | LDR-2,LVP-1,LVP-2,LVP-5 | Promote `myListings.action.promote` (:548-553) → promote-sheet.tsx: level and reach choices; a postingHeld refusal says why (or when it ends) with Open account to /account, no Try again
 S9.7 | - | Post similar (:562-567)
 S9.8 | MLP-8 | Share (row ⋯ / share sheet)
 S9.9 | MLA-11 | Problem line `my-listing-problem` (:587); paused help `myListings.pausedHelp` (:615-616); in review `myListings.ad.waiting` (en-base:121)
@@ -364,7 +364,7 @@ S11.10 | - | The standing card `account-standing-card` ("Your account standing",
 S11.11 | - | The appeal of a Messages strike that is not severe (`appeal_strike`): the dialog with the strike's rule, its sentence box (at most 500 characters), sending, sent ("Appeal sent" in the dialog and on the row, for the visit), and each refusal with one next step (the five that end the appeal with Close, which reads the standing again; a refused sentence with the box; a failure with Retry); a Posting strike's row links to /my-listings (`standing.adAppeal`, or `standing.adInMyListings` once its appeal is set, S11.12); a severe strike offers neither
 S11.12 | - | A strike whose `appeal` is set `account-standing-appeal-state`: open ("Appeal sent") and upheld (`standing.appeal.upheld`), on both tracks, with no Appeal button; a Posting strike's link then reads "See the ad in My listings"; a state the card does not know draws no line and no button
 S11.13 | - | A paused account (lovable-lx2 part 2b; `my_standing`'s `minor`): the section `account-paused` "Your account is paused", first on Account above every other section and nowhere else: the rule in one sentence with no number, "This is what we read:" with the person's own quoted words as plain text `account-paused-quote`, who decided (`ai` "An automatic check decided this.", `person` "Our staff decided this."), and what still works; nothing for a person who is not paused; while the pause stands the standing card says no freeze, and with nothing else to say is not drawn
-S11.14 | - | The appeal, once: the one composer box "Is this wrong? Tell us in your own words." of 10 to 500 characters with the last day `account-paused-last-day` and Send my appeal (`minor_appeal_open`); shorter (once Send is pressed) and longer are the box's own refusal `message-too-long` "Write 10 to 500 characters." and nothing is sent
+S11.14 | - | The appeal, once: Appeal opens a dialog fetched on demand; the one composer box "Is this wrong? Tell us in your own words." of 10 to 500 characters with the last day `account-paused-last-day` and Send my appeal (`minor_appeal_open`); shorter (once Send is pressed) and longer are the box's own refusal `message-too-long` "Write 10 to 500 characters." and nothing is sent
 S11.15 | - | Each appeal state `account-paused-appeal-state`, with no box: `reading` "We are reading your appeal.", `person` "A person is reading your appeal. We tell you when it is decided.", `kept` "Your appeal was read and the pause stays."; a sent appeal says the door's answer at once, a double tap sends once, and the standing reads again
 S11.16 | - | Not appealed and past the last day `account-paused-over`: "The time to appeal has passed." with Contact us to /contact, and no box
 S11.17 | - | Each refusal of the appeal (MINOR_APPEAL_REFUSALS): `alreadyAppealed`, `notRefused` and `appealWindowClosed` read the standing again and the section draws what is true; a statement the door refuses is mended in the box; a call that did not arrive keeps the words with Try again

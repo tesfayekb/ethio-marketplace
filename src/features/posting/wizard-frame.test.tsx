@@ -32,6 +32,9 @@ vi.mock("@/components/shell-context", () => ({
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
   useNavigate: () => vi.fn(),
+  Link: ({ to, children }: { to: string; children: import("react").ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
 }));
 vi.mock("@/features/categories/category-tree", async (original) => ({
   ...(await original<typeof import("@/features/categories/category-tree")>()),
@@ -186,4 +189,21 @@ it("UFW-7 a category refusal at Next draws the category words in the wizard uf:S
   state.draft.refusals = [{ field: "category_id", reason: "categoryNotPostable" }];
   await draw();
   expect(screen.getByText(en["post.refusal.categoryNotPostable"])).toBeVisible();
+});
+
+it("HPF-6 a held submit draws its end and Open account, with no Try again uf:S7.15", async () => {
+  if (state.draft === null) throw new Error("missing draft");
+  state.draft.refusals = [
+    {
+      field: "door",
+      reason: "postingHeld",
+      detail: new Date(Date.now() + 3_600_000 + 30_000).toISOString(),
+    },
+  ];
+  await draw();
+  expect(screen.getByTestId("post-refusal")).toHaveTextContent(
+    "You can't post ads until in 1 hour.",
+  );
+  expect(screen.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });

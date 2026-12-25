@@ -268,9 +268,13 @@ export const ASKS_FIRST: ReadonlySet<ListingAction> = new Set<ListingAction>(["s
  */
 const SELLER_DOOR_REFUSALS = {
   // L22b — the dial's words that say WHEN, for a reset instant still to come.
-  when: { rateLimited: "myListings.error.rateLimitedWhen" },
+  when: {
+    rateLimited: "myListings.error.rateLimitedWhen",
+    postingHeld: "post.refusal.postingHeldWhen",
+  },
   words: {
     rateLimited: "myListings.error.rateLimited",
+    postingHeld: "post.refusal.postingHeld",
     accountDeactivated: "myListings.error.deactivated",
     // Bundle 16 turn R2 — the edit's and the copy's own refusals.
     nothingChanged: "myListings.editBox.nothing",
@@ -319,7 +323,6 @@ const SELLER_DOOR_REFUSALS = {
     serviceOnly: "the seller's actions never send paused";
   };
   generic: {
-    postingHeld: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     reviewerOnly: "met only when the ad left closed or paused while the page was open, so Reopen became a review";
     ownListing: "met only when the ad left closed or paused while the page was open, so Reopen became a review";
@@ -334,6 +337,7 @@ const SELLER_DRAFT_COPY_REFUSALS = {
   ...SELLER_DOOR_REFUSALS,
   words: {
     rateLimited: SELLER_DOOR_REFUSALS.words.rateLimited,
+    postingHeld: SELLER_DOOR_REFUSALS.words.postingHeld,
     accountDeactivated: SELLER_DOOR_REFUSALS.words.accountDeactivated,
     residencyUnknown: SELLER_DOOR_REFUSALS.words.residencyUnknown,
     notYourListing: SELLER_DOOR_REFUSALS.words.notYourListing,
@@ -343,7 +347,6 @@ const SELLER_DRAFT_COPY_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "copy_my_listing";
   generic: {
-    postingHeld: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
   };
 }>;
@@ -392,7 +395,11 @@ export function actionOutcomeText(
 function refusalOf(data: unknown): string | null {
   if (!isObject(data) || data.ok !== false) return null;
   const first = Array.isArray(data.refusals) ? data.refusals[0] : undefined;
-  return isObject(first) && typeof first.reason === "string" ? first.reason : "failed";
+  if (!isObject(first) || typeof first.reason !== "string") return "failed";
+  // INC-1751 — the held posting's end is a returned detail as well as a shell tail.
+  return first.reason === "postingHeld" && typeof first.detail === "string"
+    ? `${first.reason}:${first.detail}`
+    : first.reason;
 }
 
 /** One action, through its door, as the signed-in seller. */

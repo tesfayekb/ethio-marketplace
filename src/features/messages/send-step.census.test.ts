@@ -13,7 +13,7 @@ const DRAWER = "src/features/messages/send-step.tsx";
 
 /** Every file that draws a refused send's step, through the one component. */
 const DRAWERS = [
-  "src/features/account/paused-section.tsx",
+  "src/features/account/minor-appeal-dialog.tsx",
   "src/features/contact/contact-form.tsx",
   "src/features/contact/request-view.tsx",
   "src/features/messages/conversation-view.tsx",
