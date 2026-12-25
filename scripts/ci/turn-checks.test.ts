@@ -15,8 +15,10 @@ import { describe, expect, it } from "vitest";
 
 import {
   ALLOWLIST,
+  allowanceFor,
   CHANGED_TESTS_STEP,
   CI_FILE,
+  envFileVars,
   LOCAL,
   LOCAL_UNIT_BOUND,
   allowed,
@@ -53,6 +55,7 @@ import {
   uncovered,
   type Line,
   type Step,
+  unprovidedStepFiles,
 } from "./turn-checks";
 import { resolveBase } from "../conformance/changed-tests";
 
@@ -66,7 +69,8 @@ import { resolveBase } from "../conformance/changed-tests";
  * (INC-1098), TCK-11 (TCK-3's neighbour) the laws' pinned Semgrep fetch or install that failed is
  * NOT RUN (housekeeping turn 3), TCK-12 the Typecheck step runs CI's own `bun run typecheck`, both
  * projects (housekeeping turn 3c), TCK-13 every other job's Build reuses build-and-check's, and the
- * usage-map job judges that build's copies (INC-1295).
+ * usage-map job judges that build's copies (INC-1295), TCK-14 the files GitHub gives a step by name
+ * are provided, and what a step writes to GITHUB_ENV reaches its job's later steps (INC-1955).
  */
 const ciText = readFileSync(CI_FILE, "utf8");
 const steps = planFrom(ciText);
@@ -580,5 +584,32 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
       "bun run scripts/i18n-map-guard.ts dist/client/i18n-usage.json docs/generated/i18n-usage.json",
     );
     expect(readFileSync("scripts/ci/turn-checks.ts", "utf8")).not.toContain("i18n-usage.json");
+  });
+
+  it("TCK-14 every file GitHub gives a step by name is provided, and GITHUB_ENV's two forms are read (INC-1955)", () => {
+    const allow = allowed(steps);
+    const run = steps.filter((step) => allowanceFor(step, allow) === undefined);
+    expect(unprovidedStepFiles(run)).toEqual([]);
+    // Not vacuous: the job times' step writes the variable the component tests' check reads.
+    expect(run.filter((step) => step.run.includes("GITHUB_ENV")).map((step) => step.job)).toContain(
+      "component-tests",
+    );
+    // Planted: a step that writes an output file the runner does not provide.
+    const planted = planFrom(
+      ciText.replace(
+        /^jobs:\n/m,
+        'jobs:\n  planted-guard:\n    runs-on: ubuntu-24.04\n    steps:\n      - name: Planted output\n        run: echo "a=b" >> "$GITHUB_OUTPUT"\n',
+      ),
+    );
+    expect(unprovidedStepFiles(planted)).toContain("planted-guard › Planted output: GITHUB_OUTPUT");
+
+    expect(envFileVars("")).toEqual({});
+    expect(envFileVars("A=1\nB=x=y\nC=\n")).toEqual({ A: "1", B: "x=y", C: "" });
+    expect(envFileVars("LIST<<END\none\ntwo=2\nEND\nAFTER=3\n")).toEqual({
+      LIST: "one\ntwo=2",
+      AFTER: "3",
+    });
+    expect(() => envFileVars("no form at all\n")).toThrow(/no known form/);
+    expect(() => envFileVars("LIST<<END\none\n")).toThrow(/has no end/);
   });
 });

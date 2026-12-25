@@ -17,7 +17,9 @@ import { logRouteError } from "@/server/supabase/user-client";
  *      run with its reason and marks nothing; an answer is marked through the
  *      service-only name_check_mark for the exact text asked; a failed call is
  *      'unavailable' (attempts + 1, state unchanged, A3)
- *   5  402 → pause 'credits'; 403 → pause 'policy'; a second 429 → 'rate_limit'
+ *   5  403 → pause 'policy'; a second 429 → 'rate_limit'. A 402 ends the run with 'credits' and stores
+ *      no pause: the provider's own state holds the next runs at the gate and frees them once it is paid
+ *      (INC-1956)
  *   6  no new name starts after STOP_NEW_AFTER_MS (M6: pg_net waits 60 s)
  *
  * The answer is counts only: pg_net's response table is readable at the SQL
@@ -125,8 +127,10 @@ const CATCHUP: LeasedJob = {
       // J-1: the run keeps four figures; an unusable answer counts under unavailable (follow-up: its own count).
       // false: the name changed since it was read; the door already reset its row.
       if (pauseWith !== null) {
-        const set = await admin.rpc("job_pause_set", { p_job: JOB, p_reason: pauseWith });
-        if (set.error) logRouteError(PATH, `job_pause_set: ${set.error.message}`);
+        if (pauseWith !== "credits") {
+          const set = await admin.rpc("job_pause_set", { p_job: JOB, p_reason: pauseWith });
+          if (set.error) logRouteError(PATH, `job_pause_set: ${set.error.message}`);
+        }
         outcome = "paused";
         reason = pauseWith;
         break;

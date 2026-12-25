@@ -382,3 +382,10 @@ shop_member_role_set | authenticated | cursor-stage3-x2: door_context(owner, sho
 shop_members | authenticated | cursor-stage3-x2: door_context(reader) on auth.uid(); a shop's members by public name and role, to any of them.
 shop_open | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); opens the caller's shop where their market has shops on; their ads are the shop's by its owner, so no ad row changes.
 shop_state_set | authenticated | cursor-stage3-x2: door_context(owner, shop_change) on auth.uid(); the owner closes the shop or opens it again; one a person of the staff suspended stays so.
+admin_ai_providers | authenticated | cursor-stage2-scr: door_context(staff-reader, services:view); the AI providers' switches, credit settings and state; read only
+admin_set_ai_provider | authenticated | cursor-stage2-scr: door_context(staff, services:manage, staff_config); writes one provider's settings, refused without the permission
+admin_record_ai_credit | authenticated | cursor-stage2-scr: door_context(staff, services:manage, staff_config); records a credit a person read at the provider
+admin_ai_provider_resume | authenticated | cursor-stage2-scr: door_context(staff, services:manage, staff_config); lifts a stopped provider's pause
+my_seller_profile | authenticated | cursor-stage2-scr: door_context(signed-in-reader); the caller's own seller kind and usual roles
+set_usual_role | authenticated | cursor-stage2-scr: door_context(owner, seller_tools) on auth.uid(); writes only the caller's seller_usual_roles row
+admin_seller_profile | authenticated | cursor-stage2-scr: door_context(staff-reader, profiles:view); one seller's kind, roles and kind history; read only

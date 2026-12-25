@@ -59,6 +59,8 @@ export type DoorCodeMap = {
     | "staleJob"
     | "unknownDial";
   readonly admin_ai_features: never;
+  readonly admin_ai_provider_resume: "badValue" | "nothingChanged";
+  readonly admin_ai_providers: never;
   readonly admin_ai_spend_days: "badValue";
   readonly admin_allow_listing_photo:
     | "accountDeactivated"
@@ -449,6 +451,7 @@ export type DoorCodeMap = {
     | "unknownFact"
     | "unknownVersion";
   readonly admin_reactivate_category: "alreadyActive" | "permissionDenied" | "unknownCategory";
+  readonly admin_record_ai_credit: "badValue";
   readonly admin_remove_category_pointer: "permissionDenied" | "unknownPointer";
   readonly admin_reorder_categories: "permissionDenied";
   readonly admin_reorder_locations:
@@ -558,9 +561,11 @@ export type DoorCodeMap = {
     | "noteRequired"
     | "noteTooLong"
     | "unknownMarket";
+  readonly admin_seller_profile: "badValue";
   readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
   readonly admin_set_ai_day_budget: "badValue" | "unknownFeature";
   readonly admin_set_ai_feature: "badValue" | "overBudget" | "unknownFeature";
+  readonly admin_set_ai_provider: "badValue";
   readonly admin_set_attribute_link_order: "orderMismatch";
   readonly admin_set_card_attributes: "cardLimit" | "rankInherited" | "unknownLink";
   readonly admin_set_category_images: "unknownCategory";
@@ -1020,6 +1025,7 @@ export type DoorCodeMap = {
   readonly my_saved_listings: "badSize" | "badValue" | "notSignedIn";
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
+  readonly my_seller_profile: "notSignedIn";
   readonly my_seller_tools: "notSignedIn";
   readonly my_shops: "notSignedIn" | "unknownDial";
   readonly my_standing: "notSignedIn" | "unknownDial";
@@ -1130,6 +1136,7 @@ export type DoorCodeMap = {
     | "sameReach"
     | "unknownReach";
   readonly set_listing_reserved: "badValue" | "notLive" | "notYourListing";
+  readonly set_usual_role: "badValue" | "notSignedIn" | "nothingChanged";
   readonly shop_activity:
     | "badValue"
     | "notSignedIn"

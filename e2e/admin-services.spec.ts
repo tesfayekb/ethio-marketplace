@@ -205,6 +205,9 @@ function doorRowOf(row: Awaited<ReturnType<typeof readScratch>>) {
     // Stage 2 B3, Part E — the day budget's two keys: a scratch feature has none set and no spend today.
     today_spent_microusd: 0,
     daily_budget_cents: row.daily_budget_cents,
+    // cursor-stage2-scr (A6) — the feature's provider, and whether that provider's stop holds it.
+    provider: row.provider,
+    paused: false,
   };
 }
 

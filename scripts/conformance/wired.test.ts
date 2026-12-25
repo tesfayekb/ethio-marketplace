@@ -394,6 +394,14 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // CF-LVB-26 (cursor bundle C4, INC-1398 and INC-1372): the rulebooks, the server's entry, the staff
     // gate and a server route outside api/ refuse.
     expect(lovableGuardTests).toContain("CF-LVB-26");
+    // ai-providers.test.ts CF-AIP-1…3 and seller-roles.test.ts CF-SUR-1, 2 (cursor-stage2-scr) are
+    // discovered by test:unit's scripts/**/*.test.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/ai-providers.test.ts"), "utf8")).toContain(
+      "CF-AIP-3",
+    );
+    expect(readFileSync(join(ROOT, "scripts/conformance/seller-roles.test.ts"), "utf8")).toContain(
+      "CF-SUR-2",
+    );
     // e2e-ai-keys.test.ts CF-E2E-AI-1, 2 and e2e-scratch-removal.test.ts CF-E2E-FINALLY-1, 2 (cursor
     // bundle C4, INC-1369 and INC-1367) are discovered by test:unit's scripts/**/*.test.ts.
     expect(readFileSync(join(ROOT, "scripts/conformance/e2e-ai-keys.test.ts"), "utf8")).toContain(

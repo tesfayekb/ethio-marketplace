@@ -19,7 +19,9 @@ One mechanism for a server task that runs on a schedule (register row 72).
 - **The batch:** at most 20 `unchecked` names, least recently tried first (never tried first), then the oldest `since`.
 - **Asking:** each name goes through `aiCall("name_check")`. A switch that is off, or a spent budget, ends the run with that reason and marks nothing.
 - **Marking:** each answer is marked through `name_check_mark` for the exact text asked. A failed call is marked `unavailable`.
-- **Pausing:** 402 pauses the job with `credits`, 403 with `policy`, and a second 429 with `rate_limit`.
+- **Pausing:** 403 pauses the job with `policy`, and a second 429 with `rate_limit`. A 402 ends the run with
+  `credits` and stores no pause: the provider's own state holds the next runs at the gate and frees them once it is
+  paid (INC-1956).
 - **Time limit:** no new name starts after 40 s.
 - **Finishing:** the lease is released, and `job_run_finish` writes the counts once.
 
@@ -31,6 +33,12 @@ A `route` job (`screening-run`, in `JOB_NAMES` and `JOBS`) that walks due screen
 - **The batch:** four jobs a claim, until 30 s of the run have passed; no new claim after that.
 - **Counts:** `asked`, `clean`, `imitates` (always 0) and `unavailable`; a job that changed under the run counts in none.
 - **Ending:** a closed gate ends the run with its reason and uses no try; the lease is released and `job_run_finish` writes the counts once.
+
+## The AI credit review (cursor-stage2-scr)
+
+A `sql` job (`ai-credit-review`, every 15 minutes, core `ai_credit_review`): for each real provider it opens a
+probe where the provider is stopped, records an assumed refill where auto-reload is due, tells staff of low
+credit and deletes provider events older than 400 days (`docs/features/ai-gateway.md`).
 
 ## Retention
 
