@@ -83,7 +83,7 @@ export function MinorAppealDialog({
           <DialogTitle>{t("standing.appeal.open")}</DialogTitle>
           <DialogDescription>{t("paused.appeal.label")}</DialogDescription>
         </PanelHeader>
-        <PanelBody>
+        <PanelBody end>
           <MessageComposer
             sending={sending}
             enterSends={false}
