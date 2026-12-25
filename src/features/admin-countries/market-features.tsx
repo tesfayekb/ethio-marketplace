@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -18,7 +19,7 @@ import { useMarketFeature } from "./use-countries";
  * lovable-lx2 part 1 (DEC-720) — A MARKET'S FEATURES, one switch per feature, under the market's
  * checks. Each row: the feature's name, one line of what it does, and its state. `not_ready` says
  * "Checks not passed" and has no switch; staff who may write can mark the checks as passed, which
- * switches nothing on. `off` and `on` are the console's switch under the feature's name; pressing
+ * switches nothing on. `off` and `on` are the console's switch in the one Field, named by the feature; pressing
  * it opens the confirm in place and changes nothing until the door answers. Every refusal is said
  * beside its feature (the note's under the note); `nothingChanged` closes the confirm, since the
  * list has read itself again. A reader without the right to write sees the states and no control.
@@ -101,41 +102,51 @@ export function MarketFeatures({
           const words =
             mine === undefined || noteRefused ? null : countryRefusalWords(mine, reader);
           const confirming = asking !== null && asking.feature === key ? asking.ask : null;
+          const about =
+            line === null && !feature.charges ? undefined : (
+              <div className="text-sm text-muted-foreground">
+                {line === null ? null : <p>{t(line)}</p>}
+                {feature.charges ? (
+                  <p data-testid={`${id}-charges`}>{t("admin.countries.features.charges")}</p>
+                ) : null}
+              </div>
+            );
           const mayReady = rights.ready && feature.state === "not_ready";
           const maySet = rights.set && feature.state !== "not_ready";
           return (
             <li key={key} data-testid={id} data-state={feature.state} className="space-y-2 py-3">
-              <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
-                <div className="min-w-0 text-sm">
-                  <p id={`${id}-name`} className="font-medium break-words">
-                    {name}
-                  </p>
-                  {line === null ? null : (
-                    <p id={`${id}-line`} className="text-muted-foreground">
-                      {t(line)}
-                    </p>
+              {maySet ? (
+                <Field
+                  id={`${id}-switch`}
+                  field={key}
+                  label={name}
+                  hint={about}
+                  required={false}
+                  refusal={null}
+                  layout="inline"
+                >
+                  {(control) => (
+                    <Switch
+                      id={control.id}
+                      aria-describedby={control["aria-describedby"]}
+                      data-testid={`${id}-switch`}
+                      checked={feature.state === "on"}
+                      disabled={change.isPending}
+                      onCheckedChange={(next) => open(key, next ? "on" : "off")}
+                    />
                   )}
-                  {feature.charges ? (
-                    <p data-testid={`${id}-charges`} className="text-muted-foreground">
-                      {t("admin.countries.features.charges")}
-                    </p>
-                  ) : null}
-                </div>
-                {maySet ? (
-                  <Switch
-                    aria-labelledby={`${id}-name`}
-                    {...(line === null ? {} : { "aria-describedby": `${id}-line` })}
-                    data-testid={`${id}-switch`}
-                    checked={feature.state === "on"}
-                    disabled={change.isPending}
-                    onCheckedChange={(next) => open(key, next ? "on" : "off")}
-                  />
-                ) : (
+                </Field>
+              ) : (
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1">
+                  <div className="min-w-0 text-sm">
+                    <p className="font-medium break-words">{name}</p>
+                    {about}
+                  </div>
                   <span data-testid={`${id}-state`} className="shrink-0 text-sm">
                     {t(FEATURE_STATE_WORDS[feature.state])}
                   </span>
-                )}
-              </div>
+                </div>
+              )}
               {mayReady && confirming === null ? (
                 <Button
                   type="button"

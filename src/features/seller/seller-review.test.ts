@@ -45,7 +45,7 @@ describe("readPublicName", () => {
   it("SPN-2 a door error and an answer out of shape are ReaderErrors, never 'no name'", async () => {
     rpc.mockResolvedValueOnce({
       data: null,
-      error: { message: "not authenticated", code: "P0001", details: "", hint: "" },
+      error: { message: "notSignedIn", code: "P0D01", details: "", hint: "" },
     });
     await expect(readPublicName()).rejects.toBeInstanceOf(ReaderError);
     for (const data of [null, [], "x", { alias: 7 }]) {
