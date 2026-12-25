@@ -188,6 +188,17 @@ export const DIALS = {
     windowSeconds: 3600,
   },
   /**
+   * Lane CTA — src/routes/api/translate.ts: one per "translate again" press (at most
+   * TRANSLATE_AGAIN_MAX_ITEMS texts), before the AI call. 120 presses of 100 texts are the writers'
+   * hourly 12,000 (staffMachineTranslation), so a whole language finishes within the hour's ceiling
+   * and no hour asks the models for more texts than machineTranslatePress already allows.
+   */
+  machineTranslateAgain: {
+    action: "machine-translate:again",
+    limit: { fallback: 120 },
+    windowSeconds: 3600,
+  },
+  /**
    * Stage 3 a2 — src/routes/api/public/unsubscribe.ts: switching mail off from links, per network
    * address, beforeParse. Equal in size to the rate_dials row `mail_unsubscribe` (30 in 3600
    * seconds); the route counts it, no door does; change one, change the other.

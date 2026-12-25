@@ -12,6 +12,8 @@ import { UUID_RE } from "./primitives";
 
 export const TRANSLATE_MAX_ITEMS = 600;
 export const TRANSLATE_CONTEXT_MAX = 500;
+/** Lane CTA — a "translate again" press asks for at most this many texts. */
+export const TRANSLATE_AGAIN_MAX_ITEMS = 100;
 /** Stage 2, part 3 — the screens a key is used on: at most 12 names of at most 80 characters. */
 export const TRANSLATE_USED_ON_MAX = 12;
 export const TRANSLATE_USED_ON_ITEM_MAX = 80;
@@ -75,11 +77,20 @@ export const TranslateBody = z
     target_lang: z.string().trim().toLowerCase().pipe(z.string().regex(TRANSLATE_TARGET)),
     // The count first, as today; each item after, in order (superRefine).
     items: z.array(z.unknown()).min(1).max(TRANSLATE_MAX_ITEMS),
+    /**
+     * Lane CTA — present for a "translate again" press: a text that stands is replaced only by a
+     * better one. `person` says whether texts a person wrote may be taken.
+     */
+    again: z.object({ person: z.boolean() }).strict().optional(),
   })
   .strict()
   .superRefine((body, ctx) => {
     // A base issue (scope, target, the count) always comes first; never walk a list that failed.
     if (!Array.isArray(body.items)) return;
+    if (body.again !== undefined && body.items.length > TRANSLATE_AGAIN_MAX_ITEMS) {
+      ctx.addIssue({ code: "custom", path: ["items"], message: "count" });
+      return;
+    }
     for (const [index, raw] of body.items.entries()) {
       const path = firstItemIssue(raw, index, body.scope === "entity");
       if (path !== null) {
@@ -91,6 +102,7 @@ export const TranslateBody = z
   .transform((body) => ({
     scope: body.scope ?? "ui",
     target: body.target_lang,
+    again: body.again ?? null,
     // Every item passed `item` in the refinement; parse gives its type.
     items: body.items.map((raw) => {
       const parsed = item.parse(raw);
@@ -103,6 +115,23 @@ export const TranslateBody = z
       };
     }),
   }));
+
+/**
+ * Lane CTA — why a "translate again" press left a text as it stands, one word each:
+ * `kept` the standing text is as good or better; `held` the new text did not pass the checks or the
+ * review; `person` a person wrote it; `approvalOff` it is approved and the language's AI approval is not
+ * on under the models in use, so a new text would leave the site; `changed` its English or its text moved
+ * while the press ran; `catalogue` the catalogue's own files write it.
+ */
+export const TRANSLATE_LEFT_WHYS = [
+  "kept",
+  "held",
+  "person",
+  "approvalOff",
+  "changed",
+  "catalogue",
+] as const;
+export type TranslateLeftWhy = (typeof TRANSLATE_LEFT_WHYS)[number];
 
 export type TranslateRequest = z.output<typeof TranslateBody>;
 
@@ -147,9 +176,11 @@ export function issueWord(issue: { path: string; code: string }): {
     return { error: "badShape", status: 400 };
   }
   if (head === "scope") return { error: "badScope", status: 400 };
+  if (head === "again") return { error: "badShape", status: 400 };
   if (head === "target_lang") return { error: "badLanguage", status: 400 };
   if (index === undefined) {
-    return issue.code === "too_big"
+    // Lane CTA: a custom issue on the list itself is a "translate again" press over its own count.
+    return issue.code === "too_big" || issue.code === "custom"
       ? { error: "tooManyItems", status: 413 }
       : { error: "noItems", status: 400 };
   }

@@ -20,14 +20,23 @@ import { TREE_SCAN_MS, codeOf, walkFiles } from "../../scripts/conformance/kit";
  *
  * Left out: the generated client types (they name every column) and this file (it names them to
  * match them). Comments are not code (`codeOf`). A file that must name a column or a table is a line
- * of ALLOWED, `key | reason | until`; it is empty, and a line the census no longer finds fails TMW-1.
+ * of ALLOWED, `key | reason | until`; a line the census no longer finds fails TMW-1, and so does one
+ * past its date. The interface texts' table is `ui_translations` (INC-1953: the pattern read
+ * `translations` and `entity_translations` alone).
  */
 
 const SKIP = new Set([
   "src/integrations/supabase/types.ts",
   "src/test/translation-mark-writers.census.test.ts",
 ]);
-const ALLOWED: ReadonlyArray<{ key: string; reason: string; until: string }> = [];
+const ALLOWED: ReadonlyArray<{ key: string; reason: string; until: string }> = [
+  {
+    key: "src/server/translation-standing.ts",
+    reason:
+      "lane CTA: reads (never writes) what stands for the keys of a translate-again press, with the server's key; no door answers a list of keys, and a door by keys is a migration",
+    until: "2027-06-30",
+  },
+];
 
 /** The one file that reads the note the list readers answer, and the one form a read takes. */
 const READER = "src/features/admin/translations/translations-service.ts";
@@ -42,7 +51,7 @@ const FINDS: ReadonlyArray<{ what: string; pattern: RegExp }> = [
   },
   {
     what: "reads or writes a translation table directly",
-    pattern: /\.from\(\s*["'`](?:entity_)?translations["'`]\s*\)/,
+    pattern: /\.from\(\s*["'`](?:entity_|ui_)?translations["'`]\s*\)/,
   },
 ];
 
@@ -74,6 +83,9 @@ describe("the translation mark writers, the app half (INC-1550)", () => {
       expect(open.map(({ file, line, what }) => `${file}:${line} ${what}`)).toEqual([]);
       const stale = ALLOWED.filter(({ key }) => !found.some(({ file }) => file === key));
       expect(stale.map(({ key }) => `stale allowance: ${key}`)).toEqual([]);
+      const today = new Date().toISOString().slice(0, 10);
+      const past = ALLOWED.filter(({ until }) => until < today);
+      expect(past.map(({ key, until }) => `expired allowance: ${key} (${until})`)).toEqual([]);
     },
     TREE_SCAN_MS,
   );
@@ -82,6 +94,7 @@ describe("the translation mark writers, the app half (INC-1550)", () => {
     const planted = [
       'await admin.from("translations").update({ value });',
       "await admin.from('entity_translations').insert(row);",
+      'await admin.from("ui_translations").update({ value });',
       "const row = { ai_note: null };",
       'const column = "ai" + "_approved_value";',
       'const column = "ai_" + "note";',

@@ -339,6 +339,47 @@ The table above is the U4c record; since turn 19 the route reads as follows.
 
 The console's call (`postTranslate`) carries its own 150-second deadline (`TRANSLATE_CALL_MS`): one press is up to four translator calls together under 60 seconds, one review round under 30, then up to 100 writes each followed by a verdict. Tests: TRR-12…20 (route), TXC-1…15 (checks), TXV-1…4 (verdict module), TXL-1…2 (list), TRS-12 (deadline), GWC-11…13, AIG-50…55; browser TR-48 (verdicts through the app) beside TR-47.
 
+### Translate again — a text that stands is replaced only by a better one (lane CTA, DEC-978, DEC-979)
+
+A body with `again: { person: boolean }` (strict; at most `TRANSLATE_AGAIN_MAX_ITEMS` = 100 items, `tooManyItems` beyond)
+asks for texts that may already have a translation. A body without it answers exactly as above. The ten steps stand and
+four are added:
+
+- **What stands** (after the kit, before the dial). `readStanding` (`src/server/translation-standing.ts`, the one hand that
+  reads it with the server's key, after the caller's permission and language scope have answered; GWC-17) reads each item's
+  English, text, status, change mark and whether a person wrote it, and the language's AI approval with its stamps. An item
+  is left, with one word: `catalogue` (a name in the catalogue's own second language, which the catalogue's files write),
+  `changed` (the request's English is not the database's), `person` (a person wrote it and `again.person` is false; an
+  interface text is a person's when no machine wrote it since and its status is `edited`, or its origin is `manual`, or its
+  history holds a `save` — the first save of a key with no row writes no revision, so the history alone misses it; a text a
+  sync shipped and nobody touched is not a person's; one case leaves no mark and reads as not a person's: that first save,
+  approved and then re-marked by a sync, never saved again), `approvalOff` (it is approved and the approval is off or was opened
+  under other stamps than the pair in use: a new text would leave the site). The history is read by keyset to its end. A
+  press with nothing to take spends nothing and asks no model.
+- **Its own dial**, `machineTranslateAgain` (120 presses an hour): 120 × 100 is the writers' hourly 12,000 (DMT-4).
+- **No old wording reaches the translator.** The kit is read with no keys, so it carries no examples. After the checks and
+  the review, `compare` (`src/server/translation-again.ts`) asks `translation_versus` for the texts that passed and have one
+  standing, 25 a call, the new text first for an odd place and second for an even one. Only the better new text is written:
+  otherwise the item is left as `kept`; a new text the checks or the review hold is left as `held` with its codes and review
+  word; a comparison that does not answer fails the item as `providerUnavailable`. Where nothing stands the text is written
+  as an ordinary press writes it, held or not.
+- **Still standing.** What stands is read again before the first write; an item whose English, text, status or change mark
+  moved is left as `changed`. A failed reading answers 500 and nothing is written. A person's save between that reading and
+  the item's own write (seconds) is still overwritten, as in an ordinary press; the history keeps an interface text's old words.
+- **The stop.** A verdict over an approved text that did not arrive is asked once more. When a write over an approved text is
+  not approved again, the press writes over no further approved text (they are left as `approvalOff`), and the log names the key.
+
+The answer adds `left: [{ key, why, codes, review }]`, `why` one of `TRANSLATE_LEFT_WHYS` (`src/lib/schemas/translate.ts`).
+Tests: TAR-1…10 (route), TSTD-1…6 (reading), DMT-4, GWC-17; browser TR-50.
+
+**The term check reads word forms.** Before `checkSiteText` the pipeline asks `termsLeftToJudge`
+(`src/server/translation-word-forms.ts`) which agreed words already stand in the translation in a form their script writes:
+in the Ethiopic syllabary an ending changes the word's last letter to another vowel order, so the last letter of each word
+of the entry is read as its whole row of eight (U+1358 to U+135A, three consonants in one row, are read letter for letter).
+The letter check judges the others. Any other script is read letter for
+letter, case folded. It is a rule of a script, never of a language, and it stands apart from the checks module, whose text
+is one of the screening rules' own (CF-SCW-2). Tests: TWF-1…3.
+
 ### Stage 2 part 4 — a language's test and its switch (ACT-037, DEC-575, DEC-577, DEC-582)
 
 A language's `ai_approval` switch is opened only under a passed test. `languages.ai_approval_tasks` holds the stamps
@@ -378,6 +419,11 @@ every mutating write, from all three writers (`admin_save_translation`,
 `admin_machine_translation`, `admin_set_translation_status`). RLS is deny-all
 with no `anon`/`authenticated` SELECT grant: history is read by service-role
 tooling and by the audit trail, never by the browser.
+
+As the migrations stand today, a write that creates a row has no prior state and
+captures nothing, and the latest `admin_set_translation_status`
+(`20261114130400`) captures nothing either: a key's history is not proof that
+nobody wrote its text.
 
 ### Runbook
 

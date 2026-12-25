@@ -423,6 +423,33 @@ describe("AI gateway conformance", () => {
       ]),
     ).toEqual({ namers: ["src/lib/planted-a.ts"], importers: ["src/lib/planted-b.ts"] });
   });
+  /** Lane CTA — what stands is read with the server's key in ONE place, and only the translate route asks. */
+  it("GWC-17 no file but the translate route imports the reading of what stands by value; a planted second caller is reported and a type-only import is not", () => {
+    const ROUTE = "src/routes/api/translate.ts";
+    const importers = (files: { file: string; text: string }[]) =>
+      files
+        .filter(({ text }) =>
+          /(?<!import type [^;]*)from\s+["'][^"']*\btranslation-standing["']/.test(codeOf(text)),
+        )
+        .map(({ file }) => file);
+    const tree = walkFiles(["src"], { ext: ["ts", "tsx"], skipTests: true }).map((file) => ({
+      file: relative(process.cwd(), file) || file,
+      text: readFileSync(file, "utf8"),
+    }));
+    expect(importers(tree)).toEqual([ROUTE]);
+    expect(
+      importers([
+        {
+          file: "src/lib/planted-a.ts",
+          text: 'import { readStanding } from "@/server/translation-standing";',
+        },
+        {
+          file: "src/lib/planted-b.ts",
+          text: 'import type { Standing } from "@/server/translation-standing";',
+        },
+      ]),
+    ).toEqual(["src/lib/planted-a.ts"]);
+  });
   /**
    * Stage 2, part 4 (DEC-582) — the server's key speaks about a language's test in ONE place: no file
    * under src/ but the test's hand names a function of the test or the kit's core that the service role

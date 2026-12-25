@@ -1882,6 +1882,123 @@ test.describe("U4g bulk approval, order and orphans", () => {
   });
 
   /**
+   * TR-50 (lane CTA) — TRANSLATE AGAIN through the app: a text that stands is replaced only by a
+   * better one.
+   *
+   * The caller holds `translations:machine` for one scratch language and nothing else. Two approved
+   * texts stand. While the language's AI approval is off a press leaves both, each `approvalOff`, and
+   * the rows read as they were. Under an open switch the stand-in comparison names the first of two
+   * different texts the better one, and the new text is first for the first item and second for the
+   * second: the first text is replaced and approved with no approver, the second is kept as it stood.
+   * A catalogue name sent with an English text that is not the catalogue's is left as `changed` and
+   * no row is written (the real category is read, never written). The language and every row are this
+   * test's own (J1) and go in the hook (J3).
+   */
+  test("TR-50 translate again through the app: approved texts are left while the AI approval is off, a better new text replaces the one that stands, the other is kept, and a name whose English moved is left", async ({
+    request,
+  }) => {
+    test.setTimeout(180_000);
+    const supabase = adminClient();
+    const language = await kitLanguage("tr50", false, true);
+    const user = await leaseUser();
+    kitUsers.push(user.id);
+    await holdsOnly(user.id, [["translations", "machine"]]);
+    const { error: assignError } = await supabase
+      .from("translator_languages")
+      .insert({ user_id: user.id, lang_code: language.code });
+    if (assignError) throw new Error(`[e2e:cta] TR-50 assignment failed: ${assignError.message}`);
+    const token = (await staffSession(user)).access_token;
+
+    const own = scratchKey("tr50");
+    const texts = [
+      { key: `${own}-a`, source: "Save the draft", old: "TR-50 old words, one" },
+      { key: `${own}-b`, source: "Delete the draft", old: "TR-50 old words, two" },
+    ] as const;
+    const probe = { key: `${own}-probe`, source: "Open the draft" };
+    language.keys.push(probe.key, ...texts.map((text) => text.key));
+    await seedScratchKey(probe.key, probe.source, language.code);
+    for (const text of texts) {
+      await seedScratchKey(text.key, text.source, language.code);
+      const { error } = await supabase
+        .from("ui_translations")
+        .update({ value: text.old, status: "approved", machine: true })
+        .eq("key", text.key)
+        .eq("lang_code", language.code);
+      if (error) throw new Error(`[e2e:cta] TR-50 seed failed: ${error.message}`);
+    }
+    const press = async (data: Record<string, unknown>) => {
+      const response = await request.post("/api/translate", {
+        headers: { Authorization: `Bearer ${token}` },
+        data: { target_lang: language.code, ...data },
+      });
+      expect(response.status(), "TR-50 the press").toBe(200);
+      return (await response.json()) as Record<string, unknown>;
+    };
+    const rowOf = async (key: string) => {
+      const { data, error } = await supabase
+        .from("ui_translations")
+        .select("value, status, approved_by, approved_kind, ai_note")
+        .eq("key", key)
+        .eq("lang_code", language.code)
+        .single();
+      if (error) throw new Error(`[e2e:cta] TR-50 row read failed: ${error.message}`);
+      return data;
+    };
+    const items = texts.map(({ key, source }) => ({ key, source }));
+    const again = { person: false };
+
+    // the switch is off: both approved texts are left and stand as they stood
+    const closed = await press({ items, again });
+    expect(closed).toMatchObject({ done: 0, failed: [], outcomes: [] });
+    expect(closed["left"]).toEqual(
+      texts.map(({ key }) => ({ key, why: "approvalOff", codes: [], review: null })),
+    );
+    for (const text of texts)
+      expect(await rowOf(text.key)).toMatchObject({ value: text.old, status: "approved" });
+
+    // the switch is opened under the stamps an ordinary press writes in its note
+    await press({ items: [probe] });
+    const runOn = stampsOf((await rowOf(probe.key)).ai_note);
+    const { error: openError } = await supabase
+      .from("languages")
+      .update({ ai_approval: true, ai_approval_tasks: runOn.map((stamp) => ({ ...stamp })) })
+      .eq("code", language.code);
+    if (openError) throw new Error(`[e2e:cta] TR-50 opening failed: ${openError.message}`);
+
+    const open = await press({ items, again });
+    expect(open).toMatchObject({
+      done: 1,
+      failed: [],
+      outcomes: [{ key: texts[0].key, outcome: "approved", codes: [], review: "ok" }],
+      left: [{ key: texts[1].key, why: "kept", codes: [], review: "ok" }],
+    });
+    const replaced = await rowOf(texts[0].key);
+    expect(replaced).toMatchObject({ status: "approved", approved_by: null, approved_kind: "ai" });
+    expect(replaced.value).not.toBe(texts[0].old);
+    expect(await rowOf(texts[1].key)).toMatchObject({ value: texts[1].old, status: "approved" });
+
+    // a catalogue name: read with its English by the one function, and left because the request's differs
+    const { data: category, error: categoryError } = await supabase
+      .from("categories")
+      .select("id")
+      .limit(1)
+      .single();
+    if (categoryError) throw new Error(`[e2e:cta] TR-50 category: ${categoryError.message}`);
+    const name = {
+      key: `category:${category.id}`,
+      source: `${own} is no category's name`,
+      type: "category",
+      id: category.id,
+      field: "name",
+    };
+    expect(await press({ scope: "entity", items: [name], again })).toMatchObject({
+      done: 0,
+      failed: [],
+      left: [{ key: name.key, why: "changed", codes: [], review: null }],
+    });
+  });
+
+  /**
    * TR-49 (stage 2, T4) — A LANGUAGE'S TEST AND ITS SWITCH through the app.
    *
    * A staff member whose scratch role holds `translations:manage` and `translations:machine` and
