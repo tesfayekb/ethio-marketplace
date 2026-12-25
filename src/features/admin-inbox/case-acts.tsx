@@ -32,14 +32,16 @@ type Audience = "answer" | "note";
 
 /**
  * lovable-lx2 part 2a — THE ACTS ON AN OPEN CASE, for a person who may work its desk: Take it
- * (nobody owns it), Give to… (the desk's staff), Wait for the person, Close with a note, and the
+ * (nobody owns it), Give to… (the desk's staff), Wait for reply, Close with a note, and the
  * one box that writes an answer to the person or a staff-only note. An answer to an address not
  * confirmed is not offered: the line says so, with Confirm it myself.
  *
  * Each act runs through the page's second sign-in guard. A refusal stands beside the acts in the
  * door's words, the typed words stay, and the case reads itself again after every act that
- * answered (a refusal that means the case changed included). A letter keeps ONE client id until
- * it is taken, so a retry or a double tap never writes twice.
+ * answered (a refusal that means the case changed included). A letter sent again UNCHANGED keeps
+ * its client id, so a retry or a double tap never writes twice; changed words, or a note in place
+ * of an answer, are another letter with an id of its own (INC-1747), or the door would take them
+ * for the first one and drop them.
  */
 export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
   const { t, tv, language } = useI18n();
@@ -52,7 +54,7 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
   const [giveTo, setGiveTo] = useState("");
   const [audience, setAudience] = useState<Audience>("answer");
   const [words, setWords] = useState("");
-  const letterId = useRef<string>(crypto.randomUUID());
+  const attempt = useRef<{ client: string; words: string; sends: Audience } | null>(null);
   const sending = useRef(false);
   const staff = useQuery({
     queryKey: [...DESK_STAFF_KEY, found.desk],
@@ -96,19 +98,25 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
   const send = async () => {
     if (sending.current || words.trim() === "" || tooLong) return;
     sending.current = true;
+    const kept = attempt.current;
+    const letter =
+      kept !== null && kept.words === words && kept.sends === sends
+        ? kept
+        : { client: crypto.randomUUID(), words, sends };
+    attempt.current = letter;
     const went = await run(
       () =>
         writeCaseLetter({
           id: found.id,
           text: words,
-          client: letterId.current,
+          client: letter.client,
           internal: sends === "note",
         }),
       setProblem,
     );
     if (went) {
       setWords("");
-      letterId.current = crypto.randomUUID();
+      attempt.current = null;
     }
     sending.current = false;
   };

@@ -294,3 +294,9 @@ export const refused = (reason: string, detail?: string): Row => ({
   ok: false,
   refusals: [detail === undefined ? { reason } : { reason, detail }],
 });
+
+/** The value a test needs, or a plain failure that says it is missing. */
+export function present<T>(value: T | undefined): T {
+  if (value === undefined) throw new Error("the element the test needs is missing");
+  return value;
+}

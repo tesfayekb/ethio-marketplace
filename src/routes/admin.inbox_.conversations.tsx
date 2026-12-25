@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin/inbox_/conversations")({
         "admin.section.inboxConversations.title",
         null,
         "Conversations — ethio.com Admin",
-        "Conversations between buyers and sellers, opened by staff with a reason in the ethio.com panel.",
+        "Who writes to whom, in the ethio.com staff panel.",
       ).meta,
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },

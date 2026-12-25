@@ -14,7 +14,15 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import type { ConversationsSearch } from "@/lib/inbox-search";
 
-import { HELD, IDS, conversationRow, opened, openedMessage, refused } from "./inbox-fixture";
+import {
+  HELD,
+  IDS,
+  conversationRow,
+  opened,
+  openedMessage,
+  refused,
+  present,
+} from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -125,7 +133,7 @@ const type = (box: HTMLElement, words: string) =>
 const REASON = "Scratch reason to read it";
 const openFromList = async () =>
   fireEvent.click(
-    (await screen.findAllByTestId(`inbox-conversation-open-${IDS.conversation}`))[0]!,
+    present((await screen.findAllByTestId(`inbox-conversation-open-${IDS.conversation}`))[0]),
   );
 /** Answers the question and opens: the text is drawn. */
 async function read(why = REASON) {
@@ -337,7 +345,7 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     expect(callsOf("admin_conversation_open")).toHaveLength(1);
   });
 
-  it("ICV-7 End this conversation and Lift the block each ask a reason and say what happens; done, the act is no longer offered and the list is read again uf:A46.5", async () => {
+  it("ICV-7 End this conversation and Lift block each ask a reason and say what happens; done, the act is no longer offered and the list is read again uf:A46.5", async () => {
     doors["admin_conversations"] = () => ({
       rows: [conversationRow({ block: IDS.block })],
       more: false,
@@ -357,11 +365,11 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(screen.queryByRole("button", { name: "End this conversation" })).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Lift the block" }));
+    fireEvent.click(screen.getByRole("button", { name: "Lift block" }));
     dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent("They can write to each other again.");
     type(within(dialog).getByRole("textbox", { name: /Reason/ }), REASON);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Lift the block" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lift block" }));
     await waitFor(() =>
       expect(callsOf("admin_conversation_unblock")).toEqual([
         { p_block: IDS.block, p_reason: REASON },
@@ -384,10 +392,10 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     doors["admin_conversation_end"] = () => refused("nothingChanged");
     draw();
     await openFromList();
-    fireEvent.click(await screen.findByRole("button", { name: "Lift the block" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Lift block" }));
     let dialog = await screen.findByRole("alertdialog");
     type(within(dialog).getByRole("textbox", { name: /Reason/ }), REASON);
-    fireEvent.click(within(dialog).getByRole("button", { name: "Lift the block" }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Lift block" }));
     await waitFor(() =>
       expect(screen.getByTestId("inbox-conversation-act-problem")).toHaveTextContent(
         "You can't decide about your own conversation.",
@@ -454,7 +462,9 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     draw();
     await rowText();
     fireEvent.click(
-      within(screen.getAllByTestId("data-table-keyset")[0]!).getByRole("button", { name: "Next" }),
+      within(present(screen.getAllByTestId("data-table-keyset")[0])).getByRole("button", {
+        name: "Next",
+      }),
     );
     expect(await rowText(IDS.other)).toContain("Scratch second ad");
     expect(callsOf("admin_conversations")[1]).toMatchObject({ p_before_id: IDS.conversation });

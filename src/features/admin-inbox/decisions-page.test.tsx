@@ -13,7 +13,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { DecisionsSearch } from "@/lib/inbox-search";
 
-import { HELD, IDS, accountDecision, messageDecision, refused } from "./inbox-fixture";
+import { HELD, IDS, accountDecision, messageDecision, refused, present } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -453,7 +453,7 @@ describe("AI decisions: what the AI decided by itself (lovable-lx2 part 2a)", ()
     draw();
     await rowText();
     const [first] = callsOf("admin_account_decisions");
-    const pager = () => within(screen.getAllByTestId("data-table-keyset")[0]!);
+    const pager = () => within(present(screen.getAllByTestId("data-table-keyset")[0]));
     fireEvent.click(pager().getByRole("button", { name: "Next" }));
     expect(await rowText(IDS.other)).toContain("Scratch second");
     expect(callsOf("admin_account_decisions")[1]).toEqual({

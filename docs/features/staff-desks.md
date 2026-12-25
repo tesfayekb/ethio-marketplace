@@ -84,7 +84,7 @@ each shown by its own page's first read:
 | `inboxAnswers`       | `/admin/inbox/answers`       | `admin_desk_answers`      |
 
 Every page draws `InboxFrame` (`src/features/admin-inbox/inbox-frame.tsx`): its own second sign-in
-gate, the page's heading, and the area's link row (`AreaTabs`, `src/components/shell/area-tabs.tsx`,
+gate, the page's heading, and the area's link row (`AreaTabs`, `src/features/admin/area-tabs.tsx`,
 the one strip the AI and safety area also draws) with the page's purpose line; the row's last link
 is Notifications. `src/features/admin-inbox/inbox-service.ts` is the one place that calls these
 doors. A door's refusal arrives as `{ ok: false, refusals }` with a successful status; the service
@@ -113,8 +113,9 @@ answers is one read, paged by the table's footer.
 
 **Support.** The desks a reader may see come from `admin_case_counts` (one alone draws no choice).
 A case shows its letters by author, a staff-only note set apart, and a mailed reply's state. Take
-it, Give to… (`admin_desk_staff`), Wait for the person and Close request each run behind the second
-sign-in; an answer or a note keeps one client id until it is taken, so a retry never writes twice.
+it, Give to… (`admin_desk_staff`), Wait for reply and Close request each run behind the second
+sign-in; a letter sent again unchanged keeps its client id, so a retry never writes twice, and
+changed words or a note in place of an answer are a letter of their own.
 An address not confirmed offers no answer, only Confirm it myself. The menu's mark `casesOverdue`
 (`nav-alerts.ts`) is raised when any desk has a late request and is asked only of a person who
 holds a desk's reader.
@@ -131,8 +132,13 @@ sign-in; the text is held in the view's own state (`conversation-view.tsx`), nev
 cache, every further page is the same act with the same reason, and leaving the view forgets it.
 Who opened it (`admin_conversation_openings`) is read on request, for a reader of the audit log.
 
-**Approved answers.** A question's key is made from the English question by code
-(`answer-key.ts`) and is never typed. Deleting removes every language.
+**Approved answers.** A question's key is made from the question in the site's base language by code
+(`answer-key.ts`) and is never typed; a new question whose key is on the list already is refused
+before any call, because the door sets an answer by its key. Deleting removes every language.
+
+**Opened in place.** The view of a request, a report and a conversation is keyed by its id, so what
+was typed or read for one never stands in another's (`opened-in-place.census.test.ts`, under
+`src/components/shell/`).
 
 The four staff notices lead here: `staff.support_case`, `staff.privacy_case` and
 `staff.legal_case` to `/admin/inbox` with `?desk=`, `staff.standing_case` to

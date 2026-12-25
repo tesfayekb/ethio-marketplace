@@ -773,7 +773,7 @@ export const enGuide = {
   "admin.inbox.conversations.guide.col.open": "Asks for your reason, then shows the text.",
   "admin.inbox.answers.guide.what": "Answers to common questions, one row for each language.",
   "admin.inbox.answers.guide.how":
-    "Add a question in English, then add its other languages. Change or switch off an answer from its row. Deleting removes every language.",
+    "Add a question in the site's main language, then add its other languages. Change or switch off an answer from its row. Deleting removes every language.",
   "admin.inbox.answers.guide.next": "Answer the letters in Support.",
   "admin.inbox.answers.guide.col.question": "The question as people read it.",
   "admin.inbox.answers.guide.col.language": "The language of this answer.",

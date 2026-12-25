@@ -1,4 +1,4 @@
-import { AreaTabs, type AreaTab } from "@/components/shell/area-tabs";
+import { AreaTabs, type AreaTab } from "@/features/admin/area-tabs";
 
 /**
  * lovable-lx2 part 2a — THE STAFF INBOX'S PAGES, in the shared area row: each link drawn for a

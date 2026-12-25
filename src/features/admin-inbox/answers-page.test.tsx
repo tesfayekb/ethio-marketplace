@@ -11,7 +11,7 @@ import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-import { HELD, deskAnswer, refused } from "./inbox-fixture";
+import { HELD, deskAnswer, refused, present } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -214,13 +214,30 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     await waitFor(() => expect(callsOf("admin_desk_answers")).toHaveLength(2));
   });
 
+  it("APA-10 a new question whose key is on the list already is refused before any call, so it never writes over the answer that stands uf:A47.4", async () => {
+    draw();
+    await rowText();
+    fireEvent.click(screen.getByRole("button", { name: "New answer" }));
+    const dialog = await screen.findByRole("alertdialog");
+    expect(dialog).toHaveTextContent("Write the question and its answer in English first.");
+    type(within(dialog).getByRole("textbox", { name: /Question/ }), "How do I post!");
+    type(within(dialog).getByRole("textbox", { name: /Answer/ }), "Another answer.");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save answer" }));
+    expect(screen.getByTestId("inbox-answer-question-refusal")).toHaveTextContent(
+      "This question is on the list already. Change its answer there.",
+    );
+    expect(callsOf("admin_desk_answer_set")).toEqual([]);
+  });
+
   it("APA-4 Change keeps every stored field and sends what was changed; Switch off sends the same answer, off; Add a language offers only the site's languages the question lacks uf:A47.2", async () => {
     draw();
     await rowText();
     fireEvent.click(
-      screen
-        .getAllByRole("button", { name: /Change answer/ })
-        .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`))!,
+      present(
+        screen
+          .getAllByRole("button", { name: /Change answer/ })
+          .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`)),
+      ),
     );
     let dialog = await screen.findByRole("alertdialog");
     expect(within(dialog).getByRole("textbox", { name: /Question/ })).toHaveValue("How do I post?");
@@ -281,9 +298,11 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     draw();
     await rowText();
     fireEvent.click(
-      screen
-        .getAllByRole("button", { name: /Delete answer/ })
-        .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`))!,
+      present(
+        screen
+          .getAllByRole("button", { name: /Delete answer/ })
+          .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`)),
+      ),
     );
     const dialog = await screen.findByRole("alertdialog");
     expect(dialog).toHaveTextContent("How do I post?");
@@ -292,9 +311,11 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(callsOf("admin_desk_answer_delete")).toEqual([]);
     fireEvent.click(
-      screen
-        .getAllByRole("button", { name: /Delete answer/ })
-        .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`))!,
+      present(
+        screen
+          .getAllByRole("button", { name: /Delete answer/ })
+          .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`)),
+      ),
     );
     fireEvent.click(
       within(await screen.findByRole("alertdialog")).getByRole("button", { name: "Delete answer" }),
@@ -331,9 +352,11 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
 
     doors["admin_desk_answer_delete"] = () => refused("unknownKey");
     fireEvent.click(
-      screen
-        .getAllByRole("button", { name: /Delete answer/ })
-        .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`))!,
+      present(
+        screen
+          .getAllByRole("button", { name: /Delete answer/ })
+          .find((button) => button.getAttribute("data-testid")?.includes(`${KEY}-en`)),
+      ),
     );
     dialog = await screen.findByRole("alertdialog");
     const reads = callsOf("admin_desk_answers").length;
@@ -352,7 +375,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     await rowText();
     fireEvent.click(screen.getByRole("button", { name: "New answer" }));
     const dialog = await screen.findByRole("alertdialog");
-    type(within(dialog).getByRole("textbox", { name: /Question/ }), "How do I post?");
+    type(within(dialog).getByRole("textbox", { name: /Question/ }), "How do I pay?");
     type(within(dialog).getByRole("textbox", { name: /Answer/ }), "Choose Post listing.");
     fireEvent.click(within(dialog).getByRole("button", { name: "Save answer" }));
     await waitFor(() =>

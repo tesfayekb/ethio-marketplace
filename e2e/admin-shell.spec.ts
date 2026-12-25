@@ -91,7 +91,7 @@ function opensSection(
     ...DOOR_PERMISSIONS,
     ...ROW_RESOURCE_DOORS,
   };
-  const asks = doors[section.door]!;
+  const asks = doors[section.door] ?? [];
   return ("permission" in asks ? [asks.permission] : asks).some((one) => held.includes(one));
 }
 

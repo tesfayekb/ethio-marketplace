@@ -12,7 +12,7 @@ export const Route = createFileRoute("/admin/inbox_/answers")({
         "admin.section.inboxAnswers.title",
         null,
         "Approved answers — ethio.com Admin",
-        "Answers the Contact page shows, kept by staff in the ethio.com panel.",
+        "Answers to common questions, in the ethio.com staff panel.",
       ).meta,
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },

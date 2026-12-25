@@ -22,6 +22,7 @@ import {
   refused,
   reportDetail,
   reportRow,
+  present,
 } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
@@ -211,7 +212,9 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     await rowText();
     expect(callsOf("admin_standing_cases")).toEqual([{}]);
     fireEvent.click(
-      within(screen.getAllByTestId("data-table-keyset")[0]!).getByRole("button", { name: "Next" }),
+      within(present(screen.getAllByTestId("data-table-keyset")[0])).getByRole("button", {
+        name: "Next",
+      }),
     );
     await rowText(IDS.other);
     expect(callsOf("admin_standing_cases")[1]).toEqual({

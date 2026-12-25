@@ -14,7 +14,7 @@ export const Route = createFileRoute("/admin/inbox_/decisions")({
         "admin.section.inboxDecisions.title",
         null,
         "AI decisions — ethio.com Admin",
-        "Decisions the AI made by itself, checked by staff in the ethio.com panel.",
+        "The AI's decisions to check, in the ethio.com staff panel.",
       ).meta,
       { name: "robots", content: "noindex" },
       { property: "og:type", content: "website" },

@@ -59,9 +59,10 @@ export function doorAsks(door: PermissionedDoor | RowResourceDoor): readonly str
   return isRowResourceDoor(door) ? ROW_RESOURCE_DOORS[door] : [DOOR_PERMISSIONS[door].permission];
 }
 
-/** A door of either map as a control's target, for a caller that holds one by its union. */
+/** A door of either map as a control's target, for a caller that holds one by its union (each half types on its own). */
 export function doorTarget(door: PermissionedDoor | RowResourceDoor): CallTarget {
-  return isRowResourceDoor(door) ? { door } : { door };
+  if (isRowResourceDoor(door)) return { door };
+  return { door };
 }
 
 /** A row-resource door's list, or its entry of one resource alone when the row's resource is named. */

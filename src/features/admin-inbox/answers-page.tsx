@@ -174,19 +174,6 @@ function AnswersBody({
       ],
     };
   };
-  /** Delete: the act of the door that deletes a question. */
-  const removeAct = (row: DeskAnswer) =>
-    mayDelete
-      ? {
-          remove: {
-            label: t("admin.inbox.answers.deleteGo"),
-            onSelect: () => {
-              setProblem(null);
-              setRemoving(row);
-            },
-          },
-        }
-      : {};
   const [hidden, toggleColumn] = useHiddenColumns("inbox-answers");
 
   const columns: DataTableColumn<DeskAnswer>[] = [
@@ -291,17 +278,26 @@ function AnswersBody({
           />
         }
         actionsWidth="w-44"
-        // Each act is gated by its own door (changeActs, removeAct); a row with none draws no menu.
-        rowActions={(row) => {
-          const acts = { ...changeActs(row), ...removeAct(row) };
-          return Object.keys(acts).length === 0 ? null : (
-            <RowActions
-              testid={`inbox-answer-actions-${row.key}-${row.language}`}
-              name={row.question}
-              {...acts}
-            />
-          );
-        }}
+        // Each act is gated by its own door: changeActs by the one that sets, Delete by the one that
+        // deletes; a person with neither meets no menu (RowActions draws none).
+        rowActions={(row) => (
+          <RowActions
+            testid={`inbox-answer-actions-${row.key}-${row.language}`}
+            name={row.question}
+            {...changeActs(row)}
+            remove={
+              mayDelete
+                ? {
+                    label: t("admin.inbox.answers.deleteGo"),
+                    onSelect: () => {
+                      setProblem(null);
+                      setRemoving(row);
+                    },
+                  }
+                : undefined
+            }
+          />
+        )}
       />
       {ask === null ? (
         // A switch's refusal has no dialog to stand in: it is said above the table's end.
@@ -309,6 +305,7 @@ function AnswersBody({
       ) : (
         <AnswerEditor
           ask={ask}
+          taken={answers.map((row) => row.key)}
           busy={busy}
           refusal={problem}
           onCancel={() => setAsk(null)}

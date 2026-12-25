@@ -3397,7 +3397,7 @@ export const enAdmin = {
   "admin.inbox.case.giveChoose": "Choose a person",
   "admin.inbox.case.give": "Give it",
   "admin.inbox.case.staffRead": "The desk's staff could not be read.",
-  "admin.inbox.case.wait": "Wait for the person",
+  "admin.inbox.case.wait": "Wait for reply",
   "admin.inbox.case.close": "Close request",
   "admin.inbox.case.closeTitle": "Close this request?",
   "admin.inbox.case.closeBody":
@@ -3553,14 +3553,14 @@ export const enAdmin = {
   "admin.inbox.conversations.end": "End this conversation",
   "admin.inbox.conversations.endGo": "End conversation",
   "admin.inbox.conversations.endBody": "Neither of them can write in it any more.",
-  "admin.inbox.conversations.unblock": "Lift the block",
+  "admin.inbox.conversations.unblock": "Lift block",
   "admin.inbox.conversations.unblockBody": "They can write to each other again.",
   "admin.inbox.conversations.error.own": "You can't decide about your own conversation.",
   "admin.inbox.conversations.whoOpened": "Who opened it",
   "admin.inbox.conversations.nobodyOpened": "Nobody has opened it.",
   "admin.inbox.answers.new": "New answer",
   "admin.inbox.answers.newBody":
-    "Write the question and its answer in English first. Other languages are added to it afterwards.",
+    "Write the question and its answer in {language} first. Other languages are added to it afterwards.",
   "admin.inbox.answers.editBody":
     "The Contact page shows this answer, and the AI assistant may give it.",
   "admin.inbox.answers.addLanguage": "Add a language",
@@ -3583,5 +3583,7 @@ export const enAdmin = {
   "admin.inbox.answers.deleteGo": "Delete answer",
   "admin.inbox.answers.error.question":
     "Write a question of 1 to 280 characters with at least one Latin letter or digit.",
+  "admin.inbox.answers.error.taken":
+    "This question is on the list already. Change its answer there.",
   "admin.inbox.answers.error.answer": "Write an answer of 1 to 2000 characters.",
 } as const;

@@ -15,7 +15,7 @@ import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { useI18n } from "@/i18n";
+import { BASE_LANGUAGE, useI18n, type MessageKey } from "@/i18n";
 import { useLanguageName } from "@/i18n/language-name";
 
 import { answerKey } from "./answer-key";
@@ -24,7 +24,7 @@ import type { DeskAnswer } from "./inbox-service";
 
 /** What the editor is opened for. */
 export type AnswerAsk =
-  /** A new question: its first answer is the English one, whose question makes the key. */
+  /** A new question: its first answer is in the site's base language, whose question makes the key. */
   | { mode: "new" }
   /** Another language of a question that exists: the languages it does not have yet. */
   | { mode: "language"; key: string; languages: readonly string[] }
@@ -39,28 +39,31 @@ export type AnswerInput = Readonly<{
   on: boolean;
 }>;
 
-const ENGLISH = "en";
-
 /**
  * lovable-lx2 part 2a — THE APPROVED ANSWER'S EDITOR: the question (1 to 280 characters), the
- * answer (1 to 2000), its one language, and whether it is on. A new question is written in English
- * first; its key is made from it by code (answer-key.ts) and never typed. The limits are said
- * before any call; the door's refusal stands above the buttons and the typed words stay.
+ * answer (1 to 2000), its one language, and whether it is on. A new question is written in the
+ * site's base language first; its key is made from it by code (answer-key.ts) and never typed. A
+ * new question whose key is on the list already is refused here: the door SETS an answer by its
+ * key, so it would write over the one that stands (INC-1748). The limits are said before any call;
+ * the door's refusal stands above the buttons and the typed words stay.
  */
 export function AnswerEditor({
   ask,
+  taken,
   busy,
   refusal,
   onCancel,
   onSave,
 }: {
   ask: AnswerAsk;
+  /** The keys of the questions on the list. */
+  taken: readonly string[];
   busy: boolean;
   refusal: string | null;
   onCancel: () => void;
   onSave: (input: AnswerInput) => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const languageName = useLanguageName();
   const id = useId();
   const stored = ask.mode === "change" ? ask.answer : null;
@@ -74,8 +77,15 @@ export function AnswerEditor({
   const key =
     ask.mode === "new" ? answerKey(asked) : ask.mode === "change" ? ask.answer.key : ask.key;
   const answerLanguage =
-    ask.mode === "new" ? ENGLISH : ask.mode === "change" ? ask.answer.language : chosen;
-  const badQuestion = asked.length < 1 || asked.length > INBOX_LIMITS.question || key === null;
+    ask.mode === "new" ? BASE_LANGUAGE : ask.mode === "change" ? ask.answer.language : chosen;
+  const onList = ask.mode === "new" && key !== null && taken.includes(key);
+  const badQuestion =
+    asked.length < 1 || asked.length > INBOX_LIMITS.question || key === null || onList;
+  const questionWords: MessageKey = onList
+    ? "admin.inbox.answers.error.taken"
+    : ask.mode === "new"
+      ? "admin.inbox.answers.error.question"
+      : "admin.inbox.error.badText";
   const badAnswer = given.length < 1 || given.length > INBOX_LIMITS.answer;
   const title = t(
     ask.mode === "new"
@@ -95,7 +105,9 @@ export function AnswerEditor({
         <PanelHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription>
-            {t(ask.mode === "new" ? "admin.inbox.answers.newBody" : "admin.inbox.answers.editBody")}
+            {ask.mode === "new"
+              ? tv("admin.inbox.answers.newBody", { language: languageName(BASE_LANGUAGE) })
+              : t("admin.inbox.answers.editBody")}
           </AlertDialogDescription>
         </PanelHeader>
         <PanelBody>
@@ -142,7 +154,8 @@ export function AnswerEditor({
               refusal={
                 tried && badQuestion ? { field: "question", reason: "badValue:question" } : null
               }
-              family={{ words: { badValue: "admin.inbox.answers.error.question" } }}
+              family={{ words: { badValue: questionWords } }}
+              refusalValues={{ max: INBOX_LIMITS.question }}
               refusalTestId="inbox-answer-question-refusal"
             >
               {(control) => (

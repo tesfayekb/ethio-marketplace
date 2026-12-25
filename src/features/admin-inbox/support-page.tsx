@@ -72,7 +72,10 @@ function SupportBody({ search, onSearch, onOpen, guard }: Props & { guard: Guard
   const { t } = useI18n();
   const counts = useQuery({ ...caseCountsQuery(), retry: false });
   if (search.case !== undefined)
-    return <CaseView id={search.case} guard={guard} onBack={() => onOpen(null)} />;
+    return (
+      // Another case starts afresh: words typed for one person never stand in another's box.
+      <CaseView key={search.case} id={search.case} guard={guard} onBack={() => onOpen(null)} />
+    );
   if (counts.isPending)
     return <LoadingState testid="inbox-desks-loading" label={t("common.loading")} shape="rows" />;
   if (counts.isError)

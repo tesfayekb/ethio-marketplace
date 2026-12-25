@@ -23,6 +23,7 @@ import {
   counts,
   letter,
   refused,
+  present,
 } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
@@ -96,28 +97,43 @@ let doors: Record<string, (args: Record<string, unknown>) => unknown>;
 const callsOf = (name: string) =>
   state.rpc.mock.calls.filter(([door]) => door === name).map(([, args]) => args);
 
-function Host({ first }: { first: SupportSearch }) {
+function Host({ first, other }: { first: SupportSearch; other: string | undefined }) {
   const [search, setSearch] = useState(first);
   return (
-    <SupportPage
-      search={search}
-      onSearch={setSearch}
-      onOpen={(id) =>
-        setSearch((now) => {
-          const { case: _closed, ...rest } = now;
-          return id === null ? rest : { ...rest, case: id };
-        })
-      }
-    />
+    <>
+      {other === undefined ? null : (
+        // The address moves from one case to another with no list between (Back, a pasted link).
+        <button
+          type="button"
+          data-testid="scratch-other-case"
+          onClick={() =>
+            setSearch((now) => ({
+              ...now,
+              case: now.case === other ? (first.case ?? other) : other,
+            }))
+          }
+        />
+      )}
+      <SupportPage
+        search={search}
+        onSearch={setSearch}
+        onOpen={(id) =>
+          setSearch((now) => {
+            const { case: _closed, ...rest } = now;
+            return id === null ? rest : { ...rest, case: id };
+          })
+        }
+      />
+    </>
   );
 }
-function draw(first: SupportSearch = {}) {
+function draw(first: SupportSearch = {}, other?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const Shell = tableViewTestShell("inbox-test");
   render(
     <Shell>
       <QueryClientProvider client={client}>
-        <Host first={first} />
+        <Host first={first} other={other} />
       </QueryClientProvider>
     </Shell>,
   );
@@ -246,7 +262,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
         : { rows: [caseRow({ id: IDS.other, subject: "Scratch second" })], more: false };
     draw();
     await rowText();
-    const pager = () => within(screen.getAllByTestId("data-table-keyset")[0]!);
+    const pager = () => within(present(screen.getAllByTestId("data-table-keyset")[0]));
     expect(pager().getByRole("button", { name: "Previous" })).toBeDisabled();
     fireEvent.click(pager().getByRole("button", { name: "Next" }));
     expect(await rowText(IDS.other)).toContain("Scratch second");
@@ -336,7 +352,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     expect(plain).not.toHaveAttribute("href");
   });
 
-  it("SUP-8 Take it, Give to…, Wait for the person and Close request each call their door through the second sign-in and read the case again uf:A43.6", async () => {
+  it("SUP-8 Take it, Give to…, Wait for reply and Close request each call their door through the second sign-in and read the case again uf:A43.6", async () => {
     draw({ case: IDS.case });
     fireEvent.click(await screen.findByTestId("inbox-case-take"));
     await waitFor(() => expect(callsOf("admin_case_take")).toEqual([{ p_case: IDS.case }]));
@@ -352,7 +368,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
       expect(callsOf("admin_case_assign")).toEqual([{ p_case: IDS.case, p_staff: IDS.staffTwo }]),
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Wait for the person" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wait for reply" }));
     await waitFor(() =>
       expect(callsOf("admin_case_state")).toEqual([{ p_case: IDS.case, p_state: "waiting" }]),
     );
@@ -412,6 +428,44 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     expect(callsOf("admin_case_reply")).toHaveLength(2);
   });
 
+  it("SUP-15 words changed after a failed send are another letter with its own client id, and so is a note in place of the answer uf:A43.7", async () => {
+    doors["admin_case_reply"] = () => new Error("Failed to fetch");
+    draw({ case: IDS.case });
+    const box = await screen.findByRole("textbox", { name: "Answer the person" });
+    const send = () => fireEvent.click(screen.getByTestId("inbox-case-send"));
+    const failed = async (times: number) => {
+      await waitFor(() => expect(callsOf("admin_case_reply")).toHaveLength(times));
+      await waitFor(() => expect(screen.getByTestId("inbox-case-send")).toBeEnabled());
+    };
+    type(box, "Scratch answer");
+    send();
+    await failed(1);
+    type(box, "Scratch answer, corrected");
+    send();
+    await failed(2);
+    fireEvent.click(screen.getByRole("radio", { name: /Staff-only note/ }));
+    send();
+    await waitFor(() => expect(callsOf("admin_case_note")).toHaveLength(1));
+    const ids = [...callsOf("admin_case_reply"), ...callsOf("admin_case_note")].map(
+      (args) => (args as { p_client: string }).p_client,
+    );
+    expect(new Set(ids).size).toBe(3);
+  });
+
+  it("SUP-16 another case opened in place starts afresh: words typed for one person never stand in another's box uf:A43.7", async () => {
+    doors["admin_case"] = (args) => ({ ...caseDetail(), id: args["p_case"] });
+    draw({ case: IDS.case }, IDS.other);
+    const box = () => screen.findByRole("textbox", { name: "Answer the person" });
+    await box();
+    const other = screen.getByTestId("scratch-other-case");
+    fireEvent.click(other);
+    await waitFor(() => expect(callsOf("admin_case")).toHaveLength(2));
+    type(await box(), "For the second person");
+    // Back to the first, which the cache still holds: it is drawn at once, with an empty box.
+    fireEvent.click(other);
+    expect(await box()).toHaveValue("");
+  });
+
   it("SUP-10 an address not confirmed: no answer is offered, the line says why, and Confirm it myself asks for a note and says its warning uf:A43.8", async () => {
     doors["admin_case"] = () =>
       caseDetail({
@@ -464,7 +518,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     // The choice stays for another try.
     expect(give).toHaveValue(IDS.staffTwo);
 
-    fireEvent.click(screen.getByRole("button", { name: "Wait for the person" }));
+    fireEvent.click(screen.getByRole("button", { name: "Wait for reply" }));
     await waitFor(() =>
       expect(screen.getByTestId("inbox-case-problem")).toHaveTextContent("This request is closed."),
     );

@@ -68,7 +68,10 @@ export function ReportsPage(props: Props) {
 
 function ReportsBody({ search, onSearch, onOpen, guard }: Props & { guard: GuardFn }) {
   if (search.case !== undefined)
-    return <ReportView id={search.case} guard={guard} onBack={() => onOpen(null)} />;
+    return (
+      // Another report starts afresh: a choice made for one person never stands on another's.
+      <ReportView key={search.case} id={search.case} guard={guard} onBack={() => onOpen(null)} />
+    );
   return <ReportsList search={search} onSearch={onSearch} />;
 }
 

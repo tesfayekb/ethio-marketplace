@@ -1,4 +1,4 @@
-import { AreaTabs, type AreaTab } from "@/components/shell/area-tabs";
+import { AreaTabs, type AreaTab } from "@/features/admin/area-tabs";
 
 export const TABS = [
   {

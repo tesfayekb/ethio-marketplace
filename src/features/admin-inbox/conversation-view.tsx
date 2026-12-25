@@ -47,7 +47,7 @@ type Read = Readonly<{
  * never in the address, and gone when the view is left; coming back asks again. The view is
  * read-only; every message is drawn as plain text.
  *
- * For a person who may act: End this conversation and, while a block stands, Lift the block, each
+ * For a person who may act: End this conversation and, while a block stands, Lift block, each
  * with a reason and a confirm. For a reader of the audit log: who opened it, with the reason.
  */
 export function ConversationView({
