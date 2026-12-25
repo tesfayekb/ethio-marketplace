@@ -793,6 +793,7 @@ export const enAdmin = {
   "admin.operations.jobs.resume.done": "The job will run again at its next turn.",
   "admin.operations.jobs.resume.notPaused": "The job was not paused, so nothing changed.",
   "admin.operations.jobs.name.ai_calls_prune": "AI call log clean-up",
+  "admin.operations.jobs.name.ai_credit_review": "AI credit review",
   "admin.operations.jobs.name.cases_prune": "Closed case clean-up",
   "admin.operations.jobs.name.catalog_find_sweep": "Catalogue finder clean-up",
   "admin.operations.jobs.name.error_reports_prune": "Error report clean-up",

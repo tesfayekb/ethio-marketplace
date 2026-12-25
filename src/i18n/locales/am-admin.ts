@@ -756,6 +756,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.operations.jobs.resume.done": "ሥራው በሚቀጥለው ዙሩ እንደገና ይሠራል።",
   "admin.operations.jobs.resume.notPaused": "ሥራው አልቆመም ነበር፤ ስለዚህ ምንም አልተቀየረም።",
   "admin.operations.jobs.name.ai_calls_prune": "የሰው ሰራሽ አስተውሎት ጥሪዎች መዝገብ ማጽዳት",
+  "admin.operations.jobs.name.ai_credit_review": "የሰው ሰራሽ አስተውሎት ክሬዲት ፍተሻ",
   "admin.operations.jobs.name.cases_prune": "የተዘጉ ጉዳዮች ማጽዳት",
   "admin.operations.jobs.name.catalog_find_sweep": "የካታሎግ ፈላጊ ማጽዳት",
   "admin.operations.jobs.name.error_reports_prune": "የስህተት ሪፖርቶች ማጽዳት",

@@ -47,6 +47,12 @@ vi.mock("@/features/permissions/usePermissions", () => ({
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: GuardFn) => ReactNode }) => children(state.guard),
 }));
+// The kinds are more than one page of 25 (cursor-stage2-scr): every kind is read here, so the tables
+// draw 50 rows a page, a size the page itself offers.
+vi.mock("@/components/shell/use-kept-page", async (original) => {
+  const real = await original<typeof import("@/components/shell/use-kept-page")>();
+  return { ...real, useKeptPage: (key: string) => real.useKeptPage(key, 50) };
+});
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShellIfAny: () => ({ mayOpenSection: () => true }),
 }));

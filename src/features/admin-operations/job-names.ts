@@ -7,6 +7,7 @@ import type { MessageKey } from "@/i18n";
  */
 export const JOB_NAME_KEY: Readonly<Partial<Record<string, MessageKey>>> = {
   "ad-translation-run": "admin.operations.jobs.name.ad_translation_run",
+  "ai-credit-review": "admin.operations.jobs.name.ai_credit_review",
   "ai-calls-prune": "admin.operations.jobs.name.ai_calls_prune",
   "cases-prune": "admin.operations.jobs.name.cases_prune",
   "catalog-find-sweep": "admin.operations.jobs.name.catalog_find_sweep",

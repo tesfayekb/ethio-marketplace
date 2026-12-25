@@ -16,13 +16,23 @@ const staff = (event: string) => event.startsWith("staff.");
  * decision. No permission is typed here (DPM-1, DPM-7): each is read from a door of the manifest
  * that asks the same one.
  */
-const STAFF_KIND: Readonly<Partial<Record<string, { priority: string; permission: string }>>> = {
+const STAFF_KIND: Readonly<
+  Partial<Record<string, { priority: string; permission: string; locked?: true }>>
+> = {
   item_failed: { priority: "important", permission: doorPermission("admin_screening_notices") },
   setting_changed: {
     priority: "routine",
     permission: doorPermission("admin_open_screening_market"),
   },
   severe_hold: { priority: "urgent", permission: doorPermission("admin_decide_appeal") },
+  // cursor-stage2-scr's three, as its migration 20261225023800 registers them.
+  ai_credit_low: { priority: "important", permission: doorPermission("admin_ai_features") },
+  ai_provider_back: { priority: "routine", permission: doorPermission("admin_ai_features") },
+  ai_provider_stopped: {
+    priority: "urgent",
+    permission: doorPermission("admin_ai_features"),
+    locked: true,
+  },
 };
 const channels = [{ channel: "email", enabled: true, may_mute: false }];
 
@@ -38,7 +48,7 @@ export const MATRIX_ANSWER = {
           priority: kind.priority,
           panel: "admin",
           enabled: true,
-          locked: false,
+          locked: kind.locked === true,
           hourly_cap: 200,
           permission: kind.permission,
           channels,
