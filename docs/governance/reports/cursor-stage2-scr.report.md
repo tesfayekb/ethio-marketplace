@@ -27,8 +27,7 @@ Done:
 
 Not done:
 
-- The browser ids and the OWED RUN were not run on this computer (§12).
-- The sixth file's staging apply is the supervisor's.
+- The OWED RUN on this computer ended with one failure at a staff sign-in (§5, §12).
 
 ## 2. Files changed
 
@@ -301,8 +300,9 @@ Ten new keys. Nine are the brief's `notice-words.tsv`; the job name is ruling 1'
 | `20261225024100_7c3fe02f-e16d-4d1f-9a4f-0f4cc78bae37.sql` | `afdbd2c6bcc476a17f7c72859fec559174f69054710f65e15a42218768c58860` | `20261225050400` | `apply 7c3fe02f → expect mark 20261225050400` |
 | `20261225123257_a2457bc2-c8d2-4068-8dfd-188a1dcbd5c1.sql` | `f47cc947196947bdd799aac6302eb906b6341645d42c34aed6a3deb652facde0` | `20261225140000` | `apply a2457bc2 → expect mark 20261225140000` |
 
-The first five are on ethio-staging and read back (ruling 1, item 1). The sixth is the supervisor's
-to apply; its `e2e-areas` are `admin-services, seller-profile`. New bodies:
+The first five are on ethio-staging and read back (ruling 1, item 1). The sixth was applied after
+the first push (the operator's `applied`, 25 Dec); the fix push's staging preflight passed. Its
+`e2e-areas` are `admin-services, seller-profile`. New bodies:
 `ai_provider_call_keep` `a4f9588aa4943c441a0c4025e118b127`, `seller_role_links`
 `8fec0d8eaf4097e0cd50fc0f86c94894`.
 
@@ -380,7 +380,73 @@ Every other job was green, the browser lanes and the first-paint budget among th
 GitHub started when the pull request was marked ready (on `4949b413a`, run 51793099429) was
 cancelled by the push: class (d).
 
-The run of the fix push: not yet run when this report was committed before it.
+The run of the fix push, `559362af8` (the code tree of `0622d20`; the commits above it are
+reports), run https://github.com/tesfayekb/ethio-marketplace/actions/runs/51802601570:
+
+- Commit: `559362af8089bd6df358c107f20666cbfff025e0` (short `559362a`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-25T15:19:07Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51802601570
+
+Browser lanes: the TOTAL line reads 3390 passed, 0 failed, 1 flaky, 458 skipped of 3849.
+
+The flaky one is `AP-55` (`e2e/ad-page.spec.ts`, `mobile-360`, shard 6): `on-demand-failed` was
+still drawn (count 1, expected 0) in the offline map dialog, after the client logged that the app
+worker's module failed to load. This task changes no ad page. It passed on retry; one ledger line
+in seven days.
+
+`gh pr checks 262` on `559362af8`:
+
+```
+pass     Analyze (actions)
+pass     Analyze (javascript-typescript)
+pass     Analyze (python)
+pass     Browse-path guard (no RBAC seam on the marketplace path, with self-test)
+pass     Build, typecheck, lint
+pass     Changed test files, each alone
+pass     CodeQL
+pass     Component tests
+pass     Dependency vulnerability audit (enforcing on high/critical)
+pass     E2E (Playwright, ethio-staging)
+pass     E2E lanes / Backend images (DEC-309)
+pass     E2E lanes / Lane 1 on temporary Supabase
+pass     E2E lanes / Lane 10 on temporary Supabase
+pass     E2E lanes / Lane 11 on temporary Supabase
+pass     E2E lanes / Lane 12 on temporary Supabase
+pass     E2E lanes / Lane 13 on temporary Supabase
+pass     E2E lanes / Lane 14 on temporary Supabase
+pass     E2E lanes / Lane 15 on temporary Supabase
+pass     E2E lanes / Lane 16 on temporary Supabase
+pass     E2E lanes / Lane 2 on temporary Supabase
+pass     E2E lanes / Lane 3 on temporary Supabase
+pass     E2E lanes / Lane 4 on temporary Supabase
+pass     E2E lanes / Lane 5 on temporary Supabase
+pass     E2E lanes / Lane 6 on temporary Supabase
+pass     E2E lanes / Lane 7 on temporary Supabase
+pass     E2E lanes / Lane 8 on temporary Supabase
+pass     E2E lanes / Lane 9 on temporary Supabase
+pass     E2E lanes / Lane email on temporary Supabase
+pass     E2E lanes / Lane repeat on temporary Supabase
+pass     E2E lanes / Lane smoke on temporary Supabase
+pass     E2E lanes / Lane webkit on temporary Supabase
+pass     E2E lanes / Summarize temporary backend lanes
+pass     E2E preflight (migration parity, staging)
+pass     First-paint bundle budget (gzipped ceiling)
+pass     Gitleaks secrets scan
+pass     Hardcoded string scan (enforcing)
+pass     Import gate guard (with self-test)
+pass     Listing-write seam guard (with self-test)
+pass     Lovable branch guard ran (INC-1460)
+pass     Marketplace weight guard (no heavy deps on the first-paint path)
+pass     Migration linter (with self-test)
+pass     Red law: no third push after two reds (INC-1681)
+pass     Scope (docs-only push, DEC-365)
+pass     Semgrep (enforcing on ERROR)
+pass     Semgrep OSS
+pass     i18n used-on map is fresh (U4i ②)
+skipping Lovable branch guard (DEC-413)
+skipping Promote to main (fast-forward on green)
+```
 
 ## 12. Limits
 
@@ -405,6 +471,9 @@ Temporary files, for the operator to remove: `/tmp/ethio-scratch/cursor-stage2-s
   leaves them. The staff reader and the review job skip `e2e-` providers.
 - The two findings of stop 1 (the name check's own pause, the stale comment) are fixed by ruling
   1's patches.
+- `CT-8` (`e2e/admin-categories-console.spec.ts`, `desktop-1280`) has three flake-ledger lines in
+  seven days (20 Dec on `cursor/stage3-x1`, two on 22 Dec on `lovable/next`). The one incident
+  found for it, INC-384, is an earlier read of another symptom. Not this task's test.
 - No security finding in the read of the diff under rule 80.
 
 ## 14. Records
@@ -420,3 +489,5 @@ Temporary files, for the operator to remove: `/tmp/ethio-scratch/cursor-stage2-s
 - register row — a seller's usual role per top-level category → `seller_usual_roles` written by `set_usual_role` and the first-publication trigger → `scripts/conformance/seller-roles.test.ts` → exceptions: none.
 - register row — an AI provider's payment state → `ai_providers` read by `ai_feature_gate` → `scripts/conformance/ai-providers.test.ts` → exceptions: none.
 - changelog — Stage 2 scr: the seller's usual roles, the AI providers' credit state, a first translation's history and the whole local gate
+- slip — CF-SUR-2 parsed every migration six times; it passed on this computer and timed out at 30 s in CI (run 51793108433).
+- slip — two commands were refused by the hook (`git -C`, and a script handed to an interpreter on standard input); neither ran, and the work was done with ordinary commands and the file editor.
