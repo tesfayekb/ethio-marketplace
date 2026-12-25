@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
 import { certifyRefusal } from "@/features/legal/certify-refusal";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { refusalCode } from "@/lib/refusal";
 import { makeJoinCode, type JoinCode } from "./shops-service";
@@ -15,12 +15,12 @@ export function ShopJoin() {
   const [code, setCode] = useState<JoinCode | null>(null),
     [busy, setBusy] = useState(false),
     [failure, setFailure] = useState<unknown>(undefined),
-    [copied, setCopied] = useState(false);
+    [copyNote, setCopyNote] = useState<MessageKey | null>(null);
   const make = async () => {
     if (busy) return;
     setBusy(true);
     setFailure(undefined);
-    setCopied(false);
+    setCopyNote(null);
     setCode(null);
     try {
       setCode(await makeJoinCode());
@@ -32,13 +32,13 @@ export function ShopJoin() {
   };
   const copy = async () => {
     setFailure(undefined);
+    if (code === null) return;
     try {
-      if (code !== null) {
-        await navigator.clipboard.writeText(code.code);
-        setCopied(true);
-      }
-    } catch (error) {
-      setFailure(error);
+      await navigator.clipboard.writeText(code.code);
+      setCopyNote("shop.join.copied");
+    } catch {
+      // The browser keeps the clipboard to itself: the code stays drawn, to be copied by hand.
+      setCopyNote("shop.join.copyFailed");
     }
   };
   return (
@@ -68,15 +68,15 @@ export function ShopJoin() {
             >
               {t("shop.join.copy")}
             </Button>
-            {copied ? <p role="status">{t("shop.join.copied")}</p> : null}
+            {copyNote === null ? null : (
+              <p role="status" data-testid="shop-code-copied">
+                {t(copyNote)}
+              </p>
+            )}
           </div>
         )}
         {failure === undefined ? null : (
-          <ShopFailure
-            failure={failure}
-            onRetry={() => void (code === null ? make() : copy())}
-            testid="shop-code-failed"
-          />
+          <ShopFailure failure={failure} onRetry={() => void make()} testid="shop-code-failed" />
         )}
       </div>
     </Section>

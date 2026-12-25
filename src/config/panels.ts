@@ -174,16 +174,24 @@ export const PANELS: Record<PanelId, Panel> = {
 };
 
 /**
+ * lovable-lx2 part 3 — a panel's fixed page that no menu row opens (a section of another page
+ * leads there): the trail reads its name here, and the menu never draws it.
+ */
+const OFF_MENU_PAGES: readonly NavItem[] = [
+  { id: "ml-shop", labelKey: "nav.shop", path: "/my-listings/shop" },
+];
+
+/**
  * INC-1657 — the row of a panel's own page at this address, or null. A panel row with a path is a
  * fixed page (My listings, Notifications …), so a reader that takes the last part of an address
  * for a row's id (the breadcrumbs' ad crumb under /my-listings/) asks here first: a fixed page is
- * never an id. It reads the panels' top rows, where every such page sits; the census PRW-1 fails
+ * never an id. It reads the panels' top rows and the pages off the menu; the census PRW-1 fails
  * when a fixed route under such a base has no row here.
  */
 export function panelRowAt(pathname: string): NavItem | null {
   for (const panel of Object.values(PANELS))
     for (const item of panel.items) if (item.path === pathname) return item;
-  return null;
+  return OFF_MENU_PAGES.find((page) => page.path === pathname) ?? null;
 }
 
 /**

@@ -118,6 +118,13 @@ it("SHP-U2 made, copied, replaced and refused codes stay out of Query uf:S29.2",
   fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
   await waitFor(() => expect(copy).toHaveBeenCalledWith("ABCDEFGH"));
   expect(await screen.findByRole("status")).toHaveTextContent("Code copied.");
+  // A browser that refuses the clipboard: the code stays, with the way to copy it by hand.
+  copy.mockRejectedValueOnce(new DOMException("Write permission denied.", "NotAllowedError"));
+  fireEvent.click(screen.getByRole("button", { name: "Copy code" }));
+  await waitFor(() =>
+    expect(screen.getByTestId("shop-code-copied")).toHaveTextContent(en["shop.join.copyFailed"]),
+  );
+  expect(screen.getByTestId("shop-code")).toHaveTextContent("ABCD EFGH");
   fireEvent.click(screen.getByRole("button", { name: "Get a new code" }));
   await waitFor(() => expect(screen.getByTestId("shop-code")).toHaveTextContent("JKLM NPQR"));
   fireEvent.click(screen.getByRole("button", { name: "Get a new code" }));
@@ -251,6 +258,8 @@ it("SHP-U6 all activity kinds, null people, empty, failed Retry and more pages u
   expect(screen.getByTestId("shop-activity")).toHaveTextContent(
     "Someone who left opened the shop.",
   );
+  // The staff act as the staff: no staff member's own name is drawn.
+  expect(screen.getByTestId("shop-activity")).toHaveTextContent("Our staff suspended the shop.");
   expect(screen.getByTestId("shop-activity")).toHaveTextContent("future");
   fireEvent.click(screen.getByTestId("shop-activity-more"));
   await waitFor(() => expect(screen.getAllByTestId("shop-activity-row")).toHaveLength(12));

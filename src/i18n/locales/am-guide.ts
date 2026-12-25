@@ -2,6 +2,22 @@ import type { enGuide } from "./en-guide";
 
 /** P-1c (D313) — the Guide layer in Amharic; typed to every English guide key (en-guide.ts). */
 export const amGuide: { [K in keyof typeof enGuide]: string } = {
+  "admin.safety.agePhrases.guide.what":
+    "ጽሑፍ ሲነበብ የሚያገለግሉ በአንደኛ ሰው የተነገሩ የዕድሜና የትምህርት ክፍል ሐረጎች። ሐረግ ብቻውን ምንም አይወስንም።",
+  "admin.safety.agePhrases.guide.col.form": "ሐረጉ፤ ዕድሜ የሚናገር ከሆነ ከቁጥሩ ቦታ ጋር።",
+  "admin.safety.agePhrases.guide.col.language": "የዚህ ሐረግ ቋንቋ።",
+  "admin.safety.agePhrases.guide.col.kind": "ዕድሜ ወይም የትምህርት ክፍል።",
+  "admin.safety.agePhrases.guide.col.market": "አንድ ገበያ ወይም ሁሉም ገበያ።",
+  "admin.safety.agePhrases.guide.col.on": "ሐረጉ አሁን ሥራ ላይ መሆን አለመሆኑ።",
+  "admin.safety.agePhrases.guide.how": "ሐረግ ይጨምሩ ወይም በማስተካከያው ማንኛውንም ክፍል ይቀይሩ፤ ከዚያ ያስቀምጡ።",
+  "admin.safety.agePhrases.guide.next": "ወደ የደህንነት አጠቃላይ እይታ ይመለሱ።",
+  "sellerShop.guide.what": "ሱቅዎና በስሙ ለገዢዎች የሚመልሱ ሰዎች።",
+  "sellerShop.guide.part.open": "ሱቆች በገበያዎ ሲከፈቱ በሻጭ ስምዎ ሱቅ ይክፈቱ።",
+  "sellerShop.guide.part.join": "ወደ ሱቅ ለመቀላቀል አንድ ጊዜ የሚሠራ ኮድ ወስደው ለሱቁ ባለቤት ይስጡ።",
+  "sellerShop.guide.part.people": "ባለቤቱ ሰዎችን ይጨምራሉ፣ ሚናቸውን ይቀይራሉ፣ ያስወግዳሉ።",
+  "sellerShop.guide.part.activity": "ባለቤቱ ምን እንደተደረገና ማን እንደቀየረው ያያሉ።",
+  "sellerShop.guide.how": "ሰው ከመጨመርዎ በፊት ኮዱን ያረጋግጡ። ሰው ከማስወገድ ወይም ሱቁን ከመዝጋት በፊት ያረጋግጡ።",
+  "sellerShop.guide.next": "የጋራ መልእክቶቹን ከፍተው እያንዳንዱን ውይይት ማን እንደሚይዘው ይምረጡ።",
   "admin.safety.readings.guide.what": "በሰው በድጋሚ የተነበቡ የምርመራ ውሳኔዎች፣ የቆየው መጀመሪያ።",
   "admin.safety.readings.guide.how":
     "ምልክት ያልተደረገባቸውን ወይም የተደረገባቸውን ንባቦች ይምረጡ። ከምክንያት ጋር ትክክል ወይም ስህተት ብለው ምልክት ለማድረግ የረድፉን ተግባራት ይክፈቱ።",

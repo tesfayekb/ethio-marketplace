@@ -97,6 +97,16 @@ describe("the panels' Notifications rows (LS3A)", () => {
     ).toEqual(["ac-help"]);
   });
 
+  it("PNL-7 the shop's page has a name in the trail and no row in any menu (lovable-lx2 part 3)", () => {
+    expect(panelRowAt("/my-listings/shop")?.labelKey).toBe("nav.shop");
+    expect(en["nav.shop"]).toBe(en["shop.title"]);
+    expect(
+      Object.values(PANELS).flatMap((panel) =>
+        panel.items.filter((item) => item.path === "/my-listings/shop"),
+      ),
+    ).toEqual([]);
+  });
+
   it("PNL-3 a panel and its notice word map both ways; Marketplace has none", () => {
     expect(noticePanelOf("marketplace")).toBeNull();
     for (const [panel, word] of [

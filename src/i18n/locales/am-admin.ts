@@ -1,6 +1,30 @@
 import type { enAdmin } from "./en-admin";
 
 export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
+  "admin.safety.agePhrases.everyMarket": "ሁሉም ገበያ",
+  "admin.safety.agePhrases.title": "ስለ ዕድሜ የሚናገሩ ሐረጎች",
+  "admin.safety.agePhrases.body":
+    "AI ጽሑፉ ከገደቡ በታች የሆነ ዕድሜ ይናገር እንደሆነ እንዲያነብ የሚያደርጉ በአንደኛ ሰው የተነገሩ ሐረጎች። በሐረግ ብቻ ምንም አይወሰንም።",
+  "admin.safety.agePhrases.col.form": "ሐረግ",
+  "admin.safety.agePhrases.col.language": "ቋንቋ",
+  "admin.safety.agePhrases.col.kind": "ዓይነት",
+  "admin.safety.agePhrases.col.market": "ገበያ",
+  "admin.safety.agePhrases.col.on": "በርቷል",
+  "admin.safety.agePhrases.kind.age": "ዕድሜ",
+  "admin.safety.agePhrases.kind.school": "የትምህርት ክፍል",
+  "admin.safety.agePhrases.on": "በርቷል",
+  "admin.safety.agePhrases.off": "ጠፍቷል",
+  "admin.safety.agePhrases.add": "ሐረግ ጨምር",
+  "admin.safety.agePhrases.edit": "ሐረጉን ቀይር",
+  "admin.safety.agePhrases.save": "ሐረጉን አስቀምጥ",
+  "admin.safety.agePhrases.empty": "ስለ ዕድሜ የሚናገር ሐረግ ገና የለም።",
+  "admin.safety.agePhrases.formHint":
+    "ከ3 እስከ 120 ቁምፊዎች ይጻፉ፤ ዕድሜ ለሚናገር ሐረግ ቁጥሩ በሚገባበት ቦታ {n}ን አንድ ጊዜ ያድርጉ።",
+  "admin.safety.agePhrases.badForm": "ቁጥሩ በሚገባበት ቦታ {n}ን አንድ ጊዜ አድርገው ሐረጉን ይጻፉ።",
+  "admin.safety.agePhrases.badValue": "ሐረጉን፣ ቋንቋውን፣ ዓይነቱንና ገበያውን ያረጋግጡ።",
+  "admin.safety.agePhrases.gone": "ይህ ሐረግ ከእንግዲህ እዚህ የለም። ይህን ሳጥን ዘግተው ዝርዝሩን እንደገና ያንብቡ።",
+  "admin.safety.agePhrases.unchanged": "ይህ ሐረግ አልተቀየረም።",
+  "admin.safety.agePhrases.failed": "ሐረጉን ማስቀመጥ አልቻልንም።",
   "admin.safety.readings.empty": "ምንም ንባብ አልተገኘም",
   "admin.safety.readings.read": "ንባቦቹን ማንበብ አልተቻለም።",
   "admin.safety.readings.marked": "ምልክት የተደረገባቸው",

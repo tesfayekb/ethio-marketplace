@@ -358,6 +358,7 @@ export const enBase = {
   "nav.activity": "My activity",
   "nav.notifications": "Notifications",
   "nav.requests": "My requests",
+  "nav.shop": "Shop",
   "nav.addresses": "Addresses",
   "nav.profile": "Profile",
   "nav.signInSecurity": "Sign-in and security",
