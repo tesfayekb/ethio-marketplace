@@ -248,10 +248,4 @@ grant-without-caller shop_leave(uuid) | its first caller lands after the migrati
 grant-without-caller shop_member_preview(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 # cursor-stage2-scr: the doors the migration stop grants before their first caller; each line goes with the first src or
 # e2e caller (STEP 6 or the screens' lane).
-grant-without-caller admin_ai_provider_resume(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_ai_providers() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_record_ai_credit(text,text,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_seller_profile(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_set_ai_provider(text,boolean,integer,integer,integer,integer,integer,integer,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller my_seller_profile() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller set_usual_role(uuid,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31

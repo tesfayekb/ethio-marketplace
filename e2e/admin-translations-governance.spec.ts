@@ -16,6 +16,7 @@ import {
   signInJobSuperAdmin,
 } from "./helpers/ui";
 import { doorAnswer } from "./helpers/door-answer";
+import { pageDoor } from "./helpers/door-callers";
 import { asStaff, staffSession } from "./helpers/staff-factor";
 import { adminClient, grantScratchRole, leaseUser, type Permission } from "./helpers/users";
 import {
@@ -23,6 +24,8 @@ import {
   actionsOf,
   langMenuItem,
   stringRow,
+  surfaceControl,
+  expansionControl,
   slug,
   scratchAxes,
   scratchKey,
@@ -1996,6 +1999,75 @@ test.describe("U4g bulk approval, order and orphans", () => {
       failed: [],
       left: [{ key: name.key, why: "changed", codes: [], review: null }],
     });
+  });
+
+  /**
+   * TR-51 (cursor-stage2-scr, T1, INC-1954) — A FIRST SAVE HAS ITS HISTORY. A scratch key with the
+   * base text and no row for this test's own scratch language: the console lists rows only, so the
+   * first text goes through the console's own save door from the signed-in page, and the approval
+   * is pressed on the console. The history then holds one `save` whose earlier state is
+   * `untranslated`, with no earlier value and not a machine's.
+   */
+  test("TR-51 a person's first text of a key with no row is approved on the console, and its history holds the save", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const language = await kitLanguage("tr51", false);
+    const key = `${scratchKey("tr51")}.first`;
+    language.keys.push(key);
+    const supabase = adminClient();
+    const seeded = await supabase
+      .from("ui_translations")
+      .insert({ key, lang_code: "en", value: "First text", status: "approved", machine: false });
+    if (seeded.error) throw new Error(`[e2e:scr] TR-51 seed failed: ${seeded.error.message}`);
+    const held = async () => {
+      const { data, error } = await supabase
+        .from("ui_translation_revisions")
+        .select("action, prev_status, prev_value, prev_machine")
+        .eq("key", key)
+        .eq("lang_code", language.code)
+        .eq("action", "save");
+      if (error) throw new Error(`[e2e:scr] TR-51 history read failed: ${error.message}`);
+      return data;
+    };
+    expect(await held(), "TR-51: a history before any save").toEqual([]);
+
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, "/admin");
+    doorAnswer(
+      await pageDoor(page, "admin_save_translation", {
+        p_key: key,
+        p_lang: language.code,
+        p_value: "⟪tr51⟫ first",
+      }),
+      "TR-51 the first save",
+    );
+
+    await gotoReady(page, `/admin/translations/${language.code}?q=${encodeURIComponent(key)}`);
+    const id = slug(key);
+    await expect(stringRow(page, id)).toBeVisible({ timeout: 20_000 });
+    await surfaceControl(page, `string-actions-${id}-edit`).click();
+    await expansionControl(page, id, "string-approve").click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(
+        async () => {
+          const { data, error } = await supabase
+            .from("ui_translations")
+            .select("status")
+            .eq("key", key)
+            .eq("lang_code", language.code)
+            .single();
+          if (error) throw new Error(`[e2e:scr] TR-51 row read failed: ${error.message}`);
+          return data.status;
+        },
+        { timeout: 20_000 },
+      )
+      .toBe("approved");
+
+    expect(await held()).toEqual([
+      { action: "save", prev_status: "untranslated", prev_value: null, prev_machine: false },
+    ]);
   });
 
   /**
