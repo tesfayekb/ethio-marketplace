@@ -156,6 +156,18 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     { group: "account", priority: "important", panel: "selling", locked: false, may_mute: true },
   ],
   [
+    "staff.ai_credit_low",
+    { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "staff.ai_provider_back",
+    { group: "staff", priority: "routine", panel: "admin", locked: false, may_mute: false },
+  ],
+  [
+    "staff.ai_provider_stopped",
+    { group: "staff", priority: "urgent", panel: "admin", locked: true, may_mute: false },
+  ],
+  [
     "staff.item_failed",
     { group: "staff", priority: "important", panel: "admin", locked: false, may_mute: false },
   ],

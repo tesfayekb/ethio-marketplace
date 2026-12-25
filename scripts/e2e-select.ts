@@ -375,6 +375,12 @@ export const AREAS: Area[] = [
     specs: ["e2e/settings.spec.ts", "e2e/account-saved.spec.ts"],
   },
   {
+    // cursor-stage2-scr: the seller's usual roles; the roles' migration names this area.
+    name: "seller-profile",
+    src: ["e2e/seller-profile.spec.ts"],
+    specs: ["e2e/seller-profile.spec.ts"],
+  },
+  {
     // INC-1519: the weekly bench's database path, proven on every push by FBP-1.
     name: "feed-bench",
     src: ["scripts/feed-bench.ts", "scripts/feed-bench-market.ts", "e2e/feed-bench-path.spec.ts"],

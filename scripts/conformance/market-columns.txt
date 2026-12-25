@@ -60,3 +60,5 @@ standing_strikes.home_country_code | residency | the country the row's person or
 user_directory.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 user_directory.observed_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 user_roles.scope_country | market | the market a staff role is scoped to, NULL for global (cursor bundle C2b, Part B: the key and the row check)
+seller_kind_history.home_country_code | residency | the country the row's person belongs to, which decides where its data lives (DEC-252)
+seller_usual_roles.home_country_code | residency | the country the row's person belongs to, which decides where its data lives (DEC-252)

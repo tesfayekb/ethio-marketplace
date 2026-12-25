@@ -58,6 +58,7 @@ door#set_listing_photos_soon(uuid,boolean) | no-content | a flag
 door#set_listing_pin(uuid,numeric,numeric,text,text,smallint,text) | at-publish | a draft's place lines are judged at Publish; a published ad's place lines change only through the edit door (INC-1468)
 door#set_listing_reach(uuid,text) | no-content | a reach
 door#set_listing_reserved(uuid,boolean) | no-content | a flag
+door#set_usual_role(uuid,text,text) | no-content | a choice among the catalogue's options of a role question
 door#shop_leave(uuid) | no-content | ends the caller's own membership of a shop; it stores no text of a person (cursor-stage3-x2)
 door#shop_member_add(uuid,text,text) | no-content | adds a person to a shop by their join code with a role from a short list; it stores no text of a person (cursor-stage3-x2)
 door#shop_member_preview(uuid,text) | no-content | a reader of the public name behind a join code (cursor-stage3-x2)

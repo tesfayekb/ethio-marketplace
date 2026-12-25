@@ -966,6 +966,18 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "notices.kind.standingCase": "ስለ ሰዎች የቀረቡ ጉዳዮች",
   "notices.tells.standingCase": "አንድ ጉዳይ የሰው ውሳኔ ያስፈልገዋል።",
   "admin.safety.notices.event.standingCase": "ስለ አንድ ሰው የቀረበ ጉዳይ ውሳኔ እየጠበቀ ነው።",
+  "notices.kind.aiCreditLow": "የሰው ሰራሽ አስተውሎት ክሬዲት እያለቀ ነው",
+  "notices.tells.aiCreditLow": "የሰው ሰራሽ አስተውሎት አቅራቢ ክሬዲት እያለቀ ነው፣ ወይም ቀሪው ለተወሰነ ጊዜ አልተረጋገጠም።",
+  "notices.kind.aiProviderStopped": "የሰው ሰራሽ አስተውሎት አቅራቢ ቆሟል",
+  "notices.tells.aiProviderStopped": "አቅራቢው ክሬዲት እስኪጨመር ድረስ ጥሪዎቻችንን አይቀበልም፤ አገልግሎቶቹ ቆመዋል።",
+  "notices.kind.aiProviderBack": "የሰው ሰራሽ አስተውሎት አቅራቢ ተመልሷል",
+  "notices.tells.aiProviderBack": "ቆሞ የነበረ አቅራቢ እንደገና እየሠራ ነው።",
+  "admin.safety.notices.event.aiCreditLow":
+    "የሰው ሰራሽ አስተውሎት ክሬዲት እያለቀ ነው። ቀሪውን በአገልግሎቶቹ ገጽ ላይ ይመልከቱ።",
+  "admin.safety.notices.event.aiProviderStopped":
+    "አንድ የሰው ሰራሽ አስተውሎት አቅራቢ በክፍያ ምክንያት ቆሟል። ክሬዲት እስኪጨመር ድረስ አገልግሎቶቹ ቆመዋል።",
+  "admin.safety.notices.event.aiProviderBack":
+    "የሰው ሰራሽ አስተውሎት አቅራቢው እንደገና እየሠራ ነው። አገልግሎቶቹ ተመልሰዋል።",
   "messages.filter.archived": "ማህደር",
   "messages.empty.selling": "እስካሁን ምንም ገዢ አልጻፈልዎትም።",
   "messages.empty.account": "እስካሁን ለሻጭ አልጻፉም።",

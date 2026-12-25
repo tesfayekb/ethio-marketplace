@@ -36,6 +36,11 @@ export const EVENT_READS: Readonly<Record<NoticeEvent, string | null>> = {
   // the owner is told what changed; the shop's own page shows its people
   "shop.member_changed": null,
   "shop.strike": "shop_activity",
+  // the AI features page reads the providers' credit state (cursor-stage2-scr)
+  "staff.ai_credit_low": "admin_ai_providers",
+  // the provider works again; nothing to do
+  "staff.ai_provider_back": null,
+  "staff.ai_provider_stopped": "admin_ai_providers",
   "staff.item_failed": "admin_screening_exceptions",
   "staff.legal_case": "admin_cases",
   "staff.privacy_case": "admin_cases",

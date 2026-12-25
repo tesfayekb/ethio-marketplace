@@ -50,6 +50,14 @@ export const POOL_RESET_TABLES = {
 } as const;
 
 export const POOL_EXEMPT_TABLES = {
+  ai_providers:
+    "EXEMPT — updated_by is attribution on a provider settings row; it goes null with the account (cursor-stage2-scr)",
+  ai_provider_events:
+    "EXEMPT — attribution history; actor_id goes null with the account (cursor-stage2-scr)",
+  seller_usual_roles:
+    "EXEMPT — user_id rows cascade with the account; the usual roles are proven on scratch accounts, never a pooled one, so no lease inherits them (cursor-stage2-scr)",
+  seller_kind_history:
+    "EXEMPT — user_id rows cascade with the account; the kind history is proven on scratch accounts, never a pooled one, so no lease inherits it (cursor-stage2-scr)",
   ai_calls: "EXEMPT — attribution history; actor_id goes null with the account",
   ai_features: "updated_by is attribution on a global switch row (D158)",
   attribute_import_revisions: "created_by is attribution on import history",
