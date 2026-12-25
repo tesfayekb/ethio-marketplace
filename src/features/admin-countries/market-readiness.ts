@@ -28,6 +28,21 @@ export interface MarketCheck {
   ok: boolean;
 }
 
+/** A feature's state in a market: `market_features`' own three words (DEC-720). */
+export const FEATURE_STATES = ["not_ready", "off", "on"] as const;
+export type FeatureState = (typeof FEATURE_STATES)[number];
+
+/**
+ * One feature of a market, as `admin_markets` answers it. `feature` is the feature's own key: one
+ * the site has no name for yet is drawn by its key's plain form, never dropped.
+ */
+export interface MarketFeature {
+  feature: string;
+  state: FeatureState;
+  /** The feature charges people: opening the market never turns it on by itself. */
+  charges: boolean;
+}
+
 export interface MarketRow {
   countryCode: string;
   status: MarketStatus | null;
@@ -35,6 +50,8 @@ export interface MarketRow {
   defaultLanguage: string | null;
   timeZone: string | null;
   checks: MarketCheck[];
+  /** The market's features, in the door's order; empty for a country with no market. */
+  features: MarketFeature[];
 }
 
 /** The three fields Save market sends (status has its own verbs). */
@@ -81,6 +98,24 @@ export function parseMarkets(raw: unknown): MarketRow[] {
       }
       return { key: key as MarketCheckKey, ok };
     });
+    const features = element["features"];
+    if (!Array.isArray(features)) throw malformed();
+    const parsedFeatures = features.map((item: unknown): MarketFeature => {
+      if (!isRecord(item)) throw malformed();
+      const feature = item["feature"];
+      const state = item["state"];
+      const charges = item["charges"];
+      // An unknown state is an answer out of shape: a switch is never drawn from a guess.
+      if (
+        typeof feature !== "string" ||
+        feature === "" ||
+        !FEATURE_STATES.includes(state as FeatureState) ||
+        typeof charges !== "boolean"
+      ) {
+        throw malformed();
+      }
+      return { feature, state: state as FeatureState, charges };
+    });
     return {
       countryCode: code,
       status: status as MarketStatus | null,
@@ -88,6 +123,7 @@ export function parseMarkets(raw: unknown): MarketRow[] {
       defaultLanguage,
       timeZone,
       checks: parsed,
+      features: parsedFeatures,
     };
   });
 }
@@ -135,4 +171,27 @@ export function changedMarketKeys(before: MarketFields, after: MarketFields): Ma
 /** The time-zone choices: the browser's list, with the stored value kept when the list lacks it. */
 export function timeZoneChoices(stored: string, supported: readonly string[]): string[] {
   return stored !== "" && !supported.includes(stored) ? [stored, ...supported] : [...supported];
+}
+
+/** Why a feature stays off when its market opens. */
+export type StaysOffReason = "notReady" | "charges";
+
+/**
+ * What opening the market does to its features (`market_features_open`): every feature that is
+ * off and does not charge starts with the market; one whose checks are not passed and one that
+ * charges people stay off, each for its reason. A feature already on is neither.
+ */
+export function featuresOnOpen(features: readonly MarketFeature[]): {
+  start: MarketFeature[];
+  stayOff: Array<{ feature: MarketFeature; reason: StaysOffReason }>;
+} {
+  const start: MarketFeature[] = [];
+  const stayOff: Array<{ feature: MarketFeature; reason: StaysOffReason }> = [];
+  for (const feature of features) {
+    if (feature.state === "not_ready") stayOff.push({ feature, reason: "notReady" });
+    else if (feature.state === "off" && feature.charges)
+      stayOff.push({ feature, reason: "charges" });
+    else if (feature.state === "off") start.push(feature);
+  }
+  return { start, stayOff };
 }

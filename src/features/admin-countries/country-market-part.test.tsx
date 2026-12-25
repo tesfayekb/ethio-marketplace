@@ -26,6 +26,8 @@ vi.mock("@/i18n", async (original) => ({
 }));
 vi.mock("./use-countries", () => ({
   useSetMarket: () => ({ mutateAsync: state.mutateAsync, isPending: false }),
+  // The features' own states are market-features.test.tsx.
+  useMarketFeature: () => ({ mutateAsync: vi.fn(), isPending: false }),
 }));
 
 import { CountryMarketPart } from "./country-market-part";
@@ -59,9 +61,18 @@ const market = (status: MarketStatus | null, missing: string[] = []): MarketRow 
   defaultLanguage: null,
   timeZone: null,
   checks: MARKET_CHECKS.map((key) => ({ key, ok: !missing.includes(key) })),
+  features: [],
 });
 const draw = (m: MarketRow | undefined, row = ROW, mayWrite = true) =>
-  render(<CountryMarketPart row={row} market={m} mayWrite={mayWrite} guard={guard} />);
+  render(
+    <CountryMarketPart
+      row={row}
+      market={m}
+      mayWrite={mayWrite}
+      mayFeatures={{ ready: mayWrite, set: mayWrite }}
+      guard={guard}
+    />,
+  );
 const click = async (id: string) => {
   await act(async () => {
     fireEvent.click(screen.getByTestId(id));
@@ -203,5 +214,81 @@ describe("the country editor's market part (L5 part 3)", () => {
       ]);
       cleanup();
     }
+  });
+
+  it("MKP-8 the Features list stands under the checks and above the fields; a country with no market, and a market whose door names no feature, draw none uf:A23.16", () => {
+    const first = draw({
+      ...market("open"),
+      features: [{ feature: "messages", state: "on", charges: false }],
+    });
+    const list = screen.getByTestId("market-features");
+    expect(
+      screen.getByTestId("country-market-checks").compareDocumentPosition(list) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      list.compareDocumentPosition(screen.getByTestId("country-market-entity")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    first.unmount();
+    const second = draw(market("open"));
+    expect(screen.queryByTestId("market-features")).toBeNull();
+    second.unmount();
+    draw(undefined);
+    expect(screen.queryByTestId("market-features")).toBeNull();
+  });
+
+  it("MKP-9 Open market's confirm names what starts with the market and what stays off, with the reason of each; a feature already on is in neither; with nothing to say it adds no line uf:A23.20", async () => {
+    const first = draw({
+      ...market("planned"),
+      features: [
+        { feature: "messages", state: "off", charges: false },
+        { feature: "shops", state: "not_ready", charges: false },
+        { feature: "paid_ads", state: "off", charges: true },
+        { feature: "something_new", state: "on", charges: false },
+      ],
+    });
+    expect(screen.queryByTestId("country-market-confirm-features")).toBeNull();
+    await click("country-market-open");
+    expect(screen.getByTestId("country-market-confirm-start")).toHaveTextContent(
+      "These start with the market: Messages.",
+    );
+    expect(screen.getByTestId("country-market-confirm-stay-off")).toHaveTextContent(
+      "These stay off: Shops (checks not passed), Paid ads (it charges people).",
+    );
+    expect(screen.getByTestId("country-market-confirm")).not.toHaveTextContent("something new");
+    await click("country-market-confirm-open");
+    expect(state.mutateAsync).toHaveBeenCalledWith({ code: "ET", changes: { status: "open" } });
+    first.unmount();
+
+    const second = draw({
+      ...market("planned"),
+      features: [
+        { feature: "messages", state: "off", charges: false },
+        { feature: "shops", state: "off", charges: false },
+      ],
+    });
+    await click("country-market-open");
+    expect(screen.getByTestId("country-market-confirm-start")).toHaveTextContent(
+      "These start with the market: Messages, Shops.",
+    );
+    expect(screen.queryByTestId("country-market-confirm-stay-off")).toBeNull();
+    second.unmount();
+
+    draw({
+      ...market("planned"),
+      features: [{ feature: "messages", state: "on", charges: false }],
+    });
+    await click("country-market-open");
+    expect(screen.queryByTestId("country-market-confirm-features")).toBeNull();
+  });
+
+  it("MKP-10 pausing a market says nothing of its features uf:A23.20", async () => {
+    draw({
+      ...market("open"),
+      features: [{ feature: "messages", state: "off", charges: false }],
+    });
+    await click("country-market-pause");
+    expect(screen.queryByTestId("country-market-confirm-features")).toBeNull();
   });
 });

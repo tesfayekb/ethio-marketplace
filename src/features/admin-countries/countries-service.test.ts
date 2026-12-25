@@ -4,7 +4,13 @@ const door = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/lib/supabase-door", () => ({ rpc: door.rpc }));
 
 import { ReaderError } from "@/lib/reader-failure";
-import { setCountryActive, setCountryRootOrder, upsertCountry } from "./countries-service";
+import {
+  markMarketFeatureReady,
+  setCountryActive,
+  setCountryRootOrder,
+  setMarketFeature,
+  upsertCountry,
+} from "./countries-service";
 
 describe("the markets doors' calls (F1-4b)", () => {
   beforeEach(() => door.rpc.mockReset());
@@ -78,5 +84,37 @@ describe("a failed door call is the typed failure (INC-1256)", () => {
     const raw = { message: "duplicate key", code: "23505", details: "d", hint: "h" };
     door.rpc.mockResolvedValueOnce({ data: null, error: raw });
     await expectTypedRefusal(setCountryActive({ code: "KE", active: true }), raw);
+  });
+
+  it("KSV-3 a market's feature: Mark checks passed and the switch each call their own door with the country, the feature and the note; a refusal is the door's own error, typed uf:A23.17", async () => {
+    door.rpc.mockReset();
+    door.rpc.mockResolvedValue({ data: { ok: true, state: "off" }, error: null });
+    await markMarketFeatureReady({ code: "KE", feature: "shops", note: "Checks walked." });
+    await setMarketFeature({ code: "KE", feature: "shops", on: true, note: "Launch." });
+    await setMarketFeature({ code: "KE", feature: "shops", on: false, note: "Paused." });
+    expect(door.rpc.mock.calls).toEqual([
+      [
+        "admin_market_feature_ready",
+        { p_country: "KE", p_feature: "shops", p_note: "Checks walked." },
+      ],
+      [
+        "admin_market_feature_set",
+        { p_country: "KE", p_feature: "shops", p_on: true, p_note: "Launch." },
+      ],
+      [
+        "admin_market_feature_set",
+        { p_country: "KE", p_feature: "shops", p_on: false, p_note: "Paused." },
+      ],
+    ]);
+    const refusal = { message: "notReady", code: "P0D01", details: "", hint: "" };
+    door.rpc.mockResolvedValue({ data: null, error: refusal });
+    await expectTypedRefusal(
+      setMarketFeature({ code: "KE", feature: "shops", on: true, note: "x" }),
+      refusal,
+    );
+    await expectTypedRefusal(
+      markMarketFeatureReady({ code: "KE", feature: "shops", note: "x" }),
+      refusal,
+    );
   });
 });

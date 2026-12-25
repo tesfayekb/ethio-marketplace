@@ -14,7 +14,9 @@ vi.mock("@/i18n", () => ({
   }),
 }));
 
-import { COUNTRY_REFUSALS, useCountryRefusal } from "./country-refusals";
+import { en } from "@/i18n/locales/en";
+
+import { COUNTRY_REFUSALS, countryRefusalWords, useCountryRefusal } from "./country-refusals";
 
 /** A shell's refusal as the browser client surfaces it: `code[:detail]` in `message`. */
 const refused = (message: string) => ({ message, code: "P0D01", details: "", hint: "" });
@@ -29,6 +31,10 @@ const IDS = [
   "scopedRolesExist",
   "duplicateCategory",
   "notARoot",
+  // lovable-lx2 part 1 (DEC-720) — the feature doors' own codes.
+  "launchRequired",
+  "notReady",
+  "unknownFeature",
 ] as const;
 
 describe("the markets console's refusals (F1-4b, DEC-333)", () => {
@@ -42,6 +48,7 @@ describe("the markets console's refusals (F1-4b, DEC-333)", () => {
         "required",
         "badType",
         "badValue",
+        "nothingChanged",
       ].sort(),
     );
     // C2b — the market row check's `badValue:country` reads the unknown-market line.
@@ -122,5 +129,38 @@ describe("the console's rate sentence says when (L22)", () => {
     } finally {
       language.current = undefined;
     }
+  });
+
+  it("KRF-4 a market's features: each code of the two doors has its own sentence, `nothingChanged` the feature's, and `badValue:note` and `badValue:on` their field's words uf:A23.19", () => {
+    const reader = { t: (key: string) => key, has: () => false, language: "en" } as never;
+    for (const [code, key] of [
+      ["launchRequired", "admin.countries.error.launchRequired"],
+      ["notReady", "admin.countries.error.notReady"],
+      ["nothingChanged", "admin.countries.error.featureUnchanged"],
+      ["unknownFeature", "admin.countries.error.unknownFeature"],
+      ["unknownCountry", "admin.countries.error.unknownCountry"],
+      ["badValue:note", "admin.countries.error.badValue.note"],
+      ["badValue:on", "admin.countries.error.badValue.changes"],
+      ["permissionDenied:markets:update", "admin.countries.error.denied"],
+    ] as const)
+      expect([code, countryRefusalWords(refused(code), reader)]).toEqual([code, key]);
+    expect(countryRefusalWords(new StepUpCancelled(), reader)).toBeNull();
+    for (const key of [
+      "admin.countries.error.launchRequired",
+      "admin.countries.error.notReady",
+      "admin.countries.error.featureUnchanged",
+      "admin.countries.error.unknownFeature",
+      "admin.countries.error.badValue.note",
+    ] as const)
+      expect(en[key], key).toBeTruthy();
+    expect(en["admin.countries.error.launchRequired"]).toBe(
+      "Set the launch credits and days first.",
+    );
+    expect(en["admin.countries.error.notReady"]).toBe("Mark the checks as passed first.");
+    expect(en["admin.countries.error.featureUnchanged"]).toBe(
+      "Someone already changed this. The list is up to date now.",
+    );
+    expect(en["admin.countries.error.unknownFeature"]).toBe("This feature is not on record.");
+    expect(en["admin.countries.error.badValue.note"]).toBe("Write a note of 1 to 280 characters.");
   });
 });

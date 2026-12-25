@@ -177,3 +177,16 @@ Each country's market readiness, on the same console.
   An inactive country with no market is read-only. Verbs and Save need `admin_set_market`.
 - **Refusals:** through `useCountryRefusal`; `badValue:<key>` names its field
   (`MARKET_VALUE_WORDS`, `country-refusals.ts`).
+
+## A market's features (lovable-lx2 part 1, DEC-720)
+
+`admin_markets` answers each market's `features` (`feature`, `state`: `not_ready`, `off` or `on`, `charges`); `parseMarkets` reads them in the door's order, and an unknown state or a missing list is a malformed answer. A country with no market has none.
+
+- **The list "Features"** (`market-features.tsx`) stands under the market's checks: each feature's name, one line of what it does, and its state. Names and lines are keys (`market-feature-words.ts`); a feature the site has no name for draws its key's plain form. A feature that charges says "It charges people."
+- **`not_ready`**: "Checks not passed" and no switch. Staff who may call `admin_market_feature_ready` see "Mark checks passed": a confirm in place asks for a note (1 to 280 characters, kept in the audit log) and says "This doesn't switch it on. It only lets it be switched on."
+- **`off` and `on`**: the console's switch, named by the feature. Pressing it opens the confirm in place (`market-feature-confirm.tsx`) with the note and what will happen ("{feature} starts now in {country}.", with "It charges people." when it does; "{feature} stops now in {country}. Nothing is deleted.") and Turn on or Turn off (`admin_market_feature_set`). Nothing changes until the door answers; the markets are read again after it (`useMarketFeature`), through the page's step-up guard.
+- **Refusals**, each beside its feature, through COUNTRY_REFUSALS and `countryRefusalWords`: `launchRequired` (with a link to the monetisation page), `notReady`, `nothingChanged` (the confirm closes: the list has read itself again), `unknownFeature`, the console's denied and step-up lines; `badValue:note` under the note. The two `grant-without-caller` lines of the feature doors left `scripts/doors/check-doors-allowlist.txt`.
+- **A reader** without the right to write sees the states in words (On, Off, Checks not passed) and no control: each control is switched by the door it calls (`useMayCall`).
+- **Open market's confirm** (`market-open-features.tsx`, `featuresOnOpen`) says "These start with the market: {list}." (every feature that is off and does not charge) and "These stay off: {list}." with the reason of each (checks not passed; it charges people).
+
+Tests: `market-features.test.tsx` MFT-1 to MFT-13; `market-readiness.test.ts` MKR-6 to MKR-8; `country-market-part.test.tsx` MKP-8 to MKP-10; `country-refusals.test.tsx` KRF-4; `countries-service.test.ts` KSV-3. Rows A23.16 to A23.20.

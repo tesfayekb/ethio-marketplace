@@ -201,3 +201,14 @@ The document answers `preferred` (`messages`, `phone`, `phone2`, `telegram`, `wh
 - `listing-messaging.ts` reads `away_until` and `closed` beside `open`, `own` and `conversation`; the route hands the away end and the preferred channel to the sheet.
 
 Tests: `ad-page-contact.test.tsx` ACT-8, ACT-11 to ACT-15; `contact-channels.test.tsx` CCH-3, CCH-4; `public-listing.test.ts` AV-2b. Rows S2.37 to S2.39, and the changed S2.25 and S2.32.
+
+## Questions and answers under the ad, and Ask seller (lovable-lx2 part 1, DEC-672)
+
+After the ad's details and before the similar ads, `ListingQuestions` (`src/features/ad-page/listing-questions.tsx`) draws an empty anchor (`listing-questions-anchor`, whose `data-questions` says waiting, empty, shown or failed) and nothing else on the page's first download. Once its place nears the screen (`useNearViewport`) the rows arrive on demand (`listing-questions-rows.tsx`, through `resilientLazy`) and read `listing_questions` by the ad's public id (`readPublicQuestions`, `public-questions.ts`), 5 at a time, newest first.
+
+- Each pair: the question, under it "Seller's answer" with the answer, and its day; both are plain text, drawn as text. The asker's public name stands before the question when the row carries `asker_name` (INC-1740), nothing in its place otherwise. "Show more questions" while the door says `more`; a failed further page says so with Retry in the button's place and keeps the pairs.
+- No pair, and the door's null (an ad that is not live): nothing at all, no title (as similar ads, INC-704). A failed read: the failure notice's line with Retry.
+- **Ask seller** at the section's end, for a signed-in person who is not the owner where the document's `messaging` is not false. Its tap is the page's (`onAsk`, `src/routes/l.$slug.tsx`): it asks `listing_messaging` as Show contact does, once, unless the sheet already knows. Open: the message sheet with Public question chosen (with a conversation already there, the public form alone). A seller who takes no message ("You can't message this seller right now.") and a failed ask (the contact family's "could not be loaded" line, logged) are said beside the button; the caller's own ad ("This is your own ad.", a shop's member) in the button's place. It reveals nothing.
+- **One mark**: "Preferred" is `PreferredMark` (`contact-channels.tsx`), used by the block's and the sheet's list and by the previews' rows in `listing-detail.tsx`.
+
+Tests: `listing-questions.test.tsx` LQA-1 to LQA-8; `public-questions.test.ts` PQR-1 to PQR-3; `ad-page-contact.test.tsx` ACT-16 to ACT-19. Rows S2.45, S2.46.

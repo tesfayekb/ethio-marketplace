@@ -480,3 +480,11 @@ an emit or a claim and switched off again in `finally`. The job itself (its disp
 are (MSD-10, MSD-14) and the job's own suite (MSD-5) holds the rest. The two
 `grant-without-caller` lines of the stream doors in `scripts/doors/check-doors-allowlist.txt` left
 with the spec, and `scripts/e2e-select.ts` runs it with the screening area (SEL-8).
+
+## A question's notice leads somewhere by its own words (lovable-lx2 part 1)
+
+The panel doors answer `listing` null for `questions.to_answer` and `questions.published` (their fact is the ad's public id, and an answer's reader does not own the ad), so a link that waits for the ad's title was never drawn. `noticeLine` (`src/features/notices/notice-words.ts`) answers a `place` for the two: the Seller Centre's Messages page with `view=questions` and the words "See questions", and the ad by its public id (`/l/$slug`) with "View ad"; a fact that is no public id gives none. `notice-row.tsx` draws the ad's title as the link when the row has one, and the place's own words otherwise (`notice-row-place`). Every other event's row is as before.
+
+The place is a field of its own beside `link`, which keeps its two shapes: the mail's address builder (`src/server/mail/open-link.ts`) reads `link` alone, so a mail of these two events still opens the panel's notifications page until that builder takes the place too.
+
+Tests: `notice-words.test.ts` NW-14; `notice-row.test.tsx` NRW-1 to NRW-3. Rows S21.10, S22.8, and the changed S21.5 and S22.4.

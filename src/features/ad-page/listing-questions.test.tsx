@@ -122,9 +122,9 @@ describe("Questions and answers under an ad (lovable-lx2 part 1)", () => {
     fireEvent.click(section.getByRole("button", { name: "Show more questions" }));
     await waitFor(() => expect(section.getAllByTestId("listing-question")).toHaveLength(7));
     expect(seam.read).toHaveBeenLastCalledWith(LISTING, next);
-    expect(
-      section.getAllByTestId("listing-question-text").map((line) => line.textContent),
-    ).toEqual([1, 2, 3, 4, 5, 6, 7].map((n) => `Question ${n}?`));
+    expect(section.getAllByTestId("listing-question-text").map((line) => line.textContent)).toEqual(
+      [1, 2, 3, 4, 5, 6, 7].map((n) => `Question ${n}?`),
+    );
     expect(section.queryByRole("button", { name: "Show more questions" })).toBeNull();
   });
 
@@ -186,9 +186,7 @@ describe("Questions and answers under an ad (lovable-lx2 part 1)", () => {
       const line = section.getByTestId("listing-questions-ask-line");
       expect(line).toHaveTextContent(words);
       expect(line).toHaveAttribute("data-state", state);
-      expect(section.queryAllByRole("button", { name: "Ask seller" })).toHaveLength(
-        button ? 1 : 0,
-      );
+      expect(section.queryAllByRole("button", { name: "Ask seller" })).toHaveLength(button ? 1 : 0);
     },
   );
 });
