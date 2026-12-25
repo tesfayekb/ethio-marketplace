@@ -7,6 +7,7 @@ import { SavedRepliesSection } from "@/features/messages/saved-replies-section";
 import { useI18n } from "@/i18n";
 
 import { NoticeSettings } from "./notice-settings";
+import { ShopSection } from "./shop-section";
 
 /** The page's Guide: the page and its Notifications section; texts under `sellerSettings.guide.*`; next: the Seller panel's notices. */
 const GUIDE: BlockGuideSpec = {
@@ -39,6 +40,7 @@ export function SellerSettingsPage() {
         <NoticeSettings panel="selling" />
         <AwaySection />
         <SavedRepliesSection />
+        <ShopSection />
       </ContentGrid>
     </PageShell>
   );

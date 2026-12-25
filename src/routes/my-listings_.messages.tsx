@@ -2,7 +2,7 @@ import { pageHead } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { SellerMessagesPage } from "@/features/messages/seller-messages-page";
 import { requireSignedIn } from "@/lib/signed-in-route";
-import { UUID_RE } from "@/lib/uuid";
+import { sellerMessagesSearch } from "@/lib/shop-search";
 
 export const Route = createFileRoute("/my-listings_/messages")({
   ssr: false,
@@ -27,11 +27,7 @@ export const Route = createFileRoute("/my-listings_/messages")({
   // The conversation the page opens: a conversation id's shape, or the list alone. Without one,
   // `view=questions` opens the questions that wait for an answer (a notice leads there); a
   // conversation's address opens Messages whatever else it says.
-  validateSearch: (search: Record<string, unknown>): { c?: string; view?: "questions" } => {
-    const c = typeof search["c"] === "string" ? search["c"].trim() : "";
-    if (UUID_RE.test(c)) return { c: c.toLowerCase() };
-    return search["view"] === "questions" ? { view: "questions" } : {};
-  },
+  validateSearch: sellerMessagesSearch,
   // DEC-258 — this screen shows the member strings layer; the shell's gate loads it first.
   staticData: { strings: ["member"] },
   component: SellerMessagesPage,

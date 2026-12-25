@@ -10,6 +10,17 @@
  * wizard's parts are the posting wizard's (`post.guide.part.*`, by partsPrefix).
  */
 export const enGuide = {
+  "sellerShop.guide.what": "Your shop and the people who answer buyers for it.",
+  "sellerShop.guide.part.open":
+    "Open a shop under your seller name when shops are available in your market.",
+  "sellerShop.guide.part.join":
+    "Get a one-use code and give it to a shop owner to join their shop.",
+  "sellerShop.guide.part.people": "The owner adds people, changes their roles and removes them.",
+  "sellerShop.guide.part.activity": "The owner sees what happened and who changed it.",
+  "sellerShop.guide.how":
+    "Check a person’s code before adding them. Confirm before removing someone or closing the shop.",
+  "sellerShop.guide.next": "Open the shared messages and choose who has each conversation.",
+
   "admin.safety.readings.guide.what": "Screening decisions read again by a person, oldest first.",
   "admin.safety.readings.guide.how":
     "Choose unmarked or marked readings. Open a row’s actions to mark it right or wrong with a reason.",

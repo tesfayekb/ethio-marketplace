@@ -522,6 +522,7 @@ S23.7 | - | The section Saved replies `saved-replies-section` (`my_seller_tools`
 S23.8 | - | The section Away mode `away-section` (`my_seller_tools`), between Notifications and Saved replies: loading, a failed read with Retry, off (`away.off`, Set time away), on with the ads hidden or visible (until when), Change (the form with what is set), I'm back at one tap with its line (`away.welcome` when the ads were hidden, `away.welcomeVisible` when not); an Away whose day has passed reads as off
 S23.9 | - | The Away form `away-form`, arriving when opened in its own surface `away-dialog` (a Sheet on a phone, a Dialog from 768 px): Back on (the shared date control, from tomorrow to day 59, sent as the end of that day in the reader's own time zone), the choice of two with Hide my ads chosen and the line that the ads' days keep running, the answer (empty until a day is chosen, then the default sentence whose date follows the day until the text is edited), Turn on, Cancel
 S23.10 | - | Each refusal of the Away door (`seller_away_set`): the day and the text each under its field, with nothing sent; the door's bad value under the day; `acceptanceRequired` to the acceptance screen; `nothingChanged` on I'm back reads the section again and says nothing; the dial and a failure with Retry
+S23.11 | - | Shop section is drawn only for a returned shop or can_open, and links to /my-listings/shop
 screen S24 | /account/messages | Screen 24 — Messages (Account): `src/routes/account_.messages.tsx` (`requireSignedIn`) → messages/account-messages-page.tsx → messages/messages-page.tsx as buyer (LX1 part 1, INC-1689)
 S24.1 | - | Signed out: the sign-in return to /account/messages; the page is drawn on the client, with the member strings, and asks not to be indexed
 S24.2 | - | Loading, the rows newest message first, and a failed read with the failure notice and Retry
@@ -1084,3 +1085,14 @@ A47.2 | - | New answer `inbox-answers-new` (written in English first; the key is
 A47.3 | - | Delete answer with its confirm: "This removes the question and its answer in every language."
 A47.4 | - | The limits said before any call (a question of 1 to 280 characters that leaves a key, an answer of 1 to 2000); `unknownKey` says the answer is gone and reads the list again; the door's refusal of a save stands in the editor and the typed words stay
 
+
+screen S29 | /my-listings/shop | Shop and its people (lovable-lx2 part 3)
+S29.1 | - | No shop with and without can_open; open a shop and route owed acceptance
+S29.2 | - | Make, copy and replace a one-use code; refused code with Settings
+S29.3 | - | Open, closed and suspended shops and their people; returned roles and rights
+S29.4 | - | Check a code, add a person; retained code on refusal and member two-step words
+S29.5 | - | Close with confirmation and cancellation; reopen
+S29.6 | - | Activity kinds, departed people and unknown kinds; Show more
+S29.7 | - | Managers and agents see no owner actions; messages link and confirmed Leave
+S29.8 | - | Shop family exact refusal words and Settings for two-step requirement
+S29.9 | - | Role change and removal with confirmation; cancellation sends nothing

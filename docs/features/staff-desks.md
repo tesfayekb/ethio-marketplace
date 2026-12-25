@@ -158,3 +158,12 @@ their conversations (`?person=`).
 **The paused account** (DEC-724, DEC-725). `my_standing`'s `minor` (read by `messages-service.ts`) draws "Your account is paused" first on Account (`src/features/account/paused-section.tsx`) and nowhere else: the rule with no number, the person's own quoted words, who decided, what still works, and the one appeal of 10 to 500 characters with its last day (`minor_appeal_open`). After it: the automatic check reads it, a person reads it, or the pause stays; past the last day with no appeal, Contact us. A refusal that means the standing changed reads it again. While the pause stands the standing card says no freeze. A refused send elsewhere keeps its own words and its link to Notifications (decision F).
 
 Tests: `contact-service.test.ts` (CNS-1 to CNS-8), `contact-refusals.test.ts` (CRQ-1 to CRQ-3), `contact-page.test.tsx` (CTP-1 to CTP-12), `contact-confirm-page.test.tsx` (CCF-1 to CCF-4), `requests-page.test.tsx` (RQP-1 to RQP-9), `paused-section.test.tsx` (PAS-1 to PAS-8), `account-overview-states.test.tsx` AOV-5, `contact-search.test.ts` (CTS-1 to CTS-3). Rows S26.1 to S26.7, S27.1 to S27.4, S28.1 to S28.6, S11.13 to S11.17, and the changed S6e.4.
+
+## Shops
+
+The signed-in Shop page at `/my-listings/shop` uses the shop doors through `shops-service.ts`.
+Seller settings offers it only when `my_shops` returns a shop or `can_open`. Joining remains on
+that address in every market. The owner manages people by one-use codes, changes roles, confirms
+removals and closing, reopens a closed shop, and reads keyset-paged activity. Managers and agents
+open the shared messages or confirm leaving, without the owner's controls. Returned rights guide
+the screen; the doors authorize every act again. Join codes remain in local page state only.
