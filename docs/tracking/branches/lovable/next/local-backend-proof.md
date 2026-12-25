@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `12749b4acd65b08e7e1437fb5e2748023533c142`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51811859285
+- Commit: `5e2e684bec1d9ec63b9c30f7d1fffabe1c3ef4e7`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51816941027
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 663 | 94 | applied 751/751 | 67 | 0 | 0 | 21 | 88 |
-| email | 226 | 89 | applied 751/751 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 1010 | 89 | applied 751/751 | 90 | 0 | 0 | 24 | 114 |
-| 1 | 731 | 71 | applied 751/751 | 124 | 0 | 0 | 50 | 174 |
-| 2 | 929 | 107 | applied 751/751 | 311 | 0 | 0 | 73 | 384 |
-| 3 | 823 | 95 | applied 751/751 | 199 | 0 | 0 | 13 | 212 |
-| 4 | 901 | 99 | applied 751/751 | 103 | 0 | 0 | 19 | 122 |
-| 5 | 780 | 97 | applied 751/751 | 191 | 0 | 0 | 7 | 198 |
-| 6 | 805 | 84 | applied 751/751 | 164 | 0 | 0 | 6 | 170 |
-| 7 | 816 | 89 | applied 751/751 | 174 | 0 | 0 | 36 | 210 |
-| 8 | 758 | 88 | applied 751/751 | 254 | 0 | 0 | 5 | 259 |
-| 9 | 843 | 112 | applied 751/751 | 176 | 0 | 0 | 4 | 180 |
-| 10 | 830 | 102 | applied 751/751 | 151 | 0 | 0 | 17 | 168 |
-| 11 | 702 | 82 | applied 751/751 | 204 | 0 | 0 | 20 | 224 |
-| 12 | 914 | 106 | applied 751/751 | 267 | 0 | 0 | 57 | 324 |
-| 13 | 757 | 84 | applied 751/751 | 226 | 0 | 0 | 18 | 244 |
-| 14 | 1523 | 104 | applied 751/751 | 211 | 0 | 0 | 29 | 240 |
-| 15 | 895 | 101 | applied 751/751 | 137 | 0 | 0 | 67 | 204 |
-| 16 | 749 | 79 | applied 751/751 | 191 | 0 | 0 | 1 | 192 |
-| repeat | 1041 | 86 | applied 751/751 | 134 | 0 | 0 | 6 | 140 |
-| TOTAL | — | — | — | 3380 | 0 | 0 | 473 | 3853 |
+| smoke | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
+| email | not run | 71 | applied 751/751 | 0 | 0 | 0 | 0 | 0 |
+| webkit | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
+| 1 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
+| 2 | not run | 88 | applied 751/751 | 0 | 0 | 0 | 0 | 0 |
+| 3 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
+| 4 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
+| 5 | not run | 68 | applied 751/751 | 0 | 0 | 0 | 0 | 0 |
+| 6 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
+| 7 | no evidence (job did not finish) | — | — | — | — | — | — | — |
+| 8 | not run | 72 | applied 751/751 | 0 | 0 | 0 | 0 | 0 |
+| 9 | not run | 72 | applied 751/751 | 0 | 0 | 0 | 0 | 0 |
+| 10 | not run | 72 | applied 751/751 | 0 | 0 | 0 | 0 | 0 |
+| 11 | no evidence (job did not finish) | — | — | — | — | — | — | — |
+| 12 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
+| 13 | no evidence (job did not finish) | — | — | — | — | — | — | — |
+| 14 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
+| 15 | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
+| 16 | no evidence (job did not finish) | — | — | — | — | — | — | — |
+| repeat | no evidence (job did not finish) | — | — | — | — | — | — | — |
+| TOTAL | — | — | — | 0 | 0 | 0 | 0 | 0 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: 14 1523 s
-- Repeat lane (DEC-283): Not repeated: e2e/admin-shell.spec.ts (6 tests); Not repeated: e2e/admin-translations-governance.spec.ts (17 tests); Not repeated: e2e/failure-crawl-admin-catalog.spec.ts (9 tests); Not repeated: e2e/failure-crawl-admin-content.spec.ts (4 tests); Not repeated: e2e/failure-crawl-admin-legal.spec.ts (3 tests); Not repeated: e2e/failure-crawl-admin-people.spec.ts (12 tests); Not repeated: e2e/failure-crawl-admin-system-controls.spec.ts (5 tests); Not repeated: e2e/failure-crawl-admin-system-records.spec.ts (6 tests); Not repeated: e2e/failure-crawl-admin-system-site.spec.ts (6 tests); Not repeated: e2e/failure-crawl-member-account.spec.ts (10 tests); Not repeated: e2e/failure-crawl-member-listings.spec.ts (8 tests); Not repeated: e2e/failure-crawl-member-public.spec.ts (9 tests); Not repeated: e2e/failure-crawl-public.spec.ts (16 tests); Not repeated: e2e/notice-control.spec.ts (7 tests); Repeat by id: e2e/admin-translations-governance.spec.ts — TR-51 (1 of 18 tests, the ids on lines this push changed); Repeat by id: e2e/failure-crawl-member-account.spec.ts — FCR-110 (1 of 11 tests, the ids on lines this push changed); Repeat by id: e2e/failure-crawl-public.spec.ts — FCR-107 (1 of 17 tests, the ids on lines this push changed); Repeat cost: weights from run 51803339946 (2026-12-25), docs/tracking/branches/lovable/next/lane-weights.json at evidence a89ecb8a2 (run 51803339946; 0 of 64 files unread); mean 15.5 s a repeated test, 541.3 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 16 test-project measures at the weights' median 3.0 s (e2e/admin-ai-providers.spec.ts, e2e/seller-profile.spec.ts); Repeat: each 2 on both projects; 153 tests selected, 35 repeated; budget 1095 s at 15.5 s a test; directly changed: 4 of 5 repeated; importers of a changed helper: 2 of 12; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 2 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 13, email 11, webkit 12, 1 8, 2 16, 3 13, 4 14, 5 13, 6 11, 7 12, 8 12, 9 17, 10 14, 11 11, 12 15, 13 11, 14 15, 15 14, 16 10, repeat 11
-- Lane plan (DEC-375 b): 16 lanes over 161 files, weights from run 51803339946 (2026-12-25), docs/tracking/branches/lovable/next/lane-weights.json at evidence a89ecb8a2 (run 51803339946; 0 of 64 files unread); mean 1094 s, largest 1095 s (+0 %); alone: none; unweighed (median 35 s): admin-ai-providers.spec.ts, seller-profile.spec.ts; repeat budget 1095 s; planned/test seconds: 1 1094/558, 2 1095/710, 3 1094/616, 4 1095/689, 5 1095/566, 6 1095/605, 7 1094/609, 8 1094/545, 9 1095/609, 10 1094/623, 11 1094/513, 12 1095/691, 13 1094/579, 14 1095/734, 15 1095/654, 16 1094/550
+- Slowest lane: none 0 s
+- Repeat lane (DEC-283): no evidence
+- Database session samples during each start (INC-944): smoke not run, email 9, webkit not run, 1 not run, 2 11, 3 not run, 4 not run, 5 8, 6 not run, 8 9, 9 9, 10 9, 12 not run, 14 not run, 15 not run
+- Lane plan (DEC-375 b): no evidence; planned/test seconds: 1 ?/not run, 2 ?/not run, 3 ?/not run, 4 ?/not run, 5 ?/not run, 6 ?/not run, 7 ?/?, 8 ?/not run, 9 ?/not run, 10 ?/not run, 11 ?/?, 12 ?/not run, 13 ?/?, 14 ?/not run, 15 ?/not run, 16 ?/?
 - Teardown:
-  - smoke: [e2e:teardown] deleted 8 user(s) owned by process 51811859285-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 51811859285-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 51811859285-local-webkit
-  - 1: [e2e:teardown] deleted 29 user(s) owned by process 51811859285-local-1
-  - 2: [e2e:teardown] deleted 29 user(s) owned by process 51811859285-local-2
-  - 3: [e2e:teardown] deleted 67 user(s) owned by process 51811859285-local-3
-  - 4: [e2e:teardown] deleted 9 user(s) owned by process 51811859285-local-4
-  - 5: [e2e:teardown] deleted 67 user(s) owned by process 51811859285-local-5
-  - 6: [e2e:teardown] deleted 59 user(s) owned by process 51811859285-local-6
-  - 7: [e2e:teardown] deleted 65 user(s) owned by process 51811859285-local-7
-  - 8: [e2e:teardown] deleted 7 user(s) owned by process 51811859285-local-8
-  - 9: [e2e:teardown] deleted 29 user(s) owned by process 51811859285-local-9
-  - 10: [e2e:teardown] deleted 47 user(s) owned by process 51811859285-local-10
-  - 11: [e2e:teardown] deleted 37 user(s) owned by process 51811859285-local-11
-  - 12: [e2e:teardown] deleted 3 user(s) owned by process 51811859285-local-12
-  - 13: [e2e:teardown] deleted 81 user(s) owned by process 51811859285-local-13
-  - 14: [e2e:teardown] deleted 55 user(s) owned by process 51811859285-local-14
-  - 15: [e2e:teardown] deleted 15 user(s) owned by process 51811859285-local-15
-  - 16: [e2e:teardown] deleted 67 user(s) owned by process 51811859285-local-16
-  - repeat: [e2e:teardown] deleted 2 user(s) owned by process 51811859285-local-repeat
+  - smoke: not found
+  - email: not found
+  - webkit: not found
+  - 1: not found
+  - 2: not found
+  - 3: not found
+  - 4: not found
+  - 5: not found
+  - 6: not found
+  - 7: no evidence
+  - 8: not found
+  - 9: not found
+  - 10: not found
+  - 11: no evidence
+  - 12: not found
+  - 13: no evidence
+  - 14: not found
+  - 15: not found
+  - 16: no evidence
+  - repeat: no evidence
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -66,17 +66,415 @@
 - fixture 20260927045939: home country ET for the three plain accounts
 - fixture 20260929201600: the sub-city Bole under Addis Ababa
 - Parity:
-RLS on 168 of 168 public tables
-Default grants in public: postgres | f | {postgres=X/postgres}; postgres | r | {postgres=arwdDxtm/postgres,service_role=arwdDxtm/postgres}; postgres | S | {postgres=rwU/postgres,service_role=rwU/postgres}; supabase_admin | f | {postgres=X/supabase_admin,anon=X/supabase_admin,authenticated=X/supabase_admin,service_role=X/supabase_admin}; supabase_admin | r | {postgres=arwdDxtm/supabase_admin,anon=arwdDxtm/supabase_admin,authenticated=arwdDxtm/supabase_admin,service_role=arwdDxtm/supabase_admin}; supabase_admin | S | {postgres=rwU/supabase_admin,anon=rwU/supabase_admin,authenticated=rwU/supabase_admin,service_role=rwU/supabase_admin}
+not written
 - Status:
 certutil: present
-Status variables: ANON_KEY, API_URL, DB_URL, GRAPHQL_URL, INBUCKET_URL, JWT_SECRET, MAILPIT_URL, PUBLISHABLE_KEY, REST_URL, S3_PROTOCOL_ACCESS_KEY_ID, S3_PROTOCOL_ACCESS_KEY_SECRET, S3_PROTOCOL_REGION, SECRET_KEY, SERVICE_ROLE_KEY, STORAGE_S3_URL
-Keys used: ANON_KEY, SERVICE_ROLE_KEY
-API: https://127.0.0.1:31321 (per-run certificate authority)
-Database container: supabase_db_ethio-ci-local
-pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
-Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
-lane seed: screening-gates.sql applied
-Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
+
+## Lane smoke
+- Step failure:
+Step load-backend-images: outcome cancelled
+  
+- No JSON results; smoke skipped
+
+## Lane email
+- Step failure:
+Step cache-playwright-browsers: outcome cancelled
+  (no log kept by step cache-playwright-browsers)
+- No JSON results; smoke skipped
+
+## Lane webkit
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane webkit
+## Migration/start failure
+Last migration line: Applying migration 20261207075500_ca0228d4-5fa1-4c4c-82d9-45e81823e7bf.sql...
+Cause:
+```text
+no ERROR/SQLSTATE line in the log
+```
+Server record (DEC-340): not captured (the apply did not begin)
+Statement:
+```text
+no statement echo in the log
+```
+Last 20 lines:
+```text
+Applying migration 20261204060800_7017a9ae-d4a0-4a69-8e21-0f4ffb56aece.sql...
+Applying migration 20261204060900_444008ad-b7d0-4a05-bcb7-9991e6a68941.sql...
+Applying migration 20261205050000_0bcd5b11-3fe5-4724-8ba6-320874ee455c.sql...
+Applying migration 20261205050100_85a3a054-20fc-44de-bab1-c543b8fc1fa2.sql...
+Applying migration 20261205090000_1e9af69c-8873-43cd-8a1d-c145ea28b7d4.sql...
+Applying migration 20261205090100_4dccc259-037b-4d47-86cc-f8cc44777adf.sql...
+Applying migration 20261205090200_a28bed6c-7122-4964-8d52-7aed48b69105.sql...
+Applying migration 20261205140822_9522fcc0-ae29-461e-a8b9-d85ac1d75b33.sql...
+Applying migration 20261206020000_33d5f546-da3c-463e-a0e1-a631cf8e9ab5.sql...
+Applying migration 20261206020100_cb08b34b-54a4-4a85-ae4a-647bf99c04b4.sql...
+Applying migration 20261206020200_8f53b1d5-f0ec-400c-a3e6-5b5bda4a1362.sql...
+Applying migration 20261206020300_519bde57-eb70-4982-a0bd-1d6df207d159.sql...
+Applying migration 20261206020400_a61f00da-0f64-4bd9-b0dd-5143eacd9c0c.sql...
+Applying migration 20261206150143_2d8072e3-c63d-4dd3-a8b7-b9063fc2e3fc.sql...
+Applying migration 20261206150243_72338c26-0636-4c94-bbf6-74f2620cefc0.sql...
+Applying migration 20261206150343_91de744b-17ac-46a5-82bf-8d527f7c77ac.sql...
+Applying migration 20261206150443_81313935-77b3-40b2-9782-fd1a4c457f53.sql...
+Applying migration 20261206150543_70081f04-270c-4d6c-8c18-bfdecbd2ee78.sql...
+Applying migration 20261206150643_1ffee419-d75b-42d4-b751-9ac2de281d1c.sql...
+Applying migration 20261207075500_ca0228d4-5fa1-4c4c-82d9-45e81823e7bf.sql...
+```
+
+## Lane 1
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 1
+## Migration/start failure
+Last migration line: Applying migration 20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql...
+Cause:
+```text
+no ERROR/SQLSTATE line in the log
+```
+Server record (DEC-340): not captured (the apply did not begin)
+Statement:
+```text
+no statement echo in the log
+```
+Last 20 lines:
+```text
+Applying migration 20261201104800_bc5b236c-be5a-4c71-80de-4a477010b589.sql...
+Applying migration 20261201144200_401f8781-11f4-4b42-8cb6-b3b19ed7cc74.sql...
+Applying migration 20261201144300_cc6d5176-30fd-4e14-b655-20fd5667614c.sql...
+Applying migration 20261201144400_44bfbb59-ad61-46b3-af66-1b0f4c35a9c7.sql...
+Applying migration 20261201144500_314bed3b-2379-4fe8-9219-d308943d1f3a.sql...
+Applying migration 20261201144600_d7e02c17-14c3-4d26-9704-eb85083efd96.sql...
+Applying migration 20261201144700_6db91e8e-161f-4abb-8ace-5870ee857489.sql...
+Applying migration 20261201144800_754cd574-230b-4358-bf18-1aa67a5bdc5c.sql...
+Applying migration 20261201234700_c8e80c57-da69-4c05-b098-f60fc6e02296.sql...
+Applying migration 20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql...
+Applying migration 20261203150100_c4f51cd8-e379-4b65-903e-ee8f9fe0e177.sql...
+Applying migration 20261203150200_4fcfd50d-3b22-4f50-b677-ce38a2e53dc1.sql...
+Applying migration 20261203150300_3f1e98c6-b77a-4541-86eb-90805b7b40a8.sql...
+Applying migration 20261203150400_b2fd5828-6975-4bba-ab85-2dd495beb8d3.sql...
+Applying migration 20261203150500_9b342fe6-4b36-4420-98d2-e75d05ce2b3b.sql...
+Applying migration 20261203150600_d7e2a9b4-5c31-4f08-9a76-1b3c8e5f0d27.sql...
+Applying migration 20261204060000_a09fe317-4b0d-410d-a7be-6d794e6263e9.sql...
+Applying migration 20261204060100_cde62b62-59e9-43da-9f34-680722576476.sql...
+Applying migration 20261204060200_1d840609-2446-4d57-87a5-15cb764df6d0.sql...
+Applying migration 20261204060300_5e85fd7f-a89a-40de-a02a-a57caa297038.sql...
+```
+
+## Lane 2
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 3
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 3
+## Migration/start failure
+Last migration line: Applying migration 20261107125358_704f04ac-89c6-4b05-b247-5788ad7463e4.sql...
+Cause:
+```text
+no ERROR/SQLSTATE line in the log
+```
+Server record (DEC-340): not captured (the apply did not begin)
+Statement:
+```text
+no statement echo in the log
+```
+Last 20 lines:
+```text
+Applying migration 20261105080105_8797b9c8-6a43-4d2c-9558-6b11a881aefe.sql...
+Applying migration 20261105080106_42c3a28d-f534-41c9-b85a-aeeefcba3ebb.sql...
+Applying migration 20261105080107_8108db2c-002f-4aa5-bb84-9aecfdef6562.sql...
+Applying migration 20261105080108_d9040574-ba15-4faf-af69-7ef8f94e7076.sql...
+Applying migration 20261105080109_cef94b0d-43de-406a-8a52-787b326f6435.sql...
+Applying migration 20261105080110_25cc301c-987b-4e65-a3d8-170d15b2a1bc.sql...
+Applying migration 20261105080111_811e9980-bd23-4b73-bb84-b1d8eeb5a3d4.sql...
+Applying migration 20261105080112_4bb8208e-a951-4014-9c42-93d005a2f289.sql...
+Applying migration 20261106051500_6d2f0f3e-7b7a-4c0e-9a4e-1f8e1c2a0d01.sql...
+Applying migration 20261106051600_8b7c2e41-3d5f-4a9b-b0c6-2e9d4f7a1b02.sql...
+Applying migration 20261106051700_c4e9a6d7-5f2b-4e8c-a1d3-7b6f0e2c9a03.sql...
+Applying migration 20261106051800_f3b8d2a1-6c4e-4d7b-9a1f-5e2c8b0d4a04.sql...
+Applying migration 20261106051900_a9d4c7e2-1b8f-4e3a-b6d5-0c7f9e1a3b05.sql...
+Applying migration 20261106052000_b2c6e8d1-4f7a-4c3e-8d9b-6a1e0f3c5d06.sql...
+Applying migration 20261106233808_bc86fa74-d073-4c1d-8250-f767b6251152.sql...
+Applying migration 20261107111340_503c2e70-c216-4707-b862-0c1fa5210376.sql...
+Applying migration 20261107111341_76d13245-a10b-406d-adaa-568460f6c1a2.sql...
+Applying migration 20261107125356_a2a45734-ad08-4ad2-bc78-0337e079a07c.sql...
+Applying migration 20261107125357_cf82e13d-2735-4ecd-b6fd-23236994563c.sql...
+Applying migration 20261107125358_704f04ac-89c6-4b05-b247-5788ad7463e4.sql...
+```
+
+## Lane 4
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 4
+## Migration/start failure
+Last migration line: Applying migration 20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql...
+Cause:
+```text
+no ERROR/SQLSTATE line in the log
+```
+Server record (DEC-340): not captured (the apply did not begin)
+Statement:
+```text
+no statement echo in the log
+```
+Last 20 lines:
+```text
+Applying migration 20261208140000_3b1f6a9e-5c2d-4e8a-9d47-1a6e0c7b2f51.sql...
+Applying migration 20261208140100_8c4e7d21-6a3b-4f95-b1d8-2e5a9f0c3b62.sql...
+Applying migration 20261208140200_5d7a2c91-3e68-4b0f-a4c5-9f1b8e6d2a73.sql...
+Applying migration 20261208140300_a2f8c5d1-7b94-4e36-8d0a-6c1e3f9b5a47.sql...
+Applying migration 20261209050100_c1a10001-5d3e-4b1a-9c77-0a1b2c3d4e51.sql...
+Applying migration 20261209050200_c1a10002-6e4f-4c2b-8d88-1b2c3d4e5f62.sql...
+Applying migration 20261209050300_c1a10003-7f50-4d3c-9e99-2c3d4e5f6073.sql...
+Applying migration 20261209050400_c1a10004-8061-4e4d-8faa-3d4e5f607184.sql...
+Applying migration 20261209050500_c1a10005-9172-4f5e-90bb-4e5f60718295.sql...
+Applying migration 20261209050600_c1a10006-a283-405f-81cc-5f60718293a6.sql...
+Applying migration 20261209050700_c1a10007-b394-4160-92dd-60718293a4b7.sql...
+Applying migration 20261209174000_f3f8167d-7eb6-4227-89be-bcc4b24991c5.sql...
+Applying migration 20261209174100_1b227e86-bb43-43a6-a9de-3f55c058864c.sql...
+Applying migration 20261209174200_e5900dd6-4e27-46c2-b339-a9dcde5068d7.sql...
+Applying migration 20261209174300_09c05624-871e-4790-8aef-fc0fef2a82e5.sql...
+Applying migration 20261209174400_5c2a5a25-0ee0-45be-aab3-100f593282bb.sql...
+Applying migration 20261209174500_cfa6ec5f-6282-4103-b943-af8bc06948e7.sql...
+Applying migration 20261210064500_77b516c3-4644-4142-853b-ce98451f88fd.sql...
+Applying migration 20261210064600_e23516a3-8a66-43b6-82c5-e58c361fb20d.sql...
+Applying migration 20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql...
+```
+
+## Lane 5
+- Step failure:
+Step install-chromium-s-system-libraries: outcome cancelled
+  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+  Setting up xfonts-scalable (1:1.0.3-1.3) ...
+  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+  Processing triggers for man-db (2.12.0-4build2) ...
+  Not building database; man-db/auto-update is not 'true'.
+  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+  
+  Running kernel seems to be up-to-date.
+  
+  Restarting services...
+  
+  Service restarts being deferred:
+   /etc/needrestart/restart.d/dbus.service
+   systemctl restart networkd-dispatcher.service
+  
+  No containers need to be restarted.
+  
+  No user sessions are running outdated binaries.
+  
+  No VM guests are running outdated hypervisor (qemu) binaries on this host.
+- No JSON results; smoke skipped
+
+## Lane 6
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 6
+## Migration/start failure
+Last migration line: Applying migration 20261214003538_30cad8f1-734c-4b54-85ac-8e3386180a53.sql...
+Cause:
+```text
+no ERROR/SQLSTATE line in the log
+```
+Server record (DEC-340): not captured (the apply did not begin)
+Statement:
+```text
+no statement echo in the log
+```
+Last 20 lines:
+```text
+Applying migration 20261210064600_e23516a3-8a66-43b6-82c5-e58c361fb20d.sql...
+Applying migration 20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql...
+Applying migration 20261210064800_de066515-0cf6-44f4-baa6-ec7ab617094b.sql...
+Applying migration 20261210064900_d1dd1537-31b4-433c-9018-9f409d9f5b4f.sql...
+Applying migration 20261211062100_3a2658a0-a9d7-4d79-8aca-b63efdafd33d.sql...
+Applying migration 20261211062200_37d58506-1f99-4a32-af0e-3c63890918f1.sql...
+Applying migration 20261211062300_957a0885-665f-436c-a581-23def0215d4e.sql...
+Applying migration 20261211062400_feab926b-535e-4bdb-b838-25a9cc7cc7e9.sql...
+Applying migration 20261211062500_87b8552d-3414-4b00-b107-7f40fe0c5b33.sql...
+Applying migration 20261211133100_a4674180-23b6-40be-abb5-838940ec16a8.sql...
+Applying migration 20261211133200_a2aba49f-a2b0-4beb-bf23-83c0bf9ee52e.sql...
+Applying migration 20261211133300_98669f73-4325-484c-bff6-a83f23062847.sql...
+Applying migration 20261212010600_97faa70d-9b13-4da9-9d59-35e744568455.sql...
+Applying migration 20261212010700_90668941-2466-4e75-9a65-abf7d8dacc0b.sql...
+Applying migration 20261212010800_93608ba0-de6b-498d-b81c-ab21b28accf0.sql...
+Applying migration 20261212010900_ef4b15a2-a3b3-4d37-b9e2-864ca97fcb40.sql...
+Applying migration 20261212011000_fc1be894-d07c-4e9f-9c5a-f0e3d8ed8f6b.sql...
+Applying migration 20261212200244_41bae0ed-d9fd-4cf7-8448-eaf6822f6241.sql...
+Applying migration 20261213082236_894a597d-f7f0-41e8-b98b-b4bffcb56097.sql...
+Applying migration 20261214003538_30cad8f1-734c-4b54-85ac-8e3386180a53.sql...
+```
+
+## Lane 8
+- Step failure:
+Step build: outcome cancelled
+  dist/server/_ssr/listing-detail-Dis7bC4S.mjs                    116.13 kB │ gzip:  30.96 kB
+  dist/server/_libs/@supabase/storage-js+[...].mjs                119.48 kB │ gzip:  22.33 kB
+  dist/server/_libs/lucide-react.mjs                              133.47 kB │ gzip:  25.15 kB
+  dist/server/_libs/react-day-picker.mjs                          135.36 kB │ gzip:  26.50 kB
+  dist/server/_ssr/admin.categories-BAMcbp6w.mjs                  139.63 kB │ gzip:  31.93 kB
+  dist/server/_ssr/admin.monetisation-CI_dvNSJ.mjs                144.66 kB │ gzip:  30.83 kB
+  dist/server/_libs/zod.mjs                                       188.57 kB │ gzip:  41.45 kB
+  dist/server/index.mjs                                           198.25 kB │ gzip:  38.48 kB
+  dist/server/_ssr/en-admin-DTUuWujn.mjs                          215.35 kB │ gzip:  47.77 kB
+  dist/server/_libs/leaflet.mjs                                   242.42 kB │ gzip:  54.53 kB
+  dist/server/_ssr/am-admin-iTlkz_BU.mjs                          290.38 kB │ gzip:  58.50 kB
+  dist/server/_libs/supabase__auth-js.mjs                         312.20 kB │ gzip:  62.77 kB
+  dist/server/_libs/libphonenumber-js.mjs                         317.38 kB │ gzip:  62.73 kB
+  dist/server/_ssr/wizard-BKYUUd7I.mjs                            516.77 kB │ gzip: 133.69 kB
+  dist/server/_libs/@tanstack/react-router+[...].mjs              762.20 kB │ gzip: 160.96 kB
+  dist/server/_ssr/router-D21aI6i3.mjs                            847.42 kB │ gzip: 243.73 kB
+  
+  ✓ built in 1.16s
+  [info] Generated dist/nitro.json
+  [success] [nitro] You can preview this build using `npx vite preview`
+- No JSON results; smoke skipped
+
+## Lane 9
+- Step failure:
+Step build: outcome cancelled
+  dist/server/_ssr/listing-detail-Dis7bC4S.mjs                    116.13 kB │ gzip:  30.96 kB
+  dist/server/_libs/@supabase/storage-js+[...].mjs                119.48 kB │ gzip:  22.33 kB
+  dist/server/_libs/lucide-react.mjs                              133.47 kB │ gzip:  25.15 kB
+  dist/server/_libs/react-day-picker.mjs                          135.36 kB │ gzip:  26.50 kB
+  dist/server/_ssr/admin.categories-BAMcbp6w.mjs                  139.63 kB │ gzip:  31.93 kB
+  dist/server/_ssr/admin.monetisation-CI_dvNSJ.mjs                144.66 kB │ gzip:  30.83 kB
+  dist/server/_libs/zod.mjs                                       188.57 kB │ gzip:  41.45 kB
+  dist/server/index.mjs                                           198.25 kB │ gzip:  38.45 kB
+  dist/server/_ssr/en-admin-DTUuWujn.mjs                          215.35 kB │ gzip:  47.77 kB
+  dist/server/_libs/leaflet.mjs                                   242.42 kB │ gzip:  54.53 kB
+  dist/server/_ssr/am-admin-iTlkz_BU.mjs                          290.38 kB │ gzip:  58.50 kB
+  dist/server/_libs/supabase__auth-js.mjs                         312.20 kB │ gzip:  62.77 kB
+  dist/server/_libs/libphonenumber-js.mjs                         317.38 kB │ gzip:  62.73 kB
+  dist/server/_ssr/wizard-BKYUUd7I.mjs                            516.77 kB │ gzip: 133.69 kB
+  dist/server/_libs/@tanstack/react-router+[...].mjs              762.20 kB │ gzip: 160.96 kB
+  dist/server/_ssr/router-D21aI6i3.mjs                            847.42 kB │ gzip: 243.73 kB
+  
+  ✓ built in 1.19s
+  [info] Generated dist/nitro.json
+  [success] [nitro] You can preview this build using `npx vite preview`
+- No JSON results; smoke skipped
+
+## Lane 10
+- Step failure:
+Step cache-playwright-browsers: outcome cancelled
+  (no log kept by step cache-playwright-browsers)
+- No JSON results; smoke skipped
+
+## Lane 12
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 12
+## Migration/start failure
+Last migration line: Applying migration 20260911100932_5c1e174e-1e59-45dc-9473-552e7072e7f1.sql...
+Cause:
+```text
+no ERROR/SQLSTATE line in the log
+```
+Server record (DEC-340): not captured (the apply did not begin)
+Statement:
+```text
+no statement echo in the log
+```
+Last 20 lines:
+```text
+Applying migration 20260908024055_3dfb1059-2f47-4cdf-a409-458e0e7c85be.sql...
+Applying migration 20260908032617_850b4476-edb7-4c7d-8610-f4920bed168f.sql...
+Applying migration 20260908034033_3a4b4bd7-de74-4678-a1d0-2e00e2011b29.sql...
+Applying migration 20260908041703_62e6566c-a1c9-4212-a78b-c68e0bf95169.sql...
+Applying migration 20260908050101_d9267b5f-0c61-4cb1-ac55-5eb991f35dee.sql...
+Applying migration 20260908072145_b4114fea-de5a-4e88-a7b6-008132eb3d46.sql...
+Applying migration 20260908111546_94ea56c9-8d36-4f32-bb8e-f24c943206b2.sql...
+Applying migration 20260909034642_c74e730f-fe8a-4a8f-8311-1b571bb4a04e.sql...
+Applying migration 20260909035515_4a5ec49d-e5d2-4d0c-af95-6af4eaff26bb.sql...
+Applying migration 20260909035656_64151ae2-b02c-475f-ad9b-3102af54053e.sql...
+Applying migration 20260909045217_8ea76870-65d2-4cdc-bdc5-03b163bd62b5.sql...
+Applying migration 20260909054432_c9699f59-7f36-4fbc-a49c-2511eb4bc369.sql...
+Applying migration 20260909054514_45bd1869-d8bd-42a1-8807-ae67db2573c5.sql...
+Applying migration 20260909140408_c8656a8a-8a87-4218-9141-f8518195f117.sql...
+Applying migration 20260909142634_65d13ced-81bf-4878-b79c-6d330613df93.sql...
+Applying migration 20260910042749_afcb289a-e8f9-4c0d-ace7-31fa55cc243c.sql...
+Applying migration 20260910045047_1dce2042-10f1-4647-a09b-10c723a4beda.sql...
+Applying migration 20260910053535_40e4ab7d-9e88-48f7-8042-3ec0916413ac.sql...
+Applying migration 20260910064921_d0a7a0af-4449-48ce-9381-d885436eb956.sql...
+Applying migration 20260911100932_5c1e174e-1e59-45dc-9473-552e7072e7f1.sql...
+```
+
+## Lane 14
+- Step failure:
+Step backend: outcome cancelled
+  ::add-mask::[masked]
+  ::add-mask::[masked]
+- No JSON results; smoke skipped
+
+## Lane 14
+## Migration/start failure
+Last migration line: Applying migration 20261106051600_8b7c2e41-3d5f-4a9b-b0c6-2e9d4f7a1b02.sql...
+Cause:
+```text
+no ERROR/SQLSTATE line in the log
+```
+Server record (DEC-340): not captured (the apply did not begin)
+Statement:
+```text
+no statement echo in the log
+```
+Last 20 lines:
+```text
+Applying migration 20261103040808_4854ce93-2b81-41da-9a13-ec7a8b677a6d.sql...
+Applying migration 20261104124957_71cb9d01-2d90-4d9a-8462-ba9de37f34ee.sql...
+Applying migration 20261104124958_c072fd66-6ee4-46cd-a459-3e6fd577cff3.sql...
+Applying migration 20261104153313_f5c8063d-3369-43fe-acd2-20a1b6e5b7dd.sql...
+Applying migration 20261104153957_8816b4c0-d9ac-4624-bd16-3ff4b778ebae.sql...
+Applying migration 20261104153958_12091168-8822-44f3-af3b-e4934de63e2b.sql...
+Applying migration 20261104153959_307e79c4-b771-411a-a3da-a71a16bd26bd.sql...
+Applying migration 20261104154000_fbffa284-2047-41f6-9229-daffa927fc77.sql...
+Applying migration 20261104154001_0ce62d98-eed1-4485-a3dc-ffa3a9149785.sql...
+Applying migration 20261105080104_4e04fad3-ed1f-4713-a310-4d46ea70501f.sql...
+Applying migration 20261105080105_8797b9c8-6a43-4d2c-9558-6b11a881aefe.sql...
+Applying migration 20261105080106_42c3a28d-f534-41c9-b85a-aeeefcba3ebb.sql...
+Applying migration 20261105080107_8108db2c-002f-4aa5-bb84-9aecfdef6562.sql...
+Applying migration 20261105080108_d9040574-ba15-4faf-af69-7ef8f94e7076.sql...
+Applying migration 20261105080109_cef94b0d-43de-406a-8a52-787b326f6435.sql...
+Applying migration 20261105080110_25cc301c-987b-4e65-a3d8-170d15b2a1bc.sql...
+Applying migration 20261105080111_811e9980-bd23-4b73-bb84-b1d8eeb5a3d4.sql...
+Applying migration 20261105080112_4bb8208e-a951-4014-9c42-93d005a2f289.sql...
+Applying migration 20261106051500_6d2f0f3e-7b7a-4c0e-9a4e-1f8e1c2a0d01.sql...
+Applying migration 20261106051600_8b7c2e41-3d5f-4a9b-b0c6-2e9d4f7a1b02.sql...
+```
+
+## Lane 15
+- Step failure:
+Step load-backend-images: outcome cancelled
+  
+- No JSON results; smoke skipped
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
