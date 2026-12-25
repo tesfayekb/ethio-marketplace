@@ -220,3 +220,7 @@ filter-off-helper admin_market_feature_ready(text,text,text) | the one subject t
 filter-off-helper admin_market_feature_set(text,text,boolean,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 # cursor-stage3-x2: doors made before their callers; each line goes with the task's second half (its routes and browser tests) or the screens' own lane.
 grant-without-caller admin_message_decision_reverse(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+# cursor-stage2-scr: the doors the migration stop grants before their first caller; each line goes with the first src or
+# e2e caller (STEP 6 or the screens' lane).
+grant-without-caller admin_set_ai_provider(text,boolean,integer,integer,integer,integer,integer,integer,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+

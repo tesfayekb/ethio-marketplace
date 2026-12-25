@@ -10,6 +10,7 @@ admin_add_legal_translation(uuid,text,text) | staff | Writes legal_version_texts
 admin_add_screening_test_items(text,character,text,jsonb,boolean,text) | staff | Writes screening_test_sets, screening_test_items, screening_test_photos, audit_log; rejects callers lacking screening:policy before its mutations
 admin_age_phrase_set(uuid,text,text,text,text,boolean) | staff | one phrase of the word check, added or changed, on or off, for every market or one; rejects callers lacking standing:decide before its mutations
 admin_ai_decision_review(text,uuid,boolean,text) | staff | a person's review of a decision the AI made alone: agreed, it changes nothing but the mark; disagreed, it is undone in the same call and its person is told; rejects callers lacking screening / standing:decide before its mutations
+admin_ai_provider_resume(text) | staff | lifts a provider's pause in ai_providers, audit_log; rejects callers lacking services:manage before its mutations
 admin_allow_listing_photo(uuid) | staff | Writes listing_photos, listing_photo_reviews, audit_log; rejects callers lacking listings:review before its mutations
 admin_approve_all_entity_translations(text) | staff | Delegates entity_translations approval and revision writes to approve_all_entity_translations_impl; rejects callers lacking translations:approve first
 admin_approve_all_translations(text) | staff | Delegates ui_translations approval and revision writes to approve_all_translations_impl; rejects callers lacking translations:approve first
@@ -189,3 +190,6 @@ admin_edit_package_price(uuid,numeric,character,integer,character,uuid,timestamp
 admin_save_level_override(text,uuid,character,integer,smallint,text,boolean) | staff | Writes level_overrides, audit_log; rejects callers lacking packages:update (then step-up) before its mutations
 admin_clear_level_override(uuid) | staff | Deletes one level_overrides row, writes audit_log; rejects callers lacking packages:update (then step-up) before its mutations
 admin_save_market_settings(integer,text,boolean,character,integer,integer) | staff | Writes market_settings, audit_log; rejects callers lacking packages:update (then step-up) before its mutations
+admin_record_ai_credit(text,text,integer) | staff | Writes ai_providers, ai_provider_events, audit_log; rejects callers lacking services:manage before its mutations
+admin_set_ai_provider(text,boolean,integer,integer,integer,integer,integer,integer,integer) | staff | Writes ai_providers, ai_provider_events, audit_log; rejects callers lacking services:manage before its mutations
+set_usual_role(uuid,text,text) | account | writes only the caller's own seller_usual_roles row, a preset for their next ad read by my_seller_profile and staff; it publishes nothing

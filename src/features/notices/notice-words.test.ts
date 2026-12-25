@@ -236,7 +236,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         keys.add(line.key);
         if (line.second !== undefined) keys.add(line.second);
       }
-    expect(keys.size).toBe(50);
+    expect(keys.size).toBe(53);
     for (const key of keys) {
       expect(Object.prototype.hasOwnProperty.call(en, key), `en lacks ${key}`).toBe(true);
       expect(Object.prototype.hasOwnProperty.call(am, key), `am lacks ${key}`).toBe(true);
@@ -262,7 +262,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     expect(noticeKindTells("toString")).toBeNull();
   });
   it("NW-11 the staff kinds are the listed events for staff, in the list's order, and the member kinds are the rest; the staff switch is named for its channel", () => {
-    expect(STAFF_NOTICE_KINDS.length).toBe(7);
+    expect(STAFF_NOTICE_KINDS.length).toBe(10);
     expect(WORDED_EVENTS.filter((event) => STAFF_NOTICE_KINDS.includes(event))).toEqual([
       ...STAFF_NOTICE_KINDS,
     ]);

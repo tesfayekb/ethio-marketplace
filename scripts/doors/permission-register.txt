@@ -11,6 +11,8 @@ ai_calls | none | the AI gateway's log, written by the service role
 ai_calls_prune_runs | none | job heartbeat
 ai_decision_reviews | standing | a person's review of a decision the AI made alone, written by admin_ai_decision_review and admin_message_decision_reverse
 ai_features | services | the AI features' switches and budgets
+ai_provider_events | services | the providers' credit history: recorded credit, stops and returns
+ai_providers | services | the AI providers' credit settings and state
 ai_spend_days | none | the AI gateway's daily spend, written by the service role
 alias_history | profiles | a renamed seller's former names
 attribute_import_revisions | attributes | the attribute import's undo record
@@ -139,10 +141,12 @@ screening_test_runs | screening | a language's test and attack runs, the evidenc
 screening_test_sets | screening | a language's test and attack sets: made, sealed and asked for a run by the three staff doors with screening:policy (cursor-stage2-b7)
 screening_verdicts | screening | every answer of the screening, and a person's decision
 screening_words | screening | the forcing word list: typed, retired and brought back by admin_set_screening_word with screening:dials
+seller_kind_history | none | a person's past seller kinds, written by a trigger on profiles
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision
 seller_places | none | a member's own rows
 seller_tools | none | a person's Away mode and reply speed, written only by seller_away_set, seller_away_return_core (the job seller-away-return) and reply_speed_core (the minute run)
+seller_usual_roles | none | a person's usual answer per role question, written by set_usual_role and a listings trigger
 shop_activity_rows | none | what was done in a shop and by whom, written only by shop_log
 shop_people | none | a shop's members and their roles, written only by the shop doors
 shop_role_rights | none | reference data set by migration: what each shop role may do

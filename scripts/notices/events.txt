@@ -17,6 +17,9 @@ questions.published | member | -
 questions.to_answer | member | -
 shop.member_changed | member | -
 shop.strike | member | -
+staff.ai_credit_low | staff | services:view
+staff.ai_provider_back | staff | services:view
+staff.ai_provider_stopped | staff | services:view
 staff.item_failed | staff | screening:view
 staff.legal_case | staff | legal_requests:view
 staff.privacy_case | staff | privacy_requests:view

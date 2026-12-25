@@ -17,7 +17,7 @@ import { UUID_RE } from "@/lib/uuid";
 export type NoticeFacts = Readonly<Partial<Record<string, string>>>;
 export type NoticeInput = { event: string; facts: NoticeFacts };
 
-/** Where a row leads: a member's own ad, or a staff page of AI and safety. */
+/** Where a row leads: a member's own ad, or a staff page (AI and safety, AI features). */
 export type NoticeLink =
   | { to: "/my-listings/$listingId"; params: { listingId: string } }
   | { to: "/admin/inbox"; search: { desk: "support" | "privacy" | "legal" } }
@@ -30,7 +30,8 @@ type StaffPage =
   | "/admin/safety/policy"
   | "/admin/safety/languages"
   | "/admin/safety"
-  | "/admin/safety-stop";
+  | "/admin/safety-stop"
+  | "/admin/ai";
 
 /**
  * lovable-lx2 part 1 — a place a member's row leads to by the place's own words, where no ad's
@@ -179,6 +180,21 @@ const KIND = {
     tells: "notices.tells.shopStrike",
     audience: "member",
   },
+  "staff.ai_credit_low": {
+    name: "notices.kind.aiCreditLow",
+    tells: "notices.tells.aiCreditLow",
+    audience: "staff",
+  },
+  "staff.ai_provider_back": {
+    name: "notices.kind.aiProviderBack",
+    tells: "notices.tells.aiProviderBack",
+    audience: "staff",
+  },
+  "staff.ai_provider_stopped": {
+    name: "notices.kind.aiProviderStopped",
+    tells: "notices.tells.aiProviderStopped",
+    audience: "staff",
+  },
   "staff.item_failed": {
     name: "notices.kind.itemFailed",
     tells: "notices.tells.itemFailed",
@@ -325,6 +341,13 @@ const CLOSED_TRACK = {
 const STAFF_ITEM = {
   "staff.severe_hold": "admin.safety.notices.event.severeHold",
   "staff.item_failed": "admin.safety.notices.event.itemFailed",
+} as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
+
+/** An AI provider's credit (cursor-stage2-scr): each opens the AI features page. */
+const STAFF_AI = {
+  "staff.ai_credit_low": "admin.safety.notices.event.aiCreditLow",
+  "staff.ai_provider_back": "admin.safety.notices.event.aiProviderBack",
+  "staff.ai_provider_stopped": "admin.safety.notices.event.aiProviderStopped",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
 /** A waiting case, by its desk (cursor-stage3-x2): the sentence alone until the desks have their pages. */
@@ -482,6 +505,8 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
   }
   const staffItem = ownValue(STAFF_ITEM, event);
   if (staffItem !== undefined) return { key: staffItem, link: { to: "/admin/safety/exceptions" } };
+  const staffAi = ownValue(STAFF_AI, event);
+  if (staffAi !== undefined) return { key: staffAi, link: { to: "/admin/ai" } };
   const staffCase = ownValue(STAFF_CASE, event);
   if (staffCase !== undefined) return staffCase;
   if (event === "staff.setting_changed") {

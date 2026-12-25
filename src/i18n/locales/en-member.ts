@@ -1120,6 +1120,20 @@ export const enMember = {
   "notices.kind.standingCase": "Cases about people",
   "notices.tells.standingCase": "A case needs a person's decision.",
   "admin.safety.notices.event.standingCase": "A case about a person waits for a decision.",
+  "notices.kind.aiCreditLow": "AI credit low",
+  "notices.tells.aiCreditLow":
+    "An AI provider's prepaid credit is running low, or its balance was not checked for a while.",
+  "notices.kind.aiProviderStopped": "AI provider stopped",
+  "notices.tells.aiProviderStopped":
+    "An AI provider refuses our calls until credit is added; its features are paused.",
+  "notices.kind.aiProviderBack": "AI provider back",
+  "notices.tells.aiProviderBack": "An AI provider that had stopped is working again.",
+  "admin.safety.notices.event.aiCreditLow":
+    "AI credit is running low. Check the balance on the AI features page.",
+  "admin.safety.notices.event.aiProviderStopped":
+    "An AI provider stopped for payment. Its features are paused until credit is added.",
+  "admin.safety.notices.event.aiProviderBack":
+    "The AI provider is working again. Its features are back on.",
   // LX1 part 1 (INC-1689) — the two inboxes, the conversation and the composer.
   "messages.filter.archived": "Archived",
   "messages.empty.selling": "No buyer has written to you yet.",

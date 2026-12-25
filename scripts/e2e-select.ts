@@ -228,7 +228,11 @@ export const AREAS: Area[] = [
     // Bundle 13 (D158) — the AI switches and meter (turn 1) and their page, /admin/ai (turn 5).
     name: "admin-services",
     src: ["src/server/ai/**", "src/routes/admin.ai.tsx", "src/features/admin-ai/**"],
-    specs: ["e2e/admin-services.spec.ts", "e2e/admin-ai-calls.spec.ts"],
+    specs: [
+      "e2e/admin-services.spec.ts",
+      "e2e/admin-ai-calls.spec.ts",
+      "e2e/admin-ai-providers.spec.ts",
+    ],
   },
   {
     // INC-1492 — the safety screens (/admin/safety and its pages): their browser tests sit in the
@@ -373,6 +377,12 @@ export const AREAS: Area[] = [
     name: "account",
     src: ["src/routes/account.tsx", "src/routes/account_.saved.tsx", "src/features/account/**"],
     specs: ["e2e/settings.spec.ts", "e2e/account-saved.spec.ts"],
+  },
+  {
+    // cursor-stage2-scr: the seller's usual roles; the roles' migration names this area.
+    name: "seller-profile",
+    src: ["e2e/seller-profile.spec.ts"],
+    specs: ["e2e/seller-profile.spec.ts"],
   },
   {
     // INC-1519: the weekly bench's database path, proven on every push by FBP-1.

@@ -26,7 +26,7 @@
  * Output: one line per step (`PASS|FAIL|NOT RUN  job › step  (Ns)[ — reason]`), then the last
  * line `checks: N PASS · N FAIL · N NOT RUN · Ns`. Scanner output stays in the step's own log
  * (~/.cache/ethio-checks/logs), never printed: counts only (Knowledge: scanner output).
- * Guard: scripts/ci/turn-checks.test.ts (TCK-1…12).
+ * Guard: scripts/ci/turn-checks.test.ts (TCK-1…14).
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -530,6 +530,46 @@ export function sh(
 }
 
 /**
+ * TCK-14 (INC-1955) — the files GitHub gives a run step by name. The runner provides GITHUB_ENV: one
+ * file a job, whose lines reach the job's later steps, as on GitHub. A step of the plan that names
+ * another of them fails TCK-14, so a new use is provided here before it lands in ci.yml.
+ */
+export const STEP_FILES: ReadonlySet<string> = new Set(["GITHUB_ENV"]);
+export function unprovidedStepFiles(steps: Step[]): string[] {
+  return steps.flatMap((step) =>
+    [...step.run.matchAll(/\bGITHUB_(?:ENV|OUTPUT|PATH|STATE|STEP_SUMMARY)\b/g)]
+      .map((m) => m[0])
+      .filter((name) => !STEP_FILES.has(name))
+      .map((name) => `${step.key}: ${name}`),
+  );
+}
+
+/**
+ * The variables a GITHUB_ENV file holds, in GitHub's two forms: `NAME=value`, and `NAME<<END` with its
+ * lines up to END. A line of neither form, or an END that never comes, is refused, as GitHub refuses it.
+ */
+export function envFileVars(text: string): Record<string, string> {
+  const vars: Record<string, string> = {};
+  const lines = text.split(/\r?\n/);
+  for (let at = 0; at < lines.length; at += 1) {
+    const line = lines[at] ?? "";
+    if (line === "") continue;
+    const [, name, form, rest] = /^([^=<]+?)(=|<<)(.*)$/.exec(line) ?? [];
+    if (name === undefined || rest === undefined)
+      throw new Error(`GITHUB_ENV holds a line of no known form: ${line.slice(0, 40)}`);
+    if (form === "=") {
+      vars[name] = rest;
+      continue;
+    }
+    const end = lines.indexOf(rest, at + 1);
+    if (rest === "" || end < 0) throw new Error(`GITHUB_ENV: the value of ${name} has no end`);
+    vars[name] = lines.slice(at + 1, end).join("\n");
+    at = end;
+  }
+  return vars;
+}
+
+/**
  * The turn's base: CHECKS_BASE, else the "Base: dev <sha>" of the brief roadmap line 3 names (the
  * platform commits during a turn, so HEAD is not the base), else HEAD.
  */
@@ -640,6 +680,7 @@ function main(): number {
     PATH: `${join(venv, "bin")}:${gitPath}${process.env.PATH ?? ""}`,
   };
   const failedJobs = new Map<string, string>();
+  const jobEnv = new Map<string, Record<string, string>>();
   let buildResult: Line | null = null;
   const split = fastFirst(steps);
   const fast = lawsFirst(split.fast);
@@ -707,13 +748,26 @@ function main(): number {
             }).stdout.trim(),
           )
         : {};
+    const envFile = join(runnerTemp, `env-${step.job}`);
+    if (!existsSync(envFile)) writeFileSync(envFile, "");
     const r = sh(
       text,
-      { ...baseEnv, ...step.env, ...local },
+      {
+        ...baseEnv,
+        ...jobEnv.get(step.job),
+        ...step.env,
+        ...local,
+        GITHUB_ENV: envFile,
+      },
       step.timeoutS,
       step.key.replace(/[^\w]+/g, "-"),
     );
-    const line = stepLine(step, r, secs());
+    let line = stepLine(step, r, secs());
+    try {
+      jobEnv.set(step.job, envFileVars(readFileSync(envFile, "utf8")));
+    } catch (error) {
+      line = { verdict: "FAIL", key: step.key, seconds: secs(), reason: errorText(error) };
+    }
     print(line);
     if (step.key === "build-and-check › Build") buildResult = line;
     if (line.verdict !== "PASS") failedJobs.set(step.job, step.name);
