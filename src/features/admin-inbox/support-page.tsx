@@ -3,13 +3,15 @@ import { useCallback } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
 import { filterValues, useTableFilters } from "@/components/shell/table-filters";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
@@ -18,10 +20,14 @@ import { formatLanguageName } from "@/lib/language-names";
 
 import { caseCountsQuery, type DeskCount } from "./case-counts";
 import { CaseView } from "./case-view";
-import { CodeWord, DueTime, ShowMore } from "./inbox-bits";
+import { CodeWord, DueTime } from "./inbox-bits";
 import { InboxFrame } from "./inbox-frame";
 import { casesKey, fetchCases, type CaseRow } from "./inbox-service";
 import { CASE_KIND_WORDS, CASE_STATE_WORDS, DESK_WORDS } from "./inbox-words";
+import { useInboxPages } from "./use-inbox-pages";
+
+/** The columns that always show: the row's name and what it is. */
+const LOCKED = ["subject", "owner", "due"];
 
 type Props = {
   search: SupportSearch;
@@ -36,6 +42,7 @@ type Props = {
  * mine" live in the address, and a case opens in place (`?case=`).
  */
 export function SupportPage(props: Props) {
+  const { t } = useI18n();
   const permissions = useMayCall();
   const mayRead = !permissions.loading && permissions.mayCall({ door: "admin_cases" });
   return (
@@ -45,6 +52,7 @@ export function SupportPage(props: Props) {
         tab="support"
         mayRead={mayRead}
         permissionsError={permissions.error}
+        header={<TableActions testid="inbox-header" title={t("admin.section.inbox.title")} />}
       >
         {(guard) => <SupportBody {...props} guard={guard} />}
       </InboxFrame>
@@ -164,7 +172,8 @@ function SupportList({
     (mark: string | null) => fetchCases({ desk, closed, mine }, mark),
     [desk, closed, mine],
   );
-  const list = useNoticePages(casesKey({ desk, closed, mine }), read);
+  const list = useInboxPages(casesKey({ desk, closed, mine }), read);
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-support");
   const columns: DataTableColumn<CaseRow>[] = [
     {
       key: "subject",
@@ -254,14 +263,10 @@ function SupportList({
   return (
     <DataTable<CaseRow>
       caption={t("admin.section.inbox.title")}
-      columns={columns}
+      columns={visibleColumns(columns, hidden, LOCKED)}
       guide={{ prefix: "admin.inbox.support", next: { section: "inboxReports" } }}
-      serverPage={{
-        rows: list.loading || list.error !== undefined ? undefined : list.items,
-        busy: list.moreLoading,
-        first: true,
-        onFirst: () => undefined,
-      }}
+      serverPage={list.serverPage}
+      keyset={list.keyset}
       rowKey={(row) => row.id}
       rowTestId={(row) => `inbox-case-row-${row.id}`}
       rowHref={(row) => ({ to: "/admin/inbox", search: { ...search, case: row.id } })}
@@ -279,16 +284,20 @@ function SupportList({
       toolbar={
         <TableToolbar
           testid="inbox-cases-toolbar"
+          columns={
+            <ColumnsButton
+              testid="inbox-cases-columns"
+              columns={columns.map((column) => ({
+                key: column.key,
+                label: String(column.header),
+                locked: LOCKED.includes(column.key),
+              }))}
+              hidden={hidden}
+              onToggle={toggleColumn}
+            />
+          }
           filters={<FiltersButton testid="inbox-cases-filters" filters={filters} />}
           chips={<FilterChips testid="inbox-cases-chips" filters={filters} />}
-        />
-      }
-      pagination={
-        <ShowMore
-          testid="inbox-cases-more"
-          next={list.next}
-          busy={list.moreLoading}
-          onMore={list.onMore}
         />
       }
     />

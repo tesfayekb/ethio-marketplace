@@ -229,15 +229,16 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     expect(calm).not.toContain("Urgent");
   });
 
-  it("SUP-5 Show more asks the door for the page before the last row and adds its rows; the empty desk and a failed read with Retry uf:A43.4", async () => {
-    let page = 0;
-    doors["admin_cases"] = () =>
-      page++ === 0
+  it("SUP-5 Next asks the door for the page before the last row and draws that page alone; Previous returns to the first; the empty desk and a failed read with Retry uf:A43.4", async () => {
+    doors["admin_cases"] = (args) =>
+      args["p_before"] === undefined
         ? { rows: [caseRow()], more: true }
         : { rows: [caseRow({ id: IDS.other, subject: "Scratch second" })], more: false };
     draw();
     await rowText();
-    fireEvent.click(screen.getByTestId("inbox-cases-more"));
+    const pager = () => within(screen.getAllByTestId("data-table-keyset")[0]!);
+    expect(pager().getByRole("button", { name: "Previous" })).toBeDisabled();
+    fireEvent.click(pager().getByRole("button", { name: "Next" }));
     expect(await rowText(IDS.other)).toContain("Scratch second");
     expect(callsOf("admin_cases")[1]).toEqual({
       p_desk: "support",
@@ -245,7 +246,12 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
       p_before: "2026-12-20T10:00:00+00:00",
       p_before_id: IDS.case,
     });
-    expect(screen.queryByTestId("inbox-cases-more")).toBeNull();
+    // The door's page as it answered: the first page's row is not drawn beside it.
+    expect(screen.queryByTestId(`inbox-case-row-${IDS.case}`)).toBeNull();
+    expect(pager().getByRole("button", { name: "Next" })).toBeDisabled();
+    fireEvent.click(pager().getByRole("button", { name: "Previous" }));
+    await rowText();
+    expect(screen.queryByTestId(`inbox-case-row-${IDS.other}`)).toBeNull();
     cleanup();
     doors["admin_cases"] = () => ({ rows: [], more: false });
     draw();

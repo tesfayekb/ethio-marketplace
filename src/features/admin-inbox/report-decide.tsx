@@ -29,7 +29,7 @@ type Choice = Readonly<{
 }>;
 
 /** The choices a case offers, by what it is about; a standing pause changes the under-18 pair. */
-export function choicesOf(found: ReportDetail): readonly Choice[] {
+function choicesOf(found: ReportDetail): readonly Choice[] {
   if (found.kind === "strikes")
     return [
       {

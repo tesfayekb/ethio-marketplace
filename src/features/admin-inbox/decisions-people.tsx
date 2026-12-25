@@ -1,11 +1,14 @@
 import { useCallback } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
+import { RowActions } from "@/components/shell/row-actions";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
@@ -13,11 +16,16 @@ import type { DecisionsSearch } from "@/lib/inbox-search";
 import { ownValue } from "@/lib/own-key";
 
 import { useDecisionFilters } from "./decision-filters";
-import { CheckedLine, useDecisionReview, type ReviewTarget } from "./decision-review";
-import { CodeWord, PersonLink, ShowMore } from "./inbox-bits";
+import { CheckedLine } from "./checked-line";
+import { useDecisionReview, type ReviewTarget } from "./decision-review";
+import { CodeWord, PersonLink } from "./inbox-bits";
 import { decisionsKey, fetchAccountDecisions, type AccountDecision } from "./inbox-service";
 import { DECISION_WORDS, UNDO_WORDS } from "./inbox-words";
 import { ReasonWord } from "./reason-word";
+import { useInboxPages } from "./use-inbox-pages";
+
+/** The columns that always show: the row's name and what it is. */
+const LOCKED = ["person", "decision"];
 
 /** A decision's `kind.outcome`, the key its words and its undo are listed by. */
 const wordKey = (row: AccountDecision) => `${row.kind}.${row.outcome ?? ""}`;
@@ -47,7 +55,7 @@ export function DecisionsPeople({
     (mark: string | null) => fetchAccountDecisions({ against, reviewed }, mark),
     [against, reviewed],
   );
-  const list = useNoticePages(decisionsKey("people", input), read);
+  const list = useInboxPages(decisionsKey("people", input), read);
   const review = useDecisionReview(guard);
   const none = t("admin.inbox.none");
   const targetOf = (row: AccountDecision): ReviewTarget => ({
@@ -56,6 +64,7 @@ export function DecisionsPeople({
     name: row.personName ?? t("admin.inbox.noName"),
     undo: ownValue(UNDO_WORDS, wordKey(row)) ?? null,
   });
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-decisions-people");
   const columns: DataTableColumn<AccountDecision>[] = [
     {
       key: "person",
@@ -137,17 +146,19 @@ export function DecisionsPeople({
   ];
   return (
     <>
+      {/* The view's own name, a heading under the page's one h1. */}
+      <TableActions
+        testid="inbox-decisions-people-header"
+        title={t("admin.inbox.decisions.view.people")}
+        level="h2"
+      />
       {review.pieces}
       <DataTable<AccountDecision>
         caption={t("admin.inbox.decisions.view.people")}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{ prefix: "admin.inbox.decisions.people", next: { section: "inboxReports" } }}
-        serverPage={{
-          rows: list.loading || list.error !== undefined ? undefined : list.items,
-          busy: list.moreLoading,
-          first: true,
-          onFirst: () => undefined,
-        }}
+        serverPage={list.serverPage}
+        keyset={list.keyset}
         rowKey={(row) => `${row.kind}:${row.id}`}
         rowTestId={(row) => `inbox-decision-row-${row.id}`}
         cardUntil="lg"
@@ -164,18 +175,36 @@ export function DecisionsPeople({
         toolbar={
           <TableToolbar
             testid="inbox-decisions-toolbar"
+            columns={
+              <ColumnsButton
+                testid="inbox-decisions-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
             filters={<FiltersButton testid="inbox-decisions-filters" filters={filters} />}
             chips={<FilterChips testid="inbox-decisions-chips" filters={filters} />}
           />
         }
-        rowActions={mayReview ? (row) => review.actions(targetOf(row), row.reviewed) : undefined}
-        pagination={
-          <ShowMore
-            testid="inbox-decisions-more"
-            next={list.next}
-            busy={list.moreLoading}
-            onMore={list.onMore}
-          />
+        rowActions={
+          mayReview
+            ? (row) => {
+                const target = targetOf(row);
+                const more = review.moreOf(target, row.reviewed);
+                return more === null ? null : (
+                  <RowActions
+                    testid={`inbox-decision-actions-${target.item}`}
+                    name={target.name}
+                    more={more}
+                  />
+                );
+              }
+            : undefined
         }
       />
     </>

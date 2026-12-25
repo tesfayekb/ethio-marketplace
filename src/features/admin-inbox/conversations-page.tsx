@@ -2,23 +2,28 @@ import { Link } from "@tanstack/react-router";
 import { useCallback, useState } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
 import { useTableFilters } from "@/components/shell/table-filters";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { Button } from "@/components/ui/button";
 import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 import type { ConversationsSearch } from "@/lib/inbox-search";
 
 import { ConversationView } from "./conversation-view";
-import { ShowMore } from "./inbox-bits";
 import { InboxFrame } from "./inbox-frame";
 import { conversationsKey, fetchConversations, type ConversationRow } from "./inbox-service";
+import { useInboxPages } from "./use-inbox-pages";
+
+/** The columns that always show: the row's name and what it is. */
+const LOCKED = ["ad", "buyer", "seller", "open"];
 
 type Props = {
   search: ConversationsSearch;
@@ -34,6 +39,7 @@ type Props = {
  * view's own state alone. One person's conversations are reached by the address (`?person=`).
  */
 export function ConversationsPage(props: Props) {
+  const { t } = useI18n();
   const permissions = useMayCall();
   const mayRead = !permissions.loading && permissions.mayCall({ door: "admin_conversations" });
   return (
@@ -43,6 +49,12 @@ export function ConversationsPage(props: Props) {
         tab="conversations"
         mayRead={mayRead}
         permissionsError={permissions.error}
+        header={
+          <TableActions
+            testid="inboxConversations-header"
+            title={t("admin.section.inboxConversations.title")}
+          />
+        }
       >
         {(guard) => <ConversationsBody {...props} guard={guard} />}
       </InboxFrame>
@@ -107,11 +119,12 @@ function ConversationsList({
     (mark: string | null) => fetchConversations({ person, listing }, mark),
     [person, listing],
   );
-  const list = useNoticePages(conversationsKey({ person, listing }), read);
+  const list = useInboxPages(conversationsKey({ person, listing }), read);
   const count = (value: number) => (
     <span className="tabular-nums">{formatNumber(value, language, "exact")}</span>
   );
   const name = (value: string | null) => <CutText text={value ?? t("admin.inbox.noName")} />;
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-conversations");
   const columns: DataTableColumn<ConversationRow>[] = [
     {
       key: "buyer",
@@ -230,14 +243,10 @@ function ConversationsList({
       )}
       <DataTable<ConversationRow>
         caption={t("admin.section.inboxConversations.title")}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{ prefix: "admin.inbox.conversations", next: { section: "inboxReports" } }}
-        serverPage={{
-          rows: list.loading || list.error !== undefined ? undefined : list.items,
-          busy: list.moreLoading,
-          first: true,
-          onFirst: () => undefined,
-        }}
+        serverPage={list.serverPage}
+        keyset={list.keyset}
         rowKey={(row) => row.id}
         rowTestId={(row) => `inbox-conversation-row-${row.id}`}
         cardUntil="lg"
@@ -256,16 +265,20 @@ function ConversationsList({
         toolbar={
           <TableToolbar
             testid="inbox-conversations-toolbar"
+            columns={
+              <ColumnsButton
+                testid="inbox-conversations-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
             filters={<FiltersButton testid="inbox-conversations-filters" filters={filters} />}
             chips={<FilterChips testid="inbox-conversations-chips" filters={filters} />}
-          />
-        }
-        pagination={
-          <ShowMore
-            testid="inbox-conversations-more"
-            next={list.next}
-            busy={list.moreLoading}
-            onMore={list.onMore}
           />
         }
       />

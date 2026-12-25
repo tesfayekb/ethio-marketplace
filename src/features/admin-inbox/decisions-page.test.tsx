@@ -441,4 +441,27 @@ describe("AI decisions: what the AI decided by itself (lovable-lx2 part 2a)", ()
     expect(await screen.findByRole("button", { name: "Retry" })).toBeInTheDocument();
     expect(screen.getByText("The decisions could not be read.")).toBeInTheDocument();
   });
+
+  it("IAD-11 Next reads the page before the last row with the same filters, and a list with no further page offers none uf:A45.1", async () => {
+    doors["admin_account_decisions"] = (args) =>
+      args["p_before"] === undefined
+        ? { rows: [accountDecision()], more: true }
+        : {
+            rows: [accountDecision({ id: IDS.other, person_name: "Scratch second" })],
+            more: false,
+          };
+    draw();
+    await rowText();
+    const [first] = callsOf("admin_account_decisions");
+    const pager = () => within(screen.getAllByTestId("data-table-keyset")[0]!);
+    fireEvent.click(pager().getByRole("button", { name: "Next" }));
+    expect(await rowText(IDS.other)).toContain("Scratch second");
+    expect(callsOf("admin_account_decisions")[1]).toEqual({
+      ...first,
+      p_before: "2026-12-20T10:00:00+00:00",
+      p_before_id: IDS.decision,
+    });
+    expect(pager().getByRole("button", { name: "Next" })).toBeDisabled();
+    expect(pager().getByRole("button", { name: "Previous" })).toBeEnabled();
+  });
 });

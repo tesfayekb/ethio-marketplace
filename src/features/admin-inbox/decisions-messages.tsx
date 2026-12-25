@@ -2,11 +2,14 @@ import { Link } from "@tanstack/react-router";
 import { useCallback } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
+import { RowActions } from "@/components/shell/row-actions";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
@@ -15,11 +18,16 @@ import { formatLanguageName } from "@/lib/language-names";
 import { ownValue } from "@/lib/own-key";
 
 import { useDecisionFilters } from "./decision-filters";
-import { CheckedLine, useDecisionReview, type ReviewTarget } from "./decision-review";
-import { CodeWord, ShowMore } from "./inbox-bits";
+import { CheckedLine } from "./checked-line";
+import { useDecisionReview, type ReviewTarget } from "./decision-review";
+import { CodeWord } from "./inbox-bits";
 import { decisionsKey, fetchMessageDecisions, type MessageDecision } from "./inbox-service";
 import { MESSAGE_STATE_WORDS, MESSAGE_UNDO_WORDS } from "./inbox-words";
 import { ReasonWord } from "./reason-word";
+import { useInboxPages } from "./use-inbox-pages";
+
+/** The columns that always show: the row's name and what it is. */
+const LOCKED = ["decision", "rule", "read"];
 
 /**
  * AI decisions, Messages: each message the AI judged: Hidden or Delivered, the rule's word, the
@@ -46,7 +54,7 @@ export function DecisionsMessages({
     (mark: string | null) => fetchMessageDecisions({ against, reviewed }, mark),
     [against, reviewed],
   );
-  const list = useNoticePages(decisionsKey("messages", input), read);
+  const list = useInboxPages(decisionsKey("messages", input), read);
   const review = useDecisionReview(guard);
   const none = t("admin.inbox.none");
   const targetOf = (row: MessageDecision): ReviewTarget => ({
@@ -55,6 +63,7 @@ export function DecisionsMessages({
     name: tv("admin.inbox.reports.placeMessage", { number: row.seq }),
     undo: ownValue(MESSAGE_UNDO_WORDS, row.state) ?? null,
   });
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-decisions-messages");
   const columns: DataTableColumn<MessageDecision>[] = [
     {
       key: "decision",
@@ -142,20 +151,22 @@ export function DecisionsMessages({
   ];
   return (
     <>
+      {/* The view's own name, a heading under the page's one h1. */}
+      <TableActions
+        testid="inbox-decisions-messages-header"
+        title={t("admin.inbox.decisions.view.messages")}
+        level="h2"
+      />
       {review.pieces}
       <DataTable<MessageDecision>
         caption={t("admin.inbox.decisions.view.messages")}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{
           prefix: "admin.inbox.decisions.messages",
           next: { section: "inboxConversations" },
         }}
-        serverPage={{
-          rows: list.loading || list.error !== undefined ? undefined : list.items,
-          busy: list.moreLoading,
-          first: true,
-          onFirst: () => undefined,
-        }}
+        serverPage={list.serverPage}
+        keyset={list.keyset}
         rowKey={(row) => row.id}
         rowTestId={(row) => `inbox-decision-row-${row.id}`}
         cardUntil="lg"
@@ -172,18 +183,36 @@ export function DecisionsMessages({
         toolbar={
           <TableToolbar
             testid="inbox-decisions-toolbar"
+            columns={
+              <ColumnsButton
+                testid="inbox-decisions-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
             filters={<FiltersButton testid="inbox-decisions-filters" filters={filters} />}
             chips={<FilterChips testid="inbox-decisions-chips" filters={filters} />}
           />
         }
-        rowActions={mayReview ? (row) => review.actions(targetOf(row), row.reviewed) : undefined}
-        pagination={
-          <ShowMore
-            testid="inbox-decisions-more"
-            next={list.next}
-            busy={list.moreLoading}
-            onMore={list.onMore}
-          />
+        rowActions={
+          mayReview
+            ? (row) => {
+                const target = targetOf(row);
+                const more = review.moreOf(target, row.reviewed);
+                return more === null ? null : (
+                  <RowActions
+                    testid={`inbox-decision-actions-${target.item}`}
+                    name={target.name}
+                    more={more}
+                  />
+                );
+              }
+            : undefined
         }
       />
     </>

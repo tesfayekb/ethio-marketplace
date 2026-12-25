@@ -1,13 +1,15 @@
 import { useCallback } from "react";
 
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
 import { filterValues, useTableFilters } from "@/components/shell/table-filters";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
-import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import {
@@ -18,12 +20,16 @@ import {
   type ReportsSearch,
 } from "@/lib/inbox-search";
 
-import { CodeWord, DueTime, ShowMore } from "./inbox-bits";
+import { CodeWord, DueTime } from "./inbox-bits";
 import { InboxFrame } from "./inbox-frame";
 import { fetchReports, reportsKey, type ReportListRow } from "./inbox-service";
 import { REPORT_KIND_WORDS, REPORT_STATE_WORDS } from "./inbox-words";
 import { ReasonWord } from "./reason-word";
 import { ReportView } from "./report-view";
+import { useInboxPages } from "./use-inbox-pages";
+
+/** The columns that always show: the row's name and what it is. */
+const LOCKED = ["person", "kind"];
 
 type Props = {
   search: ReportsSearch;
@@ -37,6 +43,7 @@ type Props = {
  * in the address; a case opens in place (`?case=`).
  */
 export function ReportsPage(props: Props) {
+  const { t } = useI18n();
   const permissions = useMayCall();
   const mayRead = !permissions.loading && permissions.mayCall({ door: "admin_standing_cases" });
   return (
@@ -46,6 +53,12 @@ export function ReportsPage(props: Props) {
         tab="reports"
         mayRead={mayRead}
         permissionsError={permissions.error}
+        header={
+          <TableActions
+            testid="inboxReports-header"
+            title={t("admin.section.inboxReports.title")}
+          />
+        }
       >
         {(guard) => <ReportsBody {...props} guard={guard} />}
       </InboxFrame>
@@ -110,7 +123,8 @@ function ReportsList({
     (mark: string | null) => fetchReports({ kind, state }, mark),
     [kind, state],
   );
-  const list = useNoticePages(reportsKey({ kind, state }), read);
+  const list = useInboxPages(reportsKey({ kind, state }), read);
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-reports");
   const columns: DataTableColumn<ReportListRow>[] = [
     {
       key: "person",
@@ -161,14 +175,10 @@ function ReportsList({
   return (
     <DataTable<ReportListRow>
       caption={t("admin.section.inboxReports.title")}
-      columns={columns}
+      columns={visibleColumns(columns, hidden, LOCKED)}
       guide={{ prefix: "admin.inbox.reports", next: { section: "inboxDecisions" } }}
-      serverPage={{
-        rows: list.loading || list.error !== undefined ? undefined : list.items,
-        busy: list.moreLoading,
-        first: true,
-        onFirst: () => undefined,
-      }}
+      serverPage={list.serverPage}
+      keyset={list.keyset}
       rowKey={(row) => row.id}
       rowTestId={(row) => `inbox-report-row-${row.id}`}
       rowHref={(row) => ({ to: "/admin/inbox/reports", search: { ...search, case: row.id } })}
@@ -186,16 +196,20 @@ function ReportsList({
       toolbar={
         <TableToolbar
           testid="inbox-reports-toolbar"
+          columns={
+            <ColumnsButton
+              testid="inbox-reports-columns"
+              columns={columns.map((column) => ({
+                key: column.key,
+                label: String(column.header),
+                locked: LOCKED.includes(column.key),
+              }))}
+              hidden={hidden}
+              onToggle={toggleColumn}
+            />
+          }
           filters={<FiltersButton testid="inbox-reports-filters" filters={filters} />}
           chips={<FilterChips testid="inbox-reports-chips" filters={filters} />}
-        />
-      }
-      pagination={
-        <ShowMore
-          testid="inbox-reports-more"
-          next={list.next}
-          busy={list.moreLoading}
-          onMore={list.onMore}
         />
       }
     />

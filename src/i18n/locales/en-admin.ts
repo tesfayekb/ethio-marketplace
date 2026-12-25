@@ -3337,6 +3337,7 @@ export const enAdmin = {
   // lovable-lx2 part 2a — the staff Inbox.
   "admin.safety.confirm.reasonLimits": "Kept in the audit trail. {min} to {max} characters.",
   "admin.safety.confirm.reasonLength": "Write {min} to {max} characters.",
+  "admin.users.detail.conversations": "See conversations",
   "admin.inbox.tabs.label": "Inbox pages",
   "admin.inbox.all": "All",
   "admin.inbox.none": "None",

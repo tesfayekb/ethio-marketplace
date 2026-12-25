@@ -1,7 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { RowActions } from "@/components/shell/row-actions";
+import type { RowMoreAction } from "@/components/shell/row-actions";
 import { ActionMessage } from "@/components/ui/action-message";
 import { SafetyConfirm } from "@/features/admin-safety/safety-confirm";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
@@ -20,47 +20,6 @@ export type ReviewTarget = Readonly<{
   /** What "Wrong, undo it" does for this row; null where the decision is not undone here (a freeze). */
   undo: MessageKey | null;
 }>;
-
-/** A checked row's line: "Checked: right" or "Checked: wrong", with the note; or "Not checked yet". */
-export function CheckedLine({
-  reviewed,
-  agree,
-  note,
-  target,
-}: {
-  reviewed: boolean;
-  agree: boolean | null;
-  note: string | null;
-  target: ReviewTarget;
-}) {
-  const { t } = useI18n();
-  if (!reviewed)
-    return (
-      <div className="min-w-0 space-y-1">
-        <p>{t("admin.inbox.decisions.notChecked")}</p>
-        {target.undo === null ? (
-          <p
-            data-testid={`inbox-decision-no-undo-${target.item}`}
-            className="min-w-0 break-words text-xs text-muted-foreground"
-          >
-            {t("admin.inbox.decisions.undo.freeze")}
-          </p>
-        ) : null}
-      </div>
-    );
-  return (
-    <div className="min-w-0 space-y-1" data-testid={`inbox-decision-checked-${target.item}`}>
-      <p className="font-medium">
-        {t(
-          agree === false
-            ? "admin.inbox.decisions.checkedWrong"
-            : "admin.inbox.decisions.checkedRight",
-        )}
-      </p>
-      {note === null ? null : <p className="min-w-0 break-words text-xs">{note}</p>}
-    </div>
-  );
-}
 
 /**
  * lovable-lx2 part 2a — THE TWO ACTS ON A DECISION NOT CHECKED YET, one piece for People and
@@ -109,12 +68,11 @@ export function useDecisionReview(guard: GuardFn) {
     }
   };
 
-  const actions = (target: ReviewTarget, reviewed: boolean) =>
-    reviewed ? null : (
-      <RowActions
-        testid={`inbox-decision-actions-${target.item}`}
-        name={target.name}
-        more={[
+  /** The row's three-dots menu (the table draws it as RowActions); none for a checked row. */
+  const moreOf = (target: ReviewTarget, reviewed: boolean): RowMoreAction[] | null =>
+    reviewed
+      ? null
+      : [
           {
             key: "right",
             label: t("admin.inbox.decisions.right"),
@@ -136,9 +94,7 @@ export function useDecisionReview(guard: GuardFn) {
                   },
                 },
               ]),
-        ]}
-      />
-    );
+        ];
 
   const pieces = (
     <>
@@ -163,5 +119,5 @@ export function useDecisionReview(guard: GuardFn) {
       )}
     </>
   );
-  return { actions, pieces };
+  return { moreOf, pieces };
 }

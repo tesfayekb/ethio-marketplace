@@ -442,4 +442,19 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     expect(screen.queryByTestId("inbox-conversations-toolbar")).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();
   });
+
+  it("ICV-11 Next reads the page before the last row of the list, still without any text uf:A46.1", async () => {
+    doors["admin_conversations"] = (args) =>
+      args["p_before"] === undefined
+        ? { rows: [conversationRow()], more: true }
+        : { rows: [conversationRow({ id: IDS.other, title: "Scratch second ad" })], more: false };
+    draw();
+    await rowText();
+    fireEvent.click(
+      within(screen.getAllByTestId("data-table-keyset")[0]!).getByRole("button", { name: "Next" }),
+    );
+    expect(await rowText(IDS.other)).toContain("Scratch second ad");
+    expect(callsOf("admin_conversations")[1]).toMatchObject({ p_before_id: IDS.conversation });
+    expect(callsOf("admin_conversation_open")).toEqual([]);
+  });
 });

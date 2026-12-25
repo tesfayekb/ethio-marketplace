@@ -1,9 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
-import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import {
+  DataTable,
+  DataTablePagination,
+  type DataTableColumn,
+} from "@/components/shell/data-table";
 import { RowActions } from "@/components/shell/row-actions";
 import { TableActionButton } from "@/components/shell/table-actions";
+import { TableActions } from "@/components/shell/table-actions";
+import { useKeptPage } from "@/components/shell/use-kept-page";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { ActionMessage } from "@/components/ui/action-message";
 import { CutText } from "@/components/ui/cut-text";
@@ -28,6 +36,9 @@ import {
   type DeskAnswer,
 } from "./inbox-service";
 
+/** The columns that always show: the row's name and what it is. */
+const LOCKED = ["question", "language"];
+
 /**
  * lovable-lx2 part 2a — APPROVED ANSWERS: the answers of the Contact page's common questions,
  * which the AI assistant may also give. One row for each question in each language; add a
@@ -47,16 +58,18 @@ export function AnswersPage() {
         tab="answers"
         mayRead={mayRead}
         permissionsError={permissions.error}
-        actions={() =>
-          maySet ? (
-            <TableActionButton
-              data-testid="inbox-answers-new"
-              icon={<Plus />}
-              label={t("admin.inbox.answers.new")}
-              variant="default"
-              onClick={() => setAsk({ mode: "new" })}
-            />
-          ) : null
+        header={
+          <TableActions testid="inboxAnswers-header" title={t("admin.section.inboxAnswers.title")}>
+            {maySet ? (
+              <TableActionButton
+                data-testid="inbox-answers-new"
+                icon={<Plus />}
+                label={t("admin.inbox.answers.new")}
+                variant="default"
+                onClick={() => setAsk({ mode: "new" })}
+              />
+            ) : null}
+          </TableActions>
         }
       >
         {(guard) => <AnswersBody guard={guard} ask={ask} setAsk={setAsk} />}
@@ -85,6 +98,7 @@ function AnswersBody({
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const answers = query.data ?? [];
+  const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage("inbox-answers");
 
   /** Runs one write; a refusal stands in the open dialog, and a row that is gone reads the list again. */
   const run = async (write: () => Promise<void>, close: () => void) => {
@@ -120,6 +134,8 @@ function AnswersBody({
     publicLanguages
       .map((row) => row.code)
       .filter((code) => !answers.some((row) => row.key === key && row.language === code));
+
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-answers");
 
   const columns: DataTableColumn<DeskAnswer>[] = [
     {
@@ -174,9 +190,24 @@ function AnswersBody({
       <ActionMessage testid="inbox-answers-notice" tone="done" text={notice} />
       <DataTable<DeskAnswer>
         caption={t("admin.section.inboxAnswers.title")}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{ prefix: "admin.inbox.answers", next: { section: "inbox" } }}
         rows={answers}
+        page={page}
+        pageSize={pageSize}
+        pagination={
+          <DataTablePagination
+            testid="inbox-answers-pagination"
+            offset={page * pageSize}
+            pageSize={pageSize}
+            total={answers.length}
+            onPrevious={() => setPage((value) => Math.max(0, value - 1))}
+            onNext={() => setPage((value) => value + 1)}
+            onPage={setPage}
+            pageSizeOptions={pageSizeOptions}
+            onPageSize={setPageSize}
+          />
+        }
         rowKey={(row) => `${row.key}:${row.language}`}
         rowTestId={(row) => `inbox-answer-row-${row.key}-${row.language}`}
         cardUntil="lg"
@@ -190,7 +221,23 @@ function AnswersBody({
             {t("admin.inbox.answers.empty")}
           </p>
         }
-        toolbar={<TableToolbar testid="inbox-answers-toolbar" />}
+        toolbar={
+          <TableToolbar
+            testid="inbox-answers-toolbar"
+            columns={
+              <ColumnsButton
+                testid="inbox-answers-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
         actionsWidth="w-44"
         rowActions={
           maySet || mayDelete

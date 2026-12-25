@@ -29,7 +29,7 @@ export function CodeWord({
 }
 
 /** Whether a due time has passed. A time that cannot be read is not late. */
-export function isLate(dueAt: string | null, now: number): boolean {
+function isLate(dueAt: string | null, now: number): boolean {
   return dueAt !== null && Date.parse(dueAt) < now;
 }
 
@@ -75,33 +75,6 @@ export function PersonLink({
     <span data-testid={testid} className="min-w-0">
       <CutText text={shown} />
     </span>
-  );
-}
-
-/** Show more under a list, while its door names a further page. */
-export function ShowMore({
-  testid,
-  next,
-  busy,
-  onMore,
-}: {
-  testid: string;
-  next: string | null;
-  busy: boolean;
-  onMore: () => void;
-}) {
-  const { t } = useI18n();
-  return next === null ? null : (
-    <Button
-      type="button"
-      variant="outline"
-      className="min-h-11"
-      data-testid={testid}
-      disabled={busy}
-      onClick={onMore}
-    >
-      {t("notices.more")}
-    </Button>
   );
 }
 

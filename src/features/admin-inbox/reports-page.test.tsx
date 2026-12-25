@@ -185,21 +185,23 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     );
   });
 
-  it("REP-2 with no filter the door is asked for everything; the empty list, Show more and a failed read with Retry uf:A44.1", async () => {
-    let page = 0;
-    doors["admin_standing_cases"] = () =>
-      page++ === 0
+  it("REP-2 with no filter the door is asked for everything; Next reads the page before the last row; the empty list and a failed read with Retry uf:A44.1", async () => {
+    doors["admin_standing_cases"] = (args) =>
+      args["p_before"] === undefined
         ? { rows: [reportRow()], more: true }
         : { rows: [reportRow({ id: IDS.other })], more: false };
     draw();
     await rowText();
     expect(callsOf("admin_standing_cases")).toEqual([{}]);
-    fireEvent.click(screen.getByTestId("inbox-reports-more"));
+    fireEvent.click(
+      within(screen.getAllByTestId("data-table-keyset")[0]!).getByRole("button", { name: "Next" }),
+    );
     await rowText(IDS.other);
     expect(callsOf("admin_standing_cases")[1]).toEqual({
       p_before: "2026-12-20T10:00:00+00:00",
       p_before_id: IDS.case,
     });
+    expect(screen.queryByTestId(`inbox-report-row-${IDS.case}`)).toBeNull();
     cleanup();
     doors["admin_standing_cases"] = () => ({ rows: [], more: false });
     draw();

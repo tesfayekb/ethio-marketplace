@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 
 import { BAND_SEGMENT_CURRENT } from "@/components/shell/band-row";
+import { TableActions } from "@/components/shell/table-actions";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n, type MessageKey } from "@/i18n";
@@ -26,6 +27,7 @@ const VIEW_WORDS = {
  * admits), and Ads, which leads to the two pages that exist and has no list of its own.
  */
 export function DecisionsPage(props: Props) {
+  const { t } = useI18n();
   const permissions = useMayCall();
   const mayRead = !permissions.loading && permissions.mayCall({ door: "admin_account_decisions" });
   return (
@@ -35,6 +37,12 @@ export function DecisionsPage(props: Props) {
         tab="decisions"
         mayRead={mayRead}
         permissionsError={permissions.error}
+        header={
+          <TableActions
+            testid="inboxDecisions-header"
+            title={t("admin.section.inboxDecisions.title")}
+          />
+        }
       >
         {(guard) => <DecisionsBody {...props} guard={guard} />}
       </InboxFrame>
