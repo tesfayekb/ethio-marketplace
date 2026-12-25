@@ -1,5 +1,5 @@
 import { provideAdminNav, type AdminNavLayer } from "@/components/shell/admin-nav-layer";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorPermission, isRowResourceDoor } from "@/features/permissions/use-may-call";
 
 import { MenuButtonMarks } from "./menu-button-marks";
 import { useNavAlerts } from "./nav-alerts";
@@ -18,7 +18,12 @@ export const ADMIN_NAV_LAYER: AdminNavLayer = {
     path: section.path,
     titleKey: section.titleKey,
     ...("navKey" in section ? { navKey: section.navKey } : {}),
-    permission: doorPermission(section.door),
+    // lovable-lx2 part 2a (decision C) — the layout's guard compares ONE permission: a section
+    // whose door asks any one of several carries the console's own entry here, and its route
+    // declares the door as an act (route-acts.ts), which turns away a person with no desk.
+    permission: isRowResourceDoor(section.door)
+      ? doorPermission("admin_case_counts")
+      : doorPermission(section.door),
     group: groupForSection(section),
   })),
   groups: Object.values(ADMIN_GROUPS),

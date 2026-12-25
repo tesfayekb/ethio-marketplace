@@ -25,9 +25,9 @@ describe("the conversations' refusals, worded once (LX1 part 1, CF-MSG-8)", () =
     ["blocked", "messages.refused.blocked", "allMessages"],
     ["conversationEnded", "messages.refused.conversationEnded", "allMessages"],
     ["conversationNotFound", "failure.gone", "allMessages"],
-    ["frozen", "messages.refused.frozen", "notifications"],
+    ["frozen", "messages.refused.frozen", "account"],
     ["messagingClosed", "messages.refused.messagingClosed", "viewAd"],
-    ["messagingLimited", "messages.refused.messagingLimited", "notifications"],
+    ["messagingLimited", "messages.refused.messagingLimited", "account"],
     ["noPublicName", "messages.refused.noPublicName", "setName"],
   ] as const)(
     "MREF-2 %s draws its own sentence and its one next step uf:S24.12",
@@ -49,7 +49,7 @@ describe("the conversations' refusals, worded once (LX1 part 1, CF-MSG-8)", () =
     ).toBe(true);
     const past = sendRefusal(refused("messagingLimited:2020-01-01T00:00:00.000Z"));
     expect(past.words(t, "en")).toBe(en["messages.refused.messagingLimited"]);
-    expect(past.step).toBe("notifications");
+    expect(past.step).toBe("account");
   });
 
   it("MREF-4 the dial draws the shared rate words with its time, and offers Try again uf:S24.12", () => {

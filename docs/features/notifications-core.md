@@ -488,3 +488,20 @@ The panel doors answer `listing` null for `questions.to_answer` and `questions.p
 The place is a field of its own beside `link`, which keeps its two shapes: the mail's address builder (`src/server/mail/open-link.ts`) reads `link` alone, so a mail of these two events still opens the panel's notifications page until that builder takes the place too.
 
 Tests: `notice-words.test.ts` NW-14; `notice-row.test.tsx` NRW-1 to NRW-3. Rows S21.10, S22.8, and the changed S21.5 and S22.4.
+
+## Where a member's notice leads (lovable-lx2 part 2b, INC-1746)
+
+Every member event of `src/lib/notice-events.ts` has a place, or a written reason for having none: `src/features/notices/notice-places.test.ts` is the table (NPL-1 fails on an event missing from it, NPL-2 on a row that no longer says what `noticeLine` does).
+
+- `cases.answered` leads to its request, `/account/requests?r=<case>` ("Open request", from its fact `case`).
+- `messages.received_buying` leads to its conversation in Account's inbox, `/account/messages?c=<conversation>`; `messages.received_selling` to the Seller Centre's, `/my-listings/messages?c=<conversation>` ("Open conversation", from the fact `conversation`). A message's notice no longer carries the ad's link.
+- `standing.paused` (a track closed for good included), `standing.limit` and `standing.strike` lead to `/account` ("Open account"), where the person's standing and the pause's own section are. A standing notice about an ad draws the ad's link and the place, both: the row draws `link` (the ad's title) and `place` side by side.
+- A fact that is missing or of another shape leads to the place's list, never to an address built from it (NPL-3).
+
+The mail's address builder (`src/server/mail/open-link.ts`) still reads `link` alone; these events' mails open the Notifications page until the server reads `place` (reported, not changed here).
+
+## The mails' words (lovable-lx2 part 2b, decisions D and E)
+
+The words of every mail are a strings layer of their own, `mail` (`src/i18n/locales/en-mail.ts`, `am-mail.ts`), last in `STRINGS_LAYERS`: `mail.<event>.subject` and `mail.<event>.body` for every notice event and for the Contact road's two letters (`case.confirm`, `case.reply`), and `mail.open`, `mail.footer.why`, `mail.footer.off`. The server reads them through `shippedCatalogues` (`src/server/mail/mail-words.ts`), and so does Sync keys. No route and no gate may declare the layer, so no page downloads it: `scripts/conformance/strings-layers.ts` (`astray`, CF-SL-1 and CF-SL-8) refuses a page or a gate that names it, a key of its file without the `mail.` prefix and a `mail.` key in any other file.
+
+`src/i18n/mail-words.census.test.ts` (MWC-1 to MWC-5) holds that every event and both letters have a subject and a body and the frame its three words, that a subject holds at most 60 characters on one line and a body one or two sentences, that a word names a fact as a slot `{name}` only where the census lists it for its event (none in this part), that the shipped catalogues carry every word, and that no file outside the catalogue's own imports the layer or names a mail key outside `src/server/`.

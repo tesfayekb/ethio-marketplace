@@ -1,4 +1,4 @@
-import { permissionOf, type CallTarget } from "./use-may-call";
+import { permissionsOf, type CallTarget } from "./use-may-call";
 
 /**
  * Cursor bundle C1, fix C (INC-1363) — A STAFF PAGE NAMES THE ACTS IT PERFORMS.
@@ -26,13 +26,14 @@ const SEPARATOR = ",";
 
 /**
  * The acts a set of matched routes declare, as one key: each act's permission (`*` for an open
- * one), in order, joined; empty when none is declared. A string, so a router state selector
+ * one; every permission of a row-resource door's list, of which one is enough), in order, joined;
+ * empty when none is declared. A string, so a router state selector
  * keeps its identity while the page stays (the layout re-renders only when the page changes).
  */
 export function actsKeyOf(staticData: readonly { acts?: readonly CallTarget[] }[]): string {
   return staticData
     .flatMap((data) => data.acts ?? [])
-    .map((act) => permissionOf(act) ?? OPEN_ACT)
+    .flatMap((act) => permissionsOf(act) ?? [OPEN_ACT])
     .join(SEPARATOR);
 }
 

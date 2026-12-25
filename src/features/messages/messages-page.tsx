@@ -1,9 +1,10 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { UNSEEN_NOTICES_KEY } from "@/features/notices/notice-keys";
 import { useNoticePages } from "@/features/notices/use-notice-pages";
@@ -11,11 +12,19 @@ import { useI18n, type MessageKey } from "@/i18n";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { cn } from "@/lib/utils";
 
+import type { Shop } from "@/features/shops/shops-service";
+import type { SellerMessagesSearch } from "@/lib/shop-search";
+import { refusalCode } from "@/lib/refusal";
+
 import { ConversationList } from "./conversation-list";
 import type { MessagesPath } from "./conversation-row";
 import { ConversationView } from "./conversation-view";
 import { MESSAGES_KEY, conversationsKey } from "./message-keys";
-import { readConversations, type ConversationRole } from "./messages-service";
+import {
+  readConversations,
+  readShopConversations,
+  type ConversationRole,
+} from "./messages-service";
 
 type PanelWords = Readonly<{
   path: MessagesPath;
@@ -68,6 +77,9 @@ export function MessagesPage({
   conversation,
   guide,
   views,
+  shop,
+  search,
+  onShopMissing,
 }: {
   role: ConversationRole;
   /** The conversation the address names, or null. */
@@ -75,14 +87,40 @@ export function MessagesPage({
   guide: ReactNode;
   /** The page's views, under its title (the Seller Centre's Messages and Questions). */
   views?: ReactNode;
+  shop?: Shop;
+  search?: SellerMessagesSearch;
+  onShopMissing?: () => void;
 }) {
   const { t } = useI18n();
   const panel = PANELS[role];
   const [archived, setArchived] = useState(false);
-  const list = useNoticePages(
-    conversationsKey(role, archived),
-    READERS[role][archived ? "archived" : "kept"],
+  const shopId = shop?.id,
+    who = search?.who;
+  const reader = useCallback(
+    (before: string | null) =>
+      shopId === undefined
+        ? READERS[role][archived ? "archived" : "kept"](before)
+        : readShopConversations(shopId, who, before),
+    [shopId, who, role, archived],
   );
+  const list = useNoticePages(
+    shopId === undefined
+      ? conversationsKey(role, archived)
+      : [...MESSAGES_KEY, "shop", shopId, who ?? "all"],
+    reader,
+  );
+  const checkedMembership = useRef<unknown>(undefined);
+  useEffect(() => {
+    if (list.error === undefined) checkedMembership.current = undefined;
+    if (
+      shopId !== undefined &&
+      checkedMembership.current !== list.error &&
+      ["shopNotFound", "permissionDenied"].includes(refusalCode(list.error) ?? "")
+    ) {
+      checkedMembership.current = list.error;
+      onShopMissing?.();
+    }
+  }, [shopId, list.error, onShopMissing]);
   const client = useQueryClient();
   const onChanged = useCallback(() => {
     void refreshAfterWrite(client, { queryKey: MESSAGES_KEY });
@@ -106,44 +144,55 @@ export function MessagesPage({
           aria-label={t("nav.messages")}
           className={cn("min-w-0", open && "hidden md:block")}
         >
-          <Button
-            type="button"
-            variant={archived ? "default" : "outline"}
-            size="touch"
-            aria-pressed={archived}
-            data-testid="messages-archived"
-            className="mb-3"
-            onClick={() => setArchived((now) => !now)}
-          >
-            {t("messages.filter.archived")}
-          </Button>
-          <ConversationList
-            items={list.items}
-            next={list.next}
-            loading={list.loading}
-            error={list.error}
-            onRetry={list.onRetry}
-            onMore={list.onMore}
-            moreLoading={list.moreLoading}
-            to={panel.path}
-            current={conversation}
-            empty={
-              archived ? (
-                <p className="text-sm text-muted-foreground">{t("messages.empty.archived")}</p>
-              ) : (
-                <div className="space-y-2 text-sm">
-                  <p className="text-muted-foreground">{t(panel.empty)}</p>
-                  <Link
-                    to={panel.step.to}
-                    data-testid="messages-empty-step"
-                    className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
-                  >
-                    {t(panel.step.label)}
-                  </Link>
-                </div>
-              )
-            }
-          />
+          {shop === undefined ? (
+            <Button
+              type="button"
+              variant={archived ? "default" : "outline"}
+              size="touch"
+              aria-pressed={archived}
+              data-testid="messages-archived"
+              className="mb-3"
+              onClick={() => setArchived((now) => !now)}
+            >
+              {t("messages.filter.archived")}
+            </Button>
+          ) : null}
+          {list.error !== undefined ? (
+            <FailureNotice
+              error={list.error}
+              onRetry={list.onRetry}
+              testid="conversation-list-failed"
+            />
+          ) : (
+            <ConversationList
+              items={list.items}
+              next={list.next}
+              loading={list.loading}
+              onRetry={list.onRetry}
+              onMore={list.onMore}
+              moreLoading={list.moreLoading}
+              moreError={list.moreError}
+              to={panel.path}
+              current={conversation}
+              search={search}
+              empty={
+                archived ? (
+                  <p className="text-sm text-muted-foreground">{t("messages.empty.archived")}</p>
+                ) : (
+                  <div className="space-y-2 text-sm">
+                    <p className="text-muted-foreground">{t(panel.empty)}</p>
+                    <Link
+                      to={panel.step.to}
+                      data-testid="messages-empty-step"
+                      className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+                    >
+                      {t(panel.step.label)}
+                    </Link>
+                  </div>
+                )
+              }
+            />
+          )}
         </section>
         <section
           data-testid="messages-conversation"
@@ -157,6 +206,7 @@ export function MessagesPage({
             <>
               <Link
                 to={panel.path}
+                search={search === undefined ? {} : { ...search, c: undefined }}
                 data-testid="messages-back"
                 className="mb-2 inline-flex min-h-11 items-center text-sm font-medium text-primary underline underline-offset-4 md:hidden"
               >
@@ -169,6 +219,9 @@ export function MessagesPage({
                 listPath={panel.path}
                 role={role}
                 onChanged={onChanged}
+                shop={shop}
+                search={search}
+                onShopMissing={onShopMissing}
               />
             </>
           )}

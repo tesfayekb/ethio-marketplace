@@ -248,6 +248,19 @@ describe("one person's page (UF-2)", () => {
     expect(screen.queryByTestId("translator-card-stub")).toBeNull();
   });
 
+  it("UFA-94 the link to this person's conversations shows with the list's door and not without uf:A4.16", async () => {
+    mocks.user.mockResolvedValue(person({ accountStatus: "active" }));
+    draw();
+    const link = await screen.findByTestId("user-conversations-link");
+    expect(link).toHaveTextContent("See conversations");
+    expect(link).toHaveAttribute("href", "/admin/inbox/conversations");
+    cleanup();
+    mocks.denied = new Set(["admin_conversations"]);
+    draw();
+    await screen.findByTestId("edit-save");
+    expect(screen.queryByTestId("user-conversations-link")).toBeNull();
+  });
+
   it("UFA-13 the page's words are the Amharic catalogue's, none English uf:A4.15", async () => {
     mocks.language = "am";
     mocks.user.mockResolvedValue(person({ accountStatus: "active" }));

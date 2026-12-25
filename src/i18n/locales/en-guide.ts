@@ -10,6 +10,29 @@
  * wizard's parts are the posting wizard's (`post.guide.part.*`, by partsPrefix).
  */
 export const enGuide = {
+  "admin.safety.agePhrases.guide.what":
+    "First-person age and school-year phrases used when reading a text. A phrase alone decides nothing.",
+  "admin.safety.agePhrases.guide.col.form":
+    "The phrase, with the number place when it names an age.",
+  "admin.safety.agePhrases.guide.col.language": "The language of this phrase.",
+  "admin.safety.agePhrases.guide.col.kind": "An age or a school year.",
+  "admin.safety.agePhrases.guide.col.market": "One market or every market.",
+  "admin.safety.agePhrases.guide.col.on": "Whether the phrase is used now.",
+  "admin.safety.agePhrases.guide.how":
+    "Add a phrase or change every field through its editor, then save.",
+  "admin.safety.agePhrases.guide.next": "Return to the safety overview.",
+
+  "sellerShop.guide.what": "Your shop and the people who answer buyers for it.",
+  "sellerShop.guide.part.open":
+    "Open a shop under your seller name when shops are available in your market.",
+  "sellerShop.guide.part.join":
+    "Get a one-use code and give it to a shop owner to join their shop.",
+  "sellerShop.guide.part.people": "The owner adds people, changes their roles and removes them.",
+  "sellerShop.guide.part.activity": "The owner sees what happened and who changed it.",
+  "sellerShop.guide.how":
+    "Check a person’s code before adding them. Confirm before removing someone or closing the shop.",
+  "sellerShop.guide.next": "Open the shared messages and choose who has each conversation.",
+
   "admin.safety.readings.guide.what": "Screening decisions read again by a person, oldest first.",
   "admin.safety.readings.guide.how":
     "Choose unmarked or marked readings. Open a row’s actions to mark it right or wrong with a reason.",
@@ -706,4 +729,89 @@ export const enGuide = {
   "prim.guide.parts": "Each part",
   "prim.guide.how": "How to add, change or remove",
   "prim.guide.next": "What to do next",
+  // lovable-lx2 part 2a — the staff Inbox. Each table's Guide.
+  "admin.inbox.support.guide.what": "Letters people sent to a desk, the newest letter first.",
+  "admin.inbox.support.guide.how":
+    "Open a request, take it, then answer the person or leave a staff-only note. Close it with a note when it is done.",
+  "admin.inbox.support.guide.next": "See the reports.",
+  "admin.inbox.support.guide.col.subject":
+    "The request's subject, with the AI's summary when it has one.",
+  "admin.inbox.support.guide.col.kind": "What the request is about.",
+  "admin.inbox.support.guide.col.state": "New, taken, waiting for the person, answered or closed.",
+  "admin.inbox.support.guide.col.language": "The language the person wrote in.",
+  "admin.inbox.support.guide.col.owner": "Who has the request, or Nobody yet.",
+  "admin.inbox.support.guide.col.due": "When an answer is due; Late once that time has passed.",
+  "admin.inbox.support.guide.col.last": "When the last letter was written.",
+  "admin.inbox.reports.guide.what":
+    "Repeated breaches, reported messages and people who may be under 18, each waiting for a person's decision.",
+  "admin.inbox.reports.guide.how":
+    "Open a case, read what it is about, choose a decision and give your reason.",
+  "admin.inbox.reports.guide.next": "Check the AI's decisions.",
+  "admin.inbox.reports.guide.col.person":
+    "The person the case is about; Appeal when an appeal waits.",
+  "admin.inbox.reports.guide.col.kind": "Repeated breaches, a reported message, or under 18.",
+  "admin.inbox.reports.guide.col.reason": "The reporter's reason, or the rule that was broken.",
+  "admin.inbox.reports.guide.col.state": "Waiting for a person, being checked or closed.",
+  "admin.inbox.reports.guide.col.due": "When a decision is due; Late once that time has passed.",
+  "admin.inbox.decisions.people.guide.what": "What the AI decided about a person by itself.",
+  "admin.inbox.decisions.people.guide.how":
+    "Read a decision. Choose Right decision, or Wrong, undo it and give your reason.",
+  "admin.inbox.decisions.people.guide.next": "See the reports.",
+  "admin.inbox.decisions.people.guide.col.person": "The person the decision is about.",
+  "admin.inbox.decisions.people.guide.col.decision":
+    "What was decided, with the quoted words for an under-18 decision.",
+  "admin.inbox.decisions.people.guide.col.reason": "The rule or reason the AI named.",
+  "admin.inbox.decisions.people.guide.col.at": "When it was decided.",
+  "admin.inbox.decisions.people.guide.col.checked":
+    "Not checked yet, or a person's check with its note.",
+  "admin.inbox.decisions.people.guide.col.model": "The model that decided.",
+  "admin.inbox.decisions.people.guide.col.version": "The version of the rules it used.",
+  "admin.inbox.decisions.messages.guide.what":
+    "Messages the AI hid or delivered by itself. The list holds no text of a message.",
+  "admin.inbox.decisions.messages.guide.how":
+    "Read the message through its conversation, then choose Right decision, or Wrong, undo it and give your reason.",
+  "admin.inbox.decisions.messages.guide.next": "Open the conversations.",
+  "admin.inbox.decisions.messages.guide.col.decision": "Hidden or delivered.",
+  "admin.inbox.decisions.messages.guide.col.rule": "The rule the AI named.",
+  "admin.inbox.decisions.messages.guide.col.language": "The language of the message.",
+  "admin.inbox.decisions.messages.guide.col.at": "When it was decided.",
+  "admin.inbox.decisions.messages.guide.col.read":
+    "Opens the message's conversation, which asks for a reason.",
+  "admin.inbox.decisions.messages.guide.col.checked":
+    "Not checked yet, or a person's check with its note.",
+  "admin.inbox.decisions.messages.guide.col.model": "The model that decided.",
+  "admin.inbox.decisions.messages.guide.col.version": "The version of the rules it used.",
+  "admin.inbox.conversations.guide.what":
+    "Who writes to whom about which ad. The list holds no text.",
+  "admin.inbox.conversations.guide.how":
+    "Choose Read it, say why, and sign in a second time when asked. Every opening is written down.",
+  "admin.inbox.conversations.guide.next": "See the reports.",
+  "admin.inbox.conversations.guide.col.buyer": "The buyer's public name.",
+  "admin.inbox.conversations.guide.col.seller": "The seller's public name.",
+  "admin.inbox.conversations.guide.col.ad": "The ad the conversation is about.",
+  "admin.inbox.conversations.guide.col.messages": "How many messages it holds.",
+  "admin.inbox.conversations.guide.col.hidden": "How many of them are hidden.",
+  "admin.inbox.conversations.guide.col.last":
+    "When the last message was written; Ended and Blocked when they apply.",
+  "admin.inbox.conversations.guide.col.open": "Asks for your reason, then shows the text.",
+  "admin.inbox.answers.guide.what": "Answers to common questions, one row for each language.",
+  "admin.inbox.answers.guide.how":
+    "Add a question in the site's main language, then add its other languages. Change or switch off an answer from its row. Deleting removes every language.",
+  "admin.inbox.answers.guide.next": "Answer the letters in Support.",
+  "admin.inbox.answers.guide.col.question": "The question as people read it.",
+  "admin.inbox.answers.guide.col.language": "The language of this answer.",
+  "admin.inbox.answers.guide.col.answer": "The answer the Contact page shows.",
+  "admin.inbox.answers.guide.col.on": "On when it is shown and the AI assistant may give it.",
+  "admin.inbox.answers.guide.col.approved": "Who approved this text, and when.",
+  "contact.guide.what": "Answers to common questions, and a form to write to us.",
+  "contact.guide.part.questions": "Open a question to read its answer.",
+  "contact.guide.part.form": "Say what it is about, write your message and send it.",
+  "contact.guide.how": "With an account our answer comes in My requests; without one, by e-mail.",
+  "contact.guide.next": "Browse all listings",
+  "accountRequests.guide.what": "What you wrote to us, and what we answered.",
+  "accountRequests.guide.part.row": "A request, its state, and a number when an answer is unread.",
+  "accountRequests.guide.part.request": "The letters in order, yours and ours.",
+  "accountRequests.guide.part.write": "Write again in the box under the letters.",
+  "accountRequests.guide.how": "Writing to a closed request opens it again.",
+  "accountRequests.guide.next": "Write a new request",
 } as const;

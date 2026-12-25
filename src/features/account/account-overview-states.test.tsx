@@ -58,6 +58,11 @@ vi.mock("@/features/seller/seller-review", () => ({ readSellerReview }));
 vi.mock("./standing-card", () => ({
   StandingCard: () => <section data-testid="account-standing-card" />,
 }));
+// lovable-lx2 part 2b — the paused section has its own read and its own test
+// (paused-section.test.tsx); here, only its place.
+vi.mock("./paused-section", () => ({
+  PausedSection: () => <section data-testid="account-paused" />,
+}));
 vi.mock("@/features/notices/notices-service", async (original) => ({
   ...(await original<typeof import("@/features/notices/notices-service")>()),
   readPanelNotices,
@@ -274,5 +279,21 @@ describe("AOV the account overview's reads fail one by one (INC-1692)", () => {
     expect(await screen.findByTestId("account-overview-failed")).toBeInTheDocument();
     expect(screen.queryByTestId("account-standing-card")).toBeNull();
     expect(screen.queryByTestId("account-profile-card")).toBeNull();
+  });
+
+  it("AOV-5 the paused section is first on Account, above every other section, and stays when the overview's own read fails uf:S11.13", async () => {
+    const first = draw();
+    const profileCard = await screen.findByTestId("account-profile-card");
+    const paused = screen.getByTestId("account-paused");
+    expect(
+      paused.compareDocumentPosition(profileCard) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    for (const card of screen.getAllByTestId(/^account-.*-card$/))
+      expect(paused.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    first.unmount();
+    session.mockReset().mockResolvedValue({ failed: true, session: null });
+    draw();
+    expect(await screen.findByTestId("account-overview-failed")).toBeInTheDocument();
+    expect(screen.getByTestId("account-paused")).toBeInTheDocument();
   });
 });

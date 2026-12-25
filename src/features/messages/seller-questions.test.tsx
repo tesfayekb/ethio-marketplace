@@ -25,6 +25,10 @@ vi.mock("@/i18n", async (original) => ({
   // The Amharic of this part's keys lands after it (ruling 1): these tests draw English.
   useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key), "en"), language: "en" }),
 }));
+vi.mock("@/features/shops/shops-service", async (original) => ({
+  ...(await original<typeof import("@/features/shops/shops-service")>()),
+  readMyShops: async () => ({ rows: [], can_open: false }),
+}));
 vi.mock("./messages-service", async (original) => ({
   ...(await original<typeof import("./messages-service")>()),
   ...service,
@@ -134,7 +138,7 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
       "/my-listings/messages?view=questions",
     );
     expect(nav.getByRole("link", { name: "Questions" })).not.toHaveAttribute("aria-current");
-    expect(screen.getByTestId("messages-page-stub")).toHaveAttribute("data-role", "seller");
+    expect(await screen.findByTestId("messages-page-stub")).toHaveAttribute("data-role", "seller");
     expect(screen.queryByTestId("seller-questions")).toBeNull();
     expect(service.readMyQuestions).not.toHaveBeenCalled();
     first.unmount();
@@ -150,7 +154,7 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
 
     page.search = { c: CONVERSATION_A, view: "questions" };
     draw();
-    expect(screen.getByTestId("messages-page-stub")).toHaveAttribute(
+    expect(await screen.findByTestId("messages-page-stub")).toHaveAttribute(
       "data-conversation",
       CONVERSATION_A,
     );
@@ -296,17 +300,12 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
       "question-step-all",
       "/my-listings/messages",
     ],
-    [
-      "messagingLimited",
-      "You can't send messages for now.",
-      "question-step-notices",
-      "/account/notifications",
-    ],
+    ["messagingLimited", "You can't send messages for now.", "question-step-account", "/account"],
     [
       "frozen",
       "Your account is on hold, so you can't send messages.",
-      "question-step-notices",
-      "/account/notifications",
+      "question-step-account",
+      "/account",
     ],
     ["noPublicName", "Set a public name before you write.", "question-step-name", "/settings"],
     [
@@ -390,4 +389,19 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
     fireEvent.click(within(failed).getByTestId("message-send-retry"));
     expect(await screen.findByTestId("seller-questions-said")).toBeInTheDocument();
   });
+});
+it("SHP-P2 failed further questions keep the row and Retry asks the same cursor uf:S25.6", async () => {
+  page.search = { view: "questions" };
+  service.readMyQuestions
+    .mockResolvedValueOnce({ items: [question(1)], next: "next" })
+    .mockRejectedValueOnce(refused("Failed to fetch"))
+    .mockResolvedValueOnce({ items: [question(2)], next: null });
+  draw();
+  await rows();
+  fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+  await screen.findByTestId("seller-questions-more-failed");
+  expect(screen.getAllByTestId("question-row")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  await waitFor(() => expect(screen.getAllByTestId("question-row")).toHaveLength(2));
+  expect(service.readMyQuestions).toHaveBeenCalledWith("next");
 });

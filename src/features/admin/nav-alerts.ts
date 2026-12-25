@@ -2,7 +2,8 @@ import { useFailureKind, type FailureReading } from "@/components/shell/failure-
 import type { NavAlertId, NavAlertMark, NavAlertStates } from "@/config/panels.types";
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
 import { readSessionLevel } from "@/features/auth/mfa/session-level";
-import { permissionOf } from "@/features/permissions/use-may-call";
+import { caseCountsQuery, type DeskCount } from "@/features/admin-inbox/case-counts";
+import { doorAsks, permissionOf } from "@/features/permissions/use-may-call";
 import { rpc } from "@/lib/supabase-door";
 import { jobNeedsAttention, type JobHealth } from "@/lib/job-health";
 import { jobsHealthQuery } from "@/lib/jobs-health-query";
@@ -24,6 +25,15 @@ const JOBS_ASK = permissionOf({ door: "admin_jobs_health" });
 
 /** The mark's selection over the jobs table's own read (one call, never a second). */
 const anyNeedsAttention = (jobs: JobHealth[]): boolean => jobs.some(jobNeedsAttention);
+
+/**
+ * lovable-lx2 part 2a (decision G) — the letter desks' reader asks any one desk's permission; the
+ * late-requests mark is read only for a person it admits.
+ */
+const CASES_ASK = doorAsks("admin_cases");
+
+/** The mark's selection over the desks' counts (one read, the Support page's own). */
+const anyOverdue = (desks: DeskCount[]): boolean => desks.some((desk) => desk.overdue > 0);
 
 const asks = (permission: string | null, held: readonly string[]) =>
   permission === null || held.includes(permission);
@@ -59,16 +69,25 @@ export function useNavAlerts(enabled: boolean, permissions: readonly string[]): 
     enabled: enabled && asks(JOBS_ASK, permissions),
     select: anyNeedsAttention,
   });
+  // lovable-lx2 part 2a — `casesOverdue`: a request of any desk the caller may see is late.
+  const cases = useQuery({
+    ...caseCountsQuery(),
+    enabled: enabled && CASES_ASK.some((one) => permissions.includes(one)),
+    select: anyOverdue,
+  });
   // INC-1407 — a failed read is read as the failure notice reads it (at once, again once the
   // reader arrives), so its marker carries the notice's reason.
   const legalReading = useFailureKind(legal.error);
   const jobsReading = useFailureKind(jobs.error);
+  const casesReading = useFailureKind(cases.error);
   const legalMark = markOf(legal, legalReading);
   const jobsMark = markOf(jobs, jobsReading);
-  if (legalMark === null && jobsMark === null) return NONE;
+  const casesMark = markOf(cases, casesReading);
+  if (legalMark === null && jobsMark === null && casesMark === null) return NONE;
   const marks = new Map<NavAlertId, NavAlertMark>();
   if (legalMark !== null) marks.set("legalReview", legalMark);
   if (jobsMark !== null) marks.set("jobsAttention", jobsMark);
+  if (casesMark !== null) marks.set("casesOverdue", casesMark);
   return marks;
 }
 

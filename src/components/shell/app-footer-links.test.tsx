@@ -6,8 +6,8 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
  * UF-1 Part 1 (DEC-493, DEC-498) — the footer (S6e.4): Terms and Privacy are links to their
- * pages (role, catalogue name, address; never followed); About, Contact and Safety are text,
- * not links; the copyright line carries the rights words.
+ * pages (role, catalogue name, address; never followed); About and Safety are text, not links;
+ * the copyright line carries the rights words. lovable-lx2 part 2b: Contact links to /contact.
  */
 vi.mock("@tanstack/react-router", () => ({
   Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
@@ -25,7 +25,7 @@ vi.mock("@/i18n", async () => {
 const { AppFooter } = await import("./app-footer");
 
 describe("UF-1 the footer", () => {
-  it("UFP-35 Terms, Privacy and Why ads are refused link to their pages, the other items are text, and the copyright says the rights uf:S6e.4", () => {
+  it("UFP-35 Terms, Privacy, Contact and Why ads are refused link to their pages, the other items are text, and the copyright says the rights uf:S6e.4 uf:S26.7", () => {
     render(<AppFooter />);
     expect(screen.getByRole("link", { name: en["footer.terms"] })).toHaveAttribute(
       "href",
@@ -37,7 +37,11 @@ describe("UF-1 the footer", () => {
     );
     expect(screen.getByTestId("footer-why-refused")).toHaveAttribute("href", "/why-refused");
     expect(screen.getByTestId("footer-why-refused")).toHaveTextContent(en["footer.whyRefused"]);
-    for (const key of ["footer.about", "footer.contact", "footer.safety"] as const) {
+    expect(screen.getByTestId("footer-contact")).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: en["footer.contact"] })).toBe(
+      screen.getByTestId("footer-contact"),
+    );
+    for (const key of ["footer.about", "footer.safety"] as const) {
       expect(screen.getByText(en[key])).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: en[key] })).toBeNull();
     }

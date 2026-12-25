@@ -2,6 +2,8 @@ import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { callRoute, routeFailure, type RouteAnswer } from "@/lib/route-client";
 import { rpc } from "@/lib/supabase-door";
 
+import { withResetInstant } from "./reset-instant";
+
 /**
  * LX1 part 1 (INC-1689) — THE MESSAGES' ONE SERVICE: the conversation doors this part draws
  * (`my_conversations`, `conversation_messages`, `conversation_seen`) and the one way a message is
@@ -37,6 +39,10 @@ export type ConversationRow = Readonly<{
   lastMessageAt: string | null;
   unread: number;
   archived: boolean;
+  /** Shop-only first name; null when nobody has it. */
+  assignee?: string | null;
+  /** Proven by the shop’s mine filter, never inferred from a name. */
+  assignedToMe?: true;
   /** True when either person ended the conversation. */
   ended?: true;
 }>;
@@ -54,6 +60,9 @@ const STATES: readonly string[] = ["pending", "delivered", "hidden"];
 export type ConversationMessage = Readonly<{
   seq: number;
   mine: boolean;
+  /** Our side by another hand, given only to the shop’s seller side. */
+  ours?: true;
+  member?: string | null;
   body: string | null;
   state: MessageState;
   at: string | null;
@@ -127,6 +136,9 @@ const PAIR = "|";
 function conversationRow(raw: Raw, door: string): ConversationRow {
   const name = raw["other_name"];
   const at = raw["last_message_at"];
+  const assignee = raw["assignee"];
+  if (assignee !== undefined && assignee !== null && typeof assignee !== "string")
+    throw malformed(door);
   if (name !== null && typeof name !== "string") throw malformed(door);
   if (at !== null && typeof at !== "string") throw malformed(door);
   return {
@@ -137,6 +149,7 @@ function conversationRow(raw: Raw, door: string): ConversationRow {
     lastMessageAt: at,
     unread: count(raw["unread"], door),
     archived: flag(raw["archived"], door),
+    ...(assignee === undefined ? {} : { assignee }),
     ...(raw["ended"] === true ? { ended: true as const } : {}),
   };
 }
@@ -176,16 +189,73 @@ export async function readConversations(
   };
 }
 
+/** The same inbox rows and cursor, served by the shop’s one door. */
+export async function readShopConversations(
+  shop: string,
+  who?: "nobody" | "mine",
+  before: string | null = null,
+): Promise<ConversationPage> {
+  const door = "shop_conversations",
+    cut = before?.lastIndexOf(PAIR) ?? -1;
+  const { data, error } = await rpc(door, {
+    p_shop: shop,
+    p_filter: who === "nobody" ? "unassigned" : (who ?? "all"),
+    p_before: before === null || cut < 0 ? null : before.slice(0, cut),
+    p_before_id: before === null || cut < 0 ? null : before.slice(cut + 1),
+    p_limit: CONVERSATION_PAGE,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  const rows = answer["rows"];
+  if (!Array.isArray(rows)) throw malformed(door);
+  const items = rows.map((row) => ({
+    ...conversationRow(record(row, door), door),
+    ...(who === "mine" ? { assignedToMe: true as const } : {}),
+  }));
+  const last = items.at(-1);
+  return {
+    items,
+    next:
+      flag(answer["more"], door) && last !== undefined && last.lastMessageAt !== null
+        ? `${last.lastMessageAt}${PAIR}${last.conversation}`
+        : null,
+  };
+}
+/** Hand-over answers the new name; no member identity is inferred from its text. */
+export async function assignConversation(
+  conversation: string,
+  member: string | null,
+): Promise<string | null> {
+  const door = "conversation_assign";
+  const { data, error } = await rpc(door, { p_conversation: conversation, p_member: member });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  if (
+    answer["ok"] !== true ||
+    (answer["assignee"] !== null && typeof answer["assignee"] !== "string")
+  )
+    throw malformed(door);
+  return answer["assignee"];
+}
+
 function message(raw: Raw, door: string): ConversationMessage {
   const seq = count(raw["seq"], door);
   const state = stateOf(raw["state"], door);
+  const shopSide =
+    raw["ours"] === true
+      ? { ours: true as const, member: raw["member"] === null ? null : text(raw["member"], door) }
+      : {};
   // The other person's hidden message is a stub: its number and its state alone.
-  if (raw["mine"] === undefined) return { seq, mine: false, body: null, state, at: null };
+  if (raw["mine"] === undefined)
+    return { seq, mine: false, body: null, state, at: null, ...shopSide };
   if (typeof raw["body"] !== "string") throw malformed(door);
   const mine = flag(raw["mine"], door);
   return {
     seq,
     mine,
+    ...shopSide,
     body: raw["body"],
     state,
     at: text(raw["at"], door),
@@ -253,15 +323,6 @@ export function newClientId(): string {
 }
 
 const SEND_PATH = "/api/messages/send";
-
-/** The dial's reset instant rides the answer's own key; the one failure reader takes it as the detail. */
-function withResetInstant(answer: RouteAnswer): RouteAnswer {
-  if (answer.kind !== "answered" || answer.error !== "rateLimited") return answer;
-  const resetsAt = answer.payload?.["resetsAt"];
-  return typeof resetsAt === "string" && answer.detail === null
-    ? { ...answer, detail: resetsAt }
-    : answer;
-}
 
 /** The route's one call and its answer read: a refusal, an unreachable call and an answer out of shape are typed failures. */
 async function send(json: Record<string, string>): Promise<SentMessage> {
@@ -394,7 +455,42 @@ export type Standing = Readonly<{
   messaging: TrackStanding;
   frozen: boolean;
   list: readonly Strike[];
+  /** lovable-lx2 part 2b — the under-18 rule's pause; null for a person who is not paused. */
+  minor: MinorPause | null;
 }>;
+
+/**
+ * lovable-lx2 part 2b (DEC-724, DEC-725) — a live pause as its person reads it (`minor_state`):
+ * their own quoted words, who decided, where the one appeal stands, and its last day.
+ */
+export type MinorPause = Readonly<{
+  /** The person's own words the decision read; plain text. */
+  quote: string;
+  /** Who decided: the automatic check or a person of the staff; a code this build does not know stays as it came. */
+  by: string;
+  at: string;
+  /** null: not appealed; `reading`, `person`, `kept`; any other state stays as it came. */
+  appeal: string | null;
+  canAppeal: boolean;
+  lastDay: string;
+}>;
+
+function minorPause(value: unknown, door: string): MinorPause | null {
+  if (value === null || value === undefined) return null;
+  const raw = record(value, door);
+  const appeal = raw["appeal"];
+  if (appeal !== null && appeal !== undefined && typeof appeal !== "string") throw malformed(door);
+  const quote = raw["quote"];
+  if (typeof quote !== "string") throw malformed(door);
+  return {
+    quote,
+    by: text(raw["by"], door),
+    at: text(raw["at"], door),
+    appeal: appeal ?? null,
+    canAppeal: flag(raw["can_appeal"], door),
+    lastDay: text(raw["last_day"], door),
+  };
+}
 
 function trackStanding(value: unknown, door: string): TrackStanding {
   const raw = record(value, door);
@@ -432,6 +528,7 @@ export async function readStanding(): Promise<Standing> {
     messaging,
     frozen: flag(answer["frozen"], door),
     list: list.map((item) => strike(item, door)),
+    minor: minorPause(answer["minor"], door),
   };
 }
 

@@ -51,6 +51,7 @@ const DRAFT_REASONS = {
   noFreeSlot: "post.refusal.noFreeSlot",
   coverageExceedsPlan: "post.refusal.coverageExceedsReach",
   rateLimited: "post.refusal.rateLimited",
+  postingHeld: "post.refusal.postingHeld",
   // Cursor bundle C2a — staff paused posting for now (`paused:posting`).
   paused: "post.refusal.postingPaused",
   messagesRequired: "post.refusal.messagesRequired",
@@ -180,7 +181,10 @@ const BACKGROUND_REASONS = {
 export const DRAFT_REFUSALS = {
   words: DRAFT_REASONS,
   // L22 — the dial's reset instant, said as when (`refusalText`).
-  when: { rateLimited: "post.refusal.rateLimitedWhen" },
+  when: {
+    rateLimited: "post.refusal.rateLimitedWhen",
+    postingHeld: "post.refusal.postingHeldWhen",
+  },
   generic: "post.refusal.unknown",
 } as const satisfies DoorFamily<{
   doors:
@@ -196,7 +200,6 @@ export const DRAFT_REFUSALS = {
     | "get_posting_schema"
     | "my_listing_private";
   generic: {
-    postingHeld: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     tooManyTries: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
   };
@@ -376,6 +379,8 @@ export function draftRefusalText(
 ): string {
   const reason = typeof refusal === "string" ? refusal : refusal.reason;
   const key = draftRefusalKey(reason);
+  if (key === DRAFT_REASONS["postingHeld"])
+    return refusalText(readRefusal(refusal, DRAFT_REFUSALS), t, undefined, language);
   return key === DRAFT_REASONS["rateLimited"]
     ? rateLine(DRAFT_REFUSALS, rateUntilOf(refusal), t, language)
     : t(key);

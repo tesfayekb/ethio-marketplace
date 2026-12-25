@@ -1,6 +1,6 @@
 import { groupAt, sectionAt } from "@/components/shell/admin-nav-layer";
 import type { NavAlertId, NoticePanel } from "@/config/panels.types";
-import type { PermissionedDoor } from "@/features/permissions/use-may-call";
+import type { PermissionedDoor, RowResourceDoor } from "@/features/permissions/use-may-call";
 import type { MessageKey } from "@/i18n";
 
 /**
@@ -27,8 +27,11 @@ import type { MessageKey } from "@/i18n";
 type AdminSectionShape = {
   readonly id: string;
   readonly path: string;
-  /** The door the section's page reads first; the section's permission is that door's. */
-  readonly door: PermissionedDoor;
+  /**
+   * The door the section's page reads first; the section's permission is that door's. A door whose
+   * row names its resource (a letter desk's cases) asks any one of its list (`doorAsks`).
+   */
+  readonly door: PermissionedDoor | RowResourceDoor;
   readonly titleKey: MessageKey;
   readonly bodyKey: MessageKey;
   /**
@@ -57,6 +60,9 @@ export const ADMIN_GROUPS = {
   // Bundle 11, the Listings console, L2 (D134) — All listings and the Screening
   // queue under one group, as Catalog holds Categories; no page of its own.
   listings: { id: "listings", titleKey: "admin.nav.group.listings" },
+  // lovable-lx2 part 2a — the staff Inbox: everything that waits for a person (letters, reports,
+  // the AI's own decisions, conversations) and the approved answers. No page of its own (F3).
+  inbox: { id: "inbox", titleKey: "admin.nav.group.inbox" },
   // Bundle 13 turn 5 (D158, DEC-091) — the id stays `services`; its label is "AI and safety":
   // the automatic screening's pages and the AI features. No page of its own (F3).
   services: { id: "services", titleKey: "admin.nav.group.services" },
@@ -106,6 +112,49 @@ export const ADMIN_SECTIONS = [
     titleKey: "admin.section.screening.title",
     bodyKey: "admin.section.screening.body",
     group: "listings",
+  },
+  {
+    // lovable-lx2 part 2a — Support: the letters of the three desks. Its door asks any one desk's
+    // reader (a row-resource door); the menu's mark says that a request is late.
+    id: "inbox",
+    path: "/admin/inbox",
+    door: "admin_cases",
+    titleKey: "admin.section.inbox.title",
+    bodyKey: "admin.section.inbox.body",
+    group: "inbox",
+    alert: "casesOverdue",
+  },
+  {
+    id: "inboxReports",
+    path: "/admin/inbox/reports",
+    door: "admin_standing_cases",
+    titleKey: "admin.section.inboxReports.title",
+    bodyKey: "admin.section.inboxReports.body",
+    group: "inbox",
+  },
+  {
+    id: "inboxDecisions",
+    path: "/admin/inbox/decisions",
+    door: "admin_account_decisions",
+    titleKey: "admin.section.inboxDecisions.title",
+    bodyKey: "admin.section.inboxDecisions.body",
+    group: "inbox",
+  },
+  {
+    id: "inboxConversations",
+    path: "/admin/inbox/conversations",
+    door: "admin_conversations",
+    titleKey: "admin.section.inboxConversations.title",
+    bodyKey: "admin.section.inboxConversations.body",
+    group: "inbox",
+  },
+  {
+    id: "inboxAnswers",
+    path: "/admin/inbox/answers",
+    door: "admin_desk_answers",
+    titleKey: "admin.section.inboxAnswers.title",
+    bodyKey: "admin.section.inboxAnswers.body",
+    group: "inbox",
   },
   {
     // Stage 2 screens, part A — AI and safety: automatic screening's overview, dials, policy and

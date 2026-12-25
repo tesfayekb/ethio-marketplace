@@ -58,7 +58,9 @@ vi.mock("./posting-service", async (original) => ({
   publishListing: (...args: unknown[]) => state.publish(...args),
 }));
 vi.mock("@tanstack/react-router", () => ({
-  Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span>,
+  Link: ({ to, children }: { to: string; children: React.ReactNode }) => (
+    <a href={to}>{children}</a>
+  ),
   // Bundle 22 turn 4 — the review step's certification refusal navigates (certifyRefusal).
   useNavigate: () => () => undefined,
 }));
@@ -483,4 +485,20 @@ it("L4 the review step imports no staff code: the seller's review loads none, an
   expect(screen.getByTestId("post-edit-reason-box")).toContainElement(note);
   expect(note).toHaveTextContent(`post-edit:${EDIT_REASONS.join(",")}`);
   expect(state.reasonLoads).toBe(0);
+});
+
+it("HPF-3 Publish held until an end says when with Open account, not a fix or retry uf:S7s8.7", async () => {
+  const until = new Date(Date.now() + 3_600_000 + 30_000).toISOString();
+  state.publish.mockResolvedValue({
+    ok: false,
+    refusals: [{ field: "door", reason: "postingHeld", detail: until }],
+  });
+  await publishedReview();
+  expect(screen.getByTestId("post-review-refusal")).toHaveTextContent(
+    "You can post ads again in 1 hour.",
+  );
+  expect(screen.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
+  expect(screen.queryByTestId("post-review-fix")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+  state.publish.mockResolvedValue({ ok: true });
 });

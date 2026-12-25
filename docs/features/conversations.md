@@ -398,3 +398,49 @@ Built: the message sheet says "This seller is away until {date}. They'll answer 
 Tests: `message-sheet-ask.test.tsx` MASK-1 to MASK-11; `question-refusals.test.ts` QREF-1 to QREF-5; `messages-service.test.ts` MSGS-20 to MSGS-22; `seller-questions.test.tsx` SQA-1 to SQA-10; `messages-route.test.ts` MRT-4; `seller-review.test.ts` SPN-1, SPN-2. Rows S2.41 to S2.44, S25.5 to S25.8.
 
 Not here: an answer edited after it is published; the asker's name on a public pair until the database carries it (INC-1740; the section draws it when the row has it).
+
+## One next step of a refused send, and a refusal that is the box's own (lovable-lx2 part 2b, INC-1743, INC-1744)
+
+**The step.** A refusal's reader names its one next step (`SendStep`, `message-refusals.ts`), and `src/features/messages/send-step.tsx` alone turns a step into its link or button: Open account (a limit or a pause, said there), Set public name, All messages (the inbox of the side the person is on), View ad (Close on the ad's own page, nothing where no ad is known), My requests, and "leave" (Close where there is a box to close, the way back to the list where there is none). The message sheet, a conversation, a question's row, the Contact form, a request's box and the paused account's appeal draw it; `send-step.census.test.ts` (OSS-1) names every drawer and fails on a file that compares a step itself.
+
+**The box.** The composer takes a box's own length (`limit`: the least, the most and their sentence) and the form's other answers above the box (`above`), so a request, a letter written again and an appeal are written in the one box. `sendRefusal` takes the same limits, so a door's refusal that names them says the box's numbers.
+
+**The refusal.** Six boxes said their refusal inside their hint, which left the box unmarked. Each now goes through the Field's `refusal` with the same words and test id: `standing-appeal-too-long`, `away-day-refused`, `away-text-refused`, `message-too-long`, `message-report-note-refused`, `saved-reply-too-long`. `src/components/forms/hint-refusal.census.test.ts` (HRF-1) refuses `role="alert"` inside a Field's `hint` anywhere under `src/`. The channel boxes' hint in posting stays: it says a part of the page did not load, with Refresh, and refuses nothing typed.
+
+## The pause's appeal and Account next steps (lovable-lx2 part 3, items 17, 15, 16)
+
+The paused section keeps its sentences, quote, last day and Appeal button on Account. Its composer,
+contact service and refusal reader arrive only after Appeal is pressed, through
+`minor-appeal-dialog-lazy.ts`. The dialog closes after a sent appeal or a refusal requiring a fresh
+standing read; other failures keep the words with their existing reason and next step. The sending
+state and the S11.13–S11.17 test ids remain; the send-step census names the dialog, not the section.
+
+The router remounts a page when its path parameters change (INC-1749), but not for search changes.
+The category feed opts out, retaining its list and address-driven filters.
+
+A seller's held posting (INC-1751), after Publish, renewal, Resume or Reopen, says why in the draft
+or seller family's own words, or when the hold ends. Its one next step is Open account; it offers
+no Try again. Both a shell tail and a returned refusal's detail retain the end time. The staff's
+families are unchanged. The two new keys live in the base layer; their Amharic comes in ruling 2.
+
+### Shops share the one inbox
+
+Seller Messages reads `my_shops` once, offers its shops in the returned order and My own ads to
+non-owners, and uses the same inbox, row, conversation and composer. The shop list asks
+`shop_conversations` for all, unassigned or mine; the address carries `shop` and `who`. Archived
+is only a personal-inbox filter; archived shop rows in All are muted and named. The hand-over
+control reads members and calls `conversation_assign`, holding its returned name and refreshing
+the list. A departed reader is told and returned to an available inbox. Shop notices lead to this
+conversation or the Shop page. Our-side replies (`ours`) carry the member name, or Automatic
+answer; they cannot be reported or counted as incoming buyer messages. Buyers see no member names.
+
+The supplied search shape cannot encode a separate own-ads sentinel and also use absence for the
+first shop. Absence therefore selects own ads for non-owners, and the first shop for owners; an
+explicit shop id always selects that shop. The name-only assignee answer cannot prove identity:
+With you is used for the door's mine filter or an explicit Take it answer, never a name comparison.
+
+The shared page holder now surfaces a failed further read separately from the first-page failure.
+All its consumers (notices, questions, shop activity and conversations) retain drawn rows and retry
+the same cursor. Hand-over retries repeat the failed assignment, and a later list answer replaces
+the held assignment label. A repeated failed conversation read checks membership once per failure,
+not on every render. The original posting edit problem remains outside this repair, as ruled.

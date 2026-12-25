@@ -1,5 +1,6 @@
 import type { NoticePanel } from "@/config/panels.types";
 import { PUBLIC_ID_RE } from "@/features/ad-page/address";
+import type { SellerMessagesSearch } from "@/lib/shop-search";
 import type { MessageKey } from "@/i18n";
 import { NOTICE_EVENTS, type NoticeEvent } from "@/lib/notice-events";
 import { ownValue } from "@/lib/own-key";
@@ -19,8 +20,11 @@ export type NoticeInput = { event: string; facts: NoticeFacts };
 /** Where a row leads: a member's own ad, or a staff page (AI and safety, AI features). */
 export type NoticeLink =
   | { to: "/my-listings/$listingId"; params: { listingId: string } }
+  | { to: "/admin/inbox"; search: { desk: "support" | "privacy" | "legal" } }
   | { to: StaffPage };
 type StaffPage =
+  // lovable-lx2 part 2a: the staff Inbox's reports
+  | "/admin/inbox/reports"
   | "/admin/safety/exceptions"
   | "/admin/safety/dials"
   | "/admin/safety/policy"
@@ -34,9 +38,23 @@ type StaffPage =
  * title can carry the link: the panel doors answer `listing` null for the two question events (their
  * fact is the ad's public id, and an answer's reader does not own the ad). The questions that wait
  * for an answer, and the ad a published answer stands under.
+ *
+ * lovable-lx2 part 2b (INC-1746) — and every other place a member's notice leads to that is no ad
+ * of their own: an answered request (its fact `case`), a message's conversation (its fact
+ * `conversation`, in the inbox of the side the person is on), and the person's own standing on
+ * Account. A fact that is missing or of another shape leads to the place's list, never nowhere.
+ * notice-places.test.ts lists every member event with its place, or why it has none.
  */
 export type NoticePlace =
-  | { to: "/my-listings/messages"; search: { view: "questions" }; label: MessageKey }
+  | {
+      to: "/my-listings/messages";
+      search: SellerMessagesSearch;
+      label: MessageKey;
+    }
+  | { to: "/account/messages"; search: { c?: string }; label: MessageKey }
+  | { to: "/account/requests"; search: { r?: string }; label: MessageKey }
+  | { to: "/account"; label: MessageKey }
+  | { to: "/my-listings/shop"; label: MessageKey }
   | { to: "/l/$slug"; params: { slug: string }; label: MessageKey };
 
 export type NoticeLine = {
@@ -334,11 +352,25 @@ const STAFF_AI = {
 
 /** A waiting case, by its desk (cursor-stage3-x2): the sentence alone until the desks have their pages. */
 const STAFF_CASE = {
-  "staff.legal_case": "admin.safety.notices.event.legalCase",
-  "staff.privacy_case": "admin.safety.notices.event.privacyCase",
-  "staff.standing_case": "admin.safety.notices.event.standingCase",
-  "staff.support_case": "admin.safety.notices.event.supportCase",
-} as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
+  // lovable-lx2 part 2a, decision H: each has its place in the staff Inbox now, the desk's
+  // requests or the reports
+  "staff.legal_case": {
+    key: "admin.safety.notices.event.legalCase",
+    link: { to: "/admin/inbox", search: { desk: "legal" } },
+  },
+  "staff.privacy_case": {
+    key: "admin.safety.notices.event.privacyCase",
+    link: { to: "/admin/inbox", search: { desk: "privacy" } },
+  },
+  "staff.standing_case": {
+    key: "admin.safety.notices.event.standingCase",
+    link: { to: "/admin/inbox/reports" },
+  },
+  "staff.support_case": {
+    key: "admin.safety.notices.event.supportCase",
+    link: { to: "/admin/inbox", search: { desk: "support" } },
+  },
+} as const satisfies Partial<Record<NoticeEvent, { key: MessageKey; link: NoticeLink }>>;
 
 const SETTING_CHANGED: MessageKey = "admin.safety.notices.event.settingChanged";
 /** A changed setting's own word and its page, by the audit action that told it. */
@@ -382,8 +414,52 @@ function adLink(facts: NoticeFacts): NoticeLink | undefined {
     : undefined;
 }
 
-/** The place a question's notice leads to; none for a published answer whose fact is no public id. */
-function questionPlace(event: string, facts: NoticeFacts): NoticePlace | undefined {
+/** A fact that is a uuid, or nothing: a place never carries a value of another shape. */
+function idFact(facts: NoticeFacts, name: string): string | undefined {
+  const value = facts[name];
+  return value !== undefined && UUID_RE.test(value) ? value : undefined;
+}
+
+/** The inbox a message's notice leads to, by the side the person is on. */
+const MESSAGE_INBOX = {
+  "messages.received_buying": "/account/messages",
+  "messages.received_selling": "/my-listings/messages",
+} as const satisfies Partial<Record<NoticeEvent, string>>;
+
+/** The standing events: their place is Account, where the person's standing is. */
+const STANDING_EVENTS: readonly string[] = ["standing.paused", "standing.limit", "standing.strike"];
+const ACCOUNT_PLACE: NoticePlace = { to: "/account", label: "notices.link.account" };
+
+/**
+ * The place a member's notice leads to by the place's own words; none for an event with no place
+ * (notice-places.test.ts says why, event by event).
+ */
+function memberPlace(event: string, facts: NoticeFacts): NoticePlace | undefined {
+  if (event === "shop.member_changed" || event === "shop.strike")
+    return { to: "/my-listings/shop", label: "shop.page.open" };
+  if (event === "messages.received_shop") {
+    const shop = idFact(facts, "shop"),
+      c = idFact(facts, "conversation");
+    return {
+      to: "/my-listings/messages",
+      search: { ...(shop === undefined ? {} : { shop }), ...(c === undefined ? {} : { c }) },
+      label: "messages.sheet.open",
+    };
+  }
+  if (event === "cases.answered") {
+    const r = idFact(facts, "case");
+    return {
+      to: "/account/requests",
+      search: r === undefined ? {} : { r },
+      label: "notices.link.request",
+    };
+  }
+  const inbox = ownValue(MESSAGE_INBOX, event);
+  if (inbox !== undefined) {
+    const c = idFact(facts, "conversation");
+    return { to: inbox, search: c === undefined ? {} : { c }, label: "messages.sheet.open" };
+  }
+  if (STANDING_EVENTS.includes(event)) return ACCOUNT_PLACE;
   if (event === "questions.to_answer")
     return {
       to: "/my-listings/messages",
@@ -405,12 +481,16 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
   const { event, facts } = notice;
   if (event === "standing.paused" && facts["state"] === "closed") {
     const closed = ownValue(CLOSED_TRACK, facts["kind"] ?? "");
-    if (closed !== undefined) return { key: closed };
+    if (closed !== undefined) return { key: closed, place: ACCOUNT_PLACE };
   }
   const plain = ownValue(PLAIN, event);
   if (plain !== undefined) {
-    const place = questionPlace(event, facts);
-    const line = withLink(plain, adLink(facts));
+    const place = memberPlace(event, facts);
+    // A message's notice leads to its conversation, never to the ad it is about (INC-1746).
+    const line = withLink(
+      plain,
+      ownValue(MESSAGE_INBOX, event) === undefined ? adLink(facts) : undefined,
+    );
     return place === undefined ? line : { ...line, place };
   }
   if (event === "listing.person_decision") {
@@ -418,14 +498,17 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
     return withLink(key ?? GENERAL_NOTICE, adLink(facts));
   }
   if (event === "appeal.result") {
-    return withLink(appealKey(facts) ?? GENERAL_NOTICE, adLink(facts));
+    // An answer about no ad (a pause, a limit, a message, a question) is read on Account (INC-1746).
+    const ad = adLink(facts);
+    const line = withLink(appealKey(facts) ?? GENERAL_NOTICE, ad);
+    return ad === undefined ? { ...line, place: ACCOUNT_PLACE } : line;
   }
   const staffItem = ownValue(STAFF_ITEM, event);
   if (staffItem !== undefined) return { key: staffItem, link: { to: "/admin/safety/exceptions" } };
   const staffAi = ownValue(STAFF_AI, event);
   if (staffAi !== undefined) return { key: staffAi, link: { to: "/admin/ai" } };
   const staffCase = ownValue(STAFF_CASE, event);
-  if (staffCase !== undefined) return { key: staffCase };
+  if (staffCase !== undefined) return staffCase;
   if (event === "staff.setting_changed") {
     const action = ownValue(BY_ACTION, facts["action"] ?? "");
     return action === undefined

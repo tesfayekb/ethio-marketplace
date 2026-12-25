@@ -264,17 +264,12 @@ describe("the message sheet's private message or public question (lovable-lx2 pa
     ["listingNotAvailable", "This ad is no longer available.", "message-sheet-close", null],
     ["messagingClosed", en["messages.refused.messagingClosed"], "message-sheet-close", null],
     ["conversationEnded", "This conversation has ended.", "message-step-all", "/account/messages"],
-    [
-      "messagingLimited",
-      "You can't send messages for now.",
-      "message-step-notices",
-      "/account/notifications",
-    ],
+    ["messagingLimited", "You can't send messages for now.", "message-step-account", "/account"],
     [
       "frozen",
       "Your account is on hold, so you can't send messages.",
-      "message-step-notices",
-      "/account/notifications",
+      "message-step-account",
+      "/account",
     ],
     ["noPublicName", "Set a public name before you write.", "message-step-name", "/settings"],
     [

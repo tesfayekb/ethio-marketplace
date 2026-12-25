@@ -25,8 +25,9 @@ describe("compiledLayerLoader (DEC-258)", () => {
     }
   });
 
-  it("CLL-2 the layers are admin, member then guide (D313); only their names are layers", () => {
-    expect(STRINGS_LAYERS).toEqual(["admin", "member", "guide"]);
+  it("CLL-2 the layers are admin, member, guide (D313) then mail (lovable-lx2 part 2b); only their names are layers", () => {
+    expect(STRINGS_LAYERS).toEqual(["admin", "member", "guide", "mail"]);
+    expect(isStringsLayer("mail")).toBe(true);
     expect(isStringsLayer("member")).toBe(true);
     expect(isStringsLayer("admin")).toBe(true);
     expect(isStringsLayer("guide")).toBe(true);

@@ -70,7 +70,10 @@ describe("NoticeList states (Stage 2, LS2H Part 1)", () => {
           expect(row).toHaveTextContent(formatDate("day", item.created_at, lang));
         });
         const links = screen.getAllByRole("link", { name: "Toyota Vitz 2012" });
-        expect(links).toHaveLength(memberPage.items.length);
+        // A message's notice leads to its conversation, never to the ad (INC-1746).
+        const withAd = memberPage.items.filter((item) => noticeLine(item).link !== undefined);
+        expect(withAd.length).toBeGreaterThan(0);
+        expect(links).toHaveLength(withAd.length);
         expect(links[0]).toHaveAttribute(
           "href",
           `/my-listings/${memberPage.items[0]?.listing?.id}`,
@@ -134,4 +137,19 @@ describe("NoticeList states (Stage 2, LS2H Part 1)", () => {
         expect(onRetry).toHaveBeenCalledTimes(1);
       });
     }
+});
+it("SHP-P1 failed further notices keep their rows and Retry uses the same cursor uf:S21.3 uf:S22.3", () => {
+  language.value = "en";
+  const more = vi.fn();
+  render(
+    <NoticeList
+      items={memberPage.items}
+      next="next"
+      onMore={more}
+      moreError={readFailed({ message: "Failed to fetch" })}
+    />,
+  );
+  expect(screen.getAllByTestId("notice-row")).toHaveLength(memberPage.items.length);
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  expect(more).toHaveBeenCalledWith("next");
 });

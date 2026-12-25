@@ -13,8 +13,8 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 const state = vi.hoisted(() => ({ asked: [] as string[][], sheetDraws: 0 }));
 
 vi.mock("@/i18n", () => ({
-  STRINGS_LAYERS: ["admin", "member", "guide"],
-  isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
+  STRINGS_LAYERS: ["admin", "member", "guide", "mail"],
+  isStringsLayer: (value: string) => ["admin", "member", "guide", "mail"].includes(value),
   useI18n: () => ({ ...i18nStandIn(), language: "en" }),
   useStringsLayers: (layers: string[]) => {
     state.asked.push(layers);

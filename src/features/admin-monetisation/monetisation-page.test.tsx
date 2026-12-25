@@ -74,8 +74,8 @@ const CONSOLE: MonetisationConsole = {
 };
 
 vi.mock("@/i18n", () => ({
-  STRINGS_LAYERS: ["admin", "member", "guide"],
-  isStringsLayer: (value: string) => ["admin", "member", "guide"].includes(value),
+  STRINGS_LAYERS: ["admin", "member", "guide", "mail"],
+  isStringsLayer: (value: string) => ["admin", "member", "guide", "mail"].includes(value),
   useI18n: () => ({ ...i18nStandIn(), language: "en", entities: new Map() }),
   useStringsLayers: () => ({ state: "ready" }),
 }));

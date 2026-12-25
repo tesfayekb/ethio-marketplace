@@ -3,7 +3,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { sectionById } from "@/features/admin/sections";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorAsks } from "@/features/permissions/use-may-call";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
@@ -117,8 +117,8 @@ beforeEach(() => {
   vi.resetAllMocks();
   state.language = "en";
   state.permissions = [
-    doorPermission(sectionById("countries").door),
-    doorPermission(sectionById("locations").door),
+    ...doorAsks(sectionById("countries").door),
+    ...doorAsks(sectionById("locations").door),
   ];
   state.countries.mockResolvedValue([country, { ...country, code: "KE", isActive: false }]);
   state.markets.mockResolvedValue([market("ET", "open")]);
@@ -156,7 +156,7 @@ it("OVM-1 Markets tile counts the market registry's open, planned and paused mar
   expect(state.countries).not.toHaveBeenCalled();
 });
 it("OVM-2 without the markets read permission the tile is not drawn and the read never runs uf:A21.2", async () => {
-  state.permissions = [doorPermission(sectionById("locations").door)];
+  state.permissions = [...doorAsks(sectionById("locations").door)];
   draw();
   await screen.findByTestId("overview-stat-places");
   expect(state.markets).not.toHaveBeenCalled();

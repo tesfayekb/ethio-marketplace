@@ -47,6 +47,8 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-11", route: "/dev/primitives", audience: "visitor", area: "public" },
   { id: "FCR-12", route: "/dev/style", audience: "visitor", area: "public" },
   { id: "FCR-13", route: "/dev/tall", audience: "visitor", area: "public" },
+  { id: "FCR-107", route: "/contact", audience: "visitor", area: "public" },
+  { id: "FCR-108", route: "/contact/confirm", audience: "visitor", area: "public" },
 
   { id: "FCR-20", route: "/", audience: "member", area: "member-public", via: "client" },
   { id: "FCR-21", route: "/$name", audience: "member", area: "member-public", via: "client" },
@@ -56,6 +58,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-25", route: "/terms", audience: "member", area: "member-public", via: "client" },
   { id: "FCR-26", route: "/privacy", audience: "member", area: "member-public", via: "client" },
   { id: "FCR-90", route: "/why-refused", audience: "member", area: "member-public", via: "client" },
+  { id: "FCR-109", route: "/contact", audience: "member", area: "member-public" },
 
   { id: "FCR-30", route: "/account", audience: "member", area: "member-account" },
   { id: "FCR-31", route: "/account/legal", audience: "member", area: "member-account" },
@@ -68,6 +71,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-33", route: "/account/saved", audience: "member", area: "member-account" },
   { id: "FCR-94", route: "/account/notifications", audience: "member", area: "member-account" },
   { id: "FCR-100", route: "/account/messages", audience: "member", area: "member-account" },
+  { id: "FCR-110", route: "/account/requests", audience: "member", area: "member-account" },
   { id: "FCR-34", route: "/settings", audience: "member", area: "member-account" },
   { id: "FCR-35", route: "/legal/accept", audience: "member", area: "member-account" },
   { id: "FCR-36", route: "/legal/publishing", audience: "member", area: "member-account" },
@@ -96,6 +100,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
     area: "member-listings",
   },
   { id: "FCR-99", route: "/my-listings/settings", audience: "member", area: "member-listings" },
+  { id: "FCR-111", route: "/my-listings/shop", audience: "member", area: "member-listings" },
   { id: "FCR-101", route: "/my-listings/messages", audience: "member", area: "member-listings" },
 
   { id: "FCR-50", route: "/admin/categories", audience: "staff", area: "admin-catalog" },
@@ -115,6 +120,11 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-65", route: "/admin/audit", audience: "staff", area: "admin-people" },
   { id: "FCR-66", route: "/admin/screening", audience: "staff", area: "admin-people" },
   { id: "FCR-67", route: "/admin/ai", audience: "staff", area: "admin-people" },
+  { id: "FCR-102", route: "/admin/inbox", audience: "staff", area: "admin-people" },
+  { id: "FCR-103", route: "/admin/inbox/reports", audience: "staff", area: "admin-people" },
+  { id: "FCR-104", route: "/admin/inbox/decisions", audience: "staff", area: "admin-people" },
+  { id: "FCR-105", route: "/admin/inbox/conversations", audience: "staff", area: "admin-people" },
+  { id: "FCR-106", route: "/admin/inbox/answers", audience: "staff", area: "admin-people" },
 
   { id: "FCR-70", route: "/admin/", audience: "staff", area: "admin-content" },
   { id: "FCR-71", route: "/admin/listings", audience: "staff", area: "admin-content" },

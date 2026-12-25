@@ -10,7 +10,7 @@ import { ADMIN_SECTIONS, sectionById, sectionGroupId } from "./sections";
 const all = (items: readonly NavItem[]): NavItem[] =>
   items.flatMap((item) => [item, ...all(item.children ?? [])]);
 
-it("gives the legal entry the legalReview alert, Operations the jobsAttention alert, and no other entry an alert", () => {
+it("gives the legal entry the legalReview alert, Operations the jobsAttention alert, Support the casesOverdue alert, and no other entry an alert uf:A43.2", () => {
   const items = all(ADMIN_NAV_ITEMS);
   expect(items.filter((item) => item.path === "/admin/legal").map((item) => item.alert)).toEqual([
     "legalReview",
@@ -18,22 +18,26 @@ it("gives the legal entry the legalReview alert, Operations the jobsAttention al
   expect(
     items.filter((item) => item.path === "/admin/operations").map((item) => item.alert),
   ).toEqual(["jobsAttention"]);
+  expect(items.filter((item) => item.path === "/admin/inbox").map((item) => item.alert)).toEqual([
+    "casesOverdue",
+  ]);
   expect(
     items
       .filter((item) => item.alert !== undefined)
       .map((item) => item.path)
       .sort(),
-  ).toEqual(["/admin/legal", "/admin/operations"]);
+  ).toEqual(["/admin/inbox", "/admin/legal", "/admin/operations"]);
 });
 
 it("keeps the legal review mark under the admin legal query key", () => {
   expect(LEGAL_REVIEW_OVERDUE_KEY.slice(0, ADMIN_LEGAL_KEY.length)).toEqual([...ADMIN_LEGAL_KEY]);
 });
 
-it("AMR-1 the menu follows the flow of the work: Notifications first, nine groups in order, each child in order, Admin settings last (admin menu by relation; LS3B, DEC-702)", () => {
+it("AMR-1 the menu follows the flow of the work: Notifications first, ten groups in order (the Inbox right after Listings), each child in order, Admin settings last (admin menu by relation; LS3B, DEC-702; lovable-lx2 part 2a) uf:A43.1", () => {
   expect(ADMIN_NAV_ITEMS.map((item) => item.id)).toEqual([
     "ad-safetyNotices",
     "ad-group-listings",
+    "ad-group-inbox",
     "ad-group-services",
     "ad-group-people",
     "ad-group-categories",
@@ -46,6 +50,13 @@ it("AMR-1 the menu follows the flow of the work: Notifications first, nine group
   expect(ADMIN_NAV_ITEMS.map((item) => item.children?.map((child) => child.path))).toEqual([
     undefined,
     ["/admin/listings", "/admin/screening"],
+    [
+      "/admin/inbox",
+      "/admin/inbox/reports",
+      "/admin/inbox/decisions",
+      "/admin/inbox/conversations",
+      "/admin/inbox/answers",
+    ],
     [
       "/admin/safety",
       "/admin/safety/exceptions",

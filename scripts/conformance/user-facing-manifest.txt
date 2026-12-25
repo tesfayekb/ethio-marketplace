@@ -77,7 +77,7 @@ S2.25 | - | A signed-in tap on Show contact asks `listing_messaging` by the ad's
 S2.26 | - | The sheet "Message the seller" `message-sheet` (a Sheet on a phone, a Dialog from 768 px): its title and description at once, waiting for its words (a failed download of them says so with Refresh), the first-message notice, three starters with their line, the empty box and Send; closed and opened again, the typed words are still there
 S2.27 | - | A starter (`message-starter-still_available`, `-is_negotiable`, `-where_is_it`) fills the box and sends nothing; sent unchanged it carries `starter`, edited it does not
 S2.28 | - | Sent, in the box's place `message-sheet-sent`: delivered, pending and hidden (with the policy's name, or `standing.reason.general`), each with Open conversation, kept when the sheet is closed and opened again; a double tap on Send sends once
-S2.29 | - | Each refused send from the sheet: its sentence, the words kept, one next step (Notifications, Set a public name, All messages, Close for an ad that is gone or takes no message, Try again for the dial, a pause and a failure; none beside Send for a text rule; an owed acceptance goes to its screen)
+S2.29 | - | Each refused send from the sheet: its sentence, the words kept, one next step (Open account, Set a public name, All messages, Close for an ad that is gone or takes no message, Try again for the dial, a pause and a failure; none beside Send for a text rule; an owed acceptance goes to its screen)
 S2.30 | - | A conversation about this ad already exists `message-sheet-already`: its line and Open conversation, no starters and no box
 S2.31 | - | Other ways to reach the seller `message-sheet-others`: Show contacts lists the seller's channels by the block's own list, or says the seller shows none; each refusal of the reveal through the one reader, `contactHeld` with its link to /account, in the sheet and in the block
 S2.32 | - | An ad whose seller shows no channel (DEC-721): the block says `adPage.contact.messagesOnly` and offers `listing-contact-message` "Message seller" in place of Show contact; the tap asks `listing_messaging` and reveals nothing: open, the sheet, whose Other ways says the seller shows none with no Show contacts; not open, `adPage.contact.sellerClosed` "You can't message this seller right now." in the button's place (the market's messages off is `adPage.contact.messagesNotOn`, S2.38); a failed ask (logged), the contact family's "could not be loaded"
@@ -91,7 +91,7 @@ S2.39 | - | `messaging` true and the seller takes no message now (`closed`): wit
 S2.40 | - | The sheet's away line `message-sheet-away` (`messages.sheet.away`), with the day, above the box; none without `away_until`; the box still sends
 S2.41 | - | Under the sheet's box, one choice `message-ask-choice` "Who sees this?": Private message with `messages.ask.privateHelp` (chosen at first) and Public question with `messages.ask.publicHelp`; public keeps the words typed, a starter only fills the box, the instant-answer line is not drawn and no `starter` is sent
 S2.42 | - | The public form: the card `ask-preview` "How it will look" with the person's public name (`my_seller_line`'s alias, asked once when Public question is chosen; no name when it is not known or its read failed), the words typed drawn as text and the answer's place, the line `message-ask-no-contacts`, and the button "Ask in public" (`listing_question_ask` by the ad's public id), the box named "Your question" above it; sent, `message-sheet-asked` with Close, until the page opens the sheet again; a double tap asks once
-S2.43 | - | Each refused question (ASK_REFUSALS): its sentence, the words kept, one next step (Close for the caller's own ad, a seller or a shop that takes no message and an ad that is gone; Notifications; Set public name; All messages; Try again; an owed acceptance goes to the acceptance screen); the refusal leaves when Private message is chosen
+S2.43 | - | Each refused question (ASK_REFUSALS): its sentence, the words kept, one next step (Close for the caller's own ad, a seller or a shop that takes no message and an ad that is gone; Open account; Set public name; All messages; Try again; an owed acceptance goes to the acceptance screen); the refusal leaves when Private message is chosen
 S2.44 | - | A conversation already there: its line and Open conversation, and under them `message-sheet-ask-public` "Public question", which opens the public form alone (the box, the card, Ask in public; no choice)
 S2.45 | - | Questions and answers under the ad `listing-questions` (`listing_questions` by the public id, 5 at a time, newest first): nothing drawn for no pair and for an ad that is not live; each pair the question, "Seller's answer" with the answer and its day, as text; Show more questions `listing-questions-more` while the door says more (a failed further page says so with Retry in the button's place); the asker's name before the question when the row carries it; a failed read `listing-questions-failed` with Retry; read only when its place `listing-questions-anchor` nears the screen, and afresh for each ad
 S2.46 | - | Ask seller `listing-questions-ask` at the section's end: signed in, not the owner, messages not off; its tap asks `listing_messaging` once unless the sheet already knows, and open it opens the sheet with Public question chosen (with a conversation already there or a message already sent, the public form alone), and Show contact after it opens a private message; a seller who takes no message (`adPage.contact.sellerClosed`) and a failed ask (`adPage.contact.failed`) are said beside the button, the caller's own ad (`messages.refused.ownListing`) in its place
@@ -159,7 +159,7 @@ screen S6e | - | 6e Bottom bar, on-demand notice, footer
 S6e.1 | PW-15,SP-8 | Bottom bar (`shell.panelLabel`), bottom-bar.tsx:106-173; phones only
 S6e.2 | PS-5 | Bottom Sign in → `/auth` (:160-161)
 S6e.3 | ODE-1,SBE-6 | On-demand notice `common.loadFailed` with Refresh `common.refreshPage` "Refresh page" / "ገጹን ያድሱ" (en:39-41, am:37-38) and Close `common.close`; on-demand-notice.tsx:37-60
-S6e.4 | - | Footer: Terms `footer.terms` → /terms, Privacy `footer.privacy` → /privacy (app-footer.tsx:9-11); About `footer.about`, Contact, Safety drawn as text (:82); copyright `footer.rights` (:94)
+S6e.4 | - | Footer: Terms `footer.terms` → /terms, Privacy `footer.privacy` → /privacy and Contact `footer.contact` → /contact (`footer-contact`; lovable-lx2 part 2b) (app-footer.tsx, `ROUTED`); About `footer.about` and Safety drawn as text; copyright `footer.rights`
 S6e.5 | UFP-35,FTC-1 | Footer: Why ads are refused `footer.whyRefused` → /why-refused (app-footer.tsx, `ROUTED`), in Help after Safety
 S6e.6 | - | Bottom bar Account dot `bottom-bar-account-dot` while the member's unseen count is above 0; hidden from assistive reading
 screen S7 | /post /post/$listingId | Screen 7 — the wizard frame (every step)
@@ -284,7 +284,7 @@ S7s8.3 | DLG-E8,PP-22 | Preview as buyer `post.review.previewAsBuyer` (en-member
 S7s8.4 | - | Active window and take-down switch `post.review.takeDownSwitch` "Take it down on a date" (en-member:527, am-member:504), :754-802
 S7s8.5 | LGC-1 | Statement `post.review.statement` (en-member:524), :898-899; certification tick
 S7s8.6 | LGC-1,PW-123 | Publish `post.review.publish` "Publish" / "አውጣ", busy `post.review.publishing` (en-member:505-506, am-member:484-485), :904-944
-S7s8.7 | - | Refusals `post-review-refusal` + fix button `post-review-fix` (:835-848)
+S7s8.7 | - | Refusals `post-review-refusal` + fix button `post-review-fix` (:835-848); a postingHeld refusal says why (or when it ends) with Open account to /account, no Try again
 S7s8.8 | - | Unreachable `post-review-failed` (:824-825)
 S7s8.9 | - | Acceptance asked mid-publish (`acceptanceRequired`)
 S7s8.10 | LGC-1,PS-1,PW-123 | Success: in review `post.review.reviewBody` (:484-489); share (checking / wait, :492-527); My listings `nav.myListings`, Home (:539-550)
@@ -299,7 +299,7 @@ S8.5 | - | Failed `myListings.loadError` "Your listings could not be loaded." + 
 S8.6 | LVP-1,MLA-14,MLP-6,MLP-8 | Row ⋯: Edit `myListings.edit` (:499), Open `myListings.open` (:530), Share `adPage.share.open` (:542), Promote `myListings.action.promote` "Promote ad" (:559), Post similar `myListings.action.copy` (:569), Delete `myListings.action.delete` (:518), and the state actions (reserve, sold, close, reopen, renew, resume) via `take(action)` (:553)
 S8.7 | MLA-5,MLA-7 | Confirm `my-listings-confirm` with Cancel / Yes (:875-896)
 S8.8 | MLP-7 | Bulk actions (`my-listings-bulk-*`, :660, :825), from tablet width
-S8.9 | - | Action refusals in the seller family (above)
+S8.9 | - | Action refusals in the seller family (above); a postingHeld refusal says why (or when it ends) with Open account to /account, no Try again
 S8.10 | - | Pager (DataTable keyset)
 S8.11 | - | Amharic; 768
 screen S9 | /my-listings/$listingId | Screen 9 — one ad: `src/routes/my-listings_.$listingId.tsx` (45 lines) → my-listing-page.tsx (875 lines)
@@ -308,7 +308,7 @@ S9.2 | - | Loading / error `myListings.ad.loadError` "This ad could not be loade
 S9.3 | MLA-3 | Open public page `myListings.ad.openPublic` (:475-478)
 S9.4 | MLA-13,MLA-6 | Edit (:499-506) / Continue on a draft `myListings.continue` (:515-517)
 S9.5 | FSL-3,MLA-12,MLA-3,MLA-4,MLA-5,MLA-6,MLA-7,MLA-9 | State actions (reserve, sold, close, reopen, renew, resume, delete) in the action bar (:467-575)
-S9.6 | LDR-2,LVP-1,LVP-2,LVP-5 | Promote `myListings.action.promote` (:548-553) → promote-sheet.tsx: level and reach choices
+S9.6 | LDR-2,LVP-1,LVP-2,LVP-5 | Promote `myListings.action.promote` (:548-553) → promote-sheet.tsx: level and reach choices; a postingHeld refusal says why (or when it ends) with Open account to /account, no Try again
 S9.7 | - | Post similar (:562-567)
 S9.8 | MLP-8 | Share (row ⋯ / share sheet)
 S9.9 | MLA-11 | Problem line `my-listing-problem` (:587); paused help `myListings.pausedHelp` (:615-616); in review `myListings.ad.waiting` (en-base:121)
@@ -363,6 +363,11 @@ S11.9 | - | Amharic; 360 / 768 / 1280
 S11.10 | - | The standing card `account-standing-card` ("Your account standing", `my_standing`), right under the profile card: loading; no live strike, `standing.clear`; each strike's row (its track, its policy's name `screening.policy.<code>` or `standing.reason.general`, its date); each track's limit end; the freeze; a failed read with its failure notice and Retry; 360 / 768 / 1280
 S11.11 | - | The appeal of a Messages strike that is not severe (`appeal_strike`): the dialog with the strike's rule, its sentence box (at most 500 characters), sending, sent ("Appeal sent" in the dialog and on the row, for the visit), and each refusal with one next step (the five that end the appeal with Close, which reads the standing again; a refused sentence with the box; a failure with Retry); a Posting strike's row links to /my-listings (`standing.adAppeal`, or `standing.adInMyListings` once its appeal is set, S11.12); a severe strike offers neither
 S11.12 | - | A strike whose `appeal` is set `account-standing-appeal-state`: open ("Appeal sent") and upheld (`standing.appeal.upheld`), on both tracks, with no Appeal button; a Posting strike's link then reads "See the ad in My listings"; a state the card does not know draws no line and no button
+S11.13 | - | A paused account (lovable-lx2 part 2b; `my_standing`'s `minor`): the section `account-paused` "Your account is paused", first on Account above every other section and nowhere else: the rule in one sentence with no number, "This is what we read:" with the person's own quoted words as plain text `account-paused-quote`, who decided (`ai` "An automatic check decided this.", `person` "Our staff decided this."), and what still works; nothing for a person who is not paused; while the pause stands the standing card says no freeze, and with nothing else to say is not drawn
+S11.14 | - | The appeal, once: Appeal opens a dialog fetched on demand; the one composer box "Is this wrong? Tell us in your own words." of 10 to 500 characters with the last day `account-paused-last-day` and Send my appeal (`minor_appeal_open`); shorter (once Send is pressed) and longer are the box's own refusal `message-too-long` "Write 10 to 500 characters." and nothing is sent
+S11.15 | - | Each appeal state `account-paused-appeal-state`, with no box: `reading` "We are reading your appeal.", `person` "A person is reading your appeal. We tell you when it is decided.", `kept` "Your appeal was read and the pause stays."; a sent appeal says the door's answer at once, a double tap sends once, and the standing reads again
+S11.16 | - | Not appealed and past the last day `account-paused-over`: "The time to appeal has passed." with Contact us to /contact, and no box
+S11.17 | - | Each refusal of the appeal (MINOR_APPEAL_REFUSALS): `alreadyAppealed`, `notRefused` and `appealWindowClosed` read the standing again and the section draws what is true; a statement the door refuses is mended in the box; a call that did not arrive keeps the words with Try again
 screen S12 | /account/saved | Screen 12 — Saved: `src/routes/account_.saved.tsx` (29 lines, `requireSignedIn` :9) → saved-page.tsx (155 lines)
 S12.1 | - | Loading / failed `account.saved.failed` "Your saved ads could not be loaded — try again." (en-member:80, am-member:81), :88-93
 S12.2 | SAVED-2 | Empty `account.saved.empty` (en-member:76), :96-97
@@ -463,6 +468,29 @@ S20.2 | WFR-1,WFR-4 | `whyRefused.title`, `whyRefused.intro`; the rules under `w
 S20.3 | WFR-5 | A code with no words: `screening.reason.general` and no fix line; a severe code is never drawn
 S20.4 | WFR-6 | An empty answer `why-refused-empty` says so and keeps the seller's next steps
 S20.5 | WFR-2 | A malformed answer is a failed read, never an empty list
+screen S26 | /contact | Screen 26 — Contact: `src/routes/contact.tsx` (public, indexed, `?about=`) → contact/contact-page.tsx, common-questions.tsx and contact-form.tsx (lovable-lx2 part 2b)
+S26.1 | - | The common questions `contact-questions` first (`help_answers` in the reader's language): each `contact-question` opens in place with its answer as plain text; none: the block is not drawn; a failed read: its line `contact-questions-failed` with Retry, and the form under it stays usable
+S26.2 | - | Write to us, signed in: "What is it about?" `contact-about` with A question or a problem (chosen at first), My personal data and A place is missing; `?about=privacy` and `?about=place` start on their choice; the subject and the message go to `case_open` under one client id; no address is asked; while the session is read the form waits
+S26.3 | - | A place is missing: a country from the site's markets `contact-country` and the place's name `contact-place`, each refused in its own box before any call, sent as the request's facts
+S26.4 | - | Sent `contact-sent`: "Your request was sent. We answer in My requests." with Open my requests to /account/requests, in the form's place
+S26.5 | - | Write to us, signed out: the subject, the message and Your e-mail address `contact-email`, to POST /api/public/contact in the page's language; `sent`: `contact-mail-sent` "We sent a link to {email}. Open it, so that we can answer you."; `notSent`: the words stay in the box with "We kept your message, but the link could not be sent. Try again." and Try again, the same client id; the line `contact-have-account` with Sign in
+S26.6 | - | Each refusal with the words kept: a box's own (the subject, the address, the place, a message over 4,000 characters) before any call, with the box marked; the door's bad value mended in the box; the spent dial saying when; any other failure with Try again under the same client id, a changed letter under its own; a double tap sends once
+S26.7 | - | The ways to the page: the footer's Contact `footer-contact` and the Account panel's Help row `ac-help`, both to /contact; My requests `ac-requests` right after Notifications
+
+screen S27 | /contact/confirm | Screen 27 — the page a confirmation link opens: `src/routes/contact_.confirm.tsx` (not indexed, `?token=`) → contact/contact-confirm-page.tsx (lovable-lx2 part 2b, INC-1734)
+S27.1 | - | Opening the page changes nothing: no call; the token is read once, kept in the page's state and taken out of the address bar; the page carries no link of its own
+S27.2 | - | Confirm `contact-confirm-go` POSTs /api/public/contact/confirm once; after every answer the same sentence `contact-confirm-done` "Thank you. If the link was still good, your address is confirmed and we can answer you."
+S27.3 | - | A call that did not arrive: `contact-confirm-failed` with Try again, which sends the same token
+S27.4 | - | No token: `contact-confirm-none` "This link is not complete. Open the link in our e-mail again.", no button, no call
+
+screen S28 | /account/requests | Screen 28 — My requests: `src/routes/account_.requests.tsx` (`requireSignedIn`, `?r=`) → contact/requests-page.tsx, request-list.tsx, request-view.tsx (lovable-lx2 part 2b)
+S28.1 | - | The list `request-list` (`my_cases`, newest letter first, 20 at a time): each row's subject, its state in the person's words (new and assigned "Waiting for us", waiting "Waiting for you", answered "Answered", closed "Closed"; a state with no word in its plain form), the day and the unread mark `request-row-unread` said in words; a row is the link to its request; empty "You have no requests." with Contact us; a failed read with Retry; Show more
+S28.2 | - | A request (`?r=`, `my_case`): its subject, state and day, a place request's country and place, and the letters in order as plain text under "You", "ethio.com Support" and, for the assistant, "ethio.com Support, automatic answer"; seen is marked once drawn (`case_seen`) and the list reads again; a request that is not there is gone with All requests; a failed read with Retry
+S28.3 | - | Writing again in the one box (`case_reply`): the request reads again and the box empties; a letter sent again unchanged keeps its client id, changed words get their own; each refused letter keeps its words with its sentence and one next step (a bad value mended in the box, a request that is gone to My requests, a letter over 4,000 characters the box's own refusal)
+S28.4 | - | A closed request `request-closed`: "This request is closed. If you write again, we open it again.", with the box
+S28.5 | - | A letter to a request closed long ago opens a new one (`opened`): the page goes to it and says `request-opened` "Your old request was closed long ago, so we opened a new one.", on that request alone, with an empty box
+S28.6 | - | Where a member's notice leads (INC-1746, notice-places.test.ts): `cases.answered` to its request "Open request" (/account/requests?r=); `messages.received_buying` to /account/messages?c= and `messages.received_selling` to /my-listings/messages?c= "Open conversation", never to the ad; `standing.paused`, `standing.limit` and `standing.strike` to /account "Open account", beside the ad's link where there is one; a fact of another shape leads to the place's list
+
 screen S21 | /account/notifications | Screen 21 — Notifications: `src/routes/account_.notifications.tsx` (`requireSignedIn`) → notices/notifications-page.tsx (Stage 2, LS2H Part 2)
 S21.1 | NPS-1,NPS-3 | Loading, the Account panel's rows newest first (`my_panel_notices` for `account`), a failed read with Retry; the Account panel marked seen once (`my_panel_seen`) after the first read that succeeds and never after a failed one, in English and Amharic
 S21.2 | NPS-2 | Empty `notices.empty.account`, which says where the ad notices are
@@ -483,6 +511,7 @@ S22.5 | - | No settings block on the page (INC-1658). Under the list in every st
 S22.6 | NRT-3,NRT-4 | Signed out: the sign-in return to /my-listings/notifications
 S22.7 | - | The link's read (INC-1666): the Seller Centre's link asks the settings door nothing, so it is drawn at once and has no read to fail and no failure line
 S22.8 | - | The notice of a question to answer (`questions.to_answer`): its sentence and `notice-row-place` "See questions", which opens the Questions view (/my-listings/messages?view=questions)
+S22.9 | - | Shop received-message, member-changed and strike notices lead to their shop conversation or page
 screen S23 | /my-listings/settings | Screen 23 — Seller settings: `src/routes/my-listings_.settings.tsx` (`requireSignedIn`) → notices/seller-settings-page.tsx (LS3B, INC-1658, DEC-702)
 S23.1 | - | Signed out: the sign-in return to /my-listings/settings; the page is drawn on the client, with the member strings, and asks not to be indexed
 S23.2 | - | The title "Seller settings" (`settings.seller`), the Guide `sellerSettings-guide`, the trail Home › Seller Centre › Seller settings, and the one current row `rail-item-ml-settings` "Seller settings" (never My listings above it, INC-1661)
@@ -494,6 +523,7 @@ S23.7 | - | The section Saved replies `saved-replies-section` (`my_seller_tools`
 S23.8 | - | The section Away mode `away-section` (`my_seller_tools`), between Notifications and Saved replies: loading, a failed read with Retry, off (`away.off`, Set time away), on with the ads hidden or visible (until when), Change (the form with what is set), I'm back at one tap with its line (`away.welcome` when the ads were hidden, `away.welcomeVisible` when not); an Away whose day has passed reads as off
 S23.9 | - | The Away form `away-form`, arriving when opened in its own surface `away-dialog` (a Sheet on a phone, a Dialog from 768 px): Back on (the shared date control, from tomorrow to day 59, sent as the end of that day in the reader's own time zone), the choice of two with Hide my ads chosen and the line that the ads' days keep running, the answer (empty until a day is chosen, then the default sentence whose date follows the day until the text is edited), Turn on, Cancel
 S23.10 | - | Each refusal of the Away door (`seller_away_set`): the day and the text each under its field, with nothing sent; the door's bad value under the day; `acceptanceRequired` to the acceptance screen; `nothingChanged` on I'm back reads the section again and says nothing; the dial and a failure with Retry
+S23.11 | - | Shop section is drawn only for a returned shop or can_open, and links to /my-listings/shop
 screen S24 | /account/messages | Screen 24 — Messages (Account): `src/routes/account_.messages.tsx` (`requireSignedIn`) → messages/account-messages-page.tsx → messages/messages-page.tsx as buyer (LX1 part 1, INC-1689)
 S24.1 | - | Signed out: the sign-in return to /account/messages; the page is drawn on the client, with the member strings, and asks not to be indexed
 S24.2 | - | Loading, the rows newest message first, and a failed read with the failure notice and Retry
@@ -523,7 +553,15 @@ S25.4 | - | Saved replies beside the seller's composer: the button, the picker's
 S25.5 | - | Two views under the title `messages-views`, each a link: Messages and Questions; the address names Questions (`?view=questions`), and a conversation's address (`?c=`) opens Messages whatever else it says
 S25.6 | - | Questions `seller-questions` (`my_listing_questions`, 20 at a time): loading, a failed read with Retry, empty with `questions.empty` and `questions.emptyHelp`, the rows with the ad's title as the link to the ad, the asker's public name, the question as text and how long ago, and Show more for further pages
 S25.7 | - | Answer `question-row-answer` opens the one composer box with one choice under it, "Who sees the answer?": Public with its line (chosen at first) and Private with its line, and Send answer (`listing_question_answer`); sent in public the list says `questions.sentPublic`, sent in private `questions.sentPrivate` with Open conversation to the conversation the door named; the row leaves the list; a double tap sends once
-S25.8 | - | Each refused answer (ANSWER_REFUSALS): its sentence under the box, the words and the row kept, one next step (All messages, Notifications, Set public name, View ad, Close, Try again; an owed acceptance goes to the acceptance screen); `nothingChanged` and `notYourListing`: the row leaves, the list reads itself again and says the sentence
+S25.8 | - | Each refused answer (ANSWER_REFUSALS): its sentence under the box, the words and the row kept, one next step (All messages, Open account, Set public name, View ad, Close, Try again; an owed acceptance goes to the acceptance screen); `nothingChanged` and `notYourListing`: the row leaves, the list reads itself again and says the sentence
+
+S25.9 | - | Whose messages: no shop, one shop and two choices, own ads for non-owner, address selection
+S25.10 | - | Shop All, Nobody has it and With me filters; empty and failed inbox, Retry and Show more
+S25.11 | - | Shop conversation row with nobody, you or another, and Archived
+S25.12 | - | Our-side messages by another hand and automatic answer are not reportable
+S25.13 | - | Hand-over Take it, another person and Nobody; returned name and refused assignment
+S25.14 | - | Removed while reading: explanation and first available choice
+S25.15 | - | Buyers see only the shop name under the composer when the shop has more than one person
 
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
@@ -565,6 +603,7 @@ A4.12 | - | Edit refused (`PROFILE_EDIT_REFUSALS`, admin-users-service.ts:247-26
 A4.13 | - | Translator block (:370)
 A4.14 | AU-14 | Deactivated staff hold no permission
 A4.15 | - | Amharic; 360 / 768
+A4.16 | - | The link `user-conversations-link` "See conversations" to this person's conversations in the staff Inbox (/admin/inbox/conversations with `?person=`), drawn for a person who may call `admin_conversations` (lovable-lx2 part 2a)
 screen A5 | /admin/listings | Screen A5 — All listings: `src/routes/admin.listings.tsx` → admin-listings/listings-page.tsx (LP)
 A5.1 | AL-10,AL-11,AL-13 | Views all / live / waiting / ended / removed (LP:287-288, :608-619); search (:669-678)
 A5.2 | - | Filters: country, category (multi), seller, level, from / to dates; chips; Columns (LP:175-221, :681-698)
@@ -988,6 +1027,7 @@ A40.2 | SNPG-4 | A person who may not read the staff notices gets no list and no
 A40.3 | SNLS-1,SNLS-2,SNLS-3 | Each row: the sentence as its link to its safety page, the action's word, the date and the unseen dot; Show more; a setting with no word draws the sentence alone
 A40.4 | - | No settings block on the page (INC-1658) and nothing personal in Admin (DEC-702). Under the list in every state of it (rows, empty, failed), the link `notice-settings-link` "Notification settings" to My settings (/settings) at its Notifications section, drawn while the person reads staff notices (`my_notice_prefs` answers `staff` not null), and not while that read is out
 A40.5 | - | The link's read failed (INC-1666): one line with Retry in the link's place (`notice-settings-link-failed`), never a silent gap; Retry reads again and draws the link
+A40.6 | - | A waiting case's row leads to the staff Inbox (lovable-lx2 part 2a, decision H): `staff.support_case`, `staff.privacy_case` and `staff.legal_case` to /admin/inbox with its desk in the address (`?desk=`), `staff.standing_case` to /admin/inbox/reports; their sentences stay
 
 screen A41 | /admin/safety/words | Screen A41 — AI and safety, Second-judge words: `admin.safety_.words.tsx` → admin-safety/words-page.tsx (Stage 2, lane LWORDS)
 A41.1 | WRD-1,WRD-2 | Words tab and section after Policy; loading, a failed or malformed read with Retry, and the empty caption, at 360, 768 and 1280 px
@@ -999,6 +1039,14 @@ A41.6 | WRD-8 | A cancelled second factor sends and says nothing; no second fact
 A41.7 | WRD-9 | No word reaches the console, a toast or a notice; a success line names the action only
 A41.8 | WRD-10 | A viewer without the writer sees the list and the read-only line and no Add, Retire or Bring back; the market list failing draws its line with Retry and keeps All markets
 
+A41.9 | - | Phrases about age: phrase, language, kind, market or Every market and on/off; empty and failed read with Retry
+A41.10 | - | Age phrases absent without permission; no writes when read-only
+A41.11 | - | Add an age phrase with all fields; number place validation sends nothing and success rereads
+A41.12 | - | Edit preserves every stored field, including language, market and disabled state
+A41.13 | - | Refused age-phrase save keeps the phrase and words badValue:form; Cancel closes without another write
+
+A41.14 | - | Age-phrase Columns and page-size controls use the shared table
+
 screen A42 | /admin/notices | Screen A42 — Admin settings, Notification control: `src/routes/admin.notices.tsx` → admin-notices/notice-control-page.tsx (Stage 3, LS3A; DEC-686; LS3B, DEC-702: the first area of Admin settings)
 A42.1 | NCP-1,NCP-2,NCP-3,NCP-4 | The first area of Admin settings (the menu's last row, the group `admin-group-settings`; the trail Home › Admin › Admin settings › Notification control; its address /admin/notices unchanged), shown to a person who may call `admin_notice_matrix`; loading, a failed read said once with Retry, each table's empty line, and no read without the permission, at 360, 768 and 1280 px
 A42.2 | NCP-1,NCP-6,NCP-13 | Channels: each channel's switch, its waiting count and its failed count of the last 24 hours; the switch sits at the start of its cell, under its heading, named by a label drawn for screen readers only (INC-1660), and so does every switch and select of the Notices table
@@ -1008,3 +1056,60 @@ A42.5 | NCP-10,NCP-11 | Each write asks the second factor first; a cancelled sec
 A42.6 | NCP-9 | `nothingChanged` and `notEditable` draw their own words and read the page again; a saved change says Saved
 A42.7 | NCP-5 | A person who may read and not change sees every switch drawn as its state with no control, and the line that says so
 
+screen A43 | /admin/inbox | Screen A43 — Admin, Inbox, Support: `src/routes/admin.inbox.tsx` → admin-inbox/support-page.tsx (lovable-lx2 part 2a): the letters of the three desks
+A43.1 | - | The menu group `admin-group-inbox` "Inbox" right after Listings, its five rows (Support, Reports, AI decisions, Conversations, Approved answers), each shown by its own page's door (Support by any one desk's reader, a row-resource door; its address also declares that door as its act, so a person with no desk is turned away), and the area's link row `inbox-tabs` with the open page's purpose line `inbox-purpose`; the row's last link is Notifications, a link to /admin/safety/notices; one available page draws no row
+A43.2 | - | The menu's mark on Support for late requests (`casesOverdue`, "Late requests wait in the inbox."): raised when `admin_case_counts` answers a late request for any desk, absent when none is late or the person holds no desk's reader (the question is then not asked), failed when the read failed or answered out of shape
+A43.3 | - | The desks a reader may see (from `admin_case_counts`), each with its number open, as the filter Desk kept in the address (`?desk=`); one desk alone draws no choice; no desk says "No desk is open to you." and reads no list; a desk in the address the reader may not see falls to the first
+A43.4 | - | The list `inbox-case-row-<id>` (newest letter first): the subject, the kind's word, the state, the person's language, the owner or "Nobody yet", the due time with "Late" in words once passed, the last letter's time, "Urgent", "Address not confirmed" and the assistant's summary named "AI summary"; the filters State (Open, Closed) and Owner (Everyone, Only mine) kept in the address; Columns; the door's pages one at a time by the table's own Previous and Next (no total, no page number); the empty desk; a failed read with Retry
+A43.5 | - | A case opened in place (`?case=`): the subject, the person's public name with a link to their page in Users for a reader who may open it or a signed-out person's typed address as plain text, the country, the due time, the owner, a place request's place and country; the letters in order by author (Person, Staff with the name, AI assistant, System; a code not known drawn as it came), a staff-only note set apart with "Staff only", a mailed reply's state (Sending, Sent by e-mail, The e-mail could not be sent.); Back returns to the list with its filters; a case that is gone says so; a failed read has Retry
+A43.6 | - | Take it `inbox-case-take` (nobody owns it), Give to… `inbox-case-give` with the desk's staff and Give it, Wait for reply `inbox-case-wait`, and Close request `inbox-case-close` with a note of 1 to 280 characters in its confirm; each runs through the second sign-in and the case reads itself again
+A43.7 | - | The one box `inbox-case-box`: the choice "Answer the person" (chosen at first) or "Staff-only note", the words and Send answer / Save note; a failed send keeps the words and the same client id for the retry, a double tap writes once, a new letter has a new client id
+A43.8 | - | An address not confirmed: no answer is offered, "This person has not confirmed the address yet." and Confirm it myself `inbox-case-confirm-address`, whose confirm says "Do this only if you know the address is theirs." and asks a note; a staff-only note is still written
+A43.9 | - | Each refusal beside its act in its own words: `caseTaken`, `caseClosed` and `nothingChanged` (the case reads itself again), `permissionDenied:staff` "This person can't work this desk in this country.", `addressUnconfirmed`, a note's and a letter's limits; a cancelled second sign-in says nothing
+A43.10 | - | A reader who may not work the case's desk (the row's desk names the resource) sees the case and no act; a closed case says who closed it, when and the note, and offers no act; a person with no desk's reader gets no list and no read
+
+screen A44 | /admin/inbox/reports | Screen A44 — Admin, Inbox, Reports: `src/routes/admin.inbox_.reports.tsx` → admin-inbox/reports-page.tsx (lovable-lx2 part 2a): the standing desk's cases
+A44.1 | - | The list `inbox-report-row-<id>`: the person, what it is about (Repeated breaches, A reported message, Under 18), the reason's word, the state, the due time with "Late", and "Appeal" when an appeal waits; the filters About and State kept in the address; Columns; Previous and Next; empty; a failed read with Retry
+A44.2 | - | A case opened in place (`?case=`), by its kind: the person's public name and standing (each track's breaches, a limit's end, closed for good, Frozen); the breach's rule or the report with the reporter's note as plain text; the message's place with "Open the conversation" `inbox-report-open-conversation` (to Conversations with this case named) for a reader of conversations; for under 18 what the AI answered (its outcome, the quoted words in quotation marks, the reason's word, "This was a trial answer. A person decides."), the pause with who made it and when, and each appeal with the person's own words and its answer
+A44.3 | - | The decision `inbox-report-decide`: one choice by what the case is about (Close {track} for good, Suspend the account, Leave it as it is; Hide the message and count it against the writer, The message is fine; Keep the pause "This is final.", End the pause; Pause the account with the person's own words that show it, Close, no pause), then Confirm decision with a reason of 10 to 280 characters and a confirm that says what happens
+A44.4 | - | `evidenceRequired` "Copy the words exactly as the person wrote them." under the words' box (a blank one is refused before any call); the other refusals in the confirm (`permissionDenied:own`, `caseClosed` and the case reads itself again, the reason's length)
+A44.5 | - | A closed case shows the decision, the note, who and when, and offers no act
+A44.6 | - | A reader who may not decide sees the case and no choice; one who may not read conversations sees the message's place and no link; a person who may not read the reports gets no list and no read
+
+screen A45 | /admin/inbox/decisions | Screen A45 — Admin, Inbox, AI decisions: `src/routes/admin.inbox_.decisions.tsx` → admin-inbox/decisions-page.tsx (lovable-lx2 part 2a, DEC-725)
+A45.1 | - | Three views kept in the address, `inbox-decisions-views`: People, Messages (drawn only for a person `admin_message_decisions` admits; an address that names it then falls to People) and Ads; the filters of People and Messages kept in the address: Against the person (chosen at first) or All; Not checked yet (chosen at first), Checked, All; each view's own name as a heading; Columns; Previous and Next; empty; a failed read with Retry
+A45.2 | - | A People row `inbox-decision-row-<id>`: the public name, the decision in words by its kind and outcome (Paused as under 18, Not under 18, Appeal against the pause: kept, Appeal against the pause: granted, Limited, Frozen, Appeal: the decision stands, Appeal: the decision was changed; a code not known drawn as it came), the quoted words for the two under-18 kinds, the reason's word, when, and the model and the rules' version as the row's details
+A45.3 | - | A Messages row: Hidden or Delivered, the rule's word, the language, when, and "Read the message" (to its conversation, which asks for a reason) for a reader of conversations; no text of a message is in the list
+A45.4 | - | Right decision on a row not checked yet: one tap, no note is sent; the list reads itself again and says "Your check is saved."; drawn for a person who may decide about a person's standing (People) or about screening (Messages)
+A45.5 | - | Wrong, undo it: a reason of 10 to 280 characters and a confirm that says what the undo does for that row (a hidden message is shown, a delivered one hidden, a pause ended, "Not under 18" given to a person, an appeal kept or granted turned round, a limit ended, an appeal of a breach turned round)
+A45.6 | - | A freeze offers no undo: "A severe breach is not undone here. A person's appeal decides it."
+A45.7 | - | `severeStays` and `personDecided` ("A person has decided this already.") close the act and read the list again, as `nothingChanged` does; `permissionDenied:own` "You can't check a decision about yourself." stands in the confirm
+A45.8 | - | A checked row shows "Checked: right" or "Checked: wrong" with the note, and offers no act
+A45.9 | - | Ads leads to the two pages that exist (the decision log and the readings), each a link with its one line, and reads no list
+
+screen A46 | /admin/inbox/conversations | Screen A46 — Admin, Inbox, Conversations: `src/routes/admin.inbox_.conversations.tsx` → admin-inbox/conversations-page.tsx (lovable-lx2 part 2a): the reading door
+A46.1 | - | The list `inbox-conversation-row-<id>`, without any text: the buyer, the seller, the ad with its link, the number of messages, how many are hidden, the last time, "Ended" and "Blocked"; the filter by the ad's public id; one person's conversations by the address (`?person=`) with Show everyone; Columns; Previous and Next; empty; a failed read with Retry
+A46.2 | - | Read it opens the conversation in place (`?c=`) and asks first "Why do you need to read this?" (10 to 280 characters, refused before any call when outside them) with the line "Every opening is written down with your name and this reason." and Open; then the second sign-in; a cancelled one reads nothing and says nothing; a report's case is named in the opening
+A46.3 | - | The text `inbox-conversation-text`, read-only and plain: each message with its side and name, its time, "Automatic message" for an automatic one, "Hidden" with the rule's word, a warning's mark; Show more reads the next page by the same act with the same reason
+A46.4 | - | The text lives in the view alone: no query holds a word of it, and after leaving the view and coming back the question is asked again
+A46.5 | - | For a person who may act: End this conversation ("Neither of them can write in it any more.") and, while a block stands, Lift block ("They can write to each other again."), each with a reason of 10 to 280 characters and a confirm; done, the act is no longer offered
+A46.6 | - | Who opened it `inbox-conversation-openings`, asked for by a tap, for a reader of the audit log alone: the staff member, the reason, when; a failed read has Retry
+A46.7 | - | The refusals: `permissionDenied:own` "You can't decide about your own conversation." and `nothingChanged` in the confirm, a refused opening in its own words with the reason kept; a reader who may see the list and not read is told so and asked no reason
+
+screen A47 | /admin/inbox/answers | Screen A47 — Admin, Inbox, Approved answers: `src/routes/admin.inbox_.answers.tsx` → admin-inbox/answers-page.tsx (lovable-lx2 part 2a)
+A47.1 | - | The list `inbox-answer-row-<key>-<language>`: one row for each question in each language, with its answer, On or Off, and who approved it and when; Columns and the table's footer; empty, a failed read with Retry; a person who may not read the answers gets no list
+A47.2 | - | New answer `inbox-answers-new` (written in English first; the key is made from the question by code and never typed), Add a language (only the site's languages the question lacks), Change answer (every stored field kept), Switch off and Switch on
+A47.3 | - | Delete answer with its confirm: "This removes the question and its answer in every language."
+A47.4 | - | The limits said before any call (a question of 1 to 280 characters that leaves a key, an answer of 1 to 2000); `unknownKey` says the answer is gone and reads the list again; the door's refusal of a save stands in the editor and the typed words stay
+
+
+screen S29 | /my-listings/shop | Shop and its people (lovable-lx2 part 3)
+S29.1 | - | No shop with and without can_open; open a shop and route owed acceptance
+S29.2 | - | Make, copy and replace a one-use code; refused code with Settings
+S29.3 | - | Open, closed and suspended shops and their people; returned roles and rights
+S29.4 | - | Check a code, add a person; retained code on refusal and member two-step words
+S29.5 | - | Close with confirmation and cancellation; reopen
+S29.6 | - | Activity kinds, departed people and unknown kinds; Show more
+S29.7 | - | Managers and agents see no owner actions; messages link and confirmed Leave
+S29.8 | - | Shop family exact refusal words and Settings for two-step requirement
+S29.9 | - | Role change and removal with confirmation; cancellation sends nothing

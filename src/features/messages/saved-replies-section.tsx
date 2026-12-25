@@ -120,18 +120,11 @@ export function SavedRepliesSection() {
           label={t("savedReplies.label")}
           required={true}
           marked={false}
-          refusal={null}
-          hint={
-            tooLong ? (
-              <p
-                role="alert"
-                data-testid="saved-reply-too-long"
-                className="text-sm text-destructive"
-              >
-                {tv("savedReplies.refused.badText", { max: MESSAGE_TEXT_MAX })}
-              </p>
-            ) : null
-          }
+          // INC-1744 — the limit is the box's own refusal.
+          refusal={tooLong ? { field: "text", reason: "badValue" } : null}
+          family={{ words: { badValue: "savedReplies.refused.badText" } }}
+          refusalValues={{ max }}
+          refusalTestId="saved-reply-too-long"
         >
           {(field) => (
             <Textarea

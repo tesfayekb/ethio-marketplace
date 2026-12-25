@@ -74,6 +74,39 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(en["nav.messages"]).toBe("Messages");
   });
 
+  it("PNL-6 My requests is a row of the Account panel right after Notifications, with its page; Help leads to Contact uf:S26.7", () => {
+    const account = PANELS.account.items;
+    const ids = account.map((item) => item.id);
+    expect(ids.indexOf("ac-requests")).toBe(ids.indexOf("ac-notifications") + 1);
+    const requests = account.find((item) => item.id === "ac-requests");
+    expect(requests).toEqual(
+      expect.objectContaining({ labelKey: "nav.requests", path: "/account/requests" }),
+    );
+    expect(requests?.unread).toBeUndefined();
+    expect(requests?.unseen).toBeUndefined();
+    expect(en["nav.requests"]).toBe("My requests");
+    expect(panelRowAt("/account/requests")?.id).toBe("ac-requests");
+    expect(account.find((item) => item.id === "ac-help")).toEqual(
+      expect.objectContaining({ labelKey: "nav.help", path: "/contact" }),
+    );
+    // Contact is a public page: no panel claims it as its own row's page but Account's Help.
+    expect(
+      Object.values(PANELS).flatMap((panel) =>
+        panel.items.filter((item) => item.path === "/contact").map((item) => item.id),
+      ),
+    ).toEqual(["ac-help"]);
+  });
+
+  it("PNL-7 the shop's page has a name in the trail and no row in any menu (lovable-lx2 part 3)", () => {
+    expect(panelRowAt("/my-listings/shop")?.labelKey).toBe("nav.shop");
+    expect(en["nav.shop"]).toBe(en["shop.title"]);
+    expect(
+      Object.values(PANELS).flatMap((panel) =>
+        panel.items.filter((item) => item.path === "/my-listings/shop"),
+      ),
+    ).toEqual([]);
+  });
+
   it("PNL-3 a panel and its notice word map both ways; Marketplace has none", () => {
     expect(noticePanelOf("marketplace")).toBeNull();
     for (const [panel, word] of [

@@ -1,3 +1,4 @@
+import { PostingHeldLink } from "@/features/posting/posting-held-link";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -211,6 +212,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
     setNoticeText(text);
     if (text !== null) setNoticeNonce((n) => n + 1);
   };
+  const [postingHeld, setPostingHeld] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [confirming, setConfirming] = useState<"sell" | "delete" | null>(null);
   // Bundle 22 turn 4 — Renew passes through the publishing statement's confirmation (CertifyConfirm).
@@ -310,12 +312,15 @@ export function MyListingPage({ listingId }: { listingId: string }) {
     setBusy(true);
     setNotice(null);
     setProblem(null);
+    setPostingHeld(false);
     try {
       const outcome = await runAction(ad, action, certification);
       if (!outcome.ok) {
         // Bundle 22 turn 4 — a legal refusal goes through certifyRefusal; the others as before.
-        if (outcome.reason === undefined || !certifyRefusal(outcome.reason, navigate))
+        if (outcome.reason === undefined || !certifyRefusal(outcome.reason, navigate)) {
           setProblem(actionOutcomeText(outcome, t, language));
+          setPostingHeld(outcome.key === "post.refusal.postingHeld");
+        }
       } else if (action === "delete") {
         // Turn 3b (call F) — a deleted ad has no page: back to My listings, read again.
         await reload();
@@ -333,6 +338,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
   /** P-2 (b) — the sheet set a level (c3: or a reach): its end in the sheet's words, the ad read again. */
   const promoted = async (until: string, doneKey: MessageKey) => {
     setProblem(null);
+    setPostingHeld(false);
     setNotice(tv(doneKey, offered({ date: day(until) })));
     await reload();
   };
@@ -343,6 +349,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
     setBusy(true);
     setNotice(null);
     setProblem(null);
+    setPostingHeld(false);
     try {
       const outcome = await copyMyListing(listingId);
       if (outcome.ok) {
@@ -351,6 +358,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
         return;
       }
       setProblem(actionOutcomeText(outcome, t, language));
+      setPostingHeld(outcome.key === "post.refusal.postingHeld");
     } catch {
       setProblem(t("myListings.error.failed"));
     }
@@ -582,6 +590,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
         {problem !== null ? (
           <p role="alert" data-testid="my-listing-problem" className="text-sm text-destructive">
             {problem}
+            <PostingHeldLink held={postingHeld} testid="my-listing-open-account" />
           </p>
         ) : null}
       </div>

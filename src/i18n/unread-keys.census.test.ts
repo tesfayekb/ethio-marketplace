@@ -60,6 +60,8 @@ const FAMILIES: readonly Family[] = [
     builder: "src/features/admin-listings/listing-page.tsx:386",
   },
   { prefix: "legal.kind.", builder: "src/features/admin-listings/listing-page.tsx:1020" },
+  // lovable-lx2 part 2b: the mails' words are read by the server alone (no page downloads them).
+  { prefix: "mail.", builder: "src/server/mail/render.ts:117" },
   {
     prefix: "admin.listings.cert.action.",
     builder: "src/features/admin-listings/listing-page.tsx:1048",

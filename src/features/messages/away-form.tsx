@@ -12,7 +12,7 @@ import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-part
 import { Textarea } from "@/components/ui/textarea";
 import { certifyRefusal } from "@/features/legal/certify-refusal";
 import { useI18n } from "@/i18n";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
 import { refusalCode } from "@/lib/refusal";
 import { cn } from "@/lib/utils";
@@ -128,18 +128,13 @@ export function AwayForm({
               field="until"
               label={t("away.backOn")}
               required={true}
-              refusal={null}
-              hint={
-                (checked && badDay) || doorBadDay ? (
-                  <p
-                    role="alert"
-                    data-testid="away-day-refused"
-                    className="text-sm text-destructive"
-                  >
-                    {tv("away.refused.badDate", { date: lastShown })}
-                  </p>
-                ) : null
+              // INC-1744 — a day out of range is the box's own refusal.
+              refusal={
+                (checked && badDay) || doorBadDay ? { field: "until", reason: "badValue" } : null
               }
+              family={{ words: { badValue: "away.refused.badDate" } }}
+              refusalValues={{ date: lastShown }}
+              refusalTestId="away-day-refused"
             >
               {(field) => (
                 <DateField
@@ -204,18 +199,12 @@ export function AwayForm({
               field="text"
               label={t("away.answer")}
               required={true}
-              refusal={null}
-              hint={
-                (checked || words !== "") && badText ? (
-                  <p
-                    role="alert"
-                    data-testid="away-text-refused"
-                    className="text-sm text-destructive"
-                  >
-                    {tv("away.refused.badText", { max: MESSAGE_TEXT_MAX })}
-                  </p>
-                ) : null
+              refusal={
+                (checked || words !== "") && badText ? { field: "text", reason: "badValue" } : null
               }
+              family={{ words: { badValue: "away.refused.badText" } }}
+              refusalValues={{ max: formatNumber(MESSAGE_TEXT_MAX, language) }}
+              refusalTestId="away-text-refused"
             >
               {(field) => (
                 <Textarea

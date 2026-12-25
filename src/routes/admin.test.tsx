@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { sectionById } from "@/features/admin/sections";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorAsks, doorPermission } from "@/features/permissions/use-may-call";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
@@ -122,7 +122,7 @@ describe("INC-1345 — the staff layout's gate on a failed permission read", () 
   const EDITOR = [{ staticData: { acts: [{ door: "admin_edit_listing" as const }] } }];
 
   it("ADG-5 a page whose declared act the viewer may not call leaves for /admin with the notice and never draws (INC-1363)", () => {
-    state.permissions = ["scratch:admin", doorPermission(sectionById("listings").door)];
+    state.permissions = ["scratch:admin", ...doorAsks(sectionById("listings").door)];
     state.matches = EDITOR;
     const { rerender } = render(<AdminGate />);
     expect(screen.queryByTestId("admin-outlet")).toBeNull();

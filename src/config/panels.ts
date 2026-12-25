@@ -14,6 +14,7 @@ import {
   Home,
   KeyRound,
   LayoutDashboard,
+  LifeBuoy,
   ListChecks,
   MapPin,
   MessageSquare,
@@ -135,6 +136,8 @@ export const PANELS: Record<PanelId, Panel> = {
         path: "/account/notifications",
         unseen: "account",
       },
+      // lovable-lx2 part 2b — the person's own requests to the staff, after Notifications.
+      { id: "ac-requests", labelKey: "nav.requests", icon: LifeBuoy, path: "/account/requests" },
       { id: "ac-addresses", labelKey: "nav.addresses", icon: MapPin },
       { id: "ac-profile", labelKey: "nav.profile", icon: CircleUser },
       // P1-f already owns this surface — link to it, never rebuild it.
@@ -148,7 +151,8 @@ export const PANELS: Record<PanelId, Panel> = {
         hash: "security",
       },
       { id: "ac-settings", labelKey: "settings.navLabel", icon: Settings, path: "/settings" },
-      { id: "ac-help", labelKey: "nav.help", icon: HelpCircle },
+      // lovable-lx2 part 2b — Help leads to Contact: the common questions, then the form.
+      { id: "ac-help", labelKey: "nav.help", icon: HelpCircle, path: "/contact" },
     ],
   },
   admin: {
@@ -170,16 +174,24 @@ export const PANELS: Record<PanelId, Panel> = {
 };
 
 /**
+ * lovable-lx2 part 3 — a panel's fixed page that no menu row opens (a section of another page
+ * leads there): the trail reads its name here, and the menu never draws it.
+ */
+const OFF_MENU_PAGES: readonly NavItem[] = [
+  { id: "ml-shop", labelKey: "nav.shop", path: "/my-listings/shop" },
+];
+
+/**
  * INC-1657 — the row of a panel's own page at this address, or null. A panel row with a path is a
  * fixed page (My listings, Notifications …), so a reader that takes the last part of an address
  * for a row's id (the breadcrumbs' ad crumb under /my-listings/) asks here first: a fixed page is
- * never an id. It reads the panels' top rows, where every such page sits; the census PRW-1 fails
+ * never an id. It reads the panels' top rows and the pages off the menu; the census PRW-1 fails
  * when a fixed route under such a base has no row here.
  */
 export function panelRowAt(pathname: string): NavItem | null {
   for (const panel of Object.values(PANELS))
     for (const item of panel.items) if (item.path === pathname) return item;
-  return null;
+  return OFF_MENU_PAGES.find((page) => page.path === pathname) ?? null;
 }
 
 /**
@@ -200,13 +212,17 @@ export function panelsForUser(auth: PanelAuthContext): Panel[] {
   return panels;
 }
 
+/** No permission asked, the one asked is held, or any one of a list is. */
+function holdsRequired(asked: NavItem["requiredPermission"], held: readonly string[]): boolean {
+  if (asked === undefined || asked === "") return true;
+  return typeof asked === "string" ? held.includes(asked) : asked.some((one) => held.includes(one));
+}
+
 /** Items the user may see: anything gated by a permission they lack is dropped. */
 export function visibleItems(items: readonly NavItem[], auth: PanelAuthContext): NavItem[] {
   return (
     items
-      .filter(
-        (item) => !item.requiredPermission || auth.permissions.includes(item.requiredPermission),
-      )
+      .filter((item) => holdsRequired(item.requiredPermission, auth.permissions))
       .map((item) =>
         item.children ? { ...item, children: visibleItems(item.children, auth) } : item,
       )

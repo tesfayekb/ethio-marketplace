@@ -36,6 +36,14 @@ vi.mock("./messages-service", async (original) => ({
   ...(await original<typeof import("./messages-service")>()),
   ...service,
 }));
+const shopReads = vi.hoisted(() => ({ members: vi.fn() }));
+vi.mock("@/features/shops/shops-service", async (original) => ({
+  ...(await original<typeof import("@/features/shops/shops-service")>()),
+  readShopMembers: shopReads.members,
+}));
+vi.mock("./conversation-assign", () => ({
+  ConversationAssign: () => <div data-testid="assignment-stub" />,
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => phone.value }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
@@ -231,7 +239,7 @@ describe("one conversation (LX1 part 1, INC-1689)", () => {
       "/account/messages",
     ],
     ["conversationNotFound", 404, "failure.gone", "messages.back", "/account/messages"],
-    ["frozen", 422, "messages.refused.frozen", "nav.notifications", "/account/notifications"],
+    ["frozen", 422, "messages.refused.frozen", "notices.link.account", "/account"],
     [
       "messagingClosed",
       422,
@@ -243,8 +251,8 @@ describe("one conversation (LX1 part 1, INC-1689)", () => {
       "messagingLimited",
       422,
       "messages.refused.messagingLimited",
-      "nav.notifications",
-      "/account/notifications",
+      "notices.link.account",
+      "/account",
     ],
     ["noPublicName", 422, "messages.refused.noPublicName", "messages.refused.setName", "/settings"],
   ] as const)(
@@ -694,3 +702,43 @@ describe("the conversation's menu, the warning and the saved replies (LX1 part 3
     );
   });
 });
+
+for (const count of [1, 2])
+  it(`SHP-V1 ${count} people: privacy sentence under the shop composer; no buyer member names uf:S25.15`, async () => {
+    shopReads.members.mockResolvedValue(
+      Array.from({ length: count }, (_, index) => ({
+        member: String(index),
+        name: "Hanna",
+        role: "agent",
+        me: index === 0,
+        since: "2026-12-25",
+      })),
+    );
+    const shop = {
+      id: "s",
+      name: "Mekdes",
+      role: "owner",
+      state: "open",
+      rights: ["messages"],
+      unread: 0,
+    };
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <ConversationView
+          conversation={CONVERSATION_A}
+          head={HEAD}
+          listPath="/my-listings/messages"
+          role="seller"
+          onChanged={onChanged}
+          shop={shop}
+        />
+      </QueryClientProvider>,
+    );
+    await screen.findByRole("textbox");
+    await waitFor(() => expect(shopReads.members).toHaveBeenCalledWith("s"));
+    if (count === 2)
+      expect(await screen.findByTestId("shop-message-privacy")).toHaveTextContent(
+        en["shop.messages.privacy"],
+      );
+    else expect(screen.queryByTestId("shop-message-privacy")).toBeNull();
+  });

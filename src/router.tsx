@@ -17,6 +17,9 @@ export const getRouter = () => {
     context: { queryClient },
     scrollRestoration: true,
     defaultPreloadStaleTime: 0,
+    // INC-1749 — an address that names another thing opens that thing afresh: what was typed for
+    // one person, ad or version never stands on the next one's page.
+    defaultRemountDeps: ({ params }) => params,
     ...(nonce === undefined ? {} : { ssr: { nonce } }),
   });
 

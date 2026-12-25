@@ -14,6 +14,7 @@ import { Route as NameRouteImport } from './routes/$name'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as MyListingsRouteImport } from './routes/my-listings'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PostRouteImport } from './routes/post'
@@ -27,6 +28,7 @@ import { Route as WhyRefusedRouteImport } from './routes/why-refused'
 import { Route as AccountLegalRouteImport } from './routes/account_.legal'
 import { Route as AccountMessagesRouteImport } from './routes/account_.messages'
 import { Route as AccountNotificationsRouteImport } from './routes/account_.notifications'
+import { Route as AccountRequestsRouteImport } from './routes/account_.requests'
 import { Route as AccountSavedRouteImport } from './routes/account_.saved'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
@@ -37,6 +39,7 @@ import { Route as AdminCountriesRouteImport } from './routes/admin.countries'
 import { Route as AdminCoverageRouteImport } from './routes/admin.coverage'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
 import { Route as AdminImagesRouteImport } from './routes/admin.images'
+import { Route as AdminInboxRouteImport } from './routes/admin.inbox'
 import { Route as AdminLegalRouteImport } from './routes/admin.legal'
 import { Route as AdminListingsRouteImport } from './routes/admin.listings'
 import { Route as AdminLocationsRouteImport } from './routes/admin.locations'
@@ -62,6 +65,7 @@ import { Route as ApiTranslateTestRouteImport } from './routes/api/translate-tes
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as AuthResetRouteImport } from './routes/auth_.reset'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
+import { Route as ContactConfirmRouteImport } from './routes/contact_.confirm'
 import { Route as DevPrimitivesRouteImport } from './routes/dev.primitives'
 import { Route as DevStyleRouteImport } from './routes/dev.style'
 import { Route as DevTallRouteImport } from './routes/dev.tall'
@@ -73,10 +77,15 @@ import { Route as MyListingsListingIdRouteImport } from './routes/my-listings_.$
 import { Route as MyListingsMessagesRouteImport } from './routes/my-listings_.messages'
 import { Route as MyListingsNotificationsRouteImport } from './routes/my-listings_.notifications'
 import { Route as MyListingsSettingsRouteImport } from './routes/my-listings_.settings'
+import { Route as MyListingsShopRouteImport } from './routes/my-listings_.shop'
 import { Route as PostListingIdRouteImport } from './routes/post_.$listingId'
 import { Route as AccountLegalVersionIdRouteImport } from './routes/account_.legal_.$versionId'
 import { Route as AdminErrorsGroupRouteImport } from './routes/admin.errors_.$group'
 import { Route as AdminImpersonationSessionIdRouteImport } from './routes/admin.impersonation_.$sessionId'
+import { Route as AdminInboxAnswersRouteImport } from './routes/admin.inbox_.answers'
+import { Route as AdminInboxConversationsRouteImport } from './routes/admin.inbox_.conversations'
+import { Route as AdminInboxDecisionsRouteImport } from './routes/admin.inbox_.decisions'
+import { Route as AdminInboxReportsRouteImport } from './routes/admin.inbox_.reports'
 import { Route as AdminLegalVersionIdRouteImport } from './routes/admin.legal_.$versionId'
 import { Route as AdminLegalEditRouteImport } from './routes/admin.legal_.edit'
 import { Route as AdminListingsListingIdRouteImport } from './routes/admin.listings_.$listingId'
@@ -160,6 +169,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyListingsRoute = MyListingsRouteImport.update({
   id: '/my-listings',
   path: '/my-listings',
@@ -225,6 +239,11 @@ const AccountNotificationsRoute = AccountNotificationsRouteImport.update({
   path: '/account/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AccountRequestsRoute = AccountRequestsRouteImport.update({
+  id: '/account_/requests',
+  path: '/account/requests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AccountSavedRoute = AccountSavedRouteImport.update({
   id: '/account_/saved',
   path: '/account/saved',
@@ -273,6 +292,11 @@ const AdminErrorsRoute = AdminErrorsRouteImport.update({
 const AdminImagesRoute = AdminImagesRouteImport.update({
   id: '/images',
   path: '/images',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInboxRoute = AdminInboxRouteImport.update({
+  id: '/inbox',
+  path: '/inbox',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminLegalRoute = AdminLegalRouteImport.update({
@@ -400,6 +424,11 @@ const CSlugRoute = CSlugRouteImport.update({
   path: '/c/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactConfirmRoute = ContactConfirmRouteImport.update({
+  id: '/contact_/confirm',
+  path: '/contact/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const DevPrimitivesRoute = DevPrimitivesRouteImport.update({
   id: '/dev/primitives',
   path: '/dev/primitives',
@@ -455,6 +484,11 @@ const MyListingsSettingsRoute = MyListingsSettingsRouteImport.update({
   path: '/my-listings/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MyListingsShopRoute = MyListingsShopRouteImport.update({
+  id: '/my-listings_/shop',
+  path: '/my-listings/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PostListingIdRoute = PostListingIdRouteImport.update({
   id: '/post_/$listingId',
   path: '/post/$listingId',
@@ -476,6 +510,26 @@ const AdminImpersonationSessionIdRoute =
     path: '/impersonation/$sessionId',
     getParentRoute: () => AdminRoute,
   } as any)
+const AdminInboxAnswersRoute = AdminInboxAnswersRouteImport.update({
+  id: '/inbox_/answers',
+  path: '/inbox/answers',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInboxConversationsRoute = AdminInboxConversationsRouteImport.update({
+  id: '/inbox_/conversations',
+  path: '/inbox/conversations',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInboxDecisionsRoute = AdminInboxDecisionsRouteImport.update({
+  id: '/inbox_/decisions',
+  path: '/inbox/decisions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInboxReportsRoute = AdminInboxReportsRouteImport.update({
+  id: '/inbox_/reports',
+  path: '/inbox/reports',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminLegalVersionIdRoute = AdminLegalVersionIdRouteImport.update({
   id: '/legal_/$versionId',
   path: '/legal/$versionId',
@@ -776,6 +830,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/my-listings': typeof MyListingsRoute
   '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
@@ -789,6 +844,7 @@ export interface FileRoutesByFullPath {
   '/account/legal': typeof AccountLegalRoute
   '/account/messages': typeof AccountMessagesRoute
   '/account/notifications': typeof AccountNotificationsRoute
+  '/account/requests': typeof AccountRequestsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -798,6 +854,7 @@ export interface FileRoutesByFullPath {
   '/admin/coverage': typeof AdminCoverageRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/images': typeof AdminImagesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/legal': typeof AdminLegalRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
@@ -823,6 +880,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
+  '/contact/confirm': typeof ContactConfirmRoute
   '/dev/primitives': typeof DevPrimitivesRoute
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
@@ -834,11 +892,16 @@ export interface FileRoutesByFullPath {
   '/my-listings/messages': typeof MyListingsMessagesRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
   '/my-listings/settings': typeof MyListingsSettingsRoute
+  '/my-listings/shop': typeof MyListingsShopRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
   '/admin/errors/$group': typeof AdminErrorsGroupRoute
   '/admin/impersonation/$sessionId': typeof AdminImpersonationSessionIdRoute
+  '/admin/inbox/answers': typeof AdminInboxAnswersRoute
+  '/admin/inbox/conversations': typeof AdminInboxConversationsRoute
+  '/admin/inbox/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox/reports': typeof AdminInboxReportsRoute
   '/admin/legal/$versionId': typeof AdminLegalVersionIdRoute
   '/admin/legal/edit': typeof AdminLegalEditRoute
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
@@ -902,6 +965,7 @@ export interface FileRoutesByTo {
   '/$name': typeof NameRoute
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/my-listings': typeof MyListingsRoute
   '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
@@ -915,6 +979,7 @@ export interface FileRoutesByTo {
   '/account/legal': typeof AccountLegalRoute
   '/account/messages': typeof AccountMessagesRoute
   '/account/notifications': typeof AccountNotificationsRoute
+  '/account/requests': typeof AccountRequestsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -924,6 +989,7 @@ export interface FileRoutesByTo {
   '/admin/coverage': typeof AdminCoverageRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/images': typeof AdminImagesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/legal': typeof AdminLegalRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
@@ -949,6 +1015,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
+  '/contact/confirm': typeof ContactConfirmRoute
   '/dev/primitives': typeof DevPrimitivesRoute
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
@@ -960,11 +1027,16 @@ export interface FileRoutesByTo {
   '/my-listings/messages': typeof MyListingsMessagesRoute
   '/my-listings/notifications': typeof MyListingsNotificationsRoute
   '/my-listings/settings': typeof MyListingsSettingsRoute
+  '/my-listings/shop': typeof MyListingsShopRoute
   '/post/$listingId': typeof PostListingIdRoute
   '/admin': typeof AdminIndexRoute
   '/account/legal/$versionId': typeof AccountLegalVersionIdRoute
   '/admin/errors/$group': typeof AdminErrorsGroupRoute
   '/admin/impersonation/$sessionId': typeof AdminImpersonationSessionIdRoute
+  '/admin/inbox/answers': typeof AdminInboxAnswersRoute
+  '/admin/inbox/conversations': typeof AdminInboxConversationsRoute
+  '/admin/inbox/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox/reports': typeof AdminInboxReportsRoute
   '/admin/legal/$versionId': typeof AdminLegalVersionIdRoute
   '/admin/legal/edit': typeof AdminLegalEditRoute
   '/admin/listings/$listingId': typeof AdminListingsListingIdRoute
@@ -1030,6 +1102,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/my-listings': typeof MyListingsRoute
   '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
@@ -1043,6 +1116,7 @@ export interface FileRoutesById {
   '/account_/legal': typeof AccountLegalRoute
   '/account_/messages': typeof AccountMessagesRoute
   '/account_/notifications': typeof AccountNotificationsRoute
+  '/account_/requests': typeof AccountRequestsRoute
   '/account_/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -1052,6 +1126,7 @@ export interface FileRoutesById {
   '/admin/coverage': typeof AdminCoverageRoute
   '/admin/errors': typeof AdminErrorsRoute
   '/admin/images': typeof AdminImagesRoute
+  '/admin/inbox': typeof AdminInboxRoute
   '/admin/legal': typeof AdminLegalRoute
   '/admin/listings': typeof AdminListingsRoute
   '/admin/locations': typeof AdminLocationsRoute
@@ -1077,6 +1152,7 @@ export interface FileRoutesById {
   '/auth_/callback': typeof AuthCallbackRoute
   '/auth_/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
+  '/contact_/confirm': typeof ContactConfirmRoute
   '/dev/primitives': typeof DevPrimitivesRoute
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
@@ -1088,11 +1164,16 @@ export interface FileRoutesById {
   '/my-listings_/messages': typeof MyListingsMessagesRoute
   '/my-listings_/notifications': typeof MyListingsNotificationsRoute
   '/my-listings_/settings': typeof MyListingsSettingsRoute
+  '/my-listings_/shop': typeof MyListingsShopRoute
   '/post_/$listingId': typeof PostListingIdRoute
   '/admin/': typeof AdminIndexRoute
   '/account_/legal_/$versionId': typeof AccountLegalVersionIdRoute
   '/admin/errors_/$group': typeof AdminErrorsGroupRoute
   '/admin/impersonation_/$sessionId': typeof AdminImpersonationSessionIdRoute
+  '/admin/inbox_/answers': typeof AdminInboxAnswersRoute
+  '/admin/inbox_/conversations': typeof AdminInboxConversationsRoute
+  '/admin/inbox_/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox_/reports': typeof AdminInboxReportsRoute
   '/admin/legal_/$versionId': typeof AdminLegalVersionIdRoute
   '/admin/legal_/edit': typeof AdminLegalEditRoute
   '/admin/listings_/$listingId': typeof AdminListingsListingIdRoute
@@ -1159,6 +1240,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/contact'
     | '/my-listings'
     | '/offline'
     | '/post'
@@ -1172,6 +1254,7 @@ export interface FileRouteTypes {
     | '/account/legal'
     | '/account/messages'
     | '/account/notifications'
+    | '/account/requests'
     | '/account/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1181,6 +1264,7 @@ export interface FileRouteTypes {
     | '/admin/coverage'
     | '/admin/errors'
     | '/admin/images'
+    | '/admin/inbox'
     | '/admin/legal'
     | '/admin/listings'
     | '/admin/locations'
@@ -1206,6 +1290,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/reset'
     | '/c/$slug'
+    | '/contact/confirm'
     | '/dev/primitives'
     | '/dev/style'
     | '/dev/tall'
@@ -1217,11 +1302,16 @@ export interface FileRouteTypes {
     | '/my-listings/messages'
     | '/my-listings/notifications'
     | '/my-listings/settings'
+    | '/my-listings/shop'
     | '/post/$listingId'
     | '/admin/'
     | '/account/legal/$versionId'
     | '/admin/errors/$group'
     | '/admin/impersonation/$sessionId'
+    | '/admin/inbox/answers'
+    | '/admin/inbox/conversations'
+    | '/admin/inbox/decisions'
+    | '/admin/inbox/reports'
     | '/admin/legal/$versionId'
     | '/admin/legal/edit'
     | '/admin/listings/$listingId'
@@ -1285,6 +1375,7 @@ export interface FileRouteTypes {
     | '/$name'
     | '/account'
     | '/auth'
+    | '/contact'
     | '/my-listings'
     | '/offline'
     | '/post'
@@ -1298,6 +1389,7 @@ export interface FileRouteTypes {
     | '/account/legal'
     | '/account/messages'
     | '/account/notifications'
+    | '/account/requests'
     | '/account/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1307,6 +1399,7 @@ export interface FileRouteTypes {
     | '/admin/coverage'
     | '/admin/errors'
     | '/admin/images'
+    | '/admin/inbox'
     | '/admin/legal'
     | '/admin/listings'
     | '/admin/locations'
@@ -1332,6 +1425,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/reset'
     | '/c/$slug'
+    | '/contact/confirm'
     | '/dev/primitives'
     | '/dev/style'
     | '/dev/tall'
@@ -1343,11 +1437,16 @@ export interface FileRouteTypes {
     | '/my-listings/messages'
     | '/my-listings/notifications'
     | '/my-listings/settings'
+    | '/my-listings/shop'
     | '/post/$listingId'
     | '/admin'
     | '/account/legal/$versionId'
     | '/admin/errors/$group'
     | '/admin/impersonation/$sessionId'
+    | '/admin/inbox/answers'
+    | '/admin/inbox/conversations'
+    | '/admin/inbox/decisions'
+    | '/admin/inbox/reports'
     | '/admin/legal/$versionId'
     | '/admin/legal/edit'
     | '/admin/listings/$listingId'
@@ -1412,6 +1511,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/contact'
     | '/my-listings'
     | '/offline'
     | '/post'
@@ -1425,6 +1525,7 @@ export interface FileRouteTypes {
     | '/account_/legal'
     | '/account_/messages'
     | '/account_/notifications'
+    | '/account_/requests'
     | '/account_/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1434,6 +1535,7 @@ export interface FileRouteTypes {
     | '/admin/coverage'
     | '/admin/errors'
     | '/admin/images'
+    | '/admin/inbox'
     | '/admin/legal'
     | '/admin/listings'
     | '/admin/locations'
@@ -1459,6 +1561,7 @@ export interface FileRouteTypes {
     | '/auth_/callback'
     | '/auth_/reset'
     | '/c/$slug'
+    | '/contact_/confirm'
     | '/dev/primitives'
     | '/dev/style'
     | '/dev/tall'
@@ -1470,11 +1573,16 @@ export interface FileRouteTypes {
     | '/my-listings_/messages'
     | '/my-listings_/notifications'
     | '/my-listings_/settings'
+    | '/my-listings_/shop'
     | '/post_/$listingId'
     | '/admin/'
     | '/account_/legal_/$versionId'
     | '/admin/errors_/$group'
     | '/admin/impersonation_/$sessionId'
+    | '/admin/inbox_/answers'
+    | '/admin/inbox_/conversations'
+    | '/admin/inbox_/decisions'
+    | '/admin/inbox_/reports'
     | '/admin/legal_/$versionId'
     | '/admin/legal_/edit'
     | '/admin/listings_/$listingId'
@@ -1540,6 +1648,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
   MyListingsRoute: typeof MyListingsRoute
   OfflineRoute: typeof OfflineRoute
   PostRoute: typeof PostRoute
@@ -1553,6 +1662,7 @@ export interface RootRouteChildren {
   AccountLegalRoute: typeof AccountLegalRoute
   AccountMessagesRoute: typeof AccountMessagesRoute
   AccountNotificationsRoute: typeof AccountNotificationsRoute
+  AccountRequestsRoute: typeof AccountRequestsRoute
   AccountSavedRoute: typeof AccountSavedRoute
   ApiErrorReportsRoute: typeof ApiErrorReportsRoute
   ApiFeedRoute: typeof ApiFeedRouteWithChildren
@@ -1565,6 +1675,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthResetRoute: typeof AuthResetRoute
   CSlugRoute: typeof CSlugRoute
+  ContactConfirmRoute: typeof ContactConfirmRoute
   DevPrimitivesRoute: typeof DevPrimitivesRoute
   DevStyleRoute: typeof DevStyleRoute
   DevTallRoute: typeof DevTallRoute
@@ -1576,6 +1687,7 @@ export interface RootRouteChildren {
   MyListingsMessagesRoute: typeof MyListingsMessagesRoute
   MyListingsNotificationsRoute: typeof MyListingsNotificationsRoute
   MyListingsSettingsRoute: typeof MyListingsSettingsRoute
+  MyListingsShopRoute: typeof MyListingsShopRoute
   PostListingIdRoute: typeof PostListingIdRoute
   AccountLegalVersionIdRoute: typeof AccountLegalVersionIdRoute
   ApiCatalogFindRoute: typeof ApiCatalogFindRoute
@@ -1649,6 +1761,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-listings': {
@@ -1742,6 +1861,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AccountNotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/account_/requests': {
+      id: '/account_/requests'
+      path: '/account/requests'
+      fullPath: '/account/requests'
+      preLoaderRoute: typeof AccountRequestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/account_/saved': {
       id: '/account_/saved'
       path: '/account/saved'
@@ -1810,6 +1936,13 @@ declare module '@tanstack/react-router' {
       path: '/images'
       fullPath: '/admin/images'
       preLoaderRoute: typeof AdminImagesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inbox': {
+      id: '/admin/inbox'
+      path: '/inbox'
+      fullPath: '/admin/inbox'
+      preLoaderRoute: typeof AdminInboxRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/legal': {
@@ -1987,6 +2120,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/contact_/confirm': {
+      id: '/contact_/confirm'
+      path: '/contact/confirm'
+      fullPath: '/contact/confirm'
+      preLoaderRoute: typeof ContactConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/dev/primitives': {
       id: '/dev/primitives'
       path: '/dev/primitives'
@@ -2064,6 +2204,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof MyListingsSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/my-listings_/shop': {
+      id: '/my-listings_/shop'
+      path: '/my-listings/shop'
+      fullPath: '/my-listings/shop'
+      preLoaderRoute: typeof MyListingsShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/post_/$listingId': {
       id: '/post_/$listingId'
       path: '/post/$listingId'
@@ -2090,6 +2237,34 @@ declare module '@tanstack/react-router' {
       path: '/impersonation/$sessionId'
       fullPath: '/admin/impersonation/$sessionId'
       preLoaderRoute: typeof AdminImpersonationSessionIdRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inbox_/answers': {
+      id: '/admin/inbox_/answers'
+      path: '/inbox/answers'
+      fullPath: '/admin/inbox/answers'
+      preLoaderRoute: typeof AdminInboxAnswersRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inbox_/conversations': {
+      id: '/admin/inbox_/conversations'
+      path: '/inbox/conversations'
+      fullPath: '/admin/inbox/conversations'
+      preLoaderRoute: typeof AdminInboxConversationsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inbox_/decisions': {
+      id: '/admin/inbox_/decisions'
+      path: '/inbox/decisions'
+      fullPath: '/admin/inbox/decisions'
+      preLoaderRoute: typeof AdminInboxDecisionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inbox_/reports': {
+      id: '/admin/inbox_/reports'
+      path: '/inbox/reports'
+      fullPath: '/admin/inbox/reports'
+      preLoaderRoute: typeof AdminInboxReportsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/legal_/$versionId': {
@@ -2503,6 +2678,7 @@ interface AdminRouteChildren {
   AdminCoverageRoute: typeof AdminCoverageRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
   AdminImagesRoute: typeof AdminImagesRoute
+  AdminInboxRoute: typeof AdminInboxRoute
   AdminLegalRoute: typeof AdminLegalRoute
   AdminListingsRoute: typeof AdminListingsRoute
   AdminLocationsRoute: typeof AdminLocationsRoute
@@ -2520,6 +2696,10 @@ interface AdminRouteChildren {
   AdminIndexRoute: typeof AdminIndexRoute
   AdminErrorsGroupRoute: typeof AdminErrorsGroupRoute
   AdminImpersonationSessionIdRoute: typeof AdminImpersonationSessionIdRoute
+  AdminInboxAnswersRoute: typeof AdminInboxAnswersRoute
+  AdminInboxConversationsRoute: typeof AdminInboxConversationsRoute
+  AdminInboxDecisionsRoute: typeof AdminInboxDecisionsRoute
+  AdminInboxReportsRoute: typeof AdminInboxReportsRoute
   AdminLegalVersionIdRoute: typeof AdminLegalVersionIdRoute
   AdminLegalEditRoute: typeof AdminLegalEditRoute
   AdminListingsListingIdRoute: typeof AdminListingsListingIdRoute
@@ -2547,6 +2727,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminCoverageRoute: AdminCoverageRoute,
   AdminErrorsRoute: AdminErrorsRoute,
   AdminImagesRoute: AdminImagesRoute,
+  AdminInboxRoute: AdminInboxRoute,
   AdminLegalRoute: AdminLegalRoute,
   AdminListingsRoute: AdminListingsRoute,
   AdminLocationsRoute: AdminLocationsRoute,
@@ -2564,6 +2745,10 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminIndexRoute: AdminIndexRoute,
   AdminErrorsGroupRoute: AdminErrorsGroupRoute,
   AdminImpersonationSessionIdRoute: AdminImpersonationSessionIdRoute,
+  AdminInboxAnswersRoute: AdminInboxAnswersRoute,
+  AdminInboxConversationsRoute: AdminInboxConversationsRoute,
+  AdminInboxDecisionsRoute: AdminInboxDecisionsRoute,
+  AdminInboxReportsRoute: AdminInboxReportsRoute,
   AdminLegalVersionIdRoute: AdminLegalVersionIdRoute,
   AdminLegalEditRoute: AdminLegalEditRoute,
   AdminListingsListingIdRoute: AdminListingsListingIdRoute,
@@ -2641,6 +2826,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
   MyListingsRoute: MyListingsRoute,
   OfflineRoute: OfflineRoute,
   PostRoute: PostRoute,
@@ -2654,6 +2840,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountLegalRoute: AccountLegalRoute,
   AccountMessagesRoute: AccountMessagesRoute,
   AccountNotificationsRoute: AccountNotificationsRoute,
+  AccountRequestsRoute: AccountRequestsRoute,
   AccountSavedRoute: AccountSavedRoute,
   ApiErrorReportsRoute: ApiErrorReportsRoute,
   ApiFeedRoute: ApiFeedRouteWithChildren,
@@ -2666,6 +2853,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   AuthResetRoute: AuthResetRoute,
   CSlugRoute: CSlugRoute,
+  ContactConfirmRoute: ContactConfirmRoute,
   DevPrimitivesRoute: DevPrimitivesRoute,
   DevStyleRoute: DevStyleRoute,
   DevTallRoute: DevTallRoute,
@@ -2677,6 +2865,7 @@ const rootRouteChildren: RootRouteChildren = {
   MyListingsMessagesRoute: MyListingsMessagesRoute,
   MyListingsNotificationsRoute: MyListingsNotificationsRoute,
   MyListingsSettingsRoute: MyListingsSettingsRoute,
+  MyListingsShopRoute: MyListingsShopRoute,
   PostListingIdRoute: PostListingIdRoute,
   AccountLegalVersionIdRoute: AccountLegalVersionIdRoute,
   ApiCatalogFindRoute: ApiCatalogFindRoute,

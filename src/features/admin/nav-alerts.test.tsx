@@ -8,13 +8,18 @@ import { beforeEach, expect, it, vi } from "vitest";
  * is aal2: at aal1 the question is not asked and nothing is cached as "no alert"; a level that could not be read
  * fails the query; the permission re-read after the factor asks afresh.
  */
-const door = vi.hoisted(() => ({ level: vi.fn(), rpc: vi.fn(), jobs: vi.fn() }));
+const door = vi.hoisted(() => ({ level: vi.fn(), rpc: vi.fn(), jobs: vi.fn(), cases: vi.fn() }));
 vi.mock("@/lib/supabase-door", () => ({
-  rpc: (name: string) => (name === "admin_jobs_health" ? door.jobs() : door.rpc(name)),
+  rpc: (name: string) =>
+    name === "admin_jobs_health"
+      ? door.jobs()
+      : name === "admin_case_counts"
+        ? door.cases()
+        : door.rpc(name),
 }));
 vi.mock("@/features/auth/mfa/session-level", () => ({ readSessionLevel: () => door.level() }));
 
-import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
+import { doorAsks, doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { providerError } from "@/test/provider-errors";
 
 import { useNavAlerts } from "./nav-alerts";
@@ -37,6 +42,7 @@ beforeEach(() => {
   door.level.mockReset();
   door.rpc.mockReset();
   door.jobs.mockReset();
+  door.cases.mockReset();
 });
 
 it("NAV-ALERT-1 asks nothing at aal1, then asks afresh once the session is aal2", async () => {
@@ -177,4 +183,57 @@ it("NAV-ALERT-12 without the door's permission the jobs mark asks nothing", asyn
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(door.jobs).not.toHaveBeenCalled();
   expect(view.result.current.has("jobsAttention")).toBe(false);
+});
+
+// lovable-lx2 part 2a (decision G) — `casesOverdue`: a request of a desk the caller may see is late.
+// Read from the manifest (DPM-7): a test never types a permission.
+const CASES_ASK = doorAsks("admin_cases");
+const SUPPORT_READS = permissionOf({ door: "admin_cases", resource: "support" }) ?? "";
+const desk = (name: string, overdue: number) => ({ desk: name, open: 3, due_today: 1, overdue });
+
+it("NAV-ALERT-13 the late-requests mark is raised when any desk the door answers has a late request, for a holder of any one desk's reader uf:A43.2", async () => {
+  for (const one of CASES_ASK) {
+    door.cases.mockResolvedValue({
+      data: [desk("support", 0), desk("legal", 2)],
+      error: null,
+    });
+    const view = render([one]);
+    await waitFor(() =>
+      expect(view.result.current.get("casesOverdue"), one).toEqual({ state: "raised" }),
+    );
+    view.unmount();
+  }
+});
+
+it("NAV-ALERT-14 no late request is absent, and without a desk's reader the question is not asked uf:A43.2", async () => {
+  door.cases.mockResolvedValue({ data: [desk("support", 0)], error: null });
+  const view = render([SUPPORT_READS]);
+  await waitFor(() => expect(door.cases).toHaveBeenCalledTimes(1));
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(view.result.current.has("casesOverdue")).toBe(false);
+  door.cases.mockClear();
+  // The console's own entry, a desk's work permission and another desk's reader ask nothing.
+  const other = render([
+    doorPermission("admin_case_counts"),
+    ...doorAsks("admin_case_take"),
+    ...doorAsks("admin_standing_cases"),
+  ]);
+  await new Promise((resolve) => setTimeout(resolve, 20));
+  expect(door.cases).not.toHaveBeenCalled();
+  expect(other.result.current.has("casesOverdue")).toBe(false);
+});
+
+it("NAV-ALERT-15 a failed read of the desks' counts, or an answer out of shape, is failed: never absent, never raised uf:A43.2", async () => {
+  door.cases.mockResolvedValue({ data: null, error: providerError("PGRST000") });
+  const failed = render([SUPPORT_READS]);
+  await waitFor(() =>
+    expect(failed.result.current.get("casesOverdue")).toMatchObject({
+      state: "failed",
+      reason: "server",
+    }),
+  );
+  failed.unmount();
+  door.cases.mockResolvedValue({ data: [{ desk: "support", overdue: "2" }], error: null });
+  const malformed = render([SUPPORT_READS]);
+  await waitFor(() => expect(malformed.result.current.get("casesOverdue")?.state).toBe("failed"));
 });

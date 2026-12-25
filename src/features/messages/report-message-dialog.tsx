@@ -237,18 +237,12 @@ export function ReportMessageDialog({
                   field="note"
                   label={t("messages.report.note")}
                   required={false}
-                  refusal={null}
-                  hint={
-                    noteTooLong || noteRefused ? (
-                      <p
-                        role="alert"
-                        data-testid="message-report-note-refused"
-                        className="text-sm text-destructive"
-                      >
-                        {t(REPORT_NOTE_REFUSAL)}
-                      </p>
-                    ) : null
+                  // INC-1744 — the note's limit is the box's own refusal.
+                  refusal={
+                    noteTooLong || noteRefused ? { field: "note", reason: "badValue" } : null
                   }
+                  family={{ words: { badValue: REPORT_NOTE_REFUSAL } }}
+                  refusalTestId="message-report-note-refused"
                 >
                   {(field) => (
                     <Textarea

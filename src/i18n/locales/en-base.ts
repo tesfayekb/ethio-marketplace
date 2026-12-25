@@ -357,6 +357,8 @@ export const enBase = {
   "nav.saved": "Saved",
   "nav.activity": "My activity",
   "nav.notifications": "Notifications",
+  "nav.requests": "My requests",
+  "nav.shop": "Shop",
   "nav.addresses": "Addresses",
   "nav.profile": "Profile",
   "nav.signInSecurity": "Sign-in and security",
@@ -645,6 +647,8 @@ export const enBase = {
   "post.refusal.residencyUnknown":
     "We could not tell which country you are posting from. Please try again.",
   "post.refusal.coverageExceedsReach": "That is more places than this ad's reach allows.",
+  "post.refusal.postingHeld": "You can't post ads for now. Your account says why.",
+  "post.refusal.postingHeldWhen": "You can post ads again {when}.",
   "post.refusal.rateLimited": "You have saved many times in a short while. Please wait a little.",
   "post.refusal.rateLimitedWhen": "You have saved many times in a short while. Try again {when}.",
   "post.refusal.messagesRequired": "Buyers must be able to message you.",
@@ -827,4 +831,20 @@ export const enBase = {
   "admin.translations.error.unknownKey": "This text is no longer on record.",
   "admin.translations.error.unknownTranslation": "This translation is no longer on record.",
   "footer.whyRefused": "Why ads are refused",
+  // lovable-lx2 part 2a — the staff Inbox. The menu's words: the rail draws them on every page.
+  "admin.nav.group.inbox": "Inbox",
+  "admin.nav.alert.casesOverdue": "Late requests wait in the inbox.",
+  "admin.section.inbox.title": "Support",
+  "admin.section.inbox.body": "Letters from people. Take one, answer it, close it.",
+  "admin.section.inboxReports.title": "Reports",
+  "admin.section.inboxReports.body": "Reports and repeated breaches that need a person's decision.",
+  "admin.section.inboxDecisions.title": "AI decisions",
+  "admin.section.inboxDecisions.body":
+    "What the AI decided by itself. Check it, and undo what is wrong.",
+  "admin.section.inboxConversations.title": "Conversations",
+  "admin.section.inboxConversations.body":
+    "Who writes to whom. Reading one asks for a reason and is written down.",
+  "admin.section.inboxAnswers.title": "Approved answers",
+  "admin.section.inboxAnswers.body":
+    "Answers the Contact page shows and the AI assistant may give.",
 } as const;

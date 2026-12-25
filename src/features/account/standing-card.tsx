@@ -61,7 +61,14 @@ export function StandingCard() {
           const ends = data[track].limitEnds;
           return ends === null ? [] : [{ track, ends }];
         });
-  const clear = data !== undefined && data.list.length === 0 && limits.length === 0 && !data.frozen;
+  // lovable-lx2 part 2b (decision F) — while the under-18 rule's pause stands, its own section
+  // (paused-section.tsx, first on the page) says it: the freeze line is not drawn here, and a
+  // card with nothing else to say is not drawn at all.
+  const paused = data !== undefined && data.minor !== null;
+  const frozen = data !== undefined && data.frozen && !paused;
+  const nothing = data !== undefined && data.list.length === 0 && limits.length === 0 && !frozen;
+  const clear = nothing && !paused;
+  if (nothing && paused) return null;
   return (
     <Section title={t("standing.title")} testid="account-standing-card">
       <div className="mt-3 min-w-0 space-y-3 text-sm">
@@ -84,7 +91,7 @@ export function StandingCard() {
           </p>
         ) : (
           <>
-            {data.frozen ? (
+            {frozen ? (
               <p data-testid="account-standing-frozen" className="font-medium text-foreground">
                 {t("standing.frozen")}
               </p>

@@ -102,18 +102,10 @@ export function StrikeAppealDialog({
                   label={t("standing.appeal.label")}
                   required={true}
                   marked={false}
-                  refusal={null}
-                  hint={
-                    over ? (
-                      <p
-                        role="alert"
-                        data-testid="standing-appeal-too-long"
-                        className="text-sm text-destructive"
-                      >
-                        {t("standing.appeal.refused.badSentence")}
-                      </p>
-                    ) : null
-                  }
+                  // INC-1744 — the limit is the box's own refusal.
+                  refusal={over ? { field: "sentence", reason: "badValue" } : null}
+                  family={{ words: { badValue: "standing.appeal.refused.badSentence" } }}
+                  refusalTestId="standing-appeal-too-long"
                 >
                   {(field) => (
                     <Textarea

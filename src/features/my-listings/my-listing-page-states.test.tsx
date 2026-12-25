@@ -25,6 +25,7 @@ const reads = vi.hoisted(() => ({
   schema: vi.fn(),
   copy: vi.fn(),
   result: vi.fn(),
+  act: vi.fn(),
 }));
 
 vi.mock("@/i18n", async (original) => ({
@@ -66,6 +67,7 @@ vi.mock("./my-listing", async (original) => ({
   readListingCounts: reads.counts,
   readSoldVisibleDays: reads.days,
   copyMyListing: reads.copy,
+  runAction: reads.act,
 }));
 vi.mock("./listing-result", async (original) => ({
   ...(await original<typeof import("./listing-result")>()),
@@ -244,4 +246,23 @@ describe("UF-1 one member listing", () => {
       if (am[key] !== en[key]) expect(document.body.textContent).not.toContain(en[key]);
     }
   });
+});
+
+it("HPF-4 a held Resume or Reopen draws its words with Open account and no retry uf:S9.6", async () => {
+  for (const status of ["paused", "closed"]) {
+    reads.listing.mockResolvedValue({ ...ad, listing: { ...row, status }, resumeStatus: "active" });
+    reads.act.mockResolvedValue({ ok: false, key: "post.refusal.postingHeld" });
+    const view = draw();
+    fireEvent.click(
+      await screen.findByTestId(`my-listing-action-${status === "paused" ? "resume" : "reopen"}`),
+    );
+    const alert = await screen.findByTestId("my-listing-problem");
+    expect(alert).toHaveTextContent("You can't post ads for now. Your account says why.");
+    expect(within(alert).getByRole("link", { name: "Open account" })).toHaveAttribute(
+      "href",
+      "/account",
+    );
+    expect(within(alert).queryByRole("button", { name: "Try again" })).toBeNull();
+    view.unmount();
+  }
 });

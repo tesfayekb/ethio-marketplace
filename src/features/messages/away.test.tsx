@@ -292,6 +292,13 @@ describe("Away mode's form (LX1 part 2)", () => {
     expect(screen.getByTestId("away-text-refused")).toHaveTextContent(
       "Write an answer of up to 1,000 characters.",
     );
+    // INC-1744 — the refusal is the box's own: the box is marked, and the control names it.
+    for (const id of ["away-day-refused", "away-text-refused"]) {
+      const refusal = screen.getByTestId(id);
+      expect(refusal).toHaveAttribute("role", "alert");
+      expect(refusal.closest("[data-form-field]")).toHaveAttribute("data-refused", "1");
+    }
+    expect(screen.getByTestId("away-words")).toHaveAttribute("aria-invalid", "true");
     for (const bad of [dayAhead(0), dayAhead(60)]) {
       fireEvent.change(await day(), { target: { value: bad } });
       fireEvent.click(screen.getByRole("button", { name: "Turn on" }));

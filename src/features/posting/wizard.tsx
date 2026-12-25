@@ -1,3 +1,4 @@
+import { PostingHeldLink } from "./posting-held-link";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Button } from "@/components/ui/button";
 import { formatCountryName } from "@/lib/reader-locale";
@@ -41,7 +42,7 @@ import { RefusalSummary } from "./field";
 import { focusFirstRefusal } from "./field-refusals";
 import type { EditBox } from "./edit-box-search";
 import { useOpenAtBox } from "./use-open-at-box";
-import { draftRefusalKey, fill, refusalFor } from "./refusal-text";
+import { draftRefusalKey, draftRefusalText, fill, refusalFor } from "./refusal-text";
 import { mergeRefusals } from "./validate";
 import { prefillFromMatches } from "./catalog-finder";
 import { useQueuedNext } from "./queued-next";
@@ -1849,14 +1850,19 @@ function WizardShell({
                           ),
                       )
                       .map((refusal) => (
-                        <p
-                          key={`${refusal.field}:${refusal.reason}`}
-                          className="text-sm text-destructive"
-                          data-testid="post-refusal"
-                          data-field={refusal.field}
-                        >
-                          {t(draftRefusalKey(refusal.reason))}
-                        </p>
+                        <div key={`${refusal.field}:${refusal.reason}`}>
+                          <p
+                            className="text-sm text-destructive"
+                            data-testid="post-refusal"
+                            data-field={refusal.field}
+                          >
+                            {draftRefusalText(refusal, t, language)}
+                          </p>
+                          <PostingHeldLink
+                            held={draftRefusalKey(refusal.reason) === "post.refusal.postingHeld"}
+                            testid="post-open-account"
+                          />
+                        </div>
                       ))}
 
                     {/* U6-C1-R1 — ONE SUMMARY above the actions, naming by label what is

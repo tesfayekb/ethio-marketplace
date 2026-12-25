@@ -35,12 +35,21 @@ import { visitTs, walkFiles } from "./kit";
  * of a piece that names that layer: a key lives in the first layer L for which
  * every page reached by the walk without L declares L (none reached counts as
  * every).
+ *
+ * lovable-lx2 part 2b (decision D) — A LAYER NO PAGE SHOWS (`mail`): the words of the mails the
+ * server sends. It is a layer so that the shipped catalogues carry it, and it is never a key's
+ * home: no page may declare it and no gate may name it, its file holds only keys that start with
+ * its own prefix (`mail.`), and a key with that prefix in any other file is astray (`astray`).
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 /** DEC-258 — the layers in their order (src/i18n/compiled-catalog.ts STRINGS_LAYERS). */
-export const LAYERS = ["admin", "member", "guide"] as const;
+export const LAYERS = ["admin", "member", "guide", "mail"] as const;
 export type Layer = (typeof LAYERS)[number];
+/** The layers no page shows, each with the prefix of every key it holds. */
+export const UNSHOWN: Readonly<Partial<Record<Layer, string>>> = { mail: "mail." };
+/** The layers a page can show: a key's home is one of them, or the base part. */
+const SHOWN: readonly Layer[] = LAYERS.filter((layer) => UNSHOWN[layer] === undefined);
 export type Home = "base" | Layer;
 const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 
@@ -174,6 +183,8 @@ export type StringsCensus = {
   shownOn: Map<string, string[]>;
   /** Each catalogue key → where it belongs; null when no page shows it (it stays put). */
   home: Map<string, Home | null>;
+  /** Each file with a `<StringsLayerGate layers={[...]}>` (root-relative) → the layers it names. */
+  gates: Map<string, string[]>;
   /** Files scanned. */
   scanned: number;
 };
@@ -232,7 +243,7 @@ export function stringsCensus(root = ROOT): StringsCensus {
   };
   const reachedBy = walk(null);
   const reachedWithout = new Map<string, Map<string, Set<string>>>(
-    LAYERS.map((layer) => [layer, walk(layer)]),
+    SHOWN.map((layer) => [layer, walk(layer)]),
   );
 
   // Which files name each literal.
@@ -264,7 +275,7 @@ export function stringsCensus(root = ROOT): StringsCensus {
     shownOn.set(key, [...onPages].sort());
     let where: Home | null = onPages.size === 0 ? null : "base";
     if (onPages.size > 0) {
-      for (const layer of LAYERS) {
+      for (const layer of SHOWN) {
         // The pages that can draw the key outside this layer's gate: each must load the layer.
         const outside = new Set<string>();
         for (const file of naming)
@@ -277,7 +288,10 @@ export function stringsCensus(root = ROOT): StringsCensus {
     }
     home.set(key, where);
   }
-  return { pages, namedBy, shownOn, home, scanned: files.length };
+  const gates = new Map<string, string[]>();
+  for (const [file, found] of scans)
+    if (found.gate.length > 0) gates.set(relative(root, file).split(sep).join("/"), found.gate);
+  return { pages, namedBy, shownOn, home, gates, scanned: files.length };
 }
 
 /** Every key that sits in a file other than its home, one line each. */
@@ -291,6 +305,33 @@ export function misplaced(census: StringsCensus, root = ROOT): string[] {
       lines.push(
         `${key} — in ${catalogueFile(sits, "en")}, belongs in ${catalogueFile(belongs, "en")} (shown on: ${pages.length > 0 ? pages.join(", ") : "no page"})`,
       );
+    }
+  }
+  return lines.sort();
+}
+
+/**
+ * lovable-lx2 part 2b (decision D) — what breaks the law of a layer no page shows, one line each:
+ * a page that declares it, a gate that names it, a key of its file without its prefix, a key with
+ * its prefix in another file.
+ */
+export function astray(census: StringsCensus, root = ROOT): string[] {
+  const lines: string[] = [];
+  for (const layer of LAYERS) {
+    const prefix = UNSHOWN[layer];
+    if (prefix === undefined) continue;
+    for (const [page, layers] of census.pages)
+      if (layers.has(layer)) lines.push(`${page} — a page declares the ${layer} layer`);
+    for (const [file, layers] of census.gates)
+      if (layers.includes(layer)) lines.push(`${file} — a gate names the ${layer} layer`);
+    for (const sits of ["base", ...LAYERS] as Home[]) {
+      const file = catalogueFile(sits, "en");
+      for (const key of catalogueKeys(root, file)) {
+        if (sits === layer && !key.startsWith(prefix))
+          lines.push(`${key} — in ${file}, which holds only ${prefix} keys`);
+        if (sits !== layer && key.startsWith(prefix))
+          lines.push(`${key} — in ${file}, belongs in ${catalogueFile(layer, "en")}`);
+      }
     }
   }
   return lines.sort();

@@ -43,6 +43,7 @@ const CLEAR: Standing = {
   messaging: { strikes: 0, limitEnds: null },
   frozen: false,
   list: [],
+  minor: null,
 };
 const STRIKES: Standing = {
   posting: { strikes: 1, limitEnds: null },
@@ -71,6 +72,7 @@ const STRIKES: Standing = {
       at: "2026-12-12T09:00:00+00:00",
     },
   ],
+  minor: null,
 };
 
 function card() {
@@ -287,6 +289,11 @@ describe("the appeal of a Messages strike (LX1 part 3)", () => {
       "Write one sentence of up to 500 characters.",
     );
     expect(send()).toBeDisabled();
+    // INC-1744 — the refusal is the box's own: the box is marked, and the control names it.
+    expect(box()).toHaveAttribute("aria-invalid", "true");
+    expect(box().getAttribute("aria-describedby")?.split(" ")).toContain(
+      screen.getByTestId("standing-appeal-too-long").id,
+    );
     fireEvent.change(box(), { target: { value: "x".repeat(500) } });
     expect(screen.queryByTestId("standing-appeal-too-long")).toBeNull();
     expect(send()).toBeEnabled();

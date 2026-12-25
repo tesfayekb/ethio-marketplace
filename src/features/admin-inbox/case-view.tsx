@@ -1,0 +1,201 @@
+import { useQuery } from "@tanstack/react-query";
+
+import { FailureNotice } from "@/components/shell/failure-notice";
+import { LoadingState } from "@/components/ui/loading-state";
+import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { useMayCall } from "@/features/permissions/use-may-call";
+import { useI18n } from "@/i18n";
+import { formatDate } from "@/lib/format";
+import { ownValue } from "@/lib/own-key";
+import { formatCountryName } from "@/lib/reader-locale";
+
+import { CaseActs } from "./case-acts";
+import { BackToList, CodeWord, DueTime, Fact, PersonLink } from "./inbox-bits";
+import { CASE_KEY, fetchCase, type CaseDetail, type CaseLetter } from "./inbox-service";
+import {
+  CASE_KIND_WORDS,
+  CASE_STATE_WORDS,
+  DESK_RESOURCE,
+  LETTER_AUTHOR_WORDS,
+  MAIL_WORDS,
+} from "./inbox-words";
+
+/**
+ * lovable-lx2 part 2a — ONE CASE of a letter desk, opened in place: its facts, its letters in
+ * order (a staff-only note set apart, a mailed reply with its state), and the acts a person who
+ * may work its desk can do. Every letter and every typed address is drawn as plain text.
+ */
+export function CaseView({
+  id,
+  guard,
+  onBack,
+}: {
+  id: string;
+  guard: GuardFn;
+  onBack: () => void;
+}) {
+  const { t } = useI18n();
+  const query = useQuery({
+    queryKey: [...CASE_KEY, id],
+    queryFn: () => fetchCase(id),
+    retry: false,
+  });
+  return (
+    <div data-testid="inbox-case" className="min-w-0 space-y-4">
+      <BackToList testid="inbox-case-back" onBack={onBack} />
+      {query.isPending ? (
+        <LoadingState testid="inbox-case-loading" label={t("common.loading")} shape="rows" />
+      ) : query.isError ? (
+        <FailureNotice
+          error={query.error}
+          testid="inbox-case-failed"
+          onRetry={() => void query.refetch()}
+        />
+      ) : (
+        <CaseBody found={query.data} guard={guard} />
+      )}
+    </div>
+  );
+}
+
+function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
+  const { t, language } = useI18n();
+  const { mayCall, loading } = useMayCall();
+  const resource = ownValue(DESK_RESOURCE, found.desk);
+  // The acts ask the desk's own work permission: the row's desk names the resource.
+  const mayWork =
+    !loading &&
+    mayCall(
+      resource === undefined ? { door: "admin_case_take" } : { door: "admin_case_take", resource },
+    );
+  const mayOpenPerson = !loading && mayCall({ door: "admin_get_user" });
+  const closed = found.state === "closed";
+  return (
+    <>
+      <h2 className="min-w-0 break-words text-lg font-semibold" data-testid="inbox-case-subject">
+        {found.subject}
+      </h2>
+      <dl className="min-w-0 space-y-1" data-testid="inbox-case-facts">
+        <Fact name={t("admin.inbox.case.person")}>
+          {found.person !== null ? (
+            <PersonLink
+              id={found.person}
+              name={found.personName}
+              mayOpen={mayOpenPerson}
+              testid="inbox-case-person"
+            />
+          ) : found.address !== null ? (
+            // A signed-out person's typed address: plain text, never a link.
+            <span data-testid="inbox-case-address" className="break-all">
+              {found.address.email}
+            </span>
+          ) : (
+            t("admin.inbox.noName")
+          )}
+        </Fact>
+        <Fact name={t("admin.inbox.support.col.kind")}>
+          <CodeWord code={found.kind} words={CASE_KIND_WORDS} />
+        </Fact>
+        <Fact name={t("admin.inbox.support.col.state")}>
+          <span data-testid="inbox-case-state">
+            <CodeWord code={found.state} words={CASE_STATE_WORDS} />
+          </span>
+        </Fact>
+        {found.country === null ? null : (
+          <Fact name={t("admin.inbox.case.country")}>
+            {formatCountryName(found.country, language)}
+          </Fact>
+        )}
+        <Fact name={t("admin.inbox.support.col.due")}>
+          <DueTime at={found.dueAt} waiting={!closed} />
+        </Fact>
+        <Fact name={t("admin.inbox.support.col.owner")}>
+          <span data-testid="inbox-case-owner">
+            {found.owner === null
+              ? t("admin.inbox.support.nobody")
+              : (found.ownerName ?? t("admin.inbox.noName"))}
+          </span>
+        </Fact>
+        {found.facts === null ? null : (
+          <Fact name={t("admin.inbox.case.place")}>
+            <span data-testid="inbox-case-place">
+              {[
+                found.facts.place,
+                found.facts.country === null
+                  ? null
+                  : formatCountryName(found.facts.country, language),
+              ]
+                .filter((part): part is string => part !== null)
+                .join(", ")}
+            </span>
+          </Fact>
+        )}
+        {found.summary === null ? null : (
+          <Fact name={t("admin.inbox.support.summary")}>{found.summary}</Fact>
+        )}
+      </dl>
+      <ol className="min-w-0 space-y-2" data-testid="inbox-case-letters">
+        {found.letters.map((letter) => (
+          <Letter key={letter.seq} letter={letter} />
+        ))}
+      </ol>
+      {closed ? (
+        <p data-testid="inbox-case-closed" className="min-w-0 break-words text-sm">
+          <span className="font-medium">{t("admin.inbox.error.caseClosed")}</span>{" "}
+          {[
+            found.closedByName,
+            found.closedAt === null ? null : formatDate("dayTime", found.closedAt, language),
+            found.closedNote,
+          ]
+            .filter((part): part is string => part !== null)
+            .join(" · ")}
+        </p>
+      ) : mayWork ? (
+        <CaseActs found={found} guard={guard} />
+      ) : null}
+    </>
+  );
+}
+
+function Letter({ letter }: { letter: CaseLetter }) {
+  const { t, language } = useI18n();
+  const mail = letter.mail === null ? undefined : ownValue(MAIL_WORDS, letter.mail);
+  return (
+    <li
+      data-testid={`inbox-letter-${letter.seq}`}
+      data-author={letter.author}
+      data-internal={letter.internal ? "true" : "false"}
+      className={
+        letter.internal
+          ? "min-w-0 rounded-md border border-dashed border-border bg-muted p-3"
+          : "min-w-0 rounded-md bg-card p-3 shadow-xs"
+      }
+    >
+      <p className="flex min-w-0 flex-wrap gap-x-2 text-xs text-muted-foreground">
+        <span className="font-medium text-foreground">
+          <CodeWord code={letter.author} words={LETTER_AUTHOR_WORDS} />
+          {letter.author === "staff" && letter.authorName !== null ? ` · ${letter.authorName}` : ""}
+        </span>
+        {letter.internal ? (
+          <span className="font-medium text-foreground">{t("admin.inbox.case.staffOnly")}</span>
+        ) : null}
+        <span className="tabular-nums">{formatDate("dayTime", letter.at, language)}</span>
+      </p>
+      <p className="mt-1 min-w-0 whitespace-pre-wrap break-words text-sm">{letter.text}</p>
+      {letter.mail === null ? null : (
+        <p
+          data-testid={`inbox-letter-mail-${letter.seq}`}
+          className={
+            letter.mail === "failed"
+              ? "mt-1 text-xs font-medium text-destructive"
+              : "mt-1 text-xs text-muted-foreground"
+          }
+        >
+          {mail === undefined ? letter.mail : t(mail)}
+        </p>
+      )}
+    </li>
+  );
+}
+
+export default CaseView;

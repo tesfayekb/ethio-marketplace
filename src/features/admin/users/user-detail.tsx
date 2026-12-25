@@ -163,6 +163,18 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
                 value={user.lastSignInAt ? when(user.lastSignInAt) : t("admin.users.detail.never")}
               />
             </dl>
+            {/* lovable-lx2 part 2a — this person's conversations in the staff Inbox (who writes to
+                whom, never a word), for a reader of the conversations' list. */}
+            {mayCall({ door: "admin_conversations" }) ? (
+              <Link
+                to="/admin/inbox/conversations"
+                search={{ person: userId }}
+                data-testid="user-conversations-link"
+                className="inline-flex min-h-11 items-center text-sm text-primary underline"
+              >
+                {t("admin.users.detail.conversations")}
+              </Link>
+            ) : null}
           </PageCard>
 
           {/* U1g — EDIT PROFILE. Hidden on your own record (same rule as the

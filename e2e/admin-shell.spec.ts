@@ -6,7 +6,10 @@ import {
   sectionForPath,
   sectionGroupId,
 } from "../src/features/admin/sections";
-import { DOOR_PERMISSIONS } from "../src/features/permissions/door-permissions.generated";
+import {
+  DOOR_PERMISSIONS,
+  ROW_RESOURCE_DOORS,
+} from "../src/features/permissions/door-permissions.generated";
 import { en } from "../src/i18n/locales/en";
 import { BAND_SEGMENT_CURRENT } from "../src/components/shell/band-row";
 import { ITEM_ACTIVE } from "../src/components/shell/menu-row";
@@ -80,14 +83,20 @@ async function railOffers(page: import("@playwright/test").Page, id: string) {
  * PL1 — a section names the door its page reads first; its permission is that door's, read from
  * the generated map (plain data: the hook module beside it is browser code).
  */
-function permissionOfSection(section: { door: keyof typeof DOOR_PERMISSIONS }): string {
-  return DOOR_PERMISSIONS[section.door].permission;
+function opensSection(
+  section: { door: keyof typeof DOOR_PERMISSIONS | keyof typeof ROW_RESOURCE_DOORS },
+  held: readonly string[],
+): boolean {
+  const doors: Readonly<Record<string, { permission: string } | readonly string[]>> = {
+    ...DOOR_PERMISSIONS,
+    ...ROW_RESOURCE_DOORS,
+  };
+  const asks = doors[section.door] ?? [];
+  return ("permission" in asks ? [asks.permission] : asks).some((one) => held.includes(one));
 }
 
 function expectedSectionIds(permissions: string[]): string[] {
-  return ADMIN_SECTIONS.filter((s) => permissions.includes(permissionOfSection(s))).map(
-    (s) => s.id,
-  );
+  return ADMIN_SECTIONS.filter((s) => opensSection(s, permissions)).map((s) => s.id);
 }
 
 test.describe("Admin shell (U0)", () => {
@@ -331,7 +340,7 @@ test.describe("Admin shell (U0)", () => {
     const staff = await leaseUser();
     await grantRole(staff.id, "admin");
     const perms = await permissionsOfRole("admin");
-    const visible = grouped.filter((s) => perms.includes(permissionOfSection(s)));
+    const visible = grouped.filter((s) => opensSection(s, perms));
     expect(visible.length, "admin holds no grouped section").toBeGreaterThan(0);
 
     await signInStaff(page, staff);
@@ -448,7 +457,7 @@ test.describe("Admin shell (U0)", () => {
     await grantRole(staff.id, "admin");
     const perms = await permissionsOfRole("admin");
     const section = ADMIN_SECTIONS.find(
-      (item) => sectionGroupId(item) === "categories" && perms.includes(permissionOfSection(item)),
+      (item) => sectionGroupId(item) === "categories" && opensSection(item, perms),
     );
     if (!section) throw new Error("IN-1: admin holds no grouped section");
     await signInStaff(page, staff);

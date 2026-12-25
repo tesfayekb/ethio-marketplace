@@ -20,6 +20,9 @@ export const Route = createFileRoute("/c/$slug")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
+  // INC-1749 — the one page that stays while its address changes: the list is the same list over
+  // another category, and the feed keeps its filters and place by the address itself.
+  remountDeps: () => null,
   component: CategoryFeed,
 });
 

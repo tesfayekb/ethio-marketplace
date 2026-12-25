@@ -309,6 +309,11 @@ describe("Report a message (LX1 part 3)", () => {
       "Write up to 280 characters, or leave it empty.",
     );
     expect(send()).toBeDisabled();
+    // INC-1744 — the refusal is the box's own: the box is marked, and the control names it.
+    expect(note).toHaveAttribute("aria-invalid", "true");
+    expect(note.getAttribute("aria-describedby")?.split(" ")).toContain(
+      screen.getByTestId("message-report-note-refused").id,
+    );
     fireEvent.change(note, { target: { value: "x".repeat(280) } });
     expect(screen.queryByTestId("message-report-note-refused")).toBeNull();
     service.reportMessage.mockRejectedValueOnce(readFailed("badValue:note", 400));

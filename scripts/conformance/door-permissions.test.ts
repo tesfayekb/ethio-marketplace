@@ -9,6 +9,7 @@ import { ADMIN_SECTIONS } from "../../src/features/admin/sections";
 import {
   DOOR_PERMISSIONS,
   ROUTE_PERMISSIONS,
+  ROW_RESOURCE_DOORS,
 } from "../../src/features/permissions/door-permissions.generated";
 import { ownValue } from "../../src/lib/own-key";
 import {
@@ -262,7 +263,11 @@ describe("door permissions (cursor bundle 7c Part 3, INC-1281)", () => {
       // of the generated map (its permission is read from there, where it is asked).
       const gates = treeComparisons().filter((finding) => finding.file === SECTION_LIST);
       expect(gates).toEqual([]);
-      const doors: Readonly<Record<string, { permission: string }>> = DOOR_PERMISSIONS;
+      // lovable-lx2 part 2a — a door of either map: one permission, or a row-resource door's list.
+      const doors: Readonly<Record<string, { permission: string } | readonly string[]>> = {
+        ...DOOR_PERMISSIONS,
+        ...ROW_RESOURCE_DOORS,
+      };
       for (const section of ADMIN_SECTIONS)
         expect(ownValue(doors, section.door), section.id).toBeDefined();
 

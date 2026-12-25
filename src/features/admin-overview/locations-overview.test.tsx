@@ -1,7 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { sectionById } from "@/features/admin/sections";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorAsks } from "@/features/permissions/use-may-call";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const reads = vi.hoisted(() => ({ countries: vi.fn(), places: vi.fn() }));
@@ -10,8 +10,8 @@ vi.mock("@tanstack/react-router", () => ({ Link: () => null }));
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShell: () => ({
     permissions: [
-      doorPermission(sectionById("locations").door),
-      doorPermission(sectionById("countries").door),
+      ...doorAsks(sectionById("locations").door),
+      ...doorAsks(sectionById("countries").door),
     ],
     mayOpenSection: () => true,
   }),

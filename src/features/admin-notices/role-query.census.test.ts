@@ -55,6 +55,35 @@ export function drawsInLoop(text: string): number[] {
   return lines;
 }
 
+/**
+ * INC-1944 — the same page, searched whole once for each kind: NCP-1 and NCP-11 looked for every
+ * kind's row and controls from the top of the page and met the slow-test limit on CI. In a loop over
+ * the kinds a test searches the kind's own row, read once before the loop (`kindRows`).
+ */
+const KIND_LOOP =
+  /\bof (?:MATRIX_ANSWER\.events|staff)\)|\bMATRIX_ANSWER\.events\.(?:map|forEach)\(/;
+const PAGE_SEARCH = /\b(?:screen\.\w+|first|control|controls|kindRows?)\(/;
+
+export function pageSearchesInKindLoop(text: string): number[] {
+  const lines: number[] = [];
+  // open: brackets of the loop's own statement still open; the statement ends at `;` or `}` with none
+  let inside = false;
+  let open = 0;
+  text.split("\n").forEach((line, index) => {
+    const code = line.trimStart();
+    if (code.startsWith("//") || code.startsWith("*") || code.startsWith("/*")) return;
+    const start = inside ? 0 : line.search(KIND_LOOP);
+    if (start < 0) return;
+    const part = line.slice(start);
+    if (PAGE_SEARCH.test(part)) lines.push(index + 1);
+    if (!inside) open = part.startsWith("of ") ? 1 : 0;
+    inside = true;
+    open += (part.match(/[({[]/g) ?? []).length - (part.match(/[)}\]]/g) ?? []).length;
+    if (open <= 0 && /[;,}]$/.test(part)) inside = false;
+  });
+  return lines;
+}
+
 const componentTests = () =>
   walkFiles([FOLDER], { ext: ["tsx"] }).filter((file) => file.endsWith(".test.tsx"));
 
@@ -93,5 +122,31 @@ describe("RQC the notice control page's tests search a region, never the whole p
     const header =
       'it("w", async () => {\n  for (const [a, b] of [\n    ["x", 1],\n  ] as const) {\n    draw();\n  }\n});';
     expect(drawsInLoop(header)).toEqual([5]);
+  });
+
+  it("RQC-5 no component test of the folder searches the whole page once for each kind (INC-1944)", () => {
+    const found = componentTests().flatMap((file) =>
+      pageSearchesInKindLoop(readFileSync(file, "utf8")).map((line) => `${file}:${line}`),
+    );
+    expect(found).toEqual([]);
+  });
+
+  it("RQC-6 the census finds a planted whole-page search in a loop over the kinds and passes the row's own", () => {
+    const loop = (body: string) =>
+      `for (const event of MATRIX_ANSWER.events) {\n  ${body}\n}\nscreen.getByTestId("after");`;
+    expect(pageSearchesInKindLoop(loop('control("switch", name);'))).toEqual([2]);
+    expect(pageSearchesInKindLoop(loop('screen.getAllByRole("switch", { name });'))).toEqual([2]);
+    expect(pageSearchesInKindLoop(loop("kindRows()(event.event);"))).toEqual([2]);
+    expect(pageSearchesInKindLoop(loop('within(rowOf(event.event)).getByRole("switch");'))).toEqual(
+      [],
+    );
+    expect(
+      pageSearchesInKindLoop('[...MATRIX_ANSWER.events.map((event) => control("x", event))];'),
+    ).toEqual([1]);
+    expect(
+      pageSearchesInKindLoop(
+        "for (const event of MATRIX_ANSWER.events)\n  first(event.event);\nfirst(a);",
+      ),
+    ).toEqual([2]);
   });
 });

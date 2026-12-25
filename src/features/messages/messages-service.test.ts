@@ -414,6 +414,7 @@ describe("the safety doors and the seller's tools (LX1 part 3)", () => {
           at: "2026-12-12T09:00:00+00:00",
         },
       ],
+      minor: null,
     });
     for (const broken of [
       { ...rawStanding, list: null },
@@ -625,6 +626,45 @@ describe("the safety doors and the seller's tools (LX1 part 3)", () => {
     expect(standing.list.map((strike) => strike.appeal)).toEqual(["upheld", "open", undefined]);
   });
 
+  it("MSGS-23 readStanding reads the under-18 rule's pause as `minor_state` builds it, null for a person who is not paused, and a pause out of shape is malformed", async () => {
+    const minor = {
+      code: "minor",
+      quote: "Scratch words",
+      by: "ai",
+      at: "2026-12-20T08:00:00+00:00",
+      appeal: null,
+      can_appeal: true,
+      last_day: "2027-01-03T08:00:00+00:00",
+    };
+    state.rpc.mockResolvedValue(ok({ ...rawStanding, minor }));
+    expect((await readStanding()).minor).toEqual({
+      quote: "Scratch words",
+      by: "ai",
+      at: "2026-12-20T08:00:00+00:00",
+      appeal: null,
+      canAppeal: true,
+      lastDay: "2027-01-03T08:00:00+00:00",
+    });
+    state.rpc.mockResolvedValue(
+      ok({ ...rawStanding, minor: { ...minor, by: "person", appeal: "kept", can_appeal: false } }),
+    );
+    expect((await readStanding()).minor).toMatchObject({
+      by: "person",
+      appeal: "kept",
+      canAppeal: false,
+    });
+    state.rpc.mockResolvedValue(ok({ ...rawStanding, minor: null }));
+    expect((await readStanding()).minor).toBeNull();
+    for (const broken of [
+      { ...minor, quote: 5 },
+      { ...minor, can_appeal: "yes" },
+      { ...minor, last_day: null },
+    ]) {
+      state.rpc.mockResolvedValue(ok({ ...rawStanding, minor: broken }));
+      await expect(readStanding()).rejects.toMatchObject({ failure: { class: "malformed" } });
+    }
+  });
+
   it("MSGS-19 Away: the tools read it; setAway sends the end, the answer and the choice and reads the door's answer; endAway sends no end; a refusal is its code", async () => {
     const until = "2027-01-05T20:59:59.999Z";
     state.rpc.mockResolvedValue(
@@ -770,4 +810,98 @@ describe("the safety doors and the seller's tools (LX1 part 3)", () => {
       ).toBe(code);
     }
   });
+});
+
+it("SHP-M1 the shop inbox reads the same rows, assignee null, and keyset cursor", async () => {
+  const { readShopConversations } = await import("./messages-service");
+  state.rpc.mockResolvedValue(
+    ok({
+      rows: [{ ...rawRow(CONVERSATION_A, "2026-12-25T12:00:00Z"), assignee: null }],
+      more: true,
+    }),
+  );
+  expect(await readShopConversations("s", "nobody", "2026-12-25T13:00:00Z|b")).toEqual({
+    items: [
+      {
+        conversation: CONVERSATION_A,
+        listing: "ab12cd34",
+        title: "Toyota Vitz 2008",
+        otherName: "Abebe Motors",
+        lastMessageAt: "2026-12-25T12:00:00Z",
+        unread: 2,
+        archived: false,
+        assignee: null,
+      },
+    ],
+    next: `2026-12-25T12:00:00Z|${CONVERSATION_A}`,
+  });
+  expect(state.rpc).toHaveBeenCalledWith("shop_conversations", {
+    p_shop: "s",
+    p_filter: "unassigned",
+    p_before: "2026-12-25T13:00:00Z",
+    p_before_id: "b",
+    p_limit: 20,
+  });
+});
+it("SHP-M2 the mine filter proves With you without guessing from a first name", async () => {
+  const { readShopConversations } = await import("./messages-service");
+  state.rpc.mockResolvedValue(
+    ok({ rows: [{ ...rawRow(CONVERSATION_A, null), assignee: "Hanna" }], more: false }),
+  );
+  expect((await readShopConversations("s", "mine")).items[0]?.assignedToMe).toBe(true);
+});
+it("SHP-M3 same-side member and automatic answers survive the one message reader", async () => {
+  state.rpc.mockResolvedValue(
+    ok({
+      messages: [
+        {
+          seq: 1,
+          mine: false,
+          ours: true,
+          member: "Hanna",
+          body: "Hello",
+          state: "delivered",
+          at: "2026-12-25T12:00:00Z",
+        },
+        {
+          seq: 2,
+          mine: false,
+          ours: true,
+          member: null,
+          body: "Away",
+          state: "delivered",
+          at: "2026-12-25T12:00:00Z",
+        },
+      ],
+      open: true,
+      blocked_by_me: false,
+      seen_seq: null,
+    }),
+  );
+  expect((await readMessages(CONVERSATION_A, 0)).messages).toEqual([
+    expect.objectContaining({ ours: true, member: "Hanna" }),
+    expect.objectContaining({ ours: true, member: null }),
+  ]);
+});
+it("SHP-M4 assignment accepts null and rejects malformed and refused answers", async () => {
+  const { assignConversation } = await import("./messages-service");
+  state.rpc.mockResolvedValue(ok({ ok: true, assignee: null }));
+  expect(await assignConversation(CONVERSATION_A, null)).toBeNull();
+  state.rpc.mockResolvedValue(ok({ ok: true, assignee: 7 }));
+  await expect(assignConversation(CONVERSATION_A, "m")).rejects.toBeInstanceOf(ReaderError);
+  state.rpc.mockResolvedValue(ok({ ok: false, message: "memberNotFound", code: "P0D01" }));
+  await expect(assignConversation(CONVERSATION_A, "m")).rejects.toBeInstanceOf(ReaderError);
+});
+it("SHP-M5 a hidden same-side stub keeps its side and member without inventing words", async () => {
+  state.rpc.mockResolvedValue(
+    ok({
+      messages: [{ seq: 1, state: "hidden", ours: true, member: "Hanna" }],
+      open: true,
+      blocked_by_me: false,
+      seen_seq: null,
+    }),
+  );
+  expect((await readMessages(CONVERSATION_A, 0)).messages).toEqual([
+    { seq: 1, mine: false, ours: true, member: "Hanna", body: null, state: "hidden", at: null },
+  ]);
 });

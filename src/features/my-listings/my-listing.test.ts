@@ -510,3 +510,30 @@ describe("the seller's reads fail as one typed failure (DEC-429)", () => {
     expect(await readMyListing("l1")).toBe("notYours");
   });
 });
+
+it("HPF-2 renewal, resume and reopening preserve a held posting's end, in either answer shape", async () => {
+  const until = new Date(Date.now() + 3_600_000 + 30_000).toISOString();
+  for (const action of ["renew", "resume", "reopen"] as const) {
+    for (const returned of [false, true]) {
+      rpc.mockResolvedValueOnce(
+        returned
+          ? {
+              data: {
+                ok: false,
+                refusals: [{ field: "door", reason: "postingHeld", detail: until }],
+              },
+              error: null,
+            }
+          : { data: null, error: { message: `postingHeld:${until}` } },
+      );
+      const outcome = await runAction(ad({}, { resumeStatus: "active" }), action);
+      expect(outcome.ok).toBe(false);
+      if (outcome.ok) throw new Error("held posting was accepted");
+      expect(outcome.key).toBe("post.refusal.postingHeld");
+      expect(
+        actionOutcomeText(outcome, (key) => (key.endsWith("When") ? "{when}" : key), "en"),
+      ).toBe("in 1 hour");
+    }
+  }
+  expect(actionErrorKey("anotherUnknownCode")).toBe("myListings.error.failed");
+});

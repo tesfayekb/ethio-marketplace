@@ -1,0 +1,118 @@
+import { describe, expect, it } from "vitest";
+
+import { en } from "@/i18n/locales/en";
+import type { MessageKey } from "@/i18n";
+import { ownValue } from "@/lib/own-key";
+import { readFailed } from "@/lib/reader-failure";
+
+import {
+  ANSWER_REFUSALS,
+  CASE_REFUSALS,
+  CONVERSATION_REFUSALS,
+  DECISION_REFUSALS,
+  REPORT_REFUSALS,
+  inboxRefusal,
+} from "./inbox-refusals";
+import { done } from "./inbox-service";
+
+const t = (key: MessageKey) => ownValue(en, key) ?? key;
+/** A staff door's returned refusal, key by key as `door_refused` builds it, as the service throws it. */
+function returned(reason: string, detail?: string): unknown {
+  try {
+    done(
+      { ok: false, refusals: [detail === undefined ? { reason } : { reason, detail }] },
+      "admin_case_take",
+    );
+  } catch (error) {
+    return error;
+  }
+  throw new Error("a returned refusal was taken as done");
+}
+/** A reader's raised refusal, as PostgREST answers it. */
+const raised = (message: string) => readFailed({ message, code: "P0D01", details: "", hint: "" });
+
+describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
+  it("IRF-1 a letter desk's codes say their own words, from a returned refusal and from a raised one uf:A43.9", () => {
+    const cases: [string, string][] = [
+      ["caseTaken", "Someone else has this request. Ask them, or use Give to…"],
+      ["caseClosed", "This request is closed."],
+      ["nothingChanged", "Someone did this already. What you see is up to date now."],
+      ["addressUnconfirmed", "This person has not confirmed the address yet."],
+      ["caseNotFound", "This is no longer available."],
+    ];
+    for (const [code, words] of cases)
+      for (const failure of [returned(code), raised(code)]) {
+        const read = inboxRefusal(failure, CASE_REFUSALS, t, "en");
+        expect(read.code, code).toBe(code);
+        expect(read.words, code).toBe(words);
+      }
+  });
+
+  it("IRF-2 a code's detail chooses its sentence: the person given to, a note, a letter; the bare code keeps the gate's uf:A43.9", () => {
+    expect(inboxRefusal(returned("permissionDenied", "staff"), CASE_REFUSALS, t, "en").words).toBe(
+      "This person can't work this desk in this country.",
+    );
+    expect(inboxRefusal(raised("permissionDenied:staff"), CASE_REFUSALS, t, "en").words).toBe(
+      "This person can't work this desk in this country.",
+    );
+    expect(inboxRefusal(returned("permissionDenied"), CASE_REFUSALS, t, "en").words).toBe(
+      t("failure.noAccess"),
+    );
+    expect(inboxRefusal(returned("badValue", "note"), CASE_REFUSALS, t, "en").words).toBe(
+      "Write a note of 1 to 280 characters.",
+    );
+    expect(inboxRefusal(returned("badValue", "state"), CASE_REFUSALS, t, "en").words).toBe(
+      "That was not taken. Check what you entered.",
+    );
+  });
+
+  it("IRF-3 a decision about oneself is refused in the words of the act it stands beside uf:A45.7 uf:A46.7", () => {
+    const own = returned("permissionDenied", "own");
+    expect(
+      inboxRefusal(own, DECISION_REFUSALS, t, "en", "admin.inbox.decisions.error.own").words,
+    ).toBe("You can't check a decision about yourself.");
+    expect(
+      inboxRefusal(own, CONVERSATION_REFUSALS, t, "en", "admin.inbox.conversations.error.own")
+        .words,
+    ).toBe("You can't decide about your own conversation.");
+    expect(inboxRefusal(own, REPORT_REFUSALS, t, "en").words).toBe(
+      "You can't decide about yourself.",
+    );
+  });
+
+  it("IRF-4 the decisions' and the reports' own codes, and a chained screening code the family's generic uf:A44.4 uf:A45.7", () => {
+    expect(inboxRefusal(returned("severeStays"), DECISION_REFUSALS, t, "en").words).toBe(
+      "A severe breach is not undone here. A person's appeal decides it.",
+    );
+    expect(inboxRefusal(returned("personDecided"), DECISION_REFUSALS, t, "en").words).toBe(
+      "A person has decided this already.",
+    );
+    expect(inboxRefusal(returned("evidenceRequired"), REPORT_REFUSALS, t, "en").words).toBe(
+      "Copy the words exactly as the person wrote them.",
+    );
+    expect(inboxRefusal(returned("reasonRequired"), REPORT_REFUSALS, t, "en").words).toBe(
+      "Write a reason of 10 to 280 characters.",
+    );
+    const chained = inboxRefusal(returned("staleJob"), REPORT_REFUSALS, t, "en");
+    expect(chained.code).toBe("staleJob");
+    expect(chained.words).toBe(t("common.error"));
+  });
+
+  it("IRF-5 an approved answer that is gone, and its limits by the field uf:A47.4", () => {
+    expect(inboxRefusal(returned("unknownKey"), ANSWER_REFUSALS, t, "en").words).toBe(
+      "This is no longer available.",
+    );
+    expect(inboxRefusal(returned("badValue", "answer"), ANSWER_REFUSALS, t, "en").words).toBe(
+      "Write an answer of 1 to 2000 characters.",
+    );
+    expect(inboxRefusal(returned("badValue", "question"), ANSWER_REFUSALS, t, "en").words).toBe(
+      "Write a question of 1 to 280 characters with at least one Latin letter or digit.",
+    );
+  });
+
+  it("IRF-6 a failure that names no code draws the generic line and no code", () => {
+    const read = inboxRefusal(new Error("Failed to fetch"), CASE_REFUSALS, t, "en");
+    expect(read.code).toBeNull();
+    expect(read.words).toBe(t("common.error"));
+  });
+});

@@ -56,7 +56,12 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
   });
 
   it("NW-12 an appeal of words that are no ad's, of a pause and of a limit each say their own sentence, and never name an ad (INC-1730)", () => {
-    const said = (facts: Record<string, string>) => noticeLine({ event: "appeal.result", facts });
+    const said = (facts: Record<string, string>) => {
+      const { place, ...line } = noticeLine({ event: "appeal.result", facts });
+      // None is about an ad of the person's: each leads to Account, where the standing is.
+      expect(place).toEqual({ to: "/account", label: "notices.link.account" });
+      return line;
+    };
     expect(said({ state: "overturned" })).toEqual({ key: "notices.event.appeal.accepted" });
     expect(said({ state: "left" })).toEqual({ key: "notices.event.appeal.leftWords" });
     expect(said({ state: "upheld" })).toEqual({ key: "notices.event.appeal.upheld" });
@@ -79,14 +84,21 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
 
   it("NW-13 a track closed for good says which one; a pause, and a kind this module does not know, say the pause", () => {
     const said = (facts: Record<string, string>) => noticeLine({ event: "standing.paused", facts });
+    // lovable-lx2 part 2b (INC-1746) — each leads to Account, where the person's standing is.
+    const place = { to: "/account", label: "notices.link.account" };
     expect(said({ kind: "posting", state: "closed" })).toEqual({
       key: "notices.event.closedPosting",
+      place,
     });
     expect(said({ kind: "messaging", state: "closed" })).toEqual({
       key: "notices.event.closedMessaging",
+      place,
     });
-    expect(said({ state: "paused" })).toEqual({ key: "notices.event.paused" });
-    expect(said({ kind: "toString", state: "closed" })).toEqual({ key: "notices.event.paused" });
+    expect(said({ state: "paused" })).toEqual({ key: "notices.event.paused", place });
+    expect(said({ kind: "toString", state: "closed" })).toEqual({
+      key: "notices.event.paused",
+      place,
+    });
   });
 
   it("NW-4 a severe hold and a failed item lead staff to Exceptions", () => {
@@ -125,7 +137,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         facts: { listing: AD, decision: "toString" },
       }),
     ).toEqual({ key: GENERAL_NOTICE, link: adLink });
-    expect(noticeLine({ event: "appeal.result", facts: {} })).toEqual({ key: GENERAL_NOTICE });
+    expect(noticeLine({ event: "appeal.result", facts: {} }).key).toBe(GENERAL_NOTICE);
     expect(
       noticeLine({ event: "staff.setting_changed", facts: { action: "screening.other" } }),
     ).toEqual({ key: "admin.safety.notices.event.settingChanged" });
@@ -174,10 +186,25 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     });
     for (const key of ["notices.link.questions", "messages.head.viewAd"])
       expect(text(key), key).toBeTruthy();
-    // No other event's row gains a place.
-    for (const event of WORDED_EVENTS)
-      if (!event.startsWith("questions."))
-        expect(noticeLine({ event, facts: { listing: "ab23cd45ef" } }).place).toBeUndefined();
+    // The events whose row has a place are these, and no other (notice-places.test.ts, INC-1746).
+    expect(
+      WORDED_EVENTS.filter(
+        (event) => noticeLine({ event, facts: { listing: "ab23cd45ef" } }).place !== undefined,
+      ),
+    ).toEqual([
+      "appeal.result",
+      "cases.answered",
+      "messages.received_buying",
+      "messages.received_selling",
+      "messages.received_shop",
+      "questions.published",
+      "questions.to_answer",
+      "shop.member_changed",
+      "shop.strike",
+      "standing.limit",
+      "standing.paused",
+      "standing.strike",
+    ]);
   });
 
   it("NW-8 every key the reader can answer stands in the English and the Amharic catalogue", () => {
@@ -242,15 +269,36 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     // Each staff kind's own sentence is a staff page's (noticeLine leads it to an admin page or none).
     for (const event of STAFF_NOTICE_KINDS) {
       const link = noticeLine({ event, facts: { action: "screening.dial_set" } }).link;
-      // a waiting case has its sentence alone until the desks have their pages (cursor-stage3-x2)
-      if (/^staff\.\w+_case$/.test(event)) expect(link, event).toBeUndefined();
-      else expect(link?.to.startsWith("/admin/"), event).toBe(true);
+      expect(link?.to.startsWith("/admin/"), event).toBe(true);
     }
+  });
+  it("NW-15 a waiting case leads to its desk in the staff Inbox uf:A40.6", () => {
+    // lovable-lx2 part 2a (decision H) — a waiting case leads to its desk in the staff Inbox, a
+    // standing case to the reports; their sentences stay.
+    const lineOf = (event: string) => noticeLine({ event, facts: {} });
+    expect(lineOf("staff.support_case")).toEqual({
+      key: "admin.safety.notices.event.supportCase",
+      link: { to: "/admin/inbox", search: { desk: "support" } },
+    });
+    expect(lineOf("staff.privacy_case")).toEqual({
+      key: "admin.safety.notices.event.privacyCase",
+      link: { to: "/admin/inbox", search: { desk: "privacy" } },
+    });
+    expect(lineOf("staff.legal_case")).toEqual({
+      key: "admin.safety.notices.event.legalCase",
+      link: { to: "/admin/inbox", search: { desk: "legal" } },
+    });
+    expect(lineOf("staff.standing_case")).toEqual({
+      key: "admin.safety.notices.event.standingCase",
+      link: { to: "/admin/inbox/reports" },
+    });
+    // A message's notice leads to its conversation, never to the ad it is about (INC-1746).
+    const toConversation = ["messages.received_buying", "messages.received_selling"];
     for (const event of WORDED_EVENTS.filter((name) => !STAFF_NOTICE_KINDS.includes(name)))
       expect(
         noticeLine({ event, facts: { listing: AD, decision: "pass", state: "upheld" } }).link?.to,
         event,
-      ).toBe("/my-listings/$listingId");
+      ).toBe(toConversation.includes(event) ? undefined : "/my-listings/$listingId");
     expect(text(staffSwitchLabel("email"))).toBe("Email for staff notices");
     expect(staffSwitchLabel("later")).toBe("notices.settings.other");
   });

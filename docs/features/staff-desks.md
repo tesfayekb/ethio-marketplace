@@ -68,3 +68,113 @@ message moves no seen or archive mark (CF-MSG-16).
 `scripts/conformance/`: `market-features`, `market-dials` (CF-MKD-1: a limit is read with its
 market's row; dated exceptions in `market-dials-allowlist.txt`), `public-id-doors`, `case-store`,
 `age-check`, `shop-rights` and `messages-store` (CF-MSG-14 to CF-MSG-16).
+
+## The staff Inbox
+
+Admin, Inbox (lovable-lx2 part 2a) is where staff meet everything that waits for a person. The menu
+group `inbox` sits right after Listings and holds five sections (`src/features/admin/sections.ts`),
+each shown by its own page's first read:
+
+| Section              | Address                      | Door                      |
+| -------------------- | ---------------------------- | ------------------------- |
+| `inbox`              | `/admin/inbox`               | `admin_cases`             |
+| `inboxReports`       | `/admin/inbox/reports`       | `admin_standing_cases`    |
+| `inboxDecisions`     | `/admin/inbox/decisions`     | `admin_account_decisions` |
+| `inboxConversations` | `/admin/inbox/conversations` | `admin_conversations`     |
+| `inboxAnswers`       | `/admin/inbox/answers`       | `admin_desk_answers`      |
+
+Every page draws `InboxFrame` (`src/features/admin-inbox/inbox-frame.tsx`): its own second sign-in
+gate, the page's heading, and the area's link row (`AreaTabs`, `src/features/admin/area-tabs.tsx`,
+the one strip the AI and safety area also draws) with the page's purpose line; the row's last link
+is Notifications. `src/features/admin-inbox/inbox-service.ts` is the one place that calls these
+doors. A door's refusal arrives as `{ ok: false, refusals }` with a successful status; the service
+turns it into a typed `ReaderError` of class `refused`, and each family's words live in
+`inbox-refusals.ts`.
+
+**A door that asks any one of several permissions.** `admin_cases` and the case writers are
+row-resource doors (`ROW_RESOURCE_DOORS`): the row's desk names the resource. `doorAsks(door)` and
+`permissionsOf(target)` (`src/features/permissions/use-may-call.ts`) answer the list; a `CallTarget`
+with `resource` asks that desk's entry alone, so a case's acts are drawn only for a person who may
+work that case's desk. `sectionGate`, the rail's items and `visibleItems` read the list. The layout
+(`src/routes/admin.tsx`) compares one permission, so the Support section's menu entry carries the
+console's own permission and its route declares `staticData: { acts: [{ door: "admin_cases" }] }`:
+`route-acts.ts` expands the door to its list and a person with no desk is turned away.
+
+**Addresses.** No address holds an id in its path. `src/lib/inbox-search.ts` checks shape alone:
+`?desk=`, `?state=closed`, `?mine=true` and `?case=<uuid>` on Support; `?kind=`, `?state=` and
+`?case=<uuid>` on Reports; `?view=`, `?scope=all` and `?checked=` on AI decisions; `?c=<uuid>`,
+`?case=<uuid>` and `?person=<uuid>` on Conversations. A typed address or a name never enters one.
+
+**Lists.** Each list is a `DataTable` with its toolbar, Filters kept in the address, Columns and a
+Guide (`admin.inbox.<list>.guide.*`). The doors page by the last row's time and id and answer
+`more`, so a list is read one page of the door at a time through the table's own keyset pager
+(`useInboxPages`, `use-inbox-pages.ts`): Previous and Next, no total and no page number. Approved
+answers is one read, paged by the table's footer.
+
+**Support.** The desks a reader may see come from `admin_case_counts` (one alone draws no choice).
+A case shows its letters by author, a staff-only note set apart, and a mailed reply's state. Take
+it, Give to… (`admin_desk_staff`), Wait for reply and Close request each run behind the second
+sign-in; a letter sent again unchanged keeps its client id, so a retry never writes twice, and
+changed words or a note in place of an answer are a letter of their own.
+An address not confirmed offers no answer, only Confirm it myself. The menu's mark `casesOverdue`
+(`nav-alerts.ts`) is raised when any desk has a late request and is asked only of a person who
+holds a desk's reader.
+
+**Reports.** One choice by what the case is about, a reason of 10 to 280 characters and a confirm
+that says what happens (`SafetyConfirm` with `limits`). A new pause asks the person's own words.
+
+**AI decisions.** People (`admin_account_decisions`), Messages (`admin_message_decisions`, drawn
+only for a person that door admits; no text of a message is in the list) and Ads (two links). A row
+not checked yet offers Right decision and Wrong, undo it; a freeze offers no undo.
+
+**Conversations.** The list holds no text. Reading asks for a reason first, then the second
+sign-in; the text is held in the view's own state (`conversation-view.tsx`), never in the query
+cache, every further page is the same act with the same reason, and leaving the view forgets it.
+Who opened it (`admin_conversation_openings`) is read on request, for a reader of the audit log.
+
+**Approved answers.** A question's key is made from the question in the site's base language by code
+(`answer-key.ts`) and is never typed; a new question whose key is on the list already is refused
+before any call, because the door sets an answer by its key. Deleting removes every language.
+
+**Opened in place.** The view of a request, a report and a conversation is keyed by its id, so what
+was typed or read for one never stands in another's (`opened-in-place.census.test.ts`, under
+`src/components/shell/`).
+
+The four staff notices lead here: `staff.support_case`, `staff.privacy_case` and
+`staff.legal_case` to `/admin/inbox` with `?desk=`, `staff.standing_case` to
+`/admin/inbox/reports` (`src/features/notices/notice-words.ts`). A person's page in Users links to
+their conversations (`?person=`).
+
+## A person's side: Contact, My requests, the paused account (lovable-lx2 part 2b)
+
+`src/features/contact/contact-service.ts` is the one place that calls a person's own doors of the desks (`help_answers`, `case_open`, `my_cases`, `my_case`, `case_reply`, `case_seen`, `minor_appeal_open`) and the contact route with its confirm page. The addresses' shapes are `src/lib/contact-search.ts` (`contactSearch`, `confirmSearch`, `requestsSearch`), which rides in the entry and imports the uuid's shape alone.
+
+**Contact** (`/contact`, public, indexed, with its canonical address; the footer's Contact and Account's Help row lead to it). First the common questions (`help_answers` in the reader's language, each opening in place; none: no block; a failed read: one line with Retry, and the form stays usable). Then "Write to us", drawn once the session is known; the page with its form is the route's own chunk, not a part fetched after the first paint (INC-940: such a part would need its box held). Signed in: what it is about (a question or a problem, my personal data, a place is missing with a country of the site's markets and the place's name; `?about=` chooses), the subject and the message, through `case_open`. Signed out: the subject, the message and the address, to `POST /api/public/contact` with no session and the page's language; `sent` says a link went to the address, `notSent` keeps the letter in the box with Try again. One client id lives from the first try until the request is taken; a changed letter is another one. The typed address goes to the route alone.
+
+**The confirm page** (`/contact/confirm`, not indexed). Opening it changes nothing: the token is read once, kept in the page's state and taken out of the address bar, and only Confirm POSTs it. The answer is the same sentence for every token. The route behind the mail's link and the sitemap's line for `/contact` are the server's (INC-1734).
+
+**My requests** (`/account/requests`, a row of the Account panel after Notifications; `?r=` opens one, as Messages opens `?c=`). The list is newest letter first with the state in the person's words and a mark for unread letters. A request shows its letters under "You", "ethio.com Support" and, for the assistant, "ethio.com Support, automatic answer"; seen is marked once drawn; the one box writes again. A closed request says that writing opens it again; a letter to one closed long ago opens a new request, and the page goes to it and says so. The view is keyed by its id (`opened-in-place.census.test.ts`).
+
+**The paused account** (DEC-724, DEC-725). `my_standing`'s `minor` (read by `messages-service.ts`) draws "Your account is paused" first on Account (`src/features/account/paused-section.tsx`) and nowhere else: the rule with no number, the person's own quoted words, who decided, what still works, and the one appeal of 10 to 500 characters with its last day (`minor_appeal_open`). After it: the automatic check reads it, a person reads it, or the pause stays; past the last day with no appeal, Contact us. A refusal that means the standing changed reads it again. While the pause stands the standing card says no freeze. A refused send elsewhere keeps its own words and its link to Notifications (decision F).
+
+Tests: `contact-service.test.ts` (CNS-1 to CNS-8), `contact-refusals.test.ts` (CRQ-1 to CRQ-3), `contact-page.test.tsx` (CTP-1 to CTP-12), `contact-confirm-page.test.tsx` (CCF-1 to CCF-4), `requests-page.test.tsx` (RQP-1 to RQP-9), `paused-section.test.tsx` (PAS-1 to PAS-8), `account-overview-states.test.tsx` AOV-5, `contact-search.test.ts` (CTS-1 to CTS-3). Rows S26.1 to S26.7, S27.1 to S27.4, S28.1 to S28.6, S11.13 to S11.17, and the changed S6e.4.
+
+## Shops
+
+The signed-in Shop page at `/my-listings/shop` uses the shop doors through `shops-service.ts`.
+Seller settings offers it only when `my_shops` returns a shop or `can_open`. Joining remains on
+that address in every market. The owner manages people by one-use codes, changes roles, confirms
+removals and closing, reopens a closed shop, and reads keyset-paged activity. Managers and agents
+open the shared messages or confirm leaving, without the owner's controls. Returned rights guide
+the screen; the doors authorize every act again. Join codes remain in local page state only.
+
+### Phrases about age
+
+The Words page draws the age-phrase block only for callers admitted by `admin_age_phrases`,
+independently of the screening-words permission. Its DataTable shows the phrase, language, kind,
+market (null means Every market), and on/off. Add and Change use `admin_age_phrase_set` behind the
+existing second-sign-in gate. The editor round-trips every stored field, including a language or
+market not in the offered list; age phrases need one `{n}`, school phrases at most one, and the
+phrase has 3–120 characters (at least three besides the number marker). A phrase alone decides
+nothing; the screen shows no result or pass mark. Failed reads have Retry; refused saves retain
+all typed fields. The guide and editor are fetched on demand.

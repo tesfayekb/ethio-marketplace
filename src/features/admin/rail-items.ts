@@ -14,9 +14,15 @@ import {
   Flag,
   ListChecks,
   FolderTree,
+  Bot,
+  LifeBuoy,
+  MessageCircleQuestion,
+  MessagesSquare,
+  ShieldAlert,
   Gauge,
   Globe2,
   Image,
+  Inbox,
   Languages,
   LibraryBig,
   List,
@@ -38,7 +44,7 @@ import {
 } from "lucide-react";
 
 import type { NavItem } from "@/config/panels.types";
-import { doorPermission } from "@/features/permissions/use-may-call";
+import { doorAsks } from "@/features/permissions/use-may-call";
 
 import {
   ADMIN_GROUPS,
@@ -91,6 +97,13 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   safetyLanguages: FlaskConical,
   safetyQuality: ChartColumn,
   safetyStop: OctagonAlert,
+  // lovable-lx2 part 2a — the staff Inbox: letters, reports, the AI's decisions, conversations
+  // and the approved answers.
+  inbox: LifeBuoy,
+  inboxReports: ShieldAlert,
+  inboxDecisions: Bot,
+  inboxConversations: MessagesSquare,
+  inboxAnswers: MessageCircleQuestion,
   // L5 (D1) — the operations page: the incident pauses and the scheduled jobs.
   operations: Activity,
 };
@@ -104,6 +117,8 @@ const GROUP_ICONS: Record<AdminGroupId, LucideIcon> = {
   categories: LibraryBig,
   locations: Globe2,
   listings: Store,
+  // lovable-lx2 part 2a — the Inbox's tray; each child keeps its own glyph.
+  inbox: Inbox,
   monetisation: BadgeDollarSign,
   services: Plug,
   // Admin menu by relation — each differs from every child's glyph.
@@ -115,13 +130,16 @@ const GROUP_ICONS: Record<AdminGroupId, LucideIcon> = {
 };
 
 function toItem(section: AdminSection): NavItem {
+  // One permission for a permissioned door, the list (any one is enough) for a row-resource door.
+  const asks = doorAsks(section.door);
+  const [only] = asks;
   return {
     id: `ad-${section.id}`,
     // The menu's word when the section has one (navKey); the home card keeps the title.
     labelKey: "navKey" in section ? section.navKey : section.titleKey,
     icon: SECTION_ICONS[section.id],
     path: section.path,
-    requiredPermission: doorPermission(section.door),
+    requiredPermission: asks.length === 1 && only !== undefined ? only : asks,
     ...("alert" in section ? { alert: section.alert } : {}),
     ...("unseen" in section ? { unseen: section.unseen } : {}),
   };

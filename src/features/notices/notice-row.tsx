@@ -5,15 +5,56 @@ import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 
 import type { MemberNotice } from "./notices-service";
-import { NOTICE_LABELS, noticeLine } from "./notice-words";
+import { NOTICE_LABELS, noticeLine, type NoticePlace } from "./notice-words";
 
 const ROW_LINK =
   "mt-1 inline-flex min-h-11 max-w-full items-center text-sm font-medium text-primary underline-offset-4 hover:underline";
+
+/** A place's link by the place's own words: each address with its own search or params. */
+function PlaceLink({ place, label }: { place: NoticePlace; label: string }) {
+  const shown = <span className="truncate">{label}</span>;
+  const look = { "data-testid": "notice-row-place", className: ROW_LINK } as const;
+  switch (place.to) {
+    case "/l/$slug":
+      return (
+        <Link to={place.to} params={place.params} {...look}>
+          {shown}
+        </Link>
+      );
+    case "/my-listings/shop":
+    case "/account":
+      return (
+        <Link to={place.to} {...look}>
+          {shown}
+        </Link>
+      );
+    case "/account/requests":
+      return (
+        <Link to={place.to} search={place.search} {...look}>
+          {shown}
+        </Link>
+      );
+    case "/account/messages":
+      return (
+        <Link to={place.to} search={place.search} {...look}>
+          {shown}
+        </Link>
+      );
+    default:
+      return (
+        <Link to={place.to} search={place.search} {...look}>
+          {shown}
+        </Link>
+      );
+  }
+}
 
 /**
  * Stage 2 — one member notice: our sentence, the ad's title as its link, the date, the unseen mark.
  * lovable-lx2 part 1 — a row with no ad's title may lead somewhere by the place's own words
  * (`place`): the questions to answer, the ad a published answer stands under.
+ * lovable-lx2 part 2b (INC-1746) — and an answered request, a message's conversation, the person's
+ * standing on Account; a standing notice about an ad draws the ad's link and the place, both.
  */
 export function NoticeRow({ notice }: { notice: MemberNotice }) {
   const { t, language } = useI18n();
@@ -30,17 +71,10 @@ export function NoticeRow({ notice }: { notice: MemberNotice }) {
           <Link {...line.link} data-testid="notice-row-ad" className={ROW_LINK}>
             <span className="truncate">{notice.listing.title}</span>
           </Link>
-        ) : line.place !== undefined ? (
-          <Link
-            {...(line.place.to === "/l/$slug"
-              ? { to: line.place.to, params: line.place.params }
-              : { to: line.place.to, search: line.place.search })}
-            data-testid="notice-row-place"
-            className={ROW_LINK}
-          >
-            <span className="truncate">{t(line.place.label)}</span>
-          </Link>
         ) : null}
+        {line.place === undefined ? null : (
+          <PlaceLink place={line.place} label={t(line.place.label)} />
+        )}
         <p className="text-xs text-muted-foreground">
           {formatDate("day", notice.created_at, language)}
         </p>

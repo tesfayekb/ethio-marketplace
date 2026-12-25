@@ -1,0 +1,224 @@
+import type { MessageKey } from "@/i18n";
+import type { DoorFamily } from "@/lib/door-family";
+import { ownValue } from "@/lib/own-key";
+import { readRefusal, refusalCode, refusalText, type RefusalFamily } from "@/lib/refusal";
+import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
+
+/**
+ * lovable-lx2 part 2a — THE STAFF INBOX'S REFUSALS, worded once for the one reader (DEC-339): a
+ * family for each desk's doors, typed over them, so a code a door answers without words here is a
+ * type error. A code whose DETAIL names what is wrong (`permissionDenied:staff`, `badValue:note`)
+ * is read by that detail first (`DETAILS`), then by its code.
+ *
+ * The codes a confirmed report or an undone decision can pass on from the shared screening writer
+ * (`autoOff` … `staleJob`) are the family's generic by design: staff can mend none of them from
+ * these screens, and the generic line stands beside the act with the page's Retry. The three that
+ * say the ad is gone (`listingNotFound`, `notYourListing`, `ownerDeleted`) are worded as gone.
+ *
+ * `reasonLength` is the confirm box's own check of an act's reason (SafetyConfirm with `limits`),
+ * before any call: each family whose act asks a reason words it.
+ */
+const GATE = {
+  notSignedIn: "failure.noAccess",
+  permissionDenied: "failure.noAccess",
+  accountDeactivated: "failure.noAccess",
+  stepUpRequired: "failure.stepUp",
+  P0009: "failure.stepUp",
+  rateLimited: RATE_LIMITED_KEY,
+} as const satisfies Record<string, MessageKey>;
+
+const SENTENCES = [[/step[ -]?up/i, "failure.stepUp"]] as const satisfies ReadonlyArray<
+  readonly [RegExp, MessageKey]
+>;
+
+const CHAIN =
+  "answered by the shared screening writer behind this act; staff can mend none of it here, so the generic line stands beside the act";
+type ChainCodes = Record<
+  | "autoOff"
+  | "enforcementOnly"
+  | "illegalTransition"
+  | "noVerdict"
+  | "ownListing"
+  | "ownerOnly"
+  | "personOnly"
+  | "reviewerOnly"
+  | "serviceOnly"
+  | "severeRemove"
+  | "severeRestore"
+  | "staleAppeal"
+  | "staleJob",
+  typeof CHAIN
+>;
+const DIALS =
+  "met only when a desk's dial row is missing from the dials list, a configuration fault the failure notice words as a server failure";
+
+export const CASE_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    caseNotFound: "failure.gone",
+    caseClosed: "admin.inbox.error.caseClosed",
+    caseTaken: "admin.inbox.error.caseTaken",
+    nothingChanged: "admin.inbox.error.nothingChanged",
+    addressUnconfirmed: "admin.inbox.error.addressUnconfirmed",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors:
+    | "admin_case_counts"
+    | "admin_cases"
+    | "admin_case"
+    | "admin_desk_staff"
+    | "admin_case_take"
+    | "admin_case_assign"
+    | "admin_case_reply"
+    | "admin_case_note"
+    | "admin_case_state"
+    | "admin_case_confirm_address";
+  also: { P0009: "raise"; reasonLength: "parser" };
+  unreachable: { unknownDial: typeof DIALS };
+}>;
+
+export const REPORT_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    caseNotFound: "failure.gone",
+    caseClosed: "admin.inbox.error.caseClosed",
+    evidenceRequired: "admin.inbox.error.evidenceRequired",
+    messageNotFound: "admin.inbox.error.messageNotFound",
+    reasonRequired: "admin.inbox.error.reasonRequired",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+    listingNotFound: "failure.gone",
+    notYourListing: "failure.gone",
+    ownerDeleted: "failure.gone",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_standing_cases" | "admin_standing_case" | "admin_standing_decide";
+  also: { P0009: "raise"; reasonLength: "parser" };
+  generic: ChainCodes;
+  unreachable: { unknownDial: typeof DIALS };
+}>;
+
+export const DECISION_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    nothingChanged: "admin.inbox.error.nothingChanged",
+    personDecided: "admin.inbox.error.personDecided",
+    severeStays: "admin.inbox.decisions.undo.freeze",
+    reasonRequired: "admin.inbox.error.reasonRequired",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+    listingNotFound: "failure.gone",
+    notYourListing: "failure.gone",
+    ownerDeleted: "failure.gone",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_account_decisions" | "admin_message_decisions" | "admin_ai_decision_review";
+  also: { P0009: "raise"; reasonLength: "parser" };
+  generic: ChainCodes;
+  unreachable: { unknownDial: typeof DIALS };
+}>;
+
+export const CONVERSATION_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    conversationNotFound: "failure.gone",
+    nothingChanged: "admin.inbox.error.nothingChanged",
+    reasonRequired: "admin.inbox.error.reasonRequired",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors:
+    | "admin_conversations"
+    | "admin_conversation_open"
+    | "admin_conversation_end"
+    | "admin_conversation_unblock"
+    | "admin_conversation_openings";
+  also: { P0009: "raise"; reasonLength: "parser" };
+}>;
+
+export const ANSWER_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    unknownKey: "failure.gone",
+    nothingChanged: "admin.inbox.error.nothingChanged",
+    badValue: "admin.inbox.error.badValue",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_desk_answers" | "admin_desk_answer_set" | "admin_desk_answer_delete";
+  also: { P0009: "raise" };
+}>;
+
+/** A code's words by its detail (`<code>:<detail>`): what a person can mend or must know. */
+const DETAILS: Readonly<Record<string, MessageKey>> = {
+  "permissionDenied:staff": "admin.inbox.error.staffDenied",
+  "permissionDenied:own": "admin.inbox.error.own",
+  "badValue:text": "admin.inbox.error.badText",
+  "badValue:note": "admin.inbox.error.badNote",
+  "badValue:question": "admin.inbox.answers.error.question",
+  "badValue:answer": "admin.inbox.answers.error.answer",
+  "badValue:person": "admin.inbox.error.own",
+};
+
+/** The limits the sentences name. */
+export const INBOX_LIMITS = {
+  letter: 4000,
+  note: { min: 1, max: 280 },
+  reason: { min: 10, max: 280 },
+  question: 280,
+  answer: 2000,
+} as const;
+
+export type InboxRefusal = Readonly<{
+  /** The door's code, or null for a failure that names none. */
+  code: string | null;
+  /** The sentence, in the reader's language; empty for a second sign-in the person cancelled. */
+  words: string;
+}>;
+
+/**
+ * A refused act, read once: its code and its sentence (by its detail where one is worded, by its
+ * code otherwise, the family's generic for anything else). `own` words `permissionDenied:own` for
+ * the act it stands beside (a decision about oneself, one's own conversation).
+ */
+export function inboxRefusal(
+  failure: unknown,
+  family: RefusalFamily,
+  t: (key: MessageKey) => string,
+  language: string,
+  own?: MessageKey,
+): InboxRefusal {
+  const read = readRefusal(failure, family);
+  const code = refusalCode(failure);
+  // The detail as the one reader heard it: a code's own tail, or a returned refusal's `detail`.
+  const tail = read.tail?.trim();
+  const named = code === null || tail === undefined || tail === "" ? undefined : `${code}:${tail}`;
+  const detail =
+    named === undefined
+      ? undefined
+      : named === "permissionDenied:own" && own !== undefined
+        ? own
+        : ownValue(DETAILS, named);
+  return {
+    code,
+    words:
+      read.silent || detail === undefined ? refusalText(read, t, undefined, language) : t(detail),
+  };
+}
