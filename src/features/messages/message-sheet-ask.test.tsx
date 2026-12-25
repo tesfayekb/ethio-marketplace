@@ -97,10 +97,9 @@ const sheet = () => screen.findByRole("dialog", { name: "Message the seller" });
 const box = async () =>
   within(await sheet()).findByRole("textbox", { name: en["messages.composer.label"] });
 const sendButton = () => screen.getByTestId("message-send");
-const choose = async (name: "Private message" | "Public question") =>
-  fireEvent.click(
-    await within(await sheet()).findByRole("radio", { name: new RegExp(`^${name}`) }),
-  );
+const CHOICES = { "Private message": /^Private message/, "Public question": /^Public question/ };
+const choose = async (name: keyof typeof CHOICES) =>
+  fireEvent.click(await within(await sheet()).findByRole("radio", { name: CHOICES[name] }));
 const refused = (code: string, status = 400) => readFailed(code, status);
 
 beforeEach(() => {

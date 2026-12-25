@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { readRefusal, refusalCode } from "@/lib/refusal";
 
@@ -13,9 +14,6 @@ import { FEATURE_STATE_WORDS, featureLine, featureName } from "./market-feature-
 import type { MarketFeature } from "./market-readiness";
 import { useMarketFeature } from "./use-countries";
 
-/** Which of the two doors the caller may call: each control is switched by the door it calls. */
-export type FeatureRights = Readonly<{ ready: boolean; set: boolean }>;
-
 /**
  * lovable-lx2 part 1 (DEC-720) — A MARKET'S FEATURES, one switch per feature, under the market's
  * checks. Each row: the feature's name, one line of what it does, and its state. `not_ready` says
@@ -24,24 +22,31 @@ export type FeatureRights = Readonly<{ ready: boolean; set: boolean }>;
  * it opens the confirm in place and changes nothing until the door answers. Every refusal is said
  * beside its feature (the note's under the note); `nothingChanged` closes the confirm, since the
  * list has read itself again. A reader without the right to write sees the states and no control.
- * A country with no market has no feature: nothing is drawn.
+ * Each control is switched by the door it calls (`useMayCall`, E7), and none is drawn for a market
+ * that is read-only here. A country with no market has no feature: nothing is drawn.
  */
 export function MarketFeatures({
   code,
   country,
   features,
-  rights,
+  writable,
   guard,
 }: {
   /** The market's country code and its name, as the confirm says it. */
   code: string;
   country: string;
   features: readonly MarketFeature[];
-  rights: FeatureRights;
+  /** False for a market that is read-only here (an inactive country with no market). */
+  writable: boolean;
   guard: GuardFn;
 }) {
   const reader = useI18n();
   const { t } = reader;
+  const { mayCall } = useMayCall();
+  const rights = {
+    ready: writable && mayCall({ door: "admin_market_feature_ready" }),
+    set: writable && mayCall({ door: "admin_market_feature_set" }),
+  };
   const change = useMarketFeature();
   const [asking, setAsking] = useState<Readonly<{ feature: string; ask: FeatureAsk }> | null>(null);
   const [failure, setFailure] = useState<Readonly<{ feature: string; error: unknown }> | null>(

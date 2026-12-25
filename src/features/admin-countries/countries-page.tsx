@@ -87,9 +87,6 @@ export function AdminCountriesPage() {
   // verbs and Save only when the door is too. A disallowed read is never drawn as a failure.
   const mayMarkets = mayCall({ door: "admin_markets" });
   const mayMarketWrite = mayCall({ door: "admin_set_market" });
-  // DEC-720 — a market's features: each control is switched by the door it calls.
-  const mayFeatureReady = mayCall({ door: "admin_market_feature_ready" });
-  const mayFeatureSet = mayCall({ door: "admin_market_feature_set" });
 
   const query = useAdminCountries();
   const markets = useAdminMarkets({ enabled: mayMarkets });
@@ -487,7 +484,6 @@ export function AdminCountriesPage() {
                     row={selected}
                     market={ownValue(marketByCode, selected.code)}
                     mayWrite={mayMarketWrite}
-                    mayFeatures={{ ready: mayFeatureReady, set: mayFeatureSet }}
                     guard={guard}
                   />
                 ) : null

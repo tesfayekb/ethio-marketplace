@@ -10,7 +10,7 @@ import { useI18n, type MessageKey } from "@/i18n";
 
 import { CountryDialogAlert } from "./country-dialogs";
 import { useCountryRefusal } from "./country-refusals";
-import { MarketFeatures, type FeatureRights } from "./market-features";
+import { MarketFeatures } from "./market-features";
 import { MarketOpenFeatures } from "./market-open-features";
 import type { CountryRow } from "./countries-service";
 import {
@@ -36,24 +36,17 @@ function supportedTimeZones(): readonly string[] {
  * checks; status changes by its own verbs (Open, Pause, Plan), each sending only `status`. Open
  * and Pause confirm first; Open names the missing checks. An inactive country with no market is
  * read-only. The door re-checks permission, step-up and every value (F3).
- *
- * lovable-lx2 part 1 (DEC-720) — under the checks, the market's features, one switch each
- * (market-features.tsx); the Open confirm says which features start with the market and which
- * stay off, with the reason of each.
  */
 export function CountryMarketPart({
   row,
   market,
   mayWrite,
-  mayFeatures,
   guard,
 }: {
   row: CountryRow;
   market: MarketRow | undefined;
   /** `admin_set_market` allowed: the verbs and Save are drawn. */
   mayWrite: boolean;
-  /** The two feature doors allowed: Mark checks passed and the switches are drawn. */
-  mayFeatures: FeatureRights;
   guard: GuardFn;
 }) {
   const { t, tv, publicLanguages } = useI18n();
@@ -167,12 +160,15 @@ export function CountryMarketPart({
         </ul>
       ) : null}
 
+      {/* lovable-lx2 part 1 (DEC-720) — under the checks, the market's features, one switch each
+          (market-features.tsx); the Open confirm below says which features start with the market
+          and which stay off, with the reason of each. */}
       {market !== undefined ? (
         <MarketFeatures
           code={row.code}
           country={row.nameEn}
           features={market.features}
-          rights={readOnly ? { ready: false, set: false } : mayFeatures}
+          writable={!readOnly}
           guard={guard}
         />
       ) : null}

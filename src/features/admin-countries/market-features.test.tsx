@@ -13,7 +13,12 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
  * the real list, the real confirm, the console's real switch and the family's real words; the one
  * mutation and the step-up guard are the seams.
  */
-const state = vi.hoisted(() => ({ mutateAsync: vi.fn(), pending: false }));
+const state = vi.hoisted(() => ({
+  mutateAsync: vi.fn(),
+  pending: false,
+  /** The doors the caller may call: each control is switched by its own. */
+  doors: [] as string[],
+}));
 
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -23,6 +28,9 @@ vi.mock("@/i18n", async (original) => ({
     has: () => false,
     language: "en",
   }),
+}));
+vi.mock("@/features/permissions/use-may-call", () => ({
+  useMayCall: () => ({ mayCall: ({ door }: { door: string }) => state.doors.includes(door) }),
 }));
 vi.mock("./use-countries", () => ({
   useMarketFeature: () => ({ mutateAsync: state.mutateAsync, isPending: state.pending }),
@@ -36,7 +44,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
   ),
 }));
 
-import { MarketFeatures, type FeatureRights } from "./market-features";
+import { MarketFeatures } from "./market-features";
 import type { FeatureState, MarketFeature } from "./market-readiness";
 
 const guardCalls = vi.fn();
@@ -54,12 +62,26 @@ const ALL = [
   feature("shops", "off"),
   feature("paid_ads", "not_ready", true),
 ];
-const WRITER: FeatureRights = { ready: true, set: true };
-const READER: FeatureRights = { ready: false, set: false };
-const draw = (features: readonly MarketFeature[] = ALL, rights: FeatureRights = WRITER) =>
-  render(
-    <MarketFeatures code="KE" country="Kenya" features={features} rights={rights} guard={guard} />,
+const READY = "admin_market_feature_ready";
+const SET = "admin_market_feature_set";
+const WRITER = [READY, SET];
+const READER: string[] = [];
+const draw = (
+  features: readonly MarketFeature[] = ALL,
+  doors: string[] = WRITER,
+  writable = true,
+) => {
+  state.doors = doors;
+  return render(
+    <MarketFeatures
+      code="KE"
+      country="Kenya"
+      features={features}
+      writable={writable}
+      guard={guard}
+    />,
   );
+};
 const row = (name: string) => within(screen.getByTestId(`market-feature-${name}`));
 const refused = (message: string) => ({ message, code: "P0D01", details: "", hint: "" });
 const click = async (element: HTMLElement) => {
@@ -130,15 +152,20 @@ describe("a market's features (lovable-lx2 part 1, DEC-720)", () => {
     expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("MFT-3 each control is switched by the door it calls: the right to set alone draws the switches and no Mark checks passed, the right to mark alone the button and the states in words uf:A23.16", () => {
-    const first = draw(ALL, { ready: false, set: true });
+  it("MFT-3 each control is switched by the door it calls: the right to set alone draws the switches and no Mark checks passed, the right to mark alone the button and the states in words; a read-only market draws none uf:A23.16", () => {
+    const first = draw(ALL, [SET]);
     expect(screen.getAllByRole("switch")).toHaveLength(2);
     expect(screen.queryByRole("button", { name: "Mark checks passed" })).toBeNull();
     first.unmount();
-    draw(ALL, { ready: true, set: false });
+    const second = draw(ALL, [READY]);
     expect(screen.queryByRole("switch")).toBeNull();
     expect(screen.getByRole("button", { name: "Mark checks passed" })).toBeInTheDocument();
     expect(row("messages").getByTestId("market-feature-messages-state")).toHaveTextContent("On");
+    second.unmount();
+    // A market that is read-only here draws no control, whatever the caller may call.
+    draw(ALL, WRITER, false);
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
   it("MFT-4 a feature the site has no name for draws its key's plain form with its switch and no line; a market with no feature draws no list uf:A23.16", () => {
@@ -189,7 +216,7 @@ describe("a market's features (lovable-lx2 part 1, DEC-720)", () => {
           ALL[1] as MarketFeature,
           feature("paid_ads", "off", true),
         ]}
-        rights={WRITER}
+        writable={true}
         guard={guard}
       />,
     );

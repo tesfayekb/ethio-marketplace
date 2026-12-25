@@ -24,6 +24,9 @@ vi.mock("@/i18n", async (original) => ({
     publicLanguages: state.publicLanguages,
   }),
 }));
+vi.mock("@/features/permissions/use-may-call", () => ({
+  useMayCall: () => ({ mayCall: () => true }),
+}));
 vi.mock("./use-countries", () => ({
   useSetMarket: () => ({ mutateAsync: state.mutateAsync, isPending: false }),
   // The features' own states are market-features.test.tsx.
@@ -64,15 +67,7 @@ const market = (status: MarketStatus | null, missing: string[] = []): MarketRow 
   features: [],
 });
 const draw = (m: MarketRow | undefined, row = ROW, mayWrite = true) =>
-  render(
-    <CountryMarketPart
-      row={row}
-      market={m}
-      mayWrite={mayWrite}
-      mayFeatures={{ ready: mayWrite, set: mayWrite }}
-      guard={guard}
-    />,
-  );
+  render(<CountryMarketPart row={row} market={m} mayWrite={mayWrite} guard={guard} />);
 const click = async (id: string) => {
   await act(async () => {
     fireEvent.click(screen.getByTestId(id));

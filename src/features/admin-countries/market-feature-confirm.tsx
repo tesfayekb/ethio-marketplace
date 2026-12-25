@@ -56,15 +56,10 @@ export function MarketFeatureConfirm({
       <div className="space-y-1 text-sm" data-testid="market-feature-confirm-words">
         {ask === "ready" ? (
           <p>{t("admin.countries.features.readyConfirm")}</p>
+        ) : ask === "on" ? (
+          <p>{tv("admin.countries.features.confirmOn", { feature, country })}</p>
         ) : (
-          <p>
-            {tv(
-              ask === "on"
-                ? "admin.countries.features.confirmOn"
-                : "admin.countries.features.confirmOff",
-              { feature, country },
-            )}
-          </p>
+          <p>{tv("admin.countries.features.confirmOff", { feature, country })}</p>
         )}
         {ask === "on" && charges ? <p>{t("admin.countries.features.charges")}</p> : null}
       </div>
