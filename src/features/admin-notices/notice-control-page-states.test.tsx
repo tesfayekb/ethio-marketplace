@@ -153,13 +153,31 @@ const control = (role: "switch" | "combobox", name: string): HTMLElement => {
   if (node === undefined) throw new Error(`no ${role} named ${name}`);
   return node;
 };
-const kindRow = (event: string) => first(`notice-kind-${event}`);
+/** INC-1944: every kind's row from ONE read of the page. A search of the whole page for each kind and
+ *  each control costs the square of the kinds, and two tests met the slow-test limit on CI. */
+function kindRows(): (event: string) => HTMLElement {
+  const rows = new Map<string, HTMLElement>();
+  for (const node of screen.getAllByTestId(/^notice-kind-/)) {
+    const id = node.getAttribute("data-testid") ?? "";
+    if (!rows.has(id)) rows.set(id, node);
+  }
+  return (event) => {
+    const row = rows.get(`notice-kind-${event}`);
+    if (row === undefined) throw new Error(`no row for ${event}`);
+    return row;
+  };
+}
 const ready = () => screen.findAllByTestId("notice-channel-email");
 /** Every control the page's own rows draw (the tables' page-size selects are not among them). */
-const controls = () => [
-  ...screen.getAllByRole("switch"),
-  ...MATRIX_ANSWER.events.map((event) => control("combobox", priorityName(event.event))),
-];
+const controls = () => {
+  const rowOf = kindRows();
+  return [
+    ...screen.getAllByRole("switch"),
+    ...MATRIX_ANSWER.events.map(({ event }) =>
+      within(rowOf(event)).getByRole("combobox", { name: priorityName(event) }),
+    ),
+  ];
+};
 const widthBefore = window.innerWidth;
 function atWidth(width: number) {
   Object.defineProperty(window, "innerWidth", { configurable: true, value: width });
@@ -210,12 +228,15 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
       expect(channel).toHaveTextContent("4");
       expect(channel).toHaveTextContent("1");
       expect(control("switch", SITE_CHANNEL)).not.toBeChecked();
+      const rowOf = kindRows();
       for (const event of MATRIX_ANSWER.events) {
-        const row = kindRow(event.event);
+        const row = rowOf(event.event);
         expect(row).toHaveTextContent(nameOf(event.event));
         expect(row).toHaveTextContent(word(`admin.notices.group.${event.group}`));
-        expect(control("combobox", priorityName(event.event))).toHaveValue(event.priority);
-        expect(control("switch", channelName(event.event))).toBeChecked();
+        expect(within(row).getByRole("combobox", { name: priorityName(event.event) })).toHaveValue(
+          event.priority,
+        );
+        expect(within(row).getByRole("switch", { name: channelName(event.event) })).toBeChecked();
       }
       // The panel is a detail column: the table row draws it for every width's table.
       expect(screen.getAllByText(word("admin.notices.panel.selling")).length).toBeGreaterThan(0);
@@ -285,10 +306,10 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
     draw();
     await ready();
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
-    for (const event of MATRIX_ANSWER.events)
-      expect(screen.queryAllByRole("combobox", { name: priorityName(event.event) })).toHaveLength(
-        0,
-      );
+    const priorities = new Set(MATRIX_ANSWER.events.map(({ event }) => priorityName(event)));
+    expect(
+      screen.queryAllByRole("combobox", { name: (name) => priorities.has(name) }),
+    ).toHaveLength(0);
     expect(first("notice-channel-email-state")).toHaveTextContent(word("admin.notices.state.off"));
     expect(first(`notice-kind-${FREE.event}-site-state`)).toHaveTextContent(
       word("admin.notices.state.on"),
@@ -475,7 +496,8 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
     await waitFor(() =>
       expect(screen.queryAllByTestId(`notice-kind-${LOCKED.event}`)).toHaveLength(0),
     );
-    for (const event of staff) expect(kindRow(event.event)).toBeInTheDocument();
+    const rowOf = kindRows();
+    for (const event of staff) expect(rowOf(event.event)).toBeInTheDocument();
     expect(screen.getByTestId("notice-control-kinds-chips-chip-group")).toHaveTextContent(
       word("admin.notices.group.staff"),
     );
