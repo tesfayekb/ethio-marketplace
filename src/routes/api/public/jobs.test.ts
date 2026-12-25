@@ -326,7 +326,7 @@ describe("NCJ — the scheduled jobs route (INC-977)", () => {
     expect(marks()).toEqual([]);
   });
 
-  it("NCJ-9 402 pauses 'credits', 403 'policy', a second 429 'rate_limit'; a paused job asks nothing and leases nothing", async () => {
+  it("NCJ-9 a 402 ends the run with 'credits' and stores no pause (INC-1956); 403 pauses 'policy', a second 429 'rate_limit'; a paused job asks nothing and leases nothing", async () => {
     for (const [answers, reason] of [
       [[{ ok: false, reason: "providerError", status: 402 }], "credits"],
       [[{ ok: false, reason: "providerError", status: 403 }], "policy"],
@@ -341,20 +341,20 @@ describe("NCJ — the scheduled jobs route (INC-977)", () => {
       state.rpc = [];
       state.answers = answers;
       await post(signed());
-      expect(state.rpc.find((c) => c.name === "job_pause_set")?.args).toEqual({
-        p_job: "name-check-catchup",
-        p_reason: reason,
-      });
+      expect(state.rpc.find((c) => c.name === "job_pause_set")?.args).toEqual(
+        reason === "credits" ? undefined : { p_job: "name-check-catchup", p_reason: reason },
+      );
       expect(finish()?.["p_outcome"]).toBe("paused");
+      expect(finish()?.["p_reason"]).toBe(reason);
     }
     state.rpc = [];
     state.ai = [];
-    state.paused = { paused: true, reason: "credits" };
+    state.paused = { paused: true, reason: "policy" };
     const body = await (await post(signed())).json();
     expect(body).toEqual({ outcome: "paused", asked: 0, clean: 0, imitates: 0, unavailable: 0 });
     expect(rpcNames()).toEqual(["job_run_claim", "job_pause_read", "job_run_finish"]);
     expect(state.ai).toEqual([]);
-    expect(finish()?.["p_reason"]).toBe("credits");
+    expect(finish()?.["p_reason"]).toBe("policy");
   });
 
   it("NCJ-10 an empty run and a busy lease still write their heartbeat; a failed read is 'failed', never 'ok'", async () => {
