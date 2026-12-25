@@ -1121,7 +1121,8 @@ export const enMember = {
   "questions.private": "Private",
   "questions.privateHelp": "Goes to the buyer as a message.",
   "questions.send": "Send answer",
-  "questions.sentPublic": "Your answer was sent. It shows under your ad after a short safety check.",
+  "questions.sentPublic":
+    "Your answer was sent. It shows under your ad after a short safety check.",
   "questions.sentPrivate": "Your answer was sent to the buyer.",
   "questions.empty": "No questions to answer.",
   "questions.emptyHelp": "When a buyer asks in public, the question waits here for your answer.",

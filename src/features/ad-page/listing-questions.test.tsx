@@ -79,7 +79,7 @@ describe("Questions and answers under an ad (lovable-lx2 part 1)", () => {
 
   it("LQA-3 one pair: the title, the question, under it Seller's answer with the answer, and its day; a question and an answer are drawn as text; no asker's name where the row carries none; no Show more uf:S2.45", async () => {
     seam.read.mockResolvedValue({
-      items: [{ ...pair(1), text: "Is the <b>engine</b> original?", answer: "Yes <i>it</i> is." }],
+      items: [{ ...pair(1), text: "Is the <b>engine original?", answer: "Yes <i>it is." }],
       next: null,
     });
     render(<ListingQuestions listing={LISTING} ask={null} />);
@@ -88,10 +88,8 @@ describe("Questions and answers under an ad (lovable-lx2 part 1)", () => {
     const rows = section.getAllByTestId("listing-question");
     expect(rows).toHaveLength(1);
     const row = within(rows[0] as HTMLElement);
-    expect(row.getByTestId("listing-question-text").textContent).toBe(
-      "Is the <b>engine</b> original?",
-    );
-    expect(row.getByTestId("listing-question-answer").textContent).toBe("Yes <i>it</i> is.");
+    expect(row.getByTestId("listing-question-text").textContent).toBe("Is the <b>engine original?");
+    expect(row.getByTestId("listing-question-answer").textContent).toBe("Yes <i>it is.");
     expect(rows[0]?.querySelector("b, i")).toBeNull();
     expect(rows[0]).toHaveTextContent("Seller's answer");
     expect(row.getByTestId("listing-question-day")).toHaveTextContent(

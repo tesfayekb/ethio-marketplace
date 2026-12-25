@@ -165,7 +165,7 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
     await act(async () =>
       land({
         items: [
-          question(1, { text: "Is the <b>engine</b> original?" }),
+          question(1, { text: "Is the <b>engine original?" }),
           question(2, { askerName: null }),
         ],
         next: null,
@@ -178,9 +178,7 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
       "/l/toyota-vitz-2008-ab12cd34",
     );
     expect(first?.getByTestId("question-row-name")).toHaveTextContent("Hana T.");
-    expect(first?.getByTestId("question-row-text").textContent).toBe(
-      "Is the <b>engine</b> original?",
-    );
+    expect(first?.getByTestId("question-row-text").textContent).toBe("Is the <b>engine original?");
     expect(first?.getByTestId("question-row-text").querySelector("b")).toBeNull();
     expect(first?.getByTestId("question-row-when")).toHaveTextContent(relativeTime(ASKED, "en"));
     expect(second?.queryByTestId("question-row-name")).toBeNull();

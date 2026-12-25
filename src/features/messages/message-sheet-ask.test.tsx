@@ -181,11 +181,9 @@ describe("the message sheet's private message or public question (lovable-lx2 pa
       const card = within(await dialog.findByRole("region", { name: "How it will look" }));
       expect(await card.findByTestId("ask-preview-name")).toHaveTextContent("Hana T.");
       expect(card.getByTestId("ask-preview-words")).toHaveTextContent("");
-      fireEvent.change(await box(), { target: { value: "Is the <b>engine</b> original?" } });
+      fireEvent.change(await box(), { target: { value: "Is the <b>engine original?" } });
       // The words are drawn as text, never as markup.
-      expect(card.getByTestId("ask-preview-words").textContent).toBe(
-        "Is the <b>engine</b> original?",
-      );
+      expect(card.getByTestId("ask-preview-words").textContent).toBe("Is the <b>engine original?");
       expect(card.getByTestId("ask-preview-words").querySelector("b")).toBeNull();
       expect(card.getByTestId("ask-preview-answer")).toHaveTextContent(
         "The seller's answer comes here.",
