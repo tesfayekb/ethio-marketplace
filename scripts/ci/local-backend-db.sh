@@ -236,3 +236,13 @@ acceptance_doors_check() {
     return 1
   fi
 }
+
+# DEC-918 (cursor-s5-b contract 5) — the search's quality on this backend's own database, one copy for CI's
+# smoke step and db:proof: the frozen ads and searches of scripts/search-quality in one transaction that is
+# rolled back, then the marks. Below a mark the runner's FAIL lines are printed and this returns 1.
+# Usage (from the repository root): search_quality_check <answers-file>
+search_quality_check() {
+  bun scripts/search-quality/run.ts --sql > "$1.sql" || return 1
+  docker exec -i "$DATABASE_CONTAINER" psql -U postgres -d postgres -X -qAt < "$1.sql" > "$1" || return 1
+  bun scripts/search-quality/run.ts --judge "$1"
+}

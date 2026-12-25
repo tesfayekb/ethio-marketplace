@@ -396,6 +396,11 @@ acceptance_doors_check "$STATE/acceptance-doors.tsv" > "$STATE/acceptance.log" 2
   tail -n 12 "$STATE/acceptance.log"
   failed "the acceptance check refused this stack's catalogue (scripts/check-acceptance-doors.ts, DEC-215)"
 }
+# DEC-918 (cursor-s5-b): the search's quality, CI's own function, on this stack.
+search_quality_check "$STATE/search-quality.tsv" > "$STATE/search-quality.log" 2>&1 || {
+  tail -n 12 "$STATE/search-quality.log"
+  failed "the search fell below a mark (scripts/search-quality, DEC-918)"
+}
 acceptance=$(sed -n 's/^Acceptance-doors guard OK (\([0-9]* write doors\).*$/\1/p' "$STATE/acceptance.log")
 echo "db:proof PASS$pass_name — $(cat "$STATE/ledger.txt")$pass_note, acceptance check OK (${acceptance:-no summary line}), CLI $version, $start_kind, $(($(date +%s) - began)) s"
 if [ "$mode" = shaped ]; then

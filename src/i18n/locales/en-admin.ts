@@ -813,6 +813,7 @@ export const enAdmin = {
   "admin.operations.jobs.name.screening_run": "Ad screening",
   "admin.operations.jobs.name.screening_test_run": "Screening test run",
   "admin.operations.jobs.name.seller_away_return": "Away mode end",
+  "admin.operations.jobs.name.search_terms": "Search word list",
   "admin.screening.search": "Search",
   "admin.screening.col.title": "Title",
   "admin.screening.col.category": "Category",
