@@ -1,13 +1,14 @@
 # Stage 2, Cursor's task scr: the database of the seller's usual roles and of the AI providers' credit state — report
 
-Base: 04ade3f31 · Final commit: 4d31dee · Brief: docs/governance/briefs/cursor-stage2-scr.md (sha256 bee12cb139903b0c5f090a602a3e07ef4824d64bfd18274ada37e0d5a4af7941)
-Review: READY · 0 BLOCKER · 1 MAJOR · 4 MINOR · on 4d31dee · tree d8157039b4877d3020a4c79d3c263dc6463d0536
+Base: 04ade3f31 · Final commit: 0622d20 · Brief: docs/governance/briefs/cursor-stage2-scr.md (sha256 bee12cb139903b0c5f090a602a3e07ef4824d64bfd18274ada37e0d5a4af7941)
+Review: READY · 0 BLOCKER · 0 MAJOR · 4 MINOR · on 0622d20 · tree 349e0d5661b535db4f859ae1910ec3a34686c5d6
+
+The review before the first push (on 4d31dee, tree d8157039b4877d3020a4c79d3c263dc6463d0536)
+also held one MAJOR: the new browser tests had not run anywhere. CI's lanes ran them at
+`0525d51` and passed (§11).
 
 Review findings (rule 80):
 
-- MAJOR: APV-1..5, SPF-1..3 and TR-51 have not been run anywhere before the push. The local
-  run answered `STAGING BEHIND` for the sixth file, which the ruling has the supervisor apply
-  after the push. CI's lanes are their first run.
 - MINOR: TR-51 has no red-first run against the base (§5 names the proof line that stands for it).
 - MINOR: `my_seller_profile` repeats `get_attribute_options`' option projection (§6).
 - MINOR: file 1's proof does not assert the `provider` and `probe` seeds of `ai_features`.
@@ -178,15 +179,16 @@ Red-first:
 - INC-1628: file 1's proof cannot pass at the base, where no provider state exists. It was not run
   there as a separate execution.
 
-Results on 4d31dee:
+Results on 0622d20 (the whole gate again, before the fix push):
 
 - `bun run typecheck` EXIT 0. `bun run lint` EXIT 0.
 - `bunx vitest run scripts --maxWorkers=2`: `Test Files  225 passed (225)`,
   `Tests  1321 passed | 1 skipped (1322)`.
-- `bun run checks`: `checks (fast): 29 PASS · 0 FAIL · 998s` and
-  `checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1088s`. The component tests and the slow-test check
+- `bun run checks`: `checks (fast): 29 PASS · 0 FAIL · 956s` and
+  `checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1056s`. The component tests and the slow-test check
   passed; the gate prints no vitest totals for a passing step.
-- `bun scripts/brief/check-go.ts docs/governance/briefs/cursor-stage2-scr.md --at 04ade3f31`:
+- `bun scripts/brief/check-go.ts docs/governance/briefs/cursor-stage2-scr.md --at 04ade3f31`
+  (on 4d31dee; only a guard and reports changed since):
 
 ```
 [check-go] at 04ade3f31099ab230df518ccfe70e4d653dd0ce7 (--at 04ade3f31): the tree laws and every other COUNT read its snapshot /var/folders/xb/_xhx_v4j7gl2v3y34657ymq00000gn/T/check-go-at-ZIg6gU; a COUNT that is a git read runs in /Users/tesfayemackbookpro/ethio-marketplace; the allowlist and the template are read from /Users/tesfayemackbookpro/ethio-marketplace
@@ -206,7 +208,14 @@ Browser run (by id, retries 0): `bun run e2e:local -- e2e/admin-ai-providers.spe
 e2e/seller-profile.spec.ts e2e/admin-translations-governance.spec.ts e2e/admin-services.spec.ts
 --grep "APV-[1-5] |SPF-[1-3] |TR-51 |SV-6 " --retries=0` → EXIT 1,
 `STAGING BEHIND: apply 20261225123257_a2457bc2-…sql to ethio-staging`. No test ran, so there are no
-E2E count lines and no `[ssr-error]` count from this computer.
+E2E count lines and no `[ssr-error]` count from this computer. The same command after the first
+push and again after the second gate answered the same.
+
+CI's run of `0525d51` (run 51793108433), from `local-backend-proof.md` on `ci-evidence`: the
+TOTAL line reads 3391 passed, 0 failed, 0 flaky, 458 skipped of 3849, and the merged verdict
+(with its server-error census) is green. That run's `lane-weights.json` shows the new tests in
+both projects: `admin-ai-providers.spec.ts` 5 and 5, `seller-profile.spec.ts` 3 and 3,
+`admin-translations-governance.spec.ts` 10 and 10 (TR-51 among them).
 
 J-audit (e2e/** changed):
 
@@ -322,6 +331,10 @@ From STEPS 4 to 7:
 15. The scratch role question's key starts with `listed_by-`, not `e2e-`: contract S1's pattern
     requires it (J1).
 
+16. CF-SUR-1 and CF-SUR-2 read the migrations' bodies once per test and judge a planted function
+    from its own file alone (first they re-read the whole tree for each check). The assertions and
+    their expected answers are unchanged.
+
 STOPs and rulings: stop 1 (migration, two questions); ruling 1
 (`docs/governance/briefs/cursor-stage2-scr-ruling-1.md`, sha256
 `2487f27504c8b7199d9203db54ac9901de8b3332dd6e9ed9008967cfdc00db56`).
@@ -342,13 +355,27 @@ This pull request's earlier run, the stop's (`4949b413a`, run
 https://github.com/tesfayekb/ethio-marketplace/actions/runs/51719526759): component tests
 (class e, the stop's two questions, fixed by `d7aee8dde`) and the staging preflight (class a).
 
-The run of `4d31dee`: not yet run when this report was committed before the push.
+The run of `0525d51` (the first push of the second half), run
+https://github.com/tesfayekb/ethio-marketplace/actions/runs/51793108433, **FAILURE**, two jobs:
+
+- E2E preflight (migration parity, staging): class (a), `STAGING BEHIND: apply
+  20261225123257_a2457bc2-…`. Not re-run (ruling 1, item 5).
+- Component tests: class (e), one test of this task, `CF-SUR-2`, `Error: Test timed out in
+  30000ms` (it took 52452 ms). Cause: it parsed all the migrations six times. Fixed by `0622d20`
+  (departure 16); locally CF-SUR-1 now takes 2952 ms and CF-SUR-2 4301 ms. No timeout was raised.
+
+Every other job was green, the browser lanes and the first-paint budget among them. The run
+GitHub started when the pull request was marked ready (on `4949b413a`, run 51793099429) was
+cancelled by the push: class (d).
+
+The run of the fix push: not yet run when this report was committed before it.
 
 ## 12. Limits
 
 - The browser ids and the OWED RUN (`admin-services`, `admin-translations-governance`,
   `seller-profile`, whole) did not run here: staging lacks the sixth file until the supervisor
-  applies it. CI's lanes, on temporary backends built from the migrations, run them.
+  applies it. CI's lanes, on temporary backends built from the migrations, ran every test at
+  `0525d51` and passed.
 - No screen in this task (Lovable's lane LSCR).
 - The Seller profile's groups are those whose categories ask `provider_type` or `listed_by`.
 - No provider's real balance is known to the site until staff type it.
