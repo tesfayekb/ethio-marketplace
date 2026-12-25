@@ -211,6 +211,18 @@ e2e/seller-profile.spec.ts e2e/admin-translations-governance.spec.ts e2e/admin-s
 E2E count lines and no `[ssr-error]` count from this computer. The same command after the first
 push and again after the second gate answered the same.
 
+After the supervisor's apply of the sixth file (the operator's `applied`), before the fix push:
+
+- The same ids: `20 passed (1.6m)`, both projects, retries 0, 0 `[ssr-error]` lines.
+- The OWED RUN, `bun run e2e:local -- e2e/admin-services.spec.ts
+  e2e/admin-translations-governance.spec.ts e2e/seller-profile.spec.ts --retries=0`:
+  `Running 90 tests using 2 workers`, `84 passed`, `5 skipped`, `1 failed (11.8m)`; 2
+  `[ssr-error]` lines, `/api/feed` and `/api/categories/tree`, both `upstream unavailable (0)`.
+- The failure is `ASF-8` on `mobile-360` (a test of the base, unedited): at the staff sign-in
+  (`e2e/helpers/staff-factor.ts:189`) `bottom-bar-account` did not appear in 15 s, with client
+  errors `gate fetch threw`. The teardown counted one `UND_ERR_CONNECT_TIMEOUT` retry. It passed
+  on `desktop-1280` in the same run and in CI at `0525d51`. It was not run again.
+
 CI's run of `0525d51` (run 51793108433), from `local-backend-proof.md` on `ci-evidence`: the
 TOTAL line reads 3391 passed, 0 failed, 0 flaky, 458 skipped of 3849, and the merged verdict
 (with its server-error census) is green. That run's `lane-weights.json` shows the new tests in
@@ -372,10 +384,8 @@ The run of the fix push: not yet run when this report was committed before it.
 
 ## 12. Limits
 
-- The browser ids and the OWED RUN (`admin-services`, `admin-translations-governance`,
-  `seller-profile`, whole) did not run here: staging lacks the sixth file until the supervisor
-  applies it. CI's lanes, on temporary backends built from the migrations, ran every test at
-  `0525d51` and passed.
+- The OWED RUN was not green here: `ASF-8` on `mobile-360` failed at sign-in on a dropped
+  connection to ethio-staging (§5). It names no path this task changed, so CI judges it.
 - No screen in this task (Lovable's lane LSCR).
 - The Seller profile's groups are those whose categories ask `provider_type` or `listed_by`.
 - No provider's real balance is known to the site until staff type it.
