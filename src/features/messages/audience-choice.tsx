@@ -3,12 +3,18 @@ import { useId } from "react";
 import { Field } from "@/components/forms/field";
 
 /** One of the two answers: its word and the line that says who sees it. */
-export type AudienceOption<T extends string> = Readonly<{ value: T; label: string; help: string }>;
+export type AudienceOption<T extends string> = Readonly<{
+  value: T;
+  label: string;
+  /** The line under the word; a choice that needs none has none. */
+  help?: string;
+}>;
 
 /**
  * lovable-lx2 part 1 (DEC-672) — WHO SEES IT: one choice of two, each with its line, for the
  * buyer's question (private message or public question) and the seller's answer (public or
  * private). The first option is the one chosen at first; the holder says which is chosen.
+ * lovable-lx2 part 2b — and what a request to the staff is about: one choice of three, by word alone.
  */
 export function AudienceChoice<T extends string>({
   legend,
@@ -37,7 +43,9 @@ export function AudienceChoice<T extends string>({
           label={
             <span className="min-w-0 break-words">
               <span className="block font-medium">{option.label}</span>
-              <span className="block text-muted-foreground">{option.help}</span>
+              {option.help === undefined ? null : (
+                <span className="block text-muted-foreground">{option.help}</span>
+              )}
             </span>
           }
           required={true}

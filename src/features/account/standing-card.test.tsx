@@ -43,6 +43,7 @@ const CLEAR: Standing = {
   messaging: { strikes: 0, limitEnds: null },
   frozen: false,
   list: [],
+  minor: null,
 };
 const STRIKES: Standing = {
   posting: { strikes: 1, limitEnds: null },
@@ -71,6 +72,7 @@ const STRIKES: Standing = {
       at: "2026-12-12T09:00:00+00:00",
     },
   ],
+  minor: null,
 };
 
 function card() {

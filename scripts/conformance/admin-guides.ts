@@ -91,6 +91,7 @@ export const ROUTES_WITHOUT_GUIDE: readonly { stem: RegExp; reason: string }[] =
   { stem: /^dev\./, reason: "developer screens, not pages people use" },
   { stem: /^auth_\.callback$/, reason: "a transit screen: it only finishes a sign-in" },
   { stem: /^auth_\.reset$/, reason: "one field and one button" },
+  { stem: /^contact_\.confirm$/, reason: "one button, on the page a mail opens" },
   { stem: /^account_\.legal(?:_|$)/, reason: "legal texts drawn by LegalText, not a page to work" },
   { stem: /^legal\./, reason: "legal texts drawn by LegalText, not a page to work" },
   { stem: /^(?:privacy|terms)$/, reason: "legal texts drawn by LegalText, not a page to work" },

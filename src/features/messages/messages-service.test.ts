@@ -414,6 +414,7 @@ describe("the safety doors and the seller's tools (LX1 part 3)", () => {
           at: "2026-12-12T09:00:00+00:00",
         },
       ],
+      minor: null,
     });
     for (const broken of [
       { ...rawStanding, list: null },
@@ -623,6 +624,45 @@ describe("the safety doors and the seller's tools (LX1 part 3)", () => {
     );
     const standing = await readStanding();
     expect(standing.list.map((strike) => strike.appeal)).toEqual(["upheld", "open", undefined]);
+  });
+
+  it("MSGS-23 readStanding reads the under-18 rule's pause as `minor_state` builds it, null for a person who is not paused, and a pause out of shape is malformed", async () => {
+    const minor = {
+      code: "minor",
+      quote: "Scratch words",
+      by: "ai",
+      at: "2026-12-20T08:00:00+00:00",
+      appeal: null,
+      can_appeal: true,
+      last_day: "2027-01-03T08:00:00+00:00",
+    };
+    state.rpc.mockResolvedValue(ok({ ...rawStanding, minor }));
+    expect((await readStanding()).minor).toEqual({
+      quote: "Scratch words",
+      by: "ai",
+      at: "2026-12-20T08:00:00+00:00",
+      appeal: null,
+      canAppeal: true,
+      lastDay: "2027-01-03T08:00:00+00:00",
+    });
+    state.rpc.mockResolvedValue(
+      ok({ ...rawStanding, minor: { ...minor, by: "person", appeal: "kept", can_appeal: false } }),
+    );
+    expect((await readStanding()).minor).toMatchObject({
+      by: "person",
+      appeal: "kept",
+      canAppeal: false,
+    });
+    state.rpc.mockResolvedValue(ok({ ...rawStanding, minor: null }));
+    expect((await readStanding()).minor).toBeNull();
+    for (const broken of [
+      { ...minor, quote: 5 },
+      { ...minor, can_appeal: "yes" },
+      { ...minor, last_day: null },
+    ]) {
+      state.rpc.mockResolvedValue(ok({ ...rawStanding, minor: broken }));
+      await expect(readStanding()).rejects.toMatchObject({ failure: { class: "malformed" } });
+    }
   });
 
   it("MSGS-19 Away: the tools read it; setAway sends the end, the answer and the choice and reads the door's answer; endAway sends no end; a refusal is its code", async () => {

@@ -14,6 +14,7 @@ import {
   Home,
   KeyRound,
   LayoutDashboard,
+  LifeBuoy,
   ListChecks,
   MapPin,
   MessageSquare,
@@ -135,6 +136,8 @@ export const PANELS: Record<PanelId, Panel> = {
         path: "/account/notifications",
         unseen: "account",
       },
+      // lovable-lx2 part 2b — the person's own requests to the staff, after Notifications.
+      { id: "ac-requests", labelKey: "nav.requests", icon: LifeBuoy, path: "/account/requests" },
       { id: "ac-addresses", labelKey: "nav.addresses", icon: MapPin },
       { id: "ac-profile", labelKey: "nav.profile", icon: CircleUser },
       // P1-f already owns this surface — link to it, never rebuild it.
@@ -148,7 +151,8 @@ export const PANELS: Record<PanelId, Panel> = {
         hash: "security",
       },
       { id: "ac-settings", labelKey: "settings.navLabel", icon: Settings, path: "/settings" },
-      { id: "ac-help", labelKey: "nav.help", icon: HelpCircle },
+      // lovable-lx2 part 2b — Help leads to Contact: the common questions, then the form.
+      { id: "ac-help", labelKey: "nav.help", icon: HelpCircle, path: "/contact" },
     ],
   },
   admin: {

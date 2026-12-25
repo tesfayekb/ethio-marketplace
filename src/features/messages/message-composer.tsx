@@ -3,7 +3,7 @@ import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from "rea
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
 import { formatNumber } from "@/lib/format";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
 import type { RefusalFamily } from "@/lib/refusal";
@@ -29,7 +29,14 @@ export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: Re
  * answer: `under` draws between the box and Send (who sees it, how it will look), `sendLabel`
  * words the button, and `label` names the box where it holds no message: it is drawn above the box,
  * which then carries no "Write a message" placeholder.
+ *
+ * lovable-lx2 part 2b — and it writes to the staff: a request, a letter written again, the appeal
+ * of a pause. `limit` gives the box another length than a message's, with its own sentence (the
+ * least is said only once Send is pressed short of it, and nothing is sent); `above` draws the
+ * form's other answers before the box, inside the one form. The limit is the box's own refusal
+ * (INC-1744): the box is marked and names it.
  */
+export type ComposerLimit = Readonly<{ min?: number; max: number; words: MessageKey }>;
 export type ComposerDraft = Readonly<{ words: string; onWords: (words: string) => void }>;
 
 export function MessageComposer({
@@ -42,6 +49,8 @@ export function MessageComposer({
   under,
   label,
   sendLabel,
+  limit,
+  above,
 }: {
   sending: boolean;
   enterSends: boolean;
@@ -57,6 +66,10 @@ export function MessageComposer({
   label?: string;
   /** The button's words, where it sends no message. */
   sendLabel?: string;
+  /** The box's own length, where it holds no message. */
+  limit?: ComposerLimit;
+  /** The form's other answers, drawn before the box. */
+  above?: ReactNode;
 }) {
   const { t, language } = useI18n();
   const id = useId();
@@ -65,10 +78,19 @@ export function MessageComposer({
   const setWords = draft === undefined ? setOwn : draft.onWords;
   const latest = useRef(words);
   latest.current = words;
-  const tooLong = messageLength(words) > MESSAGE_TEXT_MAX;
+  const max = limit?.max ?? MESSAGE_TEXT_MAX;
+  const min = limit?.min ?? 1;
+  const tooLong = messageLength(words) > max;
   const blank = words.trim() === "";
+  // The words Send was pressed with while short of the least: said until they change.
+  const [short, setShort] = useState<string | null>(null);
+  const tooShort = short !== null && short === words;
   const submit = () => {
     if (sending || blank || tooLong) return;
+    if (messageLength(words) < min) {
+      setShort(words);
+      return;
+    }
     void onSend(words).then((went) => {
       // Only the words that went are cleared: what was typed meanwhile stays.
       if (went && latest.current === words) setWords("");
@@ -90,6 +112,7 @@ export function MessageComposer({
         submit();
       }}
     >
+      {above}
       <Field
         id={`${id}-words`}
         field="text"
@@ -98,9 +121,9 @@ export function MessageComposer({
         required={true}
         marked={false}
         // INC-1744 — the limit is the box's own refusal: the box is marked and names it.
-        refusal={tooLong ? { field: "text", reason: "badValue" } : null}
-        family={TOO_LONG}
-        refusalValues={{ max: formatNumber(MESSAGE_TEXT_MAX, language) }}
+        refusal={tooLong || tooShort ? { field: "text", reason: "badValue" } : null}
+        family={limit === undefined ? TOO_LONG : { words: { badValue: limit.words } }}
+        refusalValues={{ min: formatNumber(min, language), max: formatNumber(max, language) }}
         refusalTestId="message-too-long"
       >
         {(field) => (

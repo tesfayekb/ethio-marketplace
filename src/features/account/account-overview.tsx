@@ -14,6 +14,7 @@ import { useI18n } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 import { CHANNEL_LABELS, savedChannels } from "./saved-channels";
+import { PausedSection } from "./paused-section";
 import { StandingCard } from "./standing-card";
 import {
   GROUP_LABEL,
@@ -173,6 +174,8 @@ export function AccountOverview() {
         title={t("account.overview.title")}
         guide={<PageGuide spec={GUIDE} title={t("account.overview.title")} parts={GUIDE_PARTS} />}
       />
+      {/* lovable-lx2 part 2b — a paused account says so first, above every other section. */}
+      <PausedSection />
       {loading ? (
         <LoadingState label={t("common.loading")} className="mt-4 text-sm text-muted-foreground" />
       ) : null}

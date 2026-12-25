@@ -14,7 +14,7 @@ const words: I18nValue = {
   publicLanguages: [],
   star: null,
   setStar: () => {},
-  layerStates: { admin: "ready", member: "ready", guide: "ready" },
+  layerStates: { admin: "ready", member: "ready", guide: "ready", mail: "ready" },
   requestStringsLayer: () => {},
 };
 

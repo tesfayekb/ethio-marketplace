@@ -1,0 +1,58 @@
+import { Suspense } from "react";
+
+import { PageHeader } from "@/components/layout/page-header";
+import { PageShell } from "@/components/layout/page-shell";
+import { useShell } from "@/components/shell-context";
+import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
+import { LoadingState } from "@/components/ui/loading-state";
+import { useI18n } from "@/i18n";
+import type { ContactAbout } from "@/lib/contact-search";
+
+import { CommonQuestions } from "./common-questions";
+import { LazyContactForm } from "./contact-form-lazy";
+
+/** The page's Guide: the common questions, then the form; texts under `contact.guide.*`. */
+const GUIDE: BlockGuideSpec = { prefix: "contact", next: { to: "/" } };
+const GUIDE_PARTS: readonly GuidePart[] = [{ key: "questions" }, { key: "form" }];
+
+/**
+ * lovable-lx2 part 2b — CONTACT, public: the common questions first, then "Write to us". The form
+ * arrives on its own chunk once the page knows who reads it: a signed-in person writes a request
+ * and reads the answer in My requests; a visitor leaves the address we answer to.
+ */
+export function ContactPage({ about }: { about?: ContactAbout }) {
+  const { t } = useI18n();
+  const { user, authLoading } = useShell();
+  const waiting = <LoadingState label={t("common.loading")} testid="contact-form-loading" />;
+  return (
+    <PageShell as="main" width="reading" data-testid="contact-page" className="space-y-6">
+      <PageHeader
+        title={t("contact.title")}
+        description={t("contact.intro")}
+        guide={<PageGuide spec={GUIDE} title={t("contact.title")} parts={GUIDE_PARTS} />}
+      />
+      <CommonQuestions />
+      <section data-testid="contact-write" aria-labelledby="contact-write-title">
+        <h2 id="contact-write-title" className="text-lg font-semibold text-foreground">
+          {t("contact.write.title")}
+        </h2>
+        <div className="mt-3">
+          {authLoading ? (
+            waiting
+          ) : (
+            <Suspense fallback={waiting}>
+              <LazyContactForm
+                // A person who signs in or out here starts the form afresh, on their own road.
+                key={user === null ? "signedOut" : "signedIn"}
+                viewer={user === null ? "signedOut" : "signedIn"}
+                about={about}
+              />
+            </Suspense>
+          )}
+        </div>
+      </section>
+    </PageShell>
+  );
+}
+
+export default ContactPage;

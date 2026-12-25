@@ -38,9 +38,22 @@ type StaffPage =
  * title can carry the link: the panel doors answer `listing` null for the two question events (their
  * fact is the ad's public id, and an answer's reader does not own the ad). The questions that wait
  * for an answer, and the ad a published answer stands under.
+ *
+ * lovable-lx2 part 2b (INC-1746) — and every other place a member's notice leads to that is no ad
+ * of their own: an answered request (its fact `case`), a message's conversation (its fact
+ * `conversation`, in the inbox of the side the person is on), and the person's own standing on
+ * Account. A fact that is missing or of another shape leads to the place's list, never nowhere.
+ * notice-places.test.ts lists every member event with its place, or why it has none.
  */
 export type NoticePlace =
-  | { to: "/my-listings/messages"; search: { view: "questions" }; label: MessageKey }
+  | {
+      to: "/my-listings/messages";
+      search: { view: "questions" } | { c?: string };
+      label: MessageKey;
+    }
+  | { to: "/account/messages"; search: { c?: string }; label: MessageKey }
+  | { to: "/account/requests"; search: { r?: string }; label: MessageKey }
+  | { to: "/account"; label: MessageKey }
   | { to: "/l/$slug"; params: { slug: string }; label: MessageKey };
 
 export type NoticeLine = {
@@ -379,8 +392,41 @@ function adLink(facts: NoticeFacts): NoticeLink | undefined {
     : undefined;
 }
 
-/** The place a question's notice leads to; none for a published answer whose fact is no public id. */
-function questionPlace(event: string, facts: NoticeFacts): NoticePlace | undefined {
+/** A fact that is a uuid, or nothing: a place never carries a value of another shape. */
+function idFact(facts: NoticeFacts, name: string): string | undefined {
+  const value = facts[name];
+  return value !== undefined && UUID_RE.test(value) ? value : undefined;
+}
+
+/** The inbox a message's notice leads to, by the side the person is on. */
+const MESSAGE_INBOX = {
+  "messages.received_buying": "/account/messages",
+  "messages.received_selling": "/my-listings/messages",
+} as const satisfies Partial<Record<NoticeEvent, string>>;
+
+/** The standing events: their place is Account, where the person's standing is. */
+const STANDING_EVENTS: readonly string[] = ["standing.paused", "standing.limit", "standing.strike"];
+const ACCOUNT_PLACE: NoticePlace = { to: "/account", label: "notices.link.account" };
+
+/**
+ * The place a member's notice leads to by the place's own words; none for an event with no place
+ * (notice-places.test.ts says why, event by event).
+ */
+function memberPlace(event: string, facts: NoticeFacts): NoticePlace | undefined {
+  if (event === "cases.answered") {
+    const r = idFact(facts, "case");
+    return {
+      to: "/account/requests",
+      search: r === undefined ? {} : { r },
+      label: "notices.link.request",
+    };
+  }
+  const inbox = ownValue(MESSAGE_INBOX, event);
+  if (inbox !== undefined) {
+    const c = idFact(facts, "conversation");
+    return { to: inbox, search: c === undefined ? {} : { c }, label: "messages.sheet.open" };
+  }
+  if (STANDING_EVENTS.includes(event)) return ACCOUNT_PLACE;
   if (event === "questions.to_answer")
     return {
       to: "/my-listings/messages",
@@ -402,12 +448,16 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
   const { event, facts } = notice;
   if (event === "standing.paused" && facts["state"] === "closed") {
     const closed = ownValue(CLOSED_TRACK, facts["kind"] ?? "");
-    if (closed !== undefined) return { key: closed };
+    if (closed !== undefined) return { key: closed, place: ACCOUNT_PLACE };
   }
   const plain = ownValue(PLAIN, event);
   if (plain !== undefined) {
-    const place = questionPlace(event, facts);
-    const line = withLink(plain, adLink(facts));
+    const place = memberPlace(event, facts);
+    // A message's notice leads to its conversation, never to the ad it is about (INC-1746).
+    const line = withLink(
+      plain,
+      ownValue(MESSAGE_INBOX, event) === undefined ? adLink(facts) : undefined,
+    );
     return place === undefined ? line : { ...line, place };
   }
   if (event === "listing.person_decision") {

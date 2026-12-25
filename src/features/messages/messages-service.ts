@@ -2,6 +2,8 @@ import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { callRoute, routeFailure, type RouteAnswer } from "@/lib/route-client";
 import { rpc } from "@/lib/supabase-door";
 
+import { withResetInstant } from "./reset-instant";
+
 /**
  * LX1 part 1 (INC-1689) — THE MESSAGES' ONE SERVICE: the conversation doors this part draws
  * (`my_conversations`, `conversation_messages`, `conversation_seen`) and the one way a message is
@@ -254,15 +256,6 @@ export function newClientId(): string {
 
 const SEND_PATH = "/api/messages/send";
 
-/** The dial's reset instant rides the answer's own key; the one failure reader takes it as the detail. */
-function withResetInstant(answer: RouteAnswer): RouteAnswer {
-  if (answer.kind !== "answered" || answer.error !== "rateLimited") return answer;
-  const resetsAt = answer.payload?.["resetsAt"];
-  return typeof resetsAt === "string" && answer.detail === null
-    ? { ...answer, detail: resetsAt }
-    : answer;
-}
-
 /** The route's one call and its answer read: a refusal, an unreachable call and an answer out of shape are typed failures. */
 async function send(json: Record<string, string>): Promise<SentMessage> {
   const answer = await callRoute(SEND_PATH, { method: "POST", json });
@@ -394,7 +387,42 @@ export type Standing = Readonly<{
   messaging: TrackStanding;
   frozen: boolean;
   list: readonly Strike[];
+  /** lovable-lx2 part 2b — the under-18 rule's pause; null for a person who is not paused. */
+  minor: MinorPause | null;
 }>;
+
+/**
+ * lovable-lx2 part 2b (DEC-724, DEC-725) — a live pause as its person reads it (`minor_state`):
+ * their own quoted words, who decided, where the one appeal stands, and its last day.
+ */
+export type MinorPause = Readonly<{
+  /** The person's own words the decision read; plain text. */
+  quote: string;
+  /** Who decided: the automatic check or a person of the staff; a code this build does not know stays as it came. */
+  by: string;
+  at: string;
+  /** null: not appealed; `reading`, `person`, `kept`; any other state stays as it came. */
+  appeal: string | null;
+  canAppeal: boolean;
+  lastDay: string;
+}>;
+
+function minorPause(value: unknown, door: string): MinorPause | null {
+  if (value === null || value === undefined) return null;
+  const raw = record(value, door);
+  const appeal = raw["appeal"];
+  if (appeal !== null && appeal !== undefined && typeof appeal !== "string") throw malformed(door);
+  const quote = raw["quote"];
+  if (typeof quote !== "string") throw malformed(door);
+  return {
+    quote,
+    by: text(raw["by"], door),
+    at: text(raw["at"], door),
+    appeal: appeal ?? null,
+    canAppeal: flag(raw["can_appeal"], door),
+    lastDay: text(raw["last_day"], door),
+  };
+}
 
 function trackStanding(value: unknown, door: string): TrackStanding {
   const raw = record(value, door);
@@ -432,6 +460,7 @@ export async function readStanding(): Promise<Standing> {
     messaging,
     frozen: flag(answer["frozen"], door),
     list: list.map((item) => strike(item, door)),
+    minor: minorPause(answer["minor"], door),
   };
 }
 

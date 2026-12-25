@@ -7,8 +7,9 @@ import type { MessageKey } from "@/i18n";
 type FooterColumn = { headingKey: MessageKey; items: MessageKey[] };
 
 const ROUTED: Partial<
-  Record<MessageKey, { to: "/terms" | "/privacy" | "/why-refused"; testid: string }>
+  Record<MessageKey, { to: "/terms" | "/privacy" | "/why-refused" | "/contact"; testid: string }>
 > = {
+  "footer.contact": { to: "/contact", testid: "footer-contact" },
   "footer.terms": { to: "/terms", testid: "footer-terms" },
   "footer.privacy": { to: "/privacy", testid: "footer-privacy" },
   "footer.whyRefused": { to: "/why-refused", testid: "footer-why-refused" },
@@ -20,8 +21,8 @@ const ROUTED: Partial<
  * middle column (justify-evenly): the same space before the first, between each pair and
  * after the last. Phones keep three equal centred tracks.
  * Bundle 22 turn 3: Terms and Privacy have routes (/terms, /privacy) and are links;
- * About, Contact and Safety have no routes yet and remain non-navigating text with a
- * 44px target.
+ * About and Safety have no routes yet and remain non-navigating text with a 44px target.
+ * lovable-lx2 part 2b: Contact has its route (/contact) and is a link of the same class.
  * Stage 2 screens, part C: Why ads are refused (/why-refused) sits in Help, after Safety. Every
  * column holds two items at most: on a phone the footer is as tall as its tallest column (28 px
  * a row), and FT-1 holds it to 130 px at 360 (FTC-1 in app-footer-links.test.tsx counts).

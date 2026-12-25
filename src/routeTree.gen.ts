@@ -14,6 +14,7 @@ import { Route as NameRouteImport } from './routes/$name'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as ContactRouteImport } from './routes/contact'
 import { Route as MyListingsRouteImport } from './routes/my-listings'
 import { Route as OfflineRouteImport } from './routes/offline'
 import { Route as PostRouteImport } from './routes/post'
@@ -27,6 +28,7 @@ import { Route as WhyRefusedRouteImport } from './routes/why-refused'
 import { Route as AccountLegalRouteImport } from './routes/account_.legal'
 import { Route as AccountMessagesRouteImport } from './routes/account_.messages'
 import { Route as AccountNotificationsRouteImport } from './routes/account_.notifications'
+import { Route as AccountRequestsRouteImport } from './routes/account_.requests'
 import { Route as AccountSavedRouteImport } from './routes/account_.saved'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
@@ -63,6 +65,7 @@ import { Route as ApiTranslateTestRouteImport } from './routes/api/translate-tes
 import { Route as AuthCallbackRouteImport } from './routes/auth_.callback'
 import { Route as AuthResetRouteImport } from './routes/auth_.reset'
 import { Route as CSlugRouteImport } from './routes/c.$slug'
+import { Route as ContactConfirmRouteImport } from './routes/contact_.confirm'
 import { Route as DevPrimitivesRouteImport } from './routes/dev.primitives'
 import { Route as DevStyleRouteImport } from './routes/dev.style'
 import { Route as DevTallRouteImport } from './routes/dev.tall'
@@ -165,6 +168,11 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const MyListingsRoute = MyListingsRouteImport.update({
   id: '/my-listings',
   path: '/my-listings',
@@ -228,6 +236,11 @@ const AccountMessagesRoute = AccountMessagesRouteImport.update({
 const AccountNotificationsRoute = AccountNotificationsRouteImport.update({
   id: '/account_/notifications',
   path: '/account/notifications',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountRequestsRoute = AccountRequestsRouteImport.update({
+  id: '/account_/requests',
+  path: '/account/requests',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AccountSavedRoute = AccountSavedRouteImport.update({
@@ -408,6 +421,11 @@ const AuthResetRoute = AuthResetRouteImport.update({
 const CSlugRoute = CSlugRouteImport.update({
   id: '/c/$slug',
   path: '/c/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ContactConfirmRoute = ContactConfirmRouteImport.update({
+  id: '/contact_/confirm',
+  path: '/contact/confirm',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DevPrimitivesRoute = DevPrimitivesRouteImport.update({
@@ -806,6 +824,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/my-listings': typeof MyListingsRoute
   '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
@@ -819,6 +838,7 @@ export interface FileRoutesByFullPath {
   '/account/legal': typeof AccountLegalRoute
   '/account/messages': typeof AccountMessagesRoute
   '/account/notifications': typeof AccountNotificationsRoute
+  '/account/requests': typeof AccountRequestsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -854,6 +874,7 @@ export interface FileRoutesByFullPath {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
+  '/contact/confirm': typeof ContactConfirmRoute
   '/dev/primitives': typeof DevPrimitivesRoute
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
@@ -937,6 +958,7 @@ export interface FileRoutesByTo {
   '/$name': typeof NameRoute
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/my-listings': typeof MyListingsRoute
   '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
@@ -950,6 +972,7 @@ export interface FileRoutesByTo {
   '/account/legal': typeof AccountLegalRoute
   '/account/messages': typeof AccountMessagesRoute
   '/account/notifications': typeof AccountNotificationsRoute
+  '/account/requests': typeof AccountRequestsRoute
   '/account/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -985,6 +1008,7 @@ export interface FileRoutesByTo {
   '/auth/callback': typeof AuthCallbackRoute
   '/auth/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
+  '/contact/confirm': typeof ContactConfirmRoute
   '/dev/primitives': typeof DevPrimitivesRoute
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
@@ -1070,6 +1094,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/contact': typeof ContactRoute
   '/my-listings': typeof MyListingsRoute
   '/offline': typeof OfflineRoute
   '/post': typeof PostRoute
@@ -1083,6 +1108,7 @@ export interface FileRoutesById {
   '/account_/legal': typeof AccountLegalRoute
   '/account_/messages': typeof AccountMessagesRoute
   '/account_/notifications': typeof AccountNotificationsRoute
+  '/account_/requests': typeof AccountRequestsRoute
   '/account_/saved': typeof AccountSavedRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
@@ -1118,6 +1144,7 @@ export interface FileRoutesById {
   '/auth_/callback': typeof AuthCallbackRoute
   '/auth_/reset': typeof AuthResetRoute
   '/c/$slug': typeof CSlugRoute
+  '/contact_/confirm': typeof ContactConfirmRoute
   '/dev/primitives': typeof DevPrimitivesRoute
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
@@ -1204,6 +1231,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/contact'
     | '/my-listings'
     | '/offline'
     | '/post'
@@ -1217,6 +1245,7 @@ export interface FileRouteTypes {
     | '/account/legal'
     | '/account/messages'
     | '/account/notifications'
+    | '/account/requests'
     | '/account/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1252,6 +1281,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/reset'
     | '/c/$slug'
+    | '/contact/confirm'
     | '/dev/primitives'
     | '/dev/style'
     | '/dev/tall'
@@ -1335,6 +1365,7 @@ export interface FileRouteTypes {
     | '/$name'
     | '/account'
     | '/auth'
+    | '/contact'
     | '/my-listings'
     | '/offline'
     | '/post'
@@ -1348,6 +1379,7 @@ export interface FileRouteTypes {
     | '/account/legal'
     | '/account/messages'
     | '/account/notifications'
+    | '/account/requests'
     | '/account/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1383,6 +1415,7 @@ export interface FileRouteTypes {
     | '/auth/callback'
     | '/auth/reset'
     | '/c/$slug'
+    | '/contact/confirm'
     | '/dev/primitives'
     | '/dev/style'
     | '/dev/tall'
@@ -1467,6 +1500,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/contact'
     | '/my-listings'
     | '/offline'
     | '/post'
@@ -1480,6 +1514,7 @@ export interface FileRouteTypes {
     | '/account_/legal'
     | '/account_/messages'
     | '/account_/notifications'
+    | '/account_/requests'
     | '/account_/saved'
     | '/admin/ai'
     | '/admin/attributes'
@@ -1515,6 +1550,7 @@ export interface FileRouteTypes {
     | '/auth_/callback'
     | '/auth_/reset'
     | '/c/$slug'
+    | '/contact_/confirm'
     | '/dev/primitives'
     | '/dev/style'
     | '/dev/tall'
@@ -1600,6 +1636,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ContactRoute: typeof ContactRoute
   MyListingsRoute: typeof MyListingsRoute
   OfflineRoute: typeof OfflineRoute
   PostRoute: typeof PostRoute
@@ -1613,6 +1650,7 @@ export interface RootRouteChildren {
   AccountLegalRoute: typeof AccountLegalRoute
   AccountMessagesRoute: typeof AccountMessagesRoute
   AccountNotificationsRoute: typeof AccountNotificationsRoute
+  AccountRequestsRoute: typeof AccountRequestsRoute
   AccountSavedRoute: typeof AccountSavedRoute
   ApiErrorReportsRoute: typeof ApiErrorReportsRoute
   ApiFeedRoute: typeof ApiFeedRouteWithChildren
@@ -1625,6 +1663,7 @@ export interface RootRouteChildren {
   AuthCallbackRoute: typeof AuthCallbackRoute
   AuthResetRoute: typeof AuthResetRoute
   CSlugRoute: typeof CSlugRoute
+  ContactConfirmRoute: typeof ContactConfirmRoute
   DevPrimitivesRoute: typeof DevPrimitivesRoute
   DevStyleRoute: typeof DevStyleRoute
   DevTallRoute: typeof DevTallRoute
@@ -1709,6 +1748,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/my-listings': {
@@ -1800,6 +1846,13 @@ declare module '@tanstack/react-router' {
       path: '/account/notifications'
       fullPath: '/account/notifications'
       preLoaderRoute: typeof AccountNotificationsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/requests': {
+      id: '/account_/requests'
+      path: '/account/requests'
+      fullPath: '/account/requests'
+      preLoaderRoute: typeof AccountRequestsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/account_/saved': {
@@ -2052,6 +2105,13 @@ declare module '@tanstack/react-router' {
       path: '/c/$slug'
       fullPath: '/c/$slug'
       preLoaderRoute: typeof CSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/contact_/confirm': {
+      id: '/contact_/confirm'
+      path: '/contact/confirm'
+      fullPath: '/contact/confirm'
+      preLoaderRoute: typeof ContactConfirmRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dev/primitives': {
@@ -2746,6 +2806,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  ContactRoute: ContactRoute,
   MyListingsRoute: MyListingsRoute,
   OfflineRoute: OfflineRoute,
   PostRoute: PostRoute,
@@ -2759,6 +2820,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountLegalRoute: AccountLegalRoute,
   AccountMessagesRoute: AccountMessagesRoute,
   AccountNotificationsRoute: AccountNotificationsRoute,
+  AccountRequestsRoute: AccountRequestsRoute,
   AccountSavedRoute: AccountSavedRoute,
   ApiErrorReportsRoute: ApiErrorReportsRoute,
   ApiFeedRoute: ApiFeedRouteWithChildren,
@@ -2771,6 +2833,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthCallbackRoute: AuthCallbackRoute,
   AuthResetRoute: AuthResetRoute,
   CSlugRoute: CSlugRoute,
+  ContactConfirmRoute: ContactConfirmRoute,
   DevPrimitivesRoute: DevPrimitivesRoute,
   DevStyleRoute: DevStyleRoute,
   DevTallRoute: DevTallRoute,
