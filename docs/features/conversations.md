@@ -398,3 +398,11 @@ Built: the message sheet says "This seller is away until {date}. They'll answer 
 Tests: `message-sheet-ask.test.tsx` MASK-1 to MASK-11; `question-refusals.test.ts` QREF-1 to QREF-5; `messages-service.test.ts` MSGS-20 to MSGS-22; `seller-questions.test.tsx` SQA-1 to SQA-10; `messages-route.test.ts` MRT-4; `seller-review.test.ts` SPN-1, SPN-2. Rows S2.41 to S2.44, S25.5 to S25.8.
 
 Not here: an answer edited after it is published; the asker's name on a public pair until the database carries it (INC-1740; the section draws it when the row has it).
+
+## One next step of a refused send, and a refusal that is the box's own (lovable-lx2 part 2b, INC-1743, INC-1744)
+
+**The step.** A refusal's reader names its one next step (`SendStep`, `message-refusals.ts`), and `src/features/messages/send-step.tsx` alone turns a step into its link or button: Notifications, Set public name, All messages (the inbox of the side the person is on), View ad (Close on the ad's own page, nothing where no ad is known), My requests, and "leave" (Close where there is a box to close, the way back to the list where there is none). The message sheet, a conversation, a question's row, the Contact form, a request's box and the paused account's appeal draw it; `send-step.census.test.ts` (OSS-1) names every drawer and fails on a file that compares a step itself.
+
+**The box.** The composer takes a box's own length (`limit`: the least, the most and their sentence) and the form's other answers above the box (`above`), so a request, a letter written again and an appeal are written in the one box. `sendRefusal` takes the same limits, so a door's refusal that names them says the box's numbers.
+
+**The refusal.** Six boxes said their refusal inside their hint, which left the box unmarked. Each now goes through the Field's `refusal` with the same words and test id: `standing-appeal-too-long`, `away-day-refused`, `away-text-refused`, `message-too-long`, `message-report-note-refused`, `saved-reply-too-long`. `src/components/forms/hint-refusal.census.test.ts` (HRF-1) refuses `role="alert"` inside a Field's `hint` anywhere under `src/`. The channel boxes' hint in posting stays: it says a part of the page did not load, with Refresh, and refuses nothing typed.

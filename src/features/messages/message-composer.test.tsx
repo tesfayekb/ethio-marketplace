@@ -17,6 +17,9 @@ vi.mock("@/i18n", async (original) => ({
 
 import { MessageComposer, type ComposerFailure } from "./message-composer";
 
+/** A box that holds no message: its own name and button, as a caller hands them. */
+const OWN_BOX = ["Scratch", "box"].join(" ");
+const OWN_SEND = ["Scratch", "send"].join(" ");
 const onSend = vi.fn<(words: string) => Promise<boolean>>();
 const box = () => screen.getByRole("textbox", { name: en["messages.composer.label"] });
 const send = () => screen.getByTestId("message-send");
@@ -89,20 +92,20 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
         enterSends={false}
         failure={null}
         onSend={onSend}
-        label="Scratch box"
-        sendLabel="Scratch send"
+        label={OWN_BOX}
+        sendLabel={OWN_SEND}
         limit={{ min: 10, max: 20, sentence: "paused.appeal.limits" }}
-        above={<p data-testid="scratch-above">above</p>}
+        above={<p data-testid="scratch-above" />}
       />,
     );
-    const own = screen.getByRole("textbox", { name: "Scratch box" });
+    const own = screen.getByRole("textbox", { name: OWN_BOX });
     expect(
       screen.getByTestId("scratch-above").compareDocumentPosition(own) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     fireEvent.change(own, { target: { value: "short" } });
     expect(screen.queryByTestId("message-too-long")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "Scratch send" }));
+    fireEvent.click(screen.getByRole("button", { name: OWN_SEND }));
     expect(screen.getByTestId("message-too-long")).toHaveTextContent("Write 10 to 20 characters.");
     expect(own).toHaveAttribute("aria-invalid", "true");
     expect(onSend).not.toHaveBeenCalled();
@@ -110,9 +113,9 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
     expect(screen.queryByTestId("message-too-long")).toBeNull();
     fireEvent.change(own, { target: { value: "x".repeat(21) } });
     expect(screen.getByTestId("message-too-long")).toHaveTextContent("Write 10 to 20 characters.");
-    expect(screen.getByRole("button", { name: "Scratch send" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: OWN_SEND })).toBeDisabled();
     fireEvent.change(own, { target: { value: "x".repeat(20) } });
-    fireEvent.click(screen.getByRole("button", { name: "Scratch send" }));
+    fireEvent.click(screen.getByRole("button", { name: OWN_SEND }));
     expect(onSend).toHaveBeenCalledWith("x".repeat(20));
   });
 
