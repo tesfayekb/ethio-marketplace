@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51831876307
-- Commit: `43aae16a4d12e518a7965de523c5125d166c6f12`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51832644576
+- Commit: `9c02e1fbf6ac26c7ba857fd698bb1904c392ca08`
 - Attempt: 1
-- Written (UTC): 2026-12-25T18:57:52.699Z
+- Written (UTC): 2026-12-25T19:15:30.869Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -14,13 +14,14 @@ No warning step ran in this run.
 ### Evidence lines
 
 ```text
-##[error]the Lovable branch guard's newest run (2026-12-25T18:49:53Z) ended failure, not success
+##[error]the Lovable branch guard's newest run (2026-12-25T18:56:21Z) ended failure, not success
 ##[error]Process completed with exit code 1.
 ```
 
 ### Tail (last 60 lines)
 
 ```text
+changes and commit them, and you can discard any commits you make in this
 state without impacting any branches by switching back to a branch.
 
 If you want to create a new branch to retain commits you create, you may
@@ -34,10 +35,10 @@ Or undo this operation with:
 
 Turn off this advice by setting config variable advice.detachedHead to false
 
-HEAD is now at 409778d Merge 43aae16a4d12e518a7965de523c5125d166c6f12 into f374e4bb757b6afb06abd8891d6df359aa3de576
+HEAD is now at f6e29b7 Merge 9c02e1fbf6ac26c7ba857fd698bb1904c392ca08 into f374e4bb757b6afb06abd8891d6df359aa3de576
 ##[endgroup]
 [command]/usr/bin/git log -1 --format=%H
-409778d5e5ed69e03562c62f6af436be3fa37a43
+f6e29b7801ced126a6ad486b9e3bdeab5bf2a3e1
 ##[group]Run oven-sh/setup-bun@v2
 with:
   bun-version: 1.3.14
@@ -45,10 +46,9 @@ with:
   token: ***
 ##[endgroup]
 Cache hit for: bun-fR4r1tsFeXfPQkusQwkKD2kGnsE=
-Received 17066551 of 33843767 (50.4%), 16.3 MBs/sec
-Received 33843767 of 33843767 (100.0%), 29.3 MBs/sec
+Received 33843767 of 33843767 (100.0%), 69.0 MBs/sec
 Cache Size: ~32 MB (33843767 B)
-[command]/usr/bin/tar -xf /home/runner/work/_temp/4c80b61c-c77f-4842-a804-9545594a9a32/cache.tzst -P -C /home/runner/work/ethio-marketplace/ethio-marketplace --use-compress-program unzstd
+[command]/usr/bin/tar -xf /home/runner/work/_temp/f68135a2-2204-4bb5-984f-e6d856904f1b/cache.tzst -P -C /home/runner/work/ethio-marketplace/ethio-marketplace --use-compress-program unzstd
 Cache restored successfully
 [command]/home/runner/.bun/bin/bun --revision
 1.3.14+0d9b296af
@@ -61,14 +61,14 @@ env:
   REPO: tesfayekb/ethio-marketplace
   EVENT_NAME: pull_request
   HEAD_REF: lovable/next
-  HEAD_SHA: 43aae16a4d12e518a7965de523c5125d166c6f12
+  HEAD_SHA: 9c02e1fbf6ac26c7ba857fd698bb1904c392ca08
 ##[endgroup]
-##[error]the Lovable branch guard's newest run (2026-12-25T18:49:53Z) ended failure, not success
+##[error]the Lovable branch guard's newest run (2026-12-25T18:56:21Z) ended failure, not success
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/505134ae-0642-4de8-9206-9acaa1ceeac6' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/0d94d6b0-97ac-45bd-99e9-4f0184f6b6bb' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
@@ -111,7 +111,7 @@ Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sum
 context download: 0 context files found.
   glob: shard-contexts/**/error-context.md
   searched: shard-contexts (unreadable or absent)
-Wrote docs/tracking/e2e-last-failure.md (0/19 source(s) with usable results, 0 context file(s) found).
+Wrote docs/tracking/e2e-last-failure.md (17/19 source(s) with usable results, 0 context file(s) found).
 Verdict class: TESTS (e2e-verdict-class.txt).
 publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/lovable/next/lane-weights.json to ci-evidence.
 ##[group]Run echo "lanes=cancelled"
@@ -139,7 +139,7 @@ publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-0b42b774fe4f… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-0b42b774fe4f… (1 read: 51831876307 not green)
   EVIDENCE_REF: lovable/next
 ##[endgroup]
 lanes=cancelled
@@ -148,7 +148,7 @@ lanes=cancelled
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/7f3a82e4-21cf-45fd-b2d6-e57b2a16ac8a' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/8439a906-ab02-47b6-8a0d-19a62207ddb0' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
