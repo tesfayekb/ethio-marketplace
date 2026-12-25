@@ -1368,3 +1368,62 @@ export async function setScreeningWord(input: SetScreeningWordInput): Promise<vo
   const answer = record(data, door);
   if (answer["ok"] !== true || answer["active"] !== input.active) throw malformed(door);
 }
+
+/** LX2 part 3 — age phrases join the Words page through its existing service. */
+export const AGE_PHRASES_KEY = [...SAFETY_KEY, "age-phrases"] as const;
+export type AgePhrase = Readonly<{
+  id: string;
+  language: string;
+  kind: string;
+  form: string;
+  country: string | null;
+  on: boolean;
+}>;
+export type SetAgePhraseInput = Omit<AgePhrase, "id"> & { id: string | null };
+export const AGE_PHRASE_REFUSALS = {
+  words: {
+    badValue: "admin.safety.agePhrases.badValue",
+    phraseNotFound: "admin.safety.agePhrases.gone",
+    nothingChanged: "admin.safety.agePhrases.unchanged",
+  },
+  generic: "admin.safety.agePhrases.failed",
+} as const satisfies DoorFamily<{ doors: "admin_age_phrases" | "admin_age_phrase_set" }>;
+export const AGE_PHRASE_BAD_VALUES = {
+  form: "admin.safety.agePhrases.badForm",
+} as const satisfies Record<string, MessageKey>;
+export function agePhrasesOf(raw: unknown): AgePhrase[] {
+  const door = "admin_age_phrases";
+  return list(raw, door).map((row) => {
+    const country = row["country"];
+    if (country !== null && typeof country !== "string") throw malformed(door);
+    return {
+      id: text(row["id"], door),
+      language: text(row["language"], door),
+      kind: text(row["kind"], door),
+      form: text(row["form"], door),
+      country,
+      on: boolean(row["on"], door),
+    };
+  });
+}
+export async function fetchAgePhrases(): Promise<AgePhrase[]> {
+  const { data, error } = await rpc("admin_age_phrases");
+  if (error) throw readFailed(error);
+  return agePhrasesOf(data);
+}
+export async function setAgePhrase(input: SetAgePhraseInput): Promise<string> {
+  const door = "admin_age_phrase_set";
+  const { data, error } = await rpc(door, {
+    p_id: input.id,
+    p_language: input.language,
+    p_kind: input.kind,
+    p_form: input.form,
+    p_country: input.country,
+    p_on: input.on,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  if (answer["ok"] !== true) throw malformed(door);
+  return text(answer["id"], door);
+}

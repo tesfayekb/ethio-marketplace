@@ -10,6 +10,18 @@
  * wizard's parts are the posting wizard's (`post.guide.part.*`, by partsPrefix).
  */
 export const enGuide = {
+  "admin.safety.agePhrases.guide.what":
+    "First-person age and school-year phrases used when reading a text. A phrase alone decides nothing.",
+  "admin.safety.agePhrases.guide.col.form":
+    "The phrase, with the number place when it names an age.",
+  "admin.safety.agePhrases.guide.col.language": "The language of this phrase.",
+  "admin.safety.agePhrases.guide.col.kind": "An age or a school year.",
+  "admin.safety.agePhrases.guide.col.market": "One market or every market.",
+  "admin.safety.agePhrases.guide.col.on": "Whether the phrase is used now.",
+  "admin.safety.agePhrases.guide.how":
+    "Add a phrase or change every field through its editor, then save.",
+  "admin.safety.agePhrases.guide.next": "Return to the safety overview.",
+
   "sellerShop.guide.what": "Your shop and the people who answer buyers for it.",
   "sellerShop.guide.part.open":
     "Open a shop under your seller name when shops are available in your market.",

@@ -352,6 +352,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "admin.operations.jobs",
         "admin.rates",
         "admin.roles",
+        "admin.safety.agePhrases",
         "admin.safety.dials",
         "admin.safety.exceptions.appeals",
         "admin.safety.exceptions.held",
@@ -388,9 +389,10 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "sellerMessages",
         "sellerPage",
         "sellerSettings",
+        "sellerShop",
         "settings",
       ]);
-      expect(census.routes.length).toBe(20);
+      expect(census.routes.length).toBe(21);
       for (const key of allowances.keys()) expect(key.startsWith("src/features/admin")).toBe(true);
     },
     TREE_SCAN_MS,

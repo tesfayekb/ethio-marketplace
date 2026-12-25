@@ -167,3 +167,14 @@ that address in every market. The owner manages people by one-use codes, changes
 removals and closing, reopens a closed shop, and reads keyset-paged activity. Managers and agents
 open the shared messages or confirm leaving, without the owner's controls. Returned rights guide
 the screen; the doors authorize every act again. Join codes remain in local page state only.
+
+### Phrases about age
+
+The Words page draws the age-phrase block only for callers admitted by `admin_age_phrases`,
+independently of the screening-words permission. Its DataTable shows the phrase, language, kind,
+market (null means Every market), and on/off. Add and Change use `admin_age_phrase_set` behind the
+existing second-sign-in gate. The editor round-trips every stored field, including a language or
+market not in the offered list; age phrases need one `{n}`, school phrases at most one, and the
+phrase has 3–120 characters (at least three besides the number marker). A phrase alone decides
+nothing; the screen shows no result or pass mark. Failed reads have Retry; refused saves retain
+all typed fields. The guide and editor are fetched on demand.

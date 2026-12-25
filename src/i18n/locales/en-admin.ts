@@ -1,4 +1,30 @@
 export const enAdmin = {
+  "admin.safety.agePhrases.everyMarket": "Every market",
+  "admin.safety.agePhrases.title": "Phrases about age",
+  "admin.safety.agePhrases.body":
+    "The first-person phrases that make the AI read a text for an age under the limit. Nothing is decided by a phrase alone.",
+  "admin.safety.agePhrases.col.form": "Phrase",
+  "admin.safety.agePhrases.col.language": "Language",
+  "admin.safety.agePhrases.col.kind": "Kind",
+  "admin.safety.agePhrases.col.market": "Market",
+  "admin.safety.agePhrases.col.on": "On",
+  "admin.safety.agePhrases.kind.age": "An age",
+  "admin.safety.agePhrases.kind.school": "A school year",
+  "admin.safety.agePhrases.on": "On",
+  "admin.safety.agePhrases.off": "Off",
+  "admin.safety.agePhrases.add": "Add phrase",
+  "admin.safety.agePhrases.edit": "Change phrase",
+  "admin.safety.agePhrases.save": "Save phrase",
+  "admin.safety.agePhrases.empty": "No phrases about age yet.",
+  "admin.safety.agePhrases.formHint":
+    "Use 3 to 120 characters, with {n} once where the number stands for an age.",
+  "admin.safety.agePhrases.badForm": "Write the phrase with {n} once where the number stands.",
+  "admin.safety.agePhrases.badValue": "Check the phrase, language, kind and market.",
+  "admin.safety.agePhrases.gone":
+    "This phrase is no longer here. Close this box and read the list again.",
+  "admin.safety.agePhrases.unchanged": "This phrase has not changed.",
+  "admin.safety.agePhrases.failed": "We could not save the phrase.",
+
   "admin.safety.readings.empty": "No readings found",
   "admin.safety.readings.read": "The readings could not be read.",
   "admin.safety.readings.marked": "Marked",

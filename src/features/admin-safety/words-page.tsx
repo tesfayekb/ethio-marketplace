@@ -42,6 +42,7 @@ import {
   type SetScreeningWordInput,
 } from "./safety-service";
 import { WordEditor } from "./word-editor";
+import { AgePhrases } from "./age-phrases";
 
 /** What is open: the add form, or one row's Retire or Bring back. */
 type Open = { kind: "add" } | { kind: "retire" | "restore"; row: ScreeningWord } | null;
@@ -77,6 +78,9 @@ export function SafetyWordsPage() {
             <FailureNotice error={error} testid="safety-words-permissions-error" size="line" />
           )}
           {mayRead ? <WordsBody guard={guard} mayWrite={mayWrite} /> : null}
+          {!loading && mayCall({ door: "admin_age_phrases" }) ? (
+            <AgePhrases guard={guard} mayWrite={mayCall({ door: "admin_age_phrase_set" })} />
+          ) : null}
         </div>
       )}
     </StepUpGate>
