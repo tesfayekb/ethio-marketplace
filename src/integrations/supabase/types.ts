@@ -399,6 +399,8 @@ export type Database = {
           monthly_budget_cents: number | null
           off_at: string | null
           off_reason: string | null
+          probe: boolean
+          provider: string
           unit: string
           unit_cost_microusd: number
           updated_at: string
@@ -413,6 +415,8 @@ export type Database = {
           monthly_budget_cents?: number | null
           off_at?: string | null
           off_reason?: string | null
+          probe?: boolean
+          provider?: string
           unit?: string
           unit_cost_microusd: number
           updated_at?: string
@@ -427,12 +431,147 @@ export type Database = {
           monthly_budget_cents?: number | null
           off_at?: string | null
           off_reason?: string | null
+          probe?: boolean
+          provider?: string
           unit?: string
           unit_cost_microusd?: number
           updated_at?: string
           updated_by?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "ai_features_provider_fkey"
+            columns: ["provider"]
+            isOneToOne: false
+            referencedRelation: "ai_providers"
+            referencedColumns: ["provider"]
+          },
+        ]
+      }
+      ai_provider_events: {
+        Row: {
+          actor_id: string | null
+          amount_cents: number | null
+          at: string
+          created_at: string
+          id: string
+          kind: string
+          provider: string
+          updated_at: string
+        }
+        Insert: {
+          actor_id?: string | null
+          amount_cents?: number | null
+          at?: string
+          created_at?: string
+          id?: string
+          kind: string
+          provider: string
+          updated_at?: string
+        }
+        Update: {
+          actor_id?: string | null
+          amount_cents?: number | null
+          at?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          provider?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_provider_events_actor_id_fkey"
+            columns: ["actor_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "ai_provider_events_provider_fkey"
+            columns: ["provider"]
+            isOneToOne: false
+            referencedRelation: "ai_providers"
+            referencedColumns: ["provider"]
+          },
+        ]
+      }
+      ai_providers: {
+        Row: {
+          balance_at: string | null
+          balance_cents: number | null
+          balance_day_spent_microusd: number | null
+          created_at: string
+          last_ok_at: string | null
+          limit_percent: number
+          low_days: number
+          monthly_cap_cents: number | null
+          monthly_limit_cents: number | null
+          probe_open: boolean
+          provider: string
+          reload_amount_cents: number | null
+          reload_below_cents: number | null
+          reload_on: boolean
+          stale_days: number
+          state: string
+          stop_statuses: number[]
+          stopped_at: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          balance_at?: string | null
+          balance_cents?: number | null
+          balance_day_spent_microusd?: number | null
+          created_at?: string
+          last_ok_at?: string | null
+          limit_percent?: number
+          low_days?: number
+          monthly_cap_cents?: number | null
+          monthly_limit_cents?: number | null
+          probe_open?: boolean
+          provider: string
+          reload_amount_cents?: number | null
+          reload_below_cents?: number | null
+          reload_on?: boolean
+          stale_days?: number
+          state?: string
+          stop_statuses?: number[]
+          stopped_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          balance_at?: string | null
+          balance_cents?: number | null
+          balance_day_spent_microusd?: number | null
+          created_at?: string
+          last_ok_at?: string | null
+          limit_percent?: number
+          low_days?: number
+          monthly_cap_cents?: number | null
+          monthly_limit_cents?: number | null
+          probe_open?: boolean
+          provider?: string
+          reload_amount_cents?: number | null
+          reload_below_cents?: number | null
+          reload_on?: boolean
+          stale_days?: number
+          state?: string
+          stop_statuses?: number[]
+          stopped_at?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_providers_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       ai_spend_days: {
         Row: {
@@ -6461,6 +6600,47 @@ export type Database = {
           },
         ]
       }
+      seller_kind_history: {
+        Row: {
+          business_name: string | null
+          created_at: string
+          ended_at: string
+          home_country_code: string | null
+          id: string
+          seller_type: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          business_name?: string | null
+          created_at?: string
+          ended_at?: string
+          home_country_code?: string | null
+          id?: string
+          seller_type?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          business_name?: string | null
+          created_at?: string
+          ended_at?: string
+          home_country_code?: string | null
+          id?: string
+          seller_type?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_kind_history_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       seller_name_sweep_runs: {
         Row: {
           id: number
@@ -6636,6 +6816,54 @@ export type Database = {
             foreignKeyName: "seller_tools_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      seller_usual_roles: {
+        Row: {
+          attr_key: string
+          created_at: string
+          group_id: string
+          home_country_code: string | null
+          role: string
+          source: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          attr_key: string
+          created_at?: string
+          group_id: string
+          home_country_code?: string | null
+          role: string
+          source: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          attr_key?: string
+          created_at?: string
+          group_id?: string
+          home_country_code?: string | null
+          role?: string
+          source?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "seller_usual_roles_group_id_fkey"
+            columns: ["group_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "seller_usual_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
           },
@@ -8055,6 +8283,8 @@ export type Database = {
         Returns: Json
       }
       admin_ai_features: { Args: never; Returns: Json }
+      admin_ai_provider_resume: { Args: { p_provider: string }; Returns: Json }
+      admin_ai_providers: { Args: never; Returns: Json }
       admin_ai_spend_days: { Args: { p_days?: number }; Returns: Json }
       admin_allow_listing_photo: { Args: { p_photo_id: string }; Returns: Json }
       admin_allow_listing_photo_core: {
@@ -9067,6 +9297,10 @@ export type Database = {
         Args: { p_id: string }
         Returns: undefined
       }
+      admin_record_ai_credit: {
+        Args: { p_amount_cents: number; p_kind: string; p_provider: string }
+        Returns: Json
+      }
       admin_remove_category_pointer: {
         Args: { p_pointer_id: string }
         Returns: Json
@@ -9269,6 +9503,7 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_seller_profile: { Args: { p_user: string }; Returns: Json }
       admin_set_account_status: {
         Args: { p_reason?: string; p_status: string; p_user_id: string }
         Returns: Json
@@ -9283,6 +9518,20 @@ export type Database = {
           p_feature: string
           p_monthly_budget_cents: number
           p_unit_cost_microusd: number
+        }
+        Returns: Json
+      }
+      admin_set_ai_provider: {
+        Args: {
+          p_limit_percent: number
+          p_low_days: number
+          p_monthly_cap_cents: number
+          p_monthly_limit_cents: number
+          p_provider: string
+          p_reload_amount_cents: number
+          p_reload_below_cents: number
+          p_reload_on: boolean
+          p_stale_days: number
         }
         Returns: Json
       }
@@ -9672,7 +9921,10 @@ export type Database = {
         }[]
       }
       ai_calls_prune: { Args: never; Returns: number }
+      ai_credit_review: { Args: never; Returns: Json }
+      ai_credit_review_one: { Args: { p_provider: string }; Returns: Json }
       ai_feature_gate: { Args: { p_feature: string }; Returns: Json }
+      ai_provider_figures: { Args: { p_provider: string }; Returns: Json }
       ai_record_call: {
         Args: {
           p_actor?: string
@@ -10007,6 +10259,7 @@ export type Database = {
         }
         Returns: Json
       }
+      category_group: { Args: { p_category: string }; Returns: string }
       category_slug_candidate: { Args: { p_name: string }; Returns: string }
       change_home_country: { Args: { p_country: string }; Returns: Json }
       check_seller_alias: { Args: { p_alias: string }; Returns: Json }
@@ -11055,6 +11308,7 @@ export type Database = {
       }
       my_seller_line: { Args: never; Returns: Json }
       my_seller_place: { Args: never; Returns: Json }
+      my_seller_profile: { Args: never; Returns: Json }
       my_seller_tools: { Args: never; Returns: Json }
       my_shops: { Args: never; Returns: Json }
       my_standing: { Args: never; Returns: Json }
@@ -11592,6 +11846,16 @@ export type Database = {
             Returns: number
           }
       seller_reply_speed: { Args: { p_listing: string }; Returns: Json }
+      seller_role_key: { Args: { p_key: string }; Returns: boolean }
+      seller_role_links: {
+        Args: { p_group: string }
+        Returns: {
+          allowed_options: string[]
+          attr_key: string
+          attribute_id: string
+          group_id: string
+        }[]
+      }
       seller_shop: { Args: { p_seller: string }; Returns: string }
       set_cover_photo: {
         Args: { p_listing_id: string; p_photo_id: string }
@@ -11627,6 +11891,10 @@ export type Database = {
       }
       set_listing_reserved: {
         Args: { p_listing_id: string; p_reserved: boolean }
+        Returns: Json
+      }
+      set_usual_role: {
+        Args: { p_group: string; p_question: string; p_role: string }
         Returns: Json
       }
       shop_activity: {
