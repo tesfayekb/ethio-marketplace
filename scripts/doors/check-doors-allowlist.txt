@@ -219,24 +219,9 @@ filter-off-helper admin_age_phrase_set(uuid,text,text,text,text,boolean) | the o
 filter-off-helper admin_market_feature_ready(text,text,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 filter-off-helper admin_market_feature_set(text,text,boolean,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 # cursor-stage3-x2: doors made before their callers; each line goes with the task's second half (its routes and browser tests) or the screens' own lane.
-grant-without-caller admin_account_decisions(boolean,boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_age_phrase_set(uuid,text,text,text,text,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_age_phrases() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_ai_decision_review(text,uuid,boolean,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case_assign(uuid,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case_confirm_address(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case_counts() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_case(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_conversation_end(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_conversation_openings(uuid,uuid,timestamp with time zone,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_conversation_unblock(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_desk_answer_delete(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_desk_answer_set(text,text,text,text,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_desk_answers() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_desk_staff(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_message_decision_reverse(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_message_decisions(text,boolean,boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_standing_case(uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller case_reply(uuid,text,uuid) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller case_seen(uuid,bigint) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller help_answers(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31

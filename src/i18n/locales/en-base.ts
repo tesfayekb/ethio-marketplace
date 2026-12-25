@@ -827,4 +827,20 @@ export const enBase = {
   "admin.translations.error.unknownKey": "This text is no longer on record.",
   "admin.translations.error.unknownTranslation": "This translation is no longer on record.",
   "footer.whyRefused": "Why ads are refused",
+  // lovable-lx2 part 2a — the staff Inbox. The menu's words: the rail draws them on every page.
+  "admin.nav.group.inbox": "Inbox",
+  "admin.nav.alert.casesOverdue": "Late requests wait in the inbox.",
+  "admin.section.inbox.title": "Support",
+  "admin.section.inbox.body": "Letters from people. Take one, answer it, close it.",
+  "admin.section.inboxReports.title": "Reports",
+  "admin.section.inboxReports.body": "Reports and repeated breaches that need a person's decision.",
+  "admin.section.inboxDecisions.title": "AI decisions",
+  "admin.section.inboxDecisions.body":
+    "What the AI decided by itself. Check it, and undo what is wrong.",
+  "admin.section.inboxConversations.title": "Conversations",
+  "admin.section.inboxConversations.body":
+    "Who writes to whom. Reading one asks for a reason and is written down.",
+  "admin.section.inboxAnswers.title": "Approved answers",
+  "admin.section.inboxAnswers.body":
+    "Answers the Contact page shows and the AI assistant may give.",
 } as const;

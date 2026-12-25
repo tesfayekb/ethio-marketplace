@@ -242,10 +242,27 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     // Each staff kind's own sentence is a staff page's (noticeLine leads it to an admin page or none).
     for (const event of STAFF_NOTICE_KINDS) {
       const link = noticeLine({ event, facts: { action: "screening.dial_set" } }).link;
-      // a waiting case has its sentence alone until the desks have their pages (cursor-stage3-x2)
-      if (/^staff\.\w+_case$/.test(event)) expect(link, event).toBeUndefined();
-      else expect(link?.to.startsWith("/admin/"), event).toBe(true);
+      expect(link?.to.startsWith("/admin/"), event).toBe(true);
     }
+    // lovable-lx2 part 2a (decision H) — a waiting case leads to its desk in the staff Inbox, a
+    // standing case to the reports; their sentences stay.
+    const lineOf = (event: string) => noticeLine({ event, facts: {} });
+    expect(lineOf("staff.support_case")).toEqual({
+      key: "admin.safety.notices.event.supportCase",
+      link: { to: "/admin/inbox", search: { desk: "support" } },
+    });
+    expect(lineOf("staff.privacy_case")).toEqual({
+      key: "admin.safety.notices.event.privacyCase",
+      link: { to: "/admin/inbox", search: { desk: "privacy" } },
+    });
+    expect(lineOf("staff.legal_case")).toEqual({
+      key: "admin.safety.notices.event.legalCase",
+      link: { to: "/admin/inbox", search: { desk: "legal" } },
+    });
+    expect(lineOf("staff.standing_case")).toEqual({
+      key: "admin.safety.notices.event.standingCase",
+      link: { to: "/admin/inbox/reports" },
+    });
     for (const event of WORDED_EVENTS.filter((name) => !STAFF_NOTICE_KINDS.includes(name)))
       expect(
         noticeLine({ event, facts: { listing: AD, decision: "pass", state: "upheld" } }).link?.to,

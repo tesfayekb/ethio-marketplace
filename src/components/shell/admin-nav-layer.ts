@@ -38,6 +38,7 @@ declare module "@tanstack/react-router" {
 const NAV_ALERT_LABELS: Readonly<Record<NavAlertId, MessageKey>> = {
   legalReview: "admin.nav.alert.legalReview",
   jobsAttention: "admin.nav.alert.jobsAttention",
+  casesOverdue: "admin.nav.alert.casesOverdue",
 };
 
 /** INC-1407 — the words a mark whose read failed adds to its entry's name (a base key, as above). */

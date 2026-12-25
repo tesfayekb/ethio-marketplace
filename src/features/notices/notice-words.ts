@@ -16,9 +16,13 @@ import { UUID_RE } from "@/lib/uuid";
 export type NoticeFacts = Readonly<Partial<Record<string, string>>>;
 export type NoticeInput = { event: string; facts: NoticeFacts };
 
-/** Where a row leads: a member's own ad, or a staff page of AI and safety. */
+/**
+ * Where a row leads: a member's own ad, a staff page of AI and safety, or (lovable-lx2 part 2a) the
+ * staff Inbox: a letter desk's requests, or the reports.
+ */
 export type NoticeLink =
   | { to: "/my-listings/$listingId"; params: { listingId: string } }
+  | { to: "/admin/inbox"; search: { desk: "support" | "privacy" | "legal" } }
   | { to: StaffPage };
 type StaffPage =
   | "/admin/safety/exceptions"
@@ -26,7 +30,8 @@ type StaffPage =
   | "/admin/safety/policy"
   | "/admin/safety/languages"
   | "/admin/safety"
-  | "/admin/safety-stop";
+  | "/admin/safety-stop"
+  | "/admin/inbox/reports";
 
 /**
  * lovable-lx2 part 1 — a place a member's row leads to by the place's own words, where no ad's
@@ -309,13 +314,28 @@ const STAFF_ITEM = {
   "staff.item_failed": "admin.safety.notices.event.itemFailed",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
-/** A waiting case, by its desk (cursor-stage3-x2): the sentence alone until the desks have their pages. */
+/**
+ * A waiting case, by its desk (cursor-stage3-x2): its sentence and (lovable-lx2 part 2a, decision
+ * H) its place in the staff Inbox: the desk's requests, or the reports.
+ */
 const STAFF_CASE = {
-  "staff.legal_case": "admin.safety.notices.event.legalCase",
-  "staff.privacy_case": "admin.safety.notices.event.privacyCase",
-  "staff.standing_case": "admin.safety.notices.event.standingCase",
-  "staff.support_case": "admin.safety.notices.event.supportCase",
-} as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
+  "staff.legal_case": {
+    key: "admin.safety.notices.event.legalCase",
+    link: { to: "/admin/inbox", search: { desk: "legal" } },
+  },
+  "staff.privacy_case": {
+    key: "admin.safety.notices.event.privacyCase",
+    link: { to: "/admin/inbox", search: { desk: "privacy" } },
+  },
+  "staff.standing_case": {
+    key: "admin.safety.notices.event.standingCase",
+    link: { to: "/admin/inbox/reports" },
+  },
+  "staff.support_case": {
+    key: "admin.safety.notices.event.supportCase",
+    link: { to: "/admin/inbox", search: { desk: "support" } },
+  },
+} as const satisfies Partial<Record<NoticeEvent, { key: MessageKey; link: NoticeLink }>>;
 
 const SETTING_CHANGED: MessageKey = "admin.safety.notices.event.settingChanged";
 /** A changed setting's own word and its page, by the audit action that told it. */
@@ -400,7 +420,7 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
   const staffItem = ownValue(STAFF_ITEM, event);
   if (staffItem !== undefined) return { key: staffItem, link: { to: "/admin/safety/exceptions" } };
   const staffCase = ownValue(STAFF_CASE, event);
-  if (staffCase !== undefined) return { key: staffCase };
+  if (staffCase !== undefined) return staffCase;
   if (event === "staff.setting_changed") {
     const action = ownValue(BY_ACTION, facts["action"] ?? "");
     return action === undefined

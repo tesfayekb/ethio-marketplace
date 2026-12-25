@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { amBase } from "@/i18n/locales/am-base";
 import { enBase } from "@/i18n/locales/en-base";
-import { stepUpOf } from "@/features/permissions/use-may-call";
+import { doorAsks, isRowResourceDoor, stepUpOf } from "@/features/permissions/use-may-call";
 import { ADMIN_GROUPS, ADMIN_SECTIONS, type AdminGroupId, sectionForPath } from "./sections";
 
 // ANM-1 (ACT-025) — a menu group's name tells what it holds: the group that
@@ -36,8 +36,15 @@ it("SEC-ER-1 the errors entry sits between Operations and Audit in System, with 
 
 // PL1 — a section names the door its page reads first: a read, which asks no step-up. The ruled
 // stop-only section is the one exception: its page has no first read and its entry names Stop.
+// lovable-lx2 part 2a — a row-resource door (a letter desk's cases) is a read here: the map lists
+// such a door by its permissions alone, and the section names its reader.
 it("SEC-RD-1 every section's door is a read except Emergency stop's ruled write gate", () => {
   for (const section of ADMIN_SECTIONS) {
+    if (isRowResourceDoor(section.door)) {
+      expect(section.door, section.id).toBe("admin_cases");
+      expect(doorAsks(section.door).every((one) => one.endsWith(":view"))).toBe(true);
+      continue;
+    }
     expect(stepUpOf(section.door), section.id).toBe(section.id === "safetyStop" ? "row" : null);
   }
 });

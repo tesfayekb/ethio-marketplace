@@ -69,7 +69,7 @@ describe("NAR — every menu mark says its reason in words (INC-1598)", () => {
         ...all(item.children ?? []),
       ]);
     const alerts = [...new Set(all(ADMIN_NAV_ITEMS))];
-    expect(alerts.sort()).toEqual(["jobsAttention", "legalReview"]);
+    expect(alerts.sort()).toEqual(["casesOverdue", "jobsAttention", "legalReview"]);
     const keys = [
       ...alerts.map((alert) => navMarkWords({ state: "raised", alert })),
       navMarkWords({ state: "failed" }),

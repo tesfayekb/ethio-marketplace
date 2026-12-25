@@ -1,0 +1,864 @@
+import type { ListPage } from "@/features/notices/use-notice-pages";
+import { ReaderError, readFailed } from "@/lib/reader-failure";
+import { refusalsOf } from "@/lib/refusal";
+import { rpc } from "@/lib/supabase-door";
+
+import { INBOX_KEY } from "./case-counts";
+
+/**
+ * lovable-lx2 part 2a — THE STAFF INBOX'S ONE SERVICE: the one place that calls the desks' doors
+ * (letters, reports, the AI's decisions, conversations, approved answers), each a typed read or
+ * write, with the query keys. Every screen of the Inbox calls doors through here and reads no
+ * table. A failed read, or one out of shape, is a typed ReaderError made at the read. (The desks'
+ * counts are read by case-counts.ts, which the menu's mark shares.)
+ *
+ * A LIST PAGES BY ITS DOOR: `before` and `before_id` of the last row, `more` for a further page,
+ * the door's own page size. A page's `next` is that pair as one mark (`<instant>|<id>`), so the
+ * one pages hook (use-notice-pages.ts) carries it.
+ *
+ * A CODE THE SCREENS DO NOT KNOW (a desk, a kind, a state, an outcome) is kept as it came: its
+ * drawer says it in a plain form, never nothing.
+ *
+ * A CONVERSATION'S WORDS come only from `admin_conversation_open` (CF-MSG-14) and are returned to
+ * the caller: this module keeps none and gives them no query key.
+ */
+type Raw = Record<string, unknown>;
+
+function malformed(door: string): ReaderError {
+  return new ReaderError({ class: "malformed", message: `${door}: answer out of shape` });
+}
+function rec(value: unknown, door: string): Raw {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) throw malformed(door);
+  return value as Raw;
+}
+function orNull<T>(value: unknown, read: (value: unknown) => T): T | null {
+  return value === null || value === undefined ? null : read(value);
+}
+function rows(value: unknown, door: string): Raw[] {
+  if (!Array.isArray(value)) throw malformed(door);
+  return value.map((item) => rec(item, door));
+}
+function str(value: unknown, door: string): string {
+  if (typeof value !== "string") throw malformed(door);
+  return value;
+}
+function nstr(value: unknown, door: string): string | null {
+  return orNull(value, (one) => str(one, door));
+}
+function bool(value: unknown, door: string): boolean {
+  if (typeof value !== "boolean") throw malformed(door);
+  return value;
+}
+function nbool(value: unknown, door: string): boolean | null {
+  return orNull(value, (one) => bool(one, door));
+}
+function num(value: unknown, door: string): number {
+  if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw malformed(door);
+  return value;
+}
+function nnum(value: unknown, door: string): number | null {
+  return orNull(value, (one) => num(one, door));
+}
+
+/** A list's answer: its rows and whether a further page waits. */
+function pageOf<T>(
+  raw: unknown,
+  door: string,
+  row: (raw: Raw) => T,
+  mark: (last: T) => string,
+): ListPage<T> {
+  const answer = rec(raw, door);
+  const items = rows(answer["rows"], door).map(row);
+  const last = items[items.length - 1];
+  return { items, next: bool(answer["more"], door) && last !== undefined ? mark(last) : null };
+}
+
+/** A page's mark, read back into the door's two arguments. */
+function before(mark: string | null): { p_before?: string; p_before_id?: string } {
+  if (mark === null) return {};
+  const cut = mark.lastIndexOf("|");
+  return { p_before: mark.slice(0, cut), p_before_id: mark.slice(cut + 1) };
+}
+
+/**
+ * A write's answer: `{ ok: true }`, or the door's RETURNED refusal (`door_refused`:
+ * `{ ok: false, refusals: [{ reason, detail }] }`, answered at 200) thrown as a typed refused
+ * failure whose message is the refusal's own `code[:detail]`, so the one reader hears it as it
+ * hears a raised one. An answer that is neither is malformed.
+ */
+export function done(data: unknown, door: string): Raw {
+  const answer = rec(data, door);
+  if (answer["ok"] === true) return answer;
+  const [first] = refusalsOf(answer);
+  if (first === undefined || first.reason === "") throw malformed(door);
+  throw new ReaderError({
+    class: "refused",
+    message: first.detail === undefined ? first.reason : `${first.reason}:${first.detail}`,
+  });
+}
+
+// ---------------------------------------------------------------- Support: the three letter desks
+
+export const CASES_KEY = [...INBOX_KEY, "cases"] as const;
+export const CASE_KEY = [...INBOX_KEY, "case"] as const;
+export const DESK_STAFF_KEY = [...INBOX_KEY, "staff"] as const;
+
+export type CaseRow = Readonly<{
+  id: string;
+  kind: string;
+  desk: string;
+  state: string;
+  subject: string;
+  country: string | null;
+  owner: string | null;
+  ownerName: string | null;
+  dueAt: string | null;
+  unconfirmed: boolean;
+  urgency: string | null;
+  language: string | null;
+  summary: string | null;
+  at: string;
+  lastLetterAt: string;
+}>;
+
+export type CaseLetter = Readonly<{
+  seq: number;
+  author: string;
+  authorName: string | null;
+  internal: boolean;
+  text: string;
+  at: string;
+  /** A mailed reply's state (queued, claimed, sent, failed); null for a letter that is not mailed. */
+  mail: string | null;
+}>;
+
+export type CaseDetail = CaseRow &
+  Readonly<{
+    /** A place request's country and place, as typed; null for every other kind. */
+    facts: Readonly<{ country: string | null; place: string | null }> | null;
+    closedAt: string | null;
+    closedNote: string | null;
+    closedByName: string | null;
+    /** The signed-in person, or null for a signed-out one (who has an address instead). */
+    person: string | null;
+    personName: string | null;
+    address: Readonly<{ email: string; confirmedAt: string | null; vouched: boolean }> | null;
+    letters: readonly CaseLetter[];
+  }>;
+
+function caseRowOf(row: Raw, door: string): CaseRow {
+  return {
+    id: str(row["id"], door),
+    kind: str(row["kind"], door),
+    desk: str(row["desk"], door),
+    state: str(row["state"], door),
+    subject: str(row["subject"], door),
+    country: nstr(row["country"], door),
+    owner: nstr(row["owner"], door),
+    ownerName: nstr(row["owner_name"], door),
+    dueAt: nstr(row["due_at"], door),
+    unconfirmed: bool(row["unconfirmed"], door),
+    urgency: nstr(row["urgency"], door),
+    language: nstr(row["language"], door),
+    summary: nstr(row["summary"], door),
+    at: str(row["at"], door),
+    lastLetterAt: str(row["last_letter_at"], door),
+  };
+}
+
+export type CasesInput = Readonly<{ desk: string; closed: boolean; mine: boolean }>;
+
+export const casesKey = (input: CasesInput) =>
+  [...CASES_KEY, input.desk, input.closed, input.mine] as const;
+
+export async function fetchCases(
+  input: CasesInput,
+  mark: string | null,
+): Promise<ListPage<CaseRow>> {
+  const door = "admin_cases";
+  const { data, error } = await rpc(door, {
+    p_desk: input.desk,
+    ...(input.closed ? { p_state: "closed" } : {}),
+    p_mine: input.mine,
+    ...before(mark),
+  });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => caseRowOf(row, door),
+    (last) => `${last.lastLetterAt}|${last.id}`,
+  );
+}
+
+export function caseOf(raw: unknown): CaseDetail {
+  const door = "admin_case";
+  const answer = rec(raw, door);
+  const facts = orNull(answer["facts"], (value) => rec(value, door));
+  const address = orNull(answer["address"], (value) => rec(value, door));
+  return {
+    ...caseRowOf(answer, door),
+    facts:
+      facts === null
+        ? null
+        : { country: nstr(facts["country"], door), place: nstr(facts["place"], door) },
+    closedAt: nstr(answer["closed_at"], door),
+    closedNote: nstr(answer["closed_note"], door),
+    closedByName: nstr(answer["closed_by_name"], door),
+    person: nstr(answer["person"], door),
+    personName: nstr(answer["person_name"], door),
+    address:
+      address === null
+        ? null
+        : {
+            email: str(address["email"], door),
+            confirmedAt: nstr(address["confirmed_at"], door),
+            vouched: bool(address["vouched"], door),
+          },
+    letters: rows(answer["letters"], door).map((letter) => ({
+      seq: num(letter["seq"], door),
+      author: str(letter["author"], door),
+      authorName: nstr(letter["author_name"], door),
+      internal: bool(letter["internal"], door),
+      text: str(letter["text"], door),
+      at: str(letter["at"], door),
+      mail: nstr(letter["mail"], door),
+    })),
+  };
+}
+
+export async function fetchCase(id: string): Promise<CaseDetail> {
+  const { data, error } = await rpc("admin_case", { p_case: id });
+  if (error) throw readFailed(error);
+  return caseOf(data);
+}
+
+export type DeskStaff = Readonly<{ id: string; name: string | null }>;
+
+export async function fetchDeskStaff(desk: string): Promise<DeskStaff[]> {
+  const door = "admin_desk_staff";
+  const { data, error } = await rpc(door, { p_desk: desk });
+  if (error) throw readFailed(error);
+  return rows(data, door).map((row) => ({
+    id: str(row["id"], door),
+    name: nstr(row["name"], door),
+  }));
+}
+
+export async function takeCase(id: string): Promise<void> {
+  const door = "admin_case_take";
+  const { data, error } = await rpc(door, { p_case: id });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function assignCase(id: string, staff: string): Promise<void> {
+  const door = "admin_case_assign";
+  const { data, error } = await rpc(door, { p_case: id, p_staff: staff });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+/** An answer to the person, or a staff-only note: `client` is one id until the letter is taken, so a retry never writes twice. */
+export async function writeCaseLetter(
+  input: Readonly<{ id: string; text: string; client: string; internal: boolean }>,
+): Promise<void> {
+  const door = input.internal ? "admin_case_note" : "admin_case_reply";
+  const { data, error } = await rpc(door, {
+    p_case: input.id,
+    p_text: input.text,
+    p_client: input.client,
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function setCaseState(
+  input: Readonly<{ id: string; state: "waiting" | "closed"; note?: string }>,
+): Promise<void> {
+  const door = "admin_case_state";
+  const { data, error } = await rpc(door, {
+    p_case: input.id,
+    p_state: input.state,
+    ...(input.note === undefined ? {} : { p_note: input.note }),
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function confirmCaseAddress(id: string, note: string): Promise<void> {
+  const door = "admin_case_confirm_address";
+  const { data, error } = await rpc(door, { p_case: id, p_note: note });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+// ---------------------------------------------------------------- Reports: the standing desk
+
+export const REPORTS_KEY = [...INBOX_KEY, "reports"] as const;
+export const REPORT_KEY = [...INBOX_KEY, "report"] as const;
+
+export type ReportRow = Readonly<{
+  id: string;
+  kind: string;
+  state: string;
+  person: string | null;
+  personName: string | null;
+  track: string | null;
+  reason: string | null;
+  conversation: string | null;
+  seq: number | null;
+  country: string | null;
+  at: string;
+  dueAt: string | null;
+  outcome: string | null;
+  decision: string | null;
+}>;
+
+function reportRowOf(row: Raw, door: string): ReportRow {
+  return {
+    id: str(row["id"], door),
+    kind: str(row["kind"], door),
+    state: str(row["state"], door),
+    person: nstr(row["person"], door),
+    personName: nstr(row["person_name"], door),
+    track: nstr(row["track"], door),
+    reason: nstr(row["reason"], door),
+    conversation: nstr(row["conversation"], door),
+    seq: nnum(row["seq"], door),
+    country: nstr(row["country"], door),
+    at: str(row["at"], door),
+    dueAt: nstr(row["due_at"], door),
+    outcome: nstr(row["outcome"], door),
+    decision: nstr(row["decision"], door),
+  };
+}
+
+export type ReportListRow = ReportRow & Readonly<{ appeal: boolean }>;
+export type ReportsInput = Readonly<{ kind: string | null; state: string | null }>;
+
+export const reportsKey = (input: ReportsInput) =>
+  [...REPORTS_KEY, input.kind, input.state] as const;
+
+export async function fetchReports(
+  input: ReportsInput,
+  mark: string | null,
+): Promise<ListPage<ReportListRow>> {
+  const door = "admin_standing_cases";
+  const { data, error } = await rpc(door, {
+    ...(input.state === null ? {} : { p_state: input.state }),
+    ...(input.kind === null ? {} : { p_kind: input.kind }),
+    ...before(mark),
+  });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({ ...reportRowOf(row, door), appeal: bool(row["appeal"], door) }),
+    (last) => `${last.at}|${last.id}`,
+  );
+}
+
+/** One track of a person's standing: its live strikes, a limit's end, closed for good. */
+export type StandingTrack = Readonly<{
+  strikes: number;
+  limitEnds: string | null;
+  closed: boolean;
+}>;
+
+/** What the AI answered about a text or an appeal. */
+export type AiAnswer = Readonly<{
+  outcome: string | null;
+  quote: string | null;
+  reason: string | null;
+  note: string | null;
+  /** A trial answer: it decided nothing. */
+  shadow: boolean;
+  version: string | null;
+  model: string | null;
+  at: string;
+}>;
+
+export type ReportDetail = ReportRow &
+  Readonly<{
+    standing: Readonly<{
+      posting: StandingTrack;
+      messaging: StandingTrack;
+      frozen: boolean;
+    }> | null;
+    /** The reporter's note. */
+    note: string | null;
+    strike: Readonly<{
+      code: string;
+      step: number | null;
+      severe: boolean;
+      at: string;
+      listing: string | null;
+    }> | null;
+    closedAt: string | null;
+    closedNote: string | null;
+    closedByName: string | null;
+    check: Readonly<{ listing: string | null; ai: AiAnswer | null }> | null;
+    pause: Readonly<{
+      quote: string | null;
+      by: string;
+      reason: string | null;
+      at: string;
+      endedAt: string | null;
+    }> | null;
+    appeals: readonly Readonly<{
+      level: number;
+      statement: string | null;
+      state: string;
+      at: string;
+      decidedAt: string | null;
+      decidedReason: string | null;
+      ai: AiAnswer | null;
+    }>[];
+  }>;
+
+function aiOf(value: unknown, door: string): AiAnswer | null {
+  const raw = orNull(value, (one) => rec(one, door));
+  return raw === null
+    ? null
+    : {
+        outcome: nstr(raw["outcome"], door),
+        quote: nstr(raw["quote"], door),
+        reason: nstr(raw["reason"], door),
+        note: nstr(raw["note"], door),
+        shadow: nbool(raw["shadow"], door) ?? false,
+        version: nstr(raw["version"], door),
+        model: nstr(raw["model"], door),
+        at: str(raw["at"], door),
+      };
+}
+
+function trackOf(value: unknown, door: string): StandingTrack {
+  const raw = rec(value, door);
+  return {
+    strikes: num(raw["strikes"], door),
+    limitEnds: nstr(raw["limit_ends"], door),
+    closed: nbool(raw["closed"], door) ?? false,
+  };
+}
+
+export function reportOf(raw: unknown): ReportDetail {
+  const door = "admin_standing_case";
+  const answer = rec(raw, door);
+  const standing = orNull(answer["standing"], (value) => rec(value, door));
+  const strike = orNull(answer["strike"], (value) => rec(value, door));
+  const check = orNull(answer["check"], (value) => rec(value, door));
+  const pause = orNull(answer["pause"], (value) => rec(value, door));
+  return {
+    ...reportRowOf(answer, door),
+    standing:
+      standing === null
+        ? null
+        : {
+            posting: trackOf(standing["posting"], door),
+            messaging: trackOf(standing["messaging"], door),
+            frozen: nbool(standing["frozen"], door) ?? false,
+          },
+    note: nstr(answer["note"], door),
+    strike:
+      strike === null
+        ? null
+        : {
+            code: str(strike["code"], door),
+            step: nnum(strike["step"], door),
+            severe: bool(strike["severe"], door),
+            at: str(strike["at"], door),
+            listing: nstr(strike["listing"], door),
+          },
+    closedAt: nstr(answer["closed_at"], door),
+    closedNote: nstr(answer["closed_note"], door),
+    closedByName: nstr(answer["closed_by_name"], door),
+    check:
+      check === null
+        ? null
+        : { listing: nstr(check["listing"], door), ai: aiOf(check["ai"], door) },
+    pause:
+      pause === null
+        ? null
+        : {
+            quote: nstr(pause["quote"], door),
+            by: str(pause["by"], door),
+            reason: nstr(pause["reason"], door),
+            at: str(pause["at"], door),
+            endedAt: nstr(pause["ended_at"], door),
+          },
+    appeals: rows(answer["appeals"], door).map((appeal) => ({
+      level: num(appeal["level"], door),
+      statement: nstr(appeal["statement"], door),
+      state: str(appeal["state"], door),
+      at: str(appeal["at"], door),
+      decidedAt: nstr(appeal["decided_at"], door),
+      decidedReason: nstr(appeal["decided_reason"], door),
+      ai: aiOf(appeal["ai"], door),
+    })),
+  };
+}
+
+export async function fetchReport(id: string): Promise<ReportDetail> {
+  const { data, error } = await rpc("admin_standing_case", { p_case: id });
+  if (error) throw readFailed(error);
+  return reportOf(data);
+}
+
+export type ReportDecision = "ban" | "suspend" | "clear" | "confirm" | "pause" | "release";
+
+export async function decideReport(
+  input: Readonly<{ id: string; decision: ReportDecision; reason: string; evidence?: string }>,
+): Promise<void> {
+  const door = "admin_standing_decide";
+  const { data, error } = await rpc(door, {
+    p_case: input.id,
+    p_decision: input.decision,
+    p_reason: input.reason,
+    ...(input.evidence === undefined ? {} : { p_evidence: input.evidence }),
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+// ---------------------------------------------------------------- AI decisions
+
+export const DECISIONS_KEY = [...INBOX_KEY, "decisions"] as const;
+
+/** `against`: only those against the person (true) or all (null). `reviewed`: checked, not checked, or all (null). */
+export type DecisionsInput = Readonly<{ against: true | null; reviewed: boolean | null }>;
+
+export const decisionsKey = (view: "people" | "messages", input: DecisionsInput) =>
+  [...DECISIONS_KEY, view, input.against, input.reviewed] as const;
+
+const decisionArgs = (input: DecisionsInput) => ({
+  ...(input.against === null ? {} : { p_against: true }),
+  ...(input.reviewed === null ? {} : { p_reviewed: input.reviewed }),
+});
+
+type Reviewed = Readonly<{ reviewed: boolean; agree: boolean | null; reviewNote: string | null }>;
+
+export type AccountDecision = Reviewed &
+  Readonly<{
+    id: string;
+    kind: string;
+    person: string | null;
+    personName: string | null;
+    country: string | null;
+    outcome: string | null;
+    against: boolean;
+    quote: string | null;
+    reason: string | null;
+    version: string | null;
+    model: string | null;
+    at: string;
+  }>;
+
+export async function fetchAccountDecisions(
+  input: DecisionsInput,
+  mark: string | null,
+): Promise<ListPage<AccountDecision>> {
+  const door = "admin_account_decisions";
+  const { data, error } = await rpc(door, { ...decisionArgs(input), ...before(mark) });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({
+      id: str(row["id"], door),
+      kind: str(row["kind"], door),
+      person: nstr(row["person"], door),
+      personName: nstr(row["person_name"], door),
+      country: nstr(row["country"], door),
+      outcome: nstr(row["outcome"], door),
+      against: nbool(row["against"], door) ?? false,
+      quote: nstr(row["quote"], door),
+      reason: nstr(row["reason"], door),
+      version: nstr(row["version"], door),
+      model: nstr(row["model"], door),
+      at: str(row["at"], door),
+      reviewed: bool(row["reviewed"], door),
+      agree: nbool(row["agree"], door),
+      reviewNote: nstr(row["review_note"], door),
+    }),
+    (last) => `${last.at}|${last.id}`,
+  );
+}
+
+/** A message the AI judged: its place and the decision, never a word of it. */
+export type MessageDecision = Reviewed &
+  Readonly<{
+    id: string;
+    conversation: string;
+    seq: number;
+    state: string;
+    country: string | null;
+    code: string | null;
+    language: string | null;
+    version: string | null;
+    model: string | null;
+    at: string;
+  }>;
+
+export async function fetchMessageDecisions(
+  input: DecisionsInput,
+  mark: string | null,
+): Promise<ListPage<MessageDecision>> {
+  const door = "admin_message_decisions";
+  const { data, error } = await rpc(door, { ...decisionArgs(input), ...before(mark) });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({
+      id: str(row["id"], door),
+      conversation: str(row["conversation"], door),
+      seq: num(row["seq"], door),
+      state: str(row["state"], door),
+      country: nstr(row["country"], door),
+      code: nstr(row["code"], door),
+      language: nstr(row["language"], door),
+      version: nstr(row["version"], door),
+      model: nstr(row["model"], door),
+      at: str(row["at"], door),
+      reviewed: bool(row["reviewed"], door),
+      agree: nbool(row["agree"], door),
+      reviewNote: nstr(row["note"], door),
+    }),
+    (last) => `${last.at}|${last.id}`,
+  );
+}
+
+/** Right (a note is optional) or wrong (its reason undoes the decision). */
+export async function reviewDecision(
+  input: Readonly<{ kind: string; item: string; agree: boolean; note: string | null }>,
+): Promise<void> {
+  const door = "admin_ai_decision_review";
+  const { data, error } = await rpc(door, {
+    p_kind: input.kind,
+    p_item: input.item,
+    p_agree: input.agree,
+    // An absent note is SQL NULL: the door refuses a blank one (`badValue:note`).
+    p_note: input.note,
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+// ---------------------------------------------------------------- Conversations
+
+export const CONVERSATIONS_KEY = [...INBOX_KEY, "conversations"] as const;
+export const OPENINGS_KEY = [...INBOX_KEY, "openings"] as const;
+
+export type ConversationRow = Readonly<{
+  id: string;
+  buyer: string | null;
+  buyerName: string | null;
+  seller: string | null;
+  sellerName: string | null;
+  listing: string | null;
+  title: string | null;
+  country: string | null;
+  at: string;
+  lastMessageAt: string | null;
+  messages: number;
+  hidden: number;
+  ended: boolean;
+  /** The standing block's id, or null when nobody is blocked. */
+  block: string | null;
+}>;
+
+export type ConversationsInput = Readonly<{ person: string | null; listing: string | null }>;
+
+export const conversationsKey = (input: ConversationsInput) =>
+  [...CONVERSATIONS_KEY, input.person, input.listing] as const;
+
+export async function fetchConversations(
+  input: ConversationsInput,
+  mark: string | null,
+): Promise<ListPage<ConversationRow>> {
+  const door = "admin_conversations";
+  const { data, error } = await rpc(door, {
+    ...(input.person === null ? {} : { p_person: input.person }),
+    ...(input.listing === null ? {} : { p_listing: input.listing }),
+    ...before(mark),
+  });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({
+      id: str(row["id"], door),
+      buyer: nstr(row["buyer"], door),
+      buyerName: nstr(row["buyer_name"], door),
+      seller: nstr(row["seller"], door),
+      sellerName: nstr(row["seller_name"], door),
+      listing: nstr(row["listing"], door),
+      title: nstr(row["title"], door),
+      country: nstr(row["country"], door),
+      at: str(row["at"], door),
+      lastMessageAt: nstr(row["last_message_at"], door),
+      messages: num(row["messages"], door),
+      hidden: num(row["hidden"], door),
+      ended: bool(row["ended"], door),
+      block: nstr(row["block"], door),
+    }),
+    (last) => `${last.lastMessageAt ?? last.at}|${last.id}`,
+  );
+}
+
+export type OpenedMessage = Readonly<{
+  seq: number;
+  id: string;
+  side: string;
+  authorName: string | null;
+  /** person, auto or system. */
+  kind: string;
+  text: string;
+  hidden: boolean;
+  code: string | null;
+  warn: boolean;
+  at: string;
+}>;
+
+export type OpenedPage = Readonly<{
+  messages: readonly OpenedMessage[];
+  more: boolean;
+  head: Readonly<{
+    listing: string | null;
+    title: string | null;
+    buyerName: string | null;
+    sellerName: string | null;
+  }>;
+}>;
+
+/**
+ * THE READING DOOR: every call is written down with the caller's name and this reason, the first
+ * page and every further one (`after`: the last sequence already read).
+ */
+export async function openConversation(
+  input: Readonly<{ conversation: string; reason: string; case: string | null; after: number }>,
+): Promise<OpenedPage> {
+  const door = "admin_conversation_open";
+  const { data, error } = await rpc(door, {
+    p_conversation: input.conversation,
+    p_reason: input.reason,
+    ...(input.case === null ? {} : { p_case: input.case }),
+    p_after: input.after,
+  });
+  if (error) throw readFailed(error);
+  const answer = done(data, door);
+  const head = rec(answer["head"], door);
+  return {
+    messages: rows(answer["messages"], door).map((message) => ({
+      seq: num(message["seq"], door),
+      id: str(message["id"], door),
+      side: str(message["side"], door),
+      authorName: nstr(message["author_name"], door),
+      kind: str(message["kind"], door),
+      text: str(message["text"], door),
+      hidden: bool(message["hidden"], door),
+      code: nstr(message["code"], door),
+      warn: nbool(message["warn"], door) ?? false,
+      at: str(message["at"], door),
+    })),
+    more: bool(answer["more"], door),
+    head: {
+      listing: nstr(head["listing"], door),
+      title: nstr(head["title"], door),
+      buyerName: nstr(head["buyer_name"], door),
+      sellerName: nstr(head["seller_name"], door),
+    },
+  };
+}
+
+export async function endConversation(conversation: string, reason: string): Promise<void> {
+  const door = "admin_conversation_end";
+  const { data, error } = await rpc(door, { p_conversation: conversation, p_reason: reason });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function unblockConversation(block: string, reason: string): Promise<void> {
+  const door = "admin_conversation_unblock";
+  const { data, error } = await rpc(door, { p_block: block, p_reason: reason });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export type Opening = Readonly<{
+  id: string;
+  staffName: string | null;
+  reason: string;
+  at: string;
+}>;
+
+/** Who opened a conversation: the newest openings, for a reader of the audit log. */
+export async function fetchOpenings(conversation: string): Promise<Opening[]> {
+  const door = "admin_conversation_openings";
+  const { data, error } = await rpc(door, { p_conversation: conversation });
+  if (error) throw readFailed(error);
+  return rows(rec(data, door)["rows"], door).map((row) => ({
+    id: str(row["id"], door),
+    staffName: nstr(row["staff_name"], door),
+    reason: str(row["reason"], door),
+    at: str(row["at"], door),
+  }));
+}
+
+// ---------------------------------------------------------------- Approved answers
+
+export const ANSWERS_KEY = [...INBOX_KEY, "answers"] as const;
+
+export type DeskAnswer = Readonly<{
+  key: string;
+  language: string;
+  question: string;
+  answer: string;
+  on: boolean;
+  approvedByName: string | null;
+  approvedAt: string | null;
+}>;
+
+export async function fetchDeskAnswers(): Promise<DeskAnswer[]> {
+  const door = "admin_desk_answers";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  return rows(data, door).map((row) => ({
+    key: str(row["key"], door),
+    language: str(row["language"], door),
+    question: str(row["question"], door),
+    answer: str(row["answer"], door),
+    on: bool(row["on"], door),
+    approvedByName: nstr(row["approved_by_name"], door),
+    approvedAt: nstr(row["approved_at"], door),
+  }));
+}
+
+export async function setDeskAnswer(
+  input: Readonly<{
+    key: string;
+    language: string;
+    question: string;
+    answer: string;
+    on: boolean;
+  }>,
+): Promise<void> {
+  const door = "admin_desk_answer_set";
+  const { data, error } = await rpc(door, {
+    p_key: input.key,
+    p_language: input.language,
+    p_question: input.question,
+    p_answer: input.answer,
+    p_on: input.on,
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function deleteDeskAnswer(key: string): Promise<void> {
+  const door = "admin_desk_answer_delete";
+  const { data, error } = await rpc(door, { p_key: key });
+  if (error) throw readFailed(error);
+  done(data, door);
+}

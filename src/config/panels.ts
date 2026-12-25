@@ -200,13 +200,17 @@ export function panelsForUser(auth: PanelAuthContext): Panel[] {
   return panels;
 }
 
+/** No permission asked, the one asked is held, or any one of a list is. */
+function holdsRequired(asked: NavItem["requiredPermission"], held: readonly string[]): boolean {
+  if (asked === undefined || asked === "") return true;
+  return typeof asked === "string" ? held.includes(asked) : asked.some((one) => held.includes(one));
+}
+
 /** Items the user may see: anything gated by a permission they lack is dropped. */
 export function visibleItems(items: readonly NavItem[], auth: PanelAuthContext): NavItem[] {
   return (
     items
-      .filter(
-        (item) => !item.requiredPermission || auth.permissions.includes(item.requiredPermission),
-      )
+      .filter((item) => holdsRequired(item.requiredPermission, auth.permissions))
       .map((item) =>
         item.children ? { ...item, children: visibleItems(item.children, auth) } : item,
       )

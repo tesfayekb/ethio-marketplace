@@ -20,7 +20,7 @@ export type NoticePanel = "account" | "selling" | "admin";
 export type Permission = string;
 
 /** Bundle 22 turn 20 (DEC-219) — the admin menu's alerts. */
-export type NavAlertId = "legalReview" | "jobsAttention";
+export type NavAlertId = "legalReview" | "jobsAttention" | "casesOverdue";
 
 /**
  * INC-1407 — a mark's state: raised (the server said yes) or failed (the read failed or answered out
@@ -52,8 +52,11 @@ export interface NavItem {
   hash?: string;
   /** Section heading this item sits under (admin nav is sectioned). */
   section?: MessageKey;
-  /** When set, the item renders only if the user holds this permission. */
-  requiredPermission?: Permission;
+  /**
+   * When set, the item renders only if the user holds this permission, or any one of a list
+   * (a page whose door asks one of several: a row-resource door, lovable-lx2 part 2a).
+   */
+  requiredPermission?: Permission | readonly Permission[];
   children?: NavItem[];
   /**
    * C3-UX-2 — a GROUP that starts expanded. An active descendant always opens
