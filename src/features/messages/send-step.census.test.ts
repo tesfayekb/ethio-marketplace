@@ -21,12 +21,12 @@ const DRAWERS = [
   "src/features/messages/question-row.tsx",
 ];
 
-/** The steps the component draws; `retry` and `reload` are a caller's own to act on. */
-const DRAWN = ["notifications", "setName", "requests", "allMessages", "viewAd", "leave"];
-
-const OWN_SWITCH = new RegExp(
-  `step\\s*[!=]==\\s*"(?:${DRAWN.join("|")})"|case\\s+"(?:${DRAWN.join("|")})"\\s*:`,
-);
+/**
+ * A comparison or a `case` of a step the component draws (notifications, setName, requests,
+ * allMessages, viewAd, leave); `retry` and `reload` are a caller's own to act on.
+ */
+const OWN_SWITCH =
+  /step\s*[!=]==\s*"(?:notifications|setName|requests|allMessages|viewAd|leave)"|case\s+"(?:notifications|setName|requests|allMessages|viewAd|leave)"\s*:/;
 
 /** A file is read only where it holds a refusal's step at all (a menu's own `case "leave"` is not one). */
 const ownSwitch = (text: string): boolean =>

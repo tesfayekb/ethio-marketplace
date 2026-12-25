@@ -246,7 +246,6 @@ export function ContactForm({
                     onRetry: markets.retry,
                   }}
                   subject={t("contact.place.countries")}
-                  loadingLabel={t("common.loading")}
                 />
                 <Field
                   id={`${id}-place`}
