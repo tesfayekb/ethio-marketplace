@@ -252,7 +252,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     expect(noticeKindTells("later.event")).toBeNull();
     expect(noticeKindTells("toString")).toBeNull();
   });
-  it("NW-11 the staff kinds are the listed events for staff, in the list's order, and the member kinds are the rest; the staff switch is named for its channel; a waiting case leads to its desk in the staff Inbox uf:A40.6", () => {
+  it("NW-11 the staff kinds are the listed events for staff, in the list's order, and the member kinds are the rest; the staff switch is named for its channel", () => {
     expect(STAFF_NOTICE_KINDS.length).toBe(7);
     expect(WORDED_EVENTS.filter((event) => STAFF_NOTICE_KINDS.includes(event))).toEqual([
       ...STAFF_NOTICE_KINDS,
@@ -262,6 +262,8 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
       const link = noticeLine({ event, facts: { action: "screening.dial_set" } }).link;
       expect(link?.to.startsWith("/admin/"), event).toBe(true);
     }
+  });
+  it("NW-15 a waiting case leads to its desk in the staff Inbox uf:A40.6", () => {
     // lovable-lx2 part 2a (decision H) — a waiting case leads to its desk in the staff Inbox, a
     // standing case to the reports; their sentences stay.
     const lineOf = (event: string) => noticeLine({ event, facts: {} });

@@ -16,22 +16,20 @@ import { UUID_RE } from "@/lib/uuid";
 export type NoticeFacts = Readonly<Partial<Record<string, string>>>;
 export type NoticeInput = { event: string; facts: NoticeFacts };
 
-/**
- * Where a row leads: a member's own ad, a staff page of AI and safety, or (lovable-lx2 part 2a) the
- * staff Inbox: a letter desk's requests, or the reports.
- */
+/** Where a row leads: a member's own ad, or a staff page of AI and safety. */
 export type NoticeLink =
   | { to: "/my-listings/$listingId"; params: { listingId: string } }
   | { to: "/admin/inbox"; search: { desk: "support" | "privacy" | "legal" } }
   | { to: StaffPage };
 type StaffPage =
+  // lovable-lx2 part 2a: the staff Inbox's reports
+  | "/admin/inbox/reports"
   | "/admin/safety/exceptions"
   | "/admin/safety/dials"
   | "/admin/safety/policy"
   | "/admin/safety/languages"
   | "/admin/safety"
-  | "/admin/safety-stop"
-  | "/admin/inbox/reports";
+  | "/admin/safety-stop";
 
 /**
  * lovable-lx2 part 1 — a place a member's row leads to by the place's own words, where no ad's
@@ -327,11 +325,10 @@ const STAFF_ITEM = {
   "staff.item_failed": "admin.safety.notices.event.itemFailed",
 } as const satisfies Partial<Record<NoticeEvent, MessageKey>>;
 
-/**
- * A waiting case, by its desk (cursor-stage3-x2): its sentence and (lovable-lx2 part 2a, decision
- * H) its place in the staff Inbox: the desk's requests, or the reports.
- */
+/** A waiting case, by its desk (cursor-stage3-x2): the sentence alone until the desks have their pages. */
 const STAFF_CASE = {
+  // lovable-lx2 part 2a, decision H: each has its place in the staff Inbox now, the desk's
+  // requests or the reports
   "staff.legal_case": {
     key: "admin.safety.notices.event.legalCase",
     link: { to: "/admin/inbox", search: { desk: "legal" } },
