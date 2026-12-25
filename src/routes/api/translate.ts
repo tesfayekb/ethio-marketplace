@@ -13,9 +13,15 @@ import { clientError, ok, readFailure, refused, serverError } from "@/server/ans
 import { spend } from "@/server/dials";
 import { defineRoute } from "@/server/route";
 import { logRouteError } from "@/server/supabase/user-client";
+import { choose, compare, moved, type Left } from "@/server/translation-again";
 import { kitOf, translateItems } from "@/server/translation-pipeline";
+import { readStanding, type StandingAnswer } from "@/server/translation-standing";
 import { pickerLanguages } from "@/server/translation-languages";
-import { recordTranslationVerdict, type VerdictOutcome } from "@/server/translation-verdict";
+import {
+  recordTranslationVerdict,
+  type VerdictInput,
+  type VerdictOutcome,
+} from "@/server/translation-verdict";
 
 /**
  * U4c — AI TRANSLATION ENDPOINT, on the one route boundary since Foundations turn 19 (INC-861) and on
@@ -48,8 +54,21 @@ import { recordTranslationVerdict, type VerdictOutcome } from "@/server/translat
  *   9  the flags       counted from each write's own answer, `{ ok, flagged }` (UI only, INC-1561)
  *  10  the answer      done, flagged, failed (flagRead when a read failed) and `outcomes`
  *
+ * TRANSLATE AGAIN (lane CTA, DEC-978, DEC-979) — a body with `again` keeps every step above and adds
+ * four, so that a text that stands is replaced only by a better one:
+ *   2b what stands     the server's reading of each item's text, its status, its writer and its English,
+ *                      and the language's AI approval; the items a press may not take are left, each with
+ *                      its reason, and a press with nothing to take spends nothing and asks no model
+ *   3  its own dial    machineTranslateAgain, at most TRANSLATE_AGAIN_MAX_ITEMS texts a press
+ *   6b the comparison  the reviewer's model reads both texts, unmarked; the kit was read with no keys, so
+ *                      no approved text reached the translator
+ *   7b still standing  what stands is read again before the first write: an item that moved is left
+ * The answer adds `left`. A write over an approved text whose verdict does not approve it stops the
+ * press's further writes over approved texts, so at most one text of a press leaves the site.
+ *
  * Every per-item reason is a fixed code (INC-447); a writer's or a model's own text is logged with its
- * key, never sent. The writes run as the caller; the one use of the server's key is the verdict.
+ * key, never sent. The writes run as the caller; the server's key is used for the verdict and, in a
+ * "translate again" press, for reading what stands (src/server/translation-standing.ts).
  */
 
 const PATH = "/api/translate";
@@ -110,7 +129,8 @@ export const Route = createFileRoute("/api/translate")({
         },
         handler: async ({ body, supabase, userId }) => {
           if (supabase === null || userId === null) throw new Error("staff client missing");
-          const { scope, target, items } = body;
+          const { scope, target, again } = body;
+          let items = body.items;
 
           // ---- THE SCOPE (before any model call or spend) -------------
           // F1-7a (DEC-409) — the browser's reader on the gate (`translation_scope_ok` keeps its
@@ -136,8 +156,11 @@ export const Route = createFileRoute("/api/translate")({
             "admin_translation_pipeline_kit",
             {
               p_lang: target,
+              // A "translate again" press reads it with none: the translator sees no approved text.
               p_keys:
-                scope === "ui" && items.length <= KIT_KEYS_MAX ? items.map((item) => item.key) : [],
+                scope === "ui" && again === null && items.length <= KIT_KEYS_MAX
+                  ? items.map((item) => item.key)
+                  : [],
             },
           );
           if (kitError) {
@@ -154,6 +177,7 @@ export const Route = createFileRoute("/api/translate")({
                 flagged: 0,
                 failed: items.map((item) => ({ key: item.key, reason: "baseLocked" })),
                 outcomes: [],
+                ...(again === null ? {} : { left: [] }),
               });
             }
             return readFailure(PATH, "admin_translation_pipeline_kit", kitError);
@@ -163,17 +187,33 @@ export const Route = createFileRoute("/api/translate")({
             return serverError(PATH, new Error("translation kit: unreadable answer"));
           }
 
+          // ---- WHAT STANDS (lane CTA) — read before any spend; the items a press may not take are left
+          const left: Left[] = [];
+          let standing: StandingAnswer["items"] = [];
+          if (again !== null) {
+            const read = await readStanding({ scope, lang: target, items });
+            if (!read.ok) {
+              logRouteError(PATH, `translation standing: ${read.message}`);
+              return serverError(PATH, new Error("translation standing: not read"));
+            }
+            const chosen = choose(items, read.value, again.person);
+            left.push(...chosen.left);
+            standing = chosen.taken.flatMap((index) => read.value.items[index] ?? []);
+            items = chosen.taken.flatMap((index) => items[index] ?? []);
+            if (items.length === 0) {
+              return ok({ done: 0, flagged: 0, failed: [], outcomes: [], left });
+            }
+          }
+
           // ---- THE PRESS DIAL (D1 M5a, INC-951) — one per press, before any model call
           // or write; a spent dial refuses the whole request. The writers' own per-key dial
           // (staff_machine_translation) is sized from this one × TRANSLATE_MAX_ITEMS.
+          const dial = again === null ? DIALS.machineTranslatePress : DIALS.machineTranslateAgain;
           let press;
           try {
-            press = await spend(DIALS.machineTranslatePress, userId);
+            press = await spend(dial, userId);
           } catch (error) {
-            logRouteError(
-              PATH,
-              `rate limit ${DIALS.machineTranslatePress.action}: ${errorText(error)}`,
-            );
+            logRouteError(PATH, `rate limit ${dial.action}: ${errorText(error)}`);
             return refused("upstream unavailable", 503);
           }
           if (!press.allowed) {
@@ -201,14 +241,59 @@ export const Route = createFileRoute("/api/translate")({
               failed.push({ key: item.key, reason: result.reason });
           });
 
+          // ---- THE COMPARISON (lane CTA) — a text that stands is replaced only by a better one -------
+          const mayWrite = new Set(items.keys());
+          if (again !== null) {
+            const compared = await compare({
+              kit,
+              items,
+              results: piped.results,
+              standing,
+              actorId: userId,
+              path: PATH,
+            });
+            const now = await readStanding({ scope, lang: target, items });
+            if (!now.ok) {
+              // Nothing is written on a guess: every text stands as it stood.
+              logRouteError(PATH, `translation standing, read again: ${now.message}`);
+              return serverError(PATH, new Error("translation standing: not read"));
+            }
+            for (const [index, item] of items.entries()) {
+              const word = compared[index] ?? null;
+              const before = standing[index];
+              const result = piped.results[index];
+              if (word === "write" && before !== undefined) {
+                if (!moved(before, now.value.items[index])) continue;
+                left.push({ key: item.key, why: "changed", codes: [], review: null });
+              } else if (word === "unread") {
+                failed.push({ key: item.key, reason: "providerUnavailable" });
+              } else if (word !== null && word !== "write" && result?.state === "ready") {
+                left.push({
+                  key: item.key,
+                  why: word,
+                  codes: result.codes,
+                  review: result.review,
+                });
+              }
+              mayWrite.delete(index);
+            }
+          }
+
           // ---- THE WRITES (the RPC is the single writer), each followed by its verdict --------------
           const outcomes: Outcome[] = [];
           // INC-1561 (DEC-610): each UI write answers its own row's flag; the route reads no second door.
           const flags: (boolean | null)[] = [];
           let done = 0;
+          let approvalStopped = false;
           for (const [index, item] of items.entries()) {
             const result = piped.results[index];
-            if (result === undefined || result.state !== "ready") continue;
+            if (result === undefined || result.state !== "ready" || !mayWrite.has(index)) continue;
+            // Lane CTA — an approved text is replaced only while the verdict approves its successor.
+            const overApproved = standing[index]?.status === "approved";
+            if (overApproved && approvalStopped) {
+              left.push({ key: item.key, why: "approvalOff", codes: [], review: null });
+              continue;
+            }
             const { entity } = item;
             const { data: writ, error } =
               scope === "entity" && entity !== null
@@ -232,7 +317,7 @@ export const Route = createFileRoute("/api/translate")({
             }
             done += 1;
             if (scope === "ui") flags.push(flagOf(writ));
-            const verdict = await recordTranslationVerdict({
+            const said: VerdictInput = {
               address:
                 scope === "entity" && entity !== null
                   ? { scope: "entity", ...entity, lang: target }
@@ -243,7 +328,15 @@ export const Route = createFileRoute("/api/translate")({
               review: result.review,
               tasks: result.stamps,
               actor: userId,
-            });
+            };
+            let verdict = await recordTranslationVerdict(said);
+            // Over an approved text a verdict that did not arrive is asked once more: until it answers,
+            // the text is off the site.
+            if (!verdict.ok && overApproved) verdict = await recordTranslationVerdict(said);
+            if (overApproved && !(verdict.ok && verdict.outcome === "approved")) {
+              logRouteError(PATH, `again ${item.key}: an approved text now waits`);
+              approvalStopped = true;
+            }
             if (!verdict.ok) {
               // The text is written and waits for a person, as before: logged with its key, fails nothing.
               logRouteError(PATH, `verdict ${item.key}: ${verdict.message}`);
@@ -272,11 +365,14 @@ export const Route = createFileRoute("/api/translate")({
             flagged = flags.filter((flag) => flag === true).length;
           }
 
-          return ok(
-            flagRead === undefined
-              ? { done, flagged, failed, outcomes }
-              : { done, flagged, flagRead, failed, outcomes },
-          );
+          return ok({
+            done,
+            flagged,
+            ...(flagRead === undefined ? {} : { flagRead }),
+            failed,
+            outcomes,
+            ...(again === null ? {} : { left }),
+          });
         },
       }),
       GET: defineRoute({

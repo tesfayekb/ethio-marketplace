@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { DIALS } from "./dials";
-import { TRANSLATE_MAX_ITEMS } from "./schemas/translate";
+import { TRANSLATE_AGAIN_MAX_ITEMS, TRANSLATE_MAX_ITEMS } from "./schemas/translate";
 
 /**
  * D1 M5a (INC-951 3b) — the machine writers' per-key dial is sized from the
@@ -31,5 +31,14 @@ describe("the machine-translate dials", () => {
       limit: { fallback: 30 },
       windowSeconds: 3600,
     });
+  });
+
+  it("DMT-4 an hour of translate-again presses asks for exactly the writers' hourly ceiling, in the same window (lane CTA)", () => {
+    expect(TRANSLATE_AGAIN_MAX_ITEMS * DIALS.machineTranslateAgain.limit.fallback).toBe(
+      DIALS.staffMachineTranslation.limit.fallback,
+    );
+    expect(DIALS.machineTranslateAgain.windowSeconds).toBe(
+      DIALS.staffMachineTranslation.windowSeconds,
+    );
   });
 });

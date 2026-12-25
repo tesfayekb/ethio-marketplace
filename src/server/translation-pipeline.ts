@@ -9,6 +9,7 @@ import {
 import { maskTokens, restoreTokens } from "@/server/ai/translate-tokens";
 import { logRouteError } from "@/server/supabase/user-client";
 import { checkSiteText, standsIn, type TranslationCheckCode } from "@/server/translation-checks";
+import { termsLeftToJudge } from "@/server/translation-word-forms";
 
 /**
  * Stage 2, part 3 (DEC-575, DEC-580) — THE TRANSLATION PIPELINE, steps 4 to 6 of `POST /api/translate`:
@@ -169,7 +170,10 @@ function prepare(item: PipelineItem, index: number): Prepared {
 }
 
 /** At most `limit` jobs run together; the answers keep the jobs' order. */
-async function runTogether<T>(jobs: readonly (() => Promise<T>)[], limit: number): Promise<T[]> {
+export async function runTogether<T>(
+  jobs: readonly (() => Promise<T>)[],
+  limit: number,
+): Promise<T[]> {
   const answers: T[] = new Array<T>(jobs.length);
   let next = 0;
   const worker = async () => {
@@ -250,7 +254,8 @@ async function runChunk(
       translation: text,
       sourceLang: FALLBACK_LANGUAGE,
       targetLang: target,
-      terms: kit.terms,
+      // Lane CTA: an agreed word that stands in a form its script writes is not missing.
+      terms: termsLeftToJudge(text, kit.terms),
       keep: kit.keep,
     });
     return { entry, modelText, text, codes };
