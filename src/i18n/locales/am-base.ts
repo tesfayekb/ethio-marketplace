@@ -584,6 +584,8 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "post.refusal.categoryNotPostable": "በዚህ ምድብ መለጠፍ አይችሉም። የተለየ ይምረጡ።",
   "post.refusal.residencyUnknown": "ከየትኛው አገር እየለጠፉ እንደሆነ ማወቅ አልቻልንም። እባክዎ እንደገና ይሞክሩ።",
   "post.refusal.coverageExceedsReach": "ይህ የማስታወቂያው ተደራሽነት ከሚፈቅደው በላይ ቦታዎች ነው።",
+  "post.refusal.postingHeld": "ለጊዜው ማስታወቂያ መለጠፍ አይችሉም። ምክንያቱ በአካውንትዎ ገጽ ላይ አለ።",
+  "post.refusal.postingHeldWhen": "{when} እንደገና ማስታወቂያ መለጠፍ ይችላሉ።",
   "post.refusal.rateLimited": "በአጭር ጊዜ ብዙ ጊዜ አስቀምጠዋል። እባክዎ ጥቂት ይጠብቁ።",
   "post.refusal.rateLimitedWhen": "በአጭር ጊዜ ብዙ ጊዜ አስቀምጠዋል። {when} እንደገና ይሞክሩ።",
   "post.refusal.messagesRequired": "ገዢዎች መልእክት መላክ መቻል አለባቸው።",

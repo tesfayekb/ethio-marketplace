@@ -1071,7 +1071,7 @@ export const enMember = {
   "messages.refused.messagingClosed":
     "Messaging is not open here yet. You can still use the seller's contact.",
   "messages.refused.messagingLimited": "You can't send messages for now.",
-  "messages.refused.messagingLimitedWhen": "You can't send messages until {when}.",
+  "messages.refused.messagingLimitedWhen": "You can send messages again {when}.",
   "messages.refused.noPublicName": "Set a public name before you write.",
   "messages.refused.setName": "Set public name",
   "messages.refused.generic": "Your message could not be sent.",

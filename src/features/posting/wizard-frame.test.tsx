@@ -201,9 +201,7 @@ it("HPF-6 a held submit draws its end and Open account, with no Try again uf:S7.
     },
   ];
   await draw();
-  expect(screen.getByTestId("post-refusal")).toHaveTextContent(
-    "You can't post ads until in 1 hour.",
-  );
+  expect(screen.getByTestId("post-refusal")).toHaveTextContent("You can post ads again in 1 hour.");
   expect(screen.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
 });

@@ -1001,7 +1001,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "messages.refused.frozen": "አካውንትዎ ለጊዜው ተይዟል፤ ስለዚህ መልእክት መላክ አይችሉም።",
   "messages.refused.messagingClosed": "መልእክት መላላክ እዚህ ገና አልተከፈተም። አሁንም የሻጩን ግንኙነት መጠቀም ይችላሉ።",
   "messages.refused.messagingLimited": "ለጊዜው መልእክት መላክ አይችሉም።",
-  "messages.refused.messagingLimitedWhen": "እስከ {when} ድረስ መልእክት መላክ አይችሉም።",
+  "messages.refused.messagingLimitedWhen": "{when} እንደገና መልእክት መላክ ይችላሉ።",
   "messages.refused.noPublicName": "ከመጻፍዎ በፊት ህዝባዊ ስም ያዘጋጁ።",
   "messages.refused.setName": "ህዝባዊ ስም ያዘጋጁ",
   "messages.refused.generic": "መልእክትዎ ሊላክ አልቻለም።",

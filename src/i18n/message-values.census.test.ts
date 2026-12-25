@@ -22,6 +22,8 @@ import { en } from "./locales/en";
  *     placeholders differ.
  * (g) a form of a count message that does not name `{count}`, or a plain key left beside its forms
  *     (MVC-11, L11c).
+ * (h) a refusal's words that say when (a key ending in `When`) written as "until {when}": its
+ *     value is a time from now ("in 1 hour"), so the words say "again {when}" (MVC-13, INC-1752).
  */
 
 const ALLOWLIST = "src/i18n/message-values-allowlist.txt";
@@ -346,6 +348,18 @@ describe("message-values census (L11a)", () => {
         { "a.one": "{count} y", "a.other": "{count} y" },
       ),
     ).toEqual([]);
+  });
+
+  it("MVC-13 a refusal's words that say when never read until {when}: its value is a time from now", () => {
+    const until = (words: Record<string, string>) =>
+      Object.keys(words).filter(
+        (key) => key.endsWith("When") && /until \{when\}|እስከ \{when\}/.test(words[key] ?? ""),
+      );
+    expect(
+      until({ aWhen: "Not until {when}.", bWhen: "Try again {when}.", c: "Until {when}." }),
+    ).toEqual(["aWhen"]);
+    expect(until(en)).toEqual([]);
+    expect(until(am)).toEqual([]);
   });
 
   it("MVC-7 a planted .one without its .other, a missing Amharic form and differing placeholders fail", () => {

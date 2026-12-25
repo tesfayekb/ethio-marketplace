@@ -495,7 +495,7 @@ it("HPF-3 Publish held until an end says when with Open account, not a fix or re
   });
   await publishedReview();
   expect(screen.getByTestId("post-review-refusal")).toHaveTextContent(
-    "You can't post ads until in 1 hour.",
+    "You can post ads again in 1 hour.",
   );
   expect(screen.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
   expect(screen.queryByTestId("post-review-fix")).toBeNull();
