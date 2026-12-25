@@ -237,7 +237,7 @@ export function MessageSheetBody({
           <p className="font-medium text-foreground">{t("messages.ask.sent")}</p>
           {close}
         </div>
-      ) : sent !== null ? (
+      ) : sent !== null && !inPublic ? (
         <div
           role="status"
           data-testid="message-sheet-sent"
@@ -308,10 +308,12 @@ export function MessageSheetBody({
             failure={composerFailure}
             onSend={inPublic ? ask : send}
             draft={draft}
-            {...(inPublic ? { sendLabel: t("messages.ask.send") } : {})}
+            {...(inPublic
+              ? { label: t("messages.ask.label"), sendLabel: t("messages.ask.send") }
+              : {})}
             under={
               <div className="space-y-3">
-                {conversation !== null ? null : (
+                {conversation !== null || sent !== null ? null : (
                   <AudienceChoice
                     legend={t("messages.ask.who")}
                     options={audience}

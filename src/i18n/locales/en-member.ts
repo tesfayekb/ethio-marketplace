@@ -1104,6 +1104,7 @@ export const enMember = {
   "messages.ask.privateHelp": "Only the seller sees it.",
   "messages.ask.public": "Public question",
   "messages.ask.publicHelp": "Everyone sees it under the ad once the seller answers.",
+  "messages.ask.label": "Your question",
   "messages.ask.preview": "How it will look",
   "messages.ask.previewAnswer": "The seller's answer comes here.",
   "messages.ask.noContacts": "Don't write a phone number or an address.",

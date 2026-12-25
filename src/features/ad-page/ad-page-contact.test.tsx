@@ -1,6 +1,6 @@
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
@@ -58,24 +58,38 @@ vi.mock("@/features/seller/seller-review", () => ({
   readSellerReview: () => Promise.resolve(false),
 }));
 vi.mock("@/features/ad-page/count-view", () => ({ countView: vi.fn() }));
-vi.mock("@/features/ad-page/similar-ads", () => ({ SimilarAds: () => null }));
+// `data-first-for` is the ad a stand-in was first drawn for: it changes only when it starts afresh.
+vi.mock("@/features/ad-page/similar-ads", () => ({
+  SimilarAds: function SimilarAdsStub({ excludeId }: { excludeId: string }) {
+    const [first] = useState(excludeId);
+    return <div data-testid="similar-stub" data-first-for={first} />;
+  },
+}));
 // The section's own states are listing-questions.test.tsx: here it is the place Ask seller is tapped.
 vi.mock("@/features/ad-page/listing-questions", () => ({
-  ListingQuestions: ({
+  ListingQuestions: function ListingQuestionsStub({
     listing,
     ask,
   }: {
     listing: string;
     ask: { state: string; onAsk: () => void } | null;
-  }) => (
-    <div data-testid="questions-stub" data-listing={listing} data-ask={ask?.state ?? "none"}>
-      {ask === null ? null : (
-        <button type="button" onClick={ask.onAsk}>
-          ask seller
-        </button>
-      )}
-    </div>
-  ),
+  }) {
+    const [first] = useState(listing);
+    return (
+      <div
+        data-testid="questions-stub"
+        data-listing={listing}
+        data-ask={ask?.state ?? "none"}
+        data-first-for={first}
+      >
+        {ask === null ? null : (
+          <button type="button" onClick={ask.onAsk}>
+            ask seller
+          </button>
+        )}
+      </div>
+    );
+  },
 }));
 vi.mock("@/features/ad-page/share-ad", () => ({ ShareAd: () => null }));
 vi.mock("@/features/ad-page/report-ad", () => ({ ReportAd: () => null }));
@@ -511,9 +525,35 @@ describe("LX1 part 2 — Show contact on the public ad page", () => {
       "public",
     );
     fireEvent.click(screen.getByRole("button", { name: "sheet close" }));
+    // Show contact opens it on a private message again, never on the question asked before.
     fireEvent.click(show());
-    expect(await screen.findByTestId("message-sheet-stub")).toBeInTheDocument();
+    expect(await screen.findByTestId("message-sheet-stub")).toHaveAttribute(
+      "data-choice",
+      "private",
+    );
     expect(page.messaging).toHaveBeenCalledTimes(1);
+  });
+
+  it("ACT-20 the page moves from one ad to another without leaving: the questions and the similar ads start afresh for the new ad, so neither draws the first ad's rows under it uf:S2.45", () => {
+    const doc = page.doc as PublicListingDoc;
+    const category: PublicListingDoc["category"] = {
+      id: "cat",
+      slug: "cat",
+      name_en: "Cat",
+      name_am: null,
+      capabilities: [],
+      illustration_url: null,
+      deal: { basis: [], size: [], quantity: [], terms: [] },
+      path: [],
+    };
+    page.doc = { ...doc, category };
+    const drawn = render(<AdPage />);
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-first-for", "abcdefghjk");
+    expect(screen.getByTestId("similar-stub")).toHaveAttribute("data-first-for", "abcdefghjk");
+    page.doc = { ...doc, category, public_id: "bcdefghjkm" };
+    drawn.rerender(<AdPage />);
+    expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-first-for", "bcdefghjkm");
+    expect(screen.getByTestId("similar-stub")).toHaveAttribute("data-first-for", "bcdefghjkm");
   });
 
   it("ACT-17 a sheet Show contact opened first already knows: Ask seller opens it with Public question chosen and asks nothing uf:S2.46", async () => {

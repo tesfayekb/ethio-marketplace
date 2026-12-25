@@ -89,7 +89,10 @@ export function MessageSheet({ open, onOpenChange, opening, ...body }: MessageSh
   const openedAt = opening?.at;
   const openedAs = opening?.choice;
   useEffect(() => {
-    if (openedAs !== undefined) setChoice(openedAs);
+    if (openedAs === undefined) return;
+    setChoice(openedAs);
+    // A new opening starts from its own choice: the line of a question already sent has been read.
+    setAsked(false);
   }, [openedAt, openedAs]);
   const publicName = usePublicName(open && choice === "public");
   return (

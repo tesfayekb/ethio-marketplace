@@ -232,9 +232,15 @@ describe("a market's features (lovable-lx2 part 1, DEC-720)", () => {
     expect(box.getByTestId("market-feature-note-refused")).toHaveTextContent(
       "Write a note of 1 to 280 characters.",
     );
+    // The refusal is the box's own: it is marked and names the sentence (the one Field).
+    expect(box.getByRole("textbox")).toBeInvalid();
+    expect(box.getByRole("textbox")).toHaveAccessibleDescription(
+      "Up to 280 characters. It is kept in the audit log. Write a note of 1 to 280 characters.",
+    );
     expect(box.getByTestId("market-feature-confirm-yes")).toBeDisabled();
     fireEvent.change(box.getByRole("textbox"), { target: { value: "x".repeat(280) } });
     expect(box.queryByTestId("market-feature-note-refused")).toBeNull();
+    expect(box.getByRole("textbox")).toBeValid();
     expect(box.getByTestId("market-feature-confirm-yes")).toBeEnabled();
     await click(box.getByRole("button", { name: "Cancel" }));
     expect(screen.queryByTestId("market-feature-confirm")).toBeNull();

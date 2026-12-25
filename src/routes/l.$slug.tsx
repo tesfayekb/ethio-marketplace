@@ -303,9 +303,14 @@ function AdPage() {
     setSellerClosed(false);
     setAskState("idle");
   }, [user?.id, doc.public_id]);
+  /** Every opening says what it chose, so a sheet asked in public before opens on a message again. */
+  const openSheet = useCallback((choice: AskChoice) => {
+    setOpening((now) => ({ at: now.at + 1, choice }));
+    setSheetOpen(true);
+  }, []);
   const onReveal = useCallback(() => {
     if (sheet !== null) {
-      setSheetOpen(true);
+      openSheet("private");
       return;
     }
     if (asking.current || revealing.current) return;
@@ -323,7 +328,7 @@ function AdPage() {
           if (answer.open && !answer.own) {
             setContactState({ kind: "idle" });
             setSheet({ conversation: answer.conversation, awayUntil: answer.awayUntil });
-            setSheetOpen(true);
+            openSheet("private");
           } else if (noChannels) {
             setContactState({ kind: "idle" });
             if (answer.own) setOwnAd(true);
@@ -340,16 +345,14 @@ function AdPage() {
       .finally(() => {
         asking.current = false;
       });
-  }, [doc.public_id, doc.messaging, noChannels, reveal, sheet]);
+  }, [doc.public_id, doc.messaging, noChannels, openSheet, reveal, sheet]);
   const onSheetReveal = useCallback(() => reveal(setSheetContact), [reveal]);
   // The tap on Ask seller asks `listing_messaging` as Show contact does, once, unless the sheet
   // already knows. Open: the sheet with Public question chosen. Not open, the caller's own ad
   // (a shop's member) and a failed ask (logged) are said beside the button; nothing is revealed.
   const onAsk = useCallback(() => {
-    const asPublic = () => setOpening((now) => ({ at: now.at + 1, choice: "public" }));
     if (sheet !== null) {
-      asPublic();
-      setSheetOpen(true);
+      openSheet("public");
       return;
     }
     if (asking.current || revealing.current) return;
@@ -364,8 +367,7 @@ function AdPage() {
           } else if (answer.open) {
             setAskState("idle");
             setSheet({ conversation: answer.conversation, awayUntil: answer.awayUntil });
-            asPublic();
-            setSheetOpen(true);
+            openSheet("public");
           } else setAskState("closed");
         },
         (error: unknown) => {
@@ -376,7 +378,7 @@ function AdPage() {
       .finally(() => {
         asking.current = false;
       });
-  }, [doc.public_id, sheet]);
+  }, [doc.public_id, openSheet, sheet]);
   // LX1 part 3 — the seller's usual reply time, asked after the first paint for a live ad: a
   // failed read draws no line (a wrong line is worse than none); null draws none.
   const replyMinutes = useReplySpeed(doc.public_id, !doc.is_sold);
@@ -530,8 +532,11 @@ function AdPage() {
       )}
       {/* DEC-672 — the questions the seller answered in public, after the ad's details and before
           the similar ads; the door answers none for an ad that is not live. Ask seller is for a
-          signed-in person who is not the owner, where the market's messages are not off. */}
+          signed-in person who is not the owner, where the market's messages are not off. The page
+          is kept from ad to ad, so this section and the next are keyed by the ad: neither draws
+          one ad's rows under another. */}
       <ListingQuestions
+        key={`questions-${doc.public_id}`}
         listing={doc.public_id}
         ask={
           user !== null &&
@@ -548,6 +553,7 @@ function AdPage() {
           it has cards. */}
       {!doc.is_sold && !doc.viewer.owner && !ownsAd && doc.category !== null ? (
         <SimilarAds
+          key={`similar-${doc.public_id}`}
           categoryId={doc.category.id}
           placeId={doc.places.location_id}
           excludeId={doc.public_id}

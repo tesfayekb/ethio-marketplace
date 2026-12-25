@@ -39,6 +39,9 @@ export const COUNTRY_REFUSALS = {
     // DEC-339 — the editor's own Fields: the gate's blank and the parser's unreadable number.
     required: "post.refusal.required",
     badType: PARSE_INVALID_KEY,
+    // lovable-lx2 part 1 — the feature note's length, said by its own Field: the box's limit and the
+    // door's `badValue:note`.
+    noteLength: "admin.countries.error.badValue.note",
   },
   sentences: [[/step[ -]?up/i, "admin.countries.error.stepUp"]],
   generic: "admin.countries.error.unknown",
@@ -51,7 +54,7 @@ export const COUNTRY_REFUSALS = {
     | "admin_set_market"
     | "admin_market_feature_ready"
     | "admin_market_feature_set";
-  also: { forbidden: "route"; required: "formGate"; badType: "parser" };
+  also: { forbidden: "route"; required: "formGate"; badType: "parser"; noteLength: "formGate" };
   unreachable: Record<
     | "badCoordinates"
     | "badSlug"

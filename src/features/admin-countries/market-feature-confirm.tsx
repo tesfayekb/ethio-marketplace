@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 
+import { COUNTRY_REFUSALS } from "./country-refusals";
+
 /** What the confirm is for: the checks marked as passed, the feature turned on, or turned off. */
 export type FeatureAsk = "ready" | "on" | "off";
 
@@ -68,22 +70,11 @@ export function MarketFeatureConfirm({
         field="note"
         label={t("admin.countries.features.note")}
         required={true}
-        refusal={null}
+        refusal={tooLong || noteRefused ? { field: "note", reason: "noteLength" } : null}
+        family={COUNTRY_REFUSALS}
+        refusalTestId="market-feature-note-refused"
         hint={
-          <>
-            <p className="text-xs text-muted-foreground">
-              {t("admin.countries.features.noteHelp")}
-            </p>
-            {tooLong || noteRefused ? (
-              <p
-                role="alert"
-                data-testid="market-feature-note-refused"
-                className="text-sm text-destructive"
-              >
-                {t("admin.countries.error.badValue.note")}
-              </p>
-            ) : null}
-          </>
+          <p className="text-xs text-muted-foreground">{t("admin.countries.features.noteHelp")}</p>
         }
       >
         {(control) => (

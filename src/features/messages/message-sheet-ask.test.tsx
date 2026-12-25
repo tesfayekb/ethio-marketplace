@@ -73,10 +73,21 @@ function Host({
   choice?: AskChoice;
 }) {
   const [open, setOpen] = useState(true);
+  const [opening, setOpening] = useState(choice === undefined ? undefined : { at: 1, choice });
+  const openAs = (next: AskChoice) => {
+    setOpening((now) => ({ at: (now?.at ?? 0) + 1, choice: next }));
+    setOpen(true);
+  };
   return (
     <>
       <button type="button" onClick={() => setOpen(true)}>
         open the sheet
+      </button>
+      <button type="button" onClick={() => openAs("private")}>
+        show contact
+      </button>
+      <button type="button" onClick={() => openAs("public")}>
+        ask seller
       </button>
       <MessageSheet
         open={open}
@@ -88,14 +99,14 @@ function Host({
         offered={true}
         whatsappText="I'm interested in your ethio.com ad: /l/ad"
         enterSends={!page.phone}
-        {...(choice === undefined ? {} : { opening: { at: 1, choice } })}
+        {...(opening === undefined ? {} : { opening })}
       />
     </>
   );
 }
 const sheet = () => screen.findByRole("dialog", { name: "Message the seller" });
 const box = async () =>
-  within(await sheet()).findByRole("textbox", { name: en["messages.composer.label"] });
+  within(await sheet()).findByRole("textbox", { name: /^Your (message|question)$/ });
 const sendButton = () => screen.getByTestId("message-send");
 const CHOICES = { "Private message": /^Private message/, "Public question": /^Public question/ };
 const choose = async (name: keyof typeof CHOICES) =>
@@ -179,6 +190,9 @@ describe("the message sheet's private message or public question (lovable-lx2 pa
       await choose("Public question");
       const dialog = within(await sheet());
       const card = within(await dialog.findByRole("region", { name: "How it will look" }));
+      // The box says above it what it holds: a question, never a message.
+      expect(await box()).toHaveAccessibleName("Your question");
+      expect(await box()).not.toHaveAttribute("placeholder");
       expect(await card.findByTestId("ask-preview-name")).toHaveTextContent("Hana T.");
       expect(card.getByTestId("ask-preview-words")).toHaveTextContent("");
       fireEvent.change(await box(), { target: { value: "Is the <b>engine original?" } });
@@ -358,5 +372,34 @@ describe("the message sheet's private message or public question (lovable-lx2 pa
     expect(await box()).toBeInTheDocument();
     expect(screen.queryByTestId("message-sheet-already")).toBeNull();
     expect(screen.queryByRole("group", { name: "Who sees this?" })).toBeNull();
+  });
+
+  it("MASK-11 every opening starts from its own choice: after a question sent, Show contact opens a private message to write; after a message sent, Ask seller opens the public form alone, and Show contact finds the sent message again uf:S2.42 uf:S2.46", async () => {
+    render(<Host choice="public" />);
+    fireEvent.change(await box(), { target: { value: "Does it have papers?" } });
+    fireEvent.click(sendButton());
+    const asked = await screen.findByTestId("message-sheet-asked");
+    fireEvent.click(within(asked).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "show contact" }));
+    fireEvent.change(await box(), { target: { value: "I can come today." } });
+    expect(screen.queryByTestId("message-sheet-asked")).toBeNull();
+    expect(screen.queryByTestId("ask-preview")).toBeNull();
+    fireEvent.click(sendButton());
+    expect(await screen.findByTestId("message-sheet-sent")).toBeInTheDocument();
+    expect(service.sendFirstMessage).toHaveBeenCalledTimes(1);
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "ask seller" }));
+    expect(await box()).toHaveValue("");
+    expect(screen.getByTestId("ask-preview")).toBeInTheDocument();
+    expect(screen.queryByRole("group", { name: "Who sees this?" })).toBeNull();
+    fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+
+    fireEvent.click(screen.getByRole("button", { name: "show contact" }));
+    expect(await screen.findByTestId("message-sheet-sent")).toBeInTheDocument();
   });
 });

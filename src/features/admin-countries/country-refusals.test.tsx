@@ -48,6 +48,7 @@ describe("the markets console's refusals (F1-4b, DEC-333)", () => {
         "required",
         "badType",
         "badValue",
+        "noteLength",
         "nothingChanged",
       ].sort(),
     );
@@ -70,6 +71,10 @@ describe("the markets console's refusals (F1-4b, DEC-333)", () => {
   });
 
   it("KFM-5 the editor's own Fields read the kit's words: required and badType; nameRequired keeps its line", () => {
+    // lovable-lx2 part 1 — a feature's note over its limit, or the door's `badValue:note`.
+    expect(readRefusal({ field: "note", reason: "noteLength" }, COUNTRY_REFUSALS).key).toBe(
+      "admin.countries.error.badValue.note",
+    );
     expect(readRefusal({ field: "nameEn", reason: "required" }, COUNTRY_REFUSALS).key).toBe(
       "post.refusal.required",
     );

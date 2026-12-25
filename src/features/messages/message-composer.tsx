@@ -22,8 +22,8 @@ export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: Re
  *
  * lovable-lx2 part 1 (DEC-672) — the one box also asks a public question and writes a seller's
  * answer: `under` draws between the box and Send (who sees it, how it will look), `sendLabel`
- * words the button, and `label` names the box where it holds no message (and then it carries no
- * "Write a message" placeholder).
+ * words the button, and `label` names the box where it holds no message: it is drawn above the box,
+ * which then carries no "Write a message" placeholder.
  */
 export type ComposerDraft = Readonly<{ words: string; onWords: (words: string) => void }>;
 
@@ -89,7 +89,7 @@ export function MessageComposer({
         id={`${id}-words`}
         field="text"
         label={label ?? t("messages.composer.label")}
-        labelHidden
+        labelHidden={label === undefined}
         required={true}
         marked={false}
         refusal={null}

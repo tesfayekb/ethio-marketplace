@@ -50,11 +50,8 @@ export interface MarketRow {
   defaultLanguage: string | null;
   timeZone: string | null;
   checks: MarketCheck[];
-  /**
-   * The market's features, in the door's order; empty for a country with no market. The reader
-   * always gives the list (an answer without it is malformed); a row built by hand may leave it out.
-   */
-  features?: MarketFeature[];
+  /** The market's features, in the door's order; empty for a country with no market. */
+  features: MarketFeature[];
 }
 
 /** The three fields Save market sends (status has its own verbs). */
