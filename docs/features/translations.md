@@ -351,9 +351,9 @@ four are added:
   is left, with one word: `catalogue` (a name in the catalogue's own second language, which the catalogue's files write),
   `changed` (the request's English is not the database's), `person` (a person wrote it and `again.person` is false; an
   interface text is a person's when no machine wrote it since and its status is `edited`, or its origin is `manual`, or its
-  history holds a `save` — the first save of a key with no row writes no revision, so the history alone misses it; a text a
-  sync shipped and nobody touched is not a person's; one case leaves no mark and reads as not a person's: that first save,
-  approved and then re-marked by a sync, never saved again), `approvalOff` (it is approved and the approval is off or was opened
+  history holds a `save` — a first save made before cursor-stage2-scr wrote no revision, so the history alone misses it;
+  a text a sync shipped and nobody touched is not a person's; one old case leaves no mark and reads as not a person's: such a
+  first save, approved and then re-marked by a sync, never saved again), `approvalOff` (it is approved and the approval is off or was opened
   under other stamps than the pair in use: a new text would leave the site). The history is read by keyset to its end. A
   press with nothing to take spends nothing and asks no model.
 - **Its own dial**, `machineTranslateAgain` (120 presses an hour): 120 × 100 is the writers' hourly 12,000 (DMT-4).
@@ -420,10 +420,13 @@ every mutating write, from all three writers (`admin_save_translation`,
 with no `anon`/`authenticated` SELECT grant: history is read by service-role
 tooling and by the audit trail, never by the browser.
 
-As the migrations stand today, a write that creates a row has no prior state and
-captures nothing, and the latest `admin_set_translation_status`
-(`20261114130400`) captures nothing either: a key's history is not proof that
-nobody wrote its text.
+A save or a machine text into a key with no row for the language is captured too
+(cursor-stage2-scr, INC-1954): `prev_value` null, `prev_status` `untranslated`,
+`prev_machine` false. So `ui_text_written` knows that a person wrote a first
+save, and a first import can be undone, back to an empty text. Nothing is filled
+back: a first write made before that migration has no revision, and the latest
+`admin_set_translation_status` (`20261114130400`) captures nothing, so a key's
+history is still not proof that nobody wrote its text.
 
 ### Runbook
 

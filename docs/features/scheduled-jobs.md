@@ -32,6 +32,12 @@ A `route` job (`screening-run`, in `JOB_NAMES` and `JOBS`) that walks due screen
 - **Counts:** `asked`, `clean`, `imitates` (always 0) and `unavailable`; a job that changed under the run counts in none.
 - **Ending:** a closed gate ends the run with its reason and uses no try; the lease is released and `job_run_finish` writes the counts once.
 
+## The AI credit review (cursor-stage2-scr)
+
+A `sql` job (`ai-credit-review`, every 15 minutes, core `ai_credit_review`): for each real provider it opens a
+probe where the provider is stopped, records an assumed refill where auto-reload is due, tells staff of low
+credit and deletes provider events older than 400 days (`docs/features/ai-gateway.md`).
+
 ## Retention
 
 `job-runs-prune` runs daily at 04:41 UTC. It keeps 14 days of `job_runs`, plus each job's newest row whatever its age, and writes its own heartbeat to `job_runs_prune_runs`.

@@ -136,3 +136,23 @@ answer whose code names any box but the message's own (`description`). Their ins
 (`e2e-judge-code-<code>`) in the message's text, never in a title. A call may carry a deadline of its own
 (`ctx.timeoutMs`), which shortens the gateway's and never lengthens it: the judge at once gives the first
 judge `AT_ONCE_MS` (3 s) inside the send route's 8 s race.
+
+## Providers, refused payment and credit (cursor-stage2-scr)
+
+`ai_providers` holds one row per outside provider (`google`, `photoroom`; a test's is `e2e-…`), and every
+`ai_features` row names its `provider` and whether it is a `probe` (a feature a scheduled job calls). No
+gateway code changes: the state is kept from the call log.
+
+- **Stopped and back.** A trigger on `ai_calls` (real calls only, never a stand-in's) stops a provider on a
+  status in its `stop_statuses` (402) and brings it back on the next `ok` call, telling staff once each
+  (`staff.ai_provider_stopped`, `staff.ai_provider_back`).
+- **The gate.** While a provider is stopped, `ai_feature_gate` answers its features off with the reason
+  `provider`. The job `ai-credit-review` opens a probe every 15 minutes: the probe features may then call
+  (all of the provider's features where it has none). Staff can lift the pause (`admin_ai_provider_resume`).
+- **Credit.** The site cannot read a balance. Staff record the balance, top-ups and refills they see at the
+  provider (`admin_record_ai_credit`); `ai_provider_figures` estimates what is left from the metered spend,
+  and the review tells `staff.ai_credit_low` once a week for each reason that stands (`days`, `refills`,
+  `cap`, `unchecked`).
+- **Doors.** `admin_ai_providers` (`services:view`); `admin_set_ai_provider`, `admin_record_ai_credit` and
+  `admin_ai_provider_resume` (`services:manage`), each audited. `admin_ai_features` gains `provider` and
+  `paused`.
