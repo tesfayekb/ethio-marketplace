@@ -6,10 +6,6 @@ import { Textarea } from "@/components/ui/textarea";
 import { useI18n, type MessageKey } from "@/i18n";
 import { formatNumber } from "@/lib/format";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
-import type { RefusalFamily } from "@/lib/refusal";
-
-/** The box's own limit, worded for the Field's refusal. */
-const TOO_LONG: RefusalFamily = { words: { badValue: "messages.composer.tooLong" } };
 
 /** A failed send as the composer draws it: its sentence, Try again when that can work, one step. */
 export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: ReactNode }>;
@@ -36,7 +32,7 @@ export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: Re
  * form's other answers before the box, inside the one form. The limit is the box's own refusal
  * (INC-1744): the box is marked and names it.
  */
-export type ComposerLimit = Readonly<{ min?: number; max: number; words: MessageKey }>;
+export type ComposerLimit = Readonly<{ min?: number; max: number; sentence: MessageKey }>;
 export type ComposerDraft = Readonly<{ words: string; onWords: (words: string) => void }>;
 
 export function MessageComposer({
@@ -122,7 +118,7 @@ export function MessageComposer({
         marked={false}
         // INC-1744 — the limit is the box's own refusal: the box is marked and names it.
         refusal={tooLong || tooShort ? { field: "text", reason: "badValue" } : null}
-        family={limit === undefined ? TOO_LONG : { words: { badValue: limit.words } }}
+        family={{ words: { badValue: limit?.sentence ?? "messages.composer.tooLong" } }}
         refusalValues={{ min: formatNumber(min, language), max: formatNumber(max, language) }}
         refusalTestId="message-too-long"
       >

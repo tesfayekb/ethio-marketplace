@@ -74,7 +74,7 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(en["nav.messages"]).toBe("Messages");
   });
 
-  it("PNL-4 My requests is a row of the Account panel right after Notifications, with its page; Help leads to Contact uf:S26.7", () => {
+  it("PNL-6 My requests is a row of the Account panel right after Notifications, with its page; Help leads to Contact uf:S26.7", () => {
     const account = PANELS.account.items;
     const ids = account.map((item) => item.id);
     expect(ids.indexOf("ac-requests")).toBe(ids.indexOf("ac-notifications") + 1);

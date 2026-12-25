@@ -38,7 +38,7 @@ const CONTROL = /\p{Cc}/u;
 /** The shape of an address a person can be answered at; the route decides the rest. */
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
-const TEXT_LIMIT: ComposerLimit = { max: CONTACT_LIMITS.text, words: "contact.refused.text" };
+const TEXT_LIMIT: ComposerLimit = { max: CONTACT_LIMITS.text, sentence: "contact.refused.text" };
 
 /** What became of the letter: a signed-in person's request, or a visitor's with its mail's fate. */
 type Sent =

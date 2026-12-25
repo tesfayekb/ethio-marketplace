@@ -273,6 +273,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
       "dev.style",
       "auth_.callback",
       "auth_.reset",
+      "contact_.confirm",
       "account_.legal",
       "account_.legal_.$versionId",
       "legal.$kind",
@@ -287,6 +288,8 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
       "auth",
       "account",
       "account_.saved",
+      "account_.requests",
+      "contact",
       "l.$slug",
       "my-listings_.$listingId_.edit",
       "post_.$listingId",
@@ -372,8 +375,10 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "account",
         "accountMessages",
         "accountNotifications",
+        "accountRequests",
         "adPage",
         "auth",
+        "contact",
         "feed",
         "myListing",
         "notifications",
@@ -385,7 +390,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "sellerSettings",
         "settings",
       ]);
-      expect(census.routes.length).toBe(18);
+      expect(census.routes.length).toBe(20);
       for (const key of allowances.keys()) expect(key.startsWith("src/features/admin")).toBe(true);
     },
     TREE_SCAN_MS,

@@ -34,7 +34,7 @@ const ownSwitch = (text: string): boolean =>
 
 describe("one next step of a refused send (INC-1743)", () => {
   it(
-    "SST-1 only send-step.tsx turns a step into its link or button, and its drawers are these",
+    "OSS-1 only send-step.tsx turns a step into its link or button, and its drawers are these",
     () => {
       expect(ownSwitch('refusal.step === "notifications" ? a : b')).toBe(true);
       expect(ownSwitch('switch (refusal.step) { case "leave": return x; }')).toBe(true);

@@ -168,7 +168,7 @@ describe("the strings layers (DEC-258)", () => {
     expect(beside.home.get("a.form")).toBe("base");
   });
 
-  it("CF-SL-7 planted: a layer no page shows — a page that declares it, a gate that names it, a stray key in its file and its key in another file are each astray", () => {
+  it("CF-SL-8 planted: a layer no page shows — a page that declares it, a gate that names it, a stray key in its file and its key in another file are each astray", () => {
     const clean = {
       ...PLANTED,
       "src/i18n/locales/en-mail.ts": 'export const enMail = {\n  "mail.open": "x",\n} as const;\n',

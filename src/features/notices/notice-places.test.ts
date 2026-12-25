@@ -17,8 +17,11 @@ const CASE = "5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01";
 const CONVERSATION = "5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e02";
 const PUBLIC_ID = "ab23cd45ef";
 
+/** A place without its label, each address with its own search or params. */
+type PlaceOf<P> = P extends unknown ? Omit<P, "label"> : never;
+
 type Row =
-  | { facts: Record<string, string>; place: Omit<NoticePlace, "label">; label: string; ad?: true }
+  | { facts: Record<string, string>; place: PlaceOf<NoticePlace>; label: string; ad?: true }
   /** The row leads to the person's own ad by the ad's title. */
   | { facts: Record<string, string>; ad: true }
   | { none: string };

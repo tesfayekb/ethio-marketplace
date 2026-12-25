@@ -24,7 +24,7 @@ const STEP_LINK =
 const APPEAL_LIMIT: ComposerLimit = {
   min: CONTACT_LIMITS.appealMin,
   max: CONTACT_LIMITS.appealMax,
-  words: "paused.appeal.limits",
+  sentence: "paused.appeal.limits",
 };
 
 /** Who decided, in our words; a code this build does not know says nothing. */

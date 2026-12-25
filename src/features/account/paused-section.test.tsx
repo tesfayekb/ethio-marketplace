@@ -86,7 +86,7 @@ beforeEach(() => {
 });
 
 describe("the paused account's section (lovable-lx2 part 2b)", () => {
-  it("PSD-1 a paused person reads the rule with no number, their own quoted words as plain text, who decided and what still works; a person who is not paused meets no section uf:S11.13", async () => {
+  it("PAS-1 a paused person reads the rule with no number, their own quoted words as plain text, who decided and what still works; a person who is not paused meets no section uf:S11.13", async () => {
     const first = draw();
     const section = await screen.findByTestId("account-paused");
     expect(within(section).getByRole("heading", { name: "Your account is paused" })).toBeVisible();
@@ -119,7 +119,7 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
     expect(screen.queryByTestId("account-paused")).toBeNull();
   });
 
-  it("PSD-2 while the pause stands the standing card does not say the freeze: with nothing else to say it is not drawn, and with a strike it draws the strike alone uf:S11.13", async () => {
+  it("PAS-2 while the pause stands the standing card does not say the freeze: with nothing else to say it is not drawn, and with a strike it draws the strike alone uf:S11.13", async () => {
     service.readStanding.mockResolvedValue(standing(pause(), { frozen: true }));
     const first = draw();
     await screen.findByTestId("account-paused");
@@ -148,7 +148,7 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
     expect(screen.queryByTestId("account-standing-frozen")).toBeNull();
   });
 
-  it("PSD-3 the appeal, once: a box of 10 to 500 characters with the last day; shorter and longer are the box's own refusal and nothing is sent uf:S11.14", async () => {
+  it("PAS-3 the appeal, once: a box of 10 to 500 characters with the last day; shorter and longer are the box's own refusal and nothing is sent uf:S11.14", async () => {
     draw();
     const words = await box();
     expect(screen.getByTestId("account-paused-last-day")).toHaveTextContent(
@@ -175,7 +175,7 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
     ["reading", "We are reading your appeal."],
     ["person", "A person is reading your appeal. We tell you when it is decided."],
   ] as const)(
-    "PSD-4 a sent appeal that the door answers %s says so at once, offers no second box, and the standing reads again uf:S11.15",
+    "PAS-4 a sent appeal that the door answers %s says so at once, offers no second box, and the standing reads again uf:S11.15",
     async (answer, words) => {
       contact.openMinorAppeal.mockResolvedValue(answer);
       draw();
@@ -191,22 +191,23 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
     },
   );
 
-  it.each([
-    ["reading", "We are reading your appeal."],
-    ["person", "A person is reading your appeal. We tell you when it is decided."],
-    ["kept", "Your appeal was read and the pause stays."],
-  ] as const)(
-    "PSD-5 the standing's own appeal state %s is said with no box uf:S11.15",
-    async (appeal, words) => {
+  it("PAS-5 the standing's own appeal state is said with no box: reading, a person reading, and read with the pause kept uf:S11.15", async () => {
+    for (const [appeal, words] of [
+      ["reading", "We are reading your appeal."],
+      ["person", "A person is reading your appeal. We tell you when it is decided."],
+      ["kept", "Your appeal was read and the pause stays."],
+    ] as const) {
       service.readStanding.mockResolvedValue(standing(pause({ appeal, canAppeal: false })));
-      draw();
+      const drawn = draw();
       expect(await screen.findByTestId("account-paused-appeal-state")).toHaveTextContent(words);
+      expect(screen.getByTestId("account-paused")).toHaveAttribute("data-appeal", appeal);
       expect(screen.queryByTestId("message-composer")).toBeNull();
       expect(screen.queryByTestId("account-paused-over")).toBeNull();
-    },
-  );
+      drawn.unmount();
+    }
+  });
 
-  it("PSD-6 not appealed and past the last day: the time has passed, with Contact us and no box uf:S11.16", async () => {
+  it("PAS-6 not appealed and past the last day: the time has passed, with Contact us and no box uf:S11.16", async () => {
     service.readStanding.mockResolvedValue(standing(pause({ canAppeal: false })));
     draw();
     const over = await screen.findByTestId("account-paused-over");
@@ -219,7 +220,7 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
   });
 
   it.each(["alreadyAppealed", "notRefused", "appealWindowClosed"] as const)(
-    "PSD-7 %s means the standing changed: it reads again and the section draws what is true uf:S11.17",
+    "PAS-7 %s means the standing changed: it reads again and the section draws what is true uf:S11.17",
     async (code) => {
       contact.openMinorAppeal.mockRejectedValue(refused(code));
       draw();
@@ -251,7 +252,7 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
     },
   );
 
-  it("PSD-8 a statement the door refuses is mended in the box; a call that did not arrive keeps the words with Try again uf:S11.17", async () => {
+  it("PAS-8 a statement the door refuses is mended in the box; a call that did not arrive keeps the words with Try again uf:S11.17", async () => {
     contact.openMinorAppeal
       .mockRejectedValueOnce(refused("badValue:statement"))
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))

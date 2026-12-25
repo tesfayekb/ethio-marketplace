@@ -91,7 +91,7 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
         onSend={onSend}
         label="Scratch box"
         sendLabel="Scratch send"
-        limit={{ min: 10, max: 20, words: "paused.appeal.limits" }}
+        limit={{ min: 10, max: 20, sentence: "paused.appeal.limits" }}
         above={<p data-testid="scratch-above">above</p>}
       />,
     );

@@ -15,7 +15,7 @@ const t = (key: MessageKey) => ownValue(en, key) ?? key;
 const refused = (code: string, status = 400) => readFailed(code, status);
 
 describe("the refusals of Contact, My requests and the appeal (lovable-lx2 part 2b)", () => {
-  it("CRF-1 a new request: the door's and the route's bad value are mended in the box; the dial offers Try again with its time; an unknown failure says the family's own sentence with Try again uf:S26.6", () => {
+  it("CRQ-1 a new request: the door's and the route's bad value are mended in the box; the dial offers Try again with its time; an unknown failure says the family's own sentence with Try again uf:S26.6", () => {
     for (const code of ["badValue:subject", "badValue:facts", "badShape"]) {
       const read = contactRefusal(refused(code));
       expect(read.step, code).toBe("mend");
@@ -34,7 +34,7 @@ describe("the refusals of Contact, My requests and the appeal (lovable-lx2 part 
     expect(lost.words(t, "en")).toBe("Your message could not be sent.");
   });
 
-  it("CRF-2 a letter of a request: a bad value is mended, a request that is not there is gone and leads to My requests uf:S28.3", () => {
+  it("CRQ-2 a letter of a request: a bad value is mended, a request that is not there is gone and leads to My requests uf:S28.3", () => {
     expect(requestRefusal(refused("badValue:text")).step).toBe("mend");
     const gone = requestRefusal(refused("caseNotFound"));
     expect(gone.step).toBe("requests");
@@ -42,7 +42,7 @@ describe("the refusals of Contact, My requests and the appeal (lovable-lx2 part 
     expect(requestRefusal(refused("route 503", 503)).step).toBe("retry");
   });
 
-  it("CRF-3 the appeal: a bad statement says the box's own limits and is mended; the three that mean the standing changed read it again uf:S11.17", () => {
+  it("CRQ-3 the appeal: a bad statement says the box's own limits and is mended; the three that mean the standing changed read it again uf:S11.17", () => {
     const bad = minorAppealRefusal(refused("badValue:statement"));
     expect(bad.step).toBe("mend");
     expect(bad.words(t, "en")).toBe("Write 10 to 500 characters.");

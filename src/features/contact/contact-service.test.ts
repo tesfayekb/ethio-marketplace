@@ -91,7 +91,7 @@ beforeEach(() => {
 });
 
 describe("Contact's one service (lovable-lx2 part 2b)", () => {
-  it("CSV-1 readHelpAnswers asks help_answers in the reader's language and reads each question with the language it came in; a row out of shape is malformed", async () => {
+  it("CNS-1 readHelpAnswers asks help_answers in the reader's language and reads each question with the language it came in; a row out of shape is malformed", async () => {
     state.rpc.mockResolvedValue(
       ok([
         { key: "how-to-post", language: "en", question: "How do I post?", answer: "Press Post." },
@@ -109,7 +109,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     );
   });
 
-  it("CSV-2 openCase sends the kind, the subject, the text and the client id, the place's facts for a place alone, and answers the new request; a returned refusal is the door's own", async () => {
+  it("CNS-2 openCase sends the kind, the subject, the text and the client id, the place's facts for a place alone, and answers the new request; a returned refusal is the door's own", async () => {
     state.rpc.mockResolvedValue(ok({ ok: true, case: CASE }));
     expect(
       await openCase({ kind: "help", subject: "S", text: "T", client: CLIENT, facts: null }),
@@ -144,7 +144,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     ).rejects.toBeInstanceOf(ReaderError);
   });
 
-  it("CSV-3 sendContact posts the letter to the contact route with no session and answers sent or notSent; the spent dial keeps its time, an unreachable call is the network's", async () => {
+  it("CNS-3 sendContact posts the letter to the contact route with no session and answers sent or notSent; the spent dial keeps its time, an unreachable call is the network's", async () => {
     const letter = {
       subject: "S",
       text: "T",
@@ -174,7 +174,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     expect(readerFailure(lost).class).toBe("network");
   });
 
-  it("CSV-4 confirmAddress posts the token to the confirm route with no session; a call that did not arrive is a failure", async () => {
+  it("CNS-4 confirmAddress posts the token to the confirm route with no session; a call that did not arrive is a failure", async () => {
     state.callRoute.mockResolvedValue(answered(200, { ok: true }));
     await confirmAddress("aB0_-token");
     expect(state.callRoute).toHaveBeenCalledWith("/api/public/contact/confirm?token=aB0_-token", {
@@ -185,7 +185,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     await expect(confirmAddress("aB0_-token")).rejects.toBeDefined();
   });
 
-  it("CSV-5 readMyCases pages by the door: the first page names no mark, a further one the last row's pair, and `next` is null when the door has no more", async () => {
+  it("CNS-5 readMyCases pages by the door: the first page names no mark, a further one the last row's pair, and `next` is null when the door has no more", async () => {
     state.rpc.mockResolvedValue(
       ok({ rows: [rawRow(CASE, "2026-12-22T09:00:00+00:00")], more: true }),
     );
@@ -214,7 +214,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     await expect(readMyCases(null)).rejects.toBeInstanceOf(ReaderError);
   });
 
-  it("CSV-6 readMyCase reads every letter page by page, a place request's facts and how far the person has read; a request that is not there is the door's refusal", async () => {
+  it("CNS-6 readMyCase reads every letter page by page, a place request's facts and how far the person has read; a request that is not there is the door's refusal", async () => {
     state.rpc
       .mockResolvedValueOnce(ok(rawCase([rawLetter(1, "person"), rawLetter(2, "staff")], true)))
       .mockResolvedValueOnce(ok(rawCase([rawLetter(3, "assistant")], false)));
@@ -244,7 +244,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     );
   });
 
-  it("CSV-7 replyToCase answers the same request, or the new one a long-closed request became; markCaseSeen sends the letter read up to", async () => {
+  it("CNS-7 replyToCase answers the same request, or the new one a long-closed request became; markCaseSeen sends the letter read up to", async () => {
     state.rpc.mockResolvedValue(ok({ ok: true, case: CASE, seq: 4, opened: false }));
     expect(await replyToCase(CASE, "Again", CLIENT)).toEqual({
       request: CASE,
@@ -271,7 +271,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     );
   });
 
-  it("CSV-8 openMinorAppeal sends the statement and answers who reads it; each refusal is the door's own, and an unknown answer is malformed", async () => {
+  it("CNS-8 openMinorAppeal sends the statement and answers who reads it; each refusal is the door's own, and an unknown answer is malformed", async () => {
     state.rpc.mockResolvedValue(ok({ ok: true, appeal: "reading" }));
     expect(await openMinorAppeal("I am an adult.")).toBe("reading");
     expect(state.rpc).toHaveBeenLastCalledWith("minor_appeal_open", {

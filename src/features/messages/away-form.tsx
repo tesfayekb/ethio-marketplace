@@ -14,16 +14,12 @@ import { certifyRefusal } from "@/features/legal/certify-refusal";
 import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
-import { refusalCode, type RefusalFamily } from "@/lib/refusal";
+import { refusalCode } from "@/lib/refusal";
 import { cn } from "@/lib/utils";
 
 import { ActionFailure } from "./action-failure";
 import { setAway, type Away, type AwaySet } from "./messages-service";
 import { AWAY_MAX_DAYS, AWAY_REFUSALS } from "./safety-refusals";
-
-/** Each box's own refusal, worded for the Field. */
-const BAD_DAY: RefusalFamily = { words: { badValue: "away.refused.badDate" } };
-const BAD_TEXT: RefusalFamily = { words: { badValue: "away.refused.badText" } };
 
 /** A day `days` after today, in the person's own calendar. */
 function dayAhead(days: number): string {
@@ -136,7 +132,7 @@ export function AwayForm({
               refusal={
                 (checked && badDay) || doorBadDay ? { field: "until", reason: "badValue" } : null
               }
-              family={BAD_DAY}
+              family={{ words: { badValue: "away.refused.badDate" } }}
               refusalValues={{ date: lastShown }}
               refusalTestId="away-day-refused"
             >
@@ -206,7 +202,7 @@ export function AwayForm({
               refusal={
                 (checked || words !== "") && badText ? { field: "text", reason: "badValue" } : null
               }
-              family={BAD_TEXT}
+              family={{ words: { badValue: "away.refused.badText" } }}
               refusalValues={{ max: formatNumber(MESSAGE_TEXT_MAX, language) }}
               refusalTestId="away-text-refused"
             >

@@ -10,10 +10,7 @@ import { ActionFailure } from "@/features/messages/action-failure";
 import { appealStrike } from "@/features/messages/messages-service";
 import { STRIKE_APPEAL_MAX, STRIKE_APPEAL_REFUSALS } from "@/features/messages/safety-refusals";
 import { useI18n } from "@/i18n";
-import { refusalCode, type RefusalFamily } from "@/lib/refusal";
-
-/** The box's own limit, worded for the Field's refusal. */
-const TOO_LONG: RefusalFamily = { words: { badValue: "standing.appeal.refused.badSentence" } };
+import { refusalCode } from "@/lib/refusal";
 
 /** The refusals that end the appeal: nothing in the box can change them. */
 const FINAL = [
@@ -107,7 +104,7 @@ export function StrikeAppealDialog({
                   marked={false}
                   // INC-1744 — the limit is the box's own refusal.
                   refusal={over ? { field: "sentence", reason: "badValue" } : null}
-                  family={TOO_LONG}
+                  family={{ words: { badValue: "standing.appeal.refused.badSentence" } }}
                   refusalTestId="standing-appeal-too-long"
                 >
                   {(field) => (

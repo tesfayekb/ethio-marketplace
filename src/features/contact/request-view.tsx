@@ -33,7 +33,7 @@ import {
 } from "./contact-service";
 import { letterAuthorWord, requestStateWord } from "./request-words";
 
-const TEXT_LIMIT: ComposerLimit = { max: CONTACT_LIMITS.text, words: "contact.refused.text" };
+const TEXT_LIMIT: ComposerLimit = { max: CONTACT_LIMITS.text, sentence: "contact.refused.text" };
 
 /** One try: the words as they were sent and their client id, kept while the same words are tried again. */
 type Attempt = Readonly<{ client: string; words: string }>;
