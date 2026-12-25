@@ -1,4 +1,5 @@
 import type { NoticePanel } from "@/config/panels.types";
+import { PUBLIC_ID_RE } from "@/features/ad-page/address";
 import type { MessageKey } from "@/i18n";
 import { NOTICE_EVENTS, type NoticeEvent } from "@/lib/notice-events";
 import { ownValue } from "@/lib/own-key";
@@ -27,7 +28,22 @@ type StaffPage =
   | "/admin/safety"
   | "/admin/safety-stop";
 
-export type NoticeLine = { key: MessageKey; second?: MessageKey; link?: NoticeLink };
+/**
+ * lovable-lx2 part 1 — a place a member's row leads to by the place's own words, where no ad's
+ * title can carry the link: `my_notices` answers `listing` null for the two question events (their
+ * fact is the ad's public id, and an answer's reader does not own the ad). The questions that wait
+ * for an answer, and the ad a published answer stands under.
+ */
+export type NoticePlace =
+  | { to: "/my-listings/messages"; search: { view: "questions" }; label: MessageKey }
+  | { to: "/l/$slug"; params: { slug: string }; label: MessageKey };
+
+export type NoticeLine = {
+  key: MessageKey;
+  second?: MessageKey;
+  link?: NoticeLink;
+  place?: NoticePlace;
+};
 
 export const GENERAL_NOTICE: MessageKey = "notices.general";
 /** The list's own labels: the unseen mark, the next page, the empty line. */
@@ -343,6 +359,20 @@ function adLink(facts: NoticeFacts): NoticeLink | undefined {
     : undefined;
 }
 
+/** The place a question's notice leads to; none for a published answer whose fact is no public id. */
+function questionPlace(event: string, facts: NoticeFacts): NoticePlace | undefined {
+  if (event === "questions.to_answer")
+    return {
+      to: "/my-listings/messages",
+      search: { view: "questions" },
+      label: "notices.link.questions",
+    };
+  const publicId = facts["listing"];
+  return event === "questions.published" && publicId !== undefined && PUBLIC_ID_RE.test(publicId)
+    ? { to: "/l/$slug", params: { slug: publicId }, label: "messages.head.viewAd" }
+    : undefined;
+}
+
 function withLink(key: MessageKey, link: NoticeLink | undefined): NoticeLine {
   return link === undefined ? { key } : { key, link };
 }
@@ -355,7 +385,10 @@ export function noticeLine(notice: NoticeInput): NoticeLine {
     if (closed !== undefined) return { key: closed };
   }
   const plain = ownValue(PLAIN, event);
-  if (plain !== undefined) return withLink(plain, adLink(facts));
+  if (plain !== undefined) {
+    const place = questionPlace(event, facts);
+    return place === undefined ? withLink(plain, adLink(facts)) : { key: plain, place };
+  }
   if (event === "listing.person_decision") {
     const key = ownValue(BY_DECISION, facts["decision"] ?? "");
     return withLink(key ?? GENERAL_NOTICE, adLink(facts));

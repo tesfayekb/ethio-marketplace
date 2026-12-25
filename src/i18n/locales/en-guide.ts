@@ -697,6 +697,8 @@ export const enGuide = {
   "sellerMessages.guide.part.conversation":
     "Open a row to read and reply. A note at the top says how to stay safe.",
   "sellerMessages.guide.part.archived": "Archived shows the conversations you set aside.",
+  "sellerMessages.guide.part.questions":
+    "Questions shows what buyers asked in public under your ads. Each waits there for your answer.",
   "sellerMessages.guide.how": "Write in the box under the messages and press Send.",
   "sellerMessages.guide.next": "Open My listings",
   "prim.guide.what": "What this is",

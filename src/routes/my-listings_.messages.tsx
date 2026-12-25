@@ -24,10 +24,13 @@ export const Route = createFileRoute("/my-listings_/messages")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  // The conversation the page opens: a conversation id's shape, or the list alone.
-  validateSearch: (search: Record<string, unknown>): { c?: string } => {
+  // The conversation the page opens: a conversation id's shape, or the list alone. Without one,
+  // `view=questions` opens the questions that wait for an answer (a notice leads there); a
+  // conversation's address opens Messages whatever else it says.
+  validateSearch: (search: Record<string, unknown>): { c?: string; view?: "questions" } => {
     const c = typeof search["c"] === "string" ? search["c"].trim() : "";
-    return UUID_RE.test(c) ? { c: c.toLowerCase() } : {};
+    if (UUID_RE.test(c)) return { c: c.toLowerCase() };
+    return search["view"] === "questions" ? { view: "questions" } : {};
   },
   // DEC-258 — this screen shows the member strings layer; the shell's gate loads it first.
   staticData: { strings: ["member"] },

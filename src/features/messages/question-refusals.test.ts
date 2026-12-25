@@ -87,9 +87,7 @@ describe("a public question's and its answer's refusals (lovable-lx2 part 1, CF-
       expect(timed.code).toBe("rateLimited");
       expect(timed.step).toBe("retry");
       expect(timed.words(t, "en")).not.toContain("{when}");
-      expect(read(refused("rateLimited", 429)).words(t, "en")).toBe(
-        en["failure.rateLimitedSoon"],
-      );
+      expect(read(refused("rateLimited", 429)).words(t, "en")).toBe(en["failure.rateLimitedSoon"]);
       const limited = read(refused(`messagingLimited:${until}`)).words(t, "en");
       expect(limited).not.toBe(en["messages.refused.messagingLimited"]);
       expect(limited).not.toContain("{when}");

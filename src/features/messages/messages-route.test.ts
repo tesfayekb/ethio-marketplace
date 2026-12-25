@@ -51,4 +51,18 @@ describe("the Messages pages' routes (LX1 part 1, INC-1689)", () => {
       expect(validate({ other: CONVERSATION_A })).toEqual({});
     }
   });
+
+  it("MRT-4 the Seller Centre's address names the Questions view (`view=questions`) and nothing else as a view; a conversation's address (`c`) opens Messages and drops the view uf:S25.5", () => {
+    const validate = SellerRoute.options.validateSearch as (search: Record<string, unknown>) => {
+      c?: string;
+      view?: string;
+    };
+    expect(validate({ view: "questions" })).toEqual({ view: "questions" });
+    for (const view of ["messages", "Questions", "", 1, null, ["questions"]])
+      expect(validate({ view })).toEqual({});
+    expect(validate({ c: CONVERSATION_A, view: "questions" })).toEqual({ c: CONVERSATION_A });
+    expect(validate({ c: "abc", view: "questions" })).toEqual({ view: "questions" });
+    // Account's Messages page has one view: its address takes none.
+    expect((AccountRoute.options.validateSearch as Search)({ view: "questions" })).toEqual({});
+  });
 });

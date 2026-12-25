@@ -67,11 +67,14 @@ export function MessagesPage({
   role,
   conversation,
   guide,
+  views,
 }: {
   role: ConversationRole;
   /** The conversation the address names, or null. */
   conversation: string | null;
   guide: ReactNode;
+  /** The page's views, under its title (the Seller Centre's Messages and Questions). */
+  views?: ReactNode;
 }) {
   const { t } = useI18n();
   const panel = PANELS[role];
@@ -96,6 +99,7 @@ export function MessagesPage({
   return (
     <PageShell as="main" width="wide" data-testid={panel.testid}>
       <PageHeader title={t("nav.messages")} guide={guide} />
+      {views}
       <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:gap-6">
         <section
           data-testid="messages-inbox"
