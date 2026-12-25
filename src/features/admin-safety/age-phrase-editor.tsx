@@ -71,6 +71,7 @@ export function AgePhraseEditor({
         </PanelHeader>
         <PanelBody end>
           <form
+            noValidate
             id="age-phrase-form"
             onSubmit={(event) => {
               event.preventDefault();

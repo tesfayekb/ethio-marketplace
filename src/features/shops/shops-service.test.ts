@@ -1,3 +1,4 @@
+import { PROVIDER_ERRORS } from "@/test/provider-errors";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ReaderError } from "@/lib/reader-failure";
 const call = vi.hoisted(() => vi.fn());
@@ -58,7 +59,7 @@ it("SHP-S2 all malformed and refused reads throw typed failures", async () => {
     answer(data);
     await expect(readMyShops()).rejects.toBeInstanceOf(ReaderError);
   }
-  call.mockResolvedValue({ data: null, error: { message: "Failed to fetch" } });
+  call.mockResolvedValue({ data: null, error: PROVIDER_ERRORS.TypeError });
   await expect(readShopMembers("s")).rejects.toBeInstanceOf(ReaderError);
 });
 it("SHP-S3 codes are read only by an explicit write; all write answers are verified", async () => {

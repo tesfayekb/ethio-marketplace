@@ -29,7 +29,9 @@ vi.mock("./shops-service", async (original) => ({
   ...(await original<typeof import("./shops-service")>()),
   ...service,
 }));
-vi.mock("@/features/seller/seller-review", () => ({ readPublicName: async () => "Mekdes" }));
+const publicName = vi.hoisted(() => vi.fn());
+vi.mock("@/features/seller/seller-review", () => ({ readPublicName: publicName }));
+
 vi.mock("@/components/layout/page-shell", () => ({
   PageShell: ({ children, ...rest }: { children: ReactNode }) => <main {...rest}>{children}</main>,
 }));
@@ -71,6 +73,7 @@ function draw(node: ReactNode = <ShopPage />) {
   return render(<QueryClientProvider client={client}>{node}</QueryClientProvider>);
 }
 beforeEach(() => {
+  publicName.mockReset().mockResolvedValue("Mekdes");
   for (const call of Object.values(service)) call.mockReset().mockResolvedValue(undefined);
   service.readMyShops.mockResolvedValue({ rows: [], can_open: false });
   service.readShopMembers.mockResolvedValue(people);
@@ -130,6 +133,13 @@ it("SHP-U2 made, copied, replaced and refused codes stay out of Query uf:S29.2",
 for (const role of ["owner", "manager", "agent"])
   for (const state of ["open", "closed", "suspended"])
     it(`SHP-U3 ${role}, ${state}: rights and state uf:S29.3 uf:S29.7`, async () => {
+      service.readShopMembers.mockResolvedValue(
+        people.map((person, index) => ({
+          ...person,
+          role: index === 1 && role !== "owner" ? role : person.role,
+          me: role === "owner" ? index === 0 : index === 1,
+        })),
+      );
       service.readMyShops.mockResolvedValue({
         rows: [{ ...shop, role, state, rights: role === "owner" ? shop.rights : ["messages"] }],
         can_open: false,
@@ -317,3 +327,47 @@ it("SHP-U10 a role changes; removal confirms and sends nothing on cancellation u
   fireEvent.click(screen.getByTestId("shop-confirm-yes"));
   await waitFor(() => expect(service.removeShopMember).toHaveBeenCalledWith("s", "b"));
 });
+it("SHP-U11 a failed shops read has Retry and a member-role refusal names that member uf:S29.1 uf:S29.9", async () => {
+  service.readMyShops
+    .mockRejectedValueOnce(readFailed({ message: "Failed to fetch" }))
+    .mockResolvedValue({ rows: [shop], can_open: false });
+  service.setShopMemberRole.mockRejectedValue(readFailed({ message: "twoStepRequired:member" }));
+  draw();
+  await screen.findByTestId("shops-failed");
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  fireEvent.keyDown(await screen.findByTestId("shop-person-b-more"), {
+    key: "Enter",
+    code: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Make manager" }));
+  expect(await screen.findByTestId("shop-action-failed")).toHaveTextContent(
+    "Hanna must turn on two-factor authentication before they can be a manager.",
+  );
+});
+
+it("SHP-U12 no public seller name leads to Settings and never invents a shop name uf:S29.1", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [], can_open: true });
+  publicName.mockResolvedValue(null);
+  draw();
+  expect(await screen.findByTestId("shop-name-needed")).toHaveTextContent(
+    en["messages.refused.noPublicName"],
+  );
+  expect(screen.getByRole("link", { name: "Set public name" })).toHaveAttribute(
+    "href",
+    "/settings",
+  );
+  expect(screen.queryByTestId("shop-open-action")).toBeNull();
+  expect(service.openShop).not.toHaveBeenCalled();
+});
+
+for (const state of ["open", "closed", "suspended"])
+  it(`SHP-U13 a ${state} shop with its owner alone uf:S29.3`, async () => {
+    service.readMyShops.mockResolvedValue({ rows: [{ ...shop, state }], can_open: false });
+    service.readShopMembers.mockResolvedValue([people[0]]);
+    draw();
+    await screen.findByTestId("shop-card");
+    await waitFor(() => expect(screen.getAllByTestId("shop-member")).toHaveLength(1));
+    expect(screen.getByTestId("shop-member")).toHaveTextContent("Owner");
+    expect(screen.getByTestId("shop-member")).toHaveTextContent("(you)");
+    expect(screen.queryByTestId("shop-person-b-more")).toBeNull();
+  });

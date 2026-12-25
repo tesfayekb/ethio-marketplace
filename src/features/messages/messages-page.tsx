@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { UNSEEN_NOTICES_KEY } from "@/features/notices/notice-keys";
 import { useNoticePages } from "@/features/notices/use-notice-pages";
@@ -156,35 +157,42 @@ export function MessagesPage({
               {t("messages.filter.archived")}
             </Button>
           ) : null}
-          <ConversationList
-            items={list.items}
-            next={list.next}
-            loading={list.loading}
-            error={list.error}
-            onRetry={list.onRetry}
-            onMore={list.onMore}
-            moreLoading={list.moreLoading}
-            moreError={list.moreError}
-            to={panel.path}
-            current={conversation}
-            search={search}
-            empty={
-              archived ? (
-                <p className="text-sm text-muted-foreground">{t("messages.empty.archived")}</p>
-              ) : (
-                <div className="space-y-2 text-sm">
-                  <p className="text-muted-foreground">{t(panel.empty)}</p>
-                  <Link
-                    to={panel.step.to}
-                    data-testid="messages-empty-step"
-                    className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
-                  >
-                    {t(panel.step.label)}
-                  </Link>
-                </div>
-              )
-            }
-          />
+          {list.error !== undefined ? (
+            <FailureNotice
+              error={list.error}
+              onRetry={list.onRetry}
+              testid="conversation-list-failed"
+            />
+          ) : (
+            <ConversationList
+              items={list.items}
+              next={list.next}
+              loading={list.loading}
+              onRetry={list.onRetry}
+              onMore={list.onMore}
+              moreLoading={list.moreLoading}
+              moreError={list.moreError}
+              to={panel.path}
+              current={conversation}
+              search={search}
+              empty={
+                archived ? (
+                  <p className="text-sm text-muted-foreground">{t("messages.empty.archived")}</p>
+                ) : (
+                  <div className="space-y-2 text-sm">
+                    <p className="text-muted-foreground">{t(panel.empty)}</p>
+                    <Link
+                      to={panel.step.to}
+                      data-testid="messages-empty-step"
+                      className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
+                    >
+                      {t(panel.step.label)}
+                    </Link>
+                  </div>
+                )
+              }
+            />
+          )}
         </section>
         <section
           data-testid="messages-conversation"

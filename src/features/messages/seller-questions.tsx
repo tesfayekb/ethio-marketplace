@@ -111,6 +111,13 @@ export function SellerQuestions() {
               <QuestionRow key={row.question} row={row} onAnswered={onAnswered} onGone={onGone} />
             ))}
           </ul>
+          {list.moreError === undefined ? null : (
+            <FailureNotice
+              error={list.moreError}
+              onRetry={list.onMore}
+              testid="seller-questions-more-failed"
+            />
+          )}
           {list.next === null ? null : (
             <Button
               variant="outline"

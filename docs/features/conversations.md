@@ -438,3 +438,9 @@ The supplied search shape cannot encode a separate own-ads sentinel and also use
 first shop. Absence therefore selects own ads for non-owners, and the first shop for owners; an
 explicit shop id always selects that shop. The name-only assignee answer cannot prove identity:
 With you is used for the door's mine filter or an explicit Take it answer, never a name comparison.
+
+The shared page holder now surfaces a failed further read separately from the first-page failure.
+All its consumers (notices, questions, shop activity and conversations) retain drawn rows and retry
+the same cursor. Hand-over retries repeat the failed assignment, and a later list answer replaces
+the held assignment label. A repeated failed conversation read checks membership once per failure,
+not on every render. The original posting edit problem remains outside this repair, as ruled.

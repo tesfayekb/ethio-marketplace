@@ -45,15 +45,18 @@ export function ShopCard({ shop }: { shop: Shop }) {
   });
   const [confirm, setConfirm] = useState<Confirm | null>(null),
     [busy, setBusy] = useState(false),
-    [failure, setFailure] = useState<unknown>(undefined);
+    [failure, setFailure] = useState<unknown>(undefined),
+    [failureName, setFailureName] = useState<string | undefined>(undefined);
   const owner = shop.role === SHOP_OWNER && shop.rights.includes(SHOP_MEMBERS_RIGHT);
   const reread = () => {
+    setFailure(undefined);
     void refreshAfterWrite(client, { queryKey: SHOPS_KEY });
   };
-  const run = async (act: () => Promise<unknown>, close: boolean) => {
+  const run = async (act: () => Promise<unknown>, close: boolean, name?: string) => {
     if (busy) return;
     setBusy(true);
     setFailure(undefined);
+    setFailureName(name);
     try {
       await act();
       if (close) setConfirm(null);
@@ -139,6 +142,7 @@ export function ShopCard({ shop }: { shop: Shop }) {
                                 row.role === SHOP_MANAGER ? SHOP_AGENT : SHOP_MANAGER,
                               ),
                             false,
+                            row.name ?? t("shop.person.left"),
                           );
                         },
                       },
@@ -157,7 +161,7 @@ export function ShopCard({ shop }: { shop: Shop }) {
           </ul>
         )}
         {failure === undefined || confirm !== null ? null : (
-          <ShopFailure failure={failure} onRetry={reread} />
+          <ShopFailure failure={failure} onRetry={reread} name={failureName} />
         )}
         {owner ? (
           <>

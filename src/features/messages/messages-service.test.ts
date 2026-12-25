@@ -892,3 +892,16 @@ it("SHP-M4 assignment accepts null and rejects malformed and refused answers", a
   state.rpc.mockResolvedValue(ok({ ok: false, message: "memberNotFound", code: "P0D01" }));
   await expect(assignConversation(CONVERSATION_A, "m")).rejects.toBeInstanceOf(ReaderError);
 });
+it("SHP-M5 a hidden same-side stub keeps its side and member without inventing words", async () => {
+  state.rpc.mockResolvedValue(
+    ok({
+      messages: [{ seq: 1, state: "hidden", ours: true, member: "Hanna" }],
+      open: true,
+      blocked_by_me: false,
+      seen_seq: null,
+    }),
+  );
+  expect((await readMessages(CONVERSATION_A, 0)).messages).toEqual([
+    { seq: 1, mine: false, ours: true, member: "Hanna", body: null, state: "hidden", at: null },
+  ]);
+});

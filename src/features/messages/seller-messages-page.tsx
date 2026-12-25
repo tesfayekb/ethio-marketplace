@@ -1,10 +1,11 @@
 import { useQuery } from "@tanstack/react-query";
 import { useNavigate, useSearch } from "@tanstack/react-router";
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { Field } from "@/components/forms/field";
 import { NativeSelect } from "@/components/ui/native-select";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -33,19 +34,40 @@ export function SellerMessagesPage() {
     retry: false,
     refetchOnWindowFocus: false,
   });
+  const { refetch: refetchShops, data: myShops } = shops;
   const [removed, setRemoved] = useState(false);
   const missing = useCallback(() => {
-    void shops.refetch().then((answer) => {
+    void refetchShops().then((answer) => {
       if (
         answer.data !== undefined &&
-        (search.shop ?? shops.data?.rows[0]?.id) !== undefined &&
-        !answer.data.rows.some((row) => row.id === (search.shop ?? shops.data?.rows[0]?.id))
+        (search.shop ?? myShops?.rows[0]?.id) !== undefined &&
+        !answer.data.rows.some((row) => row.id === (search.shop ?? myShops?.rows[0]?.id))
       ) {
         setRemoved(true);
-        void navigate({ to: ".", search: {}, replace: true });
+        const first = answer.data.rows[0];
+        void navigate({
+          to: ".",
+          search: first === undefined || first.role === SHOP_OWNER ? {} : { shop: first.id },
+          replace: true,
+        });
       }
     });
-  }, [shops.refetch, shops.data, search.shop, navigate]);
+  }, [refetchShops, myShops, search.shop, navigate]);
+  useEffect(() => {
+    if (
+      myShops !== undefined &&
+      search.shop !== undefined &&
+      !myShops.rows.some((row) => row.id === search.shop)
+    ) {
+      setRemoved(true);
+      const first = myShops.rows[0];
+      void navigate({
+        to: ".",
+        search: first === undefined || first.role === SHOP_OWNER ? {} : { shop: first.id },
+        replace: true,
+      });
+    }
+  }, [myShops, search.shop, navigate]);
   const guide = <PageGuide spec={GUIDE} title={t("nav.messages")} parts={GUIDE_PARTS} />;
   if (search.c === undefined && search.view === "questions")
     return (
@@ -98,20 +120,28 @@ export function SellerMessagesPage() {
         </p>
       ) : null}
       {rows.length + (own ? 1 : 0) > 1 ? (
-        <NativeSelect
-          aria-label={t("shop.messages.whose")}
-          value={current?.id ?? ""}
-          data-testid="messages-whose"
-          className="mt-3 max-w-full"
-          onChange={(event) => change(event.target.value)}
+        <Field
+          id="messages-whose"
+          label={t("shop.messages.whose")}
+          required={false}
+          refusal={null}
+          labelHidden
         >
-          {rows.map((row) => (
-            <option key={row.id} value={row.id}>
-              {row.name ?? t("shop.title")}
-            </option>
-          ))}
-          {own ? <option value="">{t("shop.messages.own")}</option> : null}
-        </NativeSelect>
+          <NativeSelect
+            aria-label={t("shop.messages.whose")}
+            value={current?.id ?? ""}
+            data-testid="messages-whose"
+            className="mt-3 max-w-full"
+            onChange={(event) => change(event.target.value)}
+          >
+            {rows.map((row) => (
+              <option key={row.id} value={row.id}>
+                {row.name ?? t("shop.title")}
+              </option>
+            ))}
+            {own ? <option value="">{t("shop.messages.own")}</option> : null}
+          </NativeSelect>
+        </Field>
       ) : null}
       {current === undefined ? null : (
         <div className="mt-3 flex flex-wrap gap-2" data-testid="shop-message-filters">

@@ -1045,6 +1045,8 @@ A41.11 | - | Add an age phrase with all fields; number place validation sends no
 A41.12 | - | Edit preserves every stored field, including language, market and disabled state
 A41.13 | - | Refused age-phrase save keeps the phrase and words badValue:form; Cancel closes without another write
 
+A41.14 | - | Age-phrase Columns and page-size controls use the shared table
+
 screen A42 | /admin/notices | Screen A42 — Admin settings, Notification control: `src/routes/admin.notices.tsx` → admin-notices/notice-control-page.tsx (Stage 3, LS3A; DEC-686; LS3B, DEC-702: the first area of Admin settings)
 A42.1 | NCP-1,NCP-2,NCP-3,NCP-4 | The first area of Admin settings (the menu's last row, the group `admin-group-settings`; the trail Home › Admin › Admin settings › Notification control; its address /admin/notices unchanged), shown to a person who may call `admin_notice_matrix`; loading, a failed read said once with Retry, each table's empty line, and no read without the permission, at 360, 768 and 1280 px
 A42.2 | NCP-1,NCP-6,NCP-13 | Channels: each channel's switch, its waiting count and its failed count of the last 24 hours; the switch sits at the start of its cell, under its heading, named by a label drawn for screen readers only (INC-1660), and so does every switch and select of the Notices table

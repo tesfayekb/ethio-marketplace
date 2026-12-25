@@ -40,6 +40,7 @@ export function ShopAddPerson({ shop, onChanged }: { shop: string; onChanged: ()
   };
   return (
     <form
+      noValidate
       data-testid="shop-add-person"
       className="space-y-3"
       onSubmit={(event) => {

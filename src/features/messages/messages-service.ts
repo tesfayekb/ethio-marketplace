@@ -243,16 +243,19 @@ export async function assignConversation(
 function message(raw: Raw, door: string): ConversationMessage {
   const seq = count(raw["seq"], door);
   const state = stateOf(raw["state"], door);
+  const shopSide =
+    raw["ours"] === true
+      ? { ours: true as const, member: raw["member"] === null ? null : text(raw["member"], door) }
+      : {};
   // The other person's hidden message is a stub: its number and its state alone.
-  if (raw["mine"] === undefined) return { seq, mine: false, body: null, state, at: null };
+  if (raw["mine"] === undefined)
+    return { seq, mine: false, body: null, state, at: null, ...shopSide };
   if (typeof raw["body"] !== "string") throw malformed(door);
   const mine = flag(raw["mine"], door);
   return {
     seq,
     mine,
-    ...(raw["ours"] === true
-      ? { ours: true as const, member: raw["member"] === null ? null : text(raw["member"], door) }
-      : {}),
+    ...shopSide,
     body: raw["body"],
     state,
     at: text(raw["at"], door),

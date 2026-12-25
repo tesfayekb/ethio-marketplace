@@ -390,3 +390,18 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
     expect(await screen.findByTestId("seller-questions-said")).toBeInTheDocument();
   });
 });
+it("SHP-P2 failed further questions keep the row and Retry asks the same cursor uf:S25.6", async () => {
+  page.search = { view: "questions" };
+  service.readMyQuestions
+    .mockResolvedValueOnce({ items: [question(1)], next: "next" })
+    .mockRejectedValueOnce(refused("Failed to fetch"))
+    .mockResolvedValueOnce({ items: [question(2)], next: null });
+  draw();
+  await rows();
+  fireEvent.click(screen.getByRole("button", { name: "Show more" }));
+  await screen.findByTestId("seller-questions-more-failed");
+  expect(screen.getAllByTestId("question-row")).toHaveLength(1);
+  fireEvent.click(screen.getByRole("button", { name: "Retry" }));
+  await waitFor(() => expect(screen.getAllByTestId("question-row")).toHaveLength(2));
+  expect(service.readMyQuestions).toHaveBeenCalledWith("next");
+});

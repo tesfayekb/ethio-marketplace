@@ -78,9 +78,15 @@ export function ShopPage() {
                     onRetry={() => void name.refetch()}
                     testid="shop-name-failed"
                   />
+                ) : name.data === null ? (
+                  <ShopFailure
+                    failure="noPublicName"
+                    onRetry={() => void name.refetch()}
+                    testid="shop-name-needed"
+                  />
                 ) : (
                   <>
-                    <p>{tv("shop.open.body", { name: name.data ?? t("shop.title") })}</p>
+                    <p>{tv("shop.open.body", { name: name.data })}</p>
                     <Button
                       size="touch"
                       data-testid="shop-open-action"

@@ -8,9 +8,9 @@ export const AGE_KINDS = {
 /** Same limits as the door: at least three letters besides the number place, at most 120 overall. */
 export function agePhraseProblem(form: string, kind: string): "badValue" | null {
   const kept = form.trim(),
-    places = kept.split("{n}").length - 1;
+    places = kept.match(/\{n\}/g)?.length ?? 0;
   return kept.length > 120 ||
-    kept.split("{n}").join("").length < 3 ||
+    kept.length - places * 3 < 3 ||
     places > 1 ||
     (kind === AGE_KIND && places !== 1)
     ? "badValue"

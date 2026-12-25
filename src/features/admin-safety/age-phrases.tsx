@@ -1,6 +1,14 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Suspense, useState } from "react";
-import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import { useKeptPage } from "@/components/shell/use-kept-page";
+import { TableActions } from "@/components/shell/table-actions";
+import {
+  DataTable,
+  DataTablePagination,
+  type DataTableColumn,
+} from "@/components/shell/data-table";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { RowActions } from "@/components/shell/row-actions";
 import { FailureNotice } from "@/components/shell/failure-notice";
@@ -31,6 +39,10 @@ export function AgePhrases({ guard, mayWrite }: { guard: GuardFn; mayWrite: bool
   const { t, language } = useI18n(),
     languageName = useLanguageName(),
     client = useQueryClient();
+  const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage(
+    "ethio.admin.safety.agePhrases.pageSize",
+  );
+  const [hidden, toggleColumn] = useHiddenColumns("admin-safety-age-phrases");
   const read = useQuery({ queryKey: AGE_PHRASES_KEY, queryFn: fetchAgePhrases, retry: false });
   const [open, setOpen] = useState<{ row: AgePhrase | null } | null>(null),
     [busy, setBusy] = useState(false),
@@ -106,7 +118,11 @@ export function AgePhrases({ guard, mayWrite }: { guard: GuardFn; mayWrite: bool
   ];
   return (
     <section data-testid="age-phrases" className="min-w-0 space-y-3">
-      <h2 className="font-semibold">{t("admin.safety.agePhrases.title")}</h2>
+      <TableActions
+        testid="age-phrases-header"
+        title={t("admin.safety.agePhrases.title")}
+        level="h2"
+      />
       <p className="text-sm text-muted-foreground">{t("admin.safety.agePhrases.body")}</p>
       {read.isPending ? (
         <LoadingState label={t("common.loading")} testid="age-phrases-loading" />
@@ -118,7 +134,7 @@ export function AgePhrases({ guard, mayWrite }: { guard: GuardFn; mayWrite: bool
         />
       ) : (
         <DataTable
-          columns={columns}
+          columns={visibleColumns(columns, hidden, ["form"])}
           rows={read.data}
           rowKey={(row) => row.id}
           rowTestId={(row) => `age-phrase-${row.id}`}
@@ -130,20 +146,47 @@ export function AgePhrases({ guard, mayWrite }: { guard: GuardFn; mayWrite: bool
             <TableToolbar
               testid="age-phrases-toolbar"
               columns={
-                mayWrite ? (
-                  <Button
-                    variant="outline"
-                    size="touch"
-                    data-testid="age-phrase-add"
-                    onClick={() => {
-                      setProblem(null);
-                      setOpen({ row: null });
-                    }}
-                  >
-                    {t("admin.safety.agePhrases.add")}
-                  </Button>
-                ) : undefined
+                <>
+                  <ColumnsButton
+                    testid="age-phrases-columns"
+                    columns={columns.map((column) => ({
+                      key: column.key,
+                      label: String(column.header),
+                      locked: column.key === "form",
+                    }))}
+                    hidden={hidden}
+                    onToggle={toggleColumn}
+                  />
+                  {mayWrite ? (
+                    <Button
+                      variant="outline"
+                      size="touch"
+                      data-testid="age-phrase-add"
+                      onClick={() => {
+                        setProblem(null);
+                        setOpen({ row: null });
+                      }}
+                    >
+                      {t("admin.safety.agePhrases.add")}
+                    </Button>
+                  ) : null}
+                </>
               }
+            />
+          }
+          page={page}
+          pageSize={pageSize}
+          pagination={
+            <DataTablePagination
+              testid="age-phrases-pagination"
+              offset={page * pageSize}
+              pageSize={pageSize}
+              total={read.data.length}
+              onPrevious={() => setPage((now) => Math.max(0, now - 1))}
+              onNext={() => setPage((now) => now + 1)}
+              onPage={setPage}
+              pageSizeOptions={pageSizeOptions}
+              onPageSize={setPageSize}
             />
           }
           rowActions={

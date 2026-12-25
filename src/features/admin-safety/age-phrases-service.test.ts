@@ -1,3 +1,4 @@
+import { PROVIDER_ERRORS } from "@/test/provider-errors";
 import { beforeEach, expect, it, vi } from "vitest";
 import { ReaderError } from "@/lib/reader-failure";
 const call = vi.hoisted(() => vi.fn());
@@ -20,7 +21,7 @@ it("AGP-S1 direct-array phrase reader preserves null market, unknown kind and di
     expect(() => agePhrasesOf(bad)).toThrow(ReaderError);
 });
 it("AGP-S2 transport failure, returned refusal and malformed success are typed", async () => {
-  call.mockResolvedValue({ data: null, error: { message: "Failed to fetch" } });
+  call.mockResolvedValue({ data: null, error: PROVIDER_ERRORS.TypeError });
   await expect(fetchAgePhrases()).rejects.toBeInstanceOf(ReaderError);
   const input = {
     id: null,

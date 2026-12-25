@@ -1,3 +1,4 @@
+import { PROVIDER_ERRORS } from "@/test/provider-errors";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
@@ -115,7 +116,7 @@ it("AGP-U2 absent without permission sends no read, read-only sends no writes uf
 });
 it("AGP-U3 empty, failed read and Retry uf:A41.9", async () => {
   state.rpc
-    .mockResolvedValueOnce({ data: null, error: { message: "Failed to fetch" } })
+    .mockResolvedValueOnce({ data: null, error: PROVIDER_ERRORS.TypeError })
     .mockResolvedValueOnce({ data: [], error: null });
   draw();
   await screen.findByTestId("age-phrases-failed");
@@ -211,4 +212,29 @@ it("AGP-U6 change an age to a school phrase and switch it off, saving every fiel
     }),
   );
   await waitFor(() => expect(screen.queryByTestId("age-phrase-editor")).toBeNull());
+});
+it("AGP-U7 the table's Columns and kept page controls work uf:A41.14", async () => {
+  state.rpc.mockResolvedValue({
+    data: Array.from({ length: 26 }, (_, index) => ({
+      ...row,
+      id: `p${index}`,
+      form: `Age phrase ${index} {n}`,
+    })),
+    error: null,
+  });
+  draw();
+  await screen.findByTestId("age-phrase-p0-card");
+  expect(screen.getByTestId("age-phrases-pagination-range")).toHaveTextContent("1–25 of 26");
+  fireEvent.click(screen.getByTestId("age-phrases-pagination-next"));
+  expect(screen.getByTestId("age-phrases-pagination-range")).toHaveTextContent("26–26 of 26");
+  expect(screen.queryByTestId("age-phrase-p0-card")).toBeNull();
+  expect(screen.getByTestId("age-phrase-p25-card")).toBeVisible();
+  fireEvent.click(screen.getByRole("button", { name: "Columns" }));
+  const field = await screen.findByRole("switch", { name: "Language" });
+  expect(field).toBeChecked();
+  fireEvent.click(field);
+  await waitFor(() => expect(screen.queryByTestId("data-table-col-language")).toBeNull());
+  fireEvent.click(screen.getByRole("button", { name: "Done" }));
+  fireEvent.change(screen.getByTestId("age-phrases-pagination-size"), { target: { value: "50" } });
+  expect(screen.getByTestId("age-phrases-pagination-range")).toHaveTextContent("1–26 of 26");
 });

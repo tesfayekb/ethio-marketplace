@@ -50,6 +50,7 @@ export function PanelNotices({ panel }: { panel: MemberNoticePanel }) {
           onRetry={list.onRetry}
           onMore={list.onMore}
           moreLoading={list.moreLoading}
+          moreError={list.moreError}
           empty={empty}
         />
       </div>

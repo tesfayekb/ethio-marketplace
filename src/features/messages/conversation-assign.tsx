@@ -1,5 +1,6 @@
+import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import {
@@ -32,12 +33,17 @@ export function ConversationAssign({
   });
   const [held, setHeld] = useState<{ name: string | null; me: boolean } | null>(null),
     [busy, setBusy] = useState(false),
-    [failure, setFailure] = useState<unknown>(undefined);
+    [failure, setFailure] = useState<unknown>(undefined),
+    [attempt, setAttempt] = useState<{ member: string | null; me: boolean } | null>(null);
+  useEffect(() => {
+    setHeld(null);
+  }, [assignee]);
   const name = held === null ? assignee : held.name;
   const run = async (member: string | null, me: boolean) => {
     if (busy) return;
     setBusy(true);
     setFailure(undefined);
+    setAttempt({ member, me });
     try {
       setHeld({ name: await assignConversation(conversation, member), me });
       onChanged();
@@ -53,7 +59,9 @@ export function ConversationAssign({
       {members.error ? (
         <FailureNotice
           error={members.error}
-          onRetry={() => void members.refetch()}
+          onRetry={() =>
+            void (attempt === null ? members.refetch() : run(attempt.member, attempt.me))
+          }
           testid="conversation-members-failed"
         />
       ) : (
@@ -106,8 +114,35 @@ export function ConversationAssign({
           failure={failure}
           family={SHOP_MESSAGE_REFUSALS}
           testid="conversation-assign-failed"
-          onRetry={() => void members.refetch()}
+          onRetry={() =>
+            void (attempt === null ? members.refetch() : run(attempt.member, attempt.me))
+          }
           steps={{
+            twoStepRequired: (
+              <Link
+                to="/settings"
+                className="inline-flex min-h-11 items-center text-primary underline"
+              >
+                {t("head.settings.title")}
+              </Link>
+            ),
+            shopNotFound: (
+              <Link
+                to="/my-listings/messages"
+                className="inline-flex min-h-11 items-center text-primary underline"
+              >
+                {t("messages.back")}
+              </Link>
+            ),
+            conversationNotFound: (
+              <Link
+                to="/my-listings/messages"
+                search={{ shop }}
+                className="inline-flex min-h-11 items-center text-primary underline"
+              >
+                {t("messages.back")}
+              </Link>
+            ),
             memberNotFound: (
               <Button variant="outline" size="touch" onClick={() => void members.refetch()}>
                 {t("common.retry")}

@@ -20,6 +20,7 @@ export function NoticeList({
   onMore,
   moreLoading = false,
   empty = NOTICE_LABELS.empty,
+  moreError,
 }: {
   items: readonly MemberNotice[];
   next: string | null;
@@ -30,6 +31,7 @@ export function NoticeList({
   moreLoading?: boolean;
   /** The line an empty list draws: each panel's own words. */
   empty?: MessageKey;
+  moreError?: unknown;
 }) {
   const { t } = useI18n();
   if (error !== undefined)
@@ -49,6 +51,13 @@ export function NoticeList({
           <NoticeRow key={notice.id} notice={notice} />
         ))}
       </ul>
+      {moreError === undefined ? null : (
+        <FailureNotice
+          error={moreError}
+          onRetry={next === null || onMore === undefined ? undefined : () => onMore(next)}
+          testid="notice-list-more-failed"
+        />
+      )}
       {next === null || onMore === undefined ? null : (
         <Button
           variant="outline"
