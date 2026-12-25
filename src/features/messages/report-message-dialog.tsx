@@ -264,7 +264,7 @@ export function ReportMessageDialog({
               )}
               {reason !== "minor" ? null : (
                 <p data-testid="message-report-minor" className="text-sm text-muted-foreground">
-                  {t("messages.report.minorLine")}
+                  {t("messages.report.minorNote")}
                 </p>
               )}
               {blocked ? null : (

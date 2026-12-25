@@ -5,6 +5,7 @@ import { ReaderError } from "@/lib/reader-failure";
 import {
   MARKET_CHECKS,
   changedMarketKeys,
+  featuresOnOpen,
   marketSummary,
   missingChecks,
   parseMarkets,
@@ -24,6 +25,7 @@ const element = (over: Record<string, unknown> = {}) => ({
   opened_at: null,
   updated_at: null,
   checks: MARKET_CHECKS.map((key) => ({ key, ok: true })),
+  features: [],
   ...over,
 });
 
@@ -79,5 +81,59 @@ describe("a market's readiness (L5 part 3)", () => {
     expect(timeZoneChoices("Old/Zone", ["UTC"])).toEqual(["Old/Zone", "UTC"]);
     expect(timeZoneChoices("UTC", ["UTC"])).toEqual(["UTC"]);
     expect(timeZoneChoices("", ["UTC"])).toEqual(["UTC"]);
+  });
+
+  it("MKR-6 a market's features are read in the door's order with their state and whether they charge; a feature the site has no name for is kept by its key; a country with no market has none uf:A23.16", () => {
+    const features = [
+      { feature: "messages", state: "on", charges: false },
+      { feature: "shops", state: "off", charges: false },
+      { feature: "paid_ads", state: "not_ready", charges: true },
+      { feature: "something_new", state: "off", charges: false },
+    ];
+    const [row, none] = parseMarkets([
+      element({ features }),
+      element({ country_code: "KE", status: null }),
+    ]);
+    expect(row?.features).toEqual(features);
+    expect(none?.features).toEqual([]);
+  });
+
+  it("MKR-7 an unknown state, a feature without its key or its charges word, and an answer without the features list are malformed, never a switch drawn from a guess uf:A23.16", () => {
+    const { features: _none, ...withoutList } = element();
+    for (const bad of [
+      [withoutList],
+      [element({ features: null })],
+      [element({ features: "none" })],
+      [element({ features: [null] })],
+      [element({ features: [{ feature: "messages", state: "paused", charges: false }] })],
+      [element({ features: [{ feature: "messages", state: "on" }] })],
+      [element({ features: [{ feature: "", state: "on", charges: false }] })],
+      [element({ features: [{ feature: 3, state: "on", charges: false }] })],
+      [element({ features: [{ feature: "messages", state: "on", charges: "no" }] })],
+    ]) {
+      expect(() => parseMarkets(bad)).toThrow(ReaderError);
+    }
+  });
+
+  it("MKR-8 opening a market starts every feature that is off and does not charge; one whose checks are not passed and one that charges stay off, each for its reason; one already on is neither uf:A23.20", () => {
+    const feature = (name: string, state: "not_ready" | "off" | "on", charges = false) => ({
+      feature: name,
+      state,
+      charges,
+    });
+    const opened = featuresOnOpen([
+      feature("messages", "off"),
+      feature("shops", "not_ready"),
+      feature("paid_ads", "off", true),
+      feature("alerts", "on"),
+      feature("credits", "not_ready", true),
+    ]);
+    expect(opened.start.map((one) => one.feature)).toEqual(["messages"]);
+    expect(opened.stayOff.map((one) => [one.feature.feature, one.reason])).toEqual([
+      ["shops", "notReady"],
+      ["paid_ads", "charges"],
+      ["credits", "notReady"],
+    ]);
+    expect(featuresOnOpen([])).toEqual({ start: [], stayOff: [] });
   });
 });

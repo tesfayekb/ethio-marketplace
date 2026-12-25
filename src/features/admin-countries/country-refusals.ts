@@ -31,9 +31,17 @@ export const COUNTRY_REFUSALS = {
     scopedRolesExist: "admin.countries.error.scopedRolesExist",
     duplicateCategory: "admin.countries.error.duplicateCategory",
     notARoot: "admin.countries.error.notARoot",
+    // lovable-lx2 part 1 (DEC-720) — a market's features: the two doors' own codes.
+    launchRequired: "admin.countries.error.launchRequired",
+    notReady: "admin.countries.error.notReady",
+    nothingChanged: "admin.countries.error.featureUnchanged",
+    unknownFeature: "admin.countries.error.unknownFeature",
     // DEC-339 — the editor's own Fields: the gate's blank and the parser's unreadable number.
     required: "post.refusal.required",
     badType: PARSE_INVALID_KEY,
+    // lovable-lx2 part 1 — the feature note's length, said by its own Field: the box's limit and the
+    // door's `badValue:note`.
+    noteLength: "admin.countries.error.badValue.note",
   },
   sentences: [[/step[ -]?up/i, "admin.countries.error.stepUp"]],
   generic: "admin.countries.error.unknown",
@@ -43,8 +51,10 @@ export const COUNTRY_REFUSALS = {
     | "admin_set_country_active"
     | "admin_set_country_root_order"
     | "admin_export_locations"
-    | "admin_set_market";
-  also: { forbidden: "route"; required: "formGate"; badType: "parser" };
+    | "admin_set_market"
+    | "admin_market_feature_ready"
+    | "admin_market_feature_set";
+  also: { forbidden: "route"; required: "formGate"; badType: "parser"; noteLength: "formGate" };
   unreachable: Record<
     | "badCoordinates"
     | "badSlug"
@@ -69,7 +79,28 @@ export const MARKET_VALUE_WORDS: Readonly<Record<string, MessageKey>> = {
   time_zone: "admin.countries.error.badValue.time_zone",
   changes: "admin.countries.error.badValue.changes",
   key: "admin.countries.error.badValue.changes",
+  // lovable-lx2 part 1 — the feature doors' note (said under the note) and their `on`.
+  note: "admin.countries.error.badValue.note",
+  on: "admin.countries.error.badValue.changes",
 };
+
+type Reader = Pick<ReturnType<typeof useI18n>, "t" | "has" | "language">;
+
+/**
+ * A refused markets call, read once through the one reader with this family's words: its sentence,
+ * or null for a failure that says nothing (a cancelled step-up). `badValue:<key>` draws the words
+ * of the field it names.
+ */
+export function countryRefusalWords(error: unknown, { t, has, language }: Reader): string | null {
+  const read = readRefusal(error, COUNTRY_REFUSALS, has);
+  // L5 part 3 — the reader's own tail of `badValue:<key>` picks the field's words.
+  const field =
+    read.branch === "family" && read.key === COUNTRY_REFUSALS.words.badValue && read.tail
+      ? ownValue(MARKET_VALUE_WORDS, read.tail.trim())
+      : undefined;
+  if (field !== undefined) return t(field);
+  return read.silent ? null : refusalText(read, t, undefined, language);
+}
 
 /**
  * A markets screen's refusal state: `fail` reads a door's refusal through the one reader with this
@@ -79,19 +110,7 @@ export function useCountryRefusal() {
   const { t, has, language } = useI18n();
   const [message, setMessage] = useState<string | null>(null);
   const clear = () => setMessage(null);
-  const fail = (error: unknown) => {
-    const read = readRefusal(error, COUNTRY_REFUSALS, has);
-    // L5 part 3 — the reader's own tail of `badValue:<key>` picks the field's words.
-    const field =
-      read.branch === "family" && read.key === COUNTRY_REFUSALS.words.badValue && read.tail
-        ? ownValue(MARKET_VALUE_WORDS, read.tail.trim())
-        : undefined;
-    if (field !== undefined) {
-      setMessage(t(field));
-      return;
-    }
-    setMessage(read.silent ? null : refusalText(read, t, undefined, language));
-  };
+  const fail = (error: unknown) => setMessage(countryRefusalWords(error, { t, has, language }));
   const render = (key: MessageKey) => setMessage(t(key));
   return { message, clear, fail, render };
 }

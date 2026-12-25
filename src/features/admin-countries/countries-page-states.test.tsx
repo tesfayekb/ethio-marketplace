@@ -180,6 +180,7 @@ const marketOf = (code: string, status: string | null, missing: string[] = []) =
   defaultLanguage: null,
   timeZone: null,
   checks: checks(missing),
+  features: [],
 });
 it("MKC-1 the market column says each status and how many checks pass, or No market uf:A23.12", async () => {
   state.list.mockResolvedValue([

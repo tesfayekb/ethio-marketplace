@@ -523,3 +523,102 @@ export async function deleteReply(reply: string): Promise<void> {
   if (error) throw readFailed(error);
   written(data, door);
 }
+
+/**
+ * lovable-lx2 part 1 (DEC-672) — THE QUESTIONS A MEMBER ASKS AND ANSWERS. A question is asked in
+ * public under an ad, by the ad's public id; it is seen in public once its seller answered it so.
+ */
+export async function askQuestion(listing: string, words: string): Promise<void> {
+  const door = "listing_question_ask";
+  const { data, error } = await rpc(door, { p_listing: listing, p_text: words });
+  if (error) throw readFailed(error);
+  text(written(data, door)["question"], door);
+}
+
+/** The questions one read asks for: the seller's list is read 20 at a time. */
+export const QUESTION_PAGE = 20;
+
+/** A question that waits for its seller's answer. */
+export type QuestionRow = Readonly<{
+  question: string;
+  /** The ad's public id. */
+  listing: string;
+  title: string;
+  /** The asker's public name; null when the door gives none. */
+  askerName: string | null;
+  text: string;
+  askedAt: string;
+}>;
+/** A page of the questions to answer; `next` is the last row's pair (time, id) while there is more. */
+export type QuestionPage = Readonly<{ items: readonly QuestionRow[]; next: string | null }>;
+
+/** One page of the questions asked under the caller's ads (or their shop's) that wait for an answer. */
+export async function readMyQuestions(
+  before: string | null = null,
+  limit: number = QUESTION_PAGE,
+): Promise<QuestionPage> {
+  const door = "my_listing_questions";
+  const cut = before === null ? -1 : before.lastIndexOf(PAIR);
+  const { data, error } = await rpc(door, {
+    p_before: before === null || cut < 0 ? null : before.slice(0, cut),
+    p_before_id: before === null || cut < 0 ? null : before.slice(cut + 1),
+    p_limit: limit,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  const rows = answer["rows"];
+  if (!Array.isArray(rows)) throw malformed(door);
+  const items = rows.map((row): QuestionRow => {
+    const raw = record(row, door);
+    const name = raw["asker_name"];
+    if (name !== null && name !== undefined && typeof name !== "string") throw malformed(door);
+    return {
+      question: text(raw["question"], door),
+      listing: text(raw["listing"], door),
+      title: typeof raw["title"] === "string" ? raw["title"] : "",
+      askerName: typeof name !== "string" || name.trim() === "" ? null : name,
+      text: text(raw["text"], door),
+      askedAt: text(raw["asked_at"], door),
+    };
+  });
+  const last = items.at(-1);
+  return {
+    items,
+    next:
+      flag(answer["more"], door) && last !== undefined
+        ? `${last.askedAt}${PAIR}${last.question}`
+        : null,
+  };
+}
+
+/**
+ * What became of an answer: in public it waits for its safety check (`conversation` null); in
+ * private it went to the buyer as a message of the conversation named. The private line follows
+ * `conversation`, never the answer's `state` alone.
+ */
+export type QuestionAnswered = Readonly<{ conversation: string | null }>;
+
+/** Answers one question, in public under the ad or in private as a message to its asker. */
+export async function answerQuestion(
+  question: string,
+  words: string,
+  inPublic: boolean,
+): Promise<QuestionAnswered> {
+  const door = "listing_question_answer";
+  const { data, error } = await rpc(door, {
+    p_question: question,
+    p_text: words,
+    p_public: inPublic,
+  });
+  if (error) throw readFailed(error);
+  const answer = written(data, door);
+  text(answer["question"], door);
+  const conversation = answer["conversation"];
+  if (conversation !== null && conversation !== undefined && typeof conversation !== "string")
+    throw malformed(door);
+  // A private answer names the conversation it went to; one that names none is out of shape.
+  if (!inPublic && (typeof conversation !== "string" || conversation === "")) throw malformed(door);
+  return {
+    conversation: typeof conversation === "string" && conversation !== "" ? conversation : null,
+  };
+}

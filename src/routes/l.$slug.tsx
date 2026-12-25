@@ -6,6 +6,9 @@ import { useSavedState } from "@/features/ad-page/use-saved-state";
 import { ShareAd } from "@/features/ad-page/share-ad";
 import { sharePriceText } from "@/features/ad-page/share-price-text";
 import { SimilarAds } from "@/features/ad-page/similar-ads";
+import { ListingQuestions } from "@/features/ad-page/listing-questions";
+import type { AskSellerState } from "@/features/ad-page/listing-questions-rows";
+import type { AskChoice } from "@/features/messages/message-sheet-body";
 import { ReportAd } from "@/features/ad-page/report-ad";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { cn } from "@/lib/utils";
@@ -267,7 +270,10 @@ function AdPage() {
   // tap asks `listing_messaging` once; an ad that takes none, the caller's own ad and a failed ask
   // (logged) reveal the contacts in the block, exactly as before. The sheet arrives on demand and
   // has its own reveal state, so the block keeps Show contact while the sheet lists the contacts.
-  const [sheet, setSheet] = useState<{ conversation: string | null } | null>(null);
+  const [sheet, setSheet] = useState<{
+    conversation: string | null;
+    awayUntil: string | null;
+  } | null>(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetContact, setSheetContact] = useState<ContactState>({ kind: "idle" });
   const asking = useRef(false);
@@ -275,19 +281,45 @@ function AdPage() {
   // DEC-721 (INC-1721) — an ad whose seller shows no channel has nothing to reveal: its tap asks
   // only whether the ad takes a message, spends no look, and a "no" is said in the block.
   const noChannels = doc.contact_channels.length === 0;
-  const [messagesClosed, setMessagesClosed] = useState(false);
+  const [sellerClosed, setSellerClosed] = useState(false);
+  // DEC-672 — Ask seller, at the end of the questions under the ad: what its tap's ask answered,
+  // and how the sheet was opened last (Ask seller opens it with Public question chosen).
+  const [askState, setAskState] = useState<AskSellerState>("idle");
+  const [opening, setOpening] = useState<{ at: number; choice: AskChoice }>({
+    at: 0,
+    choice: "private",
+  });
+  // DEC-722 — the seller's preferred channel, for the sheet's list (null where it is Messages).
+  const preferredChannel =
+    doc.preferred !== undefined &&
+    doc.preferred !== "messages" &&
+    doc.contact_channels.includes(doc.preferred)
+      ? doc.preferred
+      : null;
   useEffect(() => {
     setSheet(null);
     setSheetOpen(false);
     setSheetContact({ kind: "idle" });
-    setMessagesClosed(false);
+    setSellerClosed(false);
+    setAskState("idle");
   }, [user?.id, doc.public_id]);
+  /** Every opening says what it chose, so a sheet asked in public before opens on a message again. */
+  const openSheet = useCallback((choice: AskChoice) => {
+    setOpening((now) => ({ at: now.at + 1, choice }));
+    setSheetOpen(true);
+  }, []);
   const onReveal = useCallback(() => {
     if (sheet !== null) {
-      setSheetOpen(true);
+      openSheet("private");
       return;
     }
     if (asking.current || revealing.current) return;
+    // INC-1722 — the document says the market has messages off: nothing to ask, the contacts are
+    // revealed at once (an ad with no channel draws its sentence and no button, so never taps).
+    if (doc.messaging === false) {
+      if (!noChannels) reveal(setContactState);
+      return;
+    }
     asking.current = true;
     setContactState({ kind: "loading" });
     void readListingMessaging(doc.public_id)
@@ -295,12 +327,13 @@ function AdPage() {
         (answer) => {
           if (answer.open && !answer.own) {
             setContactState({ kind: "idle" });
-            setSheet({ conversation: answer.conversation });
-            setSheetOpen(true);
+            setSheet({ conversation: answer.conversation, awayUntil: answer.awayUntil });
+            openSheet("private");
           } else if (noChannels) {
             setContactState({ kind: "idle" });
             if (answer.own) setOwnAd(true);
-            else setMessagesClosed(true);
+            // The seller takes no message now; the door never says why, and no screen may guess.
+            else setSellerClosed(true);
           } else reveal(setContactState);
         },
         (error: unknown) => {
@@ -312,8 +345,40 @@ function AdPage() {
       .finally(() => {
         asking.current = false;
       });
-  }, [doc.public_id, noChannels, reveal, sheet]);
+  }, [doc.public_id, doc.messaging, noChannels, openSheet, reveal, sheet]);
   const onSheetReveal = useCallback(() => reveal(setSheetContact), [reveal]);
+  // The tap on Ask seller asks `listing_messaging` as Show contact does, once, unless the sheet
+  // already knows. Open: the sheet with Public question chosen. Not open, the caller's own ad
+  // (a shop's member) and a failed ask (logged) are said beside the button; nothing is revealed.
+  const onAsk = useCallback(() => {
+    if (sheet !== null) {
+      openSheet("public");
+      return;
+    }
+    if (asking.current || revealing.current) return;
+    asking.current = true;
+    setAskState("loading");
+    void readListingMessaging(doc.public_id)
+      .then(
+        (answer) => {
+          if (answer.own) {
+            setOwnAd(true);
+            setAskState("own");
+          } else if (answer.open) {
+            setAskState("idle");
+            setSheet({ conversation: answer.conversation, awayUntil: answer.awayUntil });
+            openSheet("public");
+          } else setAskState("closed");
+        },
+        (error: unknown) => {
+          console.warn(`[messages] listing_messaging: ${errorText(error)}`);
+          setAskState("failed");
+        },
+      )
+      .finally(() => {
+        asking.current = false;
+      });
+  }, [doc.public_id, openSheet, sheet]);
   // LX1 part 3 — the seller's usual reply time, asked after the first paint for a live ad: a
   // failed read draws no line (a wrong line is worse than none); null draws none.
   const replyMinutes = useReplySpeed(doc.public_id, !doc.is_sold);
@@ -442,7 +507,8 @@ function AdPage() {
           focusOnReturn: contactFocusOnReturn,
           state: contactState,
           onReveal,
-          messagesClosed,
+          sellerClosed,
+          ...(doc.messaging === undefined ? {} : { messaging: doc.messaging }),
           whatsappText: tv("adPage.contact.whatsappText", { url: canonical }),
         }}
       />
@@ -453,6 +519,9 @@ function AdPage() {
             onOpenChange={setSheetOpen}
             listing={doc.public_id}
             conversation={sheet.conversation}
+            awayUntil={sheet.awayUntil}
+            preferred={preferredChannel}
+            opening={opening}
             contact={sheetContact}
             onReveal={onSheetReveal}
             offered={!noChannels}
@@ -461,12 +530,30 @@ function AdPage() {
           />
         </Suspense>
       )}
+      {/* DEC-672 — the questions the seller answered in public, after the ad's details and before
+          the similar ads; the door answers none for an ad that is not live. Ask seller is for a
+          signed-in person who is not the owner, where the market's messages are not off. The page
+          is kept from ad to ad, so this section and the next are keyed by the ad: neither draws
+          one ad's rows under another. */}
+      <ListingQuestions
+        key={`questions-${doc.public_id}`}
+        listing={doc.public_id}
+        ask={
+          user !== null &&
+          !doc.viewer.owner &&
+          doc.messaging !== false &&
+          (!ownsAd || askState === "own")
+            ? { state: askState, onAsk }
+            : null
+        }
+      />
       {/* D201 §12 — similar ads: never on a sold ad, never for the owner. The
           document carries no internal listing id, so the ad is excluded by its
           public id. INC-704: the component draws its own card frame, only when
           it has cards. */}
       {!doc.is_sold && !doc.viewer.owner && !ownsAd && doc.category !== null ? (
         <SimilarAds
+          key={`similar-${doc.public_id}`}
           categoryId={doc.category.id}
           placeId={doc.places.location_id}
           excludeId={doc.public_id}

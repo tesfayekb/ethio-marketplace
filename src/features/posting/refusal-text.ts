@@ -93,6 +93,7 @@ const DRAFT_REASONS = {
   badLength: "post.refusal.badLength",
   badHandle: "post.refusal.badHandle",
   showNeedsValue: "post.refusal.showNeedsValue",
+  preferredNotShown: "post.refusal.preferredNotShown",
   unknownCountry: "post.refusal.unknownCountry",
   countryAlreadyConfirmed: "post.refusal.countryAlreadyConfirmed",
   // Walk fixes 4 and 5 — the Latin line is the refusal; a country change inside
@@ -249,6 +250,7 @@ export const DRAFT_REFUSALS = {
     badLength: "returned";
     badHandle: "returned";
     showNeedsValue: "returned";
+    preferredNotShown: "returned";
     unknownCountry: "returned";
     countryAlreadyConfirmed: "returned";
     aliasLatinOnly: "formGate";

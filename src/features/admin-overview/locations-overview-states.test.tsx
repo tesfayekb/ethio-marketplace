@@ -137,6 +137,7 @@ const market = (countryCode: string, status: MarketRow["status"]): MarketRow => 
   defaultLanguage: null,
   timeZone: null,
   checks: [],
+  features: [],
 });
 it("OVM-1 Markets tile counts the market registry's open, planned and paused markets uf:A21.2", async () => {
   state.markets.mockResolvedValue([

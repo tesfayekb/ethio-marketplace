@@ -88,14 +88,50 @@ describe("the one list of a seller's contact channels, and a refused reveal's li
     }
   });
 
-  it("CCH-3 readListingMessaging asks listing_messaging by the ad's public id: a visitor's answer carries no own and no conversation; a signed-in caller's carries both; an answer out of shape and a failed call are typed failures", async () => {
-    // the door's answer also holds the away end and the closing code, which this read does not take
+  it("CCH-4 a preferred channel is listed first with Preferred, before and after the reveal; the sheet's list takes no Messages row, the block's takes it under its own id; a preferred channel that is not listed marks none uf:S2.37", () => {
+    const list = (extra: Partial<Parameters<typeof ContactChannels>[0]>) => (
+      <ContactChannels
+        channels={["phone", "telegram", "whatsapp"]}
+        revealed={null}
+        whatsappText="About your ad"
+        ink="text-primary"
+        rowTestId="message-sheet-channel"
+        idPrefix="message-sheet-contact"
+        {...extra}
+      />
+    );
+    const order = () =>
+      screen.getAllByTestId("message-sheet-channel").map((row) => row.getAttribute("data-channel"));
+    const view = render(list({ preferred: "whatsapp" }));
+    expect(order()).toEqual(["whatsapp", "phone", "telegram"]);
+    expect(screen.getByTestId("message-sheet-channel-preferred")).toHaveTextContent("Preferred");
+    expect(screen.queryByText("Messages on ethio.com")).toBeNull();
+    view.rerender(list({ preferred: "whatsapp", revealed: { whatsapp: "+251911000001" } }));
+    expect(order()).toEqual(["whatsapp", "phone", "telegram"]);
+    expect(
+      within(screen.getAllByTestId("message-sheet-channel")[0] as HTMLElement).getByText(
+        "Preferred",
+      ),
+    ).toBeInTheDocument();
+    view.rerender(list({ preferred: "phone2" }));
+    expect(order()).toEqual(["phone", "telegram", "whatsapp"]);
+    expect(screen.queryByTestId("message-sheet-channel-preferred")).toBeNull();
+    view.rerender(list({ messagesRowTestId: "block-messages-row" }));
+    expect(screen.getByTestId("block-messages-row")).toHaveTextContent(
+      "Messages on ethio.comPreferred",
+    );
+    expect(screen.getAllByTestId("message-sheet-channel")).toHaveLength(3);
+  });
+
+  it("CCH-3 readListingMessaging asks listing_messaging by the ad's public id: a visitor's answer carries no own and no conversation; a signed-in caller's carries both; the away end and the closed word are read; an answer out of shape and a failed call are typed failures", async () => {
     const rest = { away_until: null, closed: null };
     rpc.mockResolvedValue({ data: { open: true, ...rest }, error: null });
     expect(await readListingMessaging("ab12cd34ef")).toEqual({
       open: true,
       own: false,
       conversation: null,
+      awayUntil: null,
+      closed: false,
     });
     expect(rpc).toHaveBeenLastCalledWith("listing_messaging", { p_listing: "ab12cd34ef" });
     rpc.mockResolvedValue({
@@ -118,8 +154,25 @@ describe("the one list of a seller's contact channels, and a refused reveal's li
       open: false,
       own: true,
       conversation: null,
+      awayUntil: null,
+      closed: true,
     });
-    for (const data of [null, {}, { open: "yes" }, { open: true, conversation: 7 }]) {
+    rpc.mockResolvedValue({
+      data: { open: true, away_until: "2031-03-04T12:00:00+00:00", closed: null },
+      error: null,
+    });
+    expect(await readListingMessaging("ab12cd34ef")).toMatchObject({
+      awayUntil: "2031-03-04T12:00:00+00:00",
+      closed: false,
+    });
+    for (const data of [
+      null,
+      {},
+      { open: "yes" },
+      { open: true, conversation: 7 },
+      { open: true, away_until: 7 },
+      { open: false, closed: true },
+    ]) {
       rpc.mockResolvedValue({ data, error: null });
       await expect(readListingMessaging("ab12cd34ef")).rejects.toMatchObject({
         failure: { class: "malformed" },

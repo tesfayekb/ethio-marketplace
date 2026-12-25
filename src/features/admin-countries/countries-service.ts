@@ -145,6 +145,45 @@ export async function setMarket(input: {
   if (error) throw readFailed(error);
 }
 
+/**
+ * lovable-lx2 part 1 (DEC-720) — marks one feature's checks as passed in one market
+ * (`admin_market_feature_ready`, `markets:update`, step-up): it does not switch the feature on,
+ * it only lets it be switched on. The note (1 to 280 characters) is kept in the audit log.
+ */
+export async function markMarketFeatureReady(input: {
+  code: string;
+  feature: string;
+  note: string;
+}): Promise<void> {
+  const { error } = await rpc("admin_market_feature_ready", {
+    p_country: input.code,
+    p_feature: input.feature,
+    p_note: input.note,
+  });
+  if (error) throw readFailed(error);
+}
+
+/**
+ * lovable-lx2 part 1 (DEC-720) — turns one feature of one market on or off
+ * (`admin_market_feature_set`, `markets:update`, step-up), with its note. The door is the
+ * authority: a feature whose checks are not passed and a charging one without its launch credits
+ * are refused.
+ */
+export async function setMarketFeature(input: {
+  code: string;
+  feature: string;
+  on: boolean;
+  note: string;
+}): Promise<void> {
+  const { error } = await rpc("admin_market_feature_set", {
+    p_country: input.code,
+    p_feature: input.feature,
+    p_on: input.on,
+    p_note: input.note,
+  });
+  if (error) throw readFailed(error);
+}
+
 /* -------------------------------- sieve ---------------------------------- */
 
 export interface CountryFilter {

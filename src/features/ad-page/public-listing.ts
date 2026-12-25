@@ -114,6 +114,10 @@ export interface PublicListingDoc {
     member_since: string | null;
   };
   contact_channels: Array<"phone" | "phone2" | "telegram" | "whatsapp">;
+  /** DEC-722 — the contact the seller put first; absent in an answer cached before it: `messages`. */
+  preferred?: "messages" | "phone" | "phone2" | "telegram" | "whatsapp";
+  /** DEC-720 — whether the ad's market has messages on; absent in an answer cached before it. */
+  messaging?: boolean;
   counts: { views: number; shares: number; saves: number };
   viewer: { owner: boolean; saved: boolean };
 }
@@ -189,7 +193,13 @@ export function adPageView(doc: PublicListingDoc, language: string): ListingDeta
         : {}),
     })),
     country: doc.country,
-    contactPref: Object.fromEntries(doc.contact_channels.map((name) => [name, { show: true }])),
+    contactPref: {
+      ...Object.fromEntries(doc.contact_channels.map((name) => [name, { show: true }])),
+      // DEC-722 — a preferred channel travels with the channels; Messages is the absent key.
+      ...(doc.preferred !== undefined && doc.contact_channels.some((name) => name === doc.preferred)
+        ? { preferred: doc.preferred }
+        : {}),
+    },
     sellerAlias: doc.seller.alias,
     sellerBusinessName: doc.seller.business_name,
     sellerPreviousAlias: doc.seller.previous_alias,

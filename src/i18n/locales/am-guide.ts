@@ -626,6 +626,8 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "sellerMessages.guide.part.conversation":
     "ለማንበብ እና ለመመለስ ረድፉን ይክፈቱ። ከላይ ያለው ማስታወሻ ደህንነትዎን እንዴት እንደሚጠብቁ ይነግርዎታል።",
   "sellerMessages.guide.part.archived": "«ማህደር» ወደ ጎን ያስቀመጧቸውን ውይይቶች ያሳያል።",
+  "sellerMessages.guide.part.questions":
+    "«ጥያቄዎች» ገዢዎች ከማስታወቂያዎችዎ ስር በይፋ የጠየቁትን ያሳያል። እያንዳንዱ ጥያቄ እዚያ መልስዎን ይጠብቃል።",
   "sellerMessages.guide.how": "ከመልእክቶቹ በታች ባለው ሳጥን ውስጥ ይጻፉ እና «ይላኩ»ን ይጫኑ።",
   "sellerMessages.guide.next": "«የእኔ ማስታወቂያዎች»ን ይክፈቱ።",
   "prim.guide.what": "ይህ ምንድን ነው",

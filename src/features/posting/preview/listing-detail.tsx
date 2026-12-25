@@ -1,6 +1,11 @@
 import { CARD_SURFACE } from "@/components/layout/surface";
 import { rateText } from "@/features/ad-page/ad-page-refusals";
-import { ContactChannels, ContactRefusalLine } from "@/features/ad-page/contact-channels";
+import {
+  ContactChannels,
+  ContactRefusalLine,
+  PreferredMark,
+} from "@/features/ad-page/contact-channels";
+import { PREFERRED_MESSAGES, preferredOf } from "@/features/posting/same-channels";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { logOnDemandFailure } from "@/lib/on-demand-failure";
 import { loadOnce } from "@/lib/load-once";
@@ -308,8 +313,10 @@ export interface ListingDetailView {
     state: ContactState;
     onReveal: () => void;
     onSignInTap: () => void;
-    /** INC-1721 — on an ad with no channel: the ask answered that this market takes no message yet. */
-    messagesClosed?: boolean;
+    /** The tap's ask answered that this seller takes no message now: said on an ad with no channel. */
+    sellerClosed?: boolean;
+    /** DEC-720 — the document's word on the market's messages; absent in an answer cached before it. */
+    messaging?: boolean;
     // DEC-196 — set once by the public ad page when the tab's sign-in return intent was taken.
     focusOnReturn?: boolean;
     whatsappText: string;
@@ -425,12 +432,22 @@ export function ListingDetail(view: ListingDetailView) {
   );
   useEffect(() => () => window.clearTimeout(highlightTimer.current), []);
 
-  const channels = (["phone", "phone2", "telegram", "whatsapp"] as const).filter((channel) => {
+  const shownChannels = (["phone", "phone2", "telegram", "whatsapp"] as const).filter((channel) => {
     const entry = view.contactPref[channel];
     return (
       entry !== null && typeof entry === "object" && (entry as { show?: unknown }).show === true
     );
   });
+  // DEC-722 — the contact the seller put first leads the list, on the page and in the previews.
+  const preferredChoice = preferredOf(view.contactPref);
+  const preferredChannel =
+    preferredChoice !== PREFERRED_MESSAGES && shownChannels.includes(preferredChoice)
+      ? preferredChoice
+      : null;
+  const channels =
+    preferredChannel === null
+      ? shownChannels
+      : [preferredChannel, ...shownChannels.filter((channel) => channel !== preferredChannel)];
 
   // INC-374 — a number the chosen model settles is shown as its range.
   const ranges = settledRanges(
@@ -1143,6 +1160,7 @@ export function ListingDetail(view: ListingDetailView) {
                       <BuyerContact
                         contact={view.contact}
                         channels={channels}
+                        preferred={preferredChannel}
                         showRef={showContactRef}
                         contactLook={look.contact}
                         ink={look.ink}
@@ -1171,10 +1189,13 @@ export function ListingDetail(view: ListingDetailView) {
                               className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-2"
                             >
                               <span
-                                className="me-auto text-foreground"
+                                className="me-auto flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1 text-foreground"
                                 data-testid="listing-detail-channel-label"
                               >
                                 {label}
+                                {channel === preferredChannel ? (
+                                  <PreferredMark testid="listing-detail-channel-preferred" />
+                                ) : null}
                               </span>
                               {view.actor === "owner" &&
                                 typeof value === "string" &&
@@ -1569,12 +1590,15 @@ export function ListingDetail(view: ListingDetailView) {
 function BuyerContact({
   contact,
   channels,
+  preferred,
   showRef,
   contactLook,
   ink,
 }: {
   contact: NonNullable<ListingDetailView["contact"]>;
   channels: readonly ContactChannel[];
+  /** DEC-722 — the channel the seller put first, or null where it is Messages. */
+  preferred: ContactChannel | null;
   // DEC-196 — the sign-in return's one-time focus target.
   showRef?: Ref<HTMLButtonElement>;
   /** Sage S5 — Show contact's fill, ink and lift, and the revealed links' ink (adPageLookOf). */
@@ -1603,19 +1627,28 @@ function BuyerContact({
 
   const state = contact.state;
   // DEC-721 (INC-1721) — A SELLER WHO SHOWS NO CHANNEL: the block says so and offers the message,
-  // in place of a Show contact whose answer is an empty list. Where the market takes no message
-  // yet (asked on the tap), that sentence stands in the button's place.
+  // in place of a Show contact whose answer is an empty list. INC-1722 — where the market has
+  // messages off (the document's own word) that is said at once, with no button; where the tap's
+  // ask answered that this seller takes no message now, that sentence stands in the button's place.
   if (channels.length === 0) {
     return (
       <div className="space-y-2" data-testid="listing-contact-messages-only">
         <p className="text-sm text-foreground">{t("adPage.contact.messagesOnly")}</p>
-        {contact.messagesClosed === true ? (
+        {contact.messaging === false ? (
           <p
             role="status"
             data-testid="listing-contact-messages-soon"
             className="text-sm text-muted-foreground"
           >
-            {t("adPage.contact.messagesSoon")}
+            {t("adPage.contact.messagesNotOn")}
+          </p>
+        ) : contact.sellerClosed === true ? (
+          <p
+            role="status"
+            data-testid="listing-contact-seller-closed"
+            className="text-sm text-muted-foreground"
+          >
+            {t("adPage.contact.sellerClosed")}
           </p>
         ) : (
           <Button
@@ -1660,6 +1693,10 @@ function BuyerContact({
         ink={ink}
         rowTestId="listing-detail-channel"
         idPrefix="listing-contact"
+        preferred={preferred}
+        {...(preferred === null && contact.messaging === true
+          ? { messagesRowTestId: "listing-detail-messages-row" }
+          : {})}
       />
       {state.kind === "refused" && (
         <ContactRefusalLine state={state} testid="listing-contact-refusal" />

@@ -7,7 +7,9 @@ import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import {
   listCountries,
   listMarkets,
+  markMarketFeatureReady,
   setMarket,
+  setMarketFeature,
   setCountryActive,
   setCountryRootOrder,
   upsertCountry,
@@ -114,6 +116,31 @@ export function useSetMarket() {
   return useMutation({
     mutationFn: (input: { code: string; changes: MarketFieldChanges | { status: MarketStatus } }) =>
       setMarket(input),
+    onSettled: invalidate,
+  });
+}
+
+/**
+ * lovable-lx2 part 1 (DEC-720) — one feature of one market: its checks marked as passed, or the
+ * feature turned on or off. Either way the markets are read again once the door has answered (a
+ * refusal too: `nothingChanged` means someone else already changed it).
+ */
+export function useMarketFeature() {
+  const invalidate = useInvalidateCountries();
+  return useMutation({
+    mutationFn: (
+      input:
+        | { kind: "ready"; code: string; feature: string; note: string }
+        | { kind: "set"; code: string; feature: string; on: boolean; note: string },
+    ) =>
+      input.kind === "ready"
+        ? markMarketFeatureReady({ code: input.code, feature: input.feature, note: input.note })
+        : setMarketFeature({
+            code: input.code,
+            feature: input.feature,
+            on: input.on,
+            note: input.note,
+          }),
     onSettled: invalidate,
   });
 }

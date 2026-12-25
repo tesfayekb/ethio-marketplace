@@ -383,6 +383,34 @@ it("UFW-44 an unreachable Publish says the draft is unsaved uf:S7s8.8", async ()
   expect(screen.getByTestId("post-review-failed")).toHaveTextContent(en["post.save.unsaved"]);
   state.publish.mockResolvedValue({ ok: true });
 });
+it("RVPC-1 the review names the preferred contact only when it is a channel buyers see uf:S7s8.12", async () => {
+  const kept = values.contactPref;
+  try {
+    values.contactPref = {
+      messages: true,
+      telegram: { show: true, value: "abebe_owner" },
+      preferred: "telegram",
+    };
+    await drawReview();
+    expect(screen.getByTestId("post-review-preferred")).toHaveTextContent(
+      "Best way to reach you: Telegram",
+    );
+    cleanup();
+    values.contactPref = { messages: true, telegram: { show: true, value: "abebe_owner" } };
+    await drawReview();
+    expect(screen.queryByTestId("post-review-preferred")).not.toBeInTheDocument();
+    cleanup();
+    values.contactPref = {
+      messages: true,
+      telegram: { show: false, value: "abebe_owner" },
+      preferred: "telegram",
+    };
+    await drawReview();
+    expect(screen.queryByTestId("post-review-preferred")).not.toBeInTheDocument();
+  } finally {
+    values.contactPref = kept;
+  }
+});
 it("UFW-45 the review screen uses the Amharic catalogue uf:S7s8.11", async () => {
   state.amharic = true;
   try {

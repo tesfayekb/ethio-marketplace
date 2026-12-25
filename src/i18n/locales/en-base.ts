@@ -245,7 +245,15 @@ export const enBase = {
   "adPage.contact.message": "Message seller",
   "adPage.contact.messagesOnly":
     "This seller prefers messages on ethio.com and shows no phone number.",
-  "adPage.contact.messagesSoon": "Messages are not open in this market yet. They open soon.",
+  "adPage.contact.messagesNotOn":
+    "Messaging on ethio.com is not switched on yet. It is coming soon.",
+  "adPage.contact.sellerClosed": "You can't message this seller right now.",
+  "adPage.contact.preferred": "Preferred",
+  "adPage.questions.title": "Questions and answers",
+  "adPage.questions.answer": "Seller's answer",
+  "adPage.questions.more": "Show more questions",
+  "adPage.questions.ask": "Ask seller",
+  "messages.refused.ownListing": "This is your own ad.",
   "adPage.save.add": "Save",
   "adPage.save.remove": "Remove from saved",
   "adPage.save.signIn": "Sign in to save this ad",
@@ -677,6 +685,7 @@ export const enBase = {
   "post.refusal.badLength": "That is too short or too long.",
   "post.refusal.badHandle": "That does not look like a working number or handle.",
   "post.refusal.showNeedsValue": "Fill this in before you show it to buyers.",
+  "post.refusal.preferredNotShown": "Choose a contact that buyers can see.",
   "post.refusal.unknownCountry": "That market is not on record.",
   "post.refusal.countryAlreadyConfirmed":
     "Your home country is already set and cannot change here.",
@@ -684,6 +693,7 @@ export const enBase = {
   "post.who.channel.phone": "Phone number",
   "post.who.channel.phone2": "Second phone number",
   "post.who.channel.telegram": "Telegram",
+  "post.who.channel.messages": "Messages on ethio.com",
   "post.who.channel.whatsapp": "WhatsApp",
   "post.review.noTitle": "No title yet",
   "post.review.noPrice": "No price yet",

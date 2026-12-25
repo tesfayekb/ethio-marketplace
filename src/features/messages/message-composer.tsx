@@ -19,6 +19,11 @@ export type ComposerFailure = Readonly<{ words: string; retry: boolean; step: Re
  * LX1 part 2 — `draft`: a holder of the words outside the composer (the ad page's message sheet),
  * so words typed stay when the composer leaves the screen and comes back, and the holder can read
  * what the box holds. Without it the composer keeps its own words, as before.
+ *
+ * lovable-lx2 part 1 (DEC-672) — the one box also asks a public question and writes a seller's
+ * answer: `under` draws between the box and Send (who sees it, how it will look), `sendLabel`
+ * words the button, and `label` names the box where it holds no message: it is drawn above the box,
+ * which then carries no "Write a message" placeholder.
  */
 export type ComposerDraft = Readonly<{ words: string; onWords: (words: string) => void }>;
 
@@ -29,6 +34,9 @@ export function MessageComposer({
   onSend,
   tools,
   draft,
+  under,
+  label,
+  sendLabel,
 }: {
   sending: boolean;
   enterSends: boolean;
@@ -38,6 +46,12 @@ export function MessageComposer({
   tools?: (put: (words: string) => void) => ReactNode;
   /** LX1 part 2 — the words held outside the composer. */
   draft?: ComposerDraft;
+  /** Drawn between the box and Send. */
+  under?: ReactNode;
+  /** The box's name, where it holds no message. */
+  label?: string;
+  /** The button's words, where it sends no message. */
+  sendLabel?: string;
 }) {
   const { t, tv } = useI18n();
   const id = useId();
@@ -74,8 +88,8 @@ export function MessageComposer({
       <Field
         id={`${id}-words`}
         field="text"
-        label={t("messages.composer.label")}
-        labelHidden
+        label={label ?? t("messages.composer.label")}
+        labelHidden={label === undefined}
         required={true}
         marked={false}
         refusal={null}
@@ -92,13 +106,14 @@ export function MessageComposer({
             {...field}
             data-testid="message-words"
             rows={2}
-            placeholder={t("messages.composer.placeholder")}
+            {...(label === undefined ? { placeholder: t("messages.composer.placeholder") } : {})}
             value={words}
             onChange={(event) => setWords(event.target.value)}
             onKeyDown={onKeyDown}
           />
         )}
       </Field>
+      {under}
       {failure === null ? null : (
         <div
           role="alert"
@@ -129,7 +144,7 @@ export function MessageComposer({
           data-testid="message-send"
           disabled={sending || blank || tooLong}
         >
-          {sending ? t("messages.composer.sending") : t("messages.composer.send")}
+          {sending ? t("messages.composer.sending") : (sendLabel ?? t("messages.composer.send"))}
         </Button>
       </div>
     </form>

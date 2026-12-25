@@ -10,6 +10,8 @@ import { useI18n, type MessageKey } from "@/i18n";
 
 import { CountryDialogAlert } from "./country-dialogs";
 import { useCountryRefusal } from "./country-refusals";
+import { MarketFeatures } from "./market-features";
+import { MarketOpenFeatures } from "./market-open-features";
 import type { CountryRow } from "./countries-service";
 import {
   changedMarketKeys,
@@ -158,6 +160,19 @@ export function CountryMarketPart({
         </ul>
       ) : null}
 
+      {/* lovable-lx2 part 1 (DEC-720) — under the checks, the market's features, one switch each
+          (market-features.tsx); the Open confirm below says which features start with the market
+          and which stay off, with the reason of each. */}
+      {market !== undefined ? (
+        <MarketFeatures
+          code={row.code}
+          country={row.nameEn}
+          features={market.features}
+          writable={!readOnly}
+          guard={guard}
+        />
+      ) : null}
+
       <Field
         id="country-market-entity"
         field="legal_entity"
@@ -209,6 +224,9 @@ export function CountryMarketPart({
                 ))}
               </ul>
             </>
+          ) : null}
+          {confirm === "open" && market !== undefined ? (
+            <MarketOpenFeatures features={market.features} />
           ) : null}
           {confirm === "pause" ? (
             <p className="text-sm">

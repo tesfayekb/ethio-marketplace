@@ -140,6 +140,46 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
     });
   });
 
+  it("NW-14 a question to answer leads to the Seller Centre's Questions view by its own words, and a published answer to the ad by its public id; a fact that is no public id gives no place uf:S22.8", () => {
+    expect(
+      noticeLine({ event: "questions.to_answer", facts: { question: AD, listing: "ab23cd45ef" } }),
+    ).toEqual({
+      key: "notices.event.questionToAnswer",
+      place: {
+        to: "/my-listings/messages",
+        search: { view: "questions" },
+        label: "notices.link.questions",
+      },
+    });
+    expect(noticeLine({ event: "questions.to_answer", facts: {} }).place?.to).toBe(
+      "/my-listings/messages",
+    );
+    expect(
+      noticeLine({ event: "questions.published", facts: { question: AD, listing: "ab23cd45ef" } }),
+    ).toEqual({
+      key: "notices.event.questionPublished",
+      place: { to: "/l/$slug", params: { slug: "ab23cd45ef" }, label: "messages.head.viewAd" },
+    });
+    for (const listing of ["../admin", "AB23CD45EF", "ab23cd45e", "ab23cd45ef/x", ""])
+      expect(noticeLine({ event: "questions.published", facts: { listing } })).toEqual({
+        key: "notices.event.questionPublished",
+      });
+    // An ad's own id (a row whose ad the door names) keeps the owner's link, as before, and no place.
+    expect(noticeLine({ event: "questions.published", facts: { listing: AD } })).toEqual({
+      key: "notices.event.questionPublished",
+      link: adLink,
+    });
+    expect(noticeLine({ event: "questions.published", facts: {} })).toEqual({
+      key: "notices.event.questionPublished",
+    });
+    for (const key of ["notices.link.questions", "messages.head.viewAd"])
+      expect(text(key), key).toBeTruthy();
+    // No other event's row gains a place.
+    for (const event of WORDED_EVENTS)
+      if (!event.startsWith("questions."))
+        expect(noticeLine({ event, facts: { listing: "ab23cd45ef" } }).place).toBeUndefined();
+  });
+
   it("NW-8 every key the reader can answer stands in the English and the Amharic catalogue", () => {
     const keys = new Set<string>([GENERAL_NOTICE, ...Object.values(NOTICE_LABELS)]);
     const facts = [
