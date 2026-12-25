@@ -11,7 +11,7 @@ import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-import { deskAnswer, refused } from "./inbox-fixture";
+import { HELD, deskAnswer, refused } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -115,7 +115,7 @@ async function menu(language = "en") {
 
 beforeEach(() => {
   state.error = null;
-  state.permissions = ["support:answers"];
+  state.permissions = [HELD.answers];
   state.languages = [
     { code: "en", name_en: "English", name_native: "English", rtl: false, sort: 1 },
     { code: "am", name_en: "Amharic", name_native: "Amharic", rtl: false, sort: 2 },
@@ -378,7 +378,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
   });
 
   it("APA-9 a person who may not read the answers gets no list and no read uf:A47.1", () => {
-    state.permissions = ["support:view"];
+    state.permissions = [HELD.supportView];
     draw();
     expect(screen.queryByTestId("inbox-answers-toolbar")).toBeNull();
     expect(screen.queryByRole("button", { name: "New answer" })).toBeNull();

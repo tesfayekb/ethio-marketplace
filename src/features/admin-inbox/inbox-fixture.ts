@@ -1,3 +1,32 @@
+import { permissionsOf, type CallTarget } from "@/features/permissions/use-may-call";
+
+/** The one permission a target asks, read from the manifest: a test never types one (DPM-7). */
+function only(target: CallTarget): string {
+  const [first] = permissionsOf(target) ?? [];
+  if (first === undefined) throw new Error("the target asks no permission");
+  return first;
+}
+
+/** The permissions the Inbox's tests hold, each named by the door (and the row's desk) that asks it. */
+export const HELD = {
+  answers: only({ door: "admin_desk_answers" }),
+  supportView: only({ door: "admin_cases", resource: "support" }),
+  privacyView: only({ door: "admin_cases", resource: "privacy_requests" }),
+  legalView: only({ door: "admin_cases", resource: "legal_requests" }),
+  supportWork: only({ door: "admin_case_take", resource: "support" }),
+  privacyWork: only({ door: "admin_case_take", resource: "privacy_requests" }),
+  conversationsView: only({ door: "admin_conversations" }),
+  conversationsRead: only({ door: "admin_conversation_open" }),
+  conversationsAct: only({ door: "admin_conversation_end" }),
+  auditView: only({ door: "admin_conversation_openings" }),
+  standingView: only({ door: "admin_standing_cases" }),
+  standingDecide: only({ door: "admin_standing_decide" }),
+  screeningView: only({ door: "admin_message_decisions" }),
+  screeningDecide: only({ door: "admin_ai_decision_review", resource: "screening" }),
+  profilesView: only({ door: "admin_get_user" }),
+  panel: only({ door: "admin_case_counts" }),
+} as const;
+
 /**
  * lovable-lx2 part 2a — THE INBOX'S ANSWERS FOR TESTS, key by key as each door builds them
  * (COMPOSED from the doors' own `jsonb_build_object` calls: migrations 20261223230400 (the letter

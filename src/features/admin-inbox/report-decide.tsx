@@ -9,6 +9,7 @@ import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { AudienceChoice, type AudienceOption } from "@/features/messages/audience-choice";
 import { useI18n, type MessageKey } from "@/i18n";
+import { offered } from "@/i18n/read-with-values";
 import { ownValue } from "@/lib/own-key";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
@@ -115,7 +116,7 @@ export function ReportDecide({ found, guard }: { found: ReportDetail; guard: Gua
   const trackName = track === undefined ? (found.track ?? "") : t(track);
   /** A choice's words: the track's name filled in where the sentence names it. */
   const words = (one: Choice, key: MessageKey) =>
-    one.tracked === true ? tv(key, { track: trackName }) : t(key);
+    one.tracked === true ? tv(key, offered({ track: trackName })) : t(key);
   const options: AudienceOption<ReportDecision | "">[] = choices.map((one) => ({
     value: one.decision,
     label: words(one, one.label),

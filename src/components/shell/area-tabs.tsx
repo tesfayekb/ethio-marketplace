@@ -41,13 +41,13 @@ function scrollOpenIntoStrip(strip: HTMLElement, link: HTMLElement): void {
 export function AreaTabs({
   tabs: all,
   active,
-  label,
+  labelKey,
   prefix,
 }: {
   tabs: readonly AreaTab[];
   active: string;
   /** The row's accessible name. */
-  label: MessageKey;
+  labelKey: MessageKey;
   prefix: string;
 }) {
   const { t } = useI18n();
@@ -76,7 +76,7 @@ export function AreaTabs({
   return (
     <>
       {purpose}
-      <nav aria-label={t(label)} data-testid={`${prefix}-tabs`} className="relative min-w-0">
+      <nav aria-label={t(labelKey)} data-testid={`${prefix}-tabs`} className="relative min-w-0">
         <ul ref={stripRef} className="flex min-w-0 flex-nowrap gap-2 overflow-x-auto pb-1">
           {tabs.map((tab) => (
             <li key={tab.id} className="shrink-0">

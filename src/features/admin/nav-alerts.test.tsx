@@ -19,7 +19,7 @@ vi.mock("@/lib/supabase-door", () => ({
 }));
 vi.mock("@/features/auth/mfa/session-level", () => ({ readSessionLevel: () => door.level() }));
 
-import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
+import { doorAsks, doorPermission, permissionOf } from "@/features/permissions/use-may-call";
 import { providerError } from "@/test/provider-errors";
 
 import { useNavAlerts } from "./nav-alerts";
@@ -186,10 +186,13 @@ it("NAV-ALERT-12 without the door's permission the jobs mark asks nothing", asyn
 });
 
 // lovable-lx2 part 2a (decision G) — `casesOverdue`: a request of a desk the caller may see is late.
+// Read from the manifest (DPM-7): a test never types a permission.
+const CASES_ASK = doorAsks("admin_cases");
+const SUPPORT_READS = permissionOf({ door: "admin_cases", resource: "support" }) ?? "";
 const desk = (name: string, overdue: number) => ({ desk: name, open: 3, due_today: 1, overdue });
 
 it("NAV-ALERT-13 the late-requests mark is raised when any desk the door answers has a late request, for a holder of any one desk's reader uf:A43.2", async () => {
-  for (const one of ["support:view", "privacy_requests:view", "legal_requests:view"]) {
+  for (const one of CASES_ASK) {
     door.cases.mockResolvedValue({
       data: [desk("support", 0), desk("legal", 2)],
       error: null,
@@ -204,13 +207,17 @@ it("NAV-ALERT-13 the late-requests mark is raised when any desk the door answers
 
 it("NAV-ALERT-14 no late request is absent, and without a desk's reader the question is not asked uf:A43.2", async () => {
   door.cases.mockResolvedValue({ data: [desk("support", 0)], error: null });
-  const view = render(["support:view"]);
+  const view = render([SUPPORT_READS]);
   await waitFor(() => expect(door.cases).toHaveBeenCalledTimes(1));
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(view.result.current.has("casesOverdue")).toBe(false);
   door.cases.mockClear();
   // The console's own entry, a desk's work permission and another desk's reader ask nothing.
-  const other = render(["admin_panel:access", "support:work", "standing:view"]);
+  const other = render([
+    doorPermission("admin_case_counts"),
+    ...doorAsks("admin_case_take"),
+    ...doorAsks("admin_standing_cases"),
+  ]);
   await new Promise((resolve) => setTimeout(resolve, 20));
   expect(door.cases).not.toHaveBeenCalled();
   expect(other.result.current.has("casesOverdue")).toBe(false);
@@ -218,7 +225,7 @@ it("NAV-ALERT-14 no late request is absent, and without a desk's reader the ques
 
 it("NAV-ALERT-15 a failed read of the desks' counts, or an answer out of shape, is failed: never absent, never raised uf:A43.2", async () => {
   door.cases.mockResolvedValue({ data: null, error: providerError("PGRST000") });
-  const failed = render(["support:view"]);
+  const failed = render([SUPPORT_READS]);
   await waitFor(() =>
     expect(failed.result.current.get("casesOverdue")).toMatchObject({
       state: "failed",
@@ -227,6 +234,6 @@ it("NAV-ALERT-15 a failed read of the desks' counts, or an answer out of shape, 
   );
   failed.unmount();
   door.cases.mockResolvedValue({ data: [{ desk: "support", overdue: "2" }], error: null });
-  const malformed = render(["support:view"]);
+  const malformed = render([SUPPORT_READS]);
   await waitFor(() => expect(malformed.result.current.get("casesOverdue")?.state).toBe("failed"));
 });

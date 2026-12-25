@@ -20,8 +20,8 @@ import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
+import { useLanguageName } from "@/i18n/language-name";
 import { formatDate } from "@/lib/format";
-import { formatLanguageName } from "@/lib/language-names";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { Plus } from "lucide-react";
 
@@ -88,6 +88,7 @@ function AnswersBody({
   setAsk: (next: AnswerAsk | null) => void;
 }) {
   const { t, language, publicLanguages } = useI18n();
+  const languageName = useLanguageName();
   const client = useQueryClient();
   const { mayCall } = useMayCall();
   const maySet = mayCall({ door: "admin_desk_answer_set" });
@@ -151,7 +152,7 @@ function AnswersBody({
       header: t("admin.inbox.support.col.language"),
       priority: "primary",
       size: "short",
-      cell: (row) => formatLanguageName(row.language, language),
+      cell: (row) => languageName(row.language),
     },
     {
       key: "answer",

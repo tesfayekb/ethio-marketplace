@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState } from "react";
 
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { Field } from "@/components/forms/field";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Button } from "@/components/ui/button";
@@ -197,10 +198,12 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
         </Button>
       </div>
       {staff.isError ? (
-        <ActionMessage
-          tone="error"
+        <FailureNotice
+          error={staff.error}
           testid="inbox-case-staff-failed"
-          text={t("admin.inbox.case.staffRead")}
+          size="line"
+          subject={t("admin.inbox.case.staffRead")}
+          onRetry={() => void staff.refetch()}
         />
       ) : null}
       {mayAnswer ? null : (

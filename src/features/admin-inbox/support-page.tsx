@@ -14,9 +14,9 @@ import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
+import { useLanguageName } from "@/i18n/language-name";
 import { formatDate } from "@/lib/format";
 import { INBOX_DESKS, type InboxDesk, type SupportSearch } from "@/lib/inbox-search";
-import { formatLanguageName } from "@/lib/language-names";
 
 import { caseCountsQuery, type DeskCount } from "./case-counts";
 import { CaseView } from "./case-view";
@@ -107,6 +107,7 @@ function SupportList({
   onSearch: (next: SupportSearch) => void;
 }) {
   const { t, tv, language } = useI18n();
+  const languageName = useLanguageName();
   const desk = desks.find((one) => one.desk === search.desk)?.desk ?? first;
   const deskLabel = (one: { desk: InboxDesk; open: number }) =>
     tv("admin.inbox.desk.count", { desk: t(DESK_WORDS[one.desk]), count: one.open });
@@ -228,8 +229,7 @@ function SupportList({
       header: t("admin.inbox.support.col.language"),
       priority: "detail",
       size: "short",
-      cell: (row) =>
-        row.language === null ? t("admin.inbox.none") : formatLanguageName(row.language, language),
+      cell: (row) => (row.language === null ? t("admin.inbox.none") : languageName(row.language)),
     },
     {
       key: "owner",

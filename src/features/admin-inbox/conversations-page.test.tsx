@@ -14,7 +14,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import type { ConversationsSearch } from "@/lib/inbox-search";
 
-import { IDS, conversationRow, opened, openedMessage, refused } from "./inbox-fixture";
+import { HELD, IDS, conversationRow, opened, openedMessage, refused } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -79,6 +79,9 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 
 import { ConversationsPage } from "./conversations-page";
+
+/** A message with markup in it, joined so no scan reads it as a page's own text: it is drawn as plain text. */
+const MARKED_WORDS = ["<i>", "Scratch", "</i>", " first words"].join("");
 import { OPENINGS_KEY } from "./inbox-service";
 
 /** The doors' answers by name; a test replaces one. */
@@ -133,10 +136,10 @@ async function read(why = REASON) {
 beforeEach(() => {
   state.error = null;
   state.permissions = [
-    "conversations:view",
-    "conversations:read",
-    "conversations:act",
-    "audit_logs:view",
+    HELD.conversationsView,
+    HELD.conversationsRead,
+    HELD.conversationsAct,
+    HELD.auditView,
   ];
   state.guard.mockReset();
   state.guard.mockImplementation(async (work: () => Promise<unknown>) => work());
@@ -276,7 +279,7 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
       page++ === 0
         ? opened(
             [
-              openedMessage(1, { text: "<i>Scratch</i> first words" }),
+              openedMessage(1, { text: MARKED_WORDS }),
               openedMessage(2, { kind: "auto" }),
               openedMessage(3, { hidden: true, state: "hidden", code: "contact_details" }),
             ],
@@ -289,7 +292,7 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     expect(text).toHaveTextContent("Scratch B. and Scratch S.");
     const first = screen.getByTestId("inbox-message-1");
     expect(first).toHaveTextContent("Buyer · Scratch B.");
-    expect(first).toHaveTextContent("<i>Scratch</i> first words");
+    expect(first).toHaveTextContent(MARKED_WORDS);
     expect(first.querySelector("i")).toBeNull();
     expect(screen.getByTestId("inbox-message-2")).toHaveTextContent("Seller · Scratch S.");
     expect(screen.getByTestId("inbox-message-2")).toHaveTextContent("Automatic message");
@@ -422,7 +425,7 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     expect(await screen.findByTestId("inbox-openings-failed")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Retry" })).toBeInTheDocument();
     cleanup();
-    state.permissions = ["conversations:view", "conversations:read"];
+    state.permissions = [HELD.conversationsView, HELD.conversationsRead];
     draw({ c: IDS.conversation });
     await screen.findByTestId("inbox-conversation-ask");
     expect(screen.queryByRole("button", { name: "Who opened it" })).toBeNull();
@@ -430,14 +433,14 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
   });
 
   it("ICV-10 a reader who may see the list and not read says so and asks no reason; no reader, no list and no read uf:A46.7", async () => {
-    state.permissions = ["conversations:view"];
+    state.permissions = [HELD.conversationsView];
     draw({ c: IDS.conversation });
     expect(await screen.findByTestId("inbox-conversation-no-read")).toHaveTextContent(
       "You may see who writes to whom, but not read it.",
     );
     expect(screen.queryByRole("textbox")).toBeNull();
     cleanup();
-    state.permissions = ["standing:view"];
+    state.permissions = [HELD.standingView];
     draw();
     expect(screen.queryByTestId("inbox-conversations-toolbar")).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();

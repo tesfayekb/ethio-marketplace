@@ -12,9 +12,9 @@ import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
+import { useLanguageName } from "@/i18n/language-name";
 import { formatDate } from "@/lib/format";
 import type { DecisionsSearch } from "@/lib/inbox-search";
-import { formatLanguageName } from "@/lib/language-names";
 import { ownValue } from "@/lib/own-key";
 
 import { useDecisionFilters } from "./decision-filters";
@@ -45,6 +45,7 @@ export function DecisionsMessages({
   guard: GuardFn;
 }) {
   const { t, tv, language } = useI18n();
+  const languageName = useLanguageName();
   const { mayCall } = useMayCall();
   const mayReview = mayCall({ door: "admin_ai_decision_review", resource: "screening" });
   const mayRead = mayCall({ door: "admin_conversation_open" });
@@ -89,7 +90,7 @@ export function DecisionsMessages({
       header: t("admin.inbox.support.col.language"),
       priority: "secondary",
       size: "short",
-      cell: (row) => (row.language === null ? none : formatLanguageName(row.language, language)),
+      cell: (row) => (row.language === null ? none : languageName(row.language)),
     },
     {
       key: "at",

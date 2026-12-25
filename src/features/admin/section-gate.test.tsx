@@ -27,12 +27,17 @@ it("MOS-1 a viewer may open a section exactly when they hold a permission its pa
 });
 
 it("MOS-3 each letter desk's reader alone opens Support, and no other permission does uf:A43.1", () => {
-  for (const one of ["support:view", "privacy_requests:view", "legal_requests:view"]) {
-    expect(doorAsks("admin_cases")).toContain(one);
-    expect(sectionGate([one])("inbox"), one).toBe(true);
-  }
+  // Read from the manifest (DPM-7): the list of the row-resource door, one entry for each desk.
   expect(doorAsks("admin_cases")).toHaveLength(3);
-  expect(sectionGate(["standing:view", "support:work", "admin_panel:access"])("inbox")).toBe(false);
+  for (const one of doorAsks("admin_cases")) expect(sectionGate([one])("inbox"), one).toBe(true);
+  // Another desk's reader, a letter desk's work permission and the console's own entry do not.
+  expect(
+    sectionGate([
+      ...doorAsks("admin_standing_cases"),
+      ...doorAsks("admin_case_take"),
+      ...doorAsks("admin_case_counts"),
+    ])("inbox"),
+  ).toBe(false);
 });
 
 it("MOS-2 the admin shell's carrier answers it, and the menu's list is the sections it allows", () => {

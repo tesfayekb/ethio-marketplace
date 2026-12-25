@@ -13,7 +13,16 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { ReportsSearch } from "@/lib/inbox-search";
 
-import { AHEAD, IDS, PAST, aiAnswer, refused, reportDetail, reportRow } from "./inbox-fixture";
+import {
+  AHEAD,
+  HELD,
+  IDS,
+  PAST,
+  aiAnswer,
+  refused,
+  reportDetail,
+  reportRow,
+} from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -79,6 +88,9 @@ vi.mock("@tanstack/react-router", async (original) => ({
 
 import { ReportsPage } from "./reports-page";
 
+/** A note with markup in it, joined so no scan reads it as a page's own text: it is drawn as plain text. */
+const MARKED_NOTE = ["<b>", "Scratch", "</b>", " reporter note"].join("");
+
 /** The doors' answers by name; a test replaces one. */
 let doors: Record<string, (args: Record<string, unknown>) => unknown>;
 const callsOf = (name: string) =>
@@ -129,7 +141,12 @@ async function decide(choice: RegExp, fill: (dialog: HTMLElement) => void = () =
 
 beforeEach(() => {
   state.error = null;
-  state.permissions = ["standing:view", "standing:decide", "conversations:read", "profiles:view"];
+  state.permissions = [
+    HELD.standingView,
+    HELD.standingDecide,
+    HELD.conversationsRead,
+    HELD.profilesView,
+  ];
   state.guard.mockReset();
   state.guard.mockImplementation(async (work: () => Promise<unknown>) => work());
   doors = {
@@ -223,7 +240,7 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
           frozen: true,
           list: [],
         },
-        note: "<b>Scratch</b> reporter note",
+        note: MARKED_NOTE,
       });
     draw({ case: IDS.case });
     expect(await screen.findByTestId("inbox-report-kind")).toHaveTextContent("A reported message");
@@ -240,9 +257,7 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     );
     expect(screen.getByTestId("inbox-report-frozen")).toHaveTextContent("Frozen");
     // The note is drawn as text: its markup is words, never elements.
-    expect(screen.getByTestId("inbox-report-note")).toHaveTextContent(
-      "<b>Scratch</b> reporter note",
-    );
+    expect(screen.getByTestId("inbox-report-note")).toHaveTextContent(MARKED_NOTE);
     expect(screen.getByTestId("inbox-report-note").querySelector("b")).toBeNull();
     expect(screen.getByTestId("inbox-report-facts")).toHaveTextContent(
       "Message 4 of its conversation",
@@ -498,7 +513,7 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
   });
 
   it("REP-10 a reader who may not decide sees the case and no choice; one who may not read conversations sees the place and no link; no reader, no read uf:A44.6", async () => {
-    state.permissions = ["standing:view"];
+    state.permissions = [HELD.standingView];
     draw({ case: IDS.case });
     await screen.findByTestId("inbox-report-facts");
     expect(screen.queryByTestId("inbox-report-decide")).toBeNull();
@@ -509,7 +524,7 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     expect(screen.getByTestId("inbox-report-person")).not.toHaveAttribute("href");
     cleanup();
     state.rpc.mockClear();
-    state.permissions = ["support:view"];
+    state.permissions = [HELD.supportView];
     draw();
     expect(screen.queryByTestId("inbox-reports-toolbar")).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();

@@ -87,7 +87,9 @@ type SafetyTabId = (typeof TABS)[number]["id"];
  * lovable-lx2 part 2a) with this area's pages, its ids and its look as before.
  */
 export function SafetyTabs({ active }: { active: SafetyTabId }) {
-  return <AreaTabs tabs={TABS} active={active} label="admin.safety.tabs.label" prefix="safety" />;
+  return (
+    <AreaTabs tabs={TABS} active={active} labelKey="admin.safety.tabs.label" prefix="safety" />
+  );
 }
 
 export default SafetyTabs;

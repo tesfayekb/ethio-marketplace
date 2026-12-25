@@ -13,7 +13,17 @@ import type { SupportSearch } from "@/lib/inbox-search";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-import { AHEAD, IDS, PAST, caseDetail, caseRow, counts, letter, refused } from "./inbox-fixture";
+import {
+  AHEAD,
+  HELD,
+  IDS,
+  PAST,
+  caseDetail,
+  caseRow,
+  counts,
+  letter,
+  refused,
+} from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -78,8 +88,8 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 import { SupportPage } from "./support-page";
 
-const VIEW = ["support:view", "privacy_requests:view", "legal_requests:view"];
-const WORK = ["support:work"];
+const VIEW = [HELD.supportView, HELD.privacyView, HELD.legalView];
+const WORK = [HELD.supportWork];
 
 /** The doors' answers by name; a test replaces one. */
 let doors: Record<string, (args: Record<string, unknown>) => unknown>;
@@ -119,7 +129,7 @@ const type = (box: HTMLElement, words: string) =>
 
 beforeEach(() => {
   state.error = null;
-  state.permissions = [...VIEW, ...WORK, "profiles:view"];
+  state.permissions = [...VIEW, ...WORK, HELD.profilesView];
   state.guard.mockReset();
   state.guard.mockImplementation(async (work: () => Promise<unknown>) => work());
   doors = {
@@ -484,7 +494,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
 
     doors["admin_case"] = () => caseDetail();
     // Privacy's worker is no worker of the support desk: the row's desk names the resource.
-    state.permissions = [...VIEW, "privacy_requests:work"];
+    state.permissions = [...VIEW, HELD.privacyWork];
     draw({ case: IDS.case });
     await screen.findByTestId("inbox-case-letters");
     expect(screen.queryByTestId("inbox-case-acts")).toBeNull();
@@ -511,7 +521,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
   });
 
   it("SUP-14 a person with no desk's reader gets no list and no read; a failed permission read is said as a failure uf:A43.10", async () => {
-    state.permissions = ["standing:view"];
+    state.permissions = [HELD.standingView];
     state.error = new Error("failed to fetch");
     draw();
     expect(await screen.findByTestId("inbox-permissions-error")).toBeInTheDocument();

@@ -54,7 +54,7 @@ export type InboxTabId = (typeof INBOX_TABS)[number]["id"];
 
 export function InboxTabs({ active }: { active: InboxTabId }) {
   return (
-    <AreaTabs tabs={INBOX_TABS} active={active} label="admin.inbox.tabs.label" prefix="inbox" />
+    <AreaTabs tabs={INBOX_TABS} active={active} labelKey="admin.inbox.tabs.label" prefix="inbox" />
   );
 }
 

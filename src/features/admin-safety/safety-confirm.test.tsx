@@ -140,7 +140,9 @@ describe("SAF-C the reason-and-confirm piece", () => {
     const red = await screen.findByRole("alertdialog");
     expect(red.querySelector("[data-tone]")).toHaveAttribute("data-tone", "danger");
     expect(
-      screen.getByRole("textbox", { name: new RegExp(word("admin.safety.confirm.reason")) }),
+      screen.getByRole("textbox", {
+        name: (name) => name.includes(word("admin.safety.confirm.reason")),
+      }),
     ).toBeInTheDocument();
   });
 });

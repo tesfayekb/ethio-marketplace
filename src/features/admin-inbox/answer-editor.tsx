@@ -16,7 +16,7 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
-import { formatLanguageName } from "@/lib/language-names";
+import { useLanguageName } from "@/i18n/language-name";
 
 import { answerKey } from "./answer-key";
 import { ANSWER_REFUSALS, INBOX_LIMITS } from "./inbox-refusals";
@@ -61,6 +61,7 @@ export function AnswerEditor({
   onSave: (input: AnswerInput) => void;
 }) {
   const { t, language } = useI18n();
+  const languageName = useLanguageName();
   const id = useId();
   const stored = ask.mode === "change" ? ask.answer : null;
   const [question, setQuestion] = useState(stored?.question ?? "");
@@ -119,7 +120,7 @@ export function AnswerEditor({
                   >
                     {ask.languages.map((code) => (
                       <option key={code} value={code}>
-                        {formatLanguageName(code, language)}
+                        {languageName(code)}
                       </option>
                     ))}
                   </NativeSelect>
@@ -128,7 +129,7 @@ export function AnswerEditor({
                     {...control}
                     data-testid="inbox-answer-language"
                     readOnly
-                    value={formatLanguageName(answerLanguage, language)}
+                    value={languageName(answerLanguage)}
                   />
                 )
               }

@@ -248,7 +248,7 @@ describe("one person's page (UF-2)", () => {
     expect(screen.queryByTestId("translator-card-stub")).toBeNull();
   });
 
-  it("UFA-93 the link to this person's conversations shows with the list's door and not without uf:A4.16", async () => {
+  it("UFA-94 the link to this person's conversations shows with the list's door and not without uf:A4.16", async () => {
     mocks.user.mockResolvedValue(person({ accountStatus: "active" }));
     draw();
     const link = await screen.findByTestId("user-conversations-link");

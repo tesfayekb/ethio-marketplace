@@ -13,7 +13,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { DecisionsSearch } from "@/lib/inbox-search";
 
-import { IDS, accountDecision, messageDecision, refused } from "./inbox-fixture";
+import { HELD, IDS, accountDecision, messageDecision, refused } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -121,11 +121,11 @@ async function menu(id: string = IDS.decision) {
 const choose = async (name: string) =>
   fireEvent.click(await screen.findByRole("menuitem", { name }));
 
-const ALL = ["standing:view", "standing:decide", "screening:view", "screening:decide"];
+const ALL = [HELD.standingView, HELD.standingDecide, HELD.screeningView, HELD.screeningDecide];
 
 beforeEach(() => {
   state.error = null;
-  state.permissions = [...ALL, "conversations:read", "profiles:view"];
+  state.permissions = [...ALL, HELD.conversationsRead, HELD.profilesView];
   state.guard.mockReset();
   state.guard.mockImplementation(async (work: () => Promise<unknown>) => work());
   doors = {
@@ -190,7 +190,7 @@ describe("AI decisions: what the AI decided by itself (lovable-lx2 part 2a)", ()
   });
 
   it("IAD-2 the Messages view is drawn only for a person its door admits; an address that names it falls to People uf:A45.1", async () => {
-    state.permissions = ["standing:view", "standing:decide"];
+    state.permissions = [HELD.standingView, HELD.standingDecide];
     draw({ view: "messages" });
     await rowText();
     expect(
@@ -416,7 +416,7 @@ describe("AI decisions: what the AI decided by itself (lovable-lx2 part 2a)", ()
   });
 
   it("IAD-10 a reader who may not decide sees the rows and no act: standing's decider acts on People alone, screening's on Messages alone; empty and failed lists uf:A45.4 uf:A45.1", async () => {
-    state.permissions = ["standing:view", "screening:view", "screening:decide"];
+    state.permissions = [HELD.standingView, HELD.screeningView, HELD.screeningDecide];
     draw();
     await rowText();
     expect(screen.queryByTestId(`inbox-decision-actions-${IDS.decision}-more`)).toBeNull();

@@ -26,6 +26,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
   ),
 }));
 
+import { HELD } from "./inbox-fixture";
 import { INBOX_TABS, InboxTabs } from "./inbox-tabs";
 
 /** Every permission any page of the area asks. */
@@ -97,7 +98,7 @@ describe("the staff Inbox's own navigation (lovable-lx2 part 2a)", () => {
     for (const tab of INBOX_TABS)
       for (const one of doorAsks(tab.door)) {
         // The page's own permission beside one other page's, so a row is drawn.
-        const second = tab.id === "answers" ? "conversations:view" : "support:answers";
+        const second = tab.id === "answers" ? HELD.conversationsView : HELD.answers;
         state.permissions = [one, second];
         render(<InboxTabs active={tab.id} />);
         const drawn = within(screen.getByTestId("inbox-tabs"))
@@ -113,18 +114,13 @@ describe("the staff Inbox's own navigation (lovable-lx2 part 2a)", () => {
         );
         cleanup();
       }
-    state.permissions = [
-      "support:work",
-      "admin_panel:access",
-      "conversations:view",
-      "support:answers",
-    ];
+    state.permissions = [HELD.supportWork, HELD.panel, HELD.conversationsView, HELD.answers];
     render(<InboxTabs active="conversations" />);
     expect(screen.queryByTestId("inbox-tab-support")).toBeNull();
   });
 
   it("IBT-4 one available page draws no row and still says what the page is for uf:A43.1", () => {
-    state.permissions = ["conversations:view"];
+    state.permissions = [HELD.conversationsView];
     render(<InboxTabs active="conversations" />);
     expect(screen.queryByTestId("inbox-tabs")).toBeNull();
     expect(screen.getByTestId("inbox-purpose")).toHaveTextContent(
