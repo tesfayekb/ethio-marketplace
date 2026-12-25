@@ -352,7 +352,8 @@ four are added:
   `changed` (the request's English is not the database's), `person` (a person wrote it and `again.person` is false; an
   interface text is a person's when no machine wrote it since and its status is `edited`, or its origin is `manual`, or its
   history holds a `save` — the first save of a key with no row writes no revision, so the history alone misses it; a text a
-  sync shipped and nobody touched is not a person's), `approvalOff` (it is approved and the approval is off or was opened
+  sync shipped and nobody touched is not a person's; one case leaves no mark and reads as not a person's: that first save,
+  approved and then re-marked by a sync, never saved again), `approvalOff` (it is approved and the approval is off or was opened
   under other stamps than the pair in use: a new text would leave the site). The history is read by keyset to its end. A
   press with nothing to take spends nothing and asks no model.
 - **Its own dial**, `machineTranslateAgain` (120 presses an hour): 120 × 100 is the writers' hourly 12,000 (DMT-4).

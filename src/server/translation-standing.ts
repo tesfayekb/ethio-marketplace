@@ -117,9 +117,10 @@ async function readTexts(
       source,
       value: row.value,
       status: row.status,
-      // A person's save leaves the status `edited`. The first save of a key with no row writes no
-      // revision, and an approval writes none either: that row keeps the origin `manual` until a
-      // sync. A save that a later sync re-marked is found in the history.
+      // Three marks, because none is whole. A save leaves the status `edited` until an approval. The
+      // first save of a key with no row writes no revision, and leaves the origin `manual` until a
+      // sync. Any later save is in the history. A first save that was then approved and synced, and
+      // never saved again, leaves none of the three: only a revision written with the row would.
       person:
         row.value !== null &&
         !row.machine &&
