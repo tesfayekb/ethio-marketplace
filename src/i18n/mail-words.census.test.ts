@@ -16,6 +16,17 @@ import { enMail } from "./locales/en-mail";
  */
 const LETTERS = ["case.confirm", "case.reply"] as const;
 const FRAME = ["mail.open", "mail.footer.why", "mail.footer.off"] as const;
+/** The Telegram bot's five answers and a channel post's three words (cursor-stage3-x3, ruling 6). */
+const OUTSIDE = [
+  "mail.bot.linked",
+  "mail.bot.start",
+  "mail.bot.dead_code",
+  "mail.bot.stopped",
+  "mail.bot.other",
+  "mail.channel.see",
+  "mail.channel.sold",
+  "mail.channel.gone",
+] as const;
 const SUBJECT_MAX = 60;
 
 /** The facts an event's mail may name as a slot `{name}`; none in this part. */
@@ -27,13 +38,14 @@ const eventOf = (key: string): string =>
   key.replace(/^mail\./, "").replace(/\.(subject|body)$/, "");
 
 describe("the mails' words (lovable-lx2 part 2b, item 11)", () => {
-  it("MWC-1 every notice event and both letters of the Contact road have a subject and a body, and the frame its three words: no key more, none less", () => {
+  it("MWC-1 every notice event and both letters of the Contact road have a subject and a body, the frame its three words, and the bot and channels their eight: no key more, none less", () => {
     const wanted = [
       ...[...NOTICE_EVENTS, ...LETTERS].flatMap((event) => [
         `mail.${event}.subject`,
         `mail.${event}.body`,
       ]),
       ...FRAME,
+      ...OUTSIDE,
     ];
     expect(Object.keys(WORDS).sort()).toEqual(wanted.slice().sort());
     for (const key of wanted) expect((WORDS[key] ?? "").trim(), key).not.toBe("");

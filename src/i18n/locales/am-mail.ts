@@ -70,4 +70,13 @@ export const amMail: { [K in keyof typeof enMail]: string } = {
   "mail.standing.paused.body": "መለያዎ ለጊዜው ታግዷል። ምክንያቱን ለማየትና ይግባኝ ለማለት አካውንትዎን ይክፈቱ።",
   "mail.standing.strike.subject": "የለጠፉት ነገር ደንቦቹን ጥሷል",
   "mail.standing.strike.body": "የለጠፉት ነገር ደንቦቻችንን ጥሷል። የሆነውን ለማየት አካውንትዎን ይክፈቱ።",
+  "mail.bot.linked": "ተገናኝቷል። በ ethio.com ላይ የሚጠብቅዎ ነገር ሲኖር እዚህ እንነግርዎታለን። ለማቆም /stop ብለው ይላኩ",
+  "mail.bot.start": "ማሳወቂያዎችዎን እዚህ ለማግኘት ethio.com ላይ የማሳወቂያ ቅንብሮችዎን ይክፈቱና ቴሌግራምን እዚያ ያገናኙ።",
+  "mail.bot.dead_code":
+    "ይህ ማገናኛ ከእንግዲህ አይሠራም። ethio.com ላይ የማሳወቂያ ቅንብሮችዎን ይክፈቱና ቴሌግራምን እንደገና ያገናኙ።",
+  "mail.bot.stopped": "ቆሟል። ከእንግዲህ እዚህ አንጽፍልዎትም።",
+  "mail.bot.other": "እዚህ የሚላኩ መልእክቶችን የሚያነብ ሰው የለም። በ ethio.com/contact ይጻፉልን",
+  "mail.channel.see": "ማስታወቂያውን ይመልከቱ",
+  "mail.channel.sold": "ተሽጧል",
+  "mail.channel.gone": "ከእንግዲህ የለም",
 };
