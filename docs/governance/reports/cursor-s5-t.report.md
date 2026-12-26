@@ -9,8 +9,8 @@ The brief has steps, no parts.
 
 - Brief steps 0 to 2: done. Step 3: done; FNB-5 was red by what the screen did, so the turn stopped (`cursor-s5-t.stop-1.md`).
 - Ruling 1, step 1 (ruling saved), step 2 (patch applied by `git apply`, one commit), step 3 (`db:proof`), step 5 (unit tests, `checks`, review): done.
-- Ruling 1, step 4 (browser tests): **not run before the push.** The harness's preflight answered `STAGING BEHIND: apply 20261226110000_4e8b1c57-9d02-4f6a-8a3e-c1f25d706b98.sql to ethio-staging before E2E can pass`. It runs once staging holds the file.
-- Ruling 1, steps 6 to 8: this report is committed before the push and completed after CI.
+- Ruling 1, step 4 (browser tests): done, **after the push, not before it.** Before the push the harness's preflight answered `STAGING BEHIND: apply 20261226110000_4e8b1c57-9d02-4f6a-8a3e-c1f25d706b98.sql to ethio-staging before E2E can pass`; once CI's staging preflight passed, the tests ran and passed.
+- Ruling 1, steps 6 to 8: done. The review line's one MAJOR (browser tests of this tree not yet run) was closed by those runs; the line stands as written when the tree was reviewed.
 
 ## 2. Files changed
 
@@ -80,7 +80,9 @@ First download (`node scripts/check-bundle-size.mjs`, built with `find-address.t
 - `bun run checks`: `checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1043s`; its typecheck and lint pass. Fast line: `checks (fast): 29 PASS · 0 FAIL · 956s`.
 - NOT RUN (29): six dependency installs; actionlint and gitleaks (linux binaries); five GitHub-only scope, guard-ran and red-law steps; four staging preflight steps; six merged-report steps; four promote steps; two SARIF upload steps.
 - Browser, before ruling 1 (tree `a32929c22`): 40 passed, 2 failed (FNB-5, both projects).
-- Browser, after ruling 1: both commands stopped in global setup (`STAGING BEHIND`); no test ran.
+- Browser, after ruling 1, before the push: both commands stopped in global setup (`STAGING BEHIND`); no test ran.
+- Browser, after the apply (tree `edafc69a`, both projects): FNB-2, FNB-5, FNB-6 and FXB-1 by `--grep`: `Running 8 tests` … `8 passed`; `find-bar.spec.ts`, `exchange-rates.spec.ts` and `find.spec.ts` whole: `Running 46 tests` … `46 passed`. `[ssr-error]` lines in both logs: 0.
+- CI, run 51904091976: `lanes finished=20/20; passed=3504; failed=0; flaky=0; skipped=507`.
 - J-audit: as in stop 1; the added lines write no real row and add no wait.
 
 ## 6. K2 — siblings that bypass the mechanism
@@ -128,11 +130,12 @@ The base's CI, `ci-status.md`:
 
 This branch, run 51893276572 on `d00cafcc4` (draft): every job that ran passed; the browser lanes and the page-size budget were skipped.
 
-The run of the ruled push: not finished when this was committed.
+The ruled push, run 51904091976 on `52abe7af9` (code tree of `4a8597acc`), ready for review: **SUCCESS**; the browser lanes, the repeat lane and the page-size budget ran. No red, no re-run. Its budget, on the merge with `dev`: entry JS 219.5 of 220 KiB, `/` 243.8 of 245, `Bundle budget OK.`
+
+`gh pr ready 266` itself started run 51904088922 on the old head `d00cafcc4`; the push that followed at once replaced it.
 
 ## 12. Limits
 
-- The browser tests of ruling 1's change have not run at this commit.
 - The rates reader that cannot be downloaded (the second half of row S2.35) stays with component test APX-7.
 - The test database holds no real rate, so APW-1 adds one for the market's currency to the route's own answer in the browser.
 - The Feed bench was not run by me; its bars are the supervisor's and CI's to judge.
