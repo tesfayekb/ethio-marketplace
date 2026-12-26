@@ -37,6 +37,7 @@ export const ASK_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "listing_question_ask" | "listing_questions";
   unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
     acceptanceRequired: "read by name before the family: the sheet goes to the acceptance screen with it, as a message does";
     unknownDial: "met only when the messaging dials' site row is missing from the dials list, a configuration fault the failure notice words as a server failure";
   };
@@ -69,6 +70,7 @@ export const ANSWER_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "listing_question_answer" | "my_listing_questions";
   unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
     acceptanceRequired: "read by name before the family: the list goes to the acceptance screen with it, as a message does";
   };
 }>;

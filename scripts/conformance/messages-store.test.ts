@@ -46,6 +46,8 @@ import {
   VERDICT_REMOVER,
 } from "./messages-ladder";
 import {
+  ERASE_FUNCTION,
+  eraserFindings,
   AD_ONLY_FUNCTIONS,
   autoMarkFindings,
   builtKindsOf,
@@ -208,6 +210,35 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
       expect(insertsOf("INSERT INTO public.conversation_parties (a) VALUES (1)")).toEqual([]);
       // an update of the table is not an insert (CF-MSG-2 judges it)
       expect(insertsOf("UPDATE public.messages SET state = 'delivered'")).toEqual([]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-MSG-17 only conversations_erase_core deletes from messages and conversations",
+    () => {
+      const real = realCatalogue();
+      const eraser = [...real.functions.values()].find((entry) => entry.name === ERASE_FUNCTION);
+      // not vacuous: the eraser is there, deletes, and no browser role runs it
+      expect(writesOf(eraser?.body ?? "")).toContain("conversations");
+      expect(eraser && callableBy(eraser, "authenticated")).toBe(false);
+      expect(eraserFindings(real)).toEqual([]);
+
+      // planted: a second eraser is named; the eraser itself, an update and a commented delete are not
+      const DELETE = "  DELETE FROM public.conversations c WHERE c.id = p_id;";
+      expect(
+        eraserFindings(
+          planted(
+            fn("conversations_tidy", "p_id uuid", DELETE, "service"),
+            fn("messages_tidy", "p_id uuid", "  delete from messages where id = p_id;", "none"),
+            fn(ERASE_FUNCTION, "p_id uuid", DELETE, "service"),
+            fn("conversation_note", "p_id uuid", `  --${DELETE}\n  RETURN NULL;`, "service"),
+          ),
+        ).map((finding) => finding.what),
+      ).toEqual([
+        "conversations_tidy deletes from conversations; only conversations_erase_core may",
+        "messages_tidy deletes from messages; only conversations_erase_core may",
+      ]);
     },
     TREE_SCAN_MS,
   );

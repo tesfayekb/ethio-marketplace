@@ -27,4 +27,5 @@ shop_member_role_set | delegates: shop_gate compares the shop's owner and its me
 shop_state_set | delegates: shop_gate compares the shop's owner and its members with the person the door gives it (v_ctx.uid) (cursor-stage3-x2) | DEC-471
 sold_cutoff | public: a date computed from a setting; no row | DEC-471
 suggest_seller_aliases | public: alias suggestions from the category name and the caller's words; no person's row | DEC-471
+telegram_unlink | delegates: telegram_link_drop deletes the link, the codes and the queued rows whose user_id is the person the door gives it (v_ctx.uid) (cursor-stage3-x3) | DEC-471
 translation_scope_ok_read | public: a pure check of the caller's translator scope | DEC-471

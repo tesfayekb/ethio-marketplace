@@ -105,6 +105,16 @@ export const POOL_EXEMPT_TABLES = {
     "EXEMPT — rows cascade with the shop, and the people they name go null with the account; a shop's activity is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
   join_codes:
     "EXEMPT — user_id row cascades with the account; a join code is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x2)",
+  telegram_links:
+    "EXEMPT — user_id row cascades with the account; a link is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x3)",
+  telegram_codes:
+    "EXEMPT — user_id row cascades with the account; a code is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x3)",
+  channel_objections:
+    "EXEMPT — person_id row cascades with the account and set_by goes null with it; an objection is proven on scratch accounts, never a pooled one, so no lease inherits one (cursor-stage3-x3)",
+  record_holds:
+    "EXEMPT — set_by and released_by are attribution; a hold is proven on scratch rows, never a pooled account, so no lease inherits one (cursor-stage3-x3)",
+  erasure_queue:
+    "EXEMPT — person_id rows cascade with the account; the queue is proven on scratch accounts, never a pooled one, so no lease inherits a row (cursor-stage3-x3)",
   entity_translations: "updated_by / approved_by are attribution",
   fx_hand_rates:
     "EXEMPT — attribution: a hand rate stays when its setter's account is reset (cursor-s5-a)",

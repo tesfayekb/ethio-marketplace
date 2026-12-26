@@ -181,6 +181,9 @@ export const APPEAL_REFUSALS = {
   generic: {
     unknownDial: "met only when the appeal dial is missing from the dials list, a configuration fault the box words as not sent";
   };
+  unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
+  };
 }>;
 
 /** The appeal's next step after a refusal: read the result again, edit the ad, or mend the box. */

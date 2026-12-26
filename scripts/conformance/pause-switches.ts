@@ -22,12 +22,14 @@ import { walkFiles } from "./kit";
  * listing's status (`screeningWriters`, found by the census itself) beside `renew_listing`, which puts
  * an ad live without review (cursor bundle C2b, Part G: INC-1395, INC-1396, INC-1397). The messages
  * switch stops every person-to-person text: the store and the two question doors (cursor-stage3-x1,
- * contract 7).
+ * contract 7). The channel posts switch stops every call to a channel of ours (cursor-stage3-x3, contract 5):
+ * the one claim the posting job asks before each call answers nothing while it is on.
  */
 export const GOVERNED: Readonly<Record<string, readonly string[]>> = {
   posting: ["publish_listing", "edit_my_listing", "renew_listing"],
   reveals: ["reveal_listing_contact"],
   messages: ["message_store", "listing_question_ask", "listing_question_answer"],
+  channel_posts: ["channel_posts_claim"],
 };
 
 /**
@@ -37,6 +39,12 @@ export const GOVERNED: Readonly<Record<string, readonly string[]>> = {
  */
 export const MESSAGES_SWITCH = "messages";
 export const MESSAGE_GATE = "message_gate";
+
+/**
+ * The switch the channel posts' claim governs (cursor-stage3-x3). The claim is no door of the shell:
+ * the job alone runs it, and a paused claim answers no row, so nothing is called.
+ */
+export const CHANNEL_SWITCH = "channel_posts";
 
 /** The switch Auth's hook reads, and the one function that hook slot holds. */
 export const SIGNUPS_SWITCH = "signups";
@@ -49,7 +57,7 @@ export function switchNames(sql: string): string[] {
       sql,
     );
   if (match === null) return [];
-  return [...(match[1] ?? "").matchAll(/'([a-z]+)'/g)].map((entry) => entry[1] ?? "");
+  return [...(match[1] ?? "").matchAll(/'([a-z_]+)'/g)].map((entry) => entry[1] ?? "");
 }
 
 /**
@@ -64,7 +72,7 @@ export function lastSwitchNames(sql: string, created: readonly string[]): string
     ),
   ].at(-1);
   if (later === undefined) return [...created];
-  return [...(later[1] ?? "").matchAll(/'([a-z]+)'/g)].map((entry) => entry[1] ?? "");
+  return [...(later[1] ?? "").matchAll(/'([a-z_]+)'/g)].map((entry) => entry[1] ?? "");
 }
 
 /** The first statement of a body that writes: an INSERT, UPDATE or DELETE of a table, or the legal certification. */
@@ -136,6 +144,16 @@ export function doorProblems(fn: string, body: string, switchName: string): stri
   if (write !== null && write.index < ask.index)
     return [`${fn}: asks the ${switchName} switch after its first write`];
   return [];
+}
+
+/** A job's claim: its first statement returns with no row while its switch is on. */
+export function claimProblems(fn: string, body: string, switchName: string): string[] {
+  const code = body.replace(/--[^\n]*/g, "");
+  return pattern`^\\s*(?:#variable_conflict\\s+\\w+\\s+)?(?:DECLARE\\b[\\s\\S]*?)?BEGIN\\s+IF\\s*\\(public\\.pause_state\\(\\)\\s*->>\\s*'${switchName}'\\)::boolean\\s+THEN\\s+RETURN\\s*;\\s*END\\s+IF\\s*;`.test(
+    code,
+  )
+    ? []
+    : [`${fn}: does not answer nothing first while ${switchName} is paused`];
 }
 
 /** The expression a `SET` list assigns to `column`, up to the next comma at the top level. */
@@ -275,6 +293,7 @@ export function pauseFindings(root: string): string[] {
       if (body === undefined) problems.push(`${fn}: no declaration`);
       else if (switchName === MESSAGES_SWITCH)
         problems.push(...storeProblems(fn, body, last.get(MESSAGE_GATE)?.body));
+      else if (switchName === CHANNEL_SWITCH) problems.push(...claimProblems(fn, body, switchName));
       else problems.push(...doorProblems(fn, body, switchName));
     }
   const bodies = new Map<string, string>();

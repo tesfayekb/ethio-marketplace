@@ -20,6 +20,7 @@ admin_case_note(uuid,text,uuid) | staff | a note among staff: it tells nobody an
 admin_case_reply(uuid,text,uuid) | staff | a staff reply: the person is told by a notice, or a signed-out person's confirmed address is mailed by the minute job; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
 admin_case_state(uuid,text,text) | staff | the case waits on its person, or closes with a note; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
 admin_case_take(uuid) | staff | the caller becomes the case's owner; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_channel_objection_set(uuid,boolean,text) | staff | a person's objection to their ads in our channels, set or taken back; rejects callers lacking privacy_requests:work before its mutations
 admin_commit_attribute_import(jsonb,jsonb,text,text) | staff | Writes attributes, attribute_import_revisions, category_attribute_links, entity_translations; rejects callers lacking categories:import before its mutations
 admin_commit_category_import(jsonb,text,text) | staff | Writes categories, category_import_revisions, entity_translations; rejects callers lacking categories:import before its mutations
 admin_commit_location_import(jsonb,jsonb,text,text) | staff | Writes countries, location_import_revisions, locations, entity_translations, country_root_order; rejects callers lacking locations:import before its mutations
@@ -36,12 +37,16 @@ admin_delete_language(text) | staff | Writes ui_translation_revisions, ui_transl
 admin_delete_location(uuid,text) | staff | Writes entity_translations, locations; rejects callers lacking locations:restructure before its mutations
 admin_delete_role(uuid) | staff | Writes role_permissions, roles; rejects callers lacking roles:delete before its mutations
 admin_desk_answer_delete(text) | staff | an approved answer goes, in every language; rejects callers lacking support:answers before its mutations
+admin_desk_answer_place(text,text,integer,text,jsonb,text[]) | staff | where an approved answer stands on the Help page; rejects callers lacking support:answers before its mutations
 admin_desk_answer_set(text,text,text,text,boolean) | staff | an approved answer in one language, on or off; the caller is who approved it; rejects callers lacking support:answers before its mutations
 admin_discard_legal_draft(uuid) | staff | Writes legal_versions, audit_log; rejects callers lacking legal:edit before its mutations
 admin_edit_listing(uuid,jsonb,text,text) | staff | Writes listings, listing_photos, listing_revisions, audit_log, seller_notices; rejects callers lacking listings:enforce before its mutations
 admin_export_legal_acceptances(uuid,timestamp with time zone,uuid,integer) | staff | Writes audit_log; rejects callers lacking legal:export before its mutations
 admin_fx_hand_clear(character) | staff | Writes fx_hand_rates, audit_log; rejects callers lacking packages:update before its mutations
 admin_fx_hand_set(character,numeric,text) | staff | Writes fx_hand_rates, audit_log; rejects callers lacking packages:update before its mutations
+admin_help_topic_set(text,jsonb,text,integer,text[],boolean) | staff | a topic of the Help page; rejects callers lacking support:answers before its mutations
+admin_hold_release(uuid,text) | staff | a hold is let go, with a reason; rejects callers lacking legal_requests:work before its mutations
+admin_hold_set(text,uuid,text) | staff | a conversation, a case or everything of a person is kept from erasure, with a reason; rejects callers lacking legal_requests:work before its mutations
 admin_import_translation_terms(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
 admin_import_translations(text,jsonb) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:update before its mutations
 admin_link_attribute(uuid,uuid,boolean,boolean,integer,text[],jsonb,jsonb) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
@@ -113,6 +118,7 @@ admin_set_translation_status(text,text,text) | staff | Writes ui_translations; r
 admin_set_translation_style(text,text) | staff | Writes translation_style, audit_log; rejects callers lacking translations:manage before its mutations
 admin_set_translation_term(text,jsonb) | staff | Writes translation_terms, audit_log through translation_term_put_core; rejects callers lacking translations:manage before its mutations
 admin_set_translator_languages(uuid,text[]) | staff | Writes translator_languages; rejects callers lacking translations:manage before its mutations
+admin_site_channel_set(uuid,text,text,uuid,uuid,text,boolean) | staff | a channel of ours, added, changed, on or off; rejects callers lacking services:manage before its mutations
 admin_standing_decide(uuid,text,text,text) | staff | a person's decision on a case about a person: ban, suspend or clear; confirm or clear; pause, release or clear. A reason always, and for a pause the person's own words; rejects callers lacking standing:decide before its mutations
 admin_start_screening_test(text,character,text,text) | staff | Writes screening_test_sets, audit_log; rejects callers lacking screening:policy before its mutations
 admin_start_translation_test(text) | staff | Writes translation_test_runs, translation_test_items, audit_log; rejects callers lacking translations:manage before its mutations
@@ -137,8 +143,8 @@ appeal_strike(uuid,text) | account | Inserts only one screening_appeals row for 
 appeal_to_person(uuid) | account | Inserts only one level-2 screening_appeals row for the caller's own settled appeal (checked on a row read as the caller), read by the decider; changes nothing a person sees; a refused seller keeps this door open while an acceptance is owed
 assign_role(uuid,text,character) | staff | Writes user_roles; rejects callers lacking roles:assign before its mutations
 begin_impersonation(uuid,text) | staff | Writes impersonation_sessions; rejects callers lacking super-admin before its mutations
-case_open(text,text,text,uuid,jsonb) | account | a signed-in person's case with a desk: help, privacy or a place request; it publishes nothing
-case_reply(uuid,text,uuid) | account | the person writes again on their own case; a closed one reopens within case_reopen_days, else the letter opens a new case; it publishes nothing
+case_open(text,text,text,uuid,jsonb,text,text) | account | a signed-in person's case with a desk: help, privacy or a place request; it publishes nothing
+case_reply(uuid,text,uuid) | account | the person writes again on their own case; a letter to a closed one opens a new case; it publishes nothing
 case_seen(uuid,bigint) | account | the person has read their case up to this letter, in the form of conversation_seen: a reader moves no mark; it publishes nothing
 change_home_country(character) | account | Updates the caller’s declared home country in user_directory and profiles and records an audit event; account jurisdiction preference, not an ad place
 check_seller_alias(text) | helper | Writes only the alias_check rate meter and returns alias_verdict; does not assign an alias or alter public identity
@@ -183,6 +189,8 @@ shop_member_role_set(uuid,uuid,text) | account | changes a member's role between
 shop_state_set(uuid,boolean) | account | the owner closes the shop or opens it again; one a person of the staff suspended stays so; it publishes nothing
 submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) | draft | Creates or updates an ownership-checked status-draft listing, coverage and revisions; rejects existing non-drafts and never publishes even at step 8
 suggest_seller_aliases(text,text,text,uuid) | helper | Writes only the alias_check rate meter and computes available alias suggestions; does not save public identity or alias history
+telegram_link_start() | account | the caller's own notice channel: a one-time code for the bot; it reaches nobody else and publishes nothing (cursor-stage3-x3)
+telegram_unlink() | account | the caller's own notice channel ends at once; it stays open while an acceptance is owed (cursor-stage3-x3)
 transition_listing(uuid,text) | guarded | Updates listing status and publication/expiry/clock/deletion fields through acceptance_guard before a state revision; steps down pass, other changes are held — DEC-216, LG-28
 unsave_listing(text) | signal | Deletes only the caller’s saved_listings bookmark and returns the aggregate count; D227 explicitly keeps unsave open
 user_set_preferred_language(text) | account | Updates only the caller’s preferred_language in profiles and writes an audit event; own UI language preference remains open

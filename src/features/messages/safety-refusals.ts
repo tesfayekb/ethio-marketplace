@@ -33,7 +33,12 @@ export const REPORT_REFUSALS = {
     reportingPaused: "messages.report.refused.reportingPaused",
   },
   generic: "messages.report.failed",
-} as const satisfies DoorFamily<{ doors: "conversation_report" }>;
+} as const satisfies DoorFamily<{
+  doors: "conversation_report";
+  unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
+  };
+}>;
 
 /** LX1 part 2 — the door's refusal of the reporter's own words (`badValue:note`), said under the note. */
 export const REPORT_NOTE_REFUSAL = "messages.report.refused.badNote" satisfies MessageKey;
@@ -81,6 +86,7 @@ export const SAVED_REPLY_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "my_seller_tools" | "saved_reply_set" | "saved_reply_delete";
   unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
     unknownDial: "met only when the saved replies' dial is missing from the dials list, a configuration fault the failure notice words as a server failure";
   };
 }>;
@@ -97,6 +103,7 @@ export const AWAY_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "seller_away_set";
   unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
     acceptanceRequired: "handled elsewhere: the section sends the person to the acceptance screen (certifyRefusal)";
     nothingChanged: "handled elsewhere: the section reads the seller's tools again and draws the state that is true";
     unknownDial: "met only when the Away dial's site row is missing from the dials list, a configuration fault the failure notice words as a server failure";
@@ -119,6 +126,7 @@ export const STRIKE_APPEAL_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "my_standing" | "appeal_strike";
   unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
     unknownDial: "met only when the appeal dial is missing from the dials list, a configuration fault the failure notice words as a server failure";
   };
 }>;

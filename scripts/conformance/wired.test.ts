@@ -957,6 +957,8 @@ describe("every guard script is wired to a caller (INC-563)", () => {
       ["case-store", "CF-CASE-2"],
       ["age-check", "CF-AGE-1"],
       ["market-dials", "CF-MKD-1"],
+      // cursor-stage3-x3: the link rule of the screens and the database's are one (link-samples.ts)
+      ["link-rule", "CF-LINK-3"],
     ])
       expect(readFileSync(join(ROOT, `scripts/conformance/${census}.test.ts`), "utf8")).toContain(
         last,

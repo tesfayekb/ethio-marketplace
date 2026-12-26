@@ -10,6 +10,7 @@ age_word_queue | none | the word check's queue of delivered messages and live ad
 ai_calls | none | the AI gateway's log, written by the service role
 ai_calls_prune_runs | none | job heartbeat
 ai_decision_reviews | standing | a person's review of a decision the AI made alone, written by admin_ai_decision_review and admin_message_decision_reverse
+ai_feature_markets | services | a market's own switch of an AI feature, set by migration; no door writes it yet
 ai_features | services | the AI features' switches and budgets
 ai_provider_events | services | the providers' credit history: recorded credit, stops and returns
 ai_providers | services | the AI providers' credit settings and state
@@ -29,6 +30,8 @@ category_attributes | categories | the legacy links table (emptied by deletes on
 category_country_exclusions | categories |
 category_import_revisions | categories | the category import's undo record
 category_tree_pointers | categories |
+channel_objections | privacy_requests | a person who objects to their ads in our channels, written only by admin_channel_objection_set
+channel_posts | services | one row for each of our channels and each ad: what was posted, marked or deleted, written only by the channel jobs' functions
 contact_reveals | none | a member's own reveals
 conversation_blocks | conversations | a block between two people, written only by conversation_block and conversation_unblock_staff (admin_conversation_unblock)
 conversation_openings | conversations | who opened whose conversation, when and why: one row per opening, written by the reading door alone
@@ -37,9 +40,11 @@ conversations | none | one conversation per buyer and ad, written only by the me
 countries | countries |
 country_root_order | countries | a country's order of root categories
 currencies | none | reference data set by migration
+desk_answer_places | support | where an approved answer stands on the Help page, set with support:answers
 desk_answers | support | the answers the help page and the desk assistant use, set with support:answers
 door_refusals | shared | the door mechanism's refusal counts
 entity_translations | translations | names and help in other languages
+erasure_queue | operations | the people whose account waits to be erased, written by erasure_queue_add and taken back by erasure_queue_drop alone
 error_reports | none | written by the error intake
 error_reports_prune_runs | none | job heartbeat
 exact_only_words | none | reference data set by migration
@@ -52,6 +57,7 @@ find_refresh_queue | none | derived queue
 fx_applied | none | the applied rates, written by the job fx-apply
 fx_hand_rates | packages | staff's hand rate for a currency
 fx_rates | none | the rate service's daily rates, written by a job
+help_topics | support | the Help page's topics, set with support:answers
 impersonation_sessions | impersonation |
 job_leases | none | the job runner
 job_pauses | operations | a paused job; Resume clears it
@@ -121,6 +127,7 @@ rate_dials | none | reference data set by migration
 rate_limits | shared | the dial counts
 rate_limits_prune_runs | none | job heartbeat
 rate_overrides | none | set by migration or the service role
+record_holds | legal_requests | what may not be erased, who asked and until when, written by admin_hold_set and admin_hold_release
 report_reasons | none | reference data set by migration: a report's reasons and the policy code each stands for
 resources | roles | the catalogue: rows arrive by migration, never by a door
 reveal_flags | none | a member's own rows
@@ -160,6 +167,8 @@ shop_activity_rows | none | what was done in a shop and by whom, written only by
 shop_people | none | a shop's members and their roles, written only by the shop doors
 shop_role_rights | none | reference data set by migration: what each shop role may do
 shops | none | one shop per owner, opened and closed by the owner's doors; suspended and given back with the owner's account by account_status_set
+site_channel_kinds | none | reference data set by migration
+site_channels | services | our own channels, set with services:manage; the last good check is written by site_channel_checked
 site_words | none | reference data set by migration
 staff_case_addresses | support | the one confirmation link of a typed address
 staff_case_kinds | none | reference data set by migration: what a case can be about and which desk holds it
@@ -170,6 +179,8 @@ staff_desks | none | reference data set by migration: the desks and the resource
 standing_limits | standing | a person's limits on a track, written by standing_apply, and by standing_track_close and standing_restore for a person's own decision
 standing_strikes | standing | a person's strikes on a track, written by standing_apply, and by standing_restore for a person's own decision
 storage_purges | none | the purge job's queue
+telegram_codes | none | a member's own one-time code, held as its hash, written by telegram_link_start and used by telegram_link_take
+telegram_links | none | a member's own link to the bot, written by telegram_link_take and ended by its person, its chat or the closing of the account
 translation_style | translations | each language's style guide for the machine pipeline
 translation_terms | translations | the translation glossary: source words and the target a language uses
 translation_test_items | translations | the texts of a language's test run and what the test found of each (stage2-t4)
@@ -226,6 +237,7 @@ effect | admin_delete_language | translator_languages | a deleted language leave
 effect | admin_set_country_active | locations | opening a country creates its root place
 effect | admin_update_profile | name_checks | a rename re-checks the name
 effect | admin_set_language_ai_approval | languages | the switch is the translation system's setting kept on the language's row: it opens only under a passed test and asks translations:manage, as the kit's own settings do (stage2-t4)
+effect | admin_ai_decision_review | erasure_queue | a person whose under-18 pause a review ends waits to be erased no more (minor_pause_end)
 effect | admin_ai_decision_review | listing_photo_reviews | the one screening_apply, shared with ads: its ad branch closes a photo's review
 effect | admin_ai_decision_review | listing_photos | the one screening_apply, shared with ads: its ad branch answers a photo's state
 effect | admin_ai_decision_review | listing_questions | the one screening_apply, shared with questions: it writes a question's or an answer's state
@@ -262,10 +274,12 @@ effect | admin_message_decision_reverse | staff_cases | a decision about the wor
 effect | admin_message_decision_reverse | standing_limits | a decision about the words writes or ends their strike's limit through standing_apply
 effect | admin_message_decision_reverse | standing_strikes | a decision about the words writes or overturns their strike through standing_apply
 effect | admin_save_market_settings | market_features | a feature's row is the market's own switch: market_feature_write, the one writer
+effect | admin_set_account_status | erasure_queue | a person whose account is given back waits to be erased no more (account_status_set)
 effect | admin_set_account_status | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
 effect | admin_set_account_status | notices | the person is told of the decision: notify_emit writes the notice
 effect | admin_set_account_status | shop_activity_rows | the shop's log says its suspension and its return (shop_log)
 effect | admin_set_account_status | shops | a suspended owner's shop is suspended with them, and closed when the account is given back (account_status_set)
+effect | admin_standing_decide | erasure_queue | a person whose under-18 pause a decision ends, or whose account is given back, waits to be erased no more
 effect | admin_standing_decide | listing_photo_reviews | the one screening_apply, shared with ads: its ad branch closes a photo's review
 effect | admin_standing_decide | listing_photos | the one screening_apply, shared with ads: its ad branch answers a photo's state
 effect | admin_standing_decide | listing_questions | the one screening_apply, shared with questions: it writes a question's or an answer's state
@@ -286,6 +300,7 @@ effect | admin_standing_decide | staff_cases | a decision about the words closes
 # READERS that ask a permission other than view, each for the one act whose screen it feeds.
 #   reader | <door> | <reason>
 reader | admin_get_category_images | the images console's own read (categories:assets)
+reader | admin_help_topics | the Help page's console: the topics are read by those who write them (support:answers)
 reader | admin_preview_attribute_import | the import's preview
 reader | admin_preview_category_import | the import's preview
 reader | admin_preview_location_import | the import's preview

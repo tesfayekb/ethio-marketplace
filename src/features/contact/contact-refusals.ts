@@ -24,7 +24,10 @@ export const CONTACT_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "case_open";
   also: { badShape: "route" };
-  unreachable: { unknownDial: typeof DIAL };
+  unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
+    unknownDial: typeof DIAL;
+  };
 }>;
 
 /** The person's own requests: the list, one request, writing again, the seen mark. */
@@ -37,7 +40,10 @@ export const REQUEST_REFUSALS = {
   generic: "contact.failed",
 } as const satisfies DoorFamily<{
   doors: "my_cases" | "my_case" | "case_reply" | "case_seen";
-  unreachable: { unknownDial: typeof DIAL };
+  unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
+    unknownDial: typeof DIAL;
+  };
 }>;
 
 /** The common questions: the screen sends the reader's own language code. */
@@ -64,7 +70,10 @@ export const MINOR_APPEAL_REFUSALS = {
   generic: "paused.appeal.failed",
 } as const satisfies DoorFamily<{
   doors: "minor_appeal_open";
-  unreachable: { unknownDial: typeof DIAL };
+  unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
+    unknownDial: typeof DIAL;
+  };
 }>;
 
 const CONTACT_STEPS: Readonly<Record<string, SendStep>> = { badValue: "mend", badShape: "mend" };
