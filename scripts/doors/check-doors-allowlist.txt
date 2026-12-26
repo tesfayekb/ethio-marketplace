@@ -230,18 +230,4 @@ filter-off-helper admin_help_topic_set(text,jsonb,text,integer,text[],boolean) |
 filter-off-helper admin_site_channel_set(uuid,text,text,uuid,uuid,text,boolean) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 filter-off-helper help_page(text,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 # cursor-stage3-x3: doors made before their callers; each line goes with the task's second half (its routes and browser tests) or the screens' own lane.
-grant-without-caller admin_channel_objection_set(uuid,boolean,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_desk_answer_place(text,text,integer,text,jsonb,text[]) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 grant-without-caller admin_erasure_queue() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_help_topic_set(text,jsonb,text,integer,text[],boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_help_topics() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_hold_release(uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_hold_set(text,uuid,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_holds(boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_site_channel_posts(uuid,text,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_site_channel_set(uuid,text,text,uuid,uuid,text,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller admin_site_channels() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller help_page(text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller my_telegram() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller telegram_link_start() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller telegram_unlink() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31

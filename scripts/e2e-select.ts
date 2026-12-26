@@ -174,6 +174,7 @@ export const AREAS: Area[] = [
     // Stage 3 b2: the send route's judge at once, the fallback and the receiver's notice (judge spec).
     // Stage 3 x1: the strike ladder, block, end and report (safety spec) and the seller's tools and the public
     // questions (seller-tools spec).
+    // Stage 3 x3: the Telegram link, our channels, holds, the Help page and the link rule.
     name: "messages",
     src: [
       "src/server/messages/**",
@@ -181,6 +182,10 @@ export const AREAS: Area[] = [
       "src/server/desk/**",
       "src/server/age/**",
       "src/routes/api/public/contact*.ts",
+      "src/server/telegram/**",
+      "src/server/channels/**",
+      "src/routes/api/public/telegram*.ts",
+      "src/routes/api/admin/site-channels/**",
     ],
     specs: [
       "e2e/messages-deny.spec.ts",
@@ -191,6 +196,11 @@ export const AREAS: Area[] = [
       "e2e/shops.spec.ts",
       "e2e/staff-inbox.spec.ts",
       "e2e/staff-read-conversations.spec.ts",
+      "e2e/help-page.spec.ts",
+      "e2e/records-hold.spec.ts",
+      "e2e/site-channels.spec.ts",
+      "e2e/telegram-deny.spec.ts",
+      "e2e/telegram-link.spec.ts",
     ],
   },
   {
