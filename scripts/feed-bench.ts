@@ -162,8 +162,10 @@ export function findVerdict(shapes: ShapeResult[]): string[] {
     if (s.p95 > bar) {
       lines.push(`MISS: "${s.name}" p95 ${s.p95.toFixed(2)} ms > ${bar} ms`);
     }
+    // a cut shape answered nothing to judge: its miss is the line above
+    const cut = s.p95 >= STATEMENT_TIMEOUT_MS;
     const wrong = s.name === "no match" ? s.cards !== 0 : s.cards < 1;
-    if (wrong) lines.push(`MISS: "${s.name}" answered ${s.cards}`);
+    if (wrong && !cut) lines.push(`MISS: "${s.name}" answered ${s.cards}`);
   }
   return lines;
 }

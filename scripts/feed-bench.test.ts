@@ -489,9 +489,9 @@ describe("the find engine's shapes (cursor stage 5, contract 10)", () => {
     ]);
     // the cut shape is asked once
     expect(calls).toHaveLength(2 * (WARMUP + 1) + 1);
-    expect(findVerdict(found)).toContain(
+    expect(findVerdict(found).filter((line) => line.includes("a word of thousands"))).toEqual([
       'MISS: "search, a word of thousands" p95 8000.00 ms > 150 ms',
-    );
+    ]);
     await expect(measure("permission denied", [])).rejects.toThrow("permission denied");
   });
 
