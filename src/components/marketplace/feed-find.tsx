@@ -4,7 +4,9 @@ import { useShell } from "@/components/shell-context";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import type { FilterDraftValues } from "@/components/shell/filter-draft";
 import { Button } from "@/components/ui/button";
+import type { SearchReading } from "@/features/feed/feed-page";
 import {
+  asks,
   mergeFind,
   narrows,
   withoutFilters,
@@ -28,6 +30,7 @@ import { refusalCode } from "@/lib/refusal";
 
 import { AreaLine } from "./area-line";
 import { FindParts, type FindSheet } from "./find-parts";
+import { SearchLines } from "./search-lines";
 
 /** What the find bar's first paint hands its on-demand part (feed-find-bar.tsx). */
 export interface FeedFindProps {
@@ -41,6 +44,8 @@ export interface FeedFindProps {
   isLoading: boolean;
   /** No card in the chosen place itself (the list may still hold wider areas' cards). */
   noneHere: boolean;
+  /** L5B — what the search did with the address's words, or null. */
+  searched: SearchReading | null;
   /** The sheet the bar's buttons opened, and its closing. */
   sheet: FindSheet;
   onSheet: (sheet: FindSheet) => void;
@@ -115,6 +120,7 @@ export function FeedFind({
   failure,
   isLoading,
   noneHere,
+  searched,
   sheet,
   onSheet,
   countSlot,
@@ -197,11 +203,13 @@ export function FeedFind({
   useEffect(() => {
     if (!open) setDraft(null);
   }, [open]);
+  const counted = open && draft !== null ? draft : find;
   const { count, retry } = useFindCount({
-    asked: open || narrows(find),
+    asked: open || asks(find),
     categoryId,
     placeId,
-    find: open && draft !== null ? draft : find,
+    // A search no ad answered whole lists the ads of fewer words: those are the ones counted.
+    find: searched?.relaxed === true ? { ...counted, q: searched.usedQuery } : counted,
   });
 
   const ownOnly = find.price !== undefined && rates !== null && ratesState(rates) !== "fresh";
@@ -251,6 +259,9 @@ export function FeedFind({
           {t("find.dropped")}
         </p>
       ) : null}
+      {find.q === undefined ? null : (
+        <SearchLines words={find.q} searched={searched} categoryId={categoryId} />
+      )}
       {/* Only for a find in the address: a plain list draws no area line, so nothing moves when a
           button is first touched (ruling 4). */}
       {findQuery(find) === "" ? null : <AreaLine place={place} here={find.here} />}
@@ -274,7 +285,8 @@ export function FeedFind({
  *    many requests are the one failure notice's);
  *  - no rate for the price's currency: the sentence, the market's currency offered, Clear
  *    filters; the feed draws no notice of its own for it.
- * For a list no filter narrows it draws nothing.
+ * L5B — a search that finds nothing names its words, and says what else to try.
+ * For a list that asks nothing of the buyer's own (`asks`) it draws nothing.
  */
 export function FindStates({
   address,
@@ -286,7 +298,8 @@ export function FindStates({
   const { t, tv } = useI18n();
   const { marketCurrency } = useShell();
   const { find, show } = address;
-  if (!narrows(find)) return null;
+  if (!asks(find)) return null;
+  const filtered = narrows(find);
 
   const clear = (
     <Button
@@ -324,33 +337,48 @@ export function FindStates({
         </div>
       );
     }
-    return <div className="mt-4 flex min-w-0 flex-wrap gap-2">{clear}</div>;
+    return filtered ? <div className="mt-4 flex min-w-0 flex-wrap gap-2">{clear}</div> : null;
   }
   if (isLoading || !noneHere) return null;
   return (
     <div data-testid="find-none" className="mt-4 flex min-w-0 flex-col gap-3">
       <p role="status" className="min-w-0 text-sm text-foreground">
-        {place === null ? t("find.none.everywhere") : tv("find.none", { place })}
+        {find.q !== undefined
+          ? place === null
+            ? tv("search.none.everywhere", { words: find.q })
+            : tv("search.none", { words: find.q, place })
+          : place === null
+            ? t("find.none.everywhere")
+            : tv("find.none", { place })}
       </p>
+      {find.q === undefined ? null : (
+        <p data-testid="search-none-hint" className="min-w-0 text-sm text-muted-foreground">
+          {t("search.none.hint")}
+        </p>
+      )}
       <div className="flex min-w-0 flex-wrap gap-2">
-        <Button
-          type="button"
-          variant="outline"
-          className={ACTION}
-          data-testid="find-remove-last"
-          onClick={() => show(withoutLastFilter(find))}
-        >
-          {t("find.none.fewer")}
-        </Button>
-        <Button
-          type="button"
-          variant="outline"
-          className={ACTION}
-          data-testid="find-clear-all"
-          onClick={() => show(withoutFilters(find))}
-        >
-          {t("prim.table.clearAll")}
-        </Button>
+        {filtered ? (
+          <>
+            <Button
+              type="button"
+              variant="outline"
+              className={ACTION}
+              data-testid="find-remove-last"
+              onClick={() => show(withoutLastFilter(find))}
+            >
+              {t("find.none.fewer")}
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className={ACTION}
+              data-testid="find-clear-all"
+              onClick={() => show(withoutFilters(find))}
+            >
+              {t("prim.table.clearAll")}
+            </Button>
+          </>
+        ) : null}
         {place === null ? null : (
           <Button
             type="button"

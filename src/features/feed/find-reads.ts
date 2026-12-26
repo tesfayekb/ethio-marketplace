@@ -7,7 +7,7 @@ import { ownValue } from "@/lib/own-key";
 import { callRoute, routeFailure, type RoutePath } from "@/lib/route-client";
 import type { FindCountAnswer, FindFiltersAnswer, RatesAnswer } from "@/lib/schemas/find-reads";
 
-import { findFeedQuery, type FindCount, type FindSpec } from "./find-spec";
+import { findQuery, type FindCount, type FindSpec } from "./find-spec";
 
 /**
  * L5A2 — THE FIND ENGINE'S THREE READERS beside the feed's own read (use-feed.ts): a category's
@@ -146,7 +146,7 @@ export function useFindCount({
   placeId: string | null;
   find: FindSpec;
 }): { count: FindCount; retry: () => void } {
-  const findText = findFeedQuery(find);
+  const findText = findQuery(find);
   const [count, setCount] = useState<FindCount>(COUNTING);
   const [again, setAgain] = useState(0);
   /** True once this opening has asked: the next change waits. */

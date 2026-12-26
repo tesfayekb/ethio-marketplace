@@ -105,12 +105,12 @@ describe("the find engine's readers (L5A2)", () => {
     expect(callRoute).not.toHaveBeenCalled();
     expect(result.current.count).toEqual({ state: "loading" });
 
-    // Opened: asked at once, for the find as it stands, without its words.
+    // Opened: asked at once, for the find as it stands, its words among it (L5B).
     rerender({ asked: true, find: { ...DIESEL, q: "corolla" } });
     await act(() => vi.advanceTimersByTimeAsync(0));
     expect(callRoute).toHaveBeenCalledTimes(1);
     expect(callRoute.mock.calls[0]?.[0]).toBe(
-      `/api/feed/count?category=${CATEGORY}&place=${PLACE}&f=fuel%3Adiesel`,
+      `/api/feed/count?category=${CATEGORY}&place=${PLACE}&q=corolla&f=fuel%3Adiesel`,
     );
     expect(result.current.count).toEqual({ state: "ready", count: 12, over: false });
 

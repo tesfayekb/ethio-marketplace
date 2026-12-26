@@ -1,5 +1,5 @@
 import { CURRENCY_CODE } from "@/lib/locale";
-import { ownValue } from "@/lib/own-key";
+import { cutWords, ownValue, SEARCH_WORDS_MAX, textOf } from "@/lib/own-key";
 import {
   formatFilterParam,
   parseFilterParam,
@@ -49,7 +49,7 @@ export const FIND_NAMES: readonly string[] = [
   "per",
   "f",
 ];
-export const FIND_Q_MAX = 80;
+export const FIND_Q_MAX = SEARCH_WORDS_MAX;
 /** The periods a price may name in the address: the route's own four. */
 export const FIND_PERIODS: readonly string[] = ["once", "hour", "day", "month"];
 /** The longest `f` the route reads. */
@@ -64,17 +64,6 @@ export const EMPTY_FIND: FindSpec = Object.freeze({
 });
 
 const byKey = (a: FindFilter, b: FindFilter) => (a.key < b.key ? -1 : a.key > b.key ? 1 : 0);
-
-/** An address value as text: the router hands a number for `pmin=5` and for `q=2012`. */
-function textOf(value: unknown): string | null {
-  if (typeof value === "string") return value;
-  if (typeof value === "number" && Number.isFinite(value)) return String(value);
-  return null;
-}
-
-function cutQ(text: string): string {
-  return [...text.trim()].slice(0, FIND_Q_MAX).join("").trim();
-}
 
 export function parseFind(search: Record<string, unknown>): { spec: FindSpec; dropped: string[] } {
   const dropped: string[] = [];
@@ -97,7 +86,7 @@ export function parseFind(search: Record<string, unknown>): { spec: FindSpec; dr
   };
 
   const qText = read("q");
-  const q = qText === null ? "" : cutQ(qText);
+  const q = qText === null ? "" : cutWords(qText);
 
   const sortText = read("sort");
   const known = FIND_SORTS.find((sort) => sort === sortText);
@@ -163,7 +152,7 @@ export function parseFind(search: Record<string, unknown>): { spec: FindSpec; dr
 /** The find's canonical address: defaults left out, the filters sorted by key. */
 export function findSearch(spec: FindSpec): Record<string, string> {
   const out: Record<string, string> = {};
-  const q = spec.q === undefined ? "" : cutQ(spec.q);
+  const q = spec.q === undefined ? "" : cutWords(spec.q);
   if (q !== "") out["q"] = q;
   if (spec.sort !== "best" && FIND_SORTS.includes(spec.sort)) out["sort"] = spec.sort;
   if (spec.here) out["here"] = "1";
@@ -193,23 +182,18 @@ function amountText(value: number): string | null {
   return text !== null && AMOUNT.test(text) ? text : null;
 }
 
+/**
+ * The find's address text: what a list page writes, and what the list's readers send with its words
+ * (`feedPath` asks the search for them). "" is the plain list's own address.
+ */
 export function findQuery(spec: FindSpec): string {
   return new URLSearchParams(findSearch(spec)).toString();
-}
-
-/**
- * L5A2 — what a list's readers send for a find: its address without `q` (the routes read no words:
- * the search box is another lane's). "" is the plain list's own address.
- */
-export function findFeedQuery(spec: FindSpec): string {
-  const { sort, here, photos, price, filters } = spec;
-  return findQuery({ sort, here, photos, filters, ...(price === undefined ? {} : { price }) });
 }
 
 /** A plain find: no words, no filter (a price and photos-only are filters), best order, not here. */
 export function isPlain(spec: FindSpec): boolean {
   return (
-    (spec.q === undefined || cutQ(spec.q) === "") &&
+    (spec.q === undefined || cutWords(spec.q) === "") &&
     spec.sort === "best" &&
     !spec.here &&
     !spec.photos &&

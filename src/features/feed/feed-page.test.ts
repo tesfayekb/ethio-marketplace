@@ -153,6 +153,14 @@ describe("parseFeedPage", () => {
     expect(parseFeedPage(page([], []))).toBeNull();
   });
 
+  it("FP-18 a search's page says what it did with the words; a list's says nothing, and a malformed reading is refused whole (L5B)", () => {
+    const reading = { corrected: null, usedQuery: "corolla", relaxed: true };
+    expect(parseFeedPage({ ...page([card("a", 1)]), ...reading })?.reading).toEqual(reading);
+    expect(parseFeedPage(page([card("a", 1)]))).not.toHaveProperty("reading");
+    for (const wrong of [{ usedQuery: 7 }, { corrected: 7 }, { relaxed: "yes" }])
+      expect(parseFeedPage({ ...page([card("a", 1)]), ...reading, ...wrong })).toBeNull();
+  });
+
   it("FP-3 a fourth level key keeps its card and its own look, with no dictionary row (INC-1079); a wrong level, step or price is refused", () => {
     const fourth = parseFeedPage({
       ...page([card("1", 1, { tier: "lvl-fourth", level: { ...TOP_LEVEL, key: "lvl-fourth" } })]),
@@ -275,5 +283,9 @@ describe("the feed read's address (D234 S5)", () => {
       "/api/feed?category=c-1&place=p-1&after=x+y&sort=new&f=fuel%3Adiesel",
     );
     expect(feedPath(null, null, null, null, "here=1")).toBe("/api/feed?here=1");
+    // L5B — a find with words is asked of the search, which answers the same page.
+    expect(feedPath("c-1", "p-1", "x y", null, "q=corolla&sort=new")).toBe(
+      "/api/search?category=c-1&place=p-1&after=x+y&q=corolla&sort=new",
+    );
   });
 });

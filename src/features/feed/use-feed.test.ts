@@ -242,22 +242,42 @@ function plainHeld(ids: string[]) {
 }
 
 describe("the feed reads a find (L5A2)", () => {
-  it("FWIR-1 a plain find, and a find of words alone, asks the old address and takes the server's first page", async () => {
-    for (const find of [EMPTY_FIND, { ...EMPTY_FIND, q: "corolla" }]) {
-      callRoute.mockClear();
-      const { result, unmount } = renderHook(() =>
-        useFeed({ placeId: PLACE, firstPage: plainHeld(["held"]), find }),
-      );
-      await waitFor(() => expect(result.current.isLoading).toBe(false));
-      expect(result.current.cards.map((entry) => entry.id)).toEqual(["held"]);
-      expect(callRoute).not.toHaveBeenCalled();
-      unmount();
-    }
+  it("FWIR-1 a plain find asks the old address and takes the server's first page", async () => {
+    const plain = renderHook(() =>
+      useFeed({ placeId: PLACE, firstPage: plainHeld(["held"]), find: EMPTY_FIND }),
+    );
+    await waitFor(() => expect(plain.result.current.isLoading).toBe(false));
+    expect(plain.result.current.cards.map((entry) => entry.id)).toEqual(["held"]);
+    expect(plain.result.current.reading).toBeNull();
+    expect(callRoute).not.toHaveBeenCalled();
+    plain.unmount();
     callRoute.mockResolvedValue(answered(["read"]));
     const { result } = renderHook(() => useFeed({ placeId: PLACE, find: EMPTY_FIND }));
     await waitFor(() => expect(result.current.isLoading).toBe(false));
     expect(callRoute).toHaveBeenCalledTimes(1);
     expect(callRoute).toHaveBeenCalledWith("/api/feed?place=" + PLACE, { auth: "none" });
+  });
+
+  it("FWIR-53 a find with words is asked of the search, never of the server's plain page; what the search did with them comes with its first page and goes with the next find", async () => {
+    const reading = { corrected: "corolla", usedQuery: "corola", relaxed: false };
+    const found = answered(["found"]) as { payload: object };
+    callRoute.mockResolvedValueOnce({ ...found, payload: { ...found.payload, ...reading } });
+    const { result, rerender } = renderHook(
+      ({ find }: { find: FindSpec }) =>
+        useFeed({ placeId: PLACE, firstPage: plainHeld(["held"]), find }),
+      { initialProps: { find: { ...EMPTY_FIND, q: "corola" } as FindSpec } },
+    );
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.cards.map((entry) => entry.id)).toEqual(["found"]);
+    expect(result.current.reading).toEqual(reading);
+    expect(callRoute).toHaveBeenLastCalledWith(`/api/search?place=${PLACE}&q=corola`, {
+      auth: "none",
+    });
+    callRoute.mockResolvedValueOnce(answered(["plain"]));
+    rerender({ find: { ...EMPTY_FIND, sort: "new" } });
+    expect(result.current.reading).toBeNull();
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.reading).toBeNull();
   });
 
   it("FWIR-2 any other find adds its query to the feed's address", async () => {
@@ -315,7 +335,7 @@ describe("the feed reads a find (L5A2)", () => {
     );
   });
 
-  it("FWIR-5 the find's words are never sent: q rides no address the feed asks", async () => {
+  it("FWIR-5 the find's words ride every page of the search and no address of the plain feed (L5B)", async () => {
     callRoute.mockResolvedValue({
       ...answered(["a"]),
       payload: { cards: [card("a")], ladder: [PLACE], steps: [1], next: "cur-1" },
@@ -327,8 +347,10 @@ describe("the feed reads a find (L5A2)", () => {
     act(() => result.current.loadMore());
     await waitFor(() => expect(callRoute).toHaveBeenCalledTimes(2));
     for (const [path] of callRoute.mock.calls as [string][]) {
-      expect(new URL(path, "https://ethio.invalid").searchParams.has("q"), path).toBe(false);
-      expect(path).not.toContain("toyota");
+      const asked = new URL(path, "https://ethio.invalid");
+      expect(asked.pathname, path).toBe("/api/search");
+      expect(asked.searchParams.get("q"), path).toBe("toyota corolla");
+      expect(asked.searchParams.get("f"), path).toBe("fuel:diesel");
     }
   });
 

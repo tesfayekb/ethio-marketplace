@@ -19,7 +19,7 @@ import { Button } from "@/components/ui/button";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { useCategoryTree } from "@/features/categories/category-tree";
 import { feedSections, inviteSpot, placeCount, type InviteSpot } from "@/features/feed/feed-page";
-import { narrows, useFindAddress } from "@/features/feed/find-address";
+import { asks, useFindAddress } from "@/features/feed/find-address";
 import { useCardPhotos } from "@/features/feed/use-card-photos";
 import type { HeldFirstPage } from "@/features/feed/held-first-page";
 import { useFeed, useHeldFirstPage } from "@/features/feed/use-feed";
@@ -128,6 +128,7 @@ export function Feed() {
     loadMore,
     retry,
     coverLinks,
+    reading,
     firstReadDone,
   } = useFeed({
     categoryId: selectedCategoryId,
@@ -231,8 +232,8 @@ export function Feed() {
   // L5A2 (ruling 3) — while a find narrows the list the feed draws no invitation: what such a
   // list says when nothing matches, and for a currency with no rate, is the find bar's
   // on-demand part's (feed-find.tsx), which stands alone above this body.
-  const narrowed = narrows(find);
-  const invited = narrowed ? null : invite;
+  const asked = asks(find);
+  const invited = asked ? null : invite;
 
   let body: ReactNode;
   if (categoryLookup === "missing") {
@@ -254,11 +255,11 @@ export function Feed() {
         <LoadingState shape="spinner" label={t("feed.loading")} />
       </div>
     );
-  } else if (error && narrowed && find.price !== undefined && goneCode === "noRate") {
+  } else if (error && asked && find.price !== undefined && goneCode === "noRate") {
     body = null;
   } else if (error) {
     body = <FeedError testid="feed-error" retryTestid="feed-retry" error={error} onRetry={retry} />;
-  } else if (shownCards.length === 0 && narrowed) {
+  } else if (shownCards.length === 0 && asked) {
     body = null;
   } else if (shownCards.length === 0 && invite !== null) {
     // D215 — an empty list shows the invitation alone; the old empty box is retired.
@@ -369,7 +370,15 @@ export function Feed() {
           className="min-w-0 max-w-full text-[21px] leading-tight font-extrabold tracking-[-0.9px] text-foreground md:text-[25px] lg:text-[30px]"
         >
           {/* D127 — no place chosen: the everywhere feed is "All listings", not "near you". */}
-          {shownPlace ? (
+          {/* L5B — a search's list is headed by its words; the area line below names the place. */}
+          {find.q !== undefined ? (
+            <OneLineSlot
+              sentence={t("search.heading")}
+              slot="{words}"
+              text={find.q}
+              slotClassName="text-primary"
+            />
+          ) : shownPlace ? (
             <OneLineSlot
               sentence={t("feed.headingIn")}
               slot="{location}"
@@ -442,6 +451,7 @@ export function Feed() {
           failure={error}
           isLoading={isLoading && !showHeld}
           noneHere={shownCards.length === 0 || firstStep > 1}
+          searched={reading}
         />
       )}
       {placeCleared ? (

@@ -54,6 +54,7 @@ export function FeedFindBar({
   failure,
   isLoading,
   noneHere,
+  searched,
 }: Omit<FeedFindProps, "sheet" | "onSheet" | "countSlot" | "approached">) {
   const { find } = address;
   const [sheet, setSheet] = useState<FindSheet>(null);
@@ -81,6 +82,7 @@ export function FeedFindBar({
     failure,
     isLoading,
     noneHere,
+    searched,
     sheet,
     onSheet: setSheet,
     countSlot,

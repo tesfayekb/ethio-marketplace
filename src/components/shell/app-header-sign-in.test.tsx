@@ -17,8 +17,12 @@ vi.mock("@/i18n", async () => {
   return { useI18n: () => ({ ...i18nStandIn((key: string) => own(EN, key)), language: "en" }) };
 });
 vi.mock("@tanstack/react-router", () => ({
-  useRouterState: ({ select }: { select: (s: { location: { href: string } }) => string }) =>
-    select({ location: { href: at.href } }),
+  useNavigate: () => () => {},
+  useRouterState: ({ select }: { select: (s: object) => string }) =>
+    select({
+      location: { href: at.href, pathname: at.href.split("?")[0], search: {} },
+      matches: [],
+    }),
   Link: ({
     to,
     search,

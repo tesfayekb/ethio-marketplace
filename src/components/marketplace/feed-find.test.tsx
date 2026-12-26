@@ -8,6 +8,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { loadFailureReader } from "@/components/shell/failure-reason";
 import { loadFilterPanel } from "@/components/shell/filter-panel-loader";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
+import type { SearchReading } from "@/features/feed/feed-page";
 import { withoutFilters, withoutLastFilter } from "@/features/feed/find-address";
 import { EMPTY_FIND, type FindCount, type FindSpec } from "@/features/feed/find-spec";
 import { am } from "@/i18n/locales/am";
@@ -53,6 +54,10 @@ vi.mock("@/i18n", async (original) => {
     }),
   };
 });
+// The lines above a search's ads are search-lines.test.tsx's.
+vi.mock("./search-lines", () => ({
+  SearchLines: ({ words }: { words: string }) => <p data-testid="scratch-lines">{words}</p>,
+}));
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
 vi.mock("@/components/shell/strings-layer-gate", () => ({
   StringsLayerGate: ({ children }: { children: ReactNode }) => <>{children}</>,
@@ -112,10 +117,12 @@ function Page({
   start = EMPTY_FIND,
   dropped = [],
   place = PLACE,
+  searched = null,
 }: {
   start?: FindSpec;
   dropped?: readonly string[];
   place?: string | null;
+  searched?: SearchReading | null;
 }) {
   const [find, setFind] = useState(start);
   return (
@@ -135,6 +142,7 @@ function Page({
       failure={null}
       isLoading={false}
       noneHere={false}
+      searched={searched}
     />
   );
 }
@@ -446,6 +454,20 @@ describe("the find bar on a list page (L5A2)", () => {
     }
   });
 
+  it("FWIR-55 a search is counted with its words, and one answered with fewer words with those; its lines stand in the bar uf:S1.27", async () => {
+    const find: FindSpec = { ...EMPTY_FIND, q: "scratch words" };
+    reads.count = { state: "ready", count: 2, over: false } satisfies FindCount;
+    const view = render(<Page start={find} />);
+    await settle();
+    expect(screen.getByTestId("scratch-lines")).toHaveTextContent("scratch words");
+    expect(screen.getByTestId("find-count")).toHaveTextContent(`2 listings in ${PLACE}`);
+    expect(reads.asked.at(-1)).toMatchObject({ asked: true, find });
+    view.unmount();
+    render(<Page start={find} searched={{ corrected: null, usedQuery: "words", relaxed: true }} />);
+    await settle();
+    expect(reads.asked.at(-1)).toMatchObject({ asked: true, find: { ...find, q: "words" } });
+  });
+
   it("FWIR-26 a count with no number: the sheet's button reads Show listings and Show still writes the address uf:S1.38", async () => {
     reads.count = { state: "none" } satisfies FindCount;
     render(<Page start={{ ...EMPTY_FIND, photos: true }} />);
@@ -546,6 +568,34 @@ describe("what a find's list says when it is not its cards (L5A2)", () => {
     } finally {
       picker.remove();
     }
+  });
+
+  it("FWIR-54 a search that finds nothing names its words, with and without a place in both languages, and says what else to try; with no filter there is none to remove", () => {
+    const words: FindSpec = { ...EMPTY_FIND, q: "scratchword" };
+    const here = render(<Results noneHere find={words} />);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      `Nothing found for “scratchword” in ${PLACE}.`,
+    );
+    expect(screen.getByTestId("search-none-hint")).toHaveTextContent(en["search.none.hint"]);
+    expect(screen.queryByTestId("find-remove-last")).toBeNull();
+    expect(screen.queryByTestId("find-clear-all")).toBeNull();
+    expect(screen.getByRole("button", { name: "Change area" })).toBeInTheDocument();
+    here.unmount();
+    const everywhere = render(<Results noneHere find={words} place={null} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Nothing found for “scratchword”.");
+    expect(screen.queryByRole("button")).toBeNull();
+    everywhere.unmount();
+    // With a filter beside the words both ways out are there, and Clear all keeps the words.
+    const both: FindSpec = { ...NARROWED, q: "scratchword" };
+    const filtered = render(<Results noneHere find={both} />);
+    fireEvent.click(screen.getByTestId("find-clear-all"));
+    expect(shows).toHaveBeenLastCalledWith({ ...EMPTY_FIND, q: "scratchword" });
+    filtered.unmount();
+    site.language = "am";
+    render(<Results noneHere find={words} />);
+    expect(screen.getByRole("status").textContent).toBe(
+      am["search.none"].replace("{words}", "scratchword").replace("{place}", PLACE),
+    );
   });
 
   it("FWIR-15 the list fails: Clear filters writes the find without its filters, and nothing says that nothing matches uf:S1.29", async () => {

@@ -89,6 +89,18 @@ export interface FeedPage {
   next: string | null;
   /** DEC-195 — the covers' signed card/thumb links, when the route answered them. */
   coverLinks?: PhotoLinks;
+  /** L5B — what the search did with a buyer's words; absent on a list asked with none. */
+  reading?: SearchReading;
+}
+
+/** What a search did with the words (`/api/search`): the spelling it used, and the words it kept. */
+export interface SearchReading {
+  /** The words as the search read them when one was spelled otherwise, else null. */
+  corrected: string | null;
+  /** The words the ads were found by. */
+  usedQuery: string;
+  /** No ad held every word, so the list was asked again with fewer. */
+  relaxed: boolean;
 }
 
 type Rec = Record<string, unknown>;
@@ -195,6 +207,14 @@ export function parseCard(
   };
 }
 
+/** The search's own part of an answer: none on a list, null when it is malformed. */
+function readingOf(value: Rec): SearchReading | undefined | null {
+  const { corrected, usedQuery, relaxed } = value;
+  if (usedQuery === undefined) return undefined;
+  if (!isStr(usedQuery) || !isStrOrNull(corrected) || typeof relaxed !== "boolean") return null;
+  return { corrected, usedQuery, relaxed };
+}
+
 /** The page, or null on any mismatch (F4: a malformed answer is a failure). */
 export function parseFeedPage(value: unknown): FeedPage | null {
   if (!isObject(value)) return null;
@@ -204,6 +224,8 @@ export function parseFeedPage(value: unknown): FeedPage | null {
   if (!isStrOrNull(next)) return null;
   const levels = levelsOf(value.levels);
   if (levels === null) return null;
+  const reading = readingOf(value);
+  if (reading === null) return null;
   const parsed: FeedListing[] = [];
   for (const card of cards) {
     const one = parseCard(card, ladder.length, levels);
@@ -219,6 +241,7 @@ export function parseFeedPage(value: unknown): FeedPage | null {
     ladder: [...ladder],
     next,
     ...(Object.keys(coverLinks).length > 0 ? { coverLinks } : {}),
+    ...(reading === undefined ? {} : { reading }),
   };
 }
 
@@ -307,8 +330,8 @@ export function feedSections(cards: FeedListing[], ladder: string[]): FeedSectio
  * cursor — the browser's read (use-feed.ts) and the server's first page
  * (D234 S5, src/server/first-screen.ts) build it here, so the server's answer
  * is handed over only when it is the very page the browser would ask for.
- * L5A2 — a find rides after them as its own query text (`findFeedQuery`, find-spec.ts); "" is
- * the plain list.
+ * L5A2 — a find rides after them as its own query text (`findQuery`, find-spec.ts); "" is
+ * the plain list. L5B — a find with words is asked of the search, which answers the same page.
  */
 export function feedPath(
   categoryId: string | null,
@@ -325,6 +348,7 @@ export function feedPath(
   if (size !== null) params.set("size", String(size));
   for (const [name, value] of new URLSearchParams(find)) params.set(name, value);
   const query = params.toString();
+  if (params.has("q")) return `/api/search?${query}`;
   return query === "" ? "/api/feed" : `/api/feed?${query}`;
 }
 

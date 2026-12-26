@@ -46,8 +46,9 @@ vi.mock("@/i18n", async (original) => ({
   }),
 }));
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => () => {},
   useRouterState: ({ select }: { select: (s: unknown) => unknown }) =>
-    select({ location: { href: "/admin" }, matches: [] }),
+    select({ location: { href: "/admin", pathname: "/admin", search: {} }, matches: [] }),
   Link: ({ children, ...rest }: { children: ReactNode } & Record<string, unknown>) => (
     <a {...(rest as object)}>{children}</a>
   ),

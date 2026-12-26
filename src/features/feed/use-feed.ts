@@ -5,8 +5,14 @@ import { rootsOf, useCategoryTree } from "@/features/categories/category-tree";
 
 import { seedLevelRows } from "@/features/levels/levels-store";
 import type { PhotoLinks } from "@/features/posting/photo-links";
-import { feedPath, parseFeedPage, type FeedListing, type FirstFeedPage } from "./feed-page";
-import { findFeedQuery, type FindSpec } from "./find-spec";
+import {
+  feedPath,
+  parseFeedPage,
+  type FeedListing,
+  type FirstFeedPage,
+  type SearchReading,
+} from "./feed-page";
+import { findQuery, type FindSpec } from "./find-spec";
 import type { HeldFirstPage } from "./held-first-page";
 
 export type { FeedListing } from "./feed-page";
@@ -28,7 +34,7 @@ export interface UseFeedOptions {
    */
   firstPage?: HeldFirstPage | null;
   /**
-   * L5A2 — what the buyer asked the list for. A find that sends nothing (`findFeedQuery` is "")
+   * L5A2 — what the buyer asked the list for. A find that sends nothing (`findQuery` is "")
    * reads the plain address and may take the server's first page; any other reads its own
    * address, never takes that page, and starts over when its address text changes.
    */
@@ -134,7 +140,7 @@ export function useHeldFirstPage({
   firstReadDone,
   find,
 }: HeldFirstPageOptions): FirstFeedPage | null {
-  const findText = find === undefined ? "" : findFeedQuery(find);
+  const findText = find === undefined ? "" : findQuery(find);
   const [draws] = useState(
     () => firstPage !== null && !drawnFirstPages.has(firstPage) && findText === "",
   );
@@ -168,10 +174,12 @@ export function useFeed({
   find,
 }: UseFeedOptions = {}) {
   /** The find as its address text: a string, so a new object for the same find starts nothing over. */
-  const findText = find === undefined ? "" : findFeedQuery(find);
+  const findText = find === undefined ? "" : findQuery(find);
   const [cards, setCards] = useState<FeedListing[]>([]);
   const [ladder, setLadder] = useState<string[]>([]);
   const [next, setNext] = useState<string | null>(null);
+  /** L5B — what the search did with the words, from the first page; null for a list with none. */
+  const [reading, setReading] = useState<SearchReading | null>(null);
   /** DEC-195 — the covers' links the pages answered with, merged over the pages. */
   const [coverLinks, setCoverLinks] = useState<PhotoLinks>({});
   const [isLoading, setIsLoading] = useState(true);
@@ -194,6 +202,7 @@ export function useFeed({
     setCards([]);
     setLadder([]);
     setNext(null);
+    setReading(null);
     setIsLoading(true);
     setIsLoadingMore(false);
     setError(null);
@@ -211,6 +220,7 @@ export function useFeed({
         setCards(page.cards);
         setLadder(page.ladder);
         setNext(page.next);
+        setReading(page.reading ?? null);
         setCoverLinks(page.coverLinks ?? {});
         setIsLoading(false);
       })
@@ -275,6 +285,7 @@ export function useFeed({
     loadMore,
     retry,
     coverLinks,
+    reading,
     firstReadDone,
   };
 }

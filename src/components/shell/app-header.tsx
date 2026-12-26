@@ -2,13 +2,14 @@ import { Button } from "@/components/ui/button";
 import { CutText } from "@/components/ui/cut-text";
 import { PRESSED } from "@/components/shell/menu-row";
 import { BAR_GAP, BAR_HEADER_INSET } from "@/components/shell/bar-spacing";
-import { Link } from "@tanstack/react-router";
+import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut, Menu, Search, Settings as SettingsIcon, User, X } from "lucide-react";
-import { useEffect, useId, useRef } from "react";
+import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/shell/theme-toggle";
+import { useShownPathname, useShownSearch } from "@/components/shell/use-shown-pathname";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
   DropdownMenu,
@@ -21,6 +22,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { feedRouteOf } from "@/features/categories/category-tree";
+import { cutWords, routerValue, SEARCH_WORDS_MAX, wordsOf } from "@/lib/own-key";
 import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/menu-row";
 import { useShell } from "@/components/shell-context";
 import { useAdminNav } from "@/components/shell/admin-nav-layer";
@@ -34,15 +37,84 @@ const SEARCH_ICON =
   "pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-leaf-ink";
 
 /**
+ * L5B (DEC-852) — THE SEARCH BOX'S ONE RULE, for the bar's field and the phone's row alike. The words
+ * of a search are one part more of a list's address (`q`), so a search opens a list of ads and no page
+ * of its own: from a category's list it stays in that category, from anywhere else it asks every ad.
+ * A new search starts a new find (its filters were chosen for other words) and keeps the place, which
+ * is not the address's. The box holds the words of the list on the screen; an empty box asks nothing.
+ * Before the page's code has arrived the browser sends the form itself, to the list of every ad.
+ */
+function useWordsBox() {
+  const navigate = useNavigate();
+  const list = feedRouteOf(useShownPathname());
+  const slug = list?.slug ?? null;
+  const shown = useShownSearch(wordsOf);
+  const held = list === null ? "" : shown;
+  const [words, setWords] = useState(held);
+  useEffect(() => setWords(held), [held]);
+  /** Asks the box's words; false when there are none. */
+  const ask = (event: FormEvent<HTMLFormElement>): boolean => {
+    event.preventDefault();
+    const asked = cutWords(words);
+    if (asked === "") return false;
+    const search = { q: routerValue(asked) };
+    void (slug === null
+      ? navigate({ to: "/", search })
+      : navigate({ to: "/c/$slug", params: { slug }, search }));
+    return true;
+  };
+  return { words, setWords, ask };
+}
+
+/** The field itself: its icon, its name to a screen reader, and the words' own bound. */
+function WordsField({
+  words,
+  onWords,
+  testid,
+  className,
+  onEscape,
+  ref,
+}: {
+  words: string;
+  onWords: (words: string) => void;
+  testid: string;
+  className: string;
+  onEscape?: () => void;
+  ref?: Ref<HTMLInputElement>;
+}) {
+  const { t } = useI18n();
+  return (
+    <>
+      <span className="sr-only">{t("shell.searchLabel")}</span>
+      <Search aria-hidden="true" strokeWidth={2.25} className={SEARCH_ICON} />
+      <input
+        ref={ref}
+        type="search"
+        name="q"
+        enterKeyHint="search"
+        maxLength={SEARCH_WORDS_MAX}
+        data-testid={testid}
+        placeholder={t("shell.searchPlaceholder")}
+        value={words}
+        onChange={(event) => onWords(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") onEscape?.();
+        }}
+        className={cn(SEARCH_FIELD, className)}
+      />
+    </>
+  );
+}
+
+/**
  * Search field. On mobile it is NOT squeezed into the bar: the icon opens a
  * FULL-WIDTH first row of the sticky sub-band, so long queries have room.
- * It pushes the breadcrumb and page down and covers nothing.
- *
- * TODO(search): still visual only. There is no /search route yet — submitting
- * is a deliberate no-op until the search feature lands.
+ * It pushes the breadcrumb and page down and covers nothing. A search closes the row: the
+ * list it opens is headed by the words.
  */
 export function SearchRow({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
+  const { words, setWords, ask } = useWordsBox();
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -53,22 +125,21 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
     <form
       noValidate
       role="search"
+      action="/"
       data-testid="search-row"
       className="border-b border-border bg-card px-2 py-2 md:hidden"
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={(event) => {
+        if (ask(event)) onClose();
+      }}
     >
       <label className="relative block">
-        <span className="sr-only">{t("shell.searchLabel")}</span>
-        <Search aria-hidden="true" strokeWidth={2.25} className={SEARCH_ICON} />
-        <input
+        <WordsField
           ref={inputRef}
-          type="search"
-          data-testid="search-input"
-          placeholder={t("shell.searchPlaceholder")}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") onClose();
-          }}
-          className={cn(SEARCH_FIELD, "pe-10 text-sm")}
+          words={words}
+          onWords={setWords}
+          testid="search-input"
+          className="pe-10 text-sm"
+          onEscape={onClose}
         />
         <Button
           bare
@@ -79,6 +150,30 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
         >
           <X className="h-4 w-4" aria-hidden="true" />
         </Button>
+      </label>
+    </form>
+  );
+}
+
+/** The bar's own field, from md up. */
+function SearchInline() {
+  const { words, setWords, ask } = useWordsBox();
+  return (
+    <form
+      noValidate
+      role="search"
+      action="/"
+      data-testid="search-inline"
+      className="hidden min-w-0 md:block md:flex-[6] md:max-w-2xl"
+      onSubmit={(event) => void ask(event)}
+    >
+      <label className="relative block">
+        <WordsField
+          words={words}
+          onWords={setWords}
+          testid="search-inline-input"
+          className="pe-3 text-[15px]"
+        />
       </label>
     </form>
   );
@@ -171,24 +266,7 @@ export function AppHeader() {
             quarters of the band's free space (6 : 1 : 1 with the spacers), up to
             42rem; the controls are a non-shrinking sibling, so it can never grow
             into them (INC-049). */}
-        <form
-          noValidate
-          role="search"
-          data-testid="search-inline"
-          className="hidden min-w-0 md:block md:flex-[6] md:max-w-2xl"
-          onSubmit={(event) => event.preventDefault()}
-        >
-          <label className="relative block">
-            <span className="sr-only">{t("shell.searchLabel")}</span>
-            <Search aria-hidden="true" strokeWidth={2.25} className={SEARCH_ICON} />
-            <input
-              type="search"
-              data-testid="search-inline-input"
-              placeholder={t("shell.searchPlaceholder")}
-              className={cn(SEARCH_FIELD, "pe-3 text-[15px]")}
-            />
-          </label>
-        </form>
+        <SearchInline />
 
         <div
           aria-hidden="true"

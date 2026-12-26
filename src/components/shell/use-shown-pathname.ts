@@ -28,6 +28,29 @@ export function useShownPathname(): string {
 }
 
 /**
+ * INC-2000 — THE PARAMETERS OF THE PAGE THE BODY IS SHOWING, the pathname's twin: once the location is
+ * another page's, whatever is still drawn keeps its own page's parameters; a change on the same page
+ * is read at once. `read` takes what the caller needs out of them as one text or one yes or no, so nothing is
+ * drawn again for a parameter nobody reads. use-shown-pathname.census.test.ts holds that no other
+ * module reads the parameters from the router's location.
+ */
+type ShownSearch = Readonly<Record<string, unknown>>;
+export function useShownSearch(read: (search: ShownSearch) => string): string;
+export function useShownSearch(read: (search: ShownSearch) => boolean): boolean;
+export function useShownSearch(read: (search: ShownSearch) => string | boolean): string | boolean {
+  return useRouterState({
+    select: (state) => {
+      const leaf = state.matches[state.matches.length - 1];
+      const leaving =
+        leaf !== undefined &&
+        leaf.routeId !== "__root__" &&
+        leaf.pathname !== state.location.pathname;
+      return read((leaving ? leaf.search : state.location.search) ?? {});
+    },
+  });
+}
+
+/**
  * D263/D271 (turn C2, DEC-317 item 1) — the place every menu's current mark reads (isCurrentAt's
  * `at`): the chosen page while a navigation is pending, else the shown page (menuAtOf). Beside
  * useShownPathname, its frame twin; only a menu item's look and aria-current read it.
