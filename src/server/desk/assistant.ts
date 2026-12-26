@@ -1,23 +1,32 @@
 import { z } from "zod";
 
+import { findLinks } from "@/lib/links";
+import { readAllPages } from "@/lib/read-all-pages";
 import { uuid } from "@/lib/schemas/primitives";
 import { aiCall } from "@/server/ai/gateway";
 import { NO_ANSWER } from "@/server/desk/desk-tasks";
+import type { MayClaim } from "@/server/jobs/job-core";
 import type { Admin } from "@/server/jobs/job-core";
+import { log } from "@/server/log";
+import { forJudge, MARKS } from "@/server/screening/clean";
 
 /**
  * Cursor stage 3 x2 (contract 7, DEC-497 (5), (6)) — THE DESK ASSISTANT, the one caller of its two
  * tasks, run by the minute job on cases it claims through service-only functions (claimed once,
  * three tries, then left unsorted for a person; none claimed while the feature is off). It sorts a
  * new case (`desk_sort`: kind, language, urgency, a summary) and, for a signed-in person's help
- * case, names ONE approved answer in the letter's language (`desk_answer`) or none. The database
+ * case, names ONE approved answer in the letter's language (`desk_answer`) or none: an answer that
+ * is on, stands on the Help page under a topic and is for the case's own market or every market. An
+ * answer with no topic is for staff and is never handed to the model. Past ANSWERS_MAX answers the
+ * run sorts its cases, answers none and says so once. The model reads the letter with each link
+ * replaced by its mark, our own pages included. The database
  * writes that answer's own text and decides whether it may: this file writes no word to anyone.
  * A failed or refused call leaves the case unsorted and writes no letter. A read or function
  * failure THROWS. The answer is counts only.
  */
 const PATH = "/api/public/jobs/screening-run";
 export const CASE_BATCH = 3;
-export const ANSWERS_MAX = 40;
+export const ANSWERS_MAX = 200;
 
 export type DeskCounts = { sorted: number; answered: number; failed: number };
 
@@ -31,20 +40,77 @@ const CaseRow = z.object({
   kinds: z.array(z.string()).min(1),
 });
 const AnswerRow = z.object({ key: z.string(), question: z.string() });
+const PlaceRow = z.object({ key: z.string(), country_codes: z.array(z.string()) });
+const Market = z.object({ home_country_code: z.string().nullable() }).nullable();
 const Recorded = z.enum(["stale", "sorted", "answered"]);
 
-async function approved(admin: Admin, language: string) {
+/** The market of a case; null when it has none, and then only answers for every market are its. */
+async function marketOf(admin: Admin, id: string): Promise<string | null> {
   const { data, error } = await admin
-    .from("desk_answers")
-    .select("key, question")
-    .eq("language", language)
-    .eq("is_on", true)
-    .order("key", { ascending: true })
-    .limit(ANSWERS_MAX);
-  if (error) throw new Error(`desk_answers: ${error.message}`);
-  const parsed = z.array(AnswerRow).safeParse(data);
+    .from("staff_cases")
+    .select("home_country_code")
+    .eq("id", id)
+    .maybeSingle();
+  if (error) throw new Error(`staff_cases: ${error.message}`);
+  const parsed = Market.safeParse(data);
+  if (!parsed.success) throw new Error("staff_cases: answer out of shape");
+  return parsed.data?.home_country_code ?? null;
+}
+
+/** The keys that stand on the Help page under a topic, for every market or for the case's own. */
+async function placed(admin: Admin, market: string | null): Promise<Set<string>> {
+  const rows = await readAllPages(
+    (after, limit) => {
+      const page = admin
+        .from("desk_answer_places")
+        .select("key, country_codes")
+        .not("topic", "is", null)
+        .order("key", { ascending: true })
+        .limit(limit);
+      return after === null ? page : page.gt("key", after);
+    },
+    (row) => row.key,
+  );
+  const parsed = z.array(PlaceRow).safeParse(rows);
+  if (!parsed.success) throw new Error("desk_answer_places: answer out of shape");
+  return new Set(
+    parsed.data
+      .filter(
+        (row) =>
+          row.country_codes.length === 0 || (market !== null && row.country_codes.includes(market)),
+      )
+      .map((row) => row.key),
+  );
+}
+
+async function approved(admin: Admin, language: string, market: string | null) {
+  const keys = await placed(admin, market);
+  if (keys.size === 0) return [];
+  const rows = await readAllPages(
+    (after, limit) => {
+      const page = admin
+        .from("desk_answers")
+        .select("key, question")
+        .eq("language", language)
+        .eq("is_on", true)
+        .order("key", { ascending: true })
+        .limit(limit);
+      return after === null ? page : page.gt("key", after);
+    },
+    (row) => row.key,
+  );
+  const parsed = z.array(AnswerRow).safeParse(rows);
   if (!parsed.success) throw new Error("desk_answers: answer out of shape");
-  return parsed.data;
+  return parsed.data.filter((row) => keys.has(row.key));
+}
+
+/** A person's words as the model may read them: every link, ours too, replaced by its mark. */
+function withoutLinks(value: string, max: number, options?: { lines?: boolean }): string {
+  let text = forJudge(value, max, options);
+  for (const link of findLinks(text).sort((a, b) => b.length - a.length))
+    text = text.split(link).join(MARKS.link);
+  // A disguised link that is not written as it is read leaves nothing of the text to trust.
+  return findLinks(text).length > 0 ? MARKS.link : text;
 }
 
 async function failed(admin: Admin, row: z.infer<typeof CaseRow>): Promise<void> {
@@ -56,6 +122,7 @@ async function failed(admin: Admin, row: z.infer<typeof CaseRow>): Promise<void>
 async function read(
   admin: Admin,
   row: z.infer<typeof CaseRow>,
+  run: { tooManySaid: boolean },
 ): Promise<
   | { ok: false }
   | {
@@ -67,22 +134,28 @@ async function read(
       answer: string | null;
     }
 > {
-  const letter = row.body ?? "";
+  const subject = withoutLinks(row.subject, 120);
+  const letter = withoutLinks(row.body ?? "", 4000, { lines: true });
   const sort = await aiCall(
     "desk_sort",
-    { subject: row.subject, letter, kinds: row.kinds },
+    { subject, letter, kinds: row.kinds },
     { actorId: null, path: PATH },
   );
   if (!sort.ok) return { ok: false };
   const { kind, language, urgency, summary } = sort.value;
   const found = { ok: true as const, kind, language, urgency, summary, answer: null };
   if (!row.may_answer || kind !== "help") return found;
-  const answers = await approved(admin, language);
+  const answers = await approved(admin, language, await marketOf(admin, row.id));
   if (answers.length === 0) return found;
+  if (answers.length > ANSWERS_MAX) {
+    if (!run.tooManySaid) log.warn(`[desk] ${answers.length} answers: more than ${ANSWERS_MAX}`);
+    run.tooManySaid = true;
+    return found;
+  }
   const named = await aiCall(
     "desk_answer",
     {
-      subject: row.subject,
+      subject,
       letter,
       answers: answers.map((entry) => `${entry.key}: ${entry.question}`),
       keys: answers.map((entry) => entry.key),
@@ -93,15 +166,20 @@ async function read(
   return named.value.answer === NO_ANSWER ? found : { ...found, answer: named.value.answer };
 }
 
-export async function deskAssistWork(admin: Admin): Promise<DeskCounts> {
+export async function deskAssistWork(
+  admin: Admin,
+  mayClaim: MayClaim = () => true,
+): Promise<DeskCounts> {
   const counts: DeskCounts = { sorted: 0, answered: 0, failed: 0 };
+  if (!mayClaim("desk_sort")) return counts;
   const { data, error } = await admin.rpc("desk_assist_claim", { p_limit: CASE_BATCH });
   if (error) throw new Error(`desk_assist_claim: ${error.message}`);
   const rows = z.array(CaseRow).safeParse(data);
   if (!rows.success) throw new Error("desk_assist_claim: answer out of shape");
 
+  const run = { tooManySaid: false };
   for (const row of rows.data) {
-    const found = await read(admin, row);
+    const found = await read(admin, row, run);
     if (!found.ok) {
       await failed(admin, row);
       counts.failed += 1;

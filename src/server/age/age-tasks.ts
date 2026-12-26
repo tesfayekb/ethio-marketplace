@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { FALLBACK_LANGUAGE } from "@/lib/locale";
 import { ownValue } from "@/lib/own-key";
+import { cleanUntrusted } from "@/lib/untrusted-text";
 
 /**
  * Cursor stage 3 x2 (contract 11, DEC-725; ruling 1 point 7) — WHAT THE TWO TASKS OF THE UNDER-18
@@ -55,14 +56,21 @@ function said(material: Material, key: string): string {
 const CHECK_REASONS = ["ownAge", "ownGrade", "someoneElse", "notStated"];
 const APPEAL_REASONS = ["confirmed", "notStated", "contradicts", "notExplained"];
 
+/**
+ * Words as the model was given them (cleaned as the gateway renders them), lines folded to spaces:
+ * the database reads a quote the same way (`words_as_read`).
+ */
+const asRendered = (text: string): string =>
+  cleanUntrusted(text, 4000, { lines: true }).replace(/\s+/g, " ");
+
 /** A pause stands only on the person's own statement, quoted word for word from Own. */
 export function minorCheckOk(value: z.infer<typeof minorCheckOutput>, material: Material): boolean {
   if (!["pause", "clear", "unsure"].includes(value.outcome)) return false;
   if (!CHECK_REASONS.includes(value.reason)) return false;
   if (value.outcome !== "pause") return true;
   if (value.reason !== "ownAge" && value.reason !== "ownGrade") return false;
-  const quote = value.quote.trim();
-  return quote !== "" && said(material, "own").includes(quote);
+  const quote = asRendered(value.quote);
+  return quote !== "" && asRendered(said(material, "own")).includes(quote);
 }
 
 /** A grant and `confirmed` go together, and only together. */

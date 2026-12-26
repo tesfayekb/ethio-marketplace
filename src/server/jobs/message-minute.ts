@@ -36,12 +36,15 @@ async function countOf(
   return data;
 }
 
-export async function messageMinuteWork(run: JobRun, judges: { open: boolean }): Promise<void> {
+export async function messageMinuteWork(
+  run: JobRun,
+  judges: { open: boolean; leaseEndsAt?: number },
+): Promise<void> {
   const reports = await reviewReports(run.admin, { judgeOpen: judges.open });
   const reminded = await countOf(run, "message_remind_run");
   const speeds = await countOf(run, "reply_speed_run");
   log.info(
     `[message-minute] reports confirmed ${reports.confirmed} cleared ${reports.cleared} staff ${reports.staff} pending ${reports.pending} unchanged ${reports.unchanged}; reminded ${reminded}; reply speeds ${speeds}`,
   );
-  await caseMinuteWork(run);
+  await caseMinuteWork(run, judges.leaseEndsAt);
 }
