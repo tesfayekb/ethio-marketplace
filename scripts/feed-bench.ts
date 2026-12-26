@@ -54,11 +54,12 @@ export const STAGING_REF = "jatpuhfdjfzctjipklmk";
 export const GATE_WAIT_MINUTES = 40;
 /**
  * DEC-412, INC-1230 — the run's own allowance beside the gate's whole wait: half as much again of
- * run 44896403216 (2026-11-21, 2,048 sellers) without its gate wait — seed 1,330 s, pre-clean and
- * measure 7 s, cleanup 157 s, the other steps 17 s (1,511 s) → 37.8 min. The job's
- * `timeout-minutes` is GATE_WAIT_MINUTES + this (CF-CID-11), so only a hang meets the limit.
+ * run 51838505771 (2026-12-25) without its gate wait. An ad now writes its answers and its words, so
+ * the seed took 2,212 s, the cleanup 273 s and the other steps 17 s; the whole measure is counted as
+ * 90 s (2,592 s) → 64.8 min. The job's `timeout-minutes` is GATE_WAIT_MINUTES + this (CF-CID-11), so
+ * only a hang meets the limit.
  */
-export const RUN_ALLOWANCE_MINUTES = 38;
+export const RUN_ALLOWANCE_MINUTES = 65;
 
 const STATUS_PATH = "docs/tracking/feed-bench-status.md";
 
@@ -81,6 +82,9 @@ export function nearestRank(ms: number[], q: number): number {
 export function isStatementTimeout(message: string): boolean {
   return message.includes("statement timeout");
 }
+
+/** What the database allows one request of the service role on ethio-staging, in milliseconds (S1529). */
+export const STATEMENT_TIMEOUT_MS = 8000;
 
 export function summarise(ms: number[]): { runs: number; p50: number; p95: number; max: number } {
   return {
@@ -110,9 +114,13 @@ export type ShapeName = (typeof SHAPE_NAMES)[number];
  */
 export const FIND_PAGE_TARGET_P95_MS = 100;
 export const FIND_COUNT_TARGET_P95_MS = 150;
-/** A find shape's bar: the count's, or a page's. */
-export const findBarOf = (name: string): number =>
-  name === "count" ? FIND_COUNT_TARGET_P95_MS : FIND_PAGE_TARGET_P95_MS;
+/** C5B — the plan's row "Search": the page of a search, best order or another, with a filter or none. */
+export const FIND_SEARCH_TARGET_P95_MS = 150;
+/** A find shape's bar: the count's, a search's, or a page's. */
+export const findBarOf = (name: string): number => {
+  if (name === "count") return FIND_COUNT_TARGET_P95_MS;
+  return name.startsWith("search") ? FIND_SEARCH_TARGET_P95_MS : FIND_PAGE_TARGET_P95_MS;
+};
 export const FIND_SHAPE_NAMES = [
   "one list filter",
   "three filters",
@@ -122,10 +130,27 @@ export const FIND_SHAPE_NAMES = [
   "sort new",
   "sort price low",
   "sort price high",
+  "search, a rare word",
+  "search, a word of thousands",
+  "search, a word every ad holds",
+  "search with a filter",
+  "search, newest",
   "no match",
   "count",
 ] as const;
 export type FindShapeName = (typeof FIND_SHAPE_NAMES)[number];
+
+/**
+ * Stage 5, lane C5B (contract 6) — the words the search shapes ask for, as the seeded titles hold them:
+ * one ad in 500, one in 25, and every ad ("bench" is of the bench's own prefix).
+ */
+export const BENCH_WORDS = { rare: "benchrare", some: "benchsome", every: "bench" } as const;
+export const benchWordsOf = (g: number): string =>
+  `${g % 500 === 0 ? ` ${BENCH_WORDS.rare}` : ""}${g % 25 === 0 ? ` ${BENCH_WORDS.some}` : ""}`;
+
+/** INC-1917 — a shape that met its bar with less than a tenth to spare, so noise could red the next run. */
+export const nearItsBar = (shape: ShapeResult): boolean =>
+  shape.p95 <= findBarOf(shape.name) && shape.p95 > findBarOf(shape.name) * 0.9;
 
 /** The find shapes' misses, one line each; empty when every shape met its bar and answered. */
 export function findVerdict(shapes: ShapeResult[]): string[] {
@@ -210,6 +235,12 @@ function findSection(shapes: ShapeResult[]): string[] {
     ...FIND_SHAPE_NAMES.filter((name) => !shapes.some((s) => s.name === name)).map(
       (name) => `- Not measured: "${name}"`,
     ),
+    ...shapes
+      .filter(nearItsBar)
+      .map(
+        (s) =>
+          `- Near its bar: "${s.name}" p95 ${s.p95.toFixed(2)} ms of ${findBarOf(s.name)} ms (INC-1917)`,
+      ),
     "- The find shapes are timed inside the database by find_bench, as feed_bench times feed_page.",
   ];
 }
@@ -677,7 +708,7 @@ export async function seedBench(
     location_id: loc,
     tier: tierOf(g),
     published_at: new Date(now - minutesAgo * 60000).toISOString(),
-    title: `${P}-${g}`,
+    title: `${P}-${g}${benchWordsOf(g)}`,
     description: "e2e bench listing",
     status: "active",
     home_country_code: market,
@@ -714,6 +745,11 @@ export async function seedBench(
   must(
     await db.rpc("facet_sizes_rebuild", { p_only: Object.values(facts.keys) }),
     "count bench facets",
+  );
+  // and the words the search shapes ask for
+  must(
+    await db.rpc("search_terms_rebuild", { p_only: Object.values(BENCH_WORDS) }),
+    "count bench words",
   );
   progress.seedSeconds = (Date.now() - progress.seedStart) / 1000;
   return { anchor, tops, leaves, cities, emptyCity, facts };
@@ -801,6 +837,11 @@ function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string 
     "sort new": [null, null, { sort: "new" }],
     "sort price low": [null, null, { sort: "price_asc" }],
     "sort price high": [null, null, { sort: "price_desc" }],
+    "search, a rare word": [null, null, { q: BENCH_WORDS.rare }],
+    "search, a word of thousands": [null, null, { q: BENCH_WORDS.some }],
+    "search, a word every ad holds": [null, null, { q: BENCH_WORDS.every }],
+    "search with a filter": [top, anchor, { q: BENCH_WORDS.some, f: [list] }],
+    "search, newest": [null, null, { q: BENCH_WORDS.every, sort: "new" }],
     "no match": [top, anchor, { f: [{ k: pick, v: PICK_UNANSWERED }] }],
     count: [null, null, { f: [list] }],
   };
@@ -809,7 +850,8 @@ function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string 
 /**
  * The find measure (ruling 4): each of `names` timed `runs` times inside the database by `find_bench`,
  * one run a call (ruling 5), into `out`; a shape's answer is the last page's number of cards, or the
- * count (-1 when the count is not answered).
+ * count (-1 when the count is not answered). A run the database cut (INC-1947) is written as its whole
+ * limit and ends its shape: a miss of its bar, and the shapes after it are still timed.
  */
 export async function measureFind(
   db: Db,
@@ -827,21 +869,25 @@ export async function measureFind(
     // timeout (8 s on ethio-staging), so a call's work never grows with the number of runs
     const ms: number[] = [];
     let cards = 0;
+    let cut = false;
     for (let run = 0; run < runs; run++) {
-      const answer = must(
-        await db.rpc("find_bench", {
-          p_category_id,
-          p_location_id,
-          p_find,
-          p_count: name === "count",
-          p_runs: 1,
-        }),
-        `find_bench ${name}`,
-      ) as { ms: number[]; cards: number };
+      const res = await db.rpc("find_bench", {
+        p_category_id,
+        p_location_id,
+        p_find,
+        p_count: name === "count",
+        p_runs: 1,
+      });
+      if (res.error && isStatementTimeout(res.error.message)) {
+        cut = true;
+        break;
+      }
+      const answer = must(res, `find_bench ${name}`) as { ms: number[]; cards: number };
       ms.push(...answer.ms);
       cards = answer.cards;
     }
-    out.push({ name, ...summarise(ms.slice(WARMUP)), cards });
+    const timed = cut ? [STATEMENT_TIMEOUT_MS] : ms.slice(WARMUP);
+    out.push({ name, ...summarise(timed), cards });
   }
 }
 

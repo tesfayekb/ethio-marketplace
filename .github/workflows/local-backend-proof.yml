@@ -620,6 +620,21 @@ jobs:
           # INC-1393 (cursor bundle C4): the check's live half is one function, shared with db:proof.
           source scripts/ci/local-backend-db.sh
           acceptance_doors_check "$RUNNER_TEMP/acceptance-doors.tsv"
+      # DEC-918 (cursor-s5-b contract 5): the search's quality — the frozen ads and searches of
+      # scripts/search-quality in one rolled-back transaction, then the marks. The function is shared
+      # with db:proof; a missed mark's lines also reach the lane's evidence.
+      - name: Search quality (DEC-918)
+        id: search-quality
+        if: matrix.lane == 'smoke' && (matrix.lane != 'repeat' || env.REPEAT_SPECS != '')
+        timeout-minutes: 5
+        run: |
+          source scripts/ci/local-backend-db.sh
+          if ! search_quality_check "$RUNNER_TEMP/search-quality.tsv" > "$RUNNER_TEMP/search-quality.log" 2>&1; then
+            cat "$RUNNER_TEMP/search-quality.log"
+            grep '^search-quality' "$RUNNER_TEMP/search-quality.log" >> local-backend-failure.txt || echo "search-quality FAIL: the run gave no verdict" >> local-backend-failure.txt
+            exit 1
+          fi
+          cat "$RUNNER_TEMP/search-quality.log"
       # INC-846 (turn 31): the step's first run read function_executable_by_anon 28 on the temporary
       # backend against the baseline 19 read from ethio-staging; the difference was named (the backend's
       # default-privilege fixture, fixed on 53aa4e76) and the step has matched the baseline on every run

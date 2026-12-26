@@ -25,6 +25,7 @@ export const JOB_NAME_KEY: Readonly<Partial<Record<string, MessageKey>>> = {
   "rate-limits-prune": "admin.operations.jobs.name.rate_limits_prune",
   "screening-run": "admin.operations.jobs.name.screening_run",
   "screening-test-run": "admin.operations.jobs.name.screening_test_run",
+  "search-terms": "admin.operations.jobs.name.search_terms",
   "seller-away-return": "admin.operations.jobs.name.seller_away_return",
   "seller-name-sweep": "admin.operations.jobs.name.seller_name_sweep",
   // Cursor C2b's job; its row arrives with C2b's merge.

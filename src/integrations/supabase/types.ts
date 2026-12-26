@@ -843,6 +843,35 @@ export type Database = {
         }
         Relationships: []
       }
+      catalog_find_marks: {
+        Row: {
+          category_id: string
+          created_at: string
+          mark: string
+          updated_at: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          mark: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          mark?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalog_find_marks_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: true
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       catalog_find_sweep_runs: {
         Row: {
           catalog_version: string
@@ -3592,6 +3621,41 @@ export type Database = {
             foreignKeyName: "listing_revisions_listing_id_fkey"
             columns: ["listing_id"]
             isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      listing_search: {
+        Row: {
+          created_at: string
+          fold_version: number
+          langs: string[]
+          listing_id: string
+          tsv: unknown
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          fold_version: number
+          langs?: string[]
+          listing_id: string
+          tsv: unknown
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          fold_version?: number
+          langs?: string[]
+          listing_id?: string
+          tsv?: unknown
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_search_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
             referencedRelation: "listings"
             referencedColumns: ["id"]
           },
@@ -6599,6 +6663,192 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
         ]
+      }
+      search_affixes: {
+        Row: {
+          affix: string
+          becomes: string
+          created_at: string
+          ends: boolean
+          id: number
+          kind: string
+          min_left: number
+          script: string
+          updated_at: string
+        }
+        Insert: {
+          affix: string
+          becomes?: string
+          created_at?: string
+          ends?: boolean
+          id: number
+          kind: string
+          min_left?: number
+          script: string
+          updated_at?: string
+        }
+        Update: {
+          affix?: string
+          becomes?: string
+          created_at?: string
+          ends?: boolean
+          id?: number
+          kind?: string
+          min_left?: number
+          script?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      search_aliases: {
+        Row: {
+          alias: string
+          alias_norm: string
+          created_at: string
+          id: string
+          term: string
+          term_norm: string
+          updated_at: string
+        }
+        Insert: {
+          alias: string
+          alias_norm: string
+          created_at?: string
+          id?: string
+          term: string
+          term_norm: string
+          updated_at?: string
+        }
+        Update: {
+          alias?: string
+          alias_norm?: string
+          created_at?: string
+          id?: string
+          term?: string
+          term_norm?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      search_fold_map: {
+        Row: {
+          created_at: string
+          from_chars: string
+          id: boolean
+          to_chars: string
+          updated_at: string
+          version: number
+        }
+        Insert: {
+          created_at?: string
+          from_chars: string
+          id?: boolean
+          to_chars: string
+          updated_at?: string
+          version: number
+        }
+        Update: {
+          created_at?: string
+          from_chars?: string
+          id?: boolean
+          to_chars?: string
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
+      search_folds: {
+        Row: {
+          created_at: string
+          from_char: string
+          note: string | null
+          script: string
+          to_char: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          from_char: string
+          note?: string | null
+          script: string
+          to_char: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          from_char?: string
+          note?: string | null
+          script?: string
+          to_char?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      search_roman: {
+        Row: {
+          ch: string
+          created_at: string
+          roman: string
+          updated_at: string
+        }
+        Insert: {
+          ch: string
+          created_at?: string
+          roman: string
+          updated_at?: string
+        }
+        Update: {
+          ch?: string
+          created_at?: string
+          roman?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      search_settings: {
+        Row: {
+          created_at: string
+          key: string
+          note: string
+          updated_at: string
+          value: number
+        }
+        Insert: {
+          created_at?: string
+          key: string
+          note: string
+          updated_at?: string
+          value: number
+        }
+        Update: {
+          created_at?: string
+          key?: string
+          note?: string
+          updated_at?: string
+          value?: number
+        }
+        Relationships: []
+      }
+      search_terms: {
+        Row: {
+          n: number
+          roman: string | null
+          roman_key: string | null
+          term: string
+        }
+        Insert: {
+          n: number
+          roman?: string | null
+          roman_key?: string | null
+          term: string
+        }
+        Update: {
+          n?: number
+          roman?: string | null
+          roman_key?: string | null
+          term?: string
+        }
+        Relationships: []
       }
       seller_kind_history: {
         Row: {
@@ -10560,6 +10810,10 @@ export type Database = {
         Returns: Json
       }
       find_facets_off: { Args: { p_only: string[] }; Returns: string[] }
+      find_filter_set: {
+        Args: { p_filter: Json; p_limit: number }
+        Returns: string[]
+      }
       find_filters: { Args: { p_category_id: string }; Returns: Json }
       find_ids: {
         Args: {
@@ -10616,6 +10870,7 @@ export type Database = {
         Args: { p_category_id: string; p_location_id: string }
         Returns: Record<string, unknown>
       }
+      find_search_off: { Args: { p_only: string[] }; Returns: string[] }
       find_takes_periods: { Args: { p_category_id: string }; Returns: boolean }
       fx_apply: { Args: { p_only?: string[] }; Returns: Json }
       fx_convert: {
@@ -10961,6 +11216,17 @@ export type Database = {
         Returns: Json
       }
       listing_reveal_count: { Args: { p_listing_id: string }; Returns: number }
+      listing_search_expected: {
+        Args: { p_listing_id: string }
+        Returns: {
+          langs: string[]
+          tsv: unknown
+        }[]
+      }
+      listing_search_refresh: {
+        Args: { p_listing_id: string }
+        Returns: number
+      }
       listing_viewer_state: { Args: { p_public_id: string }; Returns: Json }
       loc_export_row: { Args: { p_id: string }; Returns: Json }
       loc_id_of_key: { Args: { p_key: string }; Returns: string }
@@ -11805,6 +12071,43 @@ export type Database = {
       }
       screening_word_ok: { Args: { p_word: string }; Returns: boolean }
       screening_wordlist: { Args: { p_country: string }; Returns: Json }
+      search_ids: {
+        Args: {
+          p_after: Json
+          p_category_key: string
+          p_f: Json
+          p_limit: number
+          p_place_key: string
+          p_prev_place_key: string
+        }
+        Returns: {
+          listing_id: string
+          published_at: string
+          score: number
+          tier_rank: number
+        }[]
+      }
+      search_norm: { Args: { p: string }; Returns: string }
+      search_page: {
+        Args: {
+          p_after: Json
+          p_category_id: string
+          p_find: Json
+          p_location_id: string
+          p_q: string
+          p_size: number
+        }
+        Returns: Json
+      }
+      search_query: { Args: { p_q: string }; Returns: Json }
+      search_roman_key: { Args: { p: string }; Returns: string }
+      search_roman_of: { Args: { p: string }; Returns: string }
+      search_stem: { Args: { p_word: string }; Returns: string }
+      search_terms_rebuild: { Args: { p_only?: string[] }; Returns: number }
+      search_vector: {
+        Args: { p_text: string; p_weight: string }
+        Returns: unknown
+      }
       second_factor_ready: { Args: { p_person: string }; Returns: boolean }
       security_lints: { Args: never; Returns: Json }
       seller_away_return_core: {

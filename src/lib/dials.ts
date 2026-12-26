@@ -164,6 +164,12 @@ export const DIALS = {
     limit: { fallback: 600, env: "RATE_LIMIT_FIND_COUNT_PER_HOUR" },
     windowSeconds: 3600,
   },
+  /** Stage 5 (C5B) — src/routes/api/search.ts: one search or one more page of it, hashed address. */
+  searchAddress: {
+    action: "search:address",
+    limit: { fallback: 240, env: "RATE_LIMIT_SEARCH_PER_HOUR" },
+    windowSeconds: 3600,
+  },
   /** The staff file doors (src/server/imports/route.ts): budgetModes per family, user id. */
   importCategories: { action: "import:categories", limit: { fallback: 30 }, windowSeconds: 60 },
   importAttributes: { action: "import:attributes", limit: { fallback: 30 }, windowSeconds: 60 },

@@ -800,6 +800,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.operations.jobs.name.screening_run": "የማስታወቂያ ምርመራ",
   "admin.operations.jobs.name.screening_test_run": "የምርመራ ሙከራ ሂደት",
   "admin.operations.jobs.name.seller_away_return": "የእረፍት ጊዜ ማብቂያ",
+  "admin.operations.jobs.name.search_terms": "የፍለጋ ቃላት ዝርዝር",
   "admin.screening.search": "ፍለጋ",
   "admin.screening.col.title": "አርዕስት",
   "admin.screening.col.category": "ምድብ",

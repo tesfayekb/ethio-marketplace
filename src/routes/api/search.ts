@@ -1,0 +1,102 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
+
+import { DIALS } from "@/lib/dials";
+import { readFailed } from "@/lib/reader-failure";
+import { refusalCode } from "@/lib/refusal";
+import { cursor } from "@/lib/schemas/cursor";
+import { uuid } from "@/lib/schemas/primitives";
+import { clientError, readFailure, serverError } from "@/server/answer";
+import { log } from "@/server/log";
+import { defineRoute, type RouteContext } from "@/server/route";
+
+import { badFindShape, FIND_PARAMS, findOf, findRefusal, WORDS } from "./-find-query";
+import { pageAnswer, pageOf } from "./-page-answer";
+
+/**
+ * Cursor stage 5 (C5B, contract 4) — THE SEARCH.
+ *
+ *   GET /api/search?q=<words>&category=<uuid>&place=<uuid>&size=<1..50>&after=<cursor>&<the find parameters>
+ *     → the feed's page with `find`, and { words, corrected, usedQuery, relaxed }
+ *
+ * `search_page` read by the service client under the address's `searchAddress` dial. Public: no bearer, no
+ * session. The words are never written to a log line: the server log holds the route, the status and the time.
+ */
+
+const PATH = "/api/search";
+const SearchQuery = z.object({
+  q: WORDS,
+  category: uuid.optional(),
+  place: uuid.optional(),
+  size: z
+    .string()
+    .regex(/^\d+$/)
+    .transform(Number)
+    .pipe(z.number().int().min(1).max(50))
+    .optional(),
+  after: cursor(z.record(z.string(), z.unknown())).optional(),
+  ...FIND_PARAMS,
+});
+
+/** What the search did with the words, beside the page. */
+const Reading = z.object({
+  words: z.array(
+    z.object({ typed: z.string(), kind: z.enum(["exact", "fuzzy", "prefix", "none"]) }),
+  ),
+  corrected: z.string().nullable(),
+  usedQuery: z.string(),
+  relaxed: z.boolean(),
+});
+
+async function handler(
+  ctx: RouteContext<unknown, unknown, z.infer<typeof SearchQuery>>,
+): Promise<Response> {
+  const { q, category, place, after, size = 20 } = ctx.query;
+  const supabase = ctx.supabase;
+  if (supabase === null) throw new Error("anonymous client missing");
+  const service = await ctx.service();
+  const started = Date.now();
+  const { data, error, status } = await service.rpc("search_page", {
+    p_q: q,
+    p_category_id: category ?? null,
+    p_location_id: place ?? null,
+    p_find: findOf(ctx.query) ?? {},
+    p_after: after ?? null,
+    p_size: size,
+  } as never);
+  const took = Date.now() - started;
+  if (took > 5000) log.warn("[slow-rpc]", "search_page", took);
+
+  if (error) {
+    return (
+      findRefusal(refusalCode(error)) ?? readFailure(PATH, "search read", readFailed(error, status))
+    );
+  }
+  const page = pageOf(data, true);
+  const reading = Reading.safeParse(data);
+  if (page === null || !reading.success) {
+    return serverError(PATH, new Error("search_page returned no page"));
+  }
+  return pageAnswer(PATH, supabase, page, { find: page.find, ...reading.data });
+}
+
+export const searchGet = defineRoute({
+  path: PATH,
+  auth: "anon",
+  query: SearchQuery,
+  rate: [{ dial: DIALS.searchAddress, key: "address" }],
+  badShape: (issue) =>
+    clientError(
+      issue.path === "size"
+        ? "badSize"
+        : issue.path === "after"
+          ? "badCursor"
+          : badFindShape(issue.path),
+      400,
+    ),
+  handler,
+});
+
+export const Route = createFileRoute("/api/search")({
+  server: { handlers: { GET: searchGet } },
+});

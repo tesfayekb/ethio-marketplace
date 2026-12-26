@@ -18,6 +18,9 @@ const AMOUNT = z
   .transform(Number)
   .optional();
 
+/** A search's words as typed: 1 to 80 characters once the spaces around them are gone. */
+export const WORDS = z.string().trim().min(1).max(80);
+
 /** The parameter `f`; a part the address grammar drops is a bad shape, never silently left out. */
 const FILTERS = z
   .string()
@@ -75,9 +78,10 @@ export function findOf(query: FindQuery) {
 /** The code of a parameter whose shape is refused. */
 export function badFindShape(
   path: string,
-): "badCategory" | "badPlace" | "unknownCurrency" | "badFind" {
+): "badCategory" | "badPlace" | "unknownCurrency" | "badQuery" | "badFind" {
   if (path === "category") return "badCategory";
   if (path === "place") return "badPlace";
+  if (path === "q") return "badQuery";
   return path === "cur" ? "unknownCurrency" : "badFind";
 }
 
@@ -87,6 +91,7 @@ const REFUSALS = {
   unknownPlace: 404,
   badCursor: 400,
   badSize: 400,
+  badQuery: 400,
   badFind: 400,
   unknownFilter: 400,
   badFilterValue: 400,

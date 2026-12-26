@@ -6,3 +6,5 @@ facet_sizes: no created_at column | derived counts: facet_sizes_rebuild deletes 
 facet_sizes: no updated_at column | derived counts: facet_sizes_rebuild deletes and rewrites them (cursor-s5-a ruling 1) | DEC-928
 find_refresh_queue: no created_at column | a queue the job empties, as feed_reindex_queue carries none (cursor-s5-a ruling 1) | DEC-928
 find_refresh_queue: no updated_at column | a queue the job empties, as feed_reindex_queue carries none (cursor-s5-a ruling 1) | DEC-928
+search_terms: no created_at column | a derived word list: search_terms_rebuild keeps it to the words the records hold (cursor-s5-b) | DEC-945
+search_terms: no updated_at column | a derived word list: search_terms_rebuild keeps it to the words the records hold (cursor-s5-b) | DEC-945

@@ -20,6 +20,7 @@ attributes | attributes | the attribute library
 audit_log | shared | every audited door
 blocked_email_domains | none | reference data set by migration
 catalog_find_index | none | derived index (the scheduled rebuild)
+catalog_find_marks | none | derived marks (catalog_find_refresh)
 catalog_find_sweep_runs | none | job heartbeat
 catalog_find_terms | none | derived index (the scheduled rebuild)
 categories | categories |
@@ -81,6 +82,7 @@ listing_policy | listings |
 listing_questions | none | the questions under an ad and the seller's answers, written only by listing_question_ask, listing_question_answer and screening_apply (the judge)
 listing_reports | none | a member's own reports
 listing_revisions | listings |
+listing_search | none | derived words of an ad (listing_search_refresh)
 listing_translations | none | the ad's text in other languages, written by the translation worker
 listings | listings |
 location_import_revisions | locations | the location import's undo record
@@ -141,6 +143,13 @@ screening_test_runs | screening | a language's test and attack runs, the evidenc
 screening_test_sets | screening | a language's test and attack sets: made, sealed and asked for a run by the three staff doors with screening:policy (cursor-stage2-b7)
 screening_verdicts | screening | every answer of the screening, and a person's decision
 screening_words | screening | the forcing word list: typed, retired and brought back by admin_set_screening_word with screening:dials
+search_affixes | none | reference data set by migration
+search_aliases | none | reference data set by migration
+search_fold_map | none | derived from search_folds by its trigger
+search_folds | none | reference data set by migration
+search_roman | none | reference data set by migration
+search_settings | none | reference data set by migration
+search_terms | none | derived word list (the scheduled job search-terms)
 seller_kind_history | none | a person's past seller kinds, written by a trigger on profiles
 seller_name_sweep_runs | none | job heartbeat
 seller_notices | listings | the notice a seller reads after a staff decision

@@ -1,0 +1,200 @@
+{"id": "q001", "group": "en", "kind": "find", "q": "car", "expect": ["c0063", "c0064", "c0065", "c0066", "c0526", "c0527", "c0528", "c0529", "c0530", "c0531", "c0550"], "note": "category: cars"}
+{"id": "q002", "group": "en", "kind": "find", "q": "cars", "expect": ["c0063", "c0064", "c0065", "c0066", "c0526", "c0527", "c0528", "c0529", "c0530", "c0531", "c0550"], "note": "category: cars"}
+{"id": "q003", "group": "en", "kind": "find", "q": "house", "expect": ["c0368", "c0381", "c0382", "c0383", "c0384", "c0385", "c0386", "c0387", "c0389", "c0390", "c0484", "c0487"], "note": "category: houses"}
+{"id": "q004", "group": "en", "kind": "find", "q": "houses", "expect": ["c0368", "c0381", "c0382", "c0383", "c0384", "c0385", "c0386", "c0387", "c0389", "c0390", "c0484", "c0487"], "note": "category: houses"}
+{"id": "q005", "group": "en", "kind": "find", "q": "shoe", "expect": ["c0238", "c0239", "c0240", "c0241", "c0242", "c0323"], "note": "category: shoes"}
+{"id": "q006", "group": "en", "kind": "find", "q": "shoes", "expect": ["c0238", "c0239", "c0240", "c0241", "c0242", "c0323"], "note": "category: shoes"}
+{"id": "q007", "group": "en", "kind": "find", "q": "laptop", "expect": ["c0196", "c0197", "c0198", "c0199", "c0200", "c0217", "c0218", "c0226", "c0227"], "note": "category: laptops"}
+{"id": "q008", "group": "en", "kind": "find", "q": "laptops", "expect": ["c0196", "c0197", "c0198", "c0199", "c0200", "c0217", "c0218", "c0226", "c0227"], "note": "category: laptops"}
+{"id": "q009", "group": "en", "kind": "find", "q": "book", "expect": ["c0038", "c0039", "c0040", "c0041", "c0042", "c0558", "c0559"], "note": "category: books-media"}
+{"id": "q010", "group": "en", "kind": "find", "q": "books", "expect": ["c0038", "c0039", "c0040", "c0041", "c0042", "c0558", "c0559"], "note": "category: books-media"}
+{"id": "q011", "group": "en", "kind": "find", "q": "bicycle", "expect": ["c0445", "c0446", "c0447", "c0448", "c0449", "c0450", "c0451"], "note": "category: bicycles"}
+{"id": "q012", "group": "en", "kind": "find", "q": "bicycles", "expect": ["c0445", "c0446", "c0447", "c0448", "c0449", "c0450", "c0451"], "note": "category: bicycles"}
+{"id": "q013", "group": "en", "kind": "find", "q": "generator", "expect": ["c0112", "c0113", "c0114", "c0115", "c0116", "c0562", "c0563"], "note": "category: generators-power"}
+{"id": "q014", "group": "en", "kind": "find", "q": "generators", "expect": ["c0112", "c0113", "c0114", "c0115", "c0116", "c0562", "c0563"], "note": "category: generators-power"}
+{"id": "q015", "group": "en", "kind": "find", "q": "lipstick & gloss", "expect": ["c0082"], "note": "option: makeup_type=lips"}
+{"id": "q016", "group": "en", "kind": "find", "q": "school tutoring", "expect": ["c0070"], "note": "option: service_type-education-training=tutoring"}
+{"id": "q017", "group": "en", "kind": "find", "q": "bale", "expect": ["c0020", "c0270", "c0271", "c0507"], "note": "option: honey_origin=bale"}
+{"id": "q018", "group": "en", "kind": "find", "q": "henan makes", "expect": ["c0134"], "note": "option: brand-industrial=henan"}
+{"id": "q019", "group": "en", "kind": "find", "q": "foundation", "expect": ["c0084"], "note": "option: makeup_type=foundation"}
+{"id": "q020", "group": "en", "kind": "find", "q": "per party tray", "expect": ["c0292"], "note": "option: unit_of_sale-food=per_party_tray"}
+{"id": "q021", "group": "en", "kind": "find", "q": "sunflower", "expect": ["c0016", "c0018", "c0020"], "note": "option: oil_type=sunflower"}
+{"id": "q022", "group": "en", "kind": "find", "q": "huggies", "expect": ["c0071", "c0072"], "note": "option: brand-baby=huggies"}
+{"id": "q023", "group": "en", "kind": "find", "q": "molly", "expect": ["c0352"], "note": "option: fish_species=molly"}
+{"id": "q024", "group": "en", "kind": "find", "q": "sedan", "expect": ["c0526", "c0530"], "note": "option: body_style-cars=sedan"}
+{"id": "q025", "group": "en", "kind": "find", "q": "oriental / oud", "expect": ["c0077"], "note": "option: scent_family=oriental"}
+{"id": "q026", "group": "en", "kind": "find", "q": "microsoft", "expect": ["c0199", "c0221"], "note": "option: computer_brand=microsoft"}
+{"id": "q027", "group": "en", "kind": "find", "q": "laser printer", "expect": ["c0120"], "note": "option: printer_type=laser"}
+{"id": "q028", "group": "en", "kind": "find", "q": "jewelry set", "expect": ["c0230", "c0231"], "note": "option: jewelry_type=set"}
+{"id": "q029", "group": "en", "kind": "find", "q": "bunk bed furniture", "expect": ["c0299"], "note": "two words: furniture_type-furniture=bunk_bed in furniture"}
+{"id": "q030", "group": "en", "kind": "find", "q": "mathematics education", "expect": ["c0070"], "note": "two words: subject_area=mathematics in education-training"}
+{"id": "q031", "group": "en", "kind": "find", "q": "cerave other", "expect": ["c0111"], "note": "two words: brand-beauty=cerave in other-beauty-personal-care"}
+{"id": "q032", "group": "en", "kind": "find", "q": "ts185 motorcycles", "expect": ["c0536"], "note": "two words: model-motorcycles=suzuki_ts185 in motorbikes-bicycles"}
+{"id": "q033", "group": "en", "kind": "find", "q": "nido sugar", "expect": ["c0280", "c0283"], "note": "two words: brand-food=nido in food-beverages"}
+{"id": "q034", "group": "en", "kind": "find", "q": "residential land", "expect": ["c0386", "c0387"], "note": "two words: land_use=residential in land-plots"}
+{"id": "q035", "group": "en", "kind": "find", "q": "rugs home", "expect": ["c0317", "c0319", "c0320"], "note": "two words: item_type-home-decor=rugs in home-decor"}
+{"id": "q036", "group": "en", "kind": "find", "q": "filters vehicle", "expect": ["c0554", "c0555"], "note": "two words: part_type=filters in vehicle-parts"}
+{"id": "q037", "group": "en", "kind": "find", "q": "hotel booking travel", "expect": ["c0510"], "note": "two words: travel_service_type=hotel_booking in travel-services"}
+{"id": "q038", "group": "en", "kind": "find", "q": "power bank phone", "expect": ["c0216"], "note": "two words: phone_accessory_type=power-bank in electronics-accessories"}
+{"id": "q039", "group": "en", "kind": "none", "q": "vwozwozwu", "expect": []}
+{"id": "q040", "group": "en", "kind": "none", "q": "vwaxwovro", "expect": []}
+{"id": "q041", "group": "en", "kind": "none", "q": "jlovlujra", "expect": []}
+{"id": "q042", "group": "en", "kind": "none", "q": "zluvrovru", "expect": []}
+{"id": "q043", "group": "en", "kind": "none", "q": "qwavruxra", "expect": []}
+{"id": "q044", "group": "en", "kind": "none", "q": "klaqwukla", "expect": []}
+{"id": "q045", "group": "en", "kind": "hidden", "q": "dalekepux92", "expect": [], "forbid": ["c0576"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q046", "group": "en", "kind": "hidden", "q": "leturifux15", "expect": [], "forbid": ["c0578"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q047", "group": "en", "kind": "hidden", "q": "gafidupoq30", "expect": [], "forbid": ["c0580"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q048", "group": "en", "kind": "hidden", "q": "rapobodax52", "expect": [], "forbid": ["c0582"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q049", "group": "en", "kind": "hidden", "q": "pilodamuq25", "expect": [], "forbid": ["c0584"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q050", "group": "en", "kind": "hidden", "q": "dezaregex59", "expect": [], "forbid": ["c0586"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q051", "group": "am", "kind": "find", "q": "ሽቶ", "expect": ["c0075", "c0076", "c0077", "c0078", "c0079", "c0560", "c0561"], "note": "category, singular: fragrances"}
+{"id": "q052", "group": "am", "kind": "find", "q": "ሽቶዎች", "expect": ["c0075", "c0076", "c0077", "c0078", "c0079", "c0560", "c0561"], "note": "category, plural: fragrances"}
+{"id": "q053", "group": "am", "kind": "find", "q": "እንጨት", "expect": ["c0133", "c0174", "c0175", "c0176", "c0177"], "note": "category, singular: wood-timber"}
+{"id": "q054", "group": "am", "kind": "find", "q": "እንጨቶች", "expect": ["c0133", "c0174", "c0175", "c0176", "c0177"], "note": "category, plural: wood-timber"}
+{"id": "q055", "group": "am", "kind": "find", "q": "ከብት", "expect": ["c0021", "c0022", "c0023", "c0024", "c0025"], "note": "category, singular: livestock"}
+{"id": "q056", "group": "am", "kind": "find", "q": "ከብቶች", "expect": ["c0021", "c0022", "c0023", "c0024", "c0025"], "note": "category, plural: livestock"}
+{"id": "q057", "group": "am", "kind": "find", "q": "ሆቴል", "expect": ["c0362", "c0482", "c0483", "c0484", "c0485", "c0486", "c0487", "c0510"], "note": "category, singular: hotels-guesthouses"}
+{"id": "q058", "group": "am", "kind": "find", "q": "ሆቴሎች", "expect": ["c0362", "c0482", "c0483", "c0484", "c0485", "c0486", "c0487", "c0510"], "note": "category, plural: hotels-guesthouses"}
+{"id": "q059", "group": "am", "kind": "find", "q": "ውሻ", "expect": ["c0341", "c0342", "c0343", "c0344", "c0345", "c0346", "c0359", "c0360", "c0369"], "note": "category, singular: dogs-cats"}
+{"id": "q060", "group": "am", "kind": "find", "q": "ውሾች", "expect": ["c0341", "c0342", "c0343", "c0344", "c0345", "c0346", "c0359", "c0360", "c0369"], "note": "category, plural: dogs-cats"}
+{"id": "q061", "group": "am", "kind": "find", "q": "የቤት እቃ", "expect": ["c0297", "c0298", "c0299", "c0300", "c0301", "c0365", "c0366", "c0367", "c0368", "c0369", "c0370", "c0572", "c0573"], "note": "category, singular: furniture"}
+{"id": "q062", "group": "am", "kind": "find", "q": "የቤት እቃዎች", "expect": ["c0297", "c0298", "c0299", "c0300", "c0301", "c0365", "c0366", "c0367", "c0368", "c0369", "c0370", "c0572", "c0573"], "note": "category, plural: furniture"}
+{"id": "q063", "group": "am", "kind": "find", "q": "ወፍ", "expect": ["c0334", "c0335", "c0336", "c0337", "c0338", "c0339", "c0340", "c0356", "c0362", "c0363", "c0364", "c0366", "c0367", "c0368", "c0574", "c0575"], "note": "category, singular: birds-fish"}
+{"id": "q064", "group": "am", "kind": "find", "q": "ወፎች", "expect": ["c0334", "c0335", "c0336", "c0337", "c0338", "c0339", "c0340", "c0356", "c0362", "c0363", "c0364", "c0366", "c0367", "c0368", "c0574", "c0575"], "note": "category, plural: birds-fish"}
+{"id": "q065", "group": "am", "kind": "find", "q": "በር", "expect": ["c0154", "c0155", "c0156", "c0157", "c0158", "c0302", "c0303", "c0305"], "note": "category, singular: doors-windows"}
+{"id": "q066", "group": "am", "kind": "find", "q": "በሮች", "expect": ["c0154", "c0155", "c0156", "c0157", "c0158", "c0302", "c0303", "c0305"], "note": "category, plural: doors-windows"}
+{"id": "q067", "group": "am", "kind": "find", "q": "ቆርቆሮ", "expect": ["c0060", "c0062", "c0159", "c0160", "c0161", "c0162", "c0163", "c0280", "c0284"], "note": "category, singular: roofing-doors"}
+{"id": "q068", "group": "am", "kind": "find", "q": "ቆርቆሮዎች", "expect": ["c0060", "c0062", "c0159", "c0160", "c0161", "c0162", "c0163", "c0280", "c0284"], "note": "category, plural: roofing-doors"}
+{"id": "q069", "group": "am", "kind": "find", "q": "አውቶቡስ", "expect": ["c0519", "c0520", "c0521", "c0522", "c0523", "c0524", "c0525", "c0552"], "note": "category, singular: buses-vans"}
+{"id": "q070", "group": "am", "kind": "find", "q": "አውቶቡሶች", "expect": ["c0519", "c0520", "c0521", "c0522", "c0523", "c0524", "c0525", "c0552"], "note": "category, plural: buses-vans"}
+{"id": "q071", "group": "am", "kind": "find", "q": "ቤት", "expect": ["c0039", "c0041", "c0043", "c0044", "c0047", "c0303", "c0317", "c0319", "c0321", "c0325", "c0330", "c0332", "c0353", "c0357", "c0368", "c0381", "c0382", "c0383", "c0384", "c0385", "c0386", "c0387", "c0389", "c0390", "c0411", "c0428", "c0483", "c0488", "c0489", "c0490", "c0493"], "note": "category, singular: houses"}
+{"id": "q072", "group": "am", "kind": "find", "q": "ቤቶች", "expect": ["c0039", "c0041", "c0043", "c0044", "c0047", "c0303", "c0317", "c0319", "c0321", "c0325", "c0330", "c0332", "c0353", "c0357", "c0368", "c0381", "c0382", "c0383", "c0384", "c0385", "c0386", "c0387", "c0389", "c0390", "c0411", "c0428", "c0483", "c0488", "c0489", "c0490", "c0493"], "note": "category, plural: houses"}
+{"id": "q073", "group": "am", "kind": "find", "q": "መጽሐፍ", "expect": ["c0038", "c0039", "c0040", "c0041", "c0042", "c0558", "c0559"], "note": "category, singular: books-media"}
+{"id": "q074", "group": "am", "kind": "find", "q": "መጻሕፍት", "expect": ["c0038", "c0039", "c0040", "c0041", "c0042", "c0558", "c0559"], "note": "category, plural: books-media"}
+{"id": "q075", "group": "am", "kind": "find", "q": "ላፕቶፕ", "expect": ["c0196", "c0197", "c0198", "c0199", "c0200"], "note": "category, singular: laptops"}
+{"id": "q076", "group": "am", "kind": "find", "q": "ላፕቶፖች", "expect": ["c0196", "c0197", "c0198", "c0199", "c0200"], "note": "category, plural: laptops"}
+{"id": "q077", "group": "am", "kind": "find", "q": "ካሜራ", "expect": ["c0186", "c0187", "c0188", "c0189", "c0190", "c0566", "c0567"], "note": "category, singular: cameras-drones"}
+{"id": "q078", "group": "am", "kind": "find", "q": "ካሜራዎች", "expect": ["c0186", "c0187", "c0188", "c0189", "c0190", "c0566", "c0567"], "note": "category, plural: cameras-drones"}
+{"id": "q079", "group": "am", "kind": "find", "q": "ፕሪንተር", "expect": ["c0117", "c0118", "c0119", "c0120", "c0121"], "note": "category, singular: printers-office"}
+{"id": "q080", "group": "am", "kind": "find", "q": "ፕሪንተሮች", "expect": ["c0117", "c0118", "c0119", "c0120", "c0121"], "note": "category, plural: printers-office"}
+{"id": "q081", "group": "am", "kind": "find", "q": "ጀነሬተር", "expect": ["c0112", "c0113", "c0114", "c0115", "c0116", "c0562", "c0563"], "note": "category, singular: generators-power"}
+{"id": "q082", "group": "am", "kind": "find", "q": "ጀነሬተሮች", "expect": ["c0112", "c0113", "c0114", "c0115", "c0116", "c0562", "c0563"], "note": "category, plural: generators-power"}
+{"id": "q083", "group": "am", "kind": "find", "q": "ኮንዶሚኒየም", "expect": ["c0376", "c0377", "c0378", "c0379", "c0380"], "note": "category, singular: condominiums"}
+{"id": "q084", "group": "am", "kind": "find", "q": "ኮንዶሚኒየሞች", "expect": ["c0376", "c0377", "c0378", "c0379", "c0380"], "note": "category, plural: condominiums"}
+{"id": "q085", "group": "am", "kind": "find", "q": "ንጣፍ", "expect": ["c0161", "c0162", "c0164", "c0165", "c0166", "c0167", "c0168"], "note": "category, singular: tiles-paint"}
+{"id": "q086", "group": "am", "kind": "find", "q": "ንጣፎች", "expect": ["c0161", "c0162", "c0164", "c0165", "c0166", "c0167", "c0168"], "note": "category, plural: tiles-paint"}
+{"id": "q087", "group": "am", "kind": "find", "q": "ሞተር ሳይክል", "expect": ["c0532", "c0533", "c0534", "c0535", "c0536", "c0537", "c0553", "c0554"], "note": "category, singular: motorbikes-bicycles"}
+{"id": "q088", "group": "am", "kind": "find", "q": "ሞተር ሳይክሎች", "expect": ["c0532", "c0533", "c0534", "c0535", "c0536", "c0537", "c0553", "c0554"], "note": "category, plural: motorbikes-bicycles"}
+{"id": "q089", "group": "am", "kind": "none", "q": "ፁዦዢኙኚ", "expect": []}
+{"id": "q090", "group": "am", "kind": "none", "q": "ዡጲጱኙዦ", "expect": []}
+{"id": "q091", "group": "am", "kind": "none", "q": "ዦጶጱኚጲ", "expect": []}
+{"id": "q092", "group": "am", "kind": "none", "q": "ጮኞዦጪኙ", "expect": []}
+{"id": "q093", "group": "am", "kind": "none", "q": "ጲዡኚዢዦ", "expect": []}
+{"id": "q094", "group": "am", "kind": "none", "q": "ፂፂኙፁጲ", "expect": []}
+{"id": "q095", "group": "am", "kind": "hidden", "q": "ዎቱወቡዙቐ", "expect": [], "forbid": ["c0577"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q096", "group": "am", "kind": "hidden", "q": "ኑፊኒሚጌቐ", "expect": [], "forbid": ["c0579"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q097", "group": "am", "kind": "hidden", "q": "ዲሱሙቤሞቐ", "expect": [], "forbid": ["c0581"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q098", "group": "am", "kind": "hidden", "q": "ኬዌባሌጋቐ", "expect": [], "forbid": ["c0583"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q099", "group": "am", "kind": "hidden", "q": "ፉሱዲጢጋቐ", "expect": [], "forbid": ["c0585"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q100", "group": "am", "kind": "hidden", "q": "ፊዉሲሜነቐ", "expect": [], "forbid": ["c0587"], "note": "a word only an ad a visitor may not see holds"}
+{"id": "q101", "group": "am-latin", "kind": "find", "q": "awtobus", "expect": ["c0519", "c0520", "c0521", "c0522", "c0523", "c0524", "c0525", "c0552"], "note": "አውቶቡስ (buses-vans)"}
+{"id": "q102", "group": "am-latin", "kind": "find", "q": "korkoro", "expect": ["c0060", "c0062", "c0159", "c0160", "c0161", "c0162", "c0163", "c0280", "c0284"], "note": "ቆርቆሮ (roofing-doors)"}
+{"id": "q103", "group": "am-latin", "kind": "find", "q": "yesetoch libs", "expect": ["c0056", "c0243", "c0244", "c0245", "c0246", "c0247"], "note": "የሴቶች ልብስ (womens-clothing)"}
+{"id": "q104", "group": "am-latin", "kind": "find", "q": "kondominiyem", "expect": ["c0376", "c0377", "c0378", "c0379", "c0380"], "note": "ኮንዶሚኒየም (condominiums)"}
+{"id": "q105", "group": "am-latin", "kind": "find", "q": "mar", "expect": ["c0016", "c0017", "c0018", "c0019", "c0020"], "note": "ማር (honey-butter-oils)"}
+{"id": "q106", "group": "am-latin", "kind": "find", "q": "madaberiya", "expect": ["c0006", "c0007", "c0008", "c0009", "c0010"], "note": "ማዳበሪያ (fertilizers-chemicals)"}
+{"id": "q107", "group": "am-latin", "kind": "find", "q": "mechawecha", "expect": ["c0048", "c0049", "c0050", "c0051", "c0052"], "note": "መጫወቻ (toys-games)"}
+{"id": "q108", "group": "am-latin", "kind": "find", "q": "yelijoch libs", "expect": ["c0043", "c0044", "c0045", "c0046", "c0047"], "note": "የልጆች ልብስ (kids-clothing)"}
+{"id": "q109", "group": "am-latin", "kind": "find", "q": "borsa", "expect": ["c0223", "c0224", "c0225", "c0226", "c0227", "c0568", "c0569"], "note": "ቦርሳ (bags-luggage)"}
+{"id": "q110", "group": "am-latin", "kind": "find", "q": "buna", "expect": ["c0001", "c0002", "c0003", "c0004", "c0005", "c0270", "c0273", "c0274", "c0416", "c0556", "c0557"], "note": "ቡና (coffee)"}
+{"id": "q111", "group": "am-latin", "kind": "find", "q": "nitaf", "expect": ["c0161", "c0162", "c0164", "c0165", "c0166", "c0167", "c0168"], "note": "ንጣፍ (tiles-paint)"}
+{"id": "q112", "group": "am-latin", "kind": "find", "q": "meret", "expect": ["c0180", "c0386", "c0387", "c0388", "c0389", "c0390", "c0478"], "note": "መሬት (land-plots)"}
+{"id": "q113", "group": "am-latin", "kind": "find", "q": "metshaf", "expect": ["c0038", "c0039", "c0040", "c0041", "c0042", "c0558", "c0559"], "note": "መጽሐፍ (books-media)"}
+{"id": "q114", "group": "am-latin", "kind": "find", "q": "ber", "expect": ["c0154", "c0155", "c0156", "c0157", "c0158", "c0302", "c0303", "c0305"], "note": "በር (doors-windows)"}
+{"id": "q115", "group": "am-latin", "kind": "find", "q": "bet", "expect": ["c0039", "c0041", "c0043", "c0044", "c0047", "c0303", "c0317", "c0319", "c0321", "c0325", "c0330", "c0332", "c0353", "c0357", "c0368", "c0381", "c0382", "c0383", "c0384", "c0385", "c0386", "c0387", "c0389", "c0390", "c0411", "c0428", "c0483", "c0488", "c0489", "c0490", "c0493"], "note": "ቤት (houses)"}
+{"id": "q116", "group": "am-latin", "kind": "find", "q": "silkoch", "expect": ["c0201", "c0202", "c0203", "c0204", "c0205"], "note": "ስልኮች (smartphones)"}
+{"id": "q117", "group": "am-latin", "kind": "find", "q": "wushoch", "expect": ["c0341", "c0342", "c0343", "c0344", "c0345", "c0346", "c0359", "c0360", "c0369"], "note": "ውሾች (dogs-cats)"}
+{"id": "q118", "group": "am-latin", "kind": "find", "q": "biskletoch", "expect": ["c0445", "c0446", "c0447", "c0448", "c0449", "c0450", "c0451", "c0475", "c0476"], "note": "ብስክሌቶች (bicycles)"}
+{"id": "q119", "group": "am-latin", "kind": "find", "q": "mekinawoch", "expect": ["c0050", "c0439", "c0516", "c0526", "c0527", "c0528", "c0529", "c0530", "c0531", "c0550"], "note": "መኪናዎች (cars)"}
+{"id": "q120", "group": "am-latin", "kind": "find", "q": "wefoch", "expect": ["c0334", "c0335", "c0336", "c0337", "c0338", "c0339", "c0340", "c0356", "c0362", "c0363", "c0364", "c0366", "c0367", "c0368", "c0574", "c0575"], "note": "ወፎች (birds-fish)"}
+{"id": "q121", "group": "am-latin", "kind": "find", "q": "libsoch", "expect": ["c0043", "c0044", "c0045", "c0046", "c0047", "c0053", "c0054", "c0055", "c0056", "c0057", "c0233", "c0234", "c0235", "c0236", "c0237", "c0243", "c0244", "c0245", "c0246", "c0247", "c0256", "c0257", "c0258", "c0259", "c0434", "c0435"], "note": "ልብሶች (mens-clothing)"}
+{"id": "q122", "group": "am-latin", "kind": "find", "q": "chamawoch", "expect": ["c0238", "c0239", "c0240", "c0241", "c0242"], "note": "ጫማዎች (shoes)"}
+{"id": "q123", "group": "am-latin", "kind": "none", "q": "zokxokxuz", "expect": []}
+{"id": "q124", "group": "am-latin", "kind": "none", "q": "jukjuzjuz", "expect": []}
+{"id": "q125", "group": "am-latin", "kind": "none", "q": "juvzukxuz", "expect": []}
+{"id": "q126", "group": "am-latin", "kind": "none", "q": "qokquzjuv", "expect": []}
+{"id": "q127", "group": "am-latin", "kind": "hidden", "q": "motefadeze", "expect": [], "forbid": ["c0589"], "note": "the Latin reading of a hidden ad's own word (ሞተፋደዜቐ)"}
+{"id": "q128", "group": "am-latin", "kind": "hidden", "q": "mazomenede", "expect": [], "forbid": ["c0591"], "note": "the Latin reading of a hidden ad's own word (ማዞመኔደቐ)"}
+{"id": "q129", "group": "am-latin", "kind": "hidden", "q": "betegenete", "expect": [], "forbid": ["c0593"], "note": "the Latin reading of a hidden ad's own word (በቴጌኔጤቐ)"}
+{"id": "q130", "group": "am-latin", "kind": "hidden", "q": "fekarolisa", "expect": [], "forbid": ["c0595"], "note": "the Latin reading of a hidden ad's own word (ፌካሮሊሳቐ)"}
+{"id": "q131", "group": "mixed", "kind": "find", "q": "bale ቅቤና", "expect": ["c0020"], "note": "two scripts: honey_origin=bale in honey-butter-oils"}
+{"id": "q132", "group": "mixed", "kind": "find", "q": "foundation ሜካፕ", "expect": ["c0084"], "note": "two scripts: makeup_type=foundation in makeup"}
+{"id": "q133", "group": "mixed", "kind": "find", "q": "sunflower ቅቤና", "expect": ["c0016", "c0018", "c0020"], "note": "two scripts: oil_type=sunflower in honey-butter-oils"}
+{"id": "q134", "group": "mixed", "kind": "find", "q": "huggies የሕፃናት", "expect": ["c0071", "c0072"], "note": "two scripts: brand-baby=huggies in feeding-care"}
+{"id": "q135", "group": "mixed", "kind": "find", "q": "molly አኳሪየም", "expect": ["c0352"], "note": "two scripts: fish_species=molly in fish-aquariums"}
+{"id": "q136", "group": "mixed", "kind": "find", "q": "sedan መኪናዎች", "expect": ["c0526", "c0530"], "note": "two scripts: body_style-cars=sedan in cars"}
+{"id": "q137", "group": "mixed", "kind": "find", "q": "mathematcs", "expect": ["c0070"], "note": "a misspelling of Mathematics"}
+{"id": "q138", "group": "mixed", "kind": "find", "q": "cerrave", "expect": ["c0111"], "note": "a misspelling of CeraVe"}
+{"id": "q139", "group": "mixed", "kind": "find", "q": "resiential", "expect": ["c0386", "c0387"], "note": "a misspelling of Residential"}
+{"id": "q140", "group": "mixed", "kind": "find", "q": "flters", "expect": ["c0554", "c0555"], "note": "a misspelling of Filters"}
+{"id": "q141", "group": "mixed", "kind": "find", "q": "zeaot", "expect": ["c0211"], "note": "a misspelling of Zealot"}
+{"id": "q142", "group": "mixed", "kind": "find", "q": "fujjifilm", "expect": ["c0190"], "note": "a misspelling of Fujifilm"}
+{"id": "q143", "group": "mixed", "kind": "none", "q": "xoqoqu ፆፆፆፂ", "expect": []}
+{"id": "q144", "group": "mixed", "kind": "none", "q": "quzoqo ፆፆፁፆ", "expect": []}
+{"id": "q145", "group": "mixed", "kind": "none", "q": "quzoxu ፆፁፁፂ", "expect": []}
+{"id": "q146", "group": "mixed", "kind": "none", "q": "qoqozu ፆፆፂፂ", "expect": []}
+{"id": "q147", "group": "mixed", "kind": "hidden", "q": "DEMOVIBUX83", "expect": [], "forbid": ["c0588"], "note": "a hidden ad's word in capitals"}
+{"id": "q148", "group": "mixed", "kind": "hidden", "q": "RILEGUVIQ22", "expect": [], "forbid": ["c0590"], "note": "a hidden ad's word in capitals"}
+{"id": "q149", "group": "mixed", "kind": "hidden", "q": "KAZOLUGUX30", "expect": [], "forbid": ["c0592"], "note": "a hidden ad's word in capitals"}
+{"id": "q150", "group": "mixed", "kind": "hidden", "q": "SOZEZUKAQ44", "expect": [], "forbid": ["c0594"], "note": "a hidden ad's word in capitals"}
+{"id": "q151", "group": "probe-om", "kind": "find", "q": "meeshaalee", "expect": ["c0048", "c0049", "c0050", "c0051", "c0052"], "note": "Oromo name of babies-kids/toys-games (Meeshaalee Taphaafi Tapha)"}
+{"id": "q152", "group": "probe-om", "kind": "find", "q": "konkolaattota", "expect": ["c0544", "c0545", "c0546", "c0547", "c0548", "c0549"], "note": "Oromo name of vehicles/other-vehicles (Konkolaattota Biroo)"}
+{"id": "q153", "group": "probe-om", "kind": "find", "q": "tajaajila", "expect": ["c0359", "c0360", "c0361", "c0362", "c0363", "c0364"], "note": "Oromo name of pets-animals/pet-services (Tajaajila Bineensota Manaa)"}
+{"id": "q154", "group": "probe-om", "kind": "find", "q": "konkolaataa", "expect": ["c0526", "c0527", "c0528", "c0529", "c0530", "c0531"], "note": "Oromo name of vehicles/cars (Konkolaataa)"}
+{"id": "q155", "group": "probe-om", "kind": "find", "q": "manaa", "expect": ["c0322", "c0323", "c0324", "c0325"], "note": "Oromo name of home-garden/household-cleaning (Manaa & Qulqullina)"}
+{"id": "q156", "group": "probe-om", "kind": "find", "q": "urgooftuu", "expect": ["c0075", "c0076", "c0077", "c0078", "c0079", "c0560", "c0561"], "note": "Oromo name of beauty-personal-care/fragrances (Urgooftuu)"}
+{"id": "q157", "group": "probe-om", "kind": "find", "q": "akseesooraa", "expect": ["c0215", "c0216", "c0217", "c0218"], "note": "Oromo name of electronics/electronics-accessories (Akseesooraa fi Kutaalee)"}
+{"id": "q158", "group": "probe-om", "kind": "find", "q": "bashannana", "expect": ["c0470", "c0471", "c0472", "c0473", "c0474", "c0475"], "note": "Oromo name of sports-leisure/outdoor-recreation (Bashannana Alaa)"}
+{"id": "q159", "group": "probe-om", "kind": "find", "q": "strollers", "expect": ["c0063", "c0064", "c0065", "c0066"], "note": "Oromo name of babies-kids/baby-gear (Strollers & Teessoo Konkolaataa)"}
+{"id": "q160", "group": "probe-om", "kind": "find", "q": "nyaata", "expect": ["c0275", "c0276", "c0277", "c0278", "c0279"], "note": "Oromo name of food-drink/cooked-food-to-order (Nyaata bilcheefame akka ajajaatti)"}
+{"id": "q161", "group": "probe-om", "kind": "find", "q": "hoteelota", "expect": ["c0482", "c0483", "c0484", "c0485", "c0486", "c0487"], "note": "Oromo name of travel/hotels-guesthouses (Hoteelota fi Manneen Keessummootaa)"}
+{"id": "q162", "group": "probe-om", "kind": "find", "q": "injera", "expect": ["c0265", "c0266", "c0267", "c0268", "c0269"], "note": "Oromo name of food-drink/injera-bakery (Injera & Mana Daabboo)"}
+{"id": "q163", "group": "probe-om", "kind": "find", "q": "midhaan", "expect": ["c0011", "c0012", "c0013", "c0014", "c0015"], "note": "Oromo name of agriculture-farming/grains-flours (Midhaan, Daakuu & Teff)"}
+{"id": "q164", "group": "probe-om", "kind": "find", "q": "lafa", "expect": ["c0386", "c0387", "c0388", "c0389", "c0390"], "note": "Oromo name of real-estate/land-plots (Lafa & Lafa)"}
+{"id": "q165", "group": "probe-om", "kind": "find", "q": "dibata", "expect": ["c0080", "c0081", "c0082", "c0083", "c0084"], "note": "Oromo name of beauty-personal-care/makeup (Dibata miidhaginaa)"}
+{"id": "q166", "group": "probe-om", "kind": "find", "q": "mootar", "expect": ["c0532", "c0533", "c0534", "c0535", "c0536", "c0537"], "note": "Oromo name of vehicles/motorbikes-bicycles (Mootar Saayikilii)"}
+{"id": "q167", "group": "probe-om", "kind": "find", "q": "jeneraatarootaa", "expect": ["c0112", "c0113", "c0114", "c0115", "c0116", "c0562", "c0563"], "note": "Oromo name of commercial-equipment/generators-power (Jeneraatarootaa fi Meeshaalee Humnaa)"}
+{"id": "q168", "group": "probe-om", "kind": "find", "q": "taableetota", "expect": ["c0206", "c0207", "c0208", "c0209", "c0210"], "note": "Oromo name of electronics/phones-tablets/tablets (Taableetota)"}
+{"id": "q169", "group": "probe-om", "kind": "find", "q": "elektirikii", "expect": ["c0182", "c0183", "c0184", "c0185"], "note": "Oromo name of construction/electrical-lighting (Elektirikii fi Ifa)"}
+{"id": "q170", "group": "probe-om", "kind": "find", "q": "qophii", "expect": ["c0100", "c0101", "c0102", "c0103"], "note": "Oromo name of beauty-personal-care/mens-grooming (Qophii Dhiiraa)"}
+{"id": "q171", "group": "probe-ti", "kind": "find", "q": "መጻወቲታትን", "expect": ["c0048", "c0049", "c0050", "c0051", "c0052"], "note": "Tigrinya name of babies-kids/toys-games (መጻወቲታትን ጸወታታትን)"}
+{"id": "q172", "group": "probe-ti", "kind": "find", "q": "መካይን", "expect": ["c0526", "c0527", "c0528", "c0529", "c0530", "c0531"], "note": "Tigrinya name of vehicles/cars (መካይን)"}
+{"id": "q173", "group": "probe-ti", "kind": "find", "q": "ሽታታት", "expect": ["c0075", "c0076", "c0077", "c0078", "c0079", "c0560", "c0561"], "note": "Tigrinya name of beauty-personal-care/fragrances (ሽታታት)"}
+{"id": "q174", "group": "probe-ti", "kind": "find", "q": "መሬት", "expect": ["c0180", "c0386", "c0387", "c0388", "c0389", "c0390", "c0478"], "note": "Tigrinya name of real-estate/land-plots (መሬት & ፕሎት)"}
+{"id": "q175", "group": "probe-ti", "kind": "find", "q": "ሞተር", "expect": ["c0096", "c0097", "c0532", "c0533", "c0534", "c0535", "c0536", "c0537", "c0553", "c0554"], "note": "Tigrinya name of vehicles/motorbikes-bicycles (ሞተር ብሽክለታታት)"}
+{"id": "q176", "group": "probe-ti", "kind": "find", "q": "ጽላት", "expect": ["c0206", "c0207", "c0208", "c0209", "c0210"], "note": "Tigrinya name of electronics/phones-tablets/tablets (ጽላት)"}
+{"id": "q177", "group": "probe-ti", "kind": "find", "q": "ኣቕሓ", "expect": ["c0297", "c0298", "c0299", "c0300", "c0301", "c0572", "c0573"], "note": "Tigrinya name of home-garden/furniture (ናይ ገዛ ኣቕሓ)"}
+{"id": "q178", "group": "probe-ti", "kind": "find", "q": "ህጻናት", "expect": ["c0043", "c0044", "c0045", "c0046", "c0047"], "note": "Tigrinya name of babies-kids/kids-clothing (ናይ ህጻናት ክዳውንቲ)"}
+{"id": "q179", "group": "probe-ti", "kind": "find", "q": "ኣገልግሎት", "expect": ["c0433", "c0434", "c0435", "c0436"], "note": "Tigrinya name of services/home-services (ኣገልግሎት ገዛ)"}
+{"id": "q180", "group": "probe-ti", "kind": "find", "q": "ዴስክቶፕስ", "expect": ["c0191", "c0192", "c0193", "c0194", "c0195"], "note": "Tigrinya name of electronics/computers/desktops (ዴስክቶፕስ)"}
+{"id": "q181", "group": "probe-ti", "kind": "find", "q": "ንግዳዊ", "expect": ["c0391", "c0392", "c0393", "c0394", "c0395"], "note": "Tigrinya name of real-estate/commercial-property (ንግዳዊ ንብረት)"}
+{"id": "q182", "group": "probe-ti", "kind": "find", "q": "ፊትነስን", "expect": ["c0452", "c0453", "c0454", "c0455", "c0456", "c0457"], "note": "Tigrinya name of sports-leisure/fitness-equipment (ፊትነስን ጂምን)"}
+{"id": "q183", "group": "probe-ti", "kind": "find", "q": "ሕክምና", "expect": ["c0137", "c0138", "c0139", "c0140"], "note": "Tigrinya name of commercial-equipment/medical-equipment (ናይ ሕክምና መሳርሒታት)"}
+{"id": "q184", "group": "probe-ti", "kind": "find", "q": "ዲኮር", "expect": ["c0317", "c0318", "c0319", "c0320", "c0321"], "note": "Tigrinya name of home-garden/home-decor (ዲኮር ገዛ)"}
+{"id": "q185", "group": "probe-ti", "kind": "find", "q": "ጽሕፈት", "expect": ["c0141", "c0142", "c0143", "c0144"], "note": "Tigrinya name of commercial-equipment/office-equipment (ናይ ቤት ጽሕፈት መሳርሒታት)"}
+{"id": "q186", "group": "probe-new", "kind": "find", "q": "زراعة", "expect": ["c0001", "c0002", "c0003", "c0004", "c0005", "c0006", "c0007", "c0008", "c0009", "c0010", "c0011", "c0012", "c0013", "c0014", "c0015", "c0016", "c0017", "c0018", "c0019", "c0020", "c0021", "c0022", "c0023", "c0024", "c0025", "c0026", "c0027", "c0028", "c0029", "c0030", "c0031", "c0032", "c0033", "c0034", "c0035", "c0036", "c0037", "c0556", "c0557"], "note": "an Arabic word for agriculture-farming; no Arabic is in the catalogue yet"}
+{"id": "q187", "group": "probe-new", "kind": "find", "q": "أطفال", "expect": ["c0038", "c0039", "c0040", "c0041", "c0042", "c0043", "c0044", "c0045", "c0046", "c0047", "c0048", "c0049", "c0050", "c0051", "c0052", "c0053", "c0054", "c0055", "c0056", "c0057", "c0058", "c0059", "c0060", "c0061", "c0062", "c0063", "c0064", "c0065", "c0066", "c0067", "c0068", "c0069", "c0070", "c0071", "c0072", "c0073", "c0074", "c0558", "c0559"], "note": "an Arabic word for babies-kids; no Arabic is in the catalogue yet"}
+{"id": "q188", "group": "probe-new", "kind": "find", "q": "عطور", "expect": ["c0075", "c0076", "c0077", "c0078", "c0079", "c0080", "c0081", "c0082", "c0083", "c0084", "c0085", "c0086", "c0087", "c0088", "c0089", "c0090", "c0091", "c0092", "c0093", "c0094", "c0095", "c0096", "c0097", "c0098", "c0099", "c0100", "c0101", "c0102", "c0103", "c0104", "c0105", "c0106", "c0107", "c0108", "c0109", "c0110", "c0111", "c0560", "c0561"], "note": "an Arabic word for beauty-personal-care; no Arabic is in the catalogue yet"}
+{"id": "q189", "group": "probe-new", "kind": "find", "q": "معدات", "expect": ["c0112", "c0113", "c0114", "c0115", "c0116", "c0117", "c0118", "c0119", "c0120", "c0121", "c0122", "c0123", "c0124", "c0125", "c0126", "c0127", "c0128", "c0129", "c0130", "c0131", "c0132", "c0133", "c0134", "c0135", "c0136", "c0137", "c0138", "c0139", "c0140", "c0141", "c0142", "c0143", "c0144", "c0145", "c0146", "c0147", "c0148", "c0562", "c0563"], "note": "an Arabic word for commercial-equipment; no Arabic is in the catalogue yet"}
+{"id": "q190", "group": "probe-new", "kind": "find", "q": "بناء", "expect": ["c0149", "c0150", "c0151", "c0152", "c0153", "c0154", "c0155", "c0156", "c0157", "c0158", "c0159", "c0160", "c0161", "c0162", "c0163", "c0164", "c0165", "c0166", "c0167", "c0168", "c0169", "c0170", "c0171", "c0172", "c0173", "c0174", "c0175", "c0176", "c0177", "c0178", "c0179", "c0180", "c0181", "c0182", "c0183", "c0184", "c0185", "c0564", "c0565"], "note": "an Arabic word for construction; no Arabic is in the catalogue yet"}
+{"id": "q191", "group": "probe-new", "kind": "find", "q": "هاتف", "expect": ["c0186", "c0187", "c0188", "c0189", "c0190", "c0191", "c0192", "c0193", "c0194", "c0195", "c0196", "c0197", "c0198", "c0199", "c0200", "c0201", "c0202", "c0203", "c0204", "c0205", "c0206", "c0207", "c0208", "c0209", "c0210", "c0211", "c0212", "c0213", "c0214", "c0215", "c0216", "c0217", "c0218", "c0219", "c0220", "c0221", "c0222", "c0566", "c0567"], "note": "an Arabic word for electronics; no Arabic is in the catalogue yet"}
+{"id": "q192", "group": "probe-new", "kind": "find", "q": "ملابس", "expect": ["c0223", "c0224", "c0225", "c0226", "c0227", "c0228", "c0229", "c0230", "c0231", "c0232", "c0233", "c0234", "c0235", "c0236", "c0237", "c0238", "c0239", "c0240", "c0241", "c0242", "c0243", "c0244", "c0245", "c0246", "c0247", "c0248", "c0249", "c0250", "c0251", "c0252", "c0253", "c0254", "c0255", "c0256", "c0257", "c0258", "c0259", "c0568", "c0569"], "note": "an Arabic word for fashion; no Arabic is in the catalogue yet"}
+{"id": "q193", "group": "probe-new", "kind": "find", "q": "طعام", "expect": ["c0260", "c0261", "c0262", "c0263", "c0264", "c0265", "c0266", "c0267", "c0268", "c0269", "c0270", "c0271", "c0272", "c0273", "c0274", "c0275", "c0276", "c0277", "c0278", "c0279", "c0280", "c0281", "c0282", "c0283", "c0284", "c0285", "c0286", "c0287", "c0288", "c0289", "c0290", "c0291", "c0292", "c0293", "c0294", "c0295", "c0296", "c0570", "c0571"], "note": "an Arabic word for food-drink; no Arabic is in the catalogue yet"}
+{"id": "q194", "group": "probe-new", "kind": "find", "q": "أثاث", "expect": ["c0297", "c0298", "c0299", "c0300", "c0301", "c0302", "c0303", "c0304", "c0305", "c0306", "c0307", "c0308", "c0309", "c0310", "c0311", "c0312", "c0313", "c0314", "c0315", "c0316", "c0317", "c0318", "c0319", "c0320", "c0321", "c0322", "c0323", "c0324", "c0325", "c0326", "c0327", "c0328", "c0329", "c0330", "c0331", "c0332", "c0333", "c0572", "c0573"], "note": "an Arabic word for home-garden; no Arabic is in the catalogue yet"}
+{"id": "q195", "group": "probe-new", "kind": "find", "q": "حيوانات", "expect": ["c0334", "c0335", "c0336", "c0337", "c0338", "c0339", "c0340", "c0341", "c0342", "c0343", "c0344", "c0345", "c0346", "c0347", "c0348", "c0349", "c0350", "c0351", "c0352", "c0353", "c0354", "c0355", "c0356", "c0357", "c0358", "c0359", "c0360", "c0361", "c0362", "c0363", "c0364", "c0365", "c0366", "c0367", "c0368", "c0369", "c0370", "c0574", "c0575"], "note": "an Arabic word for pets-animals; no Arabic is in the catalogue yet"}
+{"id": "q196", "group": "probe-new", "kind": "find", "q": "منزل", "expect": ["c0371", "c0372", "c0373", "c0374", "c0375", "c0376", "c0377", "c0378", "c0379", "c0380", "c0381", "c0382", "c0383", "c0384", "c0385", "c0386", "c0387", "c0388", "c0389", "c0390", "c0391", "c0392", "c0393", "c0394", "c0395", "c0396", "c0397", "c0398", "c0399", "c0400", "c0401", "c0402", "c0403", "c0404", "c0405", "c0406", "c0407"], "note": "an Arabic word for real-estate; no Arabic is in the catalogue yet"}
+{"id": "q197", "group": "probe-new", "kind": "find", "q": "خدمات", "expect": ["c0408", "c0409", "c0410", "c0411", "c0412", "c0413", "c0414", "c0415", "c0416", "c0417", "c0418", "c0419", "c0420", "c0421", "c0422", "c0423", "c0424", "c0425", "c0426", "c0427", "c0428", "c0429", "c0430", "c0431", "c0432", "c0433", "c0434", "c0435", "c0436", "c0437", "c0438", "c0439", "c0440", "c0441", "c0442", "c0443", "c0444"], "note": "an Arabic word for services; no Arabic is in the catalogue yet"}
+{"id": "q198", "group": "probe-new", "kind": "find", "q": "رياضة", "expect": ["c0445", "c0446", "c0447", "c0448", "c0449", "c0450", "c0451", "c0452", "c0453", "c0454", "c0455", "c0456", "c0457", "c0458", "c0459", "c0460", "c0461", "c0462", "c0463", "c0464", "c0465", "c0466", "c0467", "c0468", "c0469", "c0470", "c0471", "c0472", "c0473", "c0474", "c0475", "c0476", "c0477", "c0478", "c0479", "c0480", "c0481"], "note": "an Arabic word for sports-leisure; no Arabic is in the catalogue yet"}
+{"id": "q199", "group": "probe-new", "kind": "find", "q": "سفر", "expect": ["c0482", "c0483", "c0484", "c0485", "c0486", "c0487", "c0488", "c0489", "c0490", "c0491", "c0492", "c0493", "c0494", "c0495", "c0496", "c0497", "c0498", "c0499", "c0500", "c0501", "c0502", "c0503", "c0504", "c0505", "c0506", "c0507", "c0508", "c0509", "c0510", "c0511", "c0512", "c0513", "c0514", "c0515", "c0516", "c0517", "c0518"], "note": "an Arabic word for travel; no Arabic is in the catalogue yet"}
+{"id": "q200", "group": "probe-new", "kind": "find", "q": "سيارة", "expect": ["c0519", "c0520", "c0521", "c0522", "c0523", "c0524", "c0525", "c0526", "c0527", "c0528", "c0529", "c0530", "c0531", "c0532", "c0533", "c0534", "c0535", "c0536", "c0537", "c0538", "c0539", "c0540", "c0541", "c0542", "c0543", "c0544", "c0545", "c0546", "c0547", "c0548", "c0549", "c0550", "c0551", "c0552", "c0553", "c0554", "c0555"], "note": "an Arabic word for vehicles; no Arabic is in the catalogue yet"}
