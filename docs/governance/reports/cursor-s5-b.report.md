@@ -143,7 +143,7 @@ New files (`git diff --diff-filter=A`): the four migrations, `scripts/search-qua
 | `20261226100200_94a6e3d7-2b58-4c1f-b0e9-17d5c8f2a63e.sql` | `e0585e330455cdafa2d5b7f6e784d31d7ba2779289ad5fb2ba88f665526f36a5` | 20261226120200 |
 | `20261226100300_c7f0b3a8-6d24-4e1b-93c5-0a8e7d21f94b.sql` | `122d4ffccd6b5b99b821e5cd0b08a724ce556efb6844f1042db4640ec596c9da` | 20261226120300 |
 
-apply 5e2c7a90 → expect mark 20261226120000; apply b81d4f36 → expect mark 20261226120100; apply 94a6e3d7 → expect mark 20261226120200 (read back on ethio-staging by ruling 1). apply 20261226100300 → expect mark 20261226120300 (the supervisor's, after this push).
+apply 5e2c7a90 → expect mark 20261226120000; apply b81d4f36 → expect mark 20261226120100; apply 94a6e3d7 → expect mark 20261226120200 (read back on ethio-staging by ruling 1). apply 20261226100300 → expect mark 20261226120300 (applied by the supervisor after this push: mark read back, `feed_index_ad_place_idx` valid; the supervisor's read of 2026-12-26 02:21 UTC, not mine).
 
 `bun run db:proof --fresh` on 44ac213:
 
@@ -160,7 +160,7 @@ db:proof PASS (production-shaped) — applied 755/755, the turn's 4 file(s) appl
 - Ruling 2's migration came without a migration stop (its decision 3).
 - Ruling 2 changes `.github/workflows/feed-bench.yml`; the file's sha256 is `a1ce274b16dbc207e3c7a5085abab784fc6e084548d739a8e8879ebfdaaa165e`, the ruling's.
 - `dev` moved during the task: [#264](https://github.com/tesfayekb/ethio-marketplace/pull/264) merged (847e1a00c). It touches `en-admin.ts`, `am-admin.ts` and `routeTree.gen.ts`, as the brief foresaw, and no file of ruling 2's patch. Nothing was merged or rebased; GitHub read the pull request as mergeable.
-- Ruling 2's step 5 says to push this report when the run ends; its decision 3 says to push nothing when the preflight is red for file 4 alone. The finished report is committed and not pushed: a new head would leave the supervisor's run behind.
+- Ruling 2's step 5 says to push this report when the run ends; its decision 3 says to push nothing when the preflight is red for file 4 alone. The report was committed and held, so that the run could be re-run on the same head. The supervisor's message after the apply replaced decision 3's "push nothing" for that run: push the report alone once every check is green.
 - At stop 1 one command chained a commit and the push; the push hook refused it; the report was committed alone, then pushed.
 - Correction to stop 1: it said CI's smoke lane would print the quality lines on that push. The lanes did not run.
 - Extra: the FB-18 red-first run, and the page-size comparison, used copies under `/tmp/ethio-scratch/cursor-s5-b/` (`base`, `red`, `chunkdiff.ts`, logs). The folder is the operator's to remove.
@@ -180,7 +180,20 @@ Earlier runs of this pull request:
 
 No run was re-run. Feed bench 51838505771 on aad29cd2f, the operator's: MISS on the search shapes (ruling 2's table).
 
-This push's run, [51877229357](https://github.com/tesfayekb/ethio-marketplace/actions/runs/51877229357) on 1b242fc71 (the last code is 44ac213; 1b242fc71 adds this report), FAILURE. The first six lines of `branches/cursor/s5-b/ci-status.md`:
+This push's run, [51877229357](https://github.com/tesfayekb/ethio-marketplace/actions/runs/51877229357) on 1b242fc71 (the last code is 44ac213; 1b242fc71 adds this report).
+
+**Attempt 2: SUCCESS. Every check green** (`gh pr checks 265`: 46 pass, 0 fail, 2 skipping: the Lovable branch guard and the promote job). After file 4 was applied to ethio-staging, the operator re-ran the failed job; the preflight passed at 2026-12-26T02:24:51Z. The first six lines of `branches/cursor/s5-b/ci-status.md`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `1b242fc71a2d3a3078d4cadd195659b95f51a95d` (short `1b242fc`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-26T02:24:52Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51877229357
+```
+
+Attempt 1: FAILURE. Its first six lines:
 
 ```
 # CI Status (auto-generated — do not edit by hand)
@@ -191,7 +204,7 @@ This push's run, [51877229357](https://github.com/tesfayekb/ethio-marketplace/ac
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51877229357
 ```
 
-`gh pr checks 265`: 45 pass, 1 fail, 2 skipping.
+`gh pr checks 265` after attempt 1: 45 pass, 1 fail, 2 skipping.
 
 - The one red: "E2E preflight (migration parity, staging)", class (a): `STAGING BEHIND: apply 20261226100300_c7f0b3a8-6d24-4e1b-93c5-0a8e7d21f94b.sql`. File 4 alone was missing, in all 28 attempts, the last at 01:39:07 UTC. Ruling 2, decision 3: named, no fix pushed, the run left to the supervisor.
 - "Component tests" passed: 1133 files, 8496 tests (the run is of the merge with `dev`); `slow-tests: 8496 tests timed, 0 past 0.8 of their timeout (fail)`.
@@ -218,12 +231,11 @@ search-quality: missed q141 mixed find "zeaot" (a misspelling of Zealot) read as
 - I applied nothing to ethio-staging; file 4's apply is the supervisor's.
 - actionlint and gitleaks did not run on this machine; CI's pinned builds judge them.
 - The browser tests were not re-run after ruling 2, which changes no file under `src/` and no spec.
-- This push's run is red in the staging preflight for file 4 alone (§11): there is no completed green run on the last code commit.
 - No screen in this task. The rules' staff doors, the finder per market, reader-language names, the rates' reference and the rates service's job follow in lane C5C. The probes (Oromo, Tigrinya, a language not yet added) carry no mark. The supervisor's earlier timing was on a local Postgres 16 with two shared cores, so the bench on ethio-staging is the judge.
 
 ## 13. Findings
 
-The seven MINOR points of the self-review, all left:
+The seven MINOR points of the self-review, all left; the supervisor puts them in lane C5C:
 
 1. `supabase/migrations/20261226100100_…:107` selects `own`, which nothing reads.
 2. Files 1 to 3 are 39537, 30405 and 59730 bytes, over rule 30's "about 25 KB".
