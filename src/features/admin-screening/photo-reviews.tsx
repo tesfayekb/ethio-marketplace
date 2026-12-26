@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -82,6 +83,7 @@ export function PhotoReviews({
     } catch (error) {
       setBusy(null);
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[screening] photo review failed", error);
       // A cancelled second factor changes nothing and says nothing.
       if (abort === null) return;
       setProblem({ id: row.photoId, key: abort ?? photoAllowErrorKey(error) });

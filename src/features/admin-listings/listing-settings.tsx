@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Field } from "@/components/forms/field";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -89,6 +90,7 @@ export function ListingSettings({
     } catch (error) {
       setBusy(false);
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[listings] ad setting failed", error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
       setProblem(t(abort ?? settingsErrorKey(error)));

@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActions } from "@/components/shell/table-actions";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -154,6 +155,8 @@ export function SafetyExceptionsPage() {
                     setNotice(t(DONE[picked.action]));
                   } catch (error) {
                     const abort = stepUpAbortKey(error);
+                    if (abort === undefined)
+                      noteFailure("[safety] exception decision failed", error);
                     if (abort === null) return;
                     if (abort !== undefined) {
                       setProblem(t(abort));

@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -156,6 +157,7 @@ function DialsBody({
       setNotice({ text: t(done), tone: "done" });
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[safety] dial save failed", error);
       if (abort === null) return;
       if (abort !== undefined) {
         setProblem(t(abort));

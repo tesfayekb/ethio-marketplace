@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
 import type { Database } from "@/integrations/supabase/types";
@@ -803,9 +804,8 @@ export function translationRefusalKey(
  */
 export function serverMessage(error: unknown): string | null {
   if (readRefusal(error, TRANSLATION_REFUSALS).branch !== "generic") return null;
-  const message = (error as { message?: string } | null)?.message ?? "";
   // D43 (DEC-464) — the failure's own text goes to the console, never to the words.
-  if (message.trim() !== "") console.warn("[translations] unmapped failure", message);
+  noteFailure("[translations] unmapped failure", error);
   return null;
 }
 

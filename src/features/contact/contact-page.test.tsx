@@ -393,6 +393,9 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
     const { unmount } = draw();
     await waitFor(() => expect(screen.getAllByTestId("contact-question")).toHaveLength(2));
     expect(screen.getByTestId("contact-write")).toHaveTextContent("Did you not find your answer?");
+    expect(screen.getByTestId("contact-page")).toHaveTextContent(
+      "Read the common questions first.",
+    );
     expect(screen.queryByTestId("contact-form")).toBeNull();
     await openForm();
     expect(await screen.findByTestId("contact-form")).toBeInTheDocument();
@@ -400,9 +403,16 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
     const about = draw("privacy");
     expect(screen.getByTestId("contact-form")).toBeInTheDocument();
     about.unmount();
+    // INC-1759 — with no answers, or a failed read of them, the page never sends the person to them.
     service.readHelpAnswers.mockResolvedValue([]);
-    draw();
+    const none = draw();
     expect(await screen.findByTestId("contact-form")).toBeInTheDocument();
+    expect(screen.getByTestId("contact-page")).toHaveTextContent("Write to us and we answer you.");
+    expect(screen.getByTestId("contact-page")).not.toHaveTextContent("Read the common questions");
+    none.unmount();
+    service.readHelpAnswers.mockRejectedValue(new Error("scratch: the answers did not load"));
+    draw();
+    expect(await screen.findByText("Write to us and we answer you.")).toBeInTheDocument();
   });
 
   it("CTP-15 a link to another site is refused in its box before Send, in the subject, the message and the place's name; a page of ours passes (DEC-739) uf:S26.10", async () => {

@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues, filterDates } from "@/components/shell/table-filters";
@@ -400,6 +401,7 @@ export function AdminListingsPage() {
     } catch (error) {
       setBusy(false);
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[listings] ad act failed", error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort !== null) setRefusal(t(abort ?? "common.error"));
       return;

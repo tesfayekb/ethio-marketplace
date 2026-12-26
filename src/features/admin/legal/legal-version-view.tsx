@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { useLanguageName } from "@/i18n/language-name";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -420,7 +421,7 @@ export function LegalVersionView({
                                 setImportedFile(file.name);
                               })
                               .catch((failure: unknown) => {
-                                console.error("[client-error] legal translation import", failure);
+                                noteFailure("[client-error] legal translation import", failure);
                                 setTranslationError("admin.legal.import.failed");
                               });
                           }}
@@ -473,7 +474,7 @@ export function LegalVersionView({
                                 setImportedFile(null);
                               })
                               .catch((failure: unknown) => {
-                                console.error("[client-error] legal translation save", failure);
+                                noteFailure("[client-error] legal translation save", failure);
                                 setTranslationErrorName(legalRefusalName(failure));
                                 setTranslationError(legalRefusalKey(failure));
                               })
@@ -523,7 +524,7 @@ export function LegalVersionView({
                           setExported(answer.rows.length);
                         })
                         .catch((failure: unknown) => {
-                          console.error("[client-error] legal export", failure);
+                          noteFailure("[client-error] legal export", failure);
                           setExportFailed(legalRefusalKey(failure));
                         })
                         .finally(() => setExporting(false));

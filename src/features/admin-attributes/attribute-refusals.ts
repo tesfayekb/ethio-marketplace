@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { useI18n } from "@/i18n";
 import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal, refusalText } from "@/lib/refusal";
@@ -113,6 +114,7 @@ export function useAttributeRefusal() {
   /** Sets the screen's line and returns the same words (null when silent), for a cell's caption. */
   const fail = (error: unknown): string | null => {
     const read = readRefusal(error, ATTRIBUTE_REFUSALS, has);
+    if (read.branch === "generic") noteFailure("[attributes] unmapped refusal", error);
     const text = read.silent ? null : refusalText(read, t, undefined, language);
     setMessage(text);
     return text;

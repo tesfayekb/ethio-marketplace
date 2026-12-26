@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
 import { Picture } from "@/components/ui/picture";
@@ -394,6 +395,7 @@ export function AdminScreeningPage({
         else setGone(true);
       } catch (error) {
         if (cancelled) return;
+        noteFailure("[screening] open by address failed", error);
         setNotice({ key: decisionRefusalKey(error), tone: "error" });
       }
       // Turn 4 — the ad was edited on another page: the queue's rows are read again too.
@@ -452,7 +454,7 @@ export function AdminScreeningPage({
         }));
       }
     } catch (error) {
-      console.error("[screening] reveal failed", error);
+      noteFailure("[screening] reveal failed", error);
       if (previewId.current !== row.id) return;
       setRevealProblems((current) => ({ ...current, [channel]: { key: "common.error" } }));
     } finally {
@@ -676,7 +678,7 @@ export function AdminScreeningPage({
               current.filter((id) => !ids.slice(0, decidedCount).includes(id)),
             );
             if (abort === null) return;
-            console.error("[screening] decision failed", error);
+            noteFailure("[screening] decision failed", error);
             if (abort === undefined && refusalCode(error) === "illegalTransition") {
               setDecision(null);
               setGone(true);

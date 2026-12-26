@@ -8,6 +8,7 @@ import {
   failureKind,
   isRetryable,
   loadFailureReader,
+  noteFailure,
   offlineReading,
   signedOutReading,
   useFailureKind,
@@ -199,5 +200,26 @@ describe("the photo tile's refusals by construction (LS2)", () => {
       renderHook(() => useNoticeReport(failure, reading));
     await loadFailureReader();
     expect(reports.report).not.toHaveBeenCalled();
+  });
+});
+
+describe("noteFailure (INC-1946)", () => {
+  afterEach(() => onlineManager.setOnline(true));
+  it("FR-U22 a failed action is logged once and reported once when the server failed; a refusal, nothing and an offline device are not reported", async () => {
+    const log = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    reports.report.mockClear();
+    const failed = withStatus(503, "upstream unavailable");
+    noteFailure("[x] save failed", failed);
+    expect(log.mock.calls).toEqual([["[x] save failed", failed]]);
+    await waitFor(() => expect(reports.report).toHaveBeenCalledTimes(1));
+    expect(reports.report).toHaveBeenCalledWith({ kind: "notice", code: "503", error: failed });
+    for (const error of [coded("permissionDenied"), coded("stepUpRequired"), null, undefined])
+      noteFailure("[x] save failed", error);
+    onlineManager.setOnline(false);
+    noteFailure("[x] save failed", withStatus(500));
+    await loadFailureReader();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(reports.report).toHaveBeenCalledTimes(1);
+    log.mockRestore();
   });
 });

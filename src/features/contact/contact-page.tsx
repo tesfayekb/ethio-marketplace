@@ -35,14 +35,15 @@ export function ContactPage({ about }: { about?: ContactAbout }) {
   const { user, authLoading } = useShell();
   const answers = useHelpAnswers();
   const [asked, setAsked] = useState(false);
-  const writing =
-    asked || about !== undefined || (!answers.isPending && (answers.data ?? []).length === 0);
+  // INC-1759 — the sentence names the answers only while there are some, or they are on their way.
+  const answered = answers.isPending || (answers.data ?? []).length > 0;
+  const writing = asked || about !== undefined || !answered;
   const waiting = <LoadingState label={t("common.loading")} testid="contact-form-loading" />;
   return (
     <PageShell as="main" width="wide" data-testid="contact-page" className="space-y-6">
       <PageHeader
         title={t(user === null ? "nav.help" : "nav.newRequest")}
-        description={t("contact.intro")}
+        description={t(answered ? "contact.intro" : "contact.introNone")}
         guide={<PageGuide spec={GUIDE} title={t("contact.title")} parts={GUIDE_PARTS} />}
       />
       <ContentGrid className="items-start">

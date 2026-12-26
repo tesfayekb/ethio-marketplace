@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActions } from "@/components/shell/table-actions";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -91,6 +92,7 @@ function ControlBody({ guard, may }: { guard: GuardFn; may: May }) {
       setNotice(t("admin.notices.saved"));
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[notices] switch failed", error);
       // A second sign-in the person cancelled: nothing ran, so nothing is said.
       if (abort === null) return;
       if (abort !== undefined) {

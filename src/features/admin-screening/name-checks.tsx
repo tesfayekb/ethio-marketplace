@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { ShieldCheck } from "lucide-react";
 import {
@@ -121,7 +122,7 @@ export function NameChecks({
       const abort = stepUpAbortKey(error);
       // A cancelled second factor changes nothing and says nothing.
       if (abort === null) return;
-      console.error("[screening] allow name failed", error);
+      noteFailure("[screening] allow name failed", error);
       onNotice(abort ?? "common.error", "error");
       return;
     }

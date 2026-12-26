@@ -3,6 +3,7 @@ import { OctagonAlert, Play } from "lucide-react";
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { CARD_SURFACE } from "@/components/layout/surface";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActionButton, TableActions } from "@/components/shell/table-actions";
@@ -117,6 +118,7 @@ function StopBody({
       setActive(null);
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[safety] stop switch failed", error);
       if (abort === null) return;
       if (abort !== undefined) {
         setProblem(t(abort));

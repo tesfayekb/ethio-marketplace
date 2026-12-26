@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
@@ -58,6 +59,8 @@ export function MarketFeatures({
   const send = (feature: string, ask: FeatureAsk, note: string) => {
     setFailure(null);
     const failed = (error: unknown) => {
+      if (readRefusal(error, COUNTRY_REFUSALS, reader.has).branch === "generic")
+        noteFailure("[countries] unmapped refusal", error);
       setFailure({ feature, error });
       // Someone already changed it: the list has read itself again, so there is nothing to confirm.
       if (refusalCode(error) === "nothingChanged") setAsking(null);

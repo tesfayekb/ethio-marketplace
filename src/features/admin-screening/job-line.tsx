@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
@@ -99,7 +100,7 @@ export function JobHealthLine({
       setBusy(false);
       const abort = stepUpAbortKey(error);
       if (abort === null) return;
-      console.error("[screening] resume failed", error);
+      noteFailure("[screening] resume failed", error);
       onNotice(abort ?? "common.error", "error");
       return;
     }

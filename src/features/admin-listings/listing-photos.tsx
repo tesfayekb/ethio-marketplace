@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { TriangleAlert } from "lucide-react";
 import { PanelSubject } from "@/components/ui/dialog-parts-facade";
@@ -120,6 +121,7 @@ export function ListingPhotos({
     } catch (error) {
       setAllowing(null);
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[listings] photo act failed", error);
       // A cancelled second factor changes nothing and says nothing.
       if (abort === null) return;
       setAllowProblem({ id: row.id, key: abort ?? photoAllowErrorKey(error) });
@@ -145,6 +147,7 @@ export function ListingPhotos({
     } catch (error) {
       setBusy(false);
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[listings] photo act failed", error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
       setRefusal(t(abort ?? photoRemoveErrorKey(error)));

@@ -1311,6 +1311,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "head.requests.description": "ለ ethio.com ያቀረቧቸው ጥያቄዎች እና መልሶቻችን።",
   "contact.title": "ያግኙን",
   "contact.intro": "መጀመሪያ ተደጋጋሚ ጥያቄዎቹን ያንብቡ። መልስዎ እዚያ ከሌለ ይጻፉልን።",
+  "contact.introNone": "ይጻፉልን፤ እንመልስልዎታለን።",
   "contact.questions.title": "ተደጋጋሚ ጥያቄዎች",
   "contact.questions.failed": "ተደጋጋሚ ጥያቄዎቹን መጫን አልተቻለም።",
   "contact.write.title": "ይጻፉልን",

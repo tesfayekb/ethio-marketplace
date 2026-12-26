@@ -2,6 +2,7 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -118,6 +119,7 @@ function PolicyBody({
       setNotice(t("admin.safety.meaning.done"));
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[safety] policy act failed", error);
       if (abort === null) return;
       if (abort !== undefined) {
         setProblem(t(abort));
@@ -147,6 +149,7 @@ function PolicyBody({
       setNotice(t("admin.safety.policy.done"));
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[safety] policy act failed", error);
       if (abort === null) return;
       if (abort !== undefined) {
         setProblem(t(abort));

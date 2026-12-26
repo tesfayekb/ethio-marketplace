@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { useI18n, type MessageKey } from "@/i18n";
 import { PARSE_INVALID_KEY } from "@/lib/parse-input";
 import type { DoorFamily } from "@/lib/door-family";
@@ -110,7 +111,11 @@ export function useCountryRefusal() {
   const { t, has, language } = useI18n();
   const [message, setMessage] = useState<string | null>(null);
   const clear = () => setMessage(null);
-  const fail = (error: unknown) => setMessage(countryRefusalWords(error, { t, has, language }));
+  const fail = (error: unknown) => {
+    if (readRefusal(error, COUNTRY_REFUSALS, has).branch === "generic")
+      noteFailure("[countries] unmapped refusal", error);
+    setMessage(countryRefusalWords(error, { t, has, language }));
+  };
   const render = (key: MessageKey) => setMessage(t(key));
   return { message, clear, fail, render };
 }
