@@ -274,6 +274,13 @@ test.describe("EXCHANGE RATES", () => {
     await expect(set.getByTestId("monetisation-rate-set-error")).toHaveText(
       en["admin.rates.refusal.badValue"],
     );
+    // Cancel leaves with nothing written, and the dialog opens again empty
+    await set.getByTestId("monetisation-rate-set-amount").fill("79");
+    await set.getByTestId("monetisation-rate-set-cancel").click();
+    await expect(set).toHaveCount(0);
+    expect(await handRate(code), "FXB-1: Cancel wrote the rate").toBeNull();
+    await rateAction(page, code, "edit").click();
+    await expect(set.getByTestId("monetisation-rate-set-amount")).toHaveValue("");
     await set.getByTestId("monetisation-rate-set-amount").fill("81.2345");
     await set.getByTestId("monetisation-rate-set-note").fill("e2e hand rate");
     await staleStepUpOnClient(page);

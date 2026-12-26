@@ -23,6 +23,7 @@ import {
   parseBrowserScope,
   parseManifest,
   readAllowances,
+  runningTitles,
   sha256Of,
   testIdOf,
   testTitles,
@@ -235,7 +236,7 @@ describe("the user-facing list (CF-UF)", () => {
   );
 
   it(
-    "CF-UF-6 a row the browser rule binds is answered by a browser test or has a shown line; planted: a bound row with a component test alone, a stale shown line, one of no range, a range that ends at no row, a line of no grammar, an empty scope",
+    "CF-UF-6 a row the browser rule binds is answered by a browser test or has a shown line; planted: a bound row with a component test alone, a stale shown line, one of no range, a range that ends at no row, a line of no grammar, an empty scope, a browser test that never runs",
     () => {
       const { manifest, answers } = tree();
       const scope = parseBrowserScope(readFileSync(join(ROOT, BROWSER_SCOPE), "utf8"));
@@ -289,6 +290,12 @@ describe("the user-facing list (CF-UF)", () => {
         expect(judge(bad)[0], bad).toContain("expected `<first row>..<last row>");
       expect(judge(range, shown("S1.3"), shown("S1.3"))[0]).toContain("(once a row)");
       expect(judge("# nothing but a comment")[0]).toBe("the scope names no range");
+      // a test that never runs proves nothing, so its title answers no row (built here, never a call)
+      const call = (verb: string, id: string) => `${verb}(${JSON.stringify(`${id} a title`)}, f);`;
+      const planned = [call("test", "CC-1"), call("test.skip", "CC-2"), call("test.fixme", "CC-3")];
+      expect(
+        runningTitles("e2e/c.spec.ts", planned.join("\n")).map(({ title: words }) => words),
+      ).toEqual(["CC-1 a title"]);
     },
     TREE_SCAN_MS,
   );

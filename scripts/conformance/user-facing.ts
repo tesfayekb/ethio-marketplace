@@ -112,7 +112,16 @@ export function parseManifest(text: string, file: string = MANIFEST): Manifest {
   return manifest;
 }
 
-/** Every test title of the browser and component tests under `root`. */
+/** A test call that never runs its body: what it promises is not proven, so it answers no row. */
+const NEVER_RUNS = /(?<![\w$.])(?:test|it)\.(?:skip|fixme)\(/;
+
+/** The titles of one file's tests that run (a `test.skip(…)` or `it.fixme(…)` title answers nothing). */
+export function runningTitles(file: string, text: string): TestTitle[] {
+  const lines = text.split("\n");
+  return titlesIn(file, text).filter(({ line }) => !NEVER_RUNS.test(lines[line - 1] ?? ""));
+}
+
+/** Every title of a browser or component test under `root` that runs. */
 export function testTitles(root: string): TestTitle[] {
   const titles: TestTitle[] = [];
   const files = walkFiles(
@@ -120,7 +129,7 @@ export function testTitles(root: string): TestTitle[] {
     { ext: ["ts", "tsx"] },
   ).filter((file) => TEST_FILE.test(file));
   for (const full of files)
-    titles.push(...titlesIn(relative(root, full), readFileSync(full, "utf8")));
+    titles.push(...runningTitles(relative(root, full), readFileSync(full, "utf8")));
   return titles;
 }
 

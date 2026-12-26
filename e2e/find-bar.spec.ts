@@ -126,6 +126,15 @@ test.describe("FIND BAR", () => {
     expect(addressOf(page).get("f")).toBe(`${pick}:a`);
     await expect(page.getByTestId("find-filters-count")).toHaveText("1");
 
+    // the property's own chip: its remove writes one history entry, so one Back brings the filter again
+    await page.getByTestId(`find-chips-chip-${pick}-remove`).click();
+    await expect.poll(() => shownSet(page)).toEqual(sorted([near, nearOther, wider]));
+    expect(addressOf(page).has("f")).toBe(false);
+    await expect(page.getByTestId("find-filters-count")).toHaveCount(0);
+    await page.goBack();
+    await expect.poll(() => shownSet(page)).toEqual(sorted([near, wider]));
+    expect(addressOf(page).get("f")).toBe(`${pick}:a`);
+
     await page.getByTestId("find-chips-clear").click();
     await expect.poll(() => shownSet(page)).toEqual(sorted([near, nearOther, wider]));
     await expect(page.getByTestId("find-chips")).toHaveCount(0);
@@ -221,7 +230,7 @@ test.describe("FIND BAR", () => {
     const pick = seed.keys[0] ?? "";
     const wanted = await ad(seed, { attributes: { [pick]: "a" } });
     const left = await ad(seed, { attributes: { [pick]: "b" } });
-    // every ad the list ever draws, from the page's first paint on, kept across the reload
+    // every ad the list ever draws, from each page load's first paint on
     await page.addInitScript(() => {
       const drawn = new Set<string>();
       new MutationObserver(() => {
@@ -267,7 +276,7 @@ test.describe("FIND BAR", () => {
     // the route's own answer when the count is not worth waiting for (find_count's null)
     await page.route(
       (url) => url.pathname === "/api/feed/count",
-      (route) => route.fulfill({ json: { count: null, capped: false } }),
+      (route) => route.fulfill({ json: { count: null, capped: false, place: null } }),
     );
     await gotoReady(page, `/c/${seed.slug}`);
     await page.getByTestId("find-filters").click();
