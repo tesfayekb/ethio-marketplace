@@ -35,11 +35,11 @@ jobs:
     name: Feed bench (ethio-staging, 100,500 scratch listings)
     runs-on: ubuntu-24.04
     # DEC-412, INC-1230 — the gate's whole wait, plus half as much again of the measured run:
-    # GATE_WAIT_MINUTES 40 + RUN_ALLOWANCE_MINUTES 38 (scripts/feed-bench.ts; CF-CID-11). Run
-    # 44896403216 (2026-11-21, 2,048 sellers) measured: gate 2 s, seed 1,330 s, pre-clean and
-    # measure 7 s, cleanup 157 s, the other steps 17 s; without the gate 1,511 s, half as much
-    # again 37.8 min. Was 60, from run 43872334867's 2,373 s with 256 sellers and its gate in it.
-    timeout-minutes: 78
+    # GATE_WAIT_MINUTES 40 + RUN_ALLOWANCE_MINUTES 65 (scripts/feed-bench.ts; CF-CID-11). Run
+    # 51838505771 (2026-12-25) measured: gate 2 s, seed 2,212 s (an ad now writes its answers and
+    # its words), cleanup 273 s, the other steps 17 s; with the whole measure counted as 90 s,
+    # 2,592 s, half as much again 64.8 min. Was 78, from run 44896403216's 1,511 s.
+    timeout-minutes: 105
     permissions:
       contents: write
       # DEC-168 — the staging gate reads the repository's runs.

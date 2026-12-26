@@ -54,11 +54,12 @@ export const STAGING_REF = "jatpuhfdjfzctjipklmk";
 export const GATE_WAIT_MINUTES = 40;
 /**
  * DEC-412, INC-1230 — the run's own allowance beside the gate's whole wait: half as much again of
- * run 44896403216 (2026-11-21, 2,048 sellers) without its gate wait — seed 1,330 s, pre-clean and
- * measure 7 s, cleanup 157 s, the other steps 17 s (1,511 s) → 37.8 min. The job's
- * `timeout-minutes` is GATE_WAIT_MINUTES + this (CF-CID-11), so only a hang meets the limit.
+ * run 51838505771 (2026-12-25) without its gate wait. An ad now writes its answers and its words, so
+ * the seed took 2,212 s, the cleanup 273 s and the other steps 17 s; the whole measure is counted as
+ * 90 s (2,592 s) → 64.8 min. The job's `timeout-minutes` is GATE_WAIT_MINUTES + this (CF-CID-11), so
+ * only a hang meets the limit.
  */
-export const RUN_ALLOWANCE_MINUTES = 38;
+export const RUN_ALLOWANCE_MINUTES = 65;
 
 const STATUS_PATH = "docs/tracking/feed-bench-status.md";
 
@@ -81,6 +82,9 @@ export function nearestRank(ms: number[], q: number): number {
 export function isStatementTimeout(message: string): boolean {
   return message.includes("statement timeout");
 }
+
+/** What the database allows one request of the service role on ethio-staging, in milliseconds (S1529). */
+export const STATEMENT_TIMEOUT_MS = 8000;
 
 export function summarise(ms: number[]): { runs: number; p50: number; p95: number; max: number } {
   return {
@@ -846,7 +850,8 @@ function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string 
 /**
  * The find measure (ruling 4): each of `names` timed `runs` times inside the database by `find_bench`,
  * one run a call (ruling 5), into `out`; a shape's answer is the last page's number of cards, or the
- * count (-1 when the count is not answered).
+ * count (-1 when the count is not answered). A run the database cut (INC-1947) is written as its whole
+ * limit and ends its shape: a miss of its bar, and the shapes after it are still timed.
  */
 export async function measureFind(
   db: Db,
@@ -864,21 +869,25 @@ export async function measureFind(
     // timeout (8 s on ethio-staging), so a call's work never grows with the number of runs
     const ms: number[] = [];
     let cards = 0;
+    let cut = false;
     for (let run = 0; run < runs; run++) {
-      const answer = must(
-        await db.rpc("find_bench", {
-          p_category_id,
-          p_location_id,
-          p_find,
-          p_count: name === "count",
-          p_runs: 1,
-        }),
-        `find_bench ${name}`,
-      ) as { ms: number[]; cards: number };
+      const res = await db.rpc("find_bench", {
+        p_category_id,
+        p_location_id,
+        p_find,
+        p_count: name === "count",
+        p_runs: 1,
+      });
+      if (res.error && isStatementTimeout(res.error.message)) {
+        cut = true;
+        break;
+      }
+      const answer = must(res, `find_bench ${name}`) as { ms: number[]; cards: number };
       ms.push(...answer.ms);
       cards = answer.cards;
     }
-    out.push({ name, ...summarise(ms.slice(WARMUP)), cards });
+    const timed = cut ? [STATEMENT_TIMEOUT_MS] : ms.slice(WARMUP);
+    out.push({ name, ...summarise(timed), cards });
   }
 }
 

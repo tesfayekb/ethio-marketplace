@@ -17,6 +17,7 @@ import {
   STAGING_REF,
   HOT,
   LISTINGS,
+  STATEMENT_TIMEOUT_MS,
   WARMUP,
   baselineLevel,
   benchTier,
@@ -454,6 +455,44 @@ describe("the find engine's shapes (cursor stage 5, contract 10)", () => {
         nearItsBar,
       ),
     ).toEqual([false, true, false, true]);
+  });
+
+  it("FB-18 a shape the database cuts is written as the database's whole limit, a miss, and the shapes after it are still timed; another refusal ends the measure", async () => {
+    const calls: Array<[string, Record<string, unknown>]> = [];
+    const found: ShapeResult[] = [];
+    const client = (message: string) => ({
+      rpc: (name: string, args: Record<string, unknown>) => {
+        calls.push([name, args]);
+        const words = (args["p_find"] as { q?: string }).q;
+        return Promise.resolve(
+          words === BENCH_WORDS.some
+            ? { data: null, error: { message } }
+            : { data: { ms: [5], cards: 7 }, error: null },
+        );
+      },
+    });
+    const three = ["search, a rare word", "search, a word of thousands", "count"] as const;
+    const measure = (message: string, out: ShapeResult[]) =>
+      measureFind(
+        client(message) as never,
+        { ...seeded, leaves: [], cities: [], emptyCity: "" },
+        three,
+        WARMUP + 1,
+        async () => {},
+        out,
+      );
+    await measure("canceling statement due to statement timeout", found);
+    expect(found.map((shape) => [shape.name, shape.p95, shape.cards])).toEqual([
+      ["search, a rare word", 5, 7],
+      ["search, a word of thousands", STATEMENT_TIMEOUT_MS, 0],
+      ["count", 5, 7],
+    ]);
+    // the cut shape is asked once
+    expect(calls).toHaveLength(2 * (WARMUP + 1) + 1);
+    expect(findVerdict(found)).toContain(
+      'MISS: "search, a word of thousands" p95 8000.00 ms > 150 ms',
+    );
+    await expect(measure("permission denied", [])).rejects.toThrow("permission denied");
   });
 
   it("FB-16 every row answers the three properties and is priced a third each in three scratch currencies", () => {
