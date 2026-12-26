@@ -8,6 +8,7 @@ import { z } from "zod";
  */
 export const JOB_NAMES = [
   "ad-translation-run",
+  "channel-posts",
   "name-check-catchup",
   "notice-send",
   "screening-run",

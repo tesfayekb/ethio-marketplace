@@ -1,6 +1,1 @@
 
-channel_post_record | the channel posts' job, src/server/channels, which lands after this task's migration stop (cursor-stage3-x3) | 2027-02-28
-channel_posts_claim | the channel posts' job, src/server/channels, which lands after this task's migration stop (cursor-stage3-x3) | 2027-02-28
-channel_posts_find | the channel posts' job, src/server/channels, which lands after this task's migration stop (cursor-stage3-x3) | 2027-02-28
-site_channel_checked | the route /api/admin/site-channels/check, which lands after this task's migration stop (cursor-stage3-x3) | 2027-02-28
-site_channel_target | the route /api/admin/site-channels/check, which lands after this task's migration stop (cursor-stage3-x3) | 2027-02-28

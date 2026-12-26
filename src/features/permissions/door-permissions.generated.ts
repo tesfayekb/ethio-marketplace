@@ -294,6 +294,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/admin/categories/suggest-icon": { POST: "categories:assets" },
   "/api/admin/locations/export": { GET: "locations:view" },
   "/api/admin/locations/import": { POST: "locations:import" },
+  "/api/admin/site-channels/check": { POST: "services:manage" },
   "/api/admin/translations/import": { POST: "translations:update" },
   "/api/attributes/$id/options": { GET: null },
   "/api/catalog/find": { GET: null },
