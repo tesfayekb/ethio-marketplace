@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `22cf1899d035a2691e2e77a620a8450c6c89b8d8`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51911554799
+- Commit: `07fa476d18481dbf86c5153121cace85d7c11496`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51970813217
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 644 | 103 | applied 755/755 | 67 | 0 | 0 | 21 | 88 |
-| email | 210 | 87 | applied 755/755 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 867 | 89 | applied 755/755 | 90 | 0 | 0 | 24 | 114 |
-| 1 | 698 | 69 | applied 755/755 | 147 | 0 | 0 | 15 | 162 |
-| 2 | 882 | 90 | applied 755/755 | 286 | 0 | 0 | 74 | 360 |
-| 3 | 905 | 111 | applied 755/755 | 133 | 0 | 0 | 15 | 148 |
-| 4 | 797 | 97 | applied 755/755 | 122 | 0 | 0 | 42 | 164 |
-| 5 | 679 | 74 | applied 755/755 | 201 | 0 | 0 | 1 | 202 |
-| 6 | 657 | 88 | applied 755/755 | 197 | 0 | 0 | 17 | 214 |
-| 7 | 797 | 88 | applied 755/755 | 161 | 0 | 0 | 8 | 169 |
-| 8 | 744 | 89 | applied 755/755 | 143 | 0 | 0 | 11 | 154 |
-| 9 | 713 | 88 | applied 755/755 | 253 | 0 | 0 | 109 | 362 |
-| 10 | 907 | 111 | applied 755/755 | 172 | 0 | 0 | 10 | 182 |
-| 11 | 859 | 91 | applied 755/755 | 234 | 0 | 0 | 12 | 246 |
-| 12 | 707 | 88 | applied 755/755 | 232 | 0 | 0 | 8 | 240 |
-| 13 | 851 | 97 | applied 755/755 | 225 | 0 | 0 | 17 | 242 |
-| 14 | 890 | 105 | applied 755/755 | 205 | 0 | 0 | 1 | 206 |
-| 15 | 873 | 94 | applied 755/755 | 180 | 0 | 0 | 50 | 230 |
-| 16 | 793 | 100 | applied 755/755 | 213 | 0 | 0 | 33 | 246 |
-| repeat | 311 | 71 | applied 755/755 | 48 | 0 | 0 | 0 | 48 |
-| TOTAL | — | — | — | 3315 | 0 | 0 | 468 | 3783 |
+| smoke | not run | 72 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| email | 244 | 100 | applied 758/758 | 6 | 0 | 0 | 0 | 6 |
+| webkit | not run | 75 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 1 | not run | 112 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 2 | not run | 91 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 3 | not run | 111 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 4 | not run | 72 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 5 | not run | 97 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 6 | not run | 94 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 7 | not run | 114 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 8 | not run | 95 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 9 | not run | 75 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 10 | not run | 91 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 11 | not run | 88 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 12 | not run | 90 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 13 | not run | 96 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 14 | not run | 106 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 15 | not run | 87 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| 16 | not run | 89 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
+| repeat | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
+| TOTAL | — | — | — | 6 | 0 | 0 | 0 | 6 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: 10 907 s
-- Repeat lane (DEC-283): Repeat cost: weights from run 51904091976 (2026-12-26), docs/tracking/branches/cursor/s5-t/lane-weights.json at evidence 03641eed3 (run 51904091976; 0 of 66 files unread); mean 6.3 s a repeated test, 25.3 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 2.9 s; Repeat: each 6 on both projects; 4 tests selected, 4 repeated; budget 1106 s at 6.3 s a test; directly changed: 1 of 1 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 6 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 15, email 11, webkit 11, 1 8, 2 12, 3 16, 4 13, 5 9, 6 11, 7 12, 8 11, 9 11, 10 16, 11 12, 12 11, 13 13, 14 15, 15 13, 16 14, repeat 9
-- Lane plan (DEC-375 b): 16 lanes over 162 files, weights from run 51904091976 (2026-12-26), docs/tracking/branches/cursor/s5-t/lane-weights.json at evidence 03641eed3 (run 51904091976; 0 of 66 files unread); mean 1104 s, largest 1106 s (+0 %); alone: none; unweighed (median 36 s): none; repeat budget 1106 s; planned/test seconds: 1 1104/534, 2 1106/677, 3 1104/672, 4 1106/584, 5 1104/498, 6 1103/477, 7 1103/599, 8 1105/546, 9 1104/530, 10 1104/677, 11 1103/635, 12 1104/511, 13 1106/622, 14 1106/649, 15 1103/650, 16 1103/577
+- Slowest lane: email 244 s
+- Repeat lane (DEC-283): Repeat: nothing to repeat
+- Database session samples during each start (INC-944): smoke 9, email 14, webkit 9, 1 16, 2 12, 3 16, 4 9, 5 13, 6 13, 7 17, 8 13, 9 9, 10 13, 11 11, 12 12, 13 13, 14 15, 15 12, 16 12, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 165 files, weights from run 51962790651 (2026-12-26), docs/tracking/branches/cursor/s5-c/lane-weights.json at evidence 548658468 (run 51962790651; 0 of 67 files unread); mean 1120 s, largest 1121 s (+0 %); alone: none; unweighed (median 37 s): none; repeat budget 1121 s; planned/test seconds: 1 ?/not run, 2 1121/not run, 3 1119/not run, 4 1119/not run, 5 1119/not run, 6 1119/not run, 7 1119/not run, 8 1121/not run, 9 1120/not run, 10 1119/not run, 11 1119/not run, 12 1120/not run, 13 1119/not run, 14 1119/not run, 15 1119/not run, 16 1121/not run
 - Teardown:
-  - smoke: [e2e:teardown] deleted 8 user(s) owned by process 51911554799-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 51911554799-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 51911554799-local-webkit
-  - 1: [e2e:teardown] deleted 55 user(s) owned by process 51911554799-local-1
-  - 2: [e2e:teardown] deleted 3 user(s) owned by process 51911554799-local-2
-  - 3: [e2e:teardown] deleted 53 user(s) owned by process 51911554799-local-3
-  - 4: [e2e:teardown] deleted 21 user(s) owned by process 51911554799-local-4
-  - 5: [e2e:teardown] deleted 33 user(s) owned by process 51911554799-local-5
-  - 6: [e2e:teardown] deleted 33 user(s) owned by process 51911554799-local-6
-  - 7: [e2e:teardown] deleted 39 user(s) owned by process 51911554799-local-7
-  - 8: [e2e:teardown] deleted 25 user(s) owned by process 51911554799-local-8
-  - 9: [e2e:teardown] deleted 73 user(s) owned by process 51911554799-local-9
-  - 10: [e2e:teardown] deleted 73 user(s) owned by process 51911554799-local-10
-  - 11: [e2e:teardown] deleted 69 user(s) owned by process 51911554799-local-11
-  - 12: [e2e:teardown] deleted 29 user(s) owned by process 51911554799-local-12
-  - 13: [e2e:teardown] deleted 95 user(s) owned by process 51911554799-local-13
-  - 14: [e2e:teardown] deleted 17 user(s) owned by process 51911554799-local-14
-  - 15: [e2e:teardown] deleted 45 user(s) owned by process 51911554799-local-15
-  - 16: [e2e:teardown] deleted 3 user(s) owned by process 51911554799-local-16
-  - repeat: [e2e:teardown] deleted 2 user(s) owned by process 51911554799-local-repeat
+  - smoke: not found
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 51970813217-local-email
+  - webkit: not found
+  - 1: not found
+  - 2: not found
+  - 3: not found
+  - 4: not found
+  - 5: not found
+  - 6: not found
+  - 7: not found
+  - 8: not found
+  - 9: not found
+  - 10: not found
+  - 11: not found
+  - 12: not found
+  - 13: not found
+  - 14: not found
+  - 15: not found
+  - 16: not found
+  - repeat: not found
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -78,5 +78,132 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 lane seed: screening-gates.sql applied
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
+
+## Lane smoke
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane webkit
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 1
+- Step failure:
+Step install-chromium-s-system-libraries: outcome cancelled
+  Setting up xfonts-cyrillic (1:1.0.5+nmu1) ...
+  Setting up xfonts-scalable (1:1.0.3-1.3) ...
+  Processing triggers for libc-bin (2.39-0ubuntu8.12) ...
+  Processing triggers for man-db (2.12.0-4build2) ...
+  Not building database; man-db/auto-update is not 'true'.
+  Processing triggers for fontconfig (2.15.0-1.1ubuntu2) ...
+  
+  Running kernel seems to be up-to-date.
+  
+  Restarting services...
+  
+  Service restarts being deferred:
+   /etc/needrestart/restart.d/dbus.service
+   systemctl restart networkd-dispatcher.service
+  
+  No containers need to be restarted.
+  
+  No user sessions are running outdated binaries.
+  
+  No VM guests are running outdated hypervisor (qemu) binaries on this host.
+- No JSON results; smoke skipped
+
+## Lane 2
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 3
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 4
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 5
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 6
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 7
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 8
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 9
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 10
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 11
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 12
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 13
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 14
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 15
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
+
+## Lane 16
+- Step failure:
+Step smoke: outcome cancelled
+  
+- No JSON results; smoke cancelled
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
