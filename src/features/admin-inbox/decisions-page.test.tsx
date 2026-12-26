@@ -187,6 +187,18 @@ describe("AI decisions: what the AI decided by itself (lovable-lx2 part 2a)", ()
     draw({ checked: "checked" });
     await rowText();
     expect(callsOf("admin_account_decisions")).toEqual([{ p_against: true, p_reviewed: true }]);
+    // INC-1757 — what the list opens on is said above it.
+    const scope = within(screen.getByRole("group", { name: "Checked" }));
+    expect(scope.getAllByRole("button").map((one) => one.textContent)).toEqual([
+      "Not checked yet",
+      "Checked",
+      "All",
+    ]);
+    expect(scope.getByRole("button", { name: "Checked" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(scope.getByRole("button", { name: "All" }));
+    await waitFor(() =>
+      expect(callsOf("admin_account_decisions").at(-1)).toEqual({ p_against: true }),
+    );
   });
 
   it("IAD-2 the Messages view is drawn only for a person its door admits; an address that names it falls to People uf:A45.1", async () => {

@@ -9,7 +9,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
  * is a Home link to "/", and the current page as the trail's last, current crumb. Seams as
  * breadcrumbs.test.tsx's (router, shown path, shell, category tree); the words are the catalogue.
  */
-const state = vi.hoisted(() => ({ pathname: "/" }));
+const state = vi.hoisted(() => ({ pathname: "/", member: false }));
 vi.mock("@tanstack/react-router", () => ({
   Link: ({
     children,
@@ -35,7 +35,11 @@ vi.mock("@/components/shell/use-shown-pathname", () => ({
 }));
 vi.mock("@/components/shell-context", () => ({
   useShell: () => ({
-    activePanel: state.pathname.startsWith("/admin") ? "admin" : "marketplace",
+    activePanel: state.pathname.startsWith("/admin")
+      ? "admin"
+      : state.member
+        ? "account"
+        : "marketplace",
     selectedCategorySlug: null,
   }),
 }));
@@ -86,21 +90,21 @@ describe("UF-1 the breadcrumbs", () => {
       unmount();
     }
   });
-  it("BRC-7 every page of the account and every public page ends on its own name: Home › Help › My requests, Home › Account › Messages, Home › Why ads are refused (INC-1756) uf:S6c.2", () => {
+  it("BRC-7 every page of the account and every public page ends on its own name: Home › Help › New request, Home › Account › Messages, Home › Why ads are refused (INC-1756) uf:S6c.2", () => {
     const trails: [string, (string | null)[][]][] = [
       [
         "/contact",
         [
           ["Home", "/"],
-          ["Help", null],
+          ["Help", "/account/requests"],
+          ["New request", null],
         ],
       ],
       [
         "/account/requests",
         [
           ["Home", "/"],
-          ["Help", "/contact"],
-          ["My requests", null],
+          ["Help", null],
         ],
       ],
       [
@@ -134,6 +138,7 @@ describe("UF-1 the breadcrumbs", () => {
         ],
       ],
     ];
+    state.member = true;
     for (const [pathname, want] of trails) {
       state.pathname = pathname;
       const { unmount } = render(<Breadcrumbs />);
@@ -144,6 +149,12 @@ describe("UF-1 the breadcrumbs", () => {
       ).toEqual(want);
       unmount();
     }
+    // DEC-736 — a visitor has no requests: Contact is Home › Help.
+    state.member = false;
+    state.pathname = "/contact";
+    render(<Breadcrumbs />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Help");
+    expect(screen.queryByTestId("breadcrumb-owner")).toBeNull();
   });
   it("BRC-6 Seller settings ends on its own name and reads no ad; My settings ends on its own name after a link to the account (LS3B, INC-1658, DEC-702) uf:S23.2", () => {
     state.pathname = "/my-listings/settings";

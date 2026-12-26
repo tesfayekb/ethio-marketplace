@@ -19,6 +19,7 @@ import { useI18n } from "@/i18n";
 import { entityName } from "@/i18n/entity";
 import type { ContactAbout } from "@/lib/contact-search";
 import { formatNumber } from "@/lib/format";
+import { hasForeignLink } from "@/lib/links";
 import type { Refusal } from "@/lib/refusal";
 
 import { contactRefusal } from "./contact-refusals";
@@ -108,6 +109,11 @@ export function ContactForm({
       [...cleanPlace].length > CONTACT_LIMITS.place ||
       CONTROL.test(cleanPlace));
   const badEmail = !member && (cleanEmail.length > CONTACT_LIMITS.email || !EMAIL.test(cleanEmail));
+  // DEC-739 — a link off the site is refused in its box as soon as it is there.
+  const subjectLinked = hasForeignLink(subject);
+  const placeLinked = asksPlace && hasForeignLink(place);
+  const linkRefusal = (linked: boolean, field: string): Refusal | null =>
+    linked ? { field, reason: "linkNotAllowed" } : null;
   const refusalOf = (bad: boolean, field: string): Refusal | null =>
     tried && bad ? { field, reason: "badValue" } : null;
 
@@ -115,7 +121,8 @@ export function ContactForm({
     // A double tap sends once: the second finds the first still on its way.
     if (busy.current) return false;
     setTried(true);
-    if (badSubject || badCountry || badPlace || badEmail) return false;
+    if (badSubject || subjectLinked || placeLinked || badCountry || badPlace || badEmail)
+      return false;
     const facts = asksPlace ? { country: country[0] ?? "", place: cleanPlace } : null;
     const letter = JSON.stringify([member ? kind : "", cleanSubject, text, cleanEmail, facts]);
     const kept = attempt.current;
@@ -253,8 +260,13 @@ export function ContactForm({
                   label={t("contact.place.name")}
                   required={true}
                   marked={false}
-                  refusal={refusalOf(badPlace, "place")}
-                  family={{ words: { badValue: "contact.refused.place" } }}
+                  refusal={refusalOf(badPlace, "place") ?? linkRefusal(placeLinked, "place")}
+                  family={{
+                    words: {
+                      badValue: "contact.refused.place",
+                      linkNotAllowed: "messages.refused.linkNotAllowed",
+                    },
+                  }}
                   refusalValues={{ max: formatNumber(CONTACT_LIMITS.place, language) }}
                   refusalTestId="contact-place-refused"
                 >
@@ -276,8 +288,13 @@ export function ContactForm({
               label={t("contact.subject")}
               required={true}
               marked={false}
-              refusal={refusalOf(badSubject, "subject")}
-              family={{ words: { badValue: "contact.refused.subject" } }}
+              refusal={refusalOf(badSubject, "subject") ?? linkRefusal(subjectLinked, "subject")}
+              family={{
+                words: {
+                  badValue: "contact.refused.subject",
+                  linkNotAllowed: "messages.refused.linkNotAllowed",
+                },
+              }}
               refusalValues={{ max: subjectMax }}
               refusalTestId="contact-subject-refused"
             >

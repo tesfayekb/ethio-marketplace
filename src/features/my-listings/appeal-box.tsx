@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { useI18n } from "@/i18n";
 import { dateFormatter } from "@/lib/format";
+import { hasForeignLink } from "@/lib/links";
 import { refusalText } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
@@ -172,8 +173,13 @@ export function AppealBox({ listingId, result }: { listingId: string; result: Li
 
   const length = sentence.trim().length;
   const over = length > APPEAL_SENTENCE_MAX;
+  const linked = hasForeignLink(sentence);
   const boxRefusal =
-    over || refusal?.next === "box" ? { field: "sentence", reason: "badValue" } : null;
+    linked && !over
+      ? { field: "sentence", reason: "linkNotAllowed" }
+      : over || refusal?.next === "box"
+        ? { field: "sentence", reason: "badValue" }
+        : null;
   const lastDay =
     result.appealLastDay === null
       ? null
@@ -200,7 +206,11 @@ export function AppealBox({ listingId, result }: { listingId: string; result: Li
         label={t("myListings.appeal.label")}
         required
         refusal={boxRefusal}
-        family={APPEAL_REFUSALS}
+        family={
+          linked && !over
+            ? { words: { linkNotAllowed: "messages.refused.linkNotAllowed" } }
+            : APPEAL_REFUSALS
+        }
         hint={
           <div className="space-y-1 text-xs text-muted-foreground">
             <p>{t("myListings.appeal.help")}</p>
@@ -259,7 +269,7 @@ export function AppealBox({ listingId, result }: { listingId: string; result: Li
           type="button"
           data-testid="my-listing-appeal-send"
           className="min-h-11"
-          disabled={sending || length === 0 || over}
+          disabled={sending || length === 0 || over || linked}
           onClick={() => void send()}
         >
           {t(sending ? "myListings.appeal.sending" : "myListings.appeal.send")}

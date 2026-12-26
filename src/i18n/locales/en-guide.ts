@@ -805,13 +805,15 @@ export const enGuide = {
   "admin.inbox.answers.guide.col.approved": "Who approved this text, and when.",
   "contact.guide.what": "Answers to common questions, and a form to write to us.",
   "contact.guide.part.questions": "Open a question to read its answer.",
-  "contact.guide.part.form": "Say what it is about, write your message and send it.",
+  "contact.guide.part.form":
+    "No answer there? Press Write to us, say what it is about and send your message.",
   "contact.guide.how": "With an account our answer comes in My requests; without one, by e-mail.",
   "contact.guide.next": "Browse all listings",
   "accountRequests.guide.what": "What you wrote to us, and what we answered.",
   "accountRequests.guide.part.row": "A request, its state, and a number when an answer is unread.",
   "accountRequests.guide.part.request": "The letters in order, yours and ours.",
-  "accountRequests.guide.part.write": "Write again in the box under the letters.",
-  "accountRequests.guide.how": "Writing to a closed request opens it again.",
+  "accountRequests.guide.part.write":
+    "Write again in the box under the letters, while the request is open.",
+  "accountRequests.guide.how": "A closed request stays closed; write a new one.",
   "accountRequests.guide.next": "Write a new request",
 } as const;

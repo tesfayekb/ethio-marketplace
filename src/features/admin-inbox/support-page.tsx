@@ -24,6 +24,7 @@ import { CodeWord, DueTime } from "./inbox-bits";
 import { InboxFrame } from "./inbox-frame";
 import { casesKey, fetchCases, type CaseRow } from "./inbox-service";
 import { CASE_KIND_WORDS, CASE_STATE_WORDS, DESK_WORDS } from "./inbox-words";
+import { ListScope } from "./list-scope";
 import { useInboxPages } from "./use-inbox-pages";
 
 /** The columns that always show: the row's name and what it is. */
@@ -141,21 +142,6 @@ function SupportList({
         ]),
     {
       kind: "select",
-      id: "inbox-support-state",
-      chipKey: "state",
-      name: t("admin.inbox.support.filter.state"),
-      choices: { fixed: true },
-      kept: false,
-      options: [{ value: "closed", label: t("admin.inbox.state.closed") }],
-      allLabel: t("admin.inbox.support.filter.open"),
-      addressValue: search.state === "closed" ? ["closed"] : [],
-      onAddress: (next) => {
-        const { state: _old, ...rest } = search;
-        onSearch(next[0] === "closed" ? { ...rest, state: "closed" } : rest);
-      },
-    },
-    {
-      kind: "select",
       id: "inbox-support-owner",
       chipKey: "owner",
       name: t("admin.inbox.support.filter.owner"),
@@ -170,7 +156,7 @@ function SupportList({
       },
     },
   ]);
-  const closed = filterValues(filters, "inbox-support-state")[0] === "closed";
+  const closed = search.state === "closed";
   const mine = filterValues(filters, "inbox-support-owner")[0] === "mine";
   const read = useCallback(
     (mark: string | null) => fetchCases({ desk, closed, mine }, mark),
@@ -287,6 +273,27 @@ function SupportList({
       toolbar={
         <TableToolbar
           testid="inbox-cases-toolbar"
+          scope={
+            <ListScope
+              testid="inbox-cases-scope"
+              label={t("admin.inbox.support.filter.state")}
+              value={closed ? "closed" : "open"}
+              options={[
+                {
+                  value: "open",
+                  label: tv("admin.inbox.desk.count", {
+                    desk: t("admin.inbox.support.filter.open"),
+                    count: desks.find((one) => one.desk === desk)?.open ?? 0,
+                  }),
+                },
+                { value: "closed", label: t("admin.inbox.state.closed") },
+              ]}
+              onChange={(next) => {
+                const { state: _old, ...rest } = search;
+                onSearch(next === "closed" ? { ...rest, state: "closed" } : rest);
+              }}
+            />
+          }
           columns={
             <ColumnsButton
               testid="inbox-cases-columns"

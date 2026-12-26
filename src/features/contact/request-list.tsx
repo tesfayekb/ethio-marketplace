@@ -12,7 +12,7 @@ import { requestStateWord } from "./request-words";
 
 /**
  * lovable-lx2 part 2b — MY REQUESTS' LIST, its data as props: loading, the one failure notice with
- * Retry, the empty place with its one step (Contact us), the rows newest letter first, and Show
+ * Retry, the empty place (New request stands above it), the rows newest letter first, and Show
  * more while the door says there is a further page. A row is one link to its request (`?r=`): the
  * subject, the state in the person's words, the day, and a mark with the number of unread letters
  * (said in words for a screen reader, never by colour alone).
@@ -53,13 +53,6 @@ export function RequestList({
     return (
       <div data-testid="request-list-empty" className="space-y-2 text-sm">
         <p className="text-muted-foreground">{t("requests.empty")}</p>
-        <Link
-          to="/contact"
-          data-testid="request-list-contact"
-          className="inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4"
-        >
-          {t("contact.title")}
-        </Link>
       </div>
     );
   return (

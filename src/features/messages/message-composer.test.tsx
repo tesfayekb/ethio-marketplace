@@ -119,6 +119,28 @@ describe("the composer (LX1 part 1, INC-1689)", () => {
     expect(onSend).toHaveBeenCalledWith("x".repeat(20));
   });
 
+  it("MCMP-9 a link to another site is refused in the box and keeps Send closed; Enter sends nothing; a page of ours passes (DEC-739) uf:S24.11", () => {
+    draw();
+    for (const words of [
+      "see https://example.org/x",
+      "see www.example.org",
+      "see example[.]com",
+      "javascript:alert",
+    ]) {
+      fireEvent.change(box(), { target: { value: words } });
+      expect(screen.getByTestId("message-too-long"), words).toHaveTextContent(
+        en["messages.refused.linkNotAllowed"],
+      );
+      expect(box()).toHaveAttribute("aria-invalid", "true");
+      expect(send()).toBeDisabled();
+      fireEvent.keyDown(box(), { key: "Enter" });
+    }
+    expect(onSend).not.toHaveBeenCalled();
+    fireEvent.change(box(), { target: { value: "see https://ethio.com/ad/1" } });
+    expect(screen.queryByTestId("message-too-long")).toBeNull();
+    expect(send()).toBeEnabled();
+  });
+
   it("MCMP-4 Enter sends on a computer and Shift+Enter is a new line; on a phone Enter never sends uf:S24.11", () => {
     const first = draw({ enterSends: true });
     fireEvent.change(box(), { target: { value: "Hello" } });

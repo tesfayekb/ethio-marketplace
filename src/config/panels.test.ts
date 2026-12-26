@@ -74,22 +74,23 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(en["nav.messages"]).toBe("Messages");
   });
 
-  it("PNL-6 Help is one row of the Account panel, to Contact, and owns My requests, which has a name in the trail and no row of its own uf:S26.7", () => {
+  it("PNL-6 Help is one row of the Account panel, to the person's requests, and owns Contact, its New request (DEC-736) uf:S26.7", () => {
     const account = PANELS.account.items;
-    expect(account.find((item) => item.path === "/account/requests")).toBeUndefined();
     expect(en["nav.requests"]).toBe("My requests");
-    expect(panelRowAt("/account/requests")?.id).toBe("ac-requests");
+    expect(panelRowAt("/account/requests")?.id).toBe("ac-help");
     expect(account.find((item) => item.id === "ac-help")).toEqual(
       expect.objectContaining({
         labelKey: "nav.help",
-        path: "/contact",
-        owns: "/account/requests",
+        path: "/account/requests",
+        owns: "/contact",
       }),
     );
-    // Contact is a public page: no panel claims it as its own row's page but Account's Help.
+    // Contact is a public page: no panel has a row for it, and Account's Help alone owns it.
     expect(
       Object.values(PANELS).flatMap((panel) =>
-        panel.items.filter((item) => item.path === "/contact").map((item) => item.id),
+        panel.items
+          .filter((item) => item.path === "/contact" || item.owns === "/contact")
+          .map((item) => item.id),
       ),
     ).toEqual(["ac-help"]);
   });

@@ -9,7 +9,7 @@
  * current on a page that a deeper row of the same menu owns, so /my-listings/notifications marks
  * Notifications alone, never My listings above it. Guard: menu-current.census.test.ts (MCR-1).
  */
-/** `owns`: one more page of this row, at its own address (Help owns My requests). */
+/** `owns`: one more page of this row, at its own address (Help owns New request). */
 export type MenuTarget = { path?: string; hash?: string; owns?: string };
 export type MenuAt = { pathname: string; hash: string };
 

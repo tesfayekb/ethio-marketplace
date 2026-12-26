@@ -185,3 +185,5 @@ src/features/admin-notices/admin-settings-page.tsx
 src/features/admin-notices/admin-settings-page-states.test.tsx
 src/routes/admin.settings.tsx
 src/routes/admin.settings.test.tsx
+# lovable-lx4 [intentional-delete]: DEC-736, Help is the person's requests with a New request button; its two tabs go
+src/features/contact/help-tabs.tsx

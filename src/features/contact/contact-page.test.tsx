@@ -95,6 +95,9 @@ const type = (box: HTMLElement, value: string) => fireEvent.change(box, { target
 const subject = () => screen.getByRole("textbox", { name: "Subject" });
 const message = () => screen.getByRole("textbox", { name: "Your message" });
 const address = () => screen.getByRole("textbox", { name: "Your e-mail address" });
+/** With answers to read, the form comes on a press. */
+const openForm = async () =>
+  fireEvent.click(await screen.findByRole("button", { name: "Write to us" }));
 const send = () => fireEvent.click(screen.getByRole("button", { name: "Send" }));
 /** Fills the boxes every road asks for. */
 function write(words = "Scratch message") {
@@ -151,6 +154,7 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
 
   it("CTP-3 signed in: what it is about, a question or a problem chosen at first; the subject and the message go to case_open with one client id, and no address is asked uf:S26.2", async () => {
     draw();
+    await openForm();
     const about = await screen.findByTestId("contact-about");
     expect(within(about).getByText("What is it about?")).toBeInTheDocument();
     expect(within(about).getByRole("radio", { name: "A question or a problem" })).toBeChecked();
@@ -213,6 +217,7 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
 
   it("CTP-6 sent: the page says the answer comes in My requests, with Open my requests uf:S26.4", async () => {
     draw();
+    await openForm();
     await screen.findByTestId("contact-about");
     write();
     send();
@@ -228,6 +233,7 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
   it("CTP-7 signed out: the subject, the message and the address go to the contact route in the page's language, and `sent` says a link went to the address; the line for people with an account leads to sign-in uf:S26.5", async () => {
     shell.user = null;
     draw();
+    await openForm();
     await screen.findByTestId("contact-form");
     expect(screen.queryByTestId("contact-about")).toBeNull();
     expect(screen.getByTestId("contact-have-account")).toHaveTextContent(
@@ -254,6 +260,7 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
     shell.user = null;
     service.sendContact.mockResolvedValueOnce("notSent").mockResolvedValueOnce("sent");
     draw();
+    await openForm();
     await screen.findByTestId("contact-form");
     write();
     type(address(), "scratch@example.com");
@@ -275,6 +282,7 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
   it("CTP-9 each box says its own refusal before any call, the box is marked, and every word stays uf:S26.6", async () => {
     shell.user = null;
     draw();
+    await openForm();
     await screen.findByTestId("contact-form");
     type(message(), "Scratch message");
     type(address(), "not an address");
@@ -308,6 +316,7 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
       .mockRejectedValueOnce(new TypeError("Failed to fetch"))
       .mockResolvedValueOnce("5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01");
     draw();
+    await openForm();
     await screen.findByTestId("contact-about");
     write();
     send();
@@ -351,6 +360,7 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
       }),
     );
     draw();
+    await openForm();
     await screen.findByTestId("contact-about");
     write();
     const form = screen.getByTestId("message-composer");
@@ -361,28 +371,55 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
     await screen.findByTestId("contact-sent");
   });
 
-  it("CTP-12 while the session is being read the form waits, and it draws nothing of either road uf:S26.2", () => {
+  it("CTP-12 while the session is being read the form waits, and it draws nothing of either road uf:S26.2", async () => {
     shell.authLoading = true;
     draw();
+    await openForm();
     expect(screen.getByTestId("contact-form-loading")).toBeInTheDocument();
     expect(screen.queryByTestId("contact-form")).toBeNull();
   });
 
-  it("CTP-13 signed in, Help has its two tabs, Get help the open one; a visitor sees the page with no tabs uf:S26.8", async () => {
+  it("CTP-13 the page is Help for a visitor and New request for a signed-in person, with no tabs uf:S26.8", () => {
     const member = draw();
-    const tabs = await screen.findByRole("navigation", { name: "Help" });
-    expect(within(tabs).getByRole("link", { name: "Get help" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
-    expect(within(tabs).getByRole("link", { name: "My requests" })).toHaveAttribute(
-      "href",
-      "/account/requests",
-    );
+    expect(screen.getByRole("heading", { level: 1, name: "New request" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Help" })).toBeNull();
     member.unmount();
     shell.user = null;
     draw();
     expect(screen.getByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
-    expect(screen.queryByRole("navigation", { name: "Help" })).toBeNull();
+  });
+
+  it("CTP-14 the answers first: the form opens on Write to us; with no answer or a link that says what to write about it is open at once uf:S26.9", async () => {
+    const { unmount } = draw();
+    await waitFor(() => expect(screen.getAllByTestId("contact-question")).toHaveLength(2));
+    expect(screen.getByTestId("contact-write")).toHaveTextContent("Did you not find your answer?");
+    expect(screen.queryByTestId("contact-form")).toBeNull();
+    await openForm();
+    expect(await screen.findByTestId("contact-form")).toBeInTheDocument();
+    unmount();
+    const about = draw("privacy");
+    expect(screen.getByTestId("contact-form")).toBeInTheDocument();
+    about.unmount();
+    service.readHelpAnswers.mockResolvedValue([]);
+    draw();
+    expect(await screen.findByTestId("contact-form")).toBeInTheDocument();
+  });
+
+  it("CTP-15 a link to another site is refused in its box before Send, in the subject, the message and the place's name; a page of ours passes (DEC-739) uf:S26.10", async () => {
+    draw("place");
+    await screen.findByTestId("contact-form");
+    write("Please look at example.com/offer");
+    const sentence = "Links to other sites can't be sent. Take the link out and send again.";
+    expect(screen.getByTestId("message-too-long")).toHaveTextContent(sentence);
+    expect(message()).toHaveAttribute("aria-invalid", "true");
+    expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
+    type(message(), "Please look at ethio.com/ad/1");
+    expect(screen.queryByTestId("message-too-long")).toBeNull();
+    type(subject(), "See www.example.org");
+    type(screen.getByRole("textbox", { name: "The place's name" }), "t.me/scratch");
+    expect(screen.getByTestId("contact-subject-refused")).toHaveTextContent(sentence);
+    expect(screen.getByTestId("contact-place-refused")).toHaveTextContent(sentence);
+    send();
+    expect(service.openCase).not.toHaveBeenCalled();
   });
 });

@@ -357,7 +357,9 @@ export const enBase = {
   "nav.saved": "Saved",
   "nav.activity": "My activity",
   "nav.notifications": "Notifications",
-  "nav.requests": "My requests",
+  "messages.refused.linkNotAllowed":
+    "Links to other sites can't be sent. Take the link out and send again.",
+  "nav.newRequest": "New request",
   "nav.shop": "Shop",
   "nav.addresses": "Addresses",
   "nav.profile": "Profile",
