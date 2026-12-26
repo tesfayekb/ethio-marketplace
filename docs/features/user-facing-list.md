@@ -2,7 +2,8 @@
 
 **Concern.** Every control, event and list row a person meets is on one written list in the
 repository, and a test answers it. A row with no test, or a page with no rows, fails a guard. Either
-a browser test or a component test answers a row (DEC-493).
+a browser test or a component test answers a row (DEC-493); in the ranges DEC-948 binds, a browser
+test does (CF-UF-6).
 
 **Mechanism.** Two data files and a reader.
 
@@ -10,8 +11,9 @@ a browser test or a component test answers a row (DEC-493).
 - `scripts/conformance/user-facing-allowlist.txt` — the rows with no test yet and the pages no screen
   names, each `key | reason | until` (the kit's grammar, `scripts/conformance/kit.ts`: `until` is a
   date, an `INC-`/`DEC-` number or `permanent`; a stale or expired line fails).
+- `scripts/conformance/user-facing-browser.txt` — the ranges of rows a browser test answers (DEC-948).
 - `scripts/conformance/user-facing.ts` — the reader; `scripts/conformance/user-facing.test.ts` — the
-  census, CF-UF-1…5 (and CF-UF-5b, the reader's own grammar). It reads the files and the tests'
+  census, CF-UF-1…6 (and CF-UF-5b, the reader's own grammar). It reads the files and the tests'
   titles and never runs a test.
 - `docs/governance/census/user-facing-8d64790.md` — the census the rows come from (Lovable's
   `.lovable/plan.md` at `8d64790`), kept byte for byte. The manifest's header names its sha256; the
@@ -48,7 +50,18 @@ first argument of a `test(` or `it(` call (`.skip`, `.fixme`, `.fail` and `.only
 the argument may begin on the line after the call (prettier wraps a long title). Before the switch,
 every manifest id read the same under both grammars (613 ids, none differ).
 
-## The five checks
+## The rows a browser test answers (DEC-948)
+
+Every control a person presses and every action that changes data gets a browser test, in the lane
+that builds it; a row that only shows text may stay with component tests. The rule binds the ranges
+of `user-facing-browser.txt`, one line each: `<first row>..<last row> | <what> | DEC-948`, both ends
+rows of one screen. A lane the rule binds adds the range of its new rows in the same change; another
+thread joins by adding its own line. A bound row passes when a test under `e2e/` answers it, or when
+it has a line `shown <row> | <what it shows> | DEC-948` and no browser test. That line is written by
+the person who reads the row: a list of words would miss controls (a Retry, a Back, a permission's
+gate).
+
+## The six checks
 
 | Id      | What fails                                                                                                                                                                                                                                                                                                     |
 | ------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -56,6 +69,7 @@ every manifest id read the same under both grammars (613 ids, none differ).
 | CF-UF-2 | a test id a row names is held by no test; a `uf:` token names no row                                                                                                                                                                                                                                           |
 | CF-UF-3 | a row no test answers has no allowlist line; a line for an answered row (stale); the kit's grammar; `permanent` for anything but a row whose census cell names nothing it must do, or a development page                                                                                                       |
 | CF-UF-4 | a page route no screen names and no `page` line names; a screen path that is no page route                                                                                                                                                                                                                     |
+| CF-UF-6 | a bound row that no browser test answers and no `shown` line names; a `shown` line of a row a browser test answers, or of no range; a range whose end is no row; a line of no grammar; an empty scope; each planted                                                                                            |
 | CF-UF-5 | planted: a row whose only test id is removed; a `uf:` title that answers an allowlisted row (its line goes stale); a new page route with no screen; a duplicate row id; a census copy one byte off; a reader that finds no test (INC-1308: a floor proves its reader); a `permanent` line that is not admitted |
 
 ## Who writes which rows (DEC-493)

@@ -14,7 +14,7 @@ import { leadingIdOf, titlesIn, type TestTitle } from "../test-ids";
  * `scripts/conformance/user-facing-manifest.txt`; a row is answered by a test (a browser test or a
  * component test — DEC-493), and a row with no test, or a page route no screen names, has its line
  * in `scripts/conformance/user-facing-allowlist.txt`. This file reads the two files and the tests'
- * titles; `user-facing.test.ts` judges them (CF-UF-1 to 5). It reads and never runs a test.
+ * titles; `user-facing.test.ts` judges them (CF-UF-1 to 6). It reads and never runs a test.
  *
  * The files' grammar (docs/features/user-facing-list.md):
  *   screen <id> | <page paths, space-separated, or -> | <heading>
@@ -24,10 +24,17 @@ import { leadingIdOf, titlesIn, type TestTitle } from "../test-ids";
  * `titlesIn` (scripts/test-ids.ts, INC-1337); a test's id is the leading id of its title by that
  * file's ONE_ID, followed by a character that is neither a word character nor a hyphen, or by the
  * end of the title.
+ *
+ * DEC-948 — `scripts/conformance/user-facing-browser.txt` names the rows a BROWSER test answers, as
+ * ranges of the list, and each row of a range that only shows text.
  */
 
 export const MANIFEST = "scripts/conformance/user-facing-manifest.txt";
 export const ALLOWLIST = "scripts/conformance/user-facing-allowlist.txt";
+/** The ranges of rows a browser test answers (DEC-948). */
+export const BROWSER_SCOPE = "scripts/conformance/user-facing-browser.txt";
+/** The folder of the browser tests, as a title's file names it. */
+const BROWSER_ROOT = "e2e/";
 /** The census the rows come from, kept byte for byte; its sha256 is in the manifest's header. */
 export const CENSUS = "docs/governance/census/user-facing-8d64790.md";
 
@@ -313,7 +320,102 @@ export function allowlistFindings(
   return findings;
 }
 
-/** Every finding of the repository at `root`, CF-UF-1 to 4 in order. */
+export type RowRange = { screen: string; from: number; to: number; text: string; line: number };
+export type BrowserScope = {
+  ranges: RowRange[];
+  /** The rows of the ranges that only show text, by row id, with their line. */
+  shown: Map<string, number>;
+  findings: Finding[];
+};
+
+/**
+ * DEC-948 — the scope file read: `<first row>..<last row> | <what> | DEC-<n>` and
+ * `shown <row> | <what it shows> | DEC-<n>`; a line of neither form is a finding.
+ */
+export function parseBrowserScope(text: string, file: string = BROWSER_SCOPE): BrowserScope {
+  const scope: BrowserScope = { ranges: [], shown: new Map(), findings: [] };
+  text.split(/\r?\n/).forEach((raw, index) => {
+    if (raw.trim() === "" || raw.startsWith("#")) return;
+    const line = index + 1;
+    const [key = "", what = "", decision = ""] = raw.split("|").map((cell) => cell.trim());
+    const stated = what !== "" && /^DEC-\d+$/.test(decision);
+    const row = /^shown (\S+\.\d+)$/.exec(key)?.[1];
+    const [, screen = "", first = "", lastScreen = "", last = ""] =
+      /^(\S+)\.(\d+)\.\.(\S+)\.(\d+)$/.exec(key) ?? [];
+    if (stated && row !== undefined && !scope.shown.has(row)) scope.shown.set(row, line);
+    else if (stated && screen !== "" && screen === lastScreen && Number(first) <= Number(last))
+      scope.ranges.push({ screen, from: Number(first), to: Number(last), text: key, line });
+    else
+      scope.findings.push({
+        file,
+        line,
+        what: `expected \`<first row>..<last row> | <what> | DEC-<n>\` (one screen, in order) or \`shown <row> | <what it shows> | DEC-<n>\` (once a row): ${raw}`,
+      });
+  });
+  if (scope.ranges.length === 0 && scope.findings.length === 0)
+    scope.findings.push({ file, line: 1, what: "the scope names no range" });
+  return scope;
+}
+
+/** True when a test under e2e/ answers the row. */
+function answeredInBrowser(row: Row, answers: Answers): boolean {
+  const files = [
+    ...row.tests.flatMap((id) => answers.ids.get(id) ?? []),
+    ...(answers.uf.get(row.id) ?? []),
+  ];
+  return files.some((file) => file.startsWith(BROWSER_ROOT));
+}
+
+/**
+ * CF-UF-6 (DEC-948) — a row in a range is answered by a browser test, or has a `shown` line and no
+ * browser test; a range's two ends are rows; a `shown` line names a row of a range.
+ */
+export function browserFindings(
+  manifest: Manifest,
+  answers: Answers,
+  { ranges, shown }: BrowserScope,
+  file: string = BROWSER_SCOPE,
+): Finding[] {
+  const findings: Finding[] = [];
+  const known = new Set(manifest.rows.map((row) => row.id));
+  for (const { screen, from, to, text, line } of ranges)
+    for (const end of new Set([from, to]))
+      if (!known.has(`${screen}.${end}`))
+        findings.push({
+          file,
+          line,
+          what: `the range ${text} ends at ${screen}.${end}, which is no row`,
+        });
+  const bound = manifest.rows.filter((row) => {
+    const number = Number(row.id.slice(row.screen.length + 1));
+    return ranges.some(
+      (range) => range.screen === row.screen && range.from <= number && number <= range.to,
+    );
+  });
+  for (const row of bound) {
+    const mark = shown.get(row.id);
+    const pressed = answeredInBrowser(row, answers);
+    if (mark === undefined && !pressed)
+      findings.push({
+        file: MANIFEST,
+        line: row.line,
+        what: `row ${row.id} needs a browser test under e2e/ (DEC-948); a row that only shows text has a \`shown ${row.id}\` line in ${file}`,
+      });
+    if (mark !== undefined && pressed)
+      findings.push({
+        file,
+        line: mark,
+        what: `shown ${row.id}: a browser test answers the row, so the line is stale`,
+      });
+  }
+  const inRange = new Set(bound.map((row) => row.id));
+  for (const [row, line] of shown)
+    if (!inRange.has(row))
+      findings.push({ file, line, what: `shown ${row}: no range holds such a row` });
+  return findings;
+}
+
+/** Every finding of the repository at `root`, CF-UF-1 to 4 and CF-UF-6 in order. */
 export function userFacingFindings(root: string): Finding[] {
   const manifest = parseManifest(readFileSync(join(root, MANIFEST), "utf8"));
   const census = existsSync(join(root, CENSUS)) ? readFileSync(join(root, CENSUS)) : null;
@@ -322,6 +424,7 @@ export function userFacingFindings(root: string): Finding[] {
   const routes = pageRoutes(root);
   const owed = owedKeys(manifest, answers, routes);
   const { allowances, findings: unread } = readAllowances(owed, join(root, ALLOWLIST));
+  const scope = parseBrowserScope(readFileSync(join(root, BROWSER_SCOPE), "utf8"));
   return [
     ...manifestFindings(manifest, census),
     ...floorFindings(titles, answers),
@@ -329,5 +432,7 @@ export function userFacingFindings(root: string): Finding[] {
     ...unread,
     ...allowlistFindings(manifest, answers, allowances),
     ...pageFindings(manifest, routes, allowances),
+    ...scope.findings,
+    ...browserFindings(manifest, answers, scope),
   ];
 }

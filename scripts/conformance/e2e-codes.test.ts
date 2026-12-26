@@ -30,9 +30,10 @@ type Finding = { file: string; line: number; what: string };
 const TABLES = new Set(["languages", "countries", "currencies"]);
 const WRITE_METHODS = new Set(["insert", "update", "upsert", "delete"]);
 const FROM_TABLE = /\.from\(\s*["'](languages|countries|currencies)["']\s*\)/;
-/** The helpers that write a `languages` or `countries` row from the code they are given. */
+/** The helpers that write a `languages`, `countries` or `currencies` row from the code they are given. */
 export const CODE_WRITERS: readonly string[] = [
   "destroyCountry",
+  "destroyCurrency",
   "ensureFenceLanguage",
   "seedCountry",
 ];
