@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { offered } from "@/i18n/read-with-values";
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -76,7 +77,7 @@ export function PausesBlock({
         setNotice({ text: t(abort), tone: "error" });
         return;
       }
-      console.error("[operations] pause set refused", error);
+      noteFailure("[operations] pause set refused", error);
       setNotice({
         text: refusalText(readRefusal(error, PAUSE_REFUSALS), t, undefined, language),
         tone: "error",

@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { offered, type FormKey } from "@/i18n/read-with-values";
 import { useState } from "react";
 
@@ -406,6 +407,7 @@ export function ImportDialog({
       // dialog usable: busy cleared, cancelled stays silent, no-factor hints.
       setBusy(false);
       const abort = stepUpAbortKey(failure);
+      if (abort === undefined) noteFailure("[import] commit failed", failure);
       setError(abort === undefined ? t(key("error.failed")) : abort === null ? null : t(abort));
     });
   };
@@ -433,6 +435,7 @@ export function ImportDialog({
       // dialog usable: busy cleared, cancelled stays silent, no-factor hints.
       setBusy(false);
       const abort = stepUpAbortKey(failure);
+      if (abort === undefined) noteFailure("[import] undo failed", failure);
       setError(abort === undefined ? t(key("error.failed")) : abort === null ? null : t(abort));
     });
   };

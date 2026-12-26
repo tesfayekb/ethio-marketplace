@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { MessageKey } from "@/i18n";
 import { errorText } from "@/lib/error-text";
@@ -28,14 +29,7 @@ export function useMonetisationError(family: RefusalFamily = MONETISATION_DOOR_R
       setRefusal(null);
       return;
     }
-    const text =
-      typeof error === "string"
-        ? error.trim()
-        : error === null || error === undefined
-          ? ""
-          : errorText(error).trim();
-    if (read.branch === "generic" && text !== "")
-      console.warn("[monetisation] unmapped refusal", text);
+    if (read.branch === "generic") noteFailure("[monetisation] unmapped refusal", error);
     setRefusal({
       key: read.key,
       // D51 (DEC-464) — an unmapped refusal's text goes to the console, never to the words.

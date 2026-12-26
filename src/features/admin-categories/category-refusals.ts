@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { useI18n } from "@/i18n";
 import { PARSE_INVALID_KEY } from "@/lib/parse-input";
 import type { DoorFamily } from "@/lib/door-family";
@@ -94,6 +95,7 @@ export function useCategoryRefusal() {
   const [message, setMessage] = useState<string | null>(null);
   const fail = (error: unknown) => {
     const read = readRefusal(error, CATEGORY_REFUSALS, has);
+    if (read.branch === "generic") noteFailure("[categories] unmapped refusal", error);
     setMessage(read.silent ? null : refusalText(read, t, undefined, language));
   };
   return { message, setMessage, fail };

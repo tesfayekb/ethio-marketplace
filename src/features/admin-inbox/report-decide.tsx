@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { Field } from "@/components/forms/field";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -145,6 +146,7 @@ export function ReportDecide({ found, guard }: { found: ReportDetail; guard: Gua
       setOpen(false);
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[inbox] report decision failed", error);
       if (abort === null) return;
       if (abort !== undefined) setProblem(t(abort));
       else {

@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { stepUpAbortKey, type GuardFn } from "@/features/auth/mfa/use-step-up";
 import type { MessageKey } from "@/i18n";
 import { errorText } from "@/lib/error-text";
@@ -32,6 +33,7 @@ export async function changeListingTier(
     return { ok: true, status };
   } catch (error) {
     const abort = stepUpAbortKey(error);
+    if (abort === undefined) noteFailure("[listings] level change failed", error);
     if (abort === null) return { ok: false, cancelled: true };
     return { ok: false, cancelled: false, refusal: abort ?? tierErrorKey(errorText(error)) };
   }

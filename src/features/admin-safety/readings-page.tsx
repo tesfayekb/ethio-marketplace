@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -267,6 +268,7 @@ function ReadingsBody({
       setNotice(t("admin.safety.readings.done"));
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[safety] reading act failed", error);
       if (abort === null) return;
       if (abort !== undefined) setProblem(t(abort));
       else {

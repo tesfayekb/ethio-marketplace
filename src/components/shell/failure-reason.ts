@@ -169,11 +169,31 @@ export function useFailureKind(error: unknown): FailureReading {
 export function useNoticeReport(error: unknown, reading: FailureReading): void {
   const arrived = readerModule.ready() !== null;
   useEffect(() => {
-    const mod = readerModule.ready();
-    if (error === null || error === undefined) return;
-    if (mod === null || reading.kind !== "server") return;
-    reportBrowserFailure(noticeReport(mod, error, reading.diagnostic));
+    reportServerFailure(error, reading.kind, reading.diagnostic);
   }, [arrived, error, reading.kind, reading.diagnostic]);
+}
+
+/** The one decision both callers share: only a failure the arrived reader reads as `server`. */
+function reportServerFailure(error: unknown, kind: FailureKind, diagnostic: string): void {
+  const mod = readerModule.ready();
+  if (error === null || error === undefined) return;
+  if (mod === null || kind !== "server") return;
+  reportBrowserFailure(noticeReport(mod, error, diagnostic));
+}
+
+/**
+ * INC-1946 — A FAILED ACTION THAT DRAWS ITS OWN LINE. A console's save, export or decision says
+ * its failure in its own words, not in a FailureNotice, so no notice reports it. It hands the
+ * failure here: one console line, and the notice's own report when the reader says `server`. A
+ * refusal, a cancelled second factor and an offline device are never reported
+ * (src/features/admin/failed-acts.census.test.ts judges the consoles).
+ */
+export function noteFailure(line: string, error: unknown): void {
+  console.error(line, error);
+  void loadFailureReader().then(() => {
+    const { kind, diagnostic } = failureKind(error);
+    reportServerFailure(error, kind, diagnostic);
+  });
 }
 
 /** The notice's report; a failure whose fields throw when read is reported by its reading alone. */

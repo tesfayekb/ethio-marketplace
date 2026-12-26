@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORY_ICON_NAMES } from "@/lib/category-icon-names";
 import { errorText } from "@/lib/error-text";
@@ -102,8 +103,9 @@ export async function pruneStaleAssets(
   keep: ReadonlySet<string>,
 ): Promise<void> {
   const logFailure = (error: unknown): void =>
-    console.error(
+    noteFailure(
       `[category-images] image_prune_failed ${error === null || error === undefined ? "unknown" : errorText(error)}`,
+      error,
     );
   try {
     const { data: existing, error: listError } = await storage.list(base);

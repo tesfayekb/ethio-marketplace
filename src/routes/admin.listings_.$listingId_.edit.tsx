@@ -1,4 +1,5 @@
 import { TriangleAlert } from "lucide-react";
+import { noteFailure } from "@/components/shell/failure-reason";
 import { PanelHeader, PanelBody, PanelFooter } from "@/components/ui/dialog-parts-facade";
 import { pageHead } from "@/lib/page-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -118,7 +119,7 @@ function AdminListingEditRoute() {
       const abort = stepUpAbortKey(error);
       // Cancelled: nothing ran, nothing said. No factor: the hint. Else the door's refusal.
       if (abort === null) return;
-      console.error("[screening] decision failed", error);
+      noteFailure("[screening] decision failed", error);
       setProblem(abort ?? decisionRefusalKey(error));
       return;
     }

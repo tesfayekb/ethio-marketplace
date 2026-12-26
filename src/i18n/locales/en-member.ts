@@ -1395,6 +1395,7 @@ export const enMember = {
   "head.requests.description": "Your requests to ethio.com, and our answers.",
   "contact.title": "Contact us",
   "contact.intro": "Read the common questions first. If your answer is not there, write to us.",
+  "contact.introNone": "Write to us and we answer you.",
   "contact.questions.title": "Common questions",
   "contact.questions.failed": "The common questions could not be loaded.",
   "contact.write.title": "Write to us",

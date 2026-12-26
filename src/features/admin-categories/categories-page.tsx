@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { runLimited } from "@/lib/run-limited";
 import { readRefusal } from "@/lib/refusal";
@@ -315,7 +316,7 @@ export function AdminCategoriesPage() {
         setExportError(read.branch === "family" ? read.key : "admin.categories.export.error");
       }
     } catch (error) {
-      console.error("[categories] export failed", error);
+      noteFailure("[categories] export failed", error);
       setExportError("admin.categories.export.error");
     } finally {
       setExporting(false);
@@ -797,11 +798,7 @@ export function AdminCategoriesPage() {
       } catch (error) {
         const stage = error instanceof CategoryImageError && error.stage ? ` ${error.stage}` : "";
         // D51 (DEC-464) — the failure's own text goes to the console, never to the words.
-        console.warn(
-          "[categories] bulk image failed",
-          row.slug,
-          error === null || error === undefined ? "" : errorText(error),
-        );
+        noteFailure(`[categories] bulk image failed ${row.slug}`, error);
         failures.push(`${row.slug}: ${t("admin.categories.image.stageLabel")}${stage}`);
       }
       done += 1;

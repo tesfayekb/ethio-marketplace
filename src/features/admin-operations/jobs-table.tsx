@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -102,7 +103,7 @@ export function JobsTable({
         setNotice({ text: t(abort), tone: "error" });
         return;
       }
-      console.error("[operations] resume refused", error);
+      noteFailure("[operations] resume refused", error);
       setNotice({
         text: refusalText(readRefusal(error, PAUSE_REFUSALS), t, undefined, language),
         tone: "error",

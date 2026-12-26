@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
@@ -214,7 +215,7 @@ export function AdminLocationsPage() {
         setExportError(read.branch === "family" ? read.key : "admin.locations.export.error");
       }
     } catch (error) {
-      console.error("[locations] export failed", error);
+      noteFailure("[locations] export failed", error);
       setExportError("admin.locations.export.error");
     } finally {
       setExporting(false);

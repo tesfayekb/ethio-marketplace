@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -80,7 +81,7 @@ export function PhotoChanges({
       const abort = stepUpAbortKey(error);
       // A cancelled second factor changes nothing and says nothing.
       if (abort !== null) {
-        console.error("[screening] review of a photo change failed", error);
+        noteFailure("[screening] review of a photo change failed", error);
         onNotice(abort ?? photoChangeErrorKey(error), "error");
       }
     } finally {

@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useMemo, useState } from "react";
 import { useNavigate, useSearch } from "@tanstack/react-router";
@@ -261,7 +262,7 @@ export function AdminAttributesPage() {
         }
       }
     } catch (error) {
-      console.error("[attributes] export failed", error);
+      noteFailure("[attributes] export failed", error);
       setExportError("admin.attributes.export.error");
     } finally {
       setExporting(false);

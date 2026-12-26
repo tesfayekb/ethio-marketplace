@@ -1,5 +1,6 @@
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 import type { DoorFamily } from "@/lib/door-family";
@@ -89,6 +90,7 @@ export function useLocationRefusal() {
       setMessage(null);
       return;
     }
+    if (read.branch === "generic") noteFailure("[locations] unmapped refusal", error);
     const text = refusalText(read, t, undefined, language);
     const detail =
       read.key === LOCATION_REFUSALS.words.retireInstead && read.tail !== undefined

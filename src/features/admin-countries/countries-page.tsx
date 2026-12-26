@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
 import { COUNTRY_REFUSALS } from "./country-refusals";
@@ -150,7 +151,7 @@ export function AdminCountriesPage() {
         setExportError(read.branch === "family" ? read.key : "admin.locations.export.error");
       }
     } catch (error) {
-      console.error("[countries] export failed", error);
+      noteFailure("[countries] export failed", error);
       setExportError("admin.locations.export.error");
     } finally {
       setExporting(false);

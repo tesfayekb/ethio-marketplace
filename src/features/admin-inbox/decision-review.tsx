@@ -1,6 +1,7 @@
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import type { RowMoreAction } from "@/components/shell/row-actions";
 import { ActionMessage } from "@/components/ui/action-message";
 import { SafetyConfirm } from "@/features/admin-safety/safety-confirm";
@@ -47,6 +48,7 @@ export function useDecisionReview(guard: GuardFn) {
       setNotice({ tone: "done", text: t("admin.inbox.decisions.done") });
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[inbox] decision review failed", error);
       if (abort === null) return;
       const refusal =
         abort === undefined

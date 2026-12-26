@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import type { MessageKey } from "@/i18n";
 import { badValueWords } from "@/lib/bad-value-words";
 import { errorText } from "@/lib/error-text";
@@ -58,14 +59,8 @@ export function aiRefusalOf(error: unknown): AiRefusal {
   const field = badValueWords(error, AI_BAD_VALUES);
   if (field !== null) return { key: field, raw: null };
   const read = readRefusal(error, AI_DOOR_REFUSALS);
-  const text =
-    typeof error === "string"
-      ? error.trim()
-      : error === null || error === undefined
-        ? ""
-        : errorText(error).trim();
-  // D51 (DEC-464) — an unmapped refusal's text goes to the console, never to the words.
-  if (read.branch === "generic" && text !== "") console.warn("[ai] unmapped refusal", text);
+  // D51 (DEC-464) — an unmapped failure goes to the console, never to the words.
+  if (read.branch === "generic") noteFailure("[ai] unmapped refusal", error);
   return { key: read.key, raw: null };
 }
 
@@ -98,12 +93,6 @@ export function aiDayRefusalOf(error: unknown): AiRefusal {
   const field = badValueWords(error, AI_DAY_BAD_VALUES);
   if (field !== null) return { key: field, raw: null };
   const read = readRefusal(error, AI_DAY_REFUSALS);
-  const text =
-    typeof error === "string"
-      ? error.trim()
-      : error === null || error === undefined
-        ? ""
-        : errorText(error).trim();
-  if (read.branch === "generic" && text !== "") console.warn("[ai] unmapped refusal", text);
+  if (read.branch === "generic") noteFailure("[ai] unmapped refusal", error);
   return { key: read.key, raw: null };
 }

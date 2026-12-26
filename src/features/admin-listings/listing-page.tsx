@@ -1,3 +1,4 @@
+import { noteFailure } from "@/components/shell/failure-reason";
 import { offered } from "@/i18n/read-with-values";
 import { LoadingState } from "@/components/ui/loading-state";
 import { CircleHelp } from "lucide-react";
@@ -373,6 +374,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
     } catch (error) {
       setBusy(false);
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[listings] ad act failed", error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
       setRefusal(abort === undefined ? moveErrorText(error, t, language) : t(abort));
@@ -428,6 +430,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
     } catch (error) {
       setBusy(false);
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[listings] ad act failed", error);
       // A cancelled second factor leaves the dialog open, as it was.
       if (abort === null) return;
       const key = abort ?? undoErrorKey(error);

@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useRef, useState, type ReactNode } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Field } from "@/components/forms/field";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -86,6 +87,7 @@ export function CaseActs({
       return true;
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[inbox] case act failed", error);
       if (abort === null) return false;
       if (abort !== undefined) say(t(abort));
       else {

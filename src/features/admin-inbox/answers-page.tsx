@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -113,6 +114,7 @@ function AnswersBody({
       setNotice(t("admin.inbox.answers.done"));
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[inbox] answer save failed", error);
       if (abort === null) return;
       if (abort !== undefined) setProblem(t(abort));
       else {

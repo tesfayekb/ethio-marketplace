@@ -59,12 +59,12 @@ const FAMILIES: readonly Family[] = [
     prefix: "admin.listings.move.done.",
     builder: "src/features/admin-listings/listing-page.tsx:386",
   },
-  { prefix: "legal.kind.", builder: "src/features/admin-listings/listing-page.tsx:1020" },
+  { prefix: "legal.kind.", builder: "src/features/admin-listings/listing-page.tsx:1023" },
   // lovable-lx2 part 2b: the mails' words are read by the server alone (no page downloads them).
   { prefix: "mail.", builder: "src/server/mail/render.ts:117" },
   {
     prefix: "admin.listings.cert.action.",
-    builder: "src/features/admin-listings/listing-page.tsx:1048",
+    builder: "src/features/admin-listings/listing-page.tsx:1051",
   },
   { prefix: "admin.listings.view.", builder: "src/features/admin-listings/listings-page.tsx:309" },
   {
@@ -102,7 +102,7 @@ const READERS: readonly Reader[] = [
     template: "${partsHome}.guide.${partWord}.${part}",
     at: "src/components/shell/block-guide-sheet.tsx:58",
   },
-  { template: "${keyPrefix}.${suffix}", at: "src/features/admin/import-dialog.tsx:213" },
+  { template: "${keyPrefix}.${suffix}", at: "src/features/admin/import-dialog.tsx:214" },
   { template: "${key}.${form}", at: "src/i18n/read-with-values.ts:69" },
 ];
 

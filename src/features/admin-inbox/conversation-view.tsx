@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
+import { noteFailure } from "@/components/shell/failure-reason";
 import { Section } from "@/components/layout/section";
 import { Field } from "@/components/forms/field";
 import { FailureNotice } from "@/components/shell/failure-notice";
@@ -94,6 +95,7 @@ export function ConversationView({
       }));
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[inbox] conversation read failed", error);
       if (abort === null) return;
       setProblem(
         abort === undefined
@@ -295,6 +297,7 @@ function ConversationActs({
       await refreshAfterWrite(client, { queryKey: CONVERSATIONS_KEY });
     } catch (error) {
       const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[inbox] conversation act failed", error);
       if (abort === null) return;
       if (abort !== undefined) setProblem(t(abort));
       else {
