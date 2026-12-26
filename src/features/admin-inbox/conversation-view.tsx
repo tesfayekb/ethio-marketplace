@@ -1,6 +1,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 
+import { Section } from "@/components/layout/section";
 import { Field } from "@/components/forms/field";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -113,62 +114,64 @@ export function ConversationView({
           {t("admin.inbox.conversations.noRead")}
         </p>
       ) : read === null ? (
-        <form
-          noValidate
-          data-testid="inbox-conversation-ask"
-          className="min-w-0 space-y-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            const why = reason.trim();
-            if (why.length < INBOX_LIMITS.reason.min || why.length > INBOX_LIMITS.reason.max) {
-              setShort(true);
-              return;
-            }
-            void open(why, 0);
-          }}
-        >
-          <Field
-            id={`${fieldId}-why`}
-            field="reason"
-            label={t("admin.inbox.conversations.why")}
-            required
-            hint={
-              <p className="text-sm text-muted-foreground">
-                {t("admin.inbox.conversations.whyLine")}{" "}
-                {tv("admin.safety.confirm.reasonLimits", INBOX_LIMITS.reason)}
-              </p>
-            }
-            refusal={short ? { field: "reason", reason: "reasonRequired" } : null}
-            family={CONVERSATION_REFUSALS}
-            testId="inbox-conversation-why-field"
-            refusalTestId="inbox-conversation-why-refusal"
+        <Section>
+          <form
+            noValidate
+            data-testid="inbox-conversation-ask"
+            className="min-w-0 space-y-3"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const why = reason.trim();
+              if (why.length < INBOX_LIMITS.reason.min || why.length > INBOX_LIMITS.reason.max) {
+                setShort(true);
+                return;
+              }
+              void open(why, 0);
+            }}
           >
-            {(control) => (
-              <Textarea
-                {...control}
-                data-testid="inbox-conversation-why"
-                rows={3}
-                value={reason}
-                disabled={busy}
-                onChange={(event) => {
-                  setReason(event.target.value);
-                  setShort(false);
-                }}
-              />
-            )}
-          </Field>
-          <ActionMessage tone="error" testid="inbox-conversation-problem" text={problem} />
-          <Button
-            type="submit"
-            className="min-h-11"
-            data-testid="inbox-conversation-open"
-            disabled={busy}
-          >
-            {t("admin.inbox.conversations.open")}
-          </Button>
-        </form>
+            <Field
+              id={`${fieldId}-why`}
+              field="reason"
+              label={t("admin.inbox.conversations.why")}
+              required
+              hint={
+                <p className="text-sm text-muted-foreground">
+                  {t("admin.inbox.conversations.whyLine")}{" "}
+                  {tv("admin.safety.confirm.reasonLimits", INBOX_LIMITS.reason)}
+                </p>
+              }
+              refusal={short ? { field: "reason", reason: "reasonRequired" } : null}
+              family={CONVERSATION_REFUSALS}
+              testId="inbox-conversation-why-field"
+              refusalTestId="inbox-conversation-why-refusal"
+            >
+              {(control) => (
+                <Textarea
+                  {...control}
+                  data-testid="inbox-conversation-why"
+                  rows={3}
+                  value={reason}
+                  disabled={busy}
+                  onChange={(event) => {
+                    setReason(event.target.value);
+                    setShort(false);
+                  }}
+                />
+              )}
+            </Field>
+            <ActionMessage tone="error" testid="inbox-conversation-problem" text={problem} />
+            <Button
+              type="submit"
+              className="min-h-11"
+              data-testid="inbox-conversation-open"
+              disabled={busy}
+            >
+              {t("admin.inbox.conversations.open")}
+            </Button>
+          </form>
+        </Section>
       ) : (
-        <div data-testid="inbox-conversation-text" className="min-w-0 space-y-3">
+        <Section testid="inbox-conversation-text" className="space-y-3">
           <h2 className="min-w-0 break-words text-lg font-semibold">
             {read.head.title ?? t("admin.section.inboxConversations.title")}
           </h2>
@@ -190,7 +193,7 @@ export function ConversationView({
                   data-testid={`inbox-message-${message.seq}`}
                   data-side={message.side}
                   data-hidden={message.hidden ? "true" : "false"}
-                  className="min-w-0 rounded-md bg-card p-3 shadow-xs"
+                  className="min-w-0 rounded-md bg-muted p-3"
                 >
                   <p className="flex min-w-0 flex-wrap gap-x-2 text-xs text-muted-foreground">
                     <span className="font-medium text-foreground">
@@ -246,7 +249,7 @@ export function ConversationView({
               {t("notices.more")}
             </Button>
           ) : null}
-        </div>
+        </Section>
       )}
       {mayAct ? <ConversationActs id={id} row={row} guard={guard} /> : null}
       {mayLog ? <Openings id={id} /> : null}

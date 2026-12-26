@@ -1310,6 +1310,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "head.contactConfirm.title": "የኢሜይል አድራሻዎን ያረጋግጡ · ethio.com",
   "head.contactConfirm.description": "ethio.com መልስ የሚልክበትን አድራሻ ያረጋግጡ።",
   "head.requests.description": "ለ ethio.com ያቀረቧቸው ጥያቄዎች እና መልሶቻችን።",
+  "contact.tab.help": "እርዳታ ያግኙ",
   "contact.title": "ያግኙን",
   "contact.intro": "መጀመሪያ ተደጋጋሚ ጥያቄዎቹን ያንብቡ። መልስዎ እዚያ ከሌለ ይጻፉልን።",
   "contact.questions.title": "ተደጋጋሚ ጥያቄዎች",

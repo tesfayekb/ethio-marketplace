@@ -1,5 +1,7 @@
+import { ContentGrid } from "@/components/layout/content-grid";
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { Section } from "@/components/layout/section";
 import { useShell } from "@/components/shell-context";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -8,6 +10,7 @@ import type { ContactAbout } from "@/lib/contact-search";
 
 import { CommonQuestions } from "./common-questions";
 import { ContactForm } from "./contact-form";
+import { HelpTabs } from "./help-tabs";
 
 /** The page's Guide: the common questions, then the form; texts under `contact.guide.*`. */
 const GUIDE: BlockGuideSpec = { prefix: "contact", next: { to: "/" } };
@@ -25,30 +28,30 @@ export function ContactPage({ about }: { about?: ContactAbout }) {
   const { user, authLoading } = useShell();
   const waiting = <LoadingState label={t("common.loading")} testid="contact-form-loading" />;
   return (
-    <PageShell as="main" width="reading" data-testid="contact-page" className="space-y-6">
+    <PageShell as="main" width="wide" data-testid="contact-page" className="space-y-6">
       <PageHeader
-        title={t("contact.title")}
+        title={t("nav.help")}
         description={t("contact.intro")}
         guide={<PageGuide spec={GUIDE} title={t("contact.title")} parts={GUIDE_PARTS} />}
       />
-      <CommonQuestions />
-      <section data-testid="contact-write" aria-labelledby="contact-write-title">
-        <h2 id="contact-write-title" className="text-lg font-semibold text-foreground">
-          {t("contact.write.title")}
-        </h2>
-        <div className="mt-3">
-          {authLoading ? (
-            waiting
-          ) : (
-            <ContactForm
-              // A person who signs in or out here starts the form afresh, on their own road.
-              key={user === null ? "signedOut" : "signedIn"}
-              viewer={user === null ? "signedOut" : "signedIn"}
-              about={about}
-            />
-          )}
-        </div>
-      </section>
+      {user === null ? null : <HelpTabs active="help" />}
+      <ContentGrid className="items-start">
+        <CommonQuestions />
+        <Section testid="contact-write" title={t("contact.write.title")}>
+          <div className="mt-3">
+            {authLoading ? (
+              waiting
+            ) : (
+              <ContactForm
+                // A person who signs in or out here starts the form afresh, on their own road.
+                key={user === null ? "signedOut" : "signedIn"}
+                viewer={user === null ? "signedOut" : "signedIn"}
+                about={about}
+              />
+            )}
+          </div>
+        </Section>
+      </ContentGrid>
     </PageShell>
   );
 }

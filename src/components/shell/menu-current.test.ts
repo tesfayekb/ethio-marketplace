@@ -68,6 +68,14 @@ describe("among one menu's rows the longest matching path is the current one (IN
     expect(of("/settings", "security")).toEqual([{ path: "/settings", hash: "security" }]);
     expect(of("/account/saved")).toEqual([{ path: "/account" }]);
   });
+  it("MCU-5 a row that owns a page at its own address is the current one there, never the row above it (INC-1756)", () => {
+    const rows = [{ path: "/account" }, { path: "/contact", owns: "/account/requests" }];
+    const of = (pathname: string) =>
+      rows.filter((row) => isCurrentAmong(row, rows, at(pathname))).map((row) => row.path);
+    expect(of("/account/requests")).toEqual(["/contact"]);
+    expect(of("/contact")).toEqual(["/contact"]);
+    expect(of("/account")).toEqual(["/account"]);
+  });
   it("MCU-4 two rows of one path and no anchor both answer yes: the fault is the list's, and the census names it", () => {
     const twice = [{ path: "/my-listings" }, { path: "/my-listings" }];
     expect(twice.filter((row) => isCurrentAmong(row, twice, at("/my-listings")))).toHaveLength(2);
@@ -132,6 +140,14 @@ describe("panelOf — the one section rule (turn C fix 1, INC-359)", () => {
     expect(panelOf("/settings/x")).toBe("account");
     expect(panelOf("/admin/users")).toBe("admin");
     for (const p of ["/", "/c/cars", "/auth"]) expect(panelOf(p), p).toBeNull();
+  });
+
+  it("PO-U4: Contact is the Account's Help for a signed-in person and nobody's section for a visitor (INC-1756)", () => {
+    expect(panelOf("/contact", true)).toBe("account");
+    expect(panelOf("/contact")).toBeNull();
+    expect(panelOf("/contact/confirm", true)).toBeNull();
+    expect(panelAt("/contact", "marketplace", true)).toBe("account");
+    expect(panelAt("/contact", "marketplace")).toBe("marketplace");
   });
 
   it("PO-U3: panelAt — a path's own section wins; where no route owns one, the choice", () => {

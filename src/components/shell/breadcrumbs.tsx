@@ -2,7 +2,7 @@ import { BAND_CRUMB, BAND_CRUMB_CURRENT, BAND_CRUMB_TRACK } from "@/components/s
 import { CutText } from "@/components/ui/cut-text";
 import { useRouterState } from "@tanstack/react-router";
 import { Link } from "@tanstack/react-router";
-import { Fragment, Suspense } from "react";
+import { Fragment, Suspense, type ReactNode } from "react";
 
 import { useShell } from "@/components/shell-context";
 import { useShownPathname } from "@/components/shell/use-shown-pathname";
@@ -14,10 +14,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import { PANELS, panelRowAt } from "@/config/panels";
+import { PANELS, PUBLIC_PAGES, panelRowAt } from "@/config/panels";
 import { groupAt, sectionAt, useAdminNav } from "@/components/shell/admin-nav-layer";
 import { pathOf, useCategoryTree } from "@/features/categories/category-tree";
 import { useI18n } from "@/i18n";
+import { ownValue } from "@/lib/own-key";
 import type { MessageKey } from "@/i18n";
 import { entityName } from "@/i18n/entity";
 import type { PublicListingDoc } from "@/features/ad-page/public-listing";
@@ -98,6 +99,70 @@ function AdTitleCrumb({ title }: { title: string; categoryId: string | null }) {
   );
 }
 
+/** The trail's one frame. */
+function Trail({ children }: { children: ReactNode }) {
+  const { t } = useI18n();
+  return (
+    <Breadcrumb
+      data-testid="breadcrumbs"
+      className="min-w-0 max-w-full"
+      aria-label={t("shell.breadcrumbLabel")}
+    >
+      <BreadcrumbList data-testid="breadcrumb-track" className={BAND_CRUMB_TRACK}>
+        <Crumb first text={t("nav.home")} id="home" to="/" />
+        {children}
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
+}
+
+/** One segment: a link to `to`, or the current page. */
+function Crumb({
+  text,
+  id,
+  to,
+  first = false,
+}: {
+  text: string;
+  id: string;
+  to?: string | undefined;
+  first?: boolean;
+}) {
+  const testid = `breadcrumb-${id}`;
+  return (
+    <>
+      {first ? null : <BreadcrumbSeparator />}
+      <BreadcrumbItem>
+        {to === undefined ? (
+          <BreadcrumbPage data-testid={testid} className={CURRENT}>
+            <CutText text={text} />
+          </BreadcrumbPage>
+        ) : (
+          <BreadcrumbLink asChild className={BAND_CRUMB}>
+            <Link to={to} data-testid={testid}>
+              <CutText text={text} />
+            </Link>
+          </BreadcrumbLink>
+        )}
+      </BreadcrumbItem>
+    </>
+  );
+}
+
+/** A segment with no page of its own: a plain name, never the current one. */
+function PlainCrumb({ text, id }: { text: string; id: string }) {
+  return (
+    <>
+      <BreadcrumbSeparator />
+      <BreadcrumbItem>
+        <span data-testid={`breadcrumb-${id}`} className={BAND_CRUMB}>
+          <CutText text={text} />
+        </span>
+      </BreadcrumbItem>
+    </>
+  );
+}
+
 export function Breadcrumbs() {
   const { t, entities } = useI18n();
   // INC-581 — the trail names the page the body shows.
@@ -137,85 +202,36 @@ export function Breadcrumbs() {
    */
   if (pathname.startsWith("/l/")) {
     return (
-      <Breadcrumb
-        data-testid="breadcrumbs"
-        className="min-w-0 max-w-full"
-        aria-label={t("shell.breadcrumbLabel")}
-      >
-        <BreadcrumbList data-testid="breadcrumb-track" className={BAND_CRUMB_TRACK}>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild className={BAND_CRUMB}>
-              <Link to="/" data-testid="breadcrumb-home">
-                <CutText text={t("nav.home")} />
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          {publicAd ? (
-            <Suspense
-              fallback={<AdTitleCrumb title={publicAd.title} categoryId={publicAd.categoryId} />}
-            >
-              <AdCrumbs title={publicAd.title} categoryId={publicAd.categoryId} />
-            </Suspense>
-          ) : null}
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Trail>
+        {publicAd ? (
+          <Suspense
+            fallback={<AdTitleCrumb title={publicAd.title} categoryId={publicAd.categoryId} />}
+          >
+            <AdCrumbs title={publicAd.title} categoryId={publicAd.categoryId} />
+          </Suspense>
+        ) : null}
+      </Trail>
     );
   }
 
   if (pathname.startsWith("/auth")) {
     return (
-      <Breadcrumb
-        data-testid="breadcrumbs"
-        className="min-w-0 max-w-full"
-        aria-label={t("shell.breadcrumbLabel")}
-      >
-        <BreadcrumbList data-testid="breadcrumb-track" className={BAND_CRUMB_TRACK}>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild className={BAND_CRUMB}>
-              <Link to="/" data-testid="breadcrumb-home">
-                <CutText text={t("nav.home")} />
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage data-testid="breadcrumb-auth" className={CURRENT}>
-              <CutText
-                text={searchView === "sign-up" ? t("auth.createAccount") : t("auth.signIn")}
-              />
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Trail>
+        <Crumb
+          id="auth"
+          text={searchView === "sign-up" ? t("auth.createAccount") : t("auth.signIn")}
+        />
+      </Trail>
     );
   }
 
   if (pathname === "/account") {
     return (
-      <Breadcrumb
-        data-testid="breadcrumbs"
-        className="min-w-0 max-w-full"
-        aria-label={t("shell.breadcrumbLabel")}
-      >
-        <BreadcrumbList data-testid="breadcrumb-track" className={BAND_CRUMB_TRACK}>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild className={BAND_CRUMB}>
-              <Link to="/" data-testid="breadcrumb-home">
-                <CutText text={t("nav.home")} />
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage data-testid="breadcrumb-account" className={CURRENT}>
-              <CutText text={t("panel.account")} />
-            </BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Trail>
+        <Crumb id="account" text={t("panel.account")} />
+      </Trail>
     );
   }
-
   /**
    * U0c — ADMIN ROUTES feed THIS seam, route-derived (INC-058). The admin
    * panel no longer carries its own breadcrumb row: exactly one breadcrumb
@@ -253,116 +269,53 @@ export function Breadcrumbs() {
      */
     const deeper = section !== null && pathname.replace(/\/$/, "") !== section.path;
     return (
-      <Breadcrumb
-        data-testid="breadcrumbs"
-        className="min-w-0 max-w-full"
-        aria-label={t("shell.breadcrumbLabel")}
-      >
-        <BreadcrumbList data-testid="breadcrumb-track" className={BAND_CRUMB_TRACK}>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild className={BAND_CRUMB}>
-              <Link to="/" data-testid="breadcrumb-home">
-                <CutText text={t("nav.home")} />
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            {section || group ? (
-              <BreadcrumbLink asChild className={BAND_CRUMB}>
-                <Link to="/admin" data-testid="breadcrumb-admin">
-                  <CutText text={t("panel.admin")} />
-                </Link>
-              </BreadcrumbLink>
-            ) : (
-              <BreadcrumbPage data-testid="breadcrumb-admin" className={CURRENT}>
-                <CutText text={t("panel.admin")} />
-              </BreadcrumbPage>
-            )}
-          </BreadcrumbItem>
-          {group ? (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                {/* A group may own a page. On a child route it is a link; on
-                    the group's own page it is the current final segment.
-                    INC-557 (the operator's walk, 2026-10-11): a group with NO
-                    page of its own (Listings, Catalog) is a plain name, never
-                    the current segment — before, it wore the current look
-                    (bold, underlined, aria-current) beside the real current
-                    page. */}
-                {group.path !== undefined && group.path !== pathname ? (
-                  <BreadcrumbLink asChild className={BAND_CRUMB}>
-                    <Link to={group.path} data-testid="breadcrumb-admin-group">
-                      <CutText text={t(group.titleKey)} />
-                    </Link>
-                  </BreadcrumbLink>
-                ) : group.path !== undefined ? (
-                  <BreadcrumbPage data-testid="breadcrumb-admin-group" className={CURRENT}>
-                    <CutText text={t(group.titleKey)} />
-                  </BreadcrumbPage>
-                ) : (
-                  <span data-testid="breadcrumb-admin-group" className={BAND_CRUMB}>
-                    <CutText text={t(group.titleKey)} />
-                  </span>
-                )}
-              </BreadcrumbItem>
-            </>
-          ) : null}
-          {section ? (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                {deeper ? (
-                  <BreadcrumbLink asChild className={BAND_CRUMB}>
-                    <Link to={section.path} data-testid="breadcrumb-admin-section">
-                      <CutText text={t(section.navKey ?? section.titleKey)} />
-                    </Link>
-                  </BreadcrumbLink>
-                ) : (
-                  <BreadcrumbPage data-testid="breadcrumb-admin-section" className={CURRENT}>
-                    <CutText text={t(section.navKey ?? section.titleKey)} />
-                  </BreadcrumbPage>
-                )}
-              </BreadcrumbItem>
-            </>
-          ) : null}
-          {userDetailId || roleDetailId || listingDetailId || languageDetailCode ? (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                {userDetailId ? (
-                  <Suspense fallback={<PendingCrumb />}>
-                    <AdminUserCrumb userId={userDetailId} />
-                  </Suspense>
-                ) : roleDetailId ? (
-                  <Suspense fallback={<PendingCrumb />}>
-                    <AdminRoleCrumb roleId={roleDetailId} />
-                  </Suspense>
-                ) : listingDetailId ? (
-                  <Suspense fallback={<PendingCrumb />}>
-                    <AdminListingCrumb listingId={listingDetailId} link={listingEditing} />
-                  </Suspense>
-                ) : languageDetailCode ? (
-                  <Suspense fallback={<PendingCrumb />}>
-                    <AdminLanguageCrumb code={languageDetailCode} />
-                  </Suspense>
-                ) : null}
-              </BreadcrumbItem>
-            </>
-          ) : null}
-          {listingDetailId && listingEditing ? (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage data-testid="breadcrumb-edit" className={CURRENT}>
-                  <CutText text={t("myListings.edit")} />
-                </BreadcrumbPage>
-              </BreadcrumbItem>
-            </>
-          ) : null}
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Trail>
+        <Crumb id="admin" text={t("panel.admin")} to={section || group ? "/admin" : undefined} />
+        {/* A group may own a page: a link on a child route, the current segment on its own page.
+            INC-557 (the operator's walk, 2026-10-11): a group with NO page of its own (Listings,
+            Catalog) is a plain name, never the current segment. */}
+        {group === null ? null : group.path === undefined ? (
+          <PlainCrumb id="admin-group" text={t(group.titleKey)} />
+        ) : (
+          <Crumb
+            id="admin-group"
+            text={t(group.titleKey)}
+            to={group.path === pathname ? undefined : group.path}
+          />
+        )}
+        {section === null ? null : (
+          <Crumb
+            id="admin-section"
+            text={t(section.navKey ?? section.titleKey)}
+            to={deeper ? section.path : undefined}
+          />
+        )}
+        {userDetailId || roleDetailId || listingDetailId || languageDetailCode ? (
+          <>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              {userDetailId ? (
+                <Suspense fallback={<PendingCrumb />}>
+                  <AdminUserCrumb userId={userDetailId} />
+                </Suspense>
+              ) : roleDetailId ? (
+                <Suspense fallback={<PendingCrumb />}>
+                  <AdminRoleCrumb roleId={roleDetailId} />
+                </Suspense>
+              ) : listingDetailId ? (
+                <Suspense fallback={<PendingCrumb />}>
+                  <AdminListingCrumb listingId={listingDetailId} link={listingEditing} />
+                </Suspense>
+              ) : languageDetailCode ? (
+                <Suspense fallback={<PendingCrumb />}>
+                  <AdminLanguageCrumb code={languageDetailCode} />
+                </Suspense>
+              ) : null}
+            </BreadcrumbItem>
+          </>
+        ) : null}
+        {listingDetailId && listingEditing ? <Crumb id="edit" text={t("myListings.edit")} /> : null}
+      </Trail>
     );
   }
 
@@ -383,9 +336,38 @@ export function Breadcrumbs() {
    * INC-1657 — a panel's own page under /my-listings/ (Notifications) is a fixed page, never an
    * ad: its row in panels.ts names it, the trail ends on the row's own name, and no ad is read.
    */
-  const fixedRow = pathname.startsWith("/my-listings/")
-    ? panelRowAt(pathname.replace(/\/$/, ""))
+  const place = pathname.replace(/\/$/, "");
+  const fixedRow = pathname.startsWith("/my-listings/") ? panelRowAt(place) : null;
+  /**
+   * INC-1756 — THE ACCOUNT'S OTHER PAGES AND THE PUBLIC ONES carry their own name: Home › Account ›
+   * the page, Home › the page for a public one, and Home › Help › My requests: a page a public row
+   * owns stands under that row, not under the panel (the operator, 25 Dec).
+   */
+  const publicName = ownValue(PUBLIC_PAGES, place);
+  if (publicName !== undefined)
+    return (
+      <Trail>
+        <Crumb id="page" text={t(publicName)} />
+      </Trail>
+    );
+  const row = /^\/account\/./.test(place)
+    ? (panelRowAt(place) ?? panelRowAt(place.slice(0, place.lastIndexOf("/"))))
     : null;
+  if (row !== null) {
+    const owner = PANELS.account.items.find(
+      (item) => item.path !== undefined && item.owns === row.path,
+    );
+    return (
+      <Trail>
+        {owner === undefined ? (
+          <Crumb id="panel" text={t("panel.account")} to="/account" />
+        ) : (
+          <Crumb id="owner" text={t(owner.labelKey)} to={owner.path} />
+        )}
+        <Crumb id="page" text={t(row.labelKey)} to={row.path === place ? undefined : row.path} />
+      </Trail>
+    );
+  }
   const ownPage: { key: MessageKey; path: "/my-listings" | "/post" | "/settings" } | null =
     pathname === "/my-listings" || pathname.startsWith("/my-listings/")
       ? { key: fixedRow?.labelKey ?? "nav.myListings", path: "/my-listings" }
@@ -401,72 +383,27 @@ export function Breadcrumbs() {
     const adId = adMatch?.[1] ?? null;
     const adEditing = adMatch?.[2] !== undefined;
     return (
-      <Breadcrumb
-        data-testid="breadcrumbs"
-        className="min-w-0 max-w-full"
-        aria-label={t("shell.breadcrumbLabel")}
-      >
-        <BreadcrumbList data-testid="breadcrumb-track" className={BAND_CRUMB_TRACK}>
-          <BreadcrumbItem>
-            <BreadcrumbLink asChild className={BAND_CRUMB}>
-              <Link to="/" data-testid="breadcrumb-home">
-                <CutText text={t("nav.home")} />
-              </Link>
-            </BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            {home !== null && pathname.replace(/\/$/, "") !== home ? (
-              <BreadcrumbLink asChild className={BAND_CRUMB}>
-                <Link to={home} data-testid="breadcrumb-panel">
-                  <CutText text={panelLabel} />
-                </Link>
-              </BreadcrumbLink>
-            ) : (
-              <span data-testid="breadcrumb-panel" className={BAND_CRUMB}>
-                <CutText text={panelLabel} />
-              </span>
-            )}
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            {adId ? (
-              <BreadcrumbLink asChild className={BAND_CRUMB}>
-                <Link to={ownPage.path} data-testid="breadcrumb-page">
-                  <CutText text={t(ownPage.key)} />
-                </Link>
-              </BreadcrumbLink>
-            ) : (
-              <BreadcrumbPage data-testid="breadcrumb-page" className={CURRENT}>
-                <CutText text={t(ownPage.key)} />
-              </BreadcrumbPage>
-            )}
-          </BreadcrumbItem>
-          {adId ? (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <Suspense fallback={<PendingCrumb />}>
-                  <MyListingCrumb listingId={adId} link={adEditing} />
-                </Suspense>
-              </BreadcrumbItem>
-            </>
-          ) : null}
-          {adId && adEditing ? (
-            <>
-              <BreadcrumbSeparator />
-              <BreadcrumbItem>
-                <BreadcrumbPage data-testid="breadcrumb-edit" className={CURRENT}>
-                  <CutText text={t("myListings.edit")} />
-                </BreadcrumbPage>
-              </BreadcrumbItem>
-            </>
-          ) : null}
-        </BreadcrumbList>
-      </Breadcrumb>
+      <Trail>
+        {home !== null && place !== home ? (
+          <Crumb id="panel" text={panelLabel} to={home} />
+        ) : (
+          <PlainCrumb id="panel" text={panelLabel} />
+        )}
+        <Crumb id="page" text={t(ownPage.key)} to={adId ? ownPage.path : undefined} />
+        {adId ? (
+          <>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem>
+              <Suspense fallback={<PendingCrumb />}>
+                <MyListingCrumb listingId={adId} link={adEditing} />
+              </Suspense>
+            </BreadcrumbItem>
+            {adEditing ? <Crumb id="edit" text={t("myListings.edit")} /> : null}
+          </>
+        ) : null}
+      </Trail>
     );
   }
-
   return (
     <Breadcrumb
       data-testid="breadcrumbs"

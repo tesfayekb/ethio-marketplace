@@ -1395,6 +1395,7 @@ export const enMember = {
   "head.contactConfirm.title": "Confirm your e-mail address · ethio.com",
   "head.contactConfirm.description": "Confirm the address ethio.com answers you at.",
   "head.requests.description": "Your requests to ethio.com, and our answers.",
+  "contact.tab.help": "Get help",
   "contact.title": "Contact us",
   "contact.intro": "Read the common questions first. If your answer is not there, write to us.",
   "contact.questions.title": "Common questions",

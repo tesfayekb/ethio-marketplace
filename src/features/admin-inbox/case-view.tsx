@@ -1,5 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
+import type { ReactNode } from "react";
 
+import { Section } from "@/components/layout/section";
+import { SplitLayout } from "@/components/layout/split-layout";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -70,89 +73,119 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
     );
   const mayOpenPerson = !loading && mayCall({ door: "admin_get_user" });
   const closed = found.state === "closed";
+  const facts = (
+    <dl className="min-w-0 space-y-1" data-testid="inbox-case-facts">
+      <Fact name={t("admin.inbox.case.person")}>
+        {found.person !== null ? (
+          <PersonLink
+            id={found.person}
+            name={found.personName}
+            mayOpen={mayOpenPerson}
+            testid="inbox-case-person"
+          />
+        ) : found.address !== null ? (
+          // A signed-out person's typed address: plain text, never a link.
+          <span data-testid="inbox-case-address" className="break-all">
+            {found.address.email}
+          </span>
+        ) : (
+          t("admin.inbox.noName")
+        )}
+      </Fact>
+      <Fact name={t("admin.inbox.support.col.kind")}>
+        <CodeWord code={found.kind} words={CASE_KIND_WORDS} />
+      </Fact>
+      <Fact name={t("admin.inbox.support.col.state")}>
+        <span data-testid="inbox-case-state">
+          <CodeWord code={found.state} words={CASE_STATE_WORDS} />
+        </span>
+      </Fact>
+      {found.country === null ? null : (
+        <Fact name={t("admin.inbox.case.country")}>
+          {formatCountryName(found.country, language)}
+        </Fact>
+      )}
+      <Fact name={t("admin.inbox.support.col.due")}>
+        <DueTime at={found.dueAt} waiting={!closed} />
+      </Fact>
+      <Fact name={t("admin.inbox.support.col.owner")}>
+        <span data-testid="inbox-case-owner">
+          {found.owner === null
+            ? t("admin.inbox.support.nobody")
+            : (found.ownerName ?? t("admin.inbox.noName"))}
+        </span>
+      </Fact>
+      {found.facts === null ? null : (
+        <Fact name={t("admin.inbox.case.place")}>
+          <span data-testid="inbox-case-place">
+            {[
+              found.facts.place,
+              found.facts.country === null
+                ? null
+                : formatCountryName(found.facts.country, language),
+            ]
+              .filter((part): part is string => part !== null)
+              .join(", ")}
+          </span>
+        </Fact>
+      )}
+      {found.summary === null ? null : (
+        <Fact name={t("admin.inbox.support.summary")}>{found.summary}</Fact>
+      )}
+    </dl>
+  );
+  const letters = (
+    <ol className="mt-3 min-w-0 space-y-2" data-testid="inbox-case-letters">
+      {found.letters.map((letter) => (
+        <Letter key={letter.seq} letter={letter} />
+      ))}
+    </ol>
+  );
+  /** The request's one frame: the letters and the box beside the facts and the acts on them. */
+  const frame = (box: ReactNode, acts: ReactNode) => (
+    <SplitLayout
+      main={
+        <div className="min-w-0 space-y-4">
+          <Section title={t("admin.inbox.case.letters")}>{letters}</Section>
+          {box === null ? null : <Section>{box}</Section>}
+        </div>
+      }
+      aside={
+        <Section title={t("admin.inbox.case.facts")}>
+          <div className="mt-3 min-w-0 space-y-4">
+            {facts}
+            {acts}
+          </div>
+        </Section>
+      }
+    />
+  );
+  const ended = (
+    <p data-testid="inbox-case-closed" className="min-w-0 break-words text-sm">
+      <span className="font-medium">{t("admin.inbox.error.caseClosed")}</span>{" "}
+      {[
+        found.closedByName,
+        found.closedAt === null ? null : formatDate("dayTime", found.closedAt, language),
+        found.closedNote,
+      ]
+        .filter((part): part is string => part !== null)
+        .join(" · ")}
+    </p>
+  );
   return (
     <>
       <h2 className="min-w-0 break-words text-lg font-semibold" data-testid="inbox-case-subject">
         {found.subject}
       </h2>
-      <dl className="min-w-0 space-y-1" data-testid="inbox-case-facts">
-        <Fact name={t("admin.inbox.case.person")}>
-          {found.person !== null ? (
-            <PersonLink
-              id={found.person}
-              name={found.personName}
-              mayOpen={mayOpenPerson}
-              testid="inbox-case-person"
-            />
-          ) : found.address !== null ? (
-            // A signed-out person's typed address: plain text, never a link.
-            <span data-testid="inbox-case-address" className="break-all">
-              {found.address.email}
-            </span>
-          ) : (
-            t("admin.inbox.noName")
-          )}
-        </Fact>
-        <Fact name={t("admin.inbox.support.col.kind")}>
-          <CodeWord code={found.kind} words={CASE_KIND_WORDS} />
-        </Fact>
-        <Fact name={t("admin.inbox.support.col.state")}>
-          <span data-testid="inbox-case-state">
-            <CodeWord code={found.state} words={CASE_STATE_WORDS} />
-          </span>
-        </Fact>
-        {found.country === null ? null : (
-          <Fact name={t("admin.inbox.case.country")}>
-            {formatCountryName(found.country, language)}
-          </Fact>
-        )}
-        <Fact name={t("admin.inbox.support.col.due")}>
-          <DueTime at={found.dueAt} waiting={!closed} />
-        </Fact>
-        <Fact name={t("admin.inbox.support.col.owner")}>
-          <span data-testid="inbox-case-owner">
-            {found.owner === null
-              ? t("admin.inbox.support.nobody")
-              : (found.ownerName ?? t("admin.inbox.noName"))}
-          </span>
-        </Fact>
-        {found.facts === null ? null : (
-          <Fact name={t("admin.inbox.case.place")}>
-            <span data-testid="inbox-case-place">
-              {[
-                found.facts.place,
-                found.facts.country === null
-                  ? null
-                  : formatCountryName(found.facts.country, language),
-              ]
-                .filter((part): part is string => part !== null)
-                .join(", ")}
-            </span>
-          </Fact>
-        )}
-        {found.summary === null ? null : (
-          <Fact name={t("admin.inbox.support.summary")}>{found.summary}</Fact>
-        )}
-      </dl>
-      <ol className="min-w-0 space-y-2" data-testid="inbox-case-letters">
-        {found.letters.map((letter) => (
-          <Letter key={letter.seq} letter={letter} />
-        ))}
-      </ol>
       {closed ? (
-        <p data-testid="inbox-case-closed" className="min-w-0 break-words text-sm">
-          <span className="font-medium">{t("admin.inbox.error.caseClosed")}</span>{" "}
-          {[
-            found.closedByName,
-            found.closedAt === null ? null : formatDate("dayTime", found.closedAt, language),
-            found.closedNote,
-          ]
-            .filter((part): part is string => part !== null)
-            .join(" · ")}
-        </p>
+        frame(null, ended)
       ) : mayWork ? (
-        <CaseActs found={found} guard={guard} />
-      ) : null}
+        <CaseActs found={found} guard={guard}>
+          {frame}
+        </CaseActs>
+      ) : (
+        frame(null, null)
+      )}
     </>
   );
 }
@@ -167,8 +200,8 @@ function Letter({ letter }: { letter: CaseLetter }) {
       data-internal={letter.internal ? "true" : "false"}
       className={
         letter.internal
-          ? "min-w-0 rounded-md border border-dashed border-border bg-muted p-3"
-          : "min-w-0 rounded-md bg-card p-3 shadow-xs"
+          ? "min-w-0 rounded-md border border-dashed border-border p-3"
+          : "min-w-0 rounded-md bg-muted p-3"
       }
     >
       <p className="flex min-w-0 flex-wrap gap-x-2 text-xs text-muted-foreground">

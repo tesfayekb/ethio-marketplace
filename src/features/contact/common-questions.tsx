@@ -1,5 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
+import { ChevronDown } from "lucide-react";
 
+import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
@@ -22,10 +24,7 @@ export function CommonQuestions() {
   });
   if (query.isSuccess && query.data.length === 0) return null;
   return (
-    <section data-testid="contact-questions" aria-labelledby="contact-questions-title">
-      <h2 id="contact-questions-title" className="text-lg font-semibold text-foreground">
-        {t("contact.questions.title")}
-      </h2>
+    <Section testid="contact-questions" title={t("contact.questions.title")}>
       <div className="mt-2">
         {query.isPending ? (
           <LoadingState
@@ -47,10 +46,14 @@ export function CommonQuestions() {
             {query.data.map((row) => (
               <li key={row.key} data-testid="contact-question">
                 <details className="group">
-                  <summary className="flex min-h-11 cursor-pointer items-center py-2 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
                     <span className="min-w-0 break-words" lang={row.language}>
                       {row.question}
                     </span>
+                    <ChevronDown
+                      className="ms-auto h-4 w-4 shrink-0 text-muted-foreground group-open:rotate-180"
+                      aria-hidden="true"
+                    />
                   </summary>
                   <p
                     data-testid="contact-answer"
@@ -65,7 +68,7 @@ export function CommonQuestions() {
           </ul>
         )}
       </div>
-    </section>
+    </Section>
   );
 }
 

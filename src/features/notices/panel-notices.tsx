@@ -1,3 +1,4 @@
+import { Section } from "@/components/layout/section";
 import type { MessageKey } from "@/i18n";
 
 import { NoticeList } from "./notice-list";
@@ -41,7 +42,7 @@ export function PanelNotices({ panel }: { panel: MemberNoticePanel }) {
   useMarkSeenOnce(panel, list.read);
   return (
     <>
-      <div className="mt-4">
+      <Section testid="panel-notices" className="mt-4">
         <NoticeList
           items={list.items}
           next={list.next}
@@ -53,7 +54,7 @@ export function PanelNotices({ panel }: { panel: MemberNoticePanel }) {
           moreError={list.moreError}
           empty={empty}
         />
-      </div>
+      </Section>
       <NoticeSettingsLink panel={panel} />
     </>
   );

@@ -367,4 +367,22 @@ describe("the Contact page (lovable-lx2 part 2b)", () => {
     expect(screen.getByTestId("contact-form-loading")).toBeInTheDocument();
     expect(screen.queryByTestId("contact-form")).toBeNull();
   });
+
+  it("CTP-13 signed in, Help has its two tabs, Get help the open one; a visitor sees the page with no tabs uf:S26.8", async () => {
+    const member = draw();
+    const tabs = await screen.findByRole("navigation", { name: "Help" });
+    expect(within(tabs).getByRole("link", { name: "Get help" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(tabs).getByRole("link", { name: "My requests" })).toHaveAttribute(
+      "href",
+      "/account/requests",
+    );
+    member.unmount();
+    shell.user = null;
+    draw();
+    expect(screen.getByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Help" })).toBeNull();
+  });
 });

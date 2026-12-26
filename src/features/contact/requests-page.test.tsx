@@ -131,7 +131,16 @@ describe("My requests (lovable-lx2 part 2b)", () => {
       next: null,
     });
     draw();
-    expect(screen.getByRole("heading", { level: 1, name: "My requests" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
+    const tabs = screen.getByRole("navigation", { name: "Help" });
+    expect(within(tabs).getByRole("link", { name: "Get help" })).toHaveAttribute(
+      "href",
+      "/contact",
+    );
+    expect(within(tabs).getByRole("link", { name: "My requests" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
     const rows = await screen.findAllByTestId("request-row");
     expect(rows.map((one) => within(one).getByTestId("request-row-state").textContent)).toEqual([
       "Waiting for us",

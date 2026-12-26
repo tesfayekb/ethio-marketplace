@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 
 import { PageShell } from "@/components/layout/page-shell";
+import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
@@ -77,19 +78,13 @@ function ReasonSection({
 }) {
   if (rows.length === 0) return null;
   return (
-    <section
-      data-testid={kind === "rule" ? "why-refused-rules" : "why-refused-fixable"}
-      aria-labelledby={`why-refused-${kind}-title`}
-    >
-      <h2 id={`why-refused-${kind}-title`} className="text-lg font-semibold text-foreground">
-        {title}
-      </h2>
+    <Section testid={kind === "rule" ? "why-refused-rules" : "why-refused-fixable"} title={title}>
       <ul className="mt-3 space-y-4">
         {rows.map((row) => (
           <ReasonRow key={row.code} row={row} />
         ))}
       </ul>
-    </section>
+    </Section>
   );
 }
 

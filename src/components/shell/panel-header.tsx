@@ -52,7 +52,7 @@ export function PanelHeader({ className }: { className?: string }) {
   const panels = panelsForUser(auth);
   const current = panels.find((p) => p.id === activePanel) ?? panels[0]!;
   const label = t(current.labelKey);
-  const chosen = panelAt(useMenuAt().pathname, panelChoice);
+  const chosen = panelAt(useMenuAt().pathname, panelChoice, auth.isAuthenticated);
 
   if (panels.length < 2) {
     return (

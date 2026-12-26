@@ -1,3 +1,4 @@
+import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { TableActions } from "@/components/shell/table-actions";
 import { StaffNoticeList } from "@/features/notices/staff-notice-list";
@@ -43,16 +44,18 @@ export function SafetyNoticesPage() {
       )}
       {mayRead ? (
         <>
-          <StaffNoticeList
-            items={list.items}
-            next={list.next}
-            loading={list.loading}
-            error={list.error}
-            onRetry={list.onRetry}
-            onMore={list.onMore}
-            moreLoading={list.moreLoading}
-            empty={NOTICE_EMPTY.admin}
-          />
+          <Section testid="safety-notices-list">
+            <StaffNoticeList
+              items={list.items}
+              next={list.next}
+              loading={list.loading}
+              error={list.error}
+              onRetry={list.onRetry}
+              onMore={list.onMore}
+              moreLoading={list.moreLoading}
+              empty={NOTICE_EMPTY.admin}
+            />
+          </Section>
           <NoticeSettingsLink panel="admin" />
         </>
       ) : null}

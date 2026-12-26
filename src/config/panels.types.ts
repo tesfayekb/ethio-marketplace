@@ -50,6 +50,8 @@ export interface NavItem {
    * "exact path + hash", so only one item can ever be current.
    */
   hash?: string;
+  /** One more page of this row, at its own address: the row is current there and the trail passes through it. */
+  owns?: string;
   /** Section heading this item sits under (admin nav is sectioned). */
   section?: MessageKey;
   /**

@@ -9,7 +9,8 @@
  * current on a page that a deeper row of the same menu owns, so /my-listings/notifications marks
  * Notifications alone, never My listings above it. Guard: menu-current.census.test.ts (MCR-1).
  */
-export type MenuTarget = { path?: string; hash?: string };
+/** `owns`: one more page of this row, at its own address (Help owns My requests). */
+export type MenuTarget = { path?: string; hash?: string; owns?: string };
 export type MenuAt = { pathname: string; hash: string };
 
 export function isCurrentAt(target: MenuTarget, at: MenuAt, anchored = false): boolean {
@@ -31,15 +32,14 @@ export function isCurrentAmong(
   targets: readonly MenuTarget[],
   at: MenuAt,
 ): boolean {
-  const matches = (row: MenuTarget) =>
-    isCurrentAt(
-      row,
-      at,
-      targets.some((other) => other.path === row.path && other.hash !== undefined),
-    );
-  if (!matches(target)) return false;
-  const length = target.path?.length ?? 0;
-  return !targets.some((other) => matches(other) && (other.path?.length ?? 0) > length);
+  /** The length of the address by which this row claims the place; 0 when it does not. */
+  const claim = (row: MenuTarget): number => {
+    if (row.owns !== undefined && isCurrentAt({ path: row.owns }, at)) return row.owns.length;
+    const anchored = targets.some((other) => other.path === row.path && other.hash !== undefined);
+    return isCurrentAt(row, at, anchored) ? (row.path?.length ?? 0) : 0;
+  };
+  const length = claim(target);
+  return length > 0 && !targets.some((other) => claim(other) > length);
 }
 
 /** The category page's own path (the category list's items). */
@@ -91,9 +91,11 @@ export type PathPanel = "account" | "admin" | "my-listings";
  * operator's walk, 2026-09-18): the posting pages belong to My Listings — /post is never
  * its own current item (the Post disc is an action).
  */
-export function panelOf(pathname: string): PathPanel | null {
+export function panelOf(pathname: string, signedIn = false): PathPanel | null {
   const under = (path: string) => isCurrentAt({ path }, { pathname, hash: "" });
   if (under("/settings") || under("/account")) return "account";
+  // INC-1756 — Contact is public; for a signed-in person it is their Account's Help.
+  if (signedIn && pathname.replace(/\/$/, "") === "/contact") return "account";
   if (under("/admin")) return "admin";
   if (under("/post") || under("/my-listings")) return "my-listings";
   return null;
@@ -107,6 +109,7 @@ export function panelOf(pathname: string): PathPanel | null {
 export function panelAt<Choice extends string>(
   pathname: string,
   choice: Choice,
+  signedIn = false,
 ): PathPanel | Choice {
-  return panelOf(pathname) ?? choice;
+  return panelOf(pathname, signedIn) ?? choice;
 }
