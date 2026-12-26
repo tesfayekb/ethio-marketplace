@@ -1,9 +1,8 @@
-# Stage 3, Cursor's task x3 — report (waiting for file 15 on ethio-staging: the owed browser run)
+# Stage 3, Cursor's task x3 — report
 Base: 42fa03d27 · Final commit: 93b49f2 · Brief: docs/governance/briefs/cursor-stage3-x3.md (sha256 b5e7b0d49666ba8b4ad7cf9aef8857cd28814e1361232d0b30f45b38c4e65f31)
-Review: READY · 0 BLOCKER · 1 MAJOR · 1 MINOR · on 93b49f2 · tree 60d2e4de26fa609f0580e1af7ec35dc995dbf341
+Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 93b49f2 · tree 60d2e4de26fa609f0580e1af7ec35dc995dbf341
 
-The MAJOR is the owed browser run (section 12). The MINOR is the migration files over about 25 KB, accepted at the stop
-and landed. Ruling 1: `docs/governance/briefs/cursor-stage3-x3-ruling-1.md` (sha256
+The MINOR is the migration files over about 25 KB, accepted at the stop and landed. Ruling 1: `docs/governance/briefs/cursor-stage3-x3-ruling-1.md` (sha256
 1a5e76d5d34771477121b9ffc208d1be61e9bdd7e5bd179e9403356da3d7fd23).
 
 ## 1. Done / not done, by part and step
@@ -18,9 +17,9 @@ and landed. Ruling 1: `docs/governance/briefs/cursor-stage3-x3-ruling-1.md` (sha
   contact route's topic and question, the confirm route, one link rule, the sitemap, the guards CF-TG, CF-SCH, CF-HOLD,
   CF-JOB-ROWS (ruling 4), the AI no-tool census, the lint rules of contracts 9, 10 and 13, the webhook's script and the
   feature guides.
-- STEP 6: the browser tests are written and committed. NOT YET RUN: ethio-staging does not hold file 15.
-- STEP 7: done except the owed run.
-- STEP 8: this report. Not pushed yet, the pull request is still a draft.
+- STEP 6: done. The browser tests are written, and the owed run passed once file 15 was applied (section 5).
+- STEP 7: done.
+- STEP 8: this report, the pull request marked ready, one push. CI in section 11.
 
 ## 2. Files changed
 
@@ -198,7 +197,58 @@ The 15 files' doors, refusals and proofs are listed file by file in the stop rep
 - `aiCall(` outside tests: 15 files (categories ×2, listings ×3, age-run, desk assistant, name-check, screening-run,
   screening-test-run, media hold and policy, translation ×3). The no-tool census (CF-AIT) judges each task.
 - `record_held(`: files 5, 6 and 15.
-- Every function the 15 files declare, against `e2e/` (`rg -w -l`, 108 names): the specs of the owed run in section 12.
+- Every function the 15 files declare, against `e2e/` (`rg -w -l`, 108 names). The names with a hit, as printed:
+
+```
+admin_cases: e2e/help-page.spec.ts e2e/shops-deny.spec.ts
+admin_channel_objection_set: e2e/site-channels.spec.ts
+admin_conversations: e2e/shops-deny.spec.ts e2e/staff-read-conversations.spec.ts
+admin_desk_answer_delete: e2e/help-page.spec.ts
+admin_desk_answer_place: e2e/help-page.spec.ts
+admin_desk_answers: e2e/help-page.spec.ts
+admin_help_topic_set: e2e/help-page.spec.ts
+admin_help_topics: e2e/help-page.spec.ts
+admin_hold_release: e2e/records-hold.spec.ts
+admin_hold_set: e2e/records-hold.spec.ts
+admin_holds: e2e/records-hold.spec.ts
+admin_site_channel_posts: e2e/site-channels.spec.ts
+admin_site_channel_set: e2e/site-channels.spec.ts
+admin_site_channels: e2e/site-channels.spec.ts
+ai_feature_gate: e2e/admin-ai-providers.spec.ts e2e/admin-services.spec.ts
+appeal_listing: e2e/helpers/screening-paths.ts e2e/my-listings-screening.spec.ts e2e/screening-judge.spec.ts e2e/screening-pipeline.spec.ts
+appeal_strike: e2e/messages-safety.spec.ts
+case_contact_open: e2e/staff-inbox.spec.ts
+case_open: e2e/help-page.spec.ts e2e/staff-inbox.spec.ts
+channel_post_record: e2e/site-channels.spec.ts
+channel_posts_claim: e2e/site-channels.spec.ts
+channel_posts_find: e2e/site-channels.spec.ts
+conversation_report: e2e/messages-safety.spec.ts
+help_page: e2e/help-page.spec.ts
+listing_question_answer: e2e/messages-seller-tools.spec.ts
+listing_question_ask: e2e/help-page.spec.ts e2e/messages-seller-tools.spec.ts
+listing_questions: e2e/help-page.spec.ts e2e/helpers/pool-reset-map.ts e2e/helpers/scratch-market-rows.ts e2e/messages-seller-tools.spec.ts
+minor_appeal_claim_core: e2e/staff-inbox.spec.ts
+minor_appeal_open: e2e/staff-inbox.spec.ts
+minor_appeal_record: e2e/staff-inbox.spec.ts
+minor_check_claim_core: e2e/staff-inbox.spec.ts
+minor_check_record: e2e/staff-inbox.spec.ts
+my_case: e2e/staff-inbox.spec.ts
+my_notice_prefs: e2e/helpers/mail-scratch.ts e2e/helpers/notice-panel-paths.ts e2e/notice-control.spec.ts
+my_telegram: e2e/telegram-deny.spec.ts e2e/telegram-link.spec.ts
+notice_outbox_claim: e2e/helpers/mail-scratch.ts e2e/mail-sender.spec.ts
+notice_outbox_record: e2e/mail-sender.spec.ts
+notify_emit: e2e/helpers/mail-scratch.ts e2e/telegram-link.spec.ts
+record_held: e2e/records-hold.spec.ts
+report_listing: e2e/ad-page-doors.spec.ts e2e/admin-listings.spec.ts
+saved_reply_set: e2e/messages-seller-tools.spec.ts
+screening_dial: e2e/helpers/messages-scene.ts e2e/helpers/screening-reads.ts e2e/screening-pipeline.spec.ts e2e/staff-inbox.spec.ts
+seller_away_set: e2e/messages-seller-tools.spec.ts
+shop_conversations: e2e/shops-deny.spec.ts e2e/shops.spec.ts
+standing_apply: e2e/messages-safety.spec.ts
+standing_state: e2e/helpers/messages-scene.ts
+telegram_link_start: e2e/telegram-deny.spec.ts e2e/telegram-link.spec.ts
+telegram_unlink: e2e/telegram-deny.spec.ts e2e/telegram-link.spec.ts
+```
 
 ## 5. Tests
 
@@ -244,7 +294,20 @@ Totals on a9294bdcf, the tree of the whole gate:
 [check-go] no finding
 ```
 
-E2E: no browser test has run. The one start stopped at the preflight (section 12); `[ssr-error]` lines in its log: 0.
+E2E, the owed run on tree 60d2e4de, after file 15 was applied, `mobile-360` and `desktop-1280`, 0 retries:
+
+```
+Running 54 tests using 2 workers
+  54 passed (6.8m)
+```
+
+`[ssr-error]` lines in its log: 0. The command:
+
+```
+bun run e2e:local -- e2e/telegram-link.spec.ts e2e/telegram-deny.spec.ts e2e/site-channels.spec.ts e2e/records-hold.spec.ts e2e/help-page.spec.ts e2e/staff-inbox.spec.ts e2e/messages-seller-tools.spec.ts e2e/shops-deny.spec.ts e2e/shops.spec.ts e2e/staff-read-conversations.spec.ts e2e/admin-ai-providers.spec.ts e2e/admin-services.spec.ts e2e/my-listings-screening.spec.ts e2e/screening-judge.spec.ts e2e/screening-pipeline.spec.ts e2e/messages-safety.spec.ts e2e/notice-control.spec.ts e2e/mail-sender.spec.ts e2e/ad-page-doors.spec.ts e2e/admin-listings.spec.ts --grep "(TGL-1|TGL-3|TGD-1|TGD-2|SCB-1|SCB-2|RHB-1|HPB-1|HPB-2|CCB-1|LKB-1|SIB-3|SIB-6|LQN-1|SHN-1|SHP-2|SRC-1|APV-2|SV-1|SSD-3|SJA-9|SCD-7|STL-1|NCT-4|MSD-13|AP-27|AL-31) " --retries=0
+```
+
+None of the 27 ids is tagged `@webkit`. Two earlier starts stopped at the preflight before any test (`STAGING BEHIND`).
 
 J-audit of the new specs: scratch rows with random `e2e` names and pool persons (J1); each removed in `afterEach`, no
 real reference row edited (J3); database truth read through the service client (J4); no bare `.first()`, no
@@ -310,6 +373,8 @@ sha256, proofs and body md5s are in the stop report. File 15:
 - apply f547b960 → expect mark 20261227131400
 - `db:proof PASS (production-shaped) — applied 773/773, the turn's 15 file(s) applied after the reference rows were planted, acceptance check OK (214 write doors), CLI 2.120.0, cold, 214 s`
   (on the tree of the early push; no migration file changed after it)
+- applied on ethio-staging by the operator's word of 26 Dec: mark 20261227131400 read back, the three bodies equal to
+  the file.
 
 ## 10. Departures
 
@@ -356,16 +421,10 @@ This pull request's runs:
 
 ## 12. Limits
 
-- THE OWED RUN HAS NOT RUN. ethio-staging does not hold file 15; the preflight stops every browser test. The command,
-  to run once it is applied:
-
-```
-bun run e2e:local -- e2e/telegram-link.spec.ts e2e/telegram-deny.spec.ts e2e/site-channels.spec.ts e2e/records-hold.spec.ts e2e/help-page.spec.ts e2e/staff-inbox.spec.ts e2e/messages-seller-tools.spec.ts e2e/shops-deny.spec.ts e2e/shops.spec.ts e2e/staff-read-conversations.spec.ts e2e/admin-ai-providers.spec.ts e2e/admin-services.spec.ts e2e/my-listings-screening.spec.ts e2e/screening-judge.spec.ts e2e/screening-pipeline.spec.ts e2e/messages-safety.spec.ts e2e/notice-control.spec.ts e2e/mail-sender.spec.ts e2e/ad-page-doors.spec.ts e2e/admin-listings.spec.ts --grep "(TGL-1|TGL-3|TGD-1|TGD-2|SCB-1|SCB-2|RHB-1|HPB-1|HPB-2|CCB-1|LKB-1|SIB-3|SIB-6|LQN-1|SHN-1|SHP-2|SRC-1|APV-2|SV-1|SSD-3|SJA-9|SCD-7|STL-1|NCT-4|MSD-13|AP-27|AL-31) " --retries=0
-```
-
 - No screen in this task. The channel, the posts and the AI seats ship off; no call leaves for the provider until the
   operator sets the two secrets; a whole account's erasure is the "Your data" lane's.
-- This agent did not read or write ethio-staging.
+- On ethio-staging this agent caused only the browser tests' own scratch rows; the mark's read-back is the operator's.
+- Every spec in full is CI's (DEC-374).
 - The shell hook refused commands, none tried another way: at the stop, one with `git -C` and a python heredoc; earlier
   in this chat, a `bun -e` import check, a test command that named an env file, a python program on stdin and a test
   for that file's existence.
