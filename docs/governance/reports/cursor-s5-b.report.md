@@ -178,7 +178,7 @@ Earlier runs of this pull request:
 | 51815582977 | f1e24fb60 | preflight; component tests | (a) STAGING BEHIND, closed by the apply; NCP-1 4184 ms over 4000 (INC-1944) |
 | 51825694115 | aad29cd2f | component tests | every test passed (8230); NCP-11 4307 ms and NCP-1 4060 ms over 4000 (INC-1944) |
 
-No run was re-run. Feed bench 51838505771 on aad29cd2f, the operator's: MISS on the search shapes (ruling 2's table).
+Neither of these two was re-run. Feed bench 51838505771 on aad29cd2f, the operator's: MISS on the search shapes (ruling 2's table).
 
 This push's run, [51877229357](https://github.com/tesfayekb/ethio-marketplace/actions/runs/51877229357) on 1b242fc71 (the last code is 44ac213; 1b242fc71 adds this report).
 
