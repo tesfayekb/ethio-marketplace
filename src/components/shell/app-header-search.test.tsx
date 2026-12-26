@@ -1,7 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -9,8 +9,15 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
  * UF-1 Part 1 (DEC-493) — the phone's search toggle (S6a.2). The shell holds `searchOpen`
  * and draws SearchRow while it is true (app-shell.tsx:1160); this harness holds the same
  * state so the header's toggle and the row's two ways out are pressed as a person does.
+ * L5B (SBOX) — the box asks: the router is a held address and a watched navigate.
  */
 const shell = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+const router = vi.hoisted(() => ({
+  at: { pathname: "/", search: {} as Record<string, unknown> },
+  /** The pages the router has committed; none: the location stands in. */
+  matches: [] as { routeId: string; pathname: string; search: Record<string, unknown> }[],
+  navigate: vi.fn(),
+}));
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
 vi.mock("@/i18n", async () => {
   const { en: EN } = await import("@/i18n/locales/en");
@@ -18,6 +25,9 @@ vi.mock("@/i18n", async () => {
   return { useI18n: () => ({ ...i18nStandIn((key: string) => own(EN, key)), language: "en" }) };
 });
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => router.navigate,
+  useRouterState: ({ select }: { select: (state: object) => unknown }) =>
+    select({ location: router.at, matches: router.matches }),
   Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
     <a href={String(to)} {...rest}>
       {children}
@@ -56,6 +66,76 @@ function Harness() {
     </>
   );
 }
+
+beforeEach(() => {
+  router.at = { pathname: "/", search: {} };
+  router.matches = [];
+  router.navigate.mockReset();
+});
+
+describe("the search box asks (L5B)", () => {
+  const box = () => screen.getByTestId<HTMLInputElement>("search-inline-input");
+  const send = (words: string, form = "search-inline", field = box()) => {
+    fireEvent.change(field, { target: { value: words } });
+    fireEvent.submit(screen.getByTestId(form));
+  };
+
+  it("SBOX-1 the words open the list of every ad, from any page but a category's, which keeps its category; a new search is a new find uf:S1.43", () => {
+    router.at = { pathname: "/", search: { sort: "new", f: "fuel:diesel" } };
+    const home = render(<Harness />);
+    send("  lamp oil ");
+    expect(router.navigate).toHaveBeenLastCalledWith({ to: "/", search: { q: "lamp oil" } });
+    home.unmount();
+    router.at = { pathname: "/account/saved", search: { q: "not a list's" } };
+    const saved = render(<Harness />);
+    expect(box()).toHaveValue("");
+    send("2012");
+    expect(router.navigate).toHaveBeenLastCalledWith({ to: "/", search: { q: 2012 } });
+    saved.unmount();
+    router.at = { pathname: "/c/scratch-lamps", search: { f: "fuel:diesel" } };
+    render(<Harness />);
+    send("lamp");
+    expect(router.navigate).toHaveBeenLastCalledWith({
+      to: "/c/$slug",
+      params: { slug: "scratch-lamps" },
+      search: { q: "lamp" },
+    });
+  });
+
+  it("SBOX-2 the box holds the words of the list on the screen, takes eighty characters, and asks nothing when it is empty; before the page's code arrives the form goes to the list of every ad uf:S1.43", () => {
+    router.at = { pathname: "/c/scratch-lamps", search: { q: "lamp" } };
+    const view = render(<Harness />);
+    expect(box()).toHaveValue("lamp");
+    expect(box()).toHaveAttribute("maxlength", "80");
+    expect(box()).toHaveAttribute("name", "q");
+    expect(screen.getByTestId("search-inline")).toHaveAttribute("action", "/");
+    send("   ");
+    expect(router.navigate).not.toHaveBeenCalled();
+    // Back to the words before: the box follows the address.
+    router.at = { pathname: "/", search: { q: "wick" } };
+    view.rerender(<Harness />);
+    expect(box()).toHaveValue("wick");
+    // An ad is opened and its page has not come yet: the list is still drawn, and so are its words.
+    router.matches = [{ routeId: "/", pathname: "/", search: { q: "wick" } }];
+    router.at = { pathname: "/l/a-lamp", search: {} };
+    view.rerender(<Harness />);
+    expect(box()).toHaveValue("wick");
+    router.matches = [{ routeId: "/l/$slug", pathname: "/l/a-lamp", search: {} }];
+    view.rerender(<Harness />);
+    expect(box()).toHaveValue("");
+  });
+
+  it("SBOX-3 on a phone a search closes its row and an empty one leaves it open uf:S1.43", () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByTestId("search-toggle"));
+    const field = () => screen.getByTestId<HTMLInputElement>("search-input");
+    send(" ", "search-row", field());
+    expect(screen.getByTestId("search-row")).toBeInTheDocument();
+    send("lamp", "search-row", field());
+    expect(router.navigate).toHaveBeenCalledWith({ to: "/", search: { q: "lamp" } });
+    expect(screen.queryByTestId("search-row")).toBeNull();
+  });
+});
 
 describe("UF-1 the phone's search toggle", () => {
   it("UFP-29 the search toggle opens the search row; Close search and Escape close it uf:S6a.2", () => {

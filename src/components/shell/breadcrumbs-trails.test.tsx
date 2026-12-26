@@ -32,6 +32,7 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@/components/shell/use-shown-pathname", () => ({
   useShownPathname: () => state.pathname,
+  useShownSearch: (read: (search: object) => unknown) => read({}),
 }));
 vi.mock("@/components/shell-context", () => ({
   useShell: () => ({

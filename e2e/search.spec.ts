@@ -1,7 +1,8 @@
 import { createHash } from "node:crypto";
-import type { APIRequestContext } from "@playwright/test";
+import type { APIRequestContext, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
+import { failRead } from "./helpers/failing-read";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, seedScratchChain } from "./helpers/locations";
 import {
@@ -12,13 +13,15 @@ import {
   seedCategoryBranch,
 } from "./helpers/posting";
 import { inOneWindow } from "./helpers/rate-window";
+import { gotoReady } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
 
 /**
  * Cursor stage 5 (C5B, contract 7) — THE SEARCH THROUGH ITS ROUTE (SRCH-1..SRCH-6, SDN-1..SDN-3), signed
  * out, on scratch ads in a scratch category of a scratch city. Each test's searches meter on its own address
- * (`x-e2e-catalog-find-key`); afterEach removes that address's counters and the test's rows. The search's
- * page is lane L5B's; the engine's own reach is judged by scripts/search-quality.
+ * (`x-e2e-catalog-find-key`); afterEach removes that address's counters and the test's rows. SRW-1 to
+ * SRW-5 (L5B) search as a person does, from the header's box; the engine's own reach is judged by
+ * scripts/search-quality.
  */
 
 type SearchBody = {
@@ -61,7 +64,7 @@ test.describe("SEARCH ROUTE", () => {
     regions.push(chain.region.slug);
     const tag = `e2e-srch-${rand()}`;
     addresses.push(addressKeyOf(tag));
-    return { seller, leaf: leaf.id, place: chain.city.id, tag };
+    return { seller, leaf: leaf.id, slug: leaf.slug, place: chain.city.id, tag };
   }
   type Scene = Awaited<ReturnType<typeof scene>>;
 
@@ -119,6 +122,181 @@ test.describe("SEARCH ROUTE", () => {
     );
     expect(error, "SRCH word list").toBeNull();
   }
+
+  /** The scene's address past its hourly searches: the next one from it is refused `rateLimited`. */
+  async function spendSearches(seed: Scene, test: string) {
+    await inOneWindow(3600, 20_000, test);
+    const hour = 3_600_000;
+    const counter = await adminClient()
+      .from("rate_limits")
+      .upsert(
+        {
+          key: addressKeyOf(seed.tag),
+          action: "search:address",
+          window_start: new Date(Math.floor(Date.now() / hour) * hour).toISOString(),
+          // far past any configured limit; only this test's own address
+          count: 1_000_000,
+        },
+        { onConflict: "key,action,window_start" },
+      );
+    expect(counter.error, `${test}: the counter could not be set`).toBeNull();
+  }
+
+  /** The page's searches and counts metered on the scene's own address. */
+  async function meter(page: Page, seed: Scene) {
+    for (const path of ["**/api/search**", "**/api/feed**"])
+      await page.route(path, (route) =>
+        route.continue({
+          headers: { ...route.request().headers(), "x-e2e-catalog-find-key": seed.tag },
+        }),
+      );
+  }
+  /** The header's box: the bar's own field, or on a phone the row its icon opens. */
+  const boxOf = (page: Page) =>
+    page.getByTestId(
+      (page.viewportSize()?.width ?? 0) < 768 ? "search-input" : "search-inline-input",
+    );
+  /** Words typed into the header's box and sent, as a person does. */
+  async function search(page: Page, words: string) {
+    if ((page.viewportSize()?.width ?? 0) < 768) await page.getByTestId("search-toggle").click();
+    await boxOf(page).fill(words);
+    await boxOf(page).press("Enter");
+  }
+  const shown = (page: Page) =>
+    page
+      .getByTestId("listing-card")
+      .evaluateAll((cards) => cards.map((card) => card.getAttribute("data-listing") ?? ""));
+  const addressOf = (page: Page) => new URL(page.url());
+
+  test("SRW-1 words typed in the header open the ads that hold them, headed by the words; from a category they stay in it, a new search starts without the old filters, and a reload and Back keep each uf:S1.43 uf:S1.44", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const [wanted, other] = [word("zel"), word("qua")];
+    const first = await ad(seed, wanted, { amount: 10 });
+    const second = await ad(seed, other, { amount: 20 });
+    await meter(page, seed);
+    await gotoReady(page, "/");
+    await search(page, wanted);
+    await expect(page.getByTestId("feed-heading")).toContainText(wanted);
+    expect(addressOf(page).pathname).toBe("/");
+    expect(addressOf(page).searchParams.get("q")).toBe(wanted);
+    await expect.poll(() => shown(page)).toEqual([first]);
+
+    await gotoReady(page, `/c/${seed.slug}?cur=USD&pmax=15`);
+    await expect.poll(() => shown(page)).toEqual([first]);
+    await search(page, other);
+    await expect.poll(() => shown(page)).toEqual([second]);
+    expect(addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+    expect([...addressOf(page).searchParams.keys()]).toEqual(["q"]);
+    await expect(page.getByTestId("find-count")).toContainText("1");
+
+    await page.reload();
+    await expect.poll(() => shown(page)).toEqual([second]);
+    if ((page.viewportSize()?.width ?? 0) < 768) await page.getByTestId("search-toggle").click();
+    await expect(boxOf(page)).toHaveValue(other);
+    await page.goBack();
+    await expect.poll(() => shown(page)).toEqual([first]);
+    expect(addressOf(page).searchParams.get("pmax")).toBe("15");
+  });
+
+  test("SRW-2 a search inside a category goes to every category in one press, and from there to a category its words name; when the categories cannot be looked up it says so and Retry brings them uf:S1.48 uf:S1.49", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const wanted = word("zel");
+    const id = await ad(seed, wanted);
+    await meter(page, seed);
+    // the finder's list is rebuilt by its own job, so the page is told the scratch category here
+    await page.route("**/api/catalog/find**", (route) =>
+      route.fulfill({ json: { ok: true, results: [{ leaf_id: seed.leaf, matches: [] }] } }),
+    );
+    const finder = await failRead(page, "/api/catalog/find");
+    await gotoReady(page, `/c/${seed.slug}?q=${wanted}`);
+    await expect.poll(() => shown(page)).toEqual([id]);
+    await page.getByTestId("search-everywhere").click();
+    await expect.poll(() => addressOf(page).pathname).toBe("/");
+    expect(addressOf(page).searchParams.get("q")).toBe(wanted);
+    await expect.poll(() => shown(page)).toEqual([id]);
+
+    await expect(page.getByTestId("search-categories-failed")).toBeVisible();
+    finder.on = false;
+    await page.getByTestId("search-categories-failed-retry").click();
+    await page.getByTestId(`search-category-${seed.slug}`).click();
+    await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+    expect(addressOf(page).searchParams.get("q")).toBe(wanted);
+    await expect.poll(() => shown(page)).toEqual([id]);
+    await expect(page.getByTestId("search-categories-failed")).toHaveCount(0);
+  });
+
+  test("SRW-3 a misspelling says which words it used, and a word no ad holds says which words the ads have uf:S1.45 uf:S1.46", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const right = word("zeltronik");
+    const id = await ad(seed, right);
+    await countWords(right);
+    await meter(page, seed);
+    await gotoReady(page, `/c/${seed.slug}`);
+    await search(page, `${right.slice(0, 5)}${right.slice(6)}`);
+    await expect.poll(() => shown(page)).toEqual([id]);
+    await expect(page.getByTestId("search-reading")).toContainText(right);
+    await search(page, `${right} qqxvwz`);
+    await expect(page.getByTestId("search-reading")).toContainText(right);
+    await expect(page.getByTestId("search-reading")).not.toContainText("qqxvwz");
+    await expect.poll(() => shown(page)).toEqual([id]);
+    // the count is of the ads shown, not of the words as typed
+    await expect(page.getByTestId("find-count")).toContainText("1");
+  });
+
+  test("SRW-4 a search that finds nothing names its words and what else to try; with a filter beside the words, taking it away brings the ad uf:S1.47", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const wanted = word("zel");
+    const id = await ad(seed, wanted, { amount: 90 });
+    await meter(page, seed);
+    await gotoReady(page, `/c/${seed.slug}`);
+    await search(page, "qqxvwz");
+    await expect(page.getByTestId("find-none")).toContainText("qqxvwz");
+    await expect(page.getByTestId("search-none-hint")).toBeVisible();
+    await expect(page.getByTestId("find-remove-last")).toHaveCount(0);
+    expect(await shown(page)).toEqual([]);
+
+    await gotoReady(page, `/c/${seed.slug}?q=${wanted}&cur=USD&pmax=15`);
+    await expect(page.getByTestId("find-none")).toContainText(wanted);
+    await page.getByTestId("find-remove-last").click();
+    await expect.poll(() => shown(page)).toEqual([id]);
+    expect([...addressOf(page).searchParams.keys()]).toEqual(["q"]);
+  });
+
+  test("SRW-5 an empty box asks nothing; a search that fails offers Retry, which brings the ads; one too many is said in words uf:S1.43 uf:S1.50", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const wanted = word("zel");
+    const id = await ad(seed, wanted);
+    await meter(page, seed);
+    await gotoReady(page, `/c/${seed.slug}`);
+    await search(page, "   ");
+    await expect(boxOf(page)).toBeVisible();
+    expect(addressOf(page).searchParams.has("q")).toBe(false);
+
+    const read = await failRead(page, "/api/search");
+    await boxOf(page).fill(wanted);
+    await boxOf(page).press("Enter");
+    await expect(page.getByTestId("feed-error")).toHaveAttribute("data-failure-reason", "server");
+    read.on = false;
+    await page.getByTestId("feed-retry").click();
+    await expect.poll(() => shown(page)).toEqual([id]);
+
+    await spendSearches(seed, "SRW-5");
+    await gotoReady(page, `/c/${seed.slug}?q=${wanted}`);
+    await expect(page.getByTestId("feed-error")).toHaveAttribute(
+      "data-failure-reason",
+      "rateLimited",
+    );
+  });
 
   test("SRCH-1 an ad is found by a word of its title the moment it is posted, and by its new word alone once it is edited", async ({
     request,
@@ -253,21 +431,7 @@ test.describe("SEARCH ROUTE", () => {
     const seed = await scene();
     const known = word("zel");
     await ad(seed, known);
-    await inOneWindow(3600, 20_000, "SDN-2");
-    const hour = 3_600_000;
-    const counter = await adminClient()
-      .from("rate_limits")
-      .upsert(
-        {
-          key: addressKeyOf(seed.tag),
-          action: "search:address",
-          window_start: new Date(Math.floor(Date.now() / hour) * hour).toISOString(),
-          // far past any configured limit; only this test's own address
-          count: 1_000_000,
-        },
-        { onConflict: "key,action,window_start" },
-      );
-    expect(counter.error, "SDN-2: the counter could not be set").toBeNull();
+    await spendSearches(seed, "SDN-2");
     const r = await ask(request, seed, known);
     expect(r.status).toBe(429);
     expect(r.body).toMatchObject({ error: "rateLimited" });

@@ -5,7 +5,7 @@ import { Link } from "@tanstack/react-router";
 import { Fragment, Suspense, type ReactNode } from "react";
 
 import { useShell } from "@/components/shell-context";
-import { useShownPathname } from "@/components/shell/use-shown-pathname";
+import { useShownPathname, useShownSearch } from "@/components/shell/use-shown-pathname";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -167,9 +167,7 @@ export function Breadcrumbs() {
   const { t, entities } = useI18n();
   // INC-581 — the trail names the page the body shows.
   const pathname = useShownPathname();
-  const searchView = useRouterState({
-    select: (s) => (s.location.search as { view?: string }).view,
-  });
+  const signUp = useShownSearch((search) => search.view === "sign-up");
   const publicAd = useRouterState({
     select: (state) => {
       const match = state.matches.find((entry) => entry.routeId === "/l/$slug");
@@ -217,10 +215,7 @@ export function Breadcrumbs() {
   if (pathname.startsWith("/auth")) {
     return (
       <Trail>
-        <Crumb
-          id="auth"
-          text={searchView === "sign-up" ? t("auth.createAccount") : t("auth.signIn")}
-        />
+        <Crumb id="auth" text={signUp ? t("auth.createAccount") : t("auth.signIn")} />
       </Trail>
     );
   }
