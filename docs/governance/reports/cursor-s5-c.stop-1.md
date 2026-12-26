@@ -109,7 +109,7 @@ MINOR
   - `door_refused` — spends the dial again unless the code is a gate's, counts the refusal, answers the envelope at `door_refusal_status` (the new codes take its `400`).
   - `log_audit` — inserts one `audit_log` row, returns nothing; each write door calls it once after its write.
 - **whole-app-calls:** security lints — affected (they judge every function; `scripts/security-lints.test.ts` passed, and no live lint run was made here). Doors manifest — affected (eight lines). Permission censuses — affected. Failure crawl — not affected (no page).
-- **findings:** none outside the task beyond the review above.
+- **findings:** one outside the task. The `Feed bench` run 51952425069 (`workflow_dispatch`, dev at the base `42fa03d2`) ended in failure before any shape was timed: `feed-bench FAILED: insert listings: canceling statement due to statement timeout` (`scripts/feed-bench.ts:721-727`). It ran before this branch's first push.
 - **gate-reach:** `search` is asked by the eight new doors alone. SRU-1 and SRU-2 open it by a scratch role that also holds `admin_panel:access` (`src/routes/admin.tsx:94`), reaped after each test.
 - **seeded-gates:** the dial `staff_config` (`src/lib/dials.ts:224`), spent by the two tests' own leased accounts; no switch and no real row changed.
 - **user-cases:** the doors' answers (SRU-1, SRU-2); an address with a find opens without the server's plain page (FSP-11, patch 2). No screen changes.
