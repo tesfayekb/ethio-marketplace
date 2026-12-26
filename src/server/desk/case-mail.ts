@@ -19,6 +19,8 @@ import { fromLine, mailConfigured, sendMail } from "@/server/mail/resend";
  * answers an address.
  */
 export const CONFIRM_ROUTE = "/api/public/contact/confirm";
+/** The page the mail's link opens (contract 12): it confirms by POST to CONFIRM_ROUTE. */
+export const CONFIRM_PAGE = "/contact/confirm";
 export const REPLY_BATCH = 10;
 const CHANNEL = "email";
 
@@ -71,7 +73,7 @@ export async function sendConfirmation(
 ): Promise<boolean> {
   if (!mailConfigured()) return false;
   const frame = await mailFrame(admin);
-  const open = siteHref(mail.origin, `${CONFIRM_ROUTE}?token=${mail.token}`);
+  const open = siteHref(mail.origin, `${CONFIRM_PAGE}?token=${mail.token}`);
   if (frame === null || open === null) return false;
   const words = await wordsReader(admin).language(mail.language);
   const rendered = renderMail({

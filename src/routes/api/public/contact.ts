@@ -3,9 +3,12 @@ import { createHash, randomBytes } from "node:crypto";
 import { z } from "zod";
 
 import { DIALS } from "@/lib/dials";
+import { foreignLinks } from "@/lib/links";
 import { CONTACT_BYTES, ContactBody } from "@/lib/schemas/contact";
 import { uuid } from "@/lib/schemas/primitives";
-import { clientError, ok, upstreamUnavailable } from "@/server/answer";
+import type { DoorArgs } from "@/lib/supabase-door";
+import type { Database } from "@/integrations/supabase/types";
+import { clientError, ok, refused, upstreamUnavailable } from "@/server/answer";
 import { hashAddress } from "@/server/catalog-find.server";
 import { sendConfirmation } from "@/server/desk/case-mail";
 import { spend } from "@/server/dials";
@@ -14,6 +17,8 @@ import { siteOrigin } from "@/server/site-origin";
 
 /**
  * Cursor stage 3 x2 (contract 5, DEC-463) — POST /api/public/contact, the Contact page's one door.
+ * A link that leads off this site is refused (`linkNotAllowed`, DEC-739) before anything is written
+ * or the address's dial spent. A topic or answer the Help page does not show is `badValue`.
  * The order: the byte ceiling by header before anything, the shape, then the two dials (per network
  * address, and for a signed-out person per typed address), then `case_contact_open`.
  *
@@ -25,14 +30,20 @@ import { siteOrigin } from "@/server/site-origin";
  */
 const PATH = "/api/public/contact";
 
-const Opened = z.object({ case: uuid, mail: z.boolean() });
+const Opened = z.union([
+  z.object({ bad: z.enum(["topic", "question"]) }),
+  z.object({ case: uuid, mail: z.boolean() }),
+]);
+type OpenArgs = Database["public"]["Functions"]["case_contact_open"]["Args"];
 
 const hashOf = (token: string): string => createHash("sha256").update(token).digest("hex");
 
 type Body = z.infer<typeof ContactBody>;
 
 export async function contactPost(ctx: RouteContext<Body>): Promise<Response> {
-  const { subject, text, email, language, client } = ctx.body;
+  const { subject, text, email, language, client, topic, question } = ctx.body;
+  if (foreignLinks(subject).length > 0 || foreignLinks(text).length > 0)
+    return refused("linkNotAllowed", 422);
   const signedOut = ctx.userId === null;
   if (signedOut && email === undefined) return clientError("badShape", 400);
   if (signedOut && email !== undefined) {
@@ -53,18 +64,22 @@ export async function contactPost(ctx: RouteContext<Body>): Promise<Response> {
   const token = signedOut ? randomBytes(32).toString("base64url") : null;
   const tokenHash = token === null ? null : hashOf(token);
   const admin = await ctx.service();
-  const { data, error } = await admin.rpc("case_contact_open", {
-    p_person: ctx.userId as string,
-    p_email: (signedOut ? (email ?? null) : null) as string,
+  const args: DoorArgs<"case_contact_open"> = {
+    p_person: ctx.userId,
+    p_email: signedOut ? (email ?? null) : null,
     p_subject: subject,
     p_text: text,
     p_language: language,
-    p_token_hash: tokenHash as string,
+    p_token_hash: tokenHash,
     p_client: client,
-  });
+    ...(topic === undefined ? {} : { p_topic: topic }),
+    ...(question === undefined ? {} : { p_question: question }),
+  };
+  const { data, error } = await admin.rpc("case_contact_open", args as OpenArgs);
   if (error) throw new Error(`case_contact_open: ${error.message}`);
   const opened = Opened.safeParse(data);
   if (!opened.success) throw new Error("case_contact_open: answer out of shape");
+  if ("bad" in opened.data) return clientError(`badValue:${opened.data.bad}`, 400);
   if (!signedOut) return ok({ ok: true });
   // a link that still lives confirms this case too: no second mail
   if (!opened.data.mail || token === null || tokenHash === null || email === undefined)

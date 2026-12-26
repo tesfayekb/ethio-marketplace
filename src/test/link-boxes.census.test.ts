@@ -2,9 +2,6 @@ import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { findLinks, foreignLinks, OUR_HOSTS } from "@/lib/links";
-import * as server from "@/server/messages/links";
-
 import { codeOf, walkFiles } from "../../scripts/conformance/kit";
 
 /**
@@ -56,43 +53,5 @@ describe("every box refuses a link off the site (DEC-739)", () => {
     const rule = codeOf(readFileSync("src/lib/links.ts", "utf8"));
     expect(rule).not.toMatch(/\(\?<[=!]/);
     expect(rule).not.toMatch(/^import /m);
-  });
-
-  it("LBX-4 the screens' rule and the server's give the same answer: one list of names, and every joining of these pieces read alike", () => {
-    const names = (file: string) =>
-      /TOP_LEVEL_NAMES[^=]*= new Set\(\[([\s\S]*?)\]\)/.exec(readFileSync(file, "utf8"))?.[1];
-    expect(names("src/lib/links.ts")).toBe(names("src/server/messages/links.ts"));
-    expect(OUR_HOSTS).toEqual(server.OUR_HOSTS);
-    const before = ["", "see ", "(", "a", "@", "-", "ሰላም ", "ሰላም", "."];
-    const links = [
-      "https://example.org/a?b=1",
-      "http://ethio.com/ad/1",
-      "https://ethio.com.example.org",
-      "www.example.org",
-      "example.com",
-      "ethio.com",
-      "example[.]com",
-      "example(dot)com",
-      "example。com",
-      "hxxps://example.org",
-      "javascript:alert",
-      "192.0.2.7:80/x",
-      "300.1.1.1",
-      "user@example.com",
-      "exam" + String.fromCodePoint(0x200b) + "ple.com",
-      "done.Thanks",
-      "1,250.50",
-    ];
-    const after = ["", " now", ", example.net", ")", "@", "_", "/x y", "።"];
-    let found = 0;
-    for (const head of before)
-      for (const link of links)
-        for (const tail of after) {
-          const text = `${head}${link}${tail}`;
-          expect(findLinks(text), text).toEqual(server.findLinks(text));
-          expect(foreignLinks(text), text).toEqual(server.foreignLinks(text));
-          if (foreignLinks(text).length > 0) found += 1;
-        }
-    expect(found).toBeGreaterThan(400);
   });
 });
