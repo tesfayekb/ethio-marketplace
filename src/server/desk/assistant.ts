@@ -40,7 +40,8 @@ const CaseRow = z.object({
   kinds: z.array(z.string()).min(1),
 });
 const AnswerRow = z.object({ key: z.string(), question: z.string() });
-const PlaceRow = z.object({ key: z.string(), country_codes: z.array(z.string()) });
+/** A place's markets; none means every market. */
+const PlaceRow = z.object({ key: z.string(), markets: z.array(z.string()) });
 const Market = z.object({ home_country_code: z.string().nullable() }).nullable();
 const Recorded = z.enum(["stale", "sorted", "answered"]);
 
@@ -63,7 +64,7 @@ async function placed(admin: Admin, market: string | null): Promise<Set<string>>
     (after, limit) => {
       const page = admin
         .from("desk_answer_places")
-        .select("key, country_codes")
+        .select("key, markets:country_codes")
         .not("topic", "is", null)
         .order("key", { ascending: true })
         .limit(limit);
@@ -76,8 +77,7 @@ async function placed(admin: Admin, market: string | null): Promise<Set<string>>
   return new Set(
     parsed.data
       .filter(
-        (row) =>
-          row.country_codes.length === 0 || (market !== null && row.country_codes.includes(market)),
+        (row) => row.markets.length === 0 || (market !== null && row.markets.includes(market)),
       )
       .map((row) => row.key),
   );

@@ -57,11 +57,11 @@ const sorted = (kind = "help") =>
   JSON.stringify({ kind, language: LANGUAGE, urgency: "normal", summary: "Wants to renew." });
 const named = (answer: string) => JSON.stringify({ answer });
 
-type Place = { key: string; topic: string | null; country_codes: string[] };
+type Place = { key: string; topic: string | null; markets: string[] };
 
 /** The places each approved answer stands at: under a topic, for every market. */
 const everywhere = (approved: Array<{ key: string }>): Place[] =>
-  approved.map((entry) => ({ key: entry.key, topic: "e2e_topic", country_codes: [] }));
+  approved.map((entry) => ({ key: entry.key, topic: "e2e_topic", markets: [] }));
 
 function adminOf(
   rows: Row[],
@@ -263,10 +263,10 @@ describe("DSA — the desk assistant", () => {
       question: `Question of ${key}?`,
     }));
     const places: Place[] = [
-      { key: "e2e_here", topic: "e2e_topic", country_codes: ["XZ"] },
-      { key: "e2e_all", topic: "e2e_topic", country_codes: [] },
-      { key: "e2e_there", topic: "e2e_topic", country_codes: ["XY"] },
-      { key: "e2e_staff", topic: null, country_codes: [] },
+      { key: "e2e_here", topic: "e2e_topic", markets: ["XZ"] },
+      { key: "e2e_all", topic: "e2e_topic", markets: [] },
+      { key: "e2e_there", topic: "e2e_topic", markets: ["XY"] },
+      { key: "e2e_staff", topic: null, markets: [] },
     ];
     state.answers = [sorted(), named("e2e_here")];
     expect(await deskAssistWork(adminOf([caseRow()], approved, places).admin)).toMatchObject({

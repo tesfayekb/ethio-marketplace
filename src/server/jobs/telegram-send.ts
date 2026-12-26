@@ -59,7 +59,11 @@ function decisionOf(row: ClaimedRow, outcome: BotOutcome): Decision {
       return {
         kind: "record",
         // The row's and the message's ids, never the chat's.
-        what: { outcome: "sent", providerId: `tg:${row.id}:${outcome.messageId ?? 0}` },
+        what: {
+          outcome: "sent",
+          providerId:
+            outcome.messageId === null ? `tg:${row.id}` : `tg:${row.id}:${outcome.messageId}`,
+        },
       };
     case "retry":
       return {

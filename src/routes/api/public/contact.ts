@@ -79,7 +79,8 @@ export async function contactPost(ctx: RouteContext<Body>): Promise<Response> {
   if (error) throw new Error(`case_contact_open: ${error.message}`);
   const opened = Opened.safeParse(data);
   if (!opened.success) throw new Error("case_contact_open: answer out of shape");
-  if ("bad" in opened.data) return clientError(`badValue:${opened.data.bad}`, 400);
+  if ("bad" in opened.data)
+    return clientError(opened.data.bad === "topic" ? "badValue:topic" : "badValue:question", 400);
   if (!signedOut) return ok({ ok: true });
   // a link that still lives confirms this case too: no second mail
   if (!opened.data.mail || token === null || tokenHash === null || email === undefined)

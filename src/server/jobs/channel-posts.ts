@@ -164,9 +164,12 @@ async function removePost(
 }
 
 async function tryPost(row: ClaimedPost, ctx: ChannelContext): Promise<Decision> {
+  // The message already in the channel, for every ask but the first post.
+  let standing: number | null = null;
   if (row.next !== "post") {
     if (row.message_id === null) return { record: { outcome: "failed", failure: "noMessage" } };
     if (row.next === "delete") return removePost(row, row.message_id, ctx);
+    standing = row.message_id;
   }
   const doc = row.listing === null ? null : await ctx.read(row.listing, row.language);
   // A visitor is no longer shown the ad: the next look says what its post asks for.
@@ -181,9 +184,8 @@ async function tryPost(row: ClaimedPost, ctx: ChannelContext): Promise<Decision>
     await ctx.names(said.language),
     ctx.origin,
   );
-  if (row.next !== "post") {
-    const messageId = row.message_id ?? 0;
-    const edited = await ctx.edit(row.chat_id, messageId, row.with_photo === true, content);
+  if (standing !== null) {
+    const edited = await ctx.edit(row.chat_id, standing, row.with_photo === true, content);
     return decisionOf(row, edited, ctx);
   }
   const photoUrl = await ctx.photo(doc.cover);
