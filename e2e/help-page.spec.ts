@@ -187,6 +187,10 @@ test.describe("HELP — the page's topics, requests and links (stage 3, x3)", ()
       expect(call.data, "HPB-2: no answer").toBeNull();
       expect(call.error, "HPB-2: refused").toContain("permissionDenied");
     }
+    const kept = await answers.rpc("admin_help_topics");
+    expect(kept.error, "HPB-2: the topics").toBeNull();
+    const mine = msgObjects(kept.data, "the topics").find((row) => row["key"] === key);
+    expect(mine?.["countries"], "HPB-2: the refused writes changed nothing").toEqual([here]);
   });
 
   test("CCB-1 staff close a request its person has open: the letter sent from that page opens a new one, and the old one keeps its letters", async ({
