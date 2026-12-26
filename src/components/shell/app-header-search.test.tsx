@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -43,6 +43,14 @@ vi.mock("@/components/shell/admin-nav-layer", async (original) => ({
   useAdminNav: () => null,
 }));
 vi.mock("@/components/brand/logo", () => ({ Logo: () => null }));
+// L5B3 — the matches panel is its own part (search-matches.test.tsx); a stand-in shows what it is handed.
+vi.mock("@/components/shell/search-matches", () => ({
+  SearchMatches: ({ typed, onPick }: { typed: string; onPick: () => void }) => (
+    <button type="button" data-testid="matches-stand-in" onClick={onPick}>
+      {typed}
+    </button>
+  ),
+}));
 
 const { AppHeader, SearchRow } = await import("./app-header");
 
@@ -133,6 +141,57 @@ describe("the search box asks (L5B)", () => {
     expect(screen.getByTestId("search-row")).toBeInTheDocument();
     send("lamp", "search-row", field());
     expect(router.navigate).toHaveBeenCalledWith({ to: "/", search: { q: "lamp" } });
+    expect(screen.queryByTestId("search-row")).toBeNull();
+  });
+});
+
+describe("the search box shows matches while typing, and has a button (L5B3, DEC-859)", () => {
+  const box = () => screen.getByTestId<HTMLInputElement>("search-inline-input");
+
+  it("SBOX-4 the Search button asks as Enter does, in the wide header and in the phone's row uf:S1.52", () => {
+    render(<Harness />);
+    const wide = within(screen.getByTestId("search-inline")).getByTestId("search-submit");
+    expect(wide).toHaveAccessibleName(en["shell.searchButton"]);
+    expect(wide).toHaveAttribute("type", "submit");
+    fireEvent.click(screen.getByTestId("search-toggle"));
+    const row = within(screen.getByTestId("search-row")).getByTestId("search-submit");
+    expect(row).toHaveAttribute("type", "submit");
+    expect(row).toHaveAccessibleName(en["shell.searchButton"]);
+  });
+
+  it("SBOX-5 the matches open at the first typed character with the typed words, and close on a pick, on a search, on Escape and when the focus leaves the box uf:S1.53", async () => {
+    render(<Harness />);
+    expect(screen.queryByTestId("matches-stand-in")).toBeNull();
+    const type = (words: string) => fireEvent.change(box(), { target: { value: words } });
+    type("ba");
+    expect(await screen.findByTestId("matches-stand-in")).toHaveTextContent("ba");
+    // a pick
+    fireEvent.click(screen.getByTestId("matches-stand-in"));
+    expect(screen.queryByTestId("matches-stand-in")).toBeNull();
+    // a search
+    type("bar");
+    expect(await screen.findByTestId("matches-stand-in")).toHaveTextContent("bar");
+    fireEvent.submit(screen.getByTestId("search-inline"));
+    expect(screen.queryByTestId("matches-stand-in")).toBeNull();
+    // Escape
+    type("barb");
+    expect(await screen.findByTestId("matches-stand-in")).toBeInTheDocument();
+    fireEvent.keyDown(box(), { key: "Escape" });
+    expect(screen.queryByTestId("matches-stand-in")).toBeNull();
+    // the focus leaves the form; a move inside it does not close
+    type("barbe");
+    const stand = await screen.findByTestId("matches-stand-in");
+    fireEvent.blur(box(), { relatedTarget: stand });
+    expect(screen.getByTestId("matches-stand-in")).toBeInTheDocument();
+    fireEvent.blur(box(), { relatedTarget: document.body });
+    expect(screen.queryByTestId("matches-stand-in")).toBeNull();
+  });
+
+  it("SBOX-6 on a phone a pick closes the search row with its matches uf:S1.53", async () => {
+    render(<Harness />);
+    fireEvent.click(screen.getByTestId("search-toggle"));
+    fireEvent.change(screen.getByTestId("search-input"), { target: { value: "lamp" } });
+    fireEvent.click(await screen.findByTestId("matches-stand-in"));
     expect(screen.queryByTestId("search-row")).toBeNull();
   });
 });

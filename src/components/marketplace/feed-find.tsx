@@ -260,7 +260,12 @@ export function FeedFind({
         </p>
       ) : null}
       {find.q === undefined ? null : (
-        <SearchLines words={find.q} searched={searched} categoryId={categoryId} />
+        <SearchLines
+          words={find.q}
+          searched={searched}
+          categoryId={categoryId}
+          none={noneHere && !isLoading}
+        />
       )}
       {/* Only for a find in the address: a plain list draws no area line, so nothing moves when a
           button is first touched (ruling 4). */}

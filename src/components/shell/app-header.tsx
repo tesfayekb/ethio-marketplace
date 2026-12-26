@@ -4,7 +4,15 @@ import { PRESSED } from "@/components/shell/menu-row";
 import { BAR_GAP, BAR_HEADER_INSET } from "@/components/shell/bar-spacing";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { LogOut, Menu, Search, Settings as SettingsIcon, User, X } from "lucide-react";
-import { useEffect, useId, useRef, useState, type FormEvent, type Ref } from "react";
+import {
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type FocusEvent,
+  type FormEvent,
+  type Ref,
+} from "react";
 
 import { Logo } from "@/components/brand/logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
@@ -22,6 +30,8 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
+import { loadOnce } from "@/lib/load-once";
+import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { feedRouteOf } from "@/features/categories/category-tree";
 import { cutWords, routerValue, SEARCH_WORDS_MAX, wordsOf } from "@/lib/own-key";
 import { CONTROL_LOOK, OPEN_CONTROL, SEARCH_FIELD } from "@/components/shell/menu-row";
@@ -33,6 +43,10 @@ import { UnseenNoticesRead } from "@/features/notices/use-unseen-notices";
 /** Sage §1 (turn SAGE-S1) — the top bar's controls take the one control look (menu-row.ts,
  *  shared with the dialog's close button since turn S6-1). */
 const ICON_BUTTON = `inline-flex w-11 md:pointer-fine:w-9 shrink-0 items-center justify-center ${CONTROL_LOOK}`;
+/** L5B3 — the live matches under the box: loaded when a person first types, never with the page. */
+/** L5B3 — the matches under the box are fetched at the first typed character, once per visit. */
+const MATCHES = loadOnce(() => import("@/components/shell/search-matches"));
+
 const SEARCH_ICON =
   "pointer-events-none absolute start-3.5 top-1/2 size-4.5 -translate-y-1/2 text-leaf-ink";
 
@@ -44,7 +58,7 @@ const SEARCH_ICON =
  * is not the address's. The box holds the words of the list on the screen; an empty box asks nothing.
  * Before the page's code has arrived the browser sends the form itself, to the list of every ad.
  */
-function useWordsBox() {
+function useWordsBox(onPicked?: () => void) {
   const navigate = useNavigate();
   const list = feedRouteOf(useShownPathname());
   const slug = list?.slug ?? null;
@@ -52,18 +66,45 @@ function useWordsBox() {
   const held = list === null ? "" : shown;
   const [words, setWords] = useState(held);
   useEffect(() => setWords(held), [held]);
+  /** L5B3 — the matches are open from the first typed character until a row, Enter, Escape or leaving. */
+  const [matching, setMatching] = useState(false);
+  const [part, setPart] = useState(() => MATCHES.ready());
+  const type = (next: string) => {
+    setWords(next);
+    setMatching(true);
+    if (part !== null) return;
+    // The box itself still asks by Enter and by its button; the shell's notice says the rest.
+    MATCHES.load().then(
+      (loaded) => setPart(() => loaded),
+      (error: unknown) => reportOnDemandFailure("the search matches", error),
+    );
+  };
+  const leave = (event: FocusEvent<HTMLFormElement>) => {
+    if (!event.currentTarget.contains(event.relatedTarget)) setMatching(false);
+  };
+  const matches =
+    matching && part !== null ? (
+      <part.SearchMatches
+        typed={words}
+        onPick={() => {
+          setMatching(false);
+          onPicked?.();
+        }}
+      />
+    ) : null;
   /** Asks the box's words; false when there are none. */
   const ask = (event: FormEvent<HTMLFormElement>): boolean => {
     event.preventDefault();
     const asked = cutWords(words);
     if (asked === "") return false;
+    setMatching(false);
     const search = { q: routerValue(asked) };
     void (slug === null
       ? navigate({ to: "/", search })
       : navigate({ to: "/c/$slug", params: { slug }, search }));
     return true;
   };
-  return { words, setWords, ask };
+  return { words, setWords: type, ask, matches, leave, close: () => setMatching(false) };
 }
 
 /** The field itself: its icon, its name to a screen reader, and the words' own bound. */
@@ -106,6 +147,26 @@ function WordsField({
   );
 }
 
+/** L5B3 — the box's own button: it sends the words, as Enter does. */
+function SearchButton({ className }: { className: string }) {
+  const { t } = useI18n();
+  return (
+    <Button
+      bare
+      type="submit"
+      aria-label={t("shell.searchButton")}
+      data-testid="search-submit"
+      className={cn(
+        PRESSED.button,
+        "absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:text-foreground md:pointer-fine:h-10 md:pointer-fine:w-9",
+        className,
+      )}
+    >
+      <Search className="h-4 w-4" aria-hidden="true" strokeWidth={2.25} />
+    </Button>
+  );
+}
+
 /**
  * Search field. On mobile it is NOT squeezed into the bar: the icon opens a
  * FULL-WIDTH first row of the sticky sub-band, so long queries have room.
@@ -114,7 +175,7 @@ function WordsField({
  */
 export function SearchRow({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
-  const { words, setWords, ask } = useWordsBox();
+  const { words, setWords, ask, matches, leave } = useWordsBox(onClose);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -128,43 +189,49 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
       action="/"
       data-testid="search-row"
       className="border-b border-border bg-card px-2 py-2 md:hidden"
+      onBlur={leave}
       onSubmit={(event) => {
         if (ask(event)) onClose();
       }}
     >
-      <label className="relative block">
-        <WordsField
-          ref={inputRef}
-          words={words}
-          onWords={setWords}
-          testid="search-input"
-          className="pe-10 text-sm"
-          onEscape={onClose}
-        />
-        <Button
-          bare
-          type="button"
-          aria-label={t("shell.searchClose")}
-          onClick={onClose}
-          className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex size-11 md:pointer-fine:h-10 md:pointer-fine:w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
-        >
-          <X className="h-4 w-4" aria-hidden="true" />
-        </Button>
-      </label>
+      <div className="relative">
+        <label className="relative block">
+          <WordsField
+            ref={inputRef}
+            words={words}
+            onWords={setWords}
+            testid="search-input"
+            className="pe-20 text-sm"
+            onEscape={onClose}
+          />
+          <SearchButton className="end-11" />
+          <Button
+            bare
+            type="button"
+            aria-label={t("shell.searchClose")}
+            onClick={onClose}
+            className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex size-11 md:pointer-fine:h-10 md:pointer-fine:w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </Button>
+        </label>
+        {matches}
+      </div>
     </form>
   );
 }
 
 /** The bar's own field, from md up. */
 function SearchInline() {
-  const { words, setWords, ask } = useWordsBox();
+  const { words, setWords, ask, matches, leave, close } = useWordsBox();
   return (
     <form
       noValidate
       role="search"
       action="/"
       data-testid="search-inline"
-      className="hidden min-w-0 md:block md:flex-[6] md:max-w-2xl"
+      className="relative hidden min-w-0 md:block md:flex-[6] md:max-w-2xl"
+      onBlur={leave}
       onSubmit={(event) => void ask(event)}
     >
       <label className="relative block">
@@ -172,9 +239,12 @@ function SearchInline() {
           words={words}
           onWords={setWords}
           testid="search-inline-input"
-          className="pe-3 text-[15px]"
+          className="pe-12 text-[15px]"
+          onEscape={close}
         />
+        <SearchButton className="end-1" />
       </label>
+      {matches}
     </form>
   );
 }
