@@ -389,6 +389,45 @@ export type Database = {
           },
         ]
       }
+      ai_feature_markets: {
+        Row: {
+          country_code: string
+          created_at: string
+          enabled: boolean
+          feature: string
+          updated_at: string
+        }
+        Insert: {
+          country_code: string
+          created_at?: string
+          enabled: boolean
+          feature: string
+          updated_at?: string
+        }
+        Update: {
+          country_code?: string
+          created_at?: string
+          enabled?: boolean
+          feature?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_feature_markets_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+          {
+            foreignKeyName: "ai_feature_markets_feature_fkey"
+            columns: ["feature"]
+            isOneToOne: false
+            referencedRelation: "ai_features"
+            referencedColumns: ["feature"]
+          },
+        ]
+      }
       ai_features: {
         Row: {
           alert_level: number
@@ -1249,6 +1288,128 @@ export type Database = {
           },
         ]
       }
+      channel_objections: {
+        Row: {
+          created_at: string
+          home_country_code: string | null
+          person_id: string
+          reason: string
+          set_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          home_country_code?: string | null
+          person_id: string
+          reason: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          home_country_code?: string | null
+          person_id?: string
+          reason?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channel_objections_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "channel_objections_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      channel_posts: {
+        Row: {
+          attempts: number
+          changed_at: string
+          channel_id: string
+          chat_id: number | null
+          claim: string | null
+          content_key: string | null
+          created_at: string
+          doing: string | null
+          doing_key: string | null
+          failure: string | null
+          id: string
+          lease_until: string | null
+          listing_id: string
+          live_at: string
+          message_id: number | null
+          next_try_at: string
+          posted_at: string | null
+          sent_at: string | null
+          state: string
+          updated_at: string
+          with_photo: boolean | null
+        }
+        Insert: {
+          attempts?: number
+          changed_at?: string
+          channel_id: string
+          chat_id?: number | null
+          claim?: string | null
+          content_key?: string | null
+          created_at?: string
+          doing?: string | null
+          doing_key?: string | null
+          failure?: string | null
+          id?: string
+          lease_until?: string | null
+          listing_id: string
+          live_at: string
+          message_id?: number | null
+          next_try_at?: string
+          posted_at?: string | null
+          sent_at?: string | null
+          state?: string
+          updated_at?: string
+          with_photo?: boolean | null
+        }
+        Update: {
+          attempts?: number
+          changed_at?: string
+          channel_id?: string
+          chat_id?: number | null
+          claim?: string | null
+          content_key?: string | null
+          created_at?: string
+          doing?: string | null
+          doing_key?: string | null
+          failure?: string | null
+          id?: string
+          lease_until?: string | null
+          listing_id?: string
+          live_at?: string
+          message_id?: number | null
+          next_try_at?: string
+          posted_at?: string | null
+          sent_at?: string | null
+          state?: string
+          updated_at?: string
+          with_photo?: boolean | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "channel_posts_channel_id_fkey"
+            columns: ["channel_id"]
+            isOneToOne: false
+            referencedRelation: "site_channels"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       contact_reveals: {
         Row: {
           created_at: string
@@ -1292,7 +1453,7 @@ export type Database = {
         Row: {
           blocked_id: string
           blocker_id: string
-          conversation_id: string
+          conversation_id: string | null
           created_at: string
           home_country_code: string | null
           id: string
@@ -1302,7 +1463,7 @@ export type Database = {
         Insert: {
           blocked_id: string
           blocker_id: string
-          conversation_id: string
+          conversation_id?: string | null
           created_at?: string
           home_country_code?: string | null
           id?: string
@@ -1312,7 +1473,7 @@ export type Database = {
         Update: {
           blocked_id?: string
           blocker_id?: string
-          conversation_id?: string
+          conversation_id?: string | null
           created_at?: string
           home_country_code?: string | null
           id?: string
@@ -1622,11 +1783,50 @@ export type Database = {
         }
         Relationships: []
       }
+      desk_answer_places: {
+        Row: {
+          country_codes: string[]
+          created_at: string
+          key: string
+          sort: number
+          step: string | null
+          topic: string | null
+          updated_at: string
+        }
+        Insert: {
+          country_codes?: string[]
+          created_at?: string
+          key: string
+          sort?: number
+          step?: string | null
+          topic?: string | null
+          updated_at?: string
+        }
+        Update: {
+          country_codes?: string[]
+          created_at?: string
+          key?: string
+          sort?: number
+          step?: string | null
+          topic?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desk_answer_places_topic_fkey"
+            columns: ["topic"]
+            isOneToOne: false
+            referencedRelation: "help_topics"
+            referencedColumns: ["key"]
+          },
+        ]
+      }
       desk_answers: {
         Row: {
           answer: string
           approved_at: string
           approved_by: string | null
+          button: string | null
           created_at: string
           is_on: boolean
           key: string
@@ -1638,6 +1838,7 @@ export type Database = {
           answer: string
           approved_at?: string
           approved_by?: string | null
+          button?: string | null
           created_at?: string
           is_on?: boolean
           key: string
@@ -1649,6 +1850,7 @@ export type Database = {
           answer?: string
           approved_at?: string
           approved_by?: string | null
+          button?: string | null
           created_at?: string
           is_on?: boolean
           key?: string
@@ -1765,6 +1967,50 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "languages"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      erasure_queue: {
+        Row: {
+          asked_at: string
+          created_at: string
+          done_at: string | null
+          home_country_code: string | null
+          id: string
+          kind: string
+          person_id: string
+          reason: string
+          updated_at: string
+        }
+        Insert: {
+          asked_at?: string
+          created_at?: string
+          done_at?: string | null
+          home_country_code?: string | null
+          id?: string
+          kind?: string
+          person_id: string
+          reason: string
+          updated_at?: string
+        }
+        Update: {
+          asked_at?: string
+          created_at?: string
+          done_at?: string | null
+          home_country_code?: string | null
+          id?: string
+          kind?: string
+          person_id?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "erasure_queue_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -2120,6 +2366,47 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "currencies"
             referencedColumns: ["code"]
+          },
+        ]
+      }
+      help_topics: {
+        Row: {
+          country_codes: string[]
+          created_at: string
+          is_on: boolean
+          key: string
+          kind: string
+          names: Json
+          sort: number
+          updated_at: string
+        }
+        Insert: {
+          country_codes?: string[]
+          created_at?: string
+          is_on?: boolean
+          key: string
+          kind: string
+          names: Json
+          sort: number
+          updated_at?: string
+        }
+        Update: {
+          country_codes?: string[]
+          created_at?: string
+          is_on?: boolean
+          key?: string
+          kind?: string
+          names?: Json
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "help_topics_kind_fkey"
+            columns: ["kind"]
+            isOneToOne: false
+            referencedRelation: "staff_case_kinds"
+            referencedColumns: ["kind"]
           },
         ]
       }
@@ -3776,7 +4063,9 @@ export type Database = {
           title: string
           updated_at: string
           video_url: string | null
+          channel_post_key: string | null
         }
+        ComputedFields: "channel_post_key"
         Insert: {
           attested_at?: string | null
           attributes?: Json
@@ -4590,6 +4879,7 @@ export type Database = {
         Row: {
           by_ai: boolean
           check_id: string
+          closed_at: string | null
           created_at: string
           ended_at: string | null
           ended_by: string | null
@@ -4600,12 +4890,14 @@ export type Database = {
           person_id: string
           quote: string
           reason: string | null
+          resumed_at: string | null
           started_by: string | null
           updated_at: string
         }
         Insert: {
           by_ai: boolean
           check_id: string
+          closed_at?: string | null
           created_at?: string
           ended_at?: string | null
           ended_by?: string | null
@@ -4616,12 +4908,14 @@ export type Database = {
           person_id: string
           quote: string
           reason?: string | null
+          resumed_at?: string | null
           started_by?: string | null
           updated_at?: string
         }
         Update: {
           by_ai?: boolean
           check_id?: string
+          closed_at?: string | null
           created_at?: string
           ended_at?: string | null
           ended_by?: string | null
@@ -4632,6 +4926,7 @@ export type Database = {
           person_id?: string
           quote?: string
           reason?: string | null
+          resumed_at?: string | null
           started_by?: string | null
           updated_at?: string
         }
@@ -5560,6 +5855,66 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "rate_dials"
             referencedColumns: ["action"]
+          },
+        ]
+      }
+      record_holds: {
+        Row: {
+          created_at: string
+          home_country_code: string | null
+          id: string
+          item_id: string
+          kind: string
+          reason: string
+          release_reason: string | null
+          released_at: string | null
+          released_by: string | null
+          set_at: string
+          set_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          home_country_code?: string | null
+          id?: string
+          item_id: string
+          kind: string
+          reason: string
+          release_reason?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          set_at?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          home_country_code?: string | null
+          id?: string
+          item_id?: string
+          kind?: string
+          reason?: string
+          release_reason?: string | null
+          released_at?: string | null
+          released_by?: string | null
+          set_at?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "record_holds_released_by_fkey"
+            columns: ["released_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "record_holds_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -6809,23 +7164,32 @@ export type Database = {
         Row: {
           created_at: string
           key: string
+          least: number
+          most: number
           note: string
           updated_at: string
           value: number
+          whole: boolean
         }
         Insert: {
           created_at?: string
           key: string
+          least?: number
+          most?: number
           note: string
           updated_at?: string
           value: number
+          whole?: boolean
         }
         Update: {
           created_at?: string
           key?: string
+          least?: number
+          most?: number
           note?: string
           updated_at?: string
           value?: number
+          whole?: boolean
         }
         Relationships: []
       }
@@ -7122,6 +7486,7 @@ export type Database = {
       shop_activity_rows: {
         Row: {
           actor_id: string | null
+          by_staff: boolean
           conversation_id: string | null
           created_at: string
           home_country_code: string
@@ -7135,6 +7500,7 @@ export type Database = {
         }
         Insert: {
           actor_id?: string | null
+          by_staff?: boolean
           conversation_id?: string | null
           created_at?: string
           home_country_code: string
@@ -7148,6 +7514,7 @@ export type Database = {
         }
         Update: {
           actor_id?: string | null
+          by_staff?: boolean
           conversation_id?: string | null
           created_at?: string
           home_country_code?: string
@@ -7285,6 +7652,121 @@ export type Database = {
             isOneToOne: true
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      site_channel_kinds: {
+        Row: {
+          created_at: string
+          service: string
+          sort: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          service: string
+          sort?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          service?: string
+          sort?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      site_channels: {
+        Row: {
+          category_id: string | null
+          chat_id: number | null
+          check_code: string | null
+          checked_at: string | null
+          country_code: string
+          created_at: string
+          id: string
+          language: string
+          name: string
+          place_id: string | null
+          posts_from: string | null
+          service: string
+          state: string
+          updated_at: string
+        }
+        Insert: {
+          category_id?: string | null
+          chat_id?: number | null
+          check_code?: string | null
+          checked_at?: string | null
+          country_code: string
+          created_at?: string
+          id?: string
+          language: string
+          name: string
+          place_id?: string | null
+          posts_from?: string | null
+          service?: string
+          state?: string
+          updated_at?: string
+        }
+        Update: {
+          category_id?: string | null
+          chat_id?: number | null
+          check_code?: string | null
+          checked_at?: string | null
+          country_code?: string
+          created_at?: string
+          id?: string
+          language?: string
+          name?: string
+          place_id?: string | null
+          posts_from?: string | null
+          service?: string
+          state?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "site_channels_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_channels_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+          {
+            foreignKeyName: "site_channels_language_fkey"
+            columns: ["language"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "site_channels_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_channels_place_id_fkey"
+            columns: ["place_id"]
+            isOneToOne: false
+            referencedRelation: "shown_locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "site_channels_service_fkey"
+            columns: ["service"]
+            isOneToOne: false
+            referencedRelation: "site_channel_kinds"
+            referencedColumns: ["service"]
           },
         ]
       }
@@ -7525,12 +8007,14 @@ export type Database = {
           owner_id: string | null
           person_id: string | null
           person_seen_seq: number
+          question: string | null
           reason: string | null
           reporter_id: string | null
           state: string
           strike_id: string | null
           subject: string | null
           summary: string | null
+          topic: string | null
           track: string | null
           updated_at: string
           urgency: string | null
@@ -7563,12 +8047,14 @@ export type Database = {
           owner_id?: string | null
           person_id?: string | null
           person_seen_seq?: number
+          question?: string | null
           reason?: string | null
           reporter_id?: string | null
           state?: string
           strike_id?: string | null
           subject?: string | null
           summary?: string | null
+          topic?: string | null
           track?: string | null
           updated_at?: string
           urgency?: string | null
@@ -7601,12 +8087,14 @@ export type Database = {
           owner_id?: string | null
           person_id?: string | null
           person_seen_seq?: number
+          question?: string | null
           reason?: string | null
           reporter_id?: string | null
           state?: string
           strike_id?: string | null
           subject?: string | null
           summary?: string | null
+          topic?: string | null
           track?: string | null
           updated_at?: string
           urgency?: string | null
@@ -7662,6 +8150,13 @@ export type Database = {
             referencedColumns: ["user_id"]
           },
           {
+            foreignKeyName: "staff_cases_question_fkey"
+            columns: ["question"]
+            isOneToOne: false
+            referencedRelation: "desk_answer_places"
+            referencedColumns: ["key"]
+          },
+          {
             foreignKeyName: "staff_cases_reporter_id_fkey"
             columns: ["reporter_id"]
             isOneToOne: false
@@ -7674,6 +8169,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "standing_strikes"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "staff_cases_topic_fkey"
+            columns: ["topic"]
+            isOneToOne: false
+            referencedRelation: "help_topics"
+            referencedColumns: ["key"]
           },
         ]
       }
@@ -7874,6 +8376,79 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      telegram_codes: {
+        Row: {
+          code_hash: string
+          created_at: string
+          ends_at: string
+          home_country_code: string | null
+          updated_at: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          code_hash: string
+          created_at?: string
+          ends_at: string
+          home_country_code?: string | null
+          updated_at?: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          code_hash?: string
+          created_at?: string
+          ends_at?: string
+          home_country_code?: string | null
+          updated_at?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_codes_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      telegram_links: {
+        Row: {
+          chat_id: number
+          created_at: string
+          home_country_code: string | null
+          linked_at: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          chat_id: number
+          created_at?: string
+          home_country_code?: string | null
+          linked_at?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          chat_id?: number
+          created_at?: string
+          home_country_code?: string | null
+          linked_at?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "telegram_links_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
       }
       translation_style: {
         Row: {
@@ -8610,7 +9185,12 @@ export type Database = {
           p_limit?: number
           p_mine?: boolean
           p_state?: string
+          p_topic?: string
         }
+        Returns: Json
+      }
+      admin_channel_objection_set: {
+        Args: { p_on: boolean; p_person: string; p_reason: string }
         Returns: Json
       }
       admin_clear_level_override: { Args: { p_id: string }; Returns: Json }
@@ -8736,6 +9316,17 @@ export type Database = {
       }
       admin_delete_role: { Args: { p_role_id: string }; Returns: Json }
       admin_desk_answer_delete: { Args: { p_key: string }; Returns: Json }
+      admin_desk_answer_place: {
+        Args: {
+          p_buttons: Json
+          p_countries: string[]
+          p_key: string
+          p_sort: number
+          p_step: string
+          p_topic: string
+        }
+        Returns: Json
+      }
       admin_desk_answer_set: {
         Args: {
           p_answer: string
@@ -8798,6 +9389,7 @@ export type Database = {
           untranslated: number
         }[]
       }
+      admin_erasure_queue: { Args: never; Returns: Json }
       admin_error_groups: {
         Args: { p_days?: number; p_kind?: string }
         Returns: Json
@@ -8904,6 +9496,35 @@ export type Database = {
           status_reason: string
           user_id: string
         }[]
+      }
+      admin_help_topic_set: {
+        Args: {
+          p_countries: string[]
+          p_key: string
+          p_kind: string
+          p_names: Json
+          p_on: boolean
+          p_sort: number
+        }
+        Returns: Json
+      }
+      admin_help_topics: { Args: never; Returns: Json }
+      admin_hold_release: {
+        Args: { p_hold: string; p_reason: string }
+        Returns: Json
+      }
+      admin_hold_set: {
+        Args: { p_id: string; p_kind: string; p_reason: string }
+        Returns: Json
+      }
+      admin_holds: {
+        Args: {
+          p_before?: string
+          p_before_id?: string
+          p_limit?: number
+          p_open?: boolean
+        }
+        Returns: Json
       }
       admin_import_translation_terms: {
         Args: { p_items: Json; p_lang: string }
@@ -9966,6 +10587,29 @@ export type Database = {
         Args: { p_langs: string[]; p_user: string }
         Returns: Json
       }
+      admin_site_channel_posts: {
+        Args: {
+          p_before?: string
+          p_before_id?: string
+          p_channel: string
+          p_limit?: number
+          p_state?: string
+        }
+        Returns: Json
+      }
+      admin_site_channel_set: {
+        Args: {
+          p_category: string
+          p_country: string
+          p_id: string
+          p_language: string
+          p_name: string
+          p_on: boolean
+          p_place: string
+        }
+        Returns: Json
+      }
+      admin_site_channels: { Args: never; Returns: Json }
       admin_standing_case: { Args: { p_case: string }; Returns: Json }
       admin_standing_cases: {
         Args: {
@@ -10156,7 +10800,7 @@ export type Database = {
           listing_id: string
         }[]
       }
-      age_check_on: { Args: never; Returns: boolean }
+      age_check_on: { Args: { p_country: string }; Returns: boolean }
       age_item: {
         Args: { p_item: string; p_kind: string }
         Returns: {
@@ -10190,7 +10834,14 @@ export type Database = {
       ai_calls_prune: { Args: never; Returns: number }
       ai_credit_review: { Args: never; Returns: Json }
       ai_credit_review_one: { Args: { p_provider: string }; Returns: Json }
-      ai_feature_gate: { Args: { p_feature: string }; Returns: Json }
+      ai_feature_gate: {
+        Args: { p_country?: string; p_feature: string }
+        Returns: Json
+      }
+      ai_feature_on: {
+        Args: { p_country: string; p_feature: string }
+        Returns: boolean
+      }
       ai_provider_figures: { Args: { p_provider: string }; Returns: Json }
       ai_record_call: {
         Args: {
@@ -10369,6 +11020,9 @@ export type Database = {
       business_name_rule: { Args: { p_name: string }; Returns: string }
       business_reason: { Args: { p_rule: string }; Returns: string }
       case_address_confirm: { Args: { p_token_hash: string }; Returns: boolean }
+      case_close: { Args: never; Returns: number }
+      case_close_core: { Args: { p_only?: string[] }; Returns: number }
+      case_closes_at: { Args: { p_case: string }; Returns: string }
       case_contact_mailed: {
         Args: { p_case: string; p_sent: boolean }
         Returns: boolean
@@ -10379,9 +11033,11 @@ export type Database = {
           p_email: string
           p_language: string
           p_person: string
+          p_question?: string
           p_subject: string
           p_text: string
           p_token_hash: string
+          p_topic?: string
         }
         Returns: Json
       }
@@ -10410,6 +11066,16 @@ export type Database = {
           subject: string
         }[]
       }
+      case_mail_claim_core: {
+        Args: { p_limit: number; p_only?: string[] }
+        Returns: {
+          body: string
+          email: string
+          language: string
+          letter: string
+          subject: string
+        }[]
+      }
       case_mail_record: {
         Args: { p_letter: string; p_sent: boolean }
         Returns: boolean
@@ -10429,8 +11095,10 @@ export type Database = {
           p_client: string
           p_facts?: Json
           p_kind: string
+          p_question?: string
           p_subject: string
           p_text: string
+          p_topic?: string
         }
         Returns: Json
       }
@@ -10446,8 +11114,10 @@ export type Database = {
           p_kind: string
           p_language: string
           p_person: string
+          p_question?: string
           p_subject: string
           p_text: string
+          p_topic?: string
         }
         Returns: string
       }
@@ -10456,6 +11126,7 @@ export type Database = {
         Returns: string
       }
       cases_prune: { Args: never; Returns: number }
+      cases_prune_core: { Args: { p_only?: string[] }; Returns: number }
       cat_bool: {
         Args: { p_default: boolean; p_text: string }
         Returns: boolean
@@ -10529,6 +11200,50 @@ export type Database = {
       category_group: { Args: { p_category: string }; Returns: string }
       category_slug_candidate: { Args: { p_name: string }; Returns: string }
       change_home_country: { Args: { p_country: string }; Returns: Json }
+      channel_post_key: {
+        Args: {
+          p_ad: Database["public"]["Tables"]["listings"]["Row"]
+        }
+        Returns: string
+      }
+      channel_post_record: {
+        Args: {
+          p_claim: string
+          p_failure?: string
+          p_message?: number
+          p_outcome: string
+          p_post: string
+          p_wait_seconds?: number
+          p_with_photo?: boolean
+        }
+        Returns: boolean
+      }
+      channel_posts_claim: {
+        Args: { p_claim: string; p_limit?: number; p_only?: string[] }
+        Returns: {
+          attempts: number
+          channel_id: string
+          chat_id: number
+          language: string
+          listing: string
+          message_id: number
+          next: string
+          post_id: string
+          service: string
+          with_photo: boolean
+        }[]
+      }
+      channel_posts_find: { Args: { p_only?: string[] }; Returns: number }
+      channel_posts_look: {
+        Args: { p_only?: string[] }
+        Returns: {
+          channel_id: string
+          content_key: string
+          live_at: string
+          next: string
+          post_id: string
+        }[]
+      }
       check_seller_alias: { Args: { p_alias: string }; Returns: Json }
       clear_seller_place: { Args: never; Returns: Json }
       confirm_home_country: { Args: { p_country: string }; Returns: undefined }
@@ -10580,6 +11295,8 @@ export type Database = {
         Args: { p_block: string; p_reason: string }
         Returns: string
       }
+      conversations_erase: { Args: never; Returns: Json }
+      conversations_erase_core: { Args: { p_only?: string[] }; Returns: Json }
       copy_my_listing: { Args: { p_listing_id: string }; Returns: Json }
       count_listing_share: {
         Args: {
@@ -10636,6 +11353,18 @@ export type Database = {
           subject: string
         }[]
       }
+      desk_assist_claim_core: {
+        Args: { p_limit: number; p_only?: string[] }
+        Returns: {
+          body: string
+          claim: string
+          id: string
+          kind: string
+          kinds: string[]
+          may_answer: boolean
+          subject: string
+        }[]
+      }
       desk_assist_failed: {
         Args: { p_case: string; p_claim: string }
         Returns: boolean
@@ -10651,6 +11380,10 @@ export type Database = {
           p_urgency: string
         }
         Returns: string
+      }
+      dial_in_market: {
+        Args: { p_country: string; p_dial: string }
+        Returns: number
       }
       door_audit: {
         Args: {
@@ -10741,6 +11474,14 @@ export type Database = {
           p_value: string
         }
         Returns: string
+      }
+      erasure_queue_add: {
+        Args: { p_person: string; p_reason: string }
+        Returns: boolean
+      }
+      erasure_queue_drop: {
+        Args: { p_person: string; p_reason: string }
+        Returns: boolean
       }
       error_groups_core: {
         Args: { p_days: number; p_kind: string; p_only: string[] }
@@ -11017,6 +11758,19 @@ export type Database = {
         }[]
       }
       help_answers: { Args: { p_language: string }; Returns: Json }
+      help_letter_bad: {
+        Args: { p_question: string; p_topic: string }
+        Returns: string
+      }
+      help_letter_topic: {
+        Args: { p_question: string; p_topic: string }
+        Returns: string
+      }
+      help_page: {
+        Args: { p_country: string; p_language: string }
+        Returns: Json
+      }
+      help_step_ok: { Args: { p_step: string }; Returns: boolean }
       hook_before_user_created: { Args: { event: Json }; Returns: Json }
       impersonated_get_profile: {
         Args: { p_session: string }
@@ -11174,6 +11928,7 @@ export type Database = {
         Returns: Json
       }
       like_contains: { Args: { p: string }; Returns: string }
+      link_is_ours: { Args: { p_link: string }; Returns: boolean }
       listing_caps: {
         Args: { p_country?: string; p_listing: string }
         Returns: Json
@@ -11413,6 +12168,19 @@ export type Database = {
         Returns: {
           before: string
           claim: string
+          country: string
+          id: string
+          min_age: number
+          quoted: string
+          statement: string
+        }[]
+      }
+      minor_appeal_claim_core: {
+        Args: { p_limit: number; p_only?: string[] }
+        Returns: {
+          before: string
+          claim: string
+          country: string
           id: string
           min_age: number
           quoted: string
@@ -11461,6 +12229,18 @@ export type Database = {
         Returns: {
           before: string
           claim: string
+          country: string
+          id: string
+          min_age: number
+          own: string
+        }[]
+      }
+      minor_check_claim_core: {
+        Args: { p_limit: number; p_only?: string[] }
+        Returns: {
+          before: string
+          claim: string
+          country: string
           id: string
           min_age: number
           own: string
@@ -11483,6 +12263,9 @@ export type Database = {
         }
         Returns: string
       }
+      minor_close: { Args: never; Returns: Json }
+      minor_close_at: { Args: { p_pause: string }; Returns: string }
+      minor_close_core: { Args: { p_only?: string[] }; Returns: Json }
       minor_pause_end: {
         Args: { p_by: string; p_pause: string; p_reason: string }
         Returns: boolean
@@ -11597,6 +12380,7 @@ export type Database = {
       my_seller_tools: { Args: never; Returns: Json }
       my_shops: { Args: never; Returns: Json }
       my_standing: { Args: never; Returns: Json }
+      my_telegram: { Args: never; Returns: Json }
       my_unseen: { Args: never; Returns: Json }
       my_viewing_location: { Args: never; Returns: Json }
       name_brand_folds: { Args: never; Returns: string[] }
@@ -11638,6 +12422,10 @@ export type Database = {
       name_unaccent: { Args: { p: string }; Returns: string }
       new_public_id: { Args: never; Returns: string }
       next_language_sort: { Args: never; Returns: number }
+      notice_channel_reaches: {
+        Args: { p_channel: string; p_user: string }
+        Returns: boolean
+      }
       notice_delivery_record: {
         Args: { p_at: string; p_kind: string; p_provider_id: string }
         Returns: Json
@@ -11647,6 +12435,10 @@ export type Database = {
         Args: { p_channel: string; p_limit: number }
         Returns: Json
       }
+      notice_outbox_claim_core: {
+        Args: { p_channel: string; p_limit: number; p_only: string[] }
+        Returns: Json
+      }
       notice_outbox_record: {
         Args: {
           p_claim: string
@@ -11654,6 +12446,7 @@ export type Database = {
           p_id: string
           p_outcome: string
           p_provider_id: string
+          p_wait_seconds?: number
         }
         Returns: Json
       }
@@ -11798,6 +12591,8 @@ export type Database = {
         }
         Returns: string
       }
+      record_held: { Args: { p_id: string; p_kind: string }; Returns: boolean }
+      record_hold_turn: { Args: never; Returns: undefined }
       record_legal_notice: {
         Args: {
           p_channel: string
@@ -12302,6 +13097,16 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      site_channel_checked: {
+        Args: {
+          p_channel: string
+          p_chat: number
+          p_code: string
+          p_name: string
+        }
+        Returns: boolean
+      }
+      site_channel_target: { Args: { p_channel: string }; Returns: Json }
       sitemap_listing_count: { Args: never; Returns: number }
       sitemap_listing_page: {
         Args: { p_after: string; p_limit: number }
@@ -12387,6 +13192,22 @@ export type Database = {
         }
         Returns: Json
       }
+      telegram_bot_name: { Args: never; Returns: string }
+      telegram_chat_end: {
+        Args: { p_at: string; p_chat: number }
+        Returns: Json
+      }
+      telegram_chat_language: { Args: { p_chat: number }; Returns: string }
+      telegram_code_hash: { Args: { p_code: string }; Returns: string }
+      telegram_language: { Args: { p_user: string }; Returns: string }
+      telegram_link_drop: { Args: { p_user: string }; Returns: boolean }
+      telegram_link_start: { Args: never; Returns: Json }
+      telegram_link_take: {
+        Args: { p_chat: number; p_code: string }
+        Returns: Json
+      }
+      telegram_unlink: { Args: never; Returns: Json }
+      text_has_foreign_link: { Args: { p_text: string }; Returns: boolean }
       transition_listing: {
         Args: { p_listing_id: string; p_new_status: string }
         Returns: Json
@@ -12512,6 +13333,7 @@ export type Database = {
         }
         Returns: Json
       }
+      words_as_read: { Args: { p_text: string }; Returns: string }
     }
     Enums: {
       [_ in never]: never
