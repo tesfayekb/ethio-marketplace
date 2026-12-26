@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { describe, expect, it } from "vitest";
 
-import { panelRowAt } from "@/config/panels";
+import { PUBLIC_PAGES, panelRowAt } from "@/config/panels";
 
 import { walkFiles } from "../../../scripts/conformance/kit";
 
@@ -44,6 +44,34 @@ describe("the breadcrumbs' fixed pages (INC-1657)", () => {
       }),
     );
     expect(loose).toEqual([]);
+  });
+
+  /**
+   * INC-1756 — PRW-3: a fixed page has a name in the trail, from its panel's row or PUBLIC_PAGES
+   * (Contact and "Why ads are refused" showed "Home" alone). The rest is told apart here, with why.
+   */
+  const NAMED_ELSEWHERE = new Map([
+    ["/index", "the home page is the Home crumb itself"],
+    ["/__root", "the frame, not a page"],
+    ["/auth", "breadcrumbs.tsx names the sign-in pages (/auth)"],
+    ["/auth/callback", "under /auth"],
+    ["/auth/reset", "under /auth"],
+    ["/offline", "drawn with no connection, outside the frame's trail"],
+  ]);
+  it("PRW-3 every fixed page outside the admin has its own name in the trail (INC-1756) uf:S6c.2", () => {
+    const named = ROUTES.filter(
+      (route) => !route.includes("$") && !/^\/(?:admin|dev)(?:\/|$)/.test(route),
+    );
+    expect(named.length).toBeGreaterThanOrEqual(25);
+    const loose = named.filter(
+      (route) =>
+        panelRowAt(route) === null &&
+        !Object.hasOwn(PUBLIC_PAGES, route) &&
+        !NAMED_ELSEWHERE.has(route),
+    );
+    expect(loose).toEqual([]);
+    for (const route of [...NAMED_ELSEWHERE.keys(), ...Object.keys(PUBLIC_PAGES)])
+      if (!/^\/legal\/(?:terms|privacy)$/.test(route)) expect(ROUTES, route).toContain(route);
   });
 
   it("PRW-2 the census sees the page that failed: /my-listings/notifications is a fixed route and a row", () => {

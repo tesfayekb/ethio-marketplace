@@ -74,20 +74,17 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(en["nav.messages"]).toBe("Messages");
   });
 
-  it("PNL-6 My requests is a row of the Account panel right after Notifications, with its page; Help leads to Contact uf:S26.7", () => {
+  it("PNL-6 Help is one row of the Account panel, to Contact, and owns My requests, which has a name in the trail and no row of its own uf:S26.7", () => {
     const account = PANELS.account.items;
-    const ids = account.map((item) => item.id);
-    expect(ids.indexOf("ac-requests")).toBe(ids.indexOf("ac-notifications") + 1);
-    const requests = account.find((item) => item.id === "ac-requests");
-    expect(requests).toEqual(
-      expect.objectContaining({ labelKey: "nav.requests", path: "/account/requests" }),
-    );
-    expect(requests?.unread).toBeUndefined();
-    expect(requests?.unseen).toBeUndefined();
+    expect(account.find((item) => item.path === "/account/requests")).toBeUndefined();
     expect(en["nav.requests"]).toBe("My requests");
     expect(panelRowAt("/account/requests")?.id).toBe("ac-requests");
     expect(account.find((item) => item.id === "ac-help")).toEqual(
-      expect.objectContaining({ labelKey: "nav.help", path: "/contact" }),
+      expect.objectContaining({
+        labelKey: "nav.help",
+        path: "/contact",
+        owns: "/account/requests",
+      }),
     );
     // Contact is a public page: no panel claims it as its own row's page but Account's Help.
     expect(

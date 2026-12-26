@@ -40,7 +40,7 @@ export function PanelTabs() {
   // U0e (INC-071): activation NAVIGATES, through the one shared helper the
   // rail/drawer switcher also calls — zero divergence between the two.
   const switchPanel = useSwitchPanel();
-  const chosen = panelAt(useMenuAt().pathname, panelChoice);
+  const chosen = panelAt(useMenuAt().pathname, panelChoice, auth.isAuthenticated);
   const panels = panelsForUser(auth);
   const dotOf = usePanelDots();
 

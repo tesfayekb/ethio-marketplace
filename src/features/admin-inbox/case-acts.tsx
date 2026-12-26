@@ -1,5 +1,5 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Field } from "@/components/forms/field";
@@ -43,12 +43,23 @@ type Audience = "answer" | "note";
  * of an answer, are another letter with an id of its own (INC-1747), or the door would take them
  * for the first one and drop them.
  */
-export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
+export function CaseActs({
+  found,
+  guard,
+  children,
+}: {
+  found: CaseDetail;
+  guard: GuardFn;
+  /** Places the two parts: the box to write in, and the acts on the request itself. */
+  children: (box: ReactNode, acts: ReactNode) => ReactNode;
+}) {
   const { t, tv, language } = useI18n();
   const client = useQueryClient();
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
+  /** A refusal of an act on the request (Take it, Give, Wait for reply), said beside the acts. */
+  const [actProblem, setActProblem] = useState<string | null>(null);
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [confirmProblem, setConfirmProblem] = useState<string | null>(null);
   const [giveTo, setGiveTo] = useState("");
@@ -121,7 +132,7 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
     sending.current = false;
   };
 
-  return (
+  const acts = (
     <div data-testid="inbox-case-acts" className="min-w-0 space-y-3">
       <div className="flex min-w-0 flex-wrap items-end gap-2">
         {found.owner === null ? (
@@ -130,7 +141,7 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
             className="min-h-11"
             data-testid="inbox-case-take"
             disabled={busy}
-            onClick={() => void run(() => takeCase(found.id), setProblem)}
+            onClick={() => void run(() => takeCase(found.id), setActProblem)}
           >
             {t("admin.inbox.case.take")}
           </Button>
@@ -170,7 +181,7 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
           data-testid="inbox-case-give-go"
           disabled={busy || giveTo === ""}
           onClick={() =>
-            void run(() => assignCase(found.id, giveTo), setProblem).then((went) => {
+            void run(() => assignCase(found.id, giveTo), setActProblem).then((went) => {
               if (went) setGiveTo("");
             })
           }
@@ -185,7 +196,7 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
             data-testid="inbox-case-wait"
             disabled={busy}
             onClick={() =>
-              void run(() => setCaseState({ id: found.id, state: "waiting" }), setProblem)
+              void run(() => setCaseState({ id: found.id, state: "waiting" }), setActProblem)
             }
           >
             {t("admin.inbox.case.wait")}
@@ -205,6 +216,7 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
           {t("admin.inbox.case.close")}
         </Button>
       </div>
+      <ActionMessage tone="error" testid="inbox-case-act-problem" text={actProblem} />
       {staff.isError ? (
         <FailureNotice
           error={staff.error}
@@ -232,62 +244,6 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
           </Button>
         </div>
       )}
-      <div className="min-w-0 space-y-2" data-testid="inbox-case-box">
-        {mayAnswer ? (
-          <AudienceChoice<Audience>
-            legend={t("admin.inbox.case.write")}
-            testid="inbox-case-audience"
-            value={audience}
-            disabled={busy}
-            onChange={setAudience}
-            options={[
-              {
-                value: "answer",
-                label: t("admin.inbox.case.answer"),
-                help: t("admin.inbox.case.answerHelp"),
-              },
-              {
-                value: "note",
-                label: t("admin.inbox.case.note"),
-                help: t("admin.inbox.case.noteHelp"),
-              },
-            ]}
-          />
-        ) : null}
-        <Field
-          id={`${id}-words`}
-          field="text"
-          label={t(sends === "note" ? "admin.inbox.case.note" : "admin.inbox.case.answer")}
-          required
-          marked={false}
-          refusal={tooLong ? { field: "text", reason: "badValue:text" } : null}
-          family={{ words: { badValue: "admin.inbox.error.badText" } }}
-          refusalValues={{ max: INBOX_LIMITS.letter }}
-          testId="inbox-case-words-field"
-          refusalTestId="inbox-case-words-refusal"
-        >
-          {(control) => (
-            <Textarea
-              {...control}
-              data-testid="inbox-case-words"
-              rows={4}
-              value={words}
-              disabled={busy}
-              onChange={(event) => setWords(event.target.value)}
-            />
-          )}
-        </Field>
-        <ActionMessage tone="error" testid="inbox-case-problem" text={problem} />
-        <Button
-          type="button"
-          className="min-h-11"
-          data-testid="inbox-case-send"
-          disabled={busy || words.trim() === "" || tooLong}
-          onClick={() => void send()}
-        >
-          {t(sends === "note" ? "admin.inbox.case.sendNote" : "admin.inbox.case.sendAnswer")}
-        </Button>
-      </div>
       {confirm === null ? null : (
         <SafetyConfirm
           testid={confirm === "close" ? "inbox-case-close-confirm" : "inbox-case-address-confirm"}
@@ -325,6 +281,65 @@ export function CaseActs({ found, guard }: { found: CaseDetail; guard: GuardFn }
       )}
     </div>
   );
+  const box = (
+    <div className="min-w-0 space-y-2" data-testid="inbox-case-box">
+      {mayAnswer ? (
+        <AudienceChoice<Audience>
+          legend={t("admin.inbox.case.write")}
+          testid="inbox-case-audience"
+          value={audience}
+          disabled={busy}
+          onChange={setAudience}
+          options={[
+            {
+              value: "answer",
+              label: t("admin.inbox.case.answer"),
+              help: t("admin.inbox.case.answerHelp"),
+            },
+            {
+              value: "note",
+              label: t("admin.inbox.case.note"),
+              help: t("admin.inbox.case.noteHelp"),
+            },
+          ]}
+        />
+      ) : null}
+      <Field
+        id={`${id}-words`}
+        field="text"
+        label={t(sends === "note" ? "admin.inbox.case.note" : "admin.inbox.case.answer")}
+        required
+        marked={false}
+        refusal={tooLong ? { field: "text", reason: "badValue:text" } : null}
+        family={{ words: { badValue: "admin.inbox.error.badText" } }}
+        refusalValues={{ max: INBOX_LIMITS.letter }}
+        testId="inbox-case-words-field"
+        refusalTestId="inbox-case-words-refusal"
+      >
+        {(control) => (
+          <Textarea
+            {...control}
+            data-testid="inbox-case-words"
+            rows={4}
+            value={words}
+            disabled={busy}
+            onChange={(event) => setWords(event.target.value)}
+          />
+        )}
+      </Field>
+      <ActionMessage tone="error" testid="inbox-case-problem" text={problem} />
+      <Button
+        type="button"
+        className="min-h-11"
+        data-testid="inbox-case-send"
+        disabled={busy || words.trim() === "" || tooLong}
+        onClick={() => void send()}
+      >
+        {t(sends === "note" ? "admin.inbox.case.sendNote" : "admin.inbox.case.sendAnswer")}
+      </Button>
+    </div>
+  );
+  return children(box, acts);
 }
 
 export default CaseActs;

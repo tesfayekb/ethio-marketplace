@@ -500,7 +500,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     draw({ case: IDS.case });
     fireEvent.click(await screen.findByTestId("inbox-case-take"));
     await waitFor(() =>
-      expect(screen.getByTestId("inbox-case-problem")).toHaveTextContent(
+      expect(screen.getByTestId("inbox-case-act-problem")).toHaveTextContent(
         "Someone else has this request. Ask them, or use Give to…",
       ),
     );
@@ -511,7 +511,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     fireEvent.change(give, { target: { value: IDS.staffTwo } });
     fireEvent.click(screen.getByTestId("inbox-case-give-go"));
     await waitFor(() =>
-      expect(screen.getByTestId("inbox-case-problem")).toHaveTextContent(
+      expect(screen.getByTestId("inbox-case-act-problem")).toHaveTextContent(
         "This person can't work this desk in this country.",
       ),
     );
@@ -520,14 +520,16 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
 
     fireEvent.click(screen.getByRole("button", { name: "Wait for reply" }));
     await waitFor(() =>
-      expect(screen.getByTestId("inbox-case-problem")).toHaveTextContent("This request is closed."),
+      expect(screen.getByTestId("inbox-case-act-problem")).toHaveTextContent(
+        "This request is closed.",
+      ),
     );
     await waitFor(() => expect(callsOf("admin_case")).toHaveLength(3));
 
     state.guard.mockRejectedValueOnce(new StepUpCancelled());
     fireEvent.click(screen.getByTestId("inbox-case-take"));
     await waitFor(() => expect(screen.getByTestId("inbox-case-take")).toBeEnabled());
-    expect(screen.queryByTestId("inbox-case-problem")).toBeNull();
+    expect(screen.queryByTestId("inbox-case-act-problem")).toBeNull();
   });
 
   it("SUP-12 a closed case says who closed it, when and the note, and offers no act; a reader who may not work the desk sees the case and no act uf:A43.10", async () => {

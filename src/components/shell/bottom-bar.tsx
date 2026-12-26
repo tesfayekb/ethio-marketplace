@@ -99,7 +99,7 @@ export function BottomBar() {
   if (authLoading) return null;
 
   const signedIn = auth.isAuthenticated && !signingOut;
-  const panel = panelOf(at.pathname);
+  const panel = panelOf(at.pathname, signedIn);
   const home = feedRouteOf(at.pathname) !== null;
   const myListings = panel === "my-listings";
   const account = panel === "account";

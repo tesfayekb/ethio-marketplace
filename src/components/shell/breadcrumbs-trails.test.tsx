@@ -86,6 +86,65 @@ describe("UF-1 the breadcrumbs", () => {
       unmount();
     }
   });
+  it("BRC-7 every page of the account and every public page ends on its own name: Home › Help › My requests, Home › Account › Messages, Home › Why ads are refused (INC-1756) uf:S6c.2", () => {
+    const trails: [string, (string | null)[][]][] = [
+      [
+        "/contact",
+        [
+          ["Home", "/"],
+          ["Help", null],
+        ],
+      ],
+      [
+        "/account/requests",
+        [
+          ["Home", "/"],
+          ["Help", "/contact"],
+          ["My requests", null],
+        ],
+      ],
+      [
+        "/account/messages",
+        [
+          ["Home", "/"],
+          ["Account", "/account"],
+          ["Messages", null],
+        ],
+      ],
+      [
+        "/account/legal/3b241101",
+        [
+          ["Home", "/"],
+          ["Account", "/account"],
+          ["Legal", "/account/legal"],
+        ],
+      ],
+      [
+        "/why-refused",
+        [
+          ["Home", "/"],
+          ["Why ads are refused", null],
+        ],
+      ],
+      [
+        "/privacy",
+        [
+          ["Home", "/"],
+          ["Privacy", null],
+        ],
+      ],
+    ];
+    for (const [pathname, want] of trails) {
+      state.pathname = pathname;
+      const { unmount } = render(<Breadcrumbs />);
+      const crumbs = [...screen.getByTestId("breadcrumb-track").querySelectorAll("[data-testid]")];
+      expect(
+        crumbs.map((one) => [one.textContent, one.getAttribute("href")]),
+        pathname,
+      ).toEqual(want);
+      unmount();
+    }
+  });
   it("BRC-6 Seller settings ends on its own name and reads no ad; My settings ends on its own name after a link to the account (LS3B, INC-1658, DEC-702) uf:S23.2", () => {
     state.pathname = "/my-listings/settings";
     const seller = render(<Breadcrumbs />);

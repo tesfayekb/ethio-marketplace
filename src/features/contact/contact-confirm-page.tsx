@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 
 import { PageShell } from "@/components/layout/page-shell";
+import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
@@ -49,37 +50,39 @@ export function ContactConfirmPage({ token: fromAddress }: { token?: string }) {
   return (
     <PageShell as="main" width="narrow" data-testid="contact-confirm-page" className="space-y-4">
       <h1 className="text-xl font-semibold text-foreground">{t("contact.confirm.title")}</h1>
-      {done ? (
-        <p role="status" data-testid="contact-confirm-done" className="text-sm text-foreground">
-          {t("contact.confirm.done")}
-        </p>
-      ) : token === null ? (
-        <p data-testid="contact-confirm-none" className="text-sm text-muted-foreground">
-          {t("contact.confirm.none")}
-        </p>
-      ) : (
-        <>
-          <p className="text-sm text-muted-foreground">{t("contact.confirm.body")}</p>
-          {failure === undefined ? null : (
-            <FailureNotice
-              error={failure}
-              size="line"
-              testid="contact-confirm-failed"
-              subject={t("contact.confirm.failed")}
-              onRetry={() => void confirm()}
-            />
-          )}
-          <Button
-            type="button"
-            size="touch"
-            data-testid="contact-confirm-go"
-            disabled={sending}
-            onClick={() => void confirm()}
-          >
-            {t(sending ? "contact.confirm.sending" : "contact.confirm.go")}
-          </Button>
-        </>
-      )}
+      <Section className="space-y-4">
+        {done ? (
+          <p role="status" data-testid="contact-confirm-done" className="text-sm text-foreground">
+            {t("contact.confirm.done")}
+          </p>
+        ) : token === null ? (
+          <p data-testid="contact-confirm-none" className="text-sm text-muted-foreground">
+            {t("contact.confirm.none")}
+          </p>
+        ) : (
+          <>
+            <p className="text-sm text-muted-foreground">{t("contact.confirm.body")}</p>
+            {failure === undefined ? null : (
+              <FailureNotice
+                error={failure}
+                size="line"
+                testid="contact-confirm-failed"
+                subject={t("contact.confirm.failed")}
+                onRetry={() => void confirm()}
+              />
+            )}
+            <Button
+              type="button"
+              size="touch"
+              data-testid="contact-confirm-go"
+              disabled={sending}
+              onClick={() => void confirm()}
+            >
+              {t(sending ? "contact.confirm.sending" : "contact.confirm.go")}
+            </Button>
+          </>
+        )}
+      </Section>
     </PageShell>
   );
 }

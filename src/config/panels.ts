@@ -14,7 +14,6 @@ import {
   Home,
   KeyRound,
   LayoutDashboard,
-  LifeBuoy,
   ListChecks,
   MapPin,
   MessageSquare,
@@ -33,6 +32,7 @@ import {
   Wrench,
 } from "lucide-react";
 
+import type { MessageKey } from "@/i18n";
 import type { LucideIcon } from "lucide-react";
 
 import type { NavItem, Panel, PanelAuthContext, PanelId } from "./panels.types";
@@ -136,8 +136,6 @@ export const PANELS: Record<PanelId, Panel> = {
         path: "/account/notifications",
         unseen: "account",
       },
-      // lovable-lx2 part 2b — the person's own requests to the staff, after Notifications.
-      { id: "ac-requests", labelKey: "nav.requests", icon: LifeBuoy, path: "/account/requests" },
       { id: "ac-addresses", labelKey: "nav.addresses", icon: MapPin },
       { id: "ac-profile", labelKey: "nav.profile", icon: CircleUser },
       // P1-f already owns this surface — link to it, never rebuild it.
@@ -151,8 +149,14 @@ export const PANELS: Record<PanelId, Panel> = {
         hash: "security",
       },
       { id: "ac-settings", labelKey: "settings.navLabel", icon: Settings, path: "/settings" },
-      // lovable-lx2 part 2b — Help leads to Contact: the common questions, then the form.
-      { id: "ac-help", labelKey: "nav.help", icon: HelpCircle, path: "/contact" },
+      // INC-1756 — Help is one row with two tabs: Get help (/contact) and My requests.
+      {
+        id: "ac-help",
+        labelKey: "nav.help",
+        icon: HelpCircle,
+        path: "/contact",
+        owns: "/account/requests",
+      },
     ],
   },
   admin: {
@@ -179,7 +183,25 @@ export const PANELS: Record<PanelId, Panel> = {
  */
 const OFF_MENU_PAGES: readonly NavItem[] = [
   { id: "ml-shop", labelKey: "nav.shop", path: "/my-listings/shop" },
+  { id: "ac-requests", labelKey: "nav.requests", path: "/account/requests" },
+  { id: "ac-legal", labelKey: "footer.sectionLegal", path: "/account/legal" },
 ];
+
+/**
+ * INC-1756 — THE PUBLIC PAGES' NAMES IN THE TRAIL: a page of no panel is Home › its own name. A
+ * fixed route with no name here and no panel row fails PRW-3 (breadcrumbs-fixed-pages.census.test.ts).
+ */
+export const PUBLIC_PAGES: Readonly<Record<string, MessageKey>> = {
+  "/contact": "nav.help",
+  "/contact/confirm": "nav.help",
+  "/why-refused": "footer.whyRefused",
+  "/terms": "footer.terms",
+  "/privacy": "footer.privacy",
+  "/legal/terms": "footer.terms",
+  "/legal/privacy": "footer.privacy",
+  "/legal/accept": "footer.sectionLegal",
+  "/legal/publishing": "footer.sectionLegal",
+};
 
 /**
  * INC-1657 — the row of a panel's own page at this address, or null. A panel row with a path is a

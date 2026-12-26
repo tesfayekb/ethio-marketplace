@@ -475,7 +475,8 @@ S26.3 | - | A place is missing: a country from the site's markets `contact-count
 S26.4 | - | Sent `contact-sent`: "Your request was sent. We answer in My requests." with Open my requests to /account/requests, in the form's place
 S26.5 | - | Write to us, signed out: the subject, the message and Your e-mail address `contact-email`, to POST /api/public/contact in the page's language; `sent`: `contact-mail-sent` "We sent a link to {email}. Open it, so that we can answer you."; `notSent`: the words stay in the box with "We kept your message, but the link could not be sent. Try again." and Try again, the same client id; the line `contact-have-account` with Sign in
 S26.6 | - | Each refusal with the words kept: a box's own (the subject, the address, the place, a message over 4,000 characters) before any call, with the box marked; the door's bad value mended in the box; the spent dial saying when; any other failure with Try again under the same client id, a changed letter under its own; a double tap sends once
-S26.7 | - | The ways to the page: the footer's Contact `footer-contact` and the Account panel's Help row `ac-help`, both to /contact; My requests `ac-requests` right after Notifications
+S26.7 | - | The ways to the page: the footer's Contact `footer-contact` and the Account panel's one Help row `ac-help`, both to /contact; Help owns My requests (/account/requests), which has no row of its own
+S26.8 | - | Signed in, Help's two tabs `help-tabs`: Get help `help-tab-help` (/contact) and My requests `help-tab-requests`, the open one marked; a visitor sees no tabs
 
 screen S27 | /contact/confirm | Screen 27 — the page a confirmation link opens: `src/routes/contact_.confirm.tsx` (not indexed, `?token=`) → contact/contact-confirm-page.tsx (lovable-lx2 part 2b, INC-1734)
 S27.1 | - | Opening the page changes nothing: no call; the token is read once, kept in the page's state and taken out of the address bar; the page carries no link of its own

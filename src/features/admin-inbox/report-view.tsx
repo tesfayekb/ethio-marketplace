@@ -1,6 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
+import { Section } from "@/components/layout/section";
+import { SplitLayout } from "@/components/layout/split-layout";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -127,148 +129,167 @@ function ReportBody({ found, guard }: { found: ReportDetail; guard: GuardFn }) {
       <h2 className="min-w-0 break-words text-lg font-semibold" data-testid="inbox-report-kind">
         <CodeWord code={found.kind} words={REPORT_KIND_WORDS} />
       </h2>
-      <dl className="min-w-0 space-y-1" data-testid="inbox-report-facts">
-        <Fact name={t("admin.inbox.case.person")}>
-          <PersonLink
-            id={found.person}
-            name={found.personName}
-            mayOpen={mayOpenPerson}
-            testid="inbox-report-person"
-          />
-        </Fact>
-        {found.standing === null ? null : (
-          <Fact name={t("admin.inbox.reports.standing")}>
-            <TrackLine track="posting" state={found.standing.posting} />
-            <TrackLine track="messaging" state={found.standing.messaging} />
-            {found.standing.frozen ? (
-              <span className="block font-medium" data-testid="inbox-report-frozen">
-                {t("admin.inbox.decisions.word.freeze")}
-              </span>
-            ) : null}
-          </Fact>
-        )}
-        <Fact name={t("admin.inbox.reports.col.state")}>
-          <CodeWord code={found.state} words={REPORT_STATE_WORDS} />
-        </Fact>
-        <Fact name={t("admin.inbox.support.col.due")}>
-          <DueTime at={found.dueAt} waiting={!closed} />
-        </Fact>
-        {found.reason === null ? null : (
-          <Fact name={t("admin.inbox.reports.col.reason")}>
-            <ReasonWord code={found.reason} />
-          </Fact>
-        )}
-        {found.strike === null ? null : (
-          <Fact name={t("admin.inbox.reports.breach")}>
-            <span data-testid="inbox-report-strike">
-              <ReasonWord code={found.strike.code} />
-              {" · "}
-              <span className="tabular-nums">
-                {formatDate("dayTime", found.strike.at, language)}
-              </span>
-            </span>
-          </Fact>
-        )}
-        {found.note === null ? null : (
-          <Fact name={t("admin.inbox.reports.note")}>
-            <span data-testid="inbox-report-note" className="whitespace-pre-wrap">
-              {found.note}
-            </span>
-          </Fact>
-        )}
-        {found.conversation === null ? null : (
-          <Fact name={t("admin.inbox.reports.place")}>
-            <span className="block">
-              {found.seq === null
-                ? t("admin.inbox.reports.placeConversation")
-                : tv("admin.inbox.reports.placeMessage", { number: found.seq })}
-            </span>
-            {mayRead ? (
-              <Link
-                to="/admin/inbox/conversations"
-                search={{ c: found.conversation, case: found.id }}
-                data-testid="inbox-report-open-conversation"
-                className="inline-flex min-h-11 items-center text-primary underline"
-              >
-                {t("admin.inbox.reports.openConversation")}
-              </Link>
-            ) : null}
-          </Fact>
-        )}
-      </dl>
-      {found.check?.ai == null ? null : <AiBlock ai={found.check.ai} testid="inbox-report-ai" />}
-      {found.pause === null ? null : (
-        <div data-testid="inbox-report-pause" className="min-w-0 space-y-1 text-sm">
-          <p className="font-medium">
-            {tv("admin.inbox.reports.pause", {
-              by: t(
-                found.pause.by === "ai"
-                  ? "admin.inbox.reports.byAi"
-                  : "admin.inbox.reports.byPerson",
-              ),
-              date: formatDate("dayTime", found.pause.at, language),
-            })}
-          </p>
-          {found.pause.quote === null ? null : (
-            <p className="min-w-0 break-words">
-              <q>{found.pause.quote}</q>
-            </p>
-          )}
-          {found.pause.endedAt === null ? null : (
-            <p>
-              {tv("admin.inbox.reports.pauseEnded", {
-                date: formatDate("dayTime", found.pause.endedAt, language),
-              })}
-            </p>
-          )}
-        </div>
-      )}
-      {found.appeals.length === 0 ? null : (
-        <ol data-testid="inbox-report-appeals" className="min-w-0 space-y-2">
-          {found.appeals.map((appeal) => (
-            <li key={appeal.level} className="min-w-0 space-y-1 rounded-md bg-card p-3 shadow-xs">
-              <p className="text-sm font-medium">
-                {tv("admin.inbox.reports.appealOf", {
-                  number: appeal.level,
-                  date: formatDate("dayTime", appeal.at, language),
-                })}
-              </p>
-              {appeal.statement === null ? null : (
-                <p className="min-w-0 whitespace-pre-wrap break-words text-sm">
-                  {appeal.statement}
+      <SplitLayout
+        main={
+          <Section className="space-y-4">
+            {found.check?.ai == null ? null : (
+              <AiBlock ai={found.check.ai} testid="inbox-report-ai" />
+            )}
+            {found.pause === null ? null : (
+              <div data-testid="inbox-report-pause" className="min-w-0 space-y-1 text-sm">
+                <p className="font-medium">
+                  {tv("admin.inbox.reports.pause", {
+                    by: t(
+                      found.pause.by === "ai"
+                        ? "admin.inbox.reports.byAi"
+                        : "admin.inbox.reports.byPerson",
+                    ),
+                    date: formatDate("dayTime", found.pause.at, language),
+                  })}
                 </p>
-              )}
-              {appeal.ai === null ? null : (
-                <AiBlock ai={appeal.ai} testid={`inbox-report-appeal-ai-${appeal.level}`} />
-              )}
-              {appeal.decidedReason === null ? null : (
-                <p className="min-w-0 break-words text-sm">{appeal.decidedReason}</p>
-              )}
-            </li>
-          ))}
-        </ol>
-      )}
-      {closed ? (
-        <div data-testid="inbox-report-closed" className="min-w-0 space-y-1 text-sm">
-          <p className="font-medium">
-            {t("admin.inbox.reports.decision")}:{" "}
-            <CodeWord code={found.decision ?? found.outcome} words={REPORT_DECISION_WORDS} />
-          </p>
-          {found.closedNote === null ? null : (
-            <p className="min-w-0 whitespace-pre-wrap break-words">{found.closedNote}</p>
-          )}
-          <p className="text-muted-foreground">
-            {[
-              found.closedByName,
-              found.closedAt === null ? null : formatDate("dayTime", found.closedAt, language),
-            ]
-              .filter((part): part is string => part !== null)
-              .join(" · ")}
-          </p>
-        </div>
-      ) : mayDecide ? (
-        <ReportDecide found={found} guard={guard} />
-      ) : null}
+                {found.pause.quote === null ? null : (
+                  <p className="min-w-0 break-words">
+                    <q>{found.pause.quote}</q>
+                  </p>
+                )}
+                {found.pause.endedAt === null ? null : (
+                  <p>
+                    {tv("admin.inbox.reports.pauseEnded", {
+                      date: formatDate("dayTime", found.pause.endedAt, language),
+                    })}
+                  </p>
+                )}
+              </div>
+            )}
+            {found.appeals.length === 0 ? null : (
+              <ol data-testid="inbox-report-appeals" className="min-w-0 space-y-2">
+                {found.appeals.map((appeal) => (
+                  <li
+                    key={appeal.level}
+                    className="min-w-0 space-y-1 rounded-md border border-border p-3"
+                  >
+                    <p className="text-sm font-medium">
+                      {tv("admin.inbox.reports.appealOf", {
+                        number: appeal.level,
+                        date: formatDate("dayTime", appeal.at, language),
+                      })}
+                    </p>
+                    {appeal.statement === null ? null : (
+                      <p className="min-w-0 whitespace-pre-wrap break-words text-sm">
+                        {appeal.statement}
+                      </p>
+                    )}
+                    {appeal.ai === null ? null : (
+                      <AiBlock ai={appeal.ai} testid={`inbox-report-appeal-ai-${appeal.level}`} />
+                    )}
+                    {appeal.decidedReason === null ? null : (
+                      <p className="min-w-0 break-words text-sm">{appeal.decidedReason}</p>
+                    )}
+                  </li>
+                ))}
+              </ol>
+            )}
+            {closed ? (
+              <div data-testid="inbox-report-closed" className="min-w-0 space-y-1 text-sm">
+                <p className="font-medium">
+                  {t("admin.inbox.reports.decision")}:{" "}
+                  <CodeWord code={found.decision ?? found.outcome} words={REPORT_DECISION_WORDS} />
+                </p>
+                {found.closedNote === null ? null : (
+                  <p className="min-w-0 whitespace-pre-wrap break-words">{found.closedNote}</p>
+                )}
+                <p className="text-muted-foreground">
+                  {[
+                    found.closedByName,
+                    found.closedAt === null
+                      ? null
+                      : formatDate("dayTime", found.closedAt, language),
+                  ]
+                    .filter((part): part is string => part !== null)
+                    .join(" · ")}
+                </p>
+              </div>
+            ) : mayDecide ? (
+              <ReportDecide found={found} guard={guard} />
+            ) : null}
+          </Section>
+        }
+        aside={
+          <Section title={t("admin.inbox.reports.facts")}>
+            <div className="mt-3">
+              <dl className="min-w-0 space-y-1" data-testid="inbox-report-facts">
+                <Fact name={t("admin.inbox.case.person")}>
+                  <PersonLink
+                    id={found.person}
+                    name={found.personName}
+                    mayOpen={mayOpenPerson}
+                    testid="inbox-report-person"
+                  />
+                </Fact>
+                {found.standing === null ? null : (
+                  <Fact name={t("admin.inbox.reports.standing")}>
+                    <TrackLine track="posting" state={found.standing.posting} />
+                    <TrackLine track="messaging" state={found.standing.messaging} />
+                    {found.standing.frozen ? (
+                      <span className="block font-medium" data-testid="inbox-report-frozen">
+                        {t("admin.inbox.decisions.word.freeze")}
+                      </span>
+                    ) : null}
+                  </Fact>
+                )}
+                <Fact name={t("admin.inbox.reports.col.state")}>
+                  <CodeWord code={found.state} words={REPORT_STATE_WORDS} />
+                </Fact>
+                <Fact name={t("admin.inbox.support.col.due")}>
+                  <DueTime at={found.dueAt} waiting={!closed} />
+                </Fact>
+                {found.reason === null ? null : (
+                  <Fact name={t("admin.inbox.reports.col.reason")}>
+                    <ReasonWord code={found.reason} />
+                  </Fact>
+                )}
+                {found.strike === null ? null : (
+                  <Fact name={t("admin.inbox.reports.breach")}>
+                    <span data-testid="inbox-report-strike">
+                      <ReasonWord code={found.strike.code} />
+                      {" · "}
+                      <span className="tabular-nums">
+                        {formatDate("dayTime", found.strike.at, language)}
+                      </span>
+                    </span>
+                  </Fact>
+                )}
+                {found.note === null ? null : (
+                  <Fact name={t("admin.inbox.reports.note")}>
+                    <span data-testid="inbox-report-note" className="whitespace-pre-wrap">
+                      {found.note}
+                    </span>
+                  </Fact>
+                )}
+                {found.conversation === null ? null : (
+                  <Fact name={t("admin.inbox.reports.place")}>
+                    <span className="block">
+                      {found.seq === null
+                        ? t("admin.inbox.reports.placeConversation")
+                        : tv("admin.inbox.reports.placeMessage", { number: found.seq })}
+                    </span>
+                    {mayRead ? (
+                      <Link
+                        to="/admin/inbox/conversations"
+                        search={{ c: found.conversation, case: found.id }}
+                        data-testid="inbox-report-open-conversation"
+                        className="inline-flex min-h-11 items-center text-primary underline"
+                      >
+                        {t("admin.inbox.reports.openConversation")}
+                      </Link>
+                    ) : null}
+                  </Fact>
+                )}
+              </dl>
+            </div>
+          </Section>
+        }
+      />
     </>
   );
 }

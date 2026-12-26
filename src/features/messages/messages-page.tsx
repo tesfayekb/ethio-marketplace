@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from "react"
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { UNSEEN_NOTICES_KEY } from "@/features/notices/notice-keys";
@@ -138,9 +139,9 @@ export function MessagesPage({
     <PageShell as="main" width="wide" data-testid={panel.testid}>
       <PageHeader title={t("nav.messages")} guide={guide} />
       {views}
-      <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:gap-6">
-        <section
-          data-testid="messages-inbox"
+      <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-start md:gap-6">
+        <Section
+          testid="messages-inbox"
           aria-label={t("nav.messages")}
           className={cn("min-w-0", open && "hidden md:block")}
         >
@@ -193,9 +194,9 @@ export function MessagesPage({
               }
             />
           )}
-        </section>
-        <section
-          data-testid="messages-conversation"
+        </Section>
+        <Section
+          testid="messages-conversation"
           className={cn("min-w-0", !open && "hidden md:block")}
         >
           {conversation === null ? (
@@ -225,7 +226,7 @@ export function MessagesPage({
               />
             </>
           )}
-        </section>
+        </Section>
       </div>
     </PageShell>
   );

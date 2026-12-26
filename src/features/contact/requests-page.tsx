@@ -3,11 +3,13 @@ import { useState } from "react";
 
 import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
+import { Section } from "@/components/layout/section";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
+import { HelpTabs } from "./help-tabs";
 import { REQUEST_LIST_KEY, readMyCases } from "./contact-service";
 import { RequestList } from "./request-list";
 import { RequestView } from "./request-view";
@@ -32,12 +34,15 @@ export function RequestsPage({ request }: { request: string | null }) {
   return (
     <PageShell as="main" width="wide" data-testid="account-requests-page">
       <PageHeader
-        title={t("nav.requests")}
+        title={t("nav.help")}
         guide={<PageGuide spec={GUIDE} title={t("nav.requests")} parts={GUIDE_PARTS} />}
       />
-      <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:gap-6">
-        <section
-          data-testid="requests-list"
+      <div className="mt-4">
+        <HelpTabs active="requests" />
+      </div>
+      <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-start md:gap-6">
+        <Section
+          testid="requests-list"
           aria-label={t("nav.requests")}
           className={cn("min-w-0", open && "hidden md:block")}
         >
@@ -51,8 +56,8 @@ export function RequestsPage({ request }: { request: string | null }) {
             moreLoading={list.moreLoading}
             current={request}
           />
-        </section>
-        <section data-testid="requests-one" className={cn("min-w-0", !open && "hidden md:block")}>
+        </Section>
+        <Section testid="requests-one" className={cn("min-w-0", !open && "hidden md:block")}>
           {request === null ? (
             list.read && list.items.length === 0 ? null : (
               <p data-testid="requests-pick" className="text-sm text-muted-foreground">
@@ -79,7 +84,7 @@ export function RequestsPage({ request }: { request: string | null }) {
               />
             </>
           )}
-        </section>
+        </Section>
       </div>
     </PageShell>
   );
