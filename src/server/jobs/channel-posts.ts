@@ -84,12 +84,13 @@ export type ChannelContext = {
   check: (channel: string) => Promise<"refused" | "stands">;
 };
 
-type Decision = {
-  record: PostRecord;
-  /** No more calls for this channel, or for any, in this run. */
-  stop?: "channel" | "job";
-  why?: "not_configured" | "not_authorised";
-};
+type Decision = { record: PostRecord } & (
+  | /** No more calls for this channel in this run. */ { stop?: "channel" }
+  | /** No more calls at all in this run, and why. */ {
+      stop: "job";
+      why: "not_configured" | "not_authorised";
+    }
+);
 
 const release = (waitSeconds?: number): PostRecord => ({
   outcome: "release",
@@ -237,9 +238,11 @@ export async function channelPostsWork(
 
       if (decision.stop === "channel") stopped.add(row.channel_id);
       if (decision.stop === "job") {
-        const why = decision.why ?? "not_authorised";
-        run.log(`[${JOB}] ${why}`);
-        ended = { outcome: why === "not_configured" ? "ok" : "failed", reason: why };
+        run.log(`[${JOB}] ${decision.why}`);
+        ended = {
+          outcome: decision.why === "not_configured" ? "ok" : "failed",
+          reason: decision.why,
+        };
       }
     }
   } catch (error) {

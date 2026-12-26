@@ -163,6 +163,9 @@ export function composePost(
     doc.place === null
       ? null
       : entityName("location", doc.place, { lang: said.language, map: names });
+  const see = ownValue(said.words, "mail.channel.see");
+  // A post with a nameless button is never sent: the run fails and gives its rows back.
+  if (see === undefined) throw new Error("channel-posts: no word mail.channel.see");
   return {
     text: lines(said, [
       doc.sold ? ownValue(said.words, "mail.channel.sold") : null,
@@ -171,7 +174,7 @@ export function composePost(
       place,
     ]),
     button: {
-      label: ownValue(said.words, "mail.channel.see") ?? "",
+      label: see,
       url: listingUrl(origin, doc.title, doc.publicId),
     },
   };
