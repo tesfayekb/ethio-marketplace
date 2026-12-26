@@ -17,8 +17,11 @@ unknownReach | a value from a short list the caller sent, not a row it named
 aliasTaken | a conflict with another row: the caller changes its value
 duplicateCategory | a conflict with another row: the caller changes its value
 duplicateKey | a conflict with another row: the caller changes its value
+foldChain | a conflict with another row: the caller changes its value
 labelTaken | a conflict with another row: the caller changes its value
+numbersCross | a conflict with another row: the caller changes its value
 overlappingWindow | a conflict with another row: the caller changes its value
+pairExists | a conflict with another row: the caller changes its value
 priceBasisDuplicate | a conflict with another row: the caller changes its value
 slugTaken | a conflict with another row: the caller changes its value
 termExists | a conflict with another row: the caller changes its value
@@ -190,3 +193,6 @@ reportingPaused | a rule over the caller's own earlier reports: the caller waits
 shopClosed | a rule over the rows related to the one named: the shop answers nobody while it is closed
 shopSuspended | a rule over the rows related to the one named: the shop is not the owner's to open
 twoStepRequired | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+languageNotReady | the language takes no translated ads yet: the caller chooses another, or readies it on its own page
+oneWord | a name of more than one word, which no search would meet: the caller changes it
+sameWord | the two names already read alike: the caller changes one

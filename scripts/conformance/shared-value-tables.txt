@@ -19,6 +19,6 @@ screening_dials | read, not shared | its statement-level trigger only refuses TR
 messages | read, not shared | its statement-level trigger (messages_verdicts_gone) only deletes the verdicts of the messages the statement deleted: a scratch row's delete moves no value a real row carries (cursor-stage3-x1)
 listing_questions | read, not shared | its statement-level trigger (listing_questions_verdicts_gone) only deletes the verdicts of the questions the statement deleted, as messages (cursor-stage3-x1)
 listing_photos | read, not shared | its statement-level triggers (listing_facets_on_photo_*) rewrite the facet rows of the written photos' own ads only (cursor-s5-a)
-search_folds | read, not shared | written by migration alone, never by a test; its trigger raises the rules' version, which rebuilds the finder
+search_folds | read, not shared | written by a migration or by admin_search_fold_set, never by a test; its trigger raises the rules' version, which rebuilds the finder
 search_affixes | read, not shared | written by migration alone, never by a test; its trigger raises the rules' version, which rebuilds the finder
 search_roman | read, not shared | written by migration alone, never by a test; its trigger raises the rules' version, which rebuilds the finder

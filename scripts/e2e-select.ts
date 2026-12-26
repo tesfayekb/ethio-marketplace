@@ -418,6 +418,7 @@ export const AREAS: Area[] = [
       "e2e/find-bar.spec.ts",
       "e2e/exchange-rates.spec.ts",
       "e2e/search.spec.ts",
+      "e2e/search-rules.spec.ts",
       "e2e/shell.spec.ts",
       "e2e/breadcrumbs.spec.ts",
       "e2e/post-wizard-pricing.spec.ts",
