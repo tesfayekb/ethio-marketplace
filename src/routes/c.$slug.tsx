@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { pageHead, searchRobots } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Suspense } from "react";
@@ -12,12 +12,13 @@ import { FeedFallback } from "@/components/marketplace/feed-fallback";
  * slug from here, so they can never disagree again.
  */
 export const Route = createFileRoute("/c/$slug")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       ...pageHead("head.site.pattern.title", "head.category.description", "head.category.title")
         .meta,
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...searchRobots(match.search),
     ],
   }),
   // INC-1749 — the one page that stays while its address changes: the list is the same list over

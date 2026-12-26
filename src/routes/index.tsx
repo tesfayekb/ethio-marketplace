@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { pageHead, searchRobots } from "@/lib/page-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { Suspense } from "react";
@@ -7,11 +7,12 @@ import { Feed } from "@/components/marketplace/feed";
 import { FeedFallback } from "@/components/marketplace/feed-fallback";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
+  head: ({ match }) => ({
     meta: [
       ...pageHead("head.home.title", "head.home.description").meta,
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      ...searchRobots(match.search),
     ],
   }),
   component: Index,

@@ -12,6 +12,7 @@ import { afterEach, beforeAll, describe, expect, it } from "vitest";
 
 import {
   activeCount,
+  asks,
   addressWithFind,
   holdsFind,
   mergeFind,
@@ -204,6 +205,10 @@ describe("the find's address (L5A2)", () => {
   it("FADR-3 what narrows a list, the find without its filters, and the find without its last filter in the chips' order", () => {
     expect(narrows(EMPTY_FIND)).toBe(false);
     expect(narrows({ ...EMPTY_FIND, sort: "new", here: true, q: "corolla" })).toBe(false);
+    // L5B — the words of a search ask a question of the buyer's own, though they are no filter.
+    expect(asks({ ...EMPTY_FIND, q: "corolla" })).toBe(true);
+    expect(asks({ ...EMPTY_FIND, photos: true })).toBe(true);
+    expect(asks({ ...EMPTY_FIND, sort: "new", here: true })).toBe(false);
     expect(narrows({ ...EMPTY_FIND, photos: true })).toBe(true);
     expect(narrows({ ...EMPTY_FIND, price: { max: 5, currency: "XTS" } })).toBe(true);
     expect(narrows({ ...EMPTY_FIND, filters: FULL.filters })).toBe(true);

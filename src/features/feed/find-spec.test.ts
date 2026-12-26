@@ -8,7 +8,6 @@ import {
   FIND_NAMES,
   FIND_PERIODS,
   FIND_SORTS,
-  findFeedQuery,
   findQuery,
   findSearch,
   isPlain,
@@ -318,14 +317,14 @@ describe("a find and its address (L5A1)", () => {
     expect(findSearch({ ...EMPTY_FIND, filters: wide })).toEqual({});
   });
 
-  it("FSPEC-9 what a list's readers send is the find without its words; a find of words alone sends nothing", () => {
-    expect(findFeedQuery(EMPTY_FIND)).toBe("");
-    expect(findFeedQuery({ ...EMPTY_FIND, q: "corolla" })).toBe("");
-    expect(findFeedQuery({ ...EMPTY_FIND, q: "corolla", sort: "new", here: true })).toBe(
-      "sort=new&here=1",
+  it("FSPEC-9 what a list's readers send is the find's own address, its words among it (L5B); a plain find sends nothing", () => {
+    expect(findQuery(EMPTY_FIND)).toBe("");
+    expect(findQuery({ ...EMPTY_FIND, q: "corolla" })).toBe("q=corolla");
+    expect(findQuery({ ...EMPTY_FIND, q: "corolla", sort: "new", here: true })).toBe(
+      "q=corolla&sort=new&here=1",
     );
     expect(
-      findFeedQuery({
+      findQuery({
         ...EMPTY_FIND,
         photos: true,
         price: { max: 500, currency: "USD", period: "month" },

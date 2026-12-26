@@ -386,6 +386,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "footer.privacy": "ግላዊነት",
   "footer.rights": "መብቱ በሙሉ የተጠበቀ ነው።",
   "feed.headingIn": "የ{location} ማስታወቂያዎች",
+  "search.heading": "ለ“{words}” የተገኙ",
   "feed.loading": "ማስታወቂያዎች በመጫን ላይ…",
   "feed.emptyTitle": "በአካባቢዎ እስካሁን ምንም የለም",
   "feed.errorTitle": "ማስታወቂያዎችን መጫን አልቻልንም",

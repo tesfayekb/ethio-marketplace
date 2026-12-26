@@ -1,6 +1,12 @@
 import { useEffect, useState } from "react";
 
-import { callRoute, routeFailure } from "@/lib/route-client";
+import {
+  findLeaves,
+  FINDER_MAX,
+  FINDER_MIN,
+  type FinderHit,
+  type FinderMatch,
+} from "@/features/categories/find-leaves";
 import type { EntityBundle } from "@/i18n/entity";
 import { catalogWords, useI18n, type CatalogTokens } from "@/i18n";
 
@@ -21,55 +27,14 @@ import { readPostingSchema, type PostingSchema } from "./posting-service";
  * the step can say it is showing name matches only (F4).
  */
 
-export const FINDER_MIN = 2;
+export type { FinderMatch };
 export const FINDER_DEBOUNCE_MS = 250;
-
-export interface FinderMatch {
-  key: string;
-  value: string;
-}
-
-export interface FinderHit {
-  leafId: string;
-  matches: FinderMatch[];
-}
 
 export type FinderState =
   | { state: "idle" }
   | { state: "waiting"; term: string }
   | { state: "ready"; term: string; hits: FinderHit[] }
   | { state: "failed"; term: string };
-
-function shapeMatches(raw: unknown): FinderMatch[] {
-  if (!Array.isArray(raw)) return [];
-  const out: FinderMatch[] = [];
-  for (const entry of raw) {
-    if (entry === null || typeof entry !== "object") continue;
-    const row = entry as Record<string, unknown>;
-    if (typeof row["key"] === "string" && typeof row["value"] === "string") {
-      out.push({ key: row["key"], value: row["value"] });
-    }
-  }
-  return out;
-}
-
-export async function findLeaves(
-  term: string,
-  lang: string,
-  signal: AbortSignal,
-): Promise<FinderHit[]> {
-  const params = new URLSearchParams({ q: term, lang });
-  const answer = await callRoute(`/api/catalog/find?${params.toString()}`, {
-    auth: "none",
-    signal,
-  });
-  if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(answer);
-  const body = (answer.payload ?? {}) as { results?: unknown };
-  const rows = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
-  return rows
-    .filter((row) => typeof row["leaf_id"] === "string")
-    .map((row) => ({ leafId: row["leaf_id"] as string, matches: shapeMatches(row["matches"]) }));
-}
 
 /**
  * S3 / INC-362 — THE FINDER HAS NOT ANSWERED FOR THIS TERM YET. True while a
@@ -79,7 +44,7 @@ export async function findLeaves(
  */
 export function finderPending(answer: FinderState, term: string): boolean {
   const needle = term.trim();
-  if (needle.length < FINDER_MIN || needle.length > 64) return false;
+  if (needle.length < FINDER_MIN || needle.length > FINDER_MAX) return false;
   if (answer.state === "ready" || answer.state === "failed") return answer.term !== needle;
   return true;
 }
@@ -89,7 +54,7 @@ export function useCatalogFinder(term: string, lang: string): FinderState {
   const [answer, setAnswer] = useState<FinderState>({ state: "idle" });
   const needle = term.trim();
   useEffect(() => {
-    if (needle.length < FINDER_MIN || needle.length > 64) {
+    if (needle.length < FINDER_MIN || needle.length > FINDER_MAX) {
       setAnswer({ state: "idle" });
       return;
     }

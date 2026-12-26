@@ -107,6 +107,7 @@ function Bar({
       failure={null}
       isLoading={false}
       noneHere={false}
+      searched={null}
     />
   );
 }
