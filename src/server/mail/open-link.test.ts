@@ -77,4 +77,20 @@ describe("where a mail opens (Stage 3 a2)", () => {
     expect(openHref("", "listing.held", {}, "member")).toBeNull();
     expect(stringFacts({ a: "x", b: 5, c: null, d: { e: "f" }, g: ["h"] })).toEqual({ a: "x" });
   });
+
+  it("MSD-8e a notice with no link leads to its place, with the place's own search", () => {
+    const id = "00000000-0000-4000-8000-0000000000c2";
+    for (const [event, facts, path] of [
+      ["messages.received_buying", { conversation: id }, `/account/messages?c=${id}`],
+      ["messages.received_shop", { shop: id }, `/my-listings/messages?shop=${id}`],
+      ["cases.answered", { case: id }, `/account/requests?r=${id}`],
+      ["cases.answered", {}, "/account/requests"],
+      ["questions.to_answer", {}, "/my-listings/messages?view=questions"],
+      ["questions.published", { listing: "abcdefgh23" }, "/l/abcdefgh23"],
+      ["standing.paused", {}, "/account"],
+      ["shop.strike", {}, "/my-listings/shop"],
+    ] as const) {
+      expect(openPath(event, facts, "member"), event).toBe(path);
+    }
+  });
 });

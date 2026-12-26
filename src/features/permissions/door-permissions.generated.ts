@@ -326,6 +326,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/public/contact/confirm": { GET: null, POST: null },
   "/api/public/jobs/$job": { POST: null },
   "/api/public/mail-events": { POST: null },
+  "/api/public/telegram": { POST: null },
   "/api/public/unsubscribe": { GET: null, POST: null },
   "/api/rates": { GET: null },
   "/api/search": { GET: null },

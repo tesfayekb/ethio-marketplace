@@ -125,6 +125,7 @@ import { Route as ApiMediaPhotoLinksRouteImport } from './routes/api/media/photo
 import { Route as ApiMessagesSendRouteImport } from './routes/api/messages/send'
 import { Route as ApiPublicContactRouteImport } from './routes/api/public/contact'
 import { Route as ApiPublicMailEventsRouteImport } from './routes/api/public/mail-events'
+import { Route as ApiPublicTelegramRouteImport } from './routes/api/public/telegram'
 import { Route as ApiPublicUnsubscribeRouteImport } from './routes/api/public/unsubscribe'
 import { Route as ApiUploadPhotoRouteImport } from './routes/api/upload/photo'
 import { Route as LIdPhotoDotjpgRouteImport } from './routes/l.$id.photo[.]jpg'
@@ -726,6 +727,11 @@ const ApiPublicMailEventsRoute = ApiPublicMailEventsRouteImport.update({
   path: '/api/public/mail-events',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiPublicTelegramRoute = ApiPublicTelegramRouteImport.update({
+  id: '/api/public/telegram',
+  path: '/api/public/telegram',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicUnsubscribeRoute = ApiPublicUnsubscribeRouteImport.update({
   id: '/api/public/unsubscribe',
   path: '/api/public/unsubscribe',
@@ -947,6 +953,7 @@ export interface FileRoutesByFullPath {
   '/api/messages/send': typeof ApiMessagesSendRoute
   '/api/public/contact': typeof ApiPublicContactRouteWithChildren
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
+  '/api/public/telegram': typeof ApiPublicTelegramRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
   '/l/$id/photo.jpg': typeof LIdPhotoDotjpgRoute
@@ -1083,6 +1090,7 @@ export interface FileRoutesByTo {
   '/api/messages/send': typeof ApiMessagesSendRoute
   '/api/public/contact': typeof ApiPublicContactRouteWithChildren
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
+  '/api/public/telegram': typeof ApiPublicTelegramRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
   '/l/$id/photo.jpg': typeof LIdPhotoDotjpgRoute
@@ -1221,6 +1229,7 @@ export interface FileRoutesById {
   '/api/messages/send': typeof ApiMessagesSendRoute
   '/api/public/contact': typeof ApiPublicContactRouteWithChildren
   '/api/public/mail-events': typeof ApiPublicMailEventsRoute
+  '/api/public/telegram': typeof ApiPublicTelegramRoute
   '/api/public/unsubscribe': typeof ApiPublicUnsubscribeRoute
   '/api/upload/photo': typeof ApiUploadPhotoRoute
   '/l/$id/photo.jpg': typeof LIdPhotoDotjpgRoute
@@ -1360,6 +1369,7 @@ export interface FileRouteTypes {
     | '/api/messages/send'
     | '/api/public/contact'
     | '/api/public/mail-events'
+    | '/api/public/telegram'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
     | '/l/$id/photo.jpg'
@@ -1496,6 +1506,7 @@ export interface FileRouteTypes {
     | '/api/messages/send'
     | '/api/public/contact'
     | '/api/public/mail-events'
+    | '/api/public/telegram'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
     | '/l/$id/photo.jpg'
@@ -1633,6 +1644,7 @@ export interface FileRouteTypes {
     | '/api/messages/send'
     | '/api/public/contact'
     | '/api/public/mail-events'
+    | '/api/public/telegram'
     | '/api/public/unsubscribe'
     | '/api/upload/photo'
     | '/l/$id/photo.jpg'
@@ -1720,6 +1732,7 @@ export interface RootRouteChildren {
   ApiMessagesSendRoute: typeof ApiMessagesSendRoute
   ApiPublicContactRoute: typeof ApiPublicContactRouteWithChildren
   ApiPublicMailEventsRoute: typeof ApiPublicMailEventsRoute
+  ApiPublicTelegramRoute: typeof ApiPublicTelegramRoute
   ApiPublicUnsubscribeRoute: typeof ApiPublicUnsubscribeRoute
   ApiUploadPhotoRoute: typeof ApiUploadPhotoRoute
   LIdPhotoDotjpgRoute: typeof LIdPhotoDotjpgRoute
@@ -2553,6 +2566,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPublicMailEventsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/public/telegram': {
+      id: '/api/public/telegram'
+      path: '/api/public/telegram'
+      fullPath: '/api/public/telegram'
+      preLoaderRoute: typeof ApiPublicTelegramRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/unsubscribe': {
       id: '/api/public/unsubscribe'
       path: '/api/public/unsubscribe'
@@ -2906,6 +2926,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiMessagesSendRoute: ApiMessagesSendRoute,
   ApiPublicContactRoute: ApiPublicContactRouteWithChildren,
   ApiPublicMailEventsRoute: ApiPublicMailEventsRoute,
+  ApiPublicTelegramRoute: ApiPublicTelegramRoute,
   ApiPublicUnsubscribeRoute: ApiPublicUnsubscribeRoute,
   ApiUploadPhotoRoute: ApiUploadPhotoRoute,
   LIdPhotoDotjpgRoute: LIdPhotoDotjpgRoute,

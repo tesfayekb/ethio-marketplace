@@ -13,6 +13,7 @@ export const JOB_NAMES = [
   "screening-run",
   "screening-test-run",
   "storage-purge",
+  "telegram-send",
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 

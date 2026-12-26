@@ -76,7 +76,7 @@ const recordAnswer = z.object({ recorded: z.boolean() }).passthrough();
 /** What the outbox is told about one row, as the record function takes it. */
 export type Recorded =
   | { outcome: "sent"; providerId: string }
-  | { outcome: "retry" | "failed"; failure: string };
+  | { outcome: "retry" | "failed"; failure: string; waitSeconds?: number };
 
 export type NoticeDoors = {
   claim: (channel: string, limit: number) => Promise<Claimed>;
@@ -107,6 +107,10 @@ export function noticeDoors(admin: Admin): NoticeDoors {
         p_outcome: what.outcome,
         p_provider_id: what.outcome === "sent" ? what.providerId : "",
         p_failure: what.outcome === "sent" ? "" : what.failure,
+        // cursor-stage3-x3: a wait the provider named (a Telegram "too many requests") costs no try.
+        ...(what.outcome === "sent" || what.waitSeconds === undefined
+          ? {}
+          : { p_wait_seconds: what.waitSeconds }),
       });
       if (error) throw new Error(`notice_outbox_record: ${error.message}`);
       const parsed = recordAnswer.safeParse(data);

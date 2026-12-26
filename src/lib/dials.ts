@@ -217,6 +217,16 @@ export const DIALS = {
    */
   contactNetwork: { action: "contact:network", limit: { fallback: 3 }, windowSeconds: 3600 },
   contactAddress: { action: "contact:address", limit: { fallback: 3 }, windowSeconds: 3600 },
+  /**
+   * cursor-stage3-x3 (contract 12) — src/routes/api/public/contact.confirm.ts: one confirm press,
+   * per network address, declared on the route.
+   */
+  contactConfirm: { action: "contact:confirm", limit: { fallback: 10 }, windowSeconds: 3600 },
+  /**
+   * cursor-stage3-x3 (contract 2) — src/routes/api/public/telegram.ts: one call from one chat,
+   * hashed, after the webhook's secret matched; over it the call is taken and nothing is done.
+   */
+  telegramChat: { action: "telegram:chat", limit: { fallback: 20 }, windowSeconds: 60 },
   /** INC-951 3b (D1 M5a) — counted by the doors (rate_gate), equal to their rate_dials rows. */
   /** listing photo allow/review, admin edit and move — one decision every 6 seconds for an hour. */
   /** INC-951 3c (D1 M6a) — staff settings and catalogue saves, one every 6 seconds for an hour. */

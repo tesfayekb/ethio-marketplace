@@ -135,7 +135,8 @@ function standIn(method: string, body: Readonly<Record<string, unknown>>): Reply
     });
   }
   if (method === "deleteMessage") return answer(true);
-  const messageId = typeof body["message_id"] === "number" ? body["message_id"] : null;
+  const given = body["message_id"];
+  const messageId = typeof given === "number" ? given : null;
   return answer({ message_id: messageId ?? (Date.now() % 2_000_000_000) + 1 });
 }
 
