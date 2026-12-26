@@ -53,12 +53,12 @@ S1.44 | SRW-1 | A search's list is headed by its words: `search.heading` "Result
 S1.45 | SRLN-1,SRW-3 | A word read otherwise: `search-reading` says `search.corrected` with the words used; search-lines.tsx
 S1.46 | SRLN-1,SRW-3 | No ad holds every word: `search-reading` says `search.relaxed` with the words the ads have, and the results line counts those ads
 S1.47 | SRW-4 | A search finds nothing: `find-none` says `search.none` / `search.none.everywhere` with the words and `search-none-hint` (`search.none.hint`); `find-remove-last` and `find-clear-all` only with a filter beside the words, `find-change-area` with a place
-S1.48 | SRLN-2,SRLN-4,SRW-2 | From every category, at most three links `search-category-<slug>` (`search.inCategory`) to the categories the words name, with the words kept: the names the page holds at once, the finder's order when it answers; a failed look draws nothing and the names stay
+S1.48 | SRLN-2,SRLN-4,SRW-2,SRW-7 | From every category, at most three links `search-category-<slug>` (`search.inCategory`) to the categories the words name, with the words kept: the names the page holds at once, the finder's order when it answers; a failed look draws nothing and the names stay
 S1.49 | SRLN-3,SRW-2 | Inside a category, the link `search-everywhere` (`search.allCategories`) asks every category for the same words
 S1.50 | SRW-5 | A search that fails, or one too many: the list's own notice `feed-error` with its reason and Retry, never this part's words
-S1.51 | SRLN-5 | A search that found no ad: the same links read `search.browseCategory` and open each category as it is, without the words
-S1.52 | SBOX-4 | The Search button `search-submit` (`shell.searchButton`) in the header's box and in the phone's row asks as Enter does
-S1.53 | SBOX-5,SBOX-6,SMT-1,SMT-2,SMT-3,SMT-4 | While words are typed, `search-matches` under the box: up to five categories (`search-match-category-<slug>`), up to four ads (`search-match-ad`) and `search-match-all` (`search.matches.all`); a row opens its page, and a pick, a search, Escape or leaving the box puts the list away
+S1.51 | SRLN-5,SRW-7 | A search that found no ad: the same links read `search.browseCategory` and open each category as it is, without the words
+S1.52 | SBOX-4,SRW-6 | The Search button `search-submit` (`shell.searchButton`) in the header's box and in the phone's row asks as Enter does
+S1.53 | SBOX-5,SBOX-6,SMT-1,SMT-2,SMT-3,SMT-4,SRW-6 | While words are typed, `search-matches` under the box: up to five categories (`search-match-category-<slug>`), up to four ads (`search-match-ad`) and `search-match-all` (`search.matches.all`); a row opens its page, and a pick, a search, Escape or leaving the box puts the list away
 screen S2 | /l/$slug | Screen 2 — the ad page: `src/routes/l.$slug.tsx` (363 lines)
 S2.1 | AP-11 | Gone page: `adPage.gone.title` "This ad is no longer available" / "ይህ ማስታወቂያ ከእንግዲህ አይገኝም" (en-base:260, am-base:241); link `adPage.gone.home` "Back to Home" / "ወደ መነሻ ተመለስ" (en:263, am:243); l.$slug.tsx:98-106
 S2.2 | AP-26,AP-40,AP-56,AP-9,PP-22 | Photo gallery: main photo, previous/next, thumbnails, viewer (photo-gallery.tsx:142-429)
