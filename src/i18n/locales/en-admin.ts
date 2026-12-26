@@ -3412,7 +3412,7 @@ export const enAdmin = {
   "admin.inbox.support.summary": "AI summary",
   "admin.inbox.support.urgent": "Urgent",
   "admin.inbox.support.unconfirmed": "Address not confirmed",
-  "admin.inbox.support.empty": "No request waits at this desk.",
+  "admin.inbox.support.empty": "No open request at this desk.",
   "admin.inbox.support.emptyClosed": "No closed request at this desk.",
   "admin.inbox.support.read": "The requests could not be read.",
   "admin.inbox.support.noDesk": "No desk is open to you.",

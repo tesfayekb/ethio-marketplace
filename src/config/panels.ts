@@ -149,13 +149,13 @@ export const PANELS: Record<PanelId, Panel> = {
         hash: "security",
       },
       { id: "ac-settings", labelKey: "settings.navLabel", icon: Settings, path: "/settings" },
-      // INC-1756 — Help is one row with two tabs: Get help (/contact) and My requests.
+      // DEC-736 — Help is the person's requests with "New request", whose page is Contact.
       {
         id: "ac-help",
         labelKey: "nav.help",
         icon: HelpCircle,
-        path: "/contact",
-        owns: "/account/requests",
+        path: "/account/requests",
+        owns: "/contact",
       },
     ],
   },
@@ -183,7 +183,6 @@ export const PANELS: Record<PanelId, Panel> = {
  */
 const OFF_MENU_PAGES: readonly NavItem[] = [
   { id: "ml-shop", labelKey: "nav.shop", path: "/my-listings/shop" },
-  { id: "ac-requests", labelKey: "nav.requests", path: "/account/requests" },
   { id: "ac-legal", labelKey: "footer.sectionLegal", path: "/account/legal" },
 ];
 

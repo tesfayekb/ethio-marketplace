@@ -31,6 +31,7 @@ import {
   requestKey,
   type RequestLetter,
 } from "./contact-service";
+import { NewRequestLink } from "./new-request-link";
 import { letterAuthorWord, requestStateWord } from "./request-words";
 
 const TEXT_LIMIT: ComposerLimit = { max: CONTACT_LIMITS.text, sentence: "contact.refused.text" };
@@ -46,8 +47,9 @@ type Attempt = Readonly<{ client: string; words: string }>;
  *
  * SEEN is marked once the letters are drawn (`case_seen`, up to the last letter), and the list
  * reads again so its mark clears; a failed mark is logged and changes nothing drawn.
- * CLOSED: the request says so, and that writing again opens it again. A letter to a request closed
- * long ago opens a NEW one (`opened`): the page goes to it and says why (`onOpened`).
+ * CLOSED (DEC-737): the request is read and never written in: no box, and New request in its place.
+ * A letter that meets a request closed meanwhile opens a NEW one (`opened`): the page goes to it and
+ * says why (`onOpened`).
  * A letter sent again unchanged keeps its client id, so a retry never writes twice; a refused
  * letter keeps its words with its sentence and one next step. A request that is not there is gone,
  * with the way back to the list. The view is keyed by its id (opened-in-place.census.test.ts).
@@ -179,18 +181,20 @@ export function RequestView({
         ))}
       </ol>
       {data.state === "closed" ? (
-        <p data-testid="request-closed" className="text-sm text-muted-foreground">
-          {t("requests.closed")}
-        </p>
-      ) : null}
-      <MessageComposer
-        sending={sending}
-        enterSends={!phone}
-        failure={composerFailure}
-        onSend={send}
-        label={t("messages.composer.label")}
-        limit={TEXT_LIMIT}
-      />
+        <div data-testid="request-closed" className="space-y-3 text-sm text-muted-foreground">
+          <p>{t("requests.closed")}</p>
+          <NewRequestLink testid="request-closed-new" />
+        </div>
+      ) : (
+        <MessageComposer
+          sending={sending}
+          enterSends={!phone}
+          failure={composerFailure}
+          onSend={send}
+          label={t("messages.composer.label")}
+          limit={TEXT_LIMIT}
+        />
+      )}
     </article>
   );
 }

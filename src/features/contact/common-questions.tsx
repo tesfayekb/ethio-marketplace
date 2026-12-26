@@ -1,4 +1,3 @@
-import { useQuery } from "@tanstack/react-query";
 import { ChevronDown } from "lucide-react";
 
 import { Section } from "@/components/layout/section";
@@ -6,7 +5,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
 
-import { HELP_ANSWERS_KEY, readHelpAnswers } from "./contact-service";
+import type { HelpAnswers } from "./use-help-answers";
 
 /**
  * lovable-lx2 part 2b — THE COMMON QUESTIONS, before the form: the approved answers in the
@@ -15,13 +14,8 @@ import { HELP_ANSWERS_KEY, readHelpAnswers } from "./contact-service";
  * failed read draws its one line with Retry, and the form under it stays usable. A question and an
  * answer are drawn as plain text.
  */
-export function CommonQuestions() {
-  const { t, language } = useI18n();
-  const query = useQuery({
-    queryKey: [...HELP_ANSWERS_KEY, language],
-    queryFn: () => readHelpAnswers(language),
-    retry: false,
-  });
+export function CommonQuestions({ query }: { query: HelpAnswers }) {
+  const { t } = useI18n();
   if (query.isSuccess && query.data.length === 0) return null;
   return (
     <Section testid="contact-questions" title={t("contact.questions.title")}>

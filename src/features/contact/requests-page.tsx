@@ -9,7 +9,7 @@ import { useNoticePages } from "@/features/notices/use-notice-pages";
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
-import { HelpTabs } from "./help-tabs";
+import { NewRequestLink } from "./new-request-link";
 import { REQUEST_LIST_KEY, readMyCases } from "./contact-service";
 import { RequestList } from "./request-list";
 import { RequestView } from "./request-view";
@@ -19,7 +19,8 @@ const GUIDE: BlockGuideSpec = { prefix: "accountRequests", next: { to: "/contact
 const GUIDE_PARTS: readonly GuidePart[] = [{ key: "row" }, { key: "request" }, { key: "write" }];
 
 /**
- * lovable-lx2 part 2b — MY REQUESTS, in the Account panel: the person's own requests to the staff,
+ * lovable-lx2 part 2b — HELP, in the Account panel (DEC-736): "New request" at the top at every
+ * width, then the person's own requests to the staff,
  * newest letter first, and the one the address names (`?r=`), as Messages opens `?c=`. On a phone
  * the request takes the list's place, with "All requests" back to the page without `r`; from
  * 768 px the two sit side by side, and without `r` the request's place asks to choose one.
@@ -35,15 +36,17 @@ export function RequestsPage({ request }: { request: string | null }) {
     <PageShell as="main" width="wide" data-testid="account-requests-page">
       <PageHeader
         title={t("nav.help")}
-        guide={<PageGuide spec={GUIDE} title={t("nav.requests")} parts={GUIDE_PARTS} />}
+        guide={
+          <>
+            <NewRequestLink />
+            <PageGuide spec={GUIDE} title={t("nav.requests")} parts={GUIDE_PARTS} />
+          </>
+        }
       />
-      <div className="mt-4">
-        <HelpTabs active="requests" />
-      </div>
       <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-start md:gap-6">
         <Section
           testid="requests-list"
-          aria-label={t("nav.requests")}
+          title={t("nav.requests")}
           className={cn("min-w-0", open && "hidden md:block")}
         >
           <RequestList

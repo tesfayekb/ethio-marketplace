@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n, type MessageKey } from "@/i18n";
+import { hasForeignLink } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { rateText } from "./ad-page-refusals";
 import { REPORT_REASONS, reportListing, type ReportReason } from "./report";
@@ -46,9 +47,10 @@ export function ReportAdDialog({
   >(null);
   // L22c — the report dial's reset instant, when it named one.
   const [until, setUntil] = useState<string | undefined>(undefined);
+  const linked = hasForeignLink(note);
   const terminal = state === "sent" || state === "already";
   const send = async () => {
-    if (reason === null || busy) return;
+    if (reason === null || busy || linked) return;
     setBusy(true);
     const answer = await reportListing(publicId, reason, note);
     setBusy(false);
@@ -141,7 +143,9 @@ export function ReportAdDialog({
                 field="note"
                 label={t("adPage.report.note")}
                 required={false}
-                refusal={null}
+                refusal={linked ? { field: "note", reason: "linkNotAllowed" } : null}
+                family={{ words: { linkNotAllowed: "messages.refused.linkNotAllowed" } }}
+                refusalTestId="listing-report-note-refused"
               >
                 {(field) => (
                   <Textarea
@@ -175,7 +179,7 @@ export function ReportAdDialog({
               <Button
                 size="touch"
                 data-testid="listing-report-send"
-                disabled={reason === null || busy}
+                disabled={reason === null || busy || linked}
                 onClick={() => void send()}
               >
                 {t("adPage.report.send")}

@@ -201,26 +201,26 @@ test.describe("breadcrumbs — the seller's and the account's pages (D198)", () 
     await expect(page).toHaveURL(/\/account$/, { timeout: 15000 });
   });
 
-  test("BR-4 Help: Home › Help on Contact, its tab My requests, then Home › Help › My requests with Help still the marked row (INC-1756)", async ({
+  test("BR-4 Help: Home › Help on the person's requests, its New request, then Home › Help › New request, whose Help leads back (DEC-736)", async ({
     page,
   }) => {
     const seller = await scratchSeller();
     await signInViaSession(page, seller.email, seller.password);
-    await gotoReady(page, "/contact");
+    await gotoReady(page, "/account/requests");
     const trail = page.getByTestId("breadcrumbs");
     await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.help"]);
-    await expect(page.getByTestId("help-tab-help")).toHaveAttribute("aria-current", "page");
 
-    await page.getByTestId("help-tab-requests").click();
-    await expect(page).toHaveURL(/\/account\/requests$/, { timeout: 15000 });
-    await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.requests"]);
+    await page.getByTestId("new-request").click();
+    await expect(page).toHaveURL(/\/contact$/, { timeout: 15000 });
+    await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.newRequest"]);
+    await expect(page.getByTestId("contact-write")).toBeVisible();
     const owner = trail.getByTestId("breadcrumb-owner");
     await expect(owner).toHaveText(en["nav.help"]);
 
-    // The Help segment and the first tab both lead back.
+    // The Help segment leads back.
     await owner.click();
-    await expect(page).toHaveURL(/\/contact$/, { timeout: 15000 });
-    await expect(page.getByTestId("contact-write")).toBeVisible();
+    await expect(page).toHaveURL(/\/account\/requests$/, { timeout: 15000 });
+    await expect(page.getByTestId("new-request")).toBeVisible();
   });
 
   test("BR-3 the admin's listing Edit: … › All listings › <title> › Edit", async ({ page }) => {

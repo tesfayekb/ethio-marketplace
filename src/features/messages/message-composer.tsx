@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n, type MessageKey } from "@/i18n";
 import { formatNumber } from "@/lib/format";
+import { hasForeignLink } from "@/lib/links";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
 
 /** A failed send as the composer draws it: its sentence, Try again when that can work, one step. */
@@ -77,12 +78,14 @@ export function MessageComposer({
   const max = limit?.max ?? MESSAGE_TEXT_MAX;
   const min = limit?.min ?? 1;
   const tooLong = messageLength(words) > max;
+  // DEC-739 — a link off the site is refused in the box, before Send.
+  const linked = hasForeignLink(words);
   const blank = words.trim() === "";
   // The words Send was pressed with while short of the least: said until they change.
   const [short, setShort] = useState<string | null>(null);
   const tooShort = short !== null && short === words;
   const submit = () => {
-    if (sending || blank || tooLong) return;
+    if (sending || blank || tooLong || linked) return;
     if (messageLength(words) < min) {
       setShort(words);
       return;
@@ -117,8 +120,19 @@ export function MessageComposer({
         required={true}
         marked={false}
         // INC-1744 — the limit is the box's own refusal: the box is marked and names it.
-        refusal={tooLong || tooShort ? { field: "text", reason: "badValue" } : null}
-        family={{ words: { badValue: limit?.sentence ?? "messages.composer.tooLong" } }}
+        refusal={
+          tooLong || tooShort
+            ? { field: "text", reason: "badValue" }
+            : linked
+              ? { field: "text", reason: "linkNotAllowed" }
+              : null
+        }
+        family={{
+          words: {
+            badValue: limit?.sentence ?? "messages.composer.tooLong",
+            linkNotAllowed: "messages.refused.linkNotAllowed",
+          },
+        }}
         refusalValues={{ min: formatNumber(min, language), max: formatNumber(max, language) }}
         refusalTestId="message-too-long"
       >
@@ -148,7 +162,7 @@ export function MessageComposer({
               variant="outline"
               size="touch"
               data-testid="message-send-retry"
-              disabled={sending || blank || tooLong}
+              disabled={sending || blank || tooLong || linked}
               onClick={submit}
             >
               {t("messages.composer.retry")}
@@ -163,7 +177,7 @@ export function MessageComposer({
           type="submit"
           size="touch"
           data-testid="message-send"
-          disabled={sending || blank || tooLong}
+          disabled={sending || blank || tooLong || linked}
         >
           {sending ? t("messages.composer.sending") : (sendLabel ?? t("messages.composer.send"))}
         </Button>

@@ -10,6 +10,7 @@ import { ActionFailure } from "@/features/messages/action-failure";
 import { appealStrike } from "@/features/messages/messages-service";
 import { STRIKE_APPEAL_MAX, STRIKE_APPEAL_REFUSALS } from "@/features/messages/safety-refusals";
 import { useI18n } from "@/i18n";
+import { hasForeignLink } from "@/lib/links";
 import { refusalCode } from "@/lib/refusal";
 
 /** The refusals that end the appeal: nothing in the box can change them. */
@@ -53,6 +54,7 @@ export function StrikeAppealDialog({
   const [sent, setSent] = useState(false);
   const length = sentence.trim().length;
   const over = length > STRIKE_APPEAL_MAX;
+  const linked = hasForeignLink(sentence);
   const code = failure === undefined ? null : refusalCode(failure);
   const final = code !== null && FINAL.includes(code);
   const send = async () => {
@@ -103,8 +105,19 @@ export function StrikeAppealDialog({
                   required={true}
                   marked={false}
                   // INC-1744 — the limit is the box's own refusal.
-                  refusal={over ? { field: "sentence", reason: "badValue" } : null}
-                  family={{ words: { badValue: "standing.appeal.refused.badSentence" } }}
+                  refusal={
+                    over
+                      ? { field: "sentence", reason: "badValue" }
+                      : linked
+                        ? { field: "sentence", reason: "linkNotAllowed" }
+                        : null
+                  }
+                  family={{
+                    words: {
+                      badValue: "standing.appeal.refused.badSentence",
+                      linkNotAllowed: "messages.refused.linkNotAllowed",
+                    },
+                  }}
                   refusalTestId="standing-appeal-too-long"
                 >
                   {(field) => (
@@ -151,7 +164,7 @@ export function StrikeAppealDialog({
                 type="button"
                 size="touch"
                 data-testid="standing-appeal-send"
-                disabled={busy || length === 0 || over}
+                disabled={busy || length === 0 || over || linked}
                 onClick={() => void send()}
               >
                 {t(busy ? "standing.appeal.sending" : "standing.appeal.send")}

@@ -340,30 +340,30 @@ export function Breadcrumbs() {
   const fixedRow = pathname.startsWith("/my-listings/") ? panelRowAt(place) : null;
   /**
    * INC-1756 — THE ACCOUNT'S OTHER PAGES AND THE PUBLIC ONES carry their own name: Home › Account ›
-   * the page, Home › the page for a public one, and Home › Help › My requests: a page a public row
-   * owns stands under that row, not under the panel (the operator, 25 Dec).
+   * the page, Home › the page for a public one; Help is Home › Help for everyone, and its New
+   * request, the page the row owns, Home › Help › New request (DEC-736).
    */
   const publicName = ownValue(PUBLIC_PAGES, place);
+  const owner =
+    activePanel === "account"
+      ? PANELS.account.items.find((item) => item.owns === place)
+      : undefined;
   if (publicName !== undefined)
     return (
       <Trail>
-        <Crumb id="page" text={t(publicName)} />
+        {owner === undefined ? null : <Crumb id="owner" text={t(owner.labelKey)} to={owner.path} />}
+        <Crumb id="page" text={t(owner === undefined ? publicName : "nav.newRequest")} />
       </Trail>
     );
   const row = /^\/account\/./.test(place)
     ? (panelRowAt(place) ?? panelRowAt(place.slice(0, place.lastIndexOf("/"))))
     : null;
   if (row !== null) {
-    const owner = PANELS.account.items.find(
-      (item) => item.path !== undefined && item.owns === row.path,
-    );
     return (
       <Trail>
-        {owner === undefined ? (
+        {row.owns === undefined ? (
           <Crumb id="panel" text={t("panel.account")} to="/account" />
-        ) : (
-          <Crumb id="owner" text={t(owner.labelKey)} to={owner.path} />
-        )}
+        ) : null}
         <Crumb id="page" text={t(row.labelKey)} to={row.path === place ? undefined : row.path} />
       </Trail>
     );

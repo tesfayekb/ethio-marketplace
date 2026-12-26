@@ -118,7 +118,7 @@ beforeEach(() => {
 });
 
 describe("My requests (lovable-lx2 part 2b)", () => {
-  it("RQP-1 the list: each request's subject, its state in the person's words, the day and the unread mark said in words; a row is the link to its request uf:S28.1", async () => {
+  it("RQP-1 the page is Help with New request at its top, and no tabs; the list: each request's subject, its state in the person's words, the day and the unread mark said in words; a row is the link to its request uf:S28.1", async () => {
     service.readMyCases.mockResolvedValue({
       items: [
         row(CASE, { state: "new", unread: 2 }),
@@ -132,15 +132,8 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     });
     draw();
     expect(screen.getByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
-    const tabs = screen.getByRole("navigation", { name: "Help" });
-    expect(within(tabs).getByRole("link", { name: "Get help" })).toHaveAttribute(
-      "href",
-      "/contact",
-    );
-    expect(within(tabs).getByRole("link", { name: "My requests" })).toHaveAttribute(
-      "aria-current",
-      "page",
-    );
+    expect(screen.queryByRole("navigation", { name: "Help" })).toBeNull();
+    expect(screen.getByRole("link", { name: "New request" })).toHaveAttribute("href", "/contact");
     const rows = await screen.findAllByTestId("request-row");
     expect(rows.map((one) => within(one).getByTestId("request-row-state").textContent)).toEqual([
       "Waiting for us",
@@ -162,15 +155,13 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     expect(screen.getByTestId("requests-pick")).toHaveTextContent("Choose a request.");
   });
 
-  it("RQP-2 no request: the list says so with Contact us; a failed read says so with Retry; a further page comes on Show more uf:S28.1", async () => {
+  it("RQP-2 no request: the list says so, with New request above it; a failed read says so with Retry; a further page comes on Show more uf:S28.1", async () => {
     service.readMyCases.mockResolvedValueOnce({ items: [], next: null });
     const { unmount } = draw();
     const empty = await screen.findByTestId("request-list-empty");
     expect(empty).toHaveTextContent("You have no requests.");
-    expect(within(empty).getByRole("link", { name: "Contact us" })).toHaveAttribute(
-      "href",
-      "/contact",
-    );
+    expect(within(empty).queryByRole("link")).toBeNull();
+    expect(screen.getByRole("link", { name: "New request" })).toHaveAttribute("href", "/contact");
     unmount();
 
     service.readMyCases.mockReset().mockRejectedValueOnce(readFailed("route 503", 503));
@@ -315,23 +306,26 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     expect(screen.getByRole("button", { name: "Send" })).toBeDisabled();
   });
 
-  it("RQP-7 a closed request says so, and that writing again opens it again; the box stays uf:S28.4", async () => {
+  it("RQP-7 a closed request is read, not written in: it says so with New request in the box's place (DEC-737) uf:S28.4", async () => {
     service.readMyCase.mockResolvedValue(detail({ state: "closed", seen: 2 }));
     draw(CASE);
-    expect(await screen.findByTestId("request-closed")).toHaveTextContent(
-      "This request is closed. If you write again, we open it again.",
+    const closed = await screen.findByTestId("request-closed");
+    expect(closed).toHaveTextContent(
+      "This request is closed. For anything else, write a new request.",
+    );
+    expect(within(closed).getByRole("link", { name: "New request" })).toHaveAttribute(
+      "href",
+      "/contact",
     );
     expect(screen.getByTestId("request-state")).toHaveTextContent("Closed");
-    type(await box(), "Scratch again");
-    fireEvent.click(screen.getByRole("button", { name: "Send" }));
-    await waitFor(() =>
-      expect(service.replyToCase).toHaveBeenCalledWith(CASE, "Scratch again", "client-1"),
-    );
+    expect(screen.getAllByTestId("request-letter")).toHaveLength(2);
+    expect(screen.queryByRole("textbox")).toBeNull();
+    expect(screen.queryByRole("button", { name: "Send" })).toBeNull();
   });
 
-  it("RQP-8 a letter to a request closed long ago opens a new one: the page goes to it and says why, on that request alone uf:S28.5", async () => {
+  it("RQP-8 a letter to a request closed while it was written opens a new one: the page goes to it and says why, on that request alone uf:S28.5", async () => {
     service.readMyCase.mockImplementation((id: string) =>
-      Promise.resolve(detail({ id, state: id === CASE ? "closed" : "new", seen: 2 })),
+      Promise.resolve(detail({ id, state: id === CASE ? "answered" : "new", seen: 2 })),
     );
     service.replyToCase.mockResolvedValue({ request: OTHER, seq: 1, opened: true });
     draw(CASE);
@@ -339,7 +333,7 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     type(await box(), "Scratch again");
     fireEvent.click(screen.getByRole("button", { name: "Send" }));
     expect(await screen.findByTestId("request-opened")).toHaveTextContent(
-      "Your old request was closed long ago, so we opened a new one.",
+      "Your old request was closed, so we opened a new one.",
     );
     await waitFor(() => expect(service.readMyCase).toHaveBeenCalledWith(OTHER));
     // The new request starts afresh: no word typed for the old one stands in its box.

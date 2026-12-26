@@ -11,6 +11,7 @@ import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/compone
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
 import { useI18n, type MessageKey } from "@/i18n";
 import { formatDate } from "@/lib/format";
+import { hasForeignLink } from "@/lib/links";
 import { messageLength, REPORT_NOTE_MAX } from "@/lib/message-limits";
 import { readRefusal, refusalCode } from "@/lib/refusal";
 import { cn } from "@/lib/utils";
@@ -96,7 +97,7 @@ export function ReportMessageDialog({
     onDone();
   };
   const send = async () => {
-    if (seq === null || reason === null || busy || noteTooLong) return;
+    if (seq === null || reason === null || busy || noteTooLong || linked) return;
     setBusy(true);
     setFailure(undefined);
     try {
@@ -118,6 +119,7 @@ export function ReportMessageDialog({
     await block();
   };
   const close = () => onOpenChange(false);
+  const linked = reason === "other" && hasForeignLink(note);
   const noteTooLong = reason === "other" && messageLength(note) > REPORT_NOTE_MAX;
   // The door's refusal of the note (`badValue:note`) is said under the note, not as a failed report.
   const noteRefused =
@@ -239,9 +241,18 @@ export function ReportMessageDialog({
                   required={false}
                   // INC-1744 — the note's limit is the box's own refusal.
                   refusal={
-                    noteTooLong || noteRefused ? { field: "note", reason: "badValue" } : null
+                    noteTooLong || noteRefused
+                      ? { field: "note", reason: "badValue" }
+                      : linked
+                        ? { field: "note", reason: "linkNotAllowed" }
+                        : null
                   }
-                  family={{ words: { badValue: REPORT_NOTE_REFUSAL } }}
+                  family={{
+                    words: {
+                      badValue: REPORT_NOTE_REFUSAL,
+                      linkNotAllowed: "messages.refused.linkNotAllowed",
+                    },
+                  }}
                   refusalTestId="message-report-note-refused"
                 >
                   {(field) => (
@@ -331,7 +342,7 @@ export function ReportMessageDialog({
                 type="button"
                 size="touch"
                 data-testid="message-report-send"
-                disabled={seq === null || reason === null || busy || noteTooLong}
+                disabled={seq === null || reason === null || busy || noteTooLong || linked}
                 onClick={() => void send()}
               >
                 {t(busy ? "messages.report.sending" : "messages.report.send")}

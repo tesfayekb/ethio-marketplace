@@ -13,6 +13,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { certifyRefusal } from "@/features/legal/certify-refusal";
 import { useI18n } from "@/i18n";
 import { formatDate, formatNumber } from "@/lib/format";
+import { hasForeignLink } from "@/lib/links";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
 import { refusalCode } from "@/lib/refusal";
 import { cn } from "@/lib/utils";
@@ -80,6 +81,7 @@ export function AwayForm({
   };
   const until = day === "" || day < first || day > last ? null : endOfDay(day);
   const badDay = until === null;
+  const linked = hasForeignLink(words);
   const badText = words.trim() === "" || messageLength(words) > MESSAGE_TEXT_MAX;
   // The door's one bad value, once the form's own checks pass, is the day.
   const doorBadDay = failure !== undefined && refusalCode(failure) === "badValue";
@@ -87,7 +89,7 @@ export function AwayForm({
 
   const save = async () => {
     setChecked(true);
-    if (saving || until === null || badText) return;
+    if (saving || until === null || badText || linked) return;
     setSaving(true);
     setFailure(undefined);
     try {
@@ -200,9 +202,18 @@ export function AwayForm({
               label={t("away.answer")}
               required={true}
               refusal={
-                (checked || words !== "") && badText ? { field: "text", reason: "badValue" } : null
+                (checked || words !== "") && badText
+                  ? { field: "text", reason: "badValue" }
+                  : linked
+                    ? { field: "text", reason: "linkNotAllowed" }
+                    : null
               }
-              family={{ words: { badValue: "away.refused.badText" } }}
+              family={{
+                words: {
+                  badValue: "away.refused.badText",
+                  linkNotAllowed: "messages.refused.linkNotAllowed",
+                },
+              }}
               refusalValues={{ max: formatNumber(MESSAGE_TEXT_MAX, language) }}
               refusalTestId="away-text-refused"
             >

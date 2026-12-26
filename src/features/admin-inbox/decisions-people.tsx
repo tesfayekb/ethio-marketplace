@@ -16,6 +16,7 @@ import type { DecisionsSearch } from "@/lib/inbox-search";
 import { ownValue } from "@/lib/own-key";
 
 import { useDecisionFilters } from "./decision-filters";
+import { DecisionScope } from "./decision-scope";
 import { CheckedLine } from "./checked-line";
 import { useDecisionReview, type ReviewTarget } from "./decision-review";
 import { CodeWord, PersonLink } from "./inbox-bits";
@@ -175,6 +176,7 @@ export function DecisionsPeople({
         toolbar={
           <TableToolbar
             testid="inbox-decisions-toolbar"
+            scope={<DecisionScope search={search} onSearch={onSearch} />}
             columns={
               <ColumnsButton
                 testid="inbox-decisions-columns"

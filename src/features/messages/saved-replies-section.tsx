@@ -19,6 +19,7 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { Textarea } from "@/components/ui/textarea";
 import { useI18n } from "@/i18n";
 import { formatNumber } from "@/lib/format";
+import { hasForeignLink } from "@/lib/links";
 import { MESSAGE_TEXT_MAX, messageLength } from "@/lib/message-limits";
 import { readRefusal, refusalCode } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
@@ -62,8 +63,9 @@ export function SavedRepliesSection() {
   const reread = () => refreshAfterWrite(client, { queryKey: SELLER_TOOLS_KEY });
   const blank = draft === null || draft.words.trim() === "";
   const tooLong = draft !== null && messageLength(draft.words) > MESSAGE_TEXT_MAX;
+  const linked = draft !== null && hasForeignLink(draft.words);
   const save = async () => {
-    if (draft === null || saving || blank || tooLong) return;
+    if (draft === null || saving || blank || tooLong || linked) return;
     setSaving(true);
     setFailure(undefined);
     try {
@@ -121,8 +123,19 @@ export function SavedRepliesSection() {
           required={true}
           marked={false}
           // INC-1744 — the limit is the box's own refusal.
-          refusal={tooLong ? { field: "text", reason: "badValue" } : null}
-          family={{ words: { badValue: "savedReplies.refused.badText" } }}
+          refusal={
+            tooLong
+              ? { field: "text", reason: "badValue" }
+              : linked
+                ? { field: "text", reason: "linkNotAllowed" }
+                : null
+          }
+          family={{
+            words: {
+              badValue: "savedReplies.refused.badText",
+              linkNotAllowed: "messages.refused.linkNotAllowed",
+            },
+          }}
           refusalValues={{ max }}
           refusalTestId="saved-reply-too-long"
         >
@@ -182,7 +195,7 @@ export function SavedRepliesSection() {
             type="submit"
             size="touch"
             data-testid="saved-reply-save"
-            disabled={saving || blank || tooLong}
+            disabled={saving || blank || tooLong || linked}
           >
             {t(saving ? "savedReplies.saving" : "savedReplies.save")}
           </Button>

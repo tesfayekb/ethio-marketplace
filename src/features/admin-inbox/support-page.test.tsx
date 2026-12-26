@@ -192,7 +192,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     expect(callsOf("admin_cases")).toEqual([{ p_desk: "support", p_mine: false }]);
   });
 
-  it("SUP-2 the desk, Closed and Only mine come from the address, each said as a chip; a desk the reader may not see falls to the first uf:A43.3 uf:A43.4", async () => {
+  it("SUP-2 the desk, Closed and Only mine come from the address, the desk and the owner said as chips; a desk the reader may not see falls to the first uf:A43.3 uf:A43.4", async () => {
     draw({ desk: "privacy", state: "closed", mine: true });
     await rowText();
     expect(callsOf("admin_cases")).toEqual([
@@ -200,7 +200,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     ]);
     const chips = screen.getByTestId("inbox-cases-chips");
     expect(chips).toHaveTextContent("Privacy (1)");
-    expect(chips).toHaveTextContent("Closed");
+    expect(chips).not.toHaveTextContent("Closed");
     expect(chips).toHaveTextContent("Only mine");
     cleanup();
     state.rpc.mockClear();
@@ -208,6 +208,26 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     draw({ desk: "legal" });
     await rowText();
     expect(callsOf("admin_cases")).toEqual([{ p_desk: "support", p_mine: false }]);
+  });
+
+  it("SUP-17 Open and Closed stand above the list, Open with its number and pressed at first; Closed asks the door for closed requests and the desk stays (INC-1757) uf:A43.4", async () => {
+    draw();
+    await rowText();
+    const scope = within(screen.getByRole("group", { name: "State" }));
+    const buttons = scope.getAllByRole("button");
+    expect(buttons.map((one) => one.textContent)).toEqual(["Open (3)", "Closed"]);
+    expect(buttons[0]).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(scope.getByRole("button", { name: "Closed" }));
+    await waitFor(() =>
+      expect(callsOf("admin_cases").at(-1)).toEqual({
+        p_desk: "support",
+        p_state: "closed",
+        p_mine: false,
+      }),
+    );
+    expect(scope.getByRole("button", { name: "Closed" })).toHaveAttribute("aria-pressed", "true");
+    fireEvent.click(scope.getByRole("button", { name: "Open (3)" }));
+    expect(scope.getByRole("button", { name: "Closed" })).toHaveAttribute("aria-pressed", "false");
   });
 
   it("SUP-3 one desk alone draws no desk choice; no desk at all says so and reads no list uf:A43.3", async () => {
@@ -282,7 +302,7 @@ describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => 
     doors["admin_cases"] = () => ({ rows: [], more: false });
     draw();
     expect(await screen.findByTestId("inbox-cases-empty")).toHaveTextContent(
-      "No request waits at this desk.",
+      "No open request at this desk.",
     );
     cleanup();
     let fail = true;

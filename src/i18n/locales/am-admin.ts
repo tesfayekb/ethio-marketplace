@@ -3192,7 +3192,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.inbox.support.summary": "የAI ማጠቃለያ",
   "admin.inbox.support.urgent": "አስቸኳይ",
   "admin.inbox.support.unconfirmed": "አድራሻው አልተረጋገጠም",
-  "admin.inbox.support.empty": "በዚህ ክፍል የሚጠብቅ ጥያቄ የለም።",
+  "admin.inbox.support.empty": "በዚህ ክፍል ክፍት ጥያቄ የለም።",
   "admin.inbox.support.emptyClosed": "በዚህ ክፍል የተዘጋ ጥያቄ የለም።",
   "admin.inbox.support.read": "ጥያቄዎቹን ማንበብ አልተቻለም።",
   "admin.inbox.support.noDesk": "ለእርስዎ ክፍት የሆነ ክፍል የለም።",
