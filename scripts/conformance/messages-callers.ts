@@ -15,9 +15,9 @@ import { cronState, registryCores } from "./scheduled-jobs";
  * migration whose `e2e-areas` header names `messages`, which service_role may
  * execute and no browser role may.
  *
- * A caller is one of four: its quoted name in a server file under `src/server`
+ * A caller is one of five: its quoted name in a server file under `src/server`
  * or `src/routes`; a call in another function's newest body; a trigger that runs
- * it; a registered job. Never a caller: the function's own body, a comment, a
+ * it; a registered job; a cron line whose own command runs it. Never a caller: the function's own body, a comment, a
  * `COMMENT ON` or grant line, a proof's `DO` block, a test file, a script or a
  * doc (the migrations' proofs call almost every one of these functions).
  */
@@ -39,7 +39,7 @@ export type Judged = {
   name: string;
   file: string;
   line: number;
-  /** Who calls it: a file, `sql <function>`, `trigger <table>` or `job <name>`. */
+  /** Who calls it: a file, `sql <function>`, `trigger <table>`, `job <name>` or `cron <name>`. */
   by: string[];
 };
 
@@ -103,6 +103,9 @@ export function judgedCallers(tree: CallerTree): Judged[] {
             .map((other) => `sql ${other.name}`),
           ...(fn.on ?? []).map((table) => `trigger ${table}`),
           ...cores.filter(([, core]) => core === fn.name).map(([job]) => `job ${job}`),
+          ...[...scheduled]
+            .filter(([, cron]) => call.test(cron.command))
+            .map(([name]) => `cron ${name}`),
         ],
       };
     });
@@ -119,6 +122,6 @@ export function callerFindings(judged: readonly Judged[], allowed: ReadonlySet<s
     .map((fn) => ({
       file: fn.file,
       line: fn.line,
-      what: `${fn.name} is executable by service_role alone and nothing calls it: a server file under src/server or src/routes, another function, a trigger or a registered job (allowlist: ${CALLERS_ALLOWLIST})`,
+      what: `${fn.name} is executable by service_role alone and nothing calls it: a server file under src/server or src/routes, another function, a trigger, a registered job or a cron line (allowlist: ${CALLERS_ALLOWLIST})`,
     }));
 }

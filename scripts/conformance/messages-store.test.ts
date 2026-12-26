@@ -1219,7 +1219,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
       expect(found([bare], '// service.rpc("probe_core")\n/* "probe_core" */\nexport {};')).toEqual(
         ["probe_core"],
       );
-      // and each of the four callers, which is none
+      // and each of the five callers, which is none
       expect(callers([bare], 'await service.rpc("probe_core");')?.by).toEqual([
         "src/server/planted.ts",
       ]);
@@ -1242,6 +1242,12 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
           "SELECT cron.schedule('probe-run', '*/1 * * * *', 'SELECT public.job_run(''probe-run'')');",
         ])?.by,
       ).toEqual(["job probe-run"]);
+      expect(
+        callers([
+          bare,
+          "SELECT cron.schedule('probe-run', '*/1 * * * *', 'SELECT public.probe_core(NULL)');",
+        ])?.by,
+      ).toEqual(["cron probe-run"]);
       // a function a browser may run, and one of no messaging migration, are not judged
       expect(callers([fn("probe_core", "p_id uuid", "  RETURN '{}';", "browser")])).toBeUndefined();
       expect(judgedCallers({ migrations: [{ file: AT, sql: bare }], sources: [] })).toEqual([]);
