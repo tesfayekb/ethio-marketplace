@@ -10,6 +10,17 @@ Lane C5B (Stage 5; DEC-945, DEC-918). The screens are lane L5B's.
 - **The rules are rows, never code** — `search_folds` (letters read as one), `search_roman` (a letter's Latin reading), `search_affixes` (light beginnings and endings by script), `search_aliases` (two names of one thing), `search_settings` (the numbers). A new script or language is rows. A changed rule raises the version in `search_fold_map`; the catalogue finder is rebuilt at its next sweep (five minutes) and queues every ad whose words change.
 - **One normaliser** — `search_norm`: case, Latin accents, the marks written over a letter, letters of one sound, and everything that is no letter or digit read as a space. The category finder (`catalog_find_norm`) is a call of it.
 
+## In staff's hands (lane C5C)
+
+The permission `search` has two actions: `view` and `manage`. The page is lane L5B's; every change writes one audit line and holds for every market.
+
+- `admin_search_rules()` (view): the letters read as one, the other names, the numbers each with its `least`, `most` and `whole`, the rules' `version`, and `waiting`, the ads whose record waits to be written again.
+- `admin_search_languages()` (view): each language with `held` (ads whose record holds its words), `ready` (shown ads with a checked translation), `waiting` (translations queued) and `mayPrepare` (public, and approved for automatic translation).
+- `admin_search_fold_set(from, to, script, note)`, `admin_search_fold_clear(from)` (manage): one letter read as another. A chain is refused (`foldChain`), because the folds are applied in one pass. A changed letter raises the version, rebuilds the category finder at its next sweep, queues every ad and reads the other names again.
+- `admin_search_name_set(term, other)`, `admin_search_name_clear(id)` (manage): two names of one thing, one word each (`oneWord`, `sameWord`, `pairExists`).
+- `admin_search_number_set(key, value)` (manage): a number inside its own bounds; the likeness a search is corrected from is never below a candidate's least (`numbersCross`).
+- `admin_search_prepare(language)` (manage): queues up to 2,000 shown ads a call for translation into a language, newest first, and says whether more wait. The queue's worker asks the feature's switch and budget before it spends anything.
+
 ## How a typed word is read (`search_query`)
 
 1. As typed, with its stem and its other names.

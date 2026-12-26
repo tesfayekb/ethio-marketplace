@@ -41,6 +41,8 @@ const WORDS: Rule = {
     "search_ids",
     "search_query",
     "search_terms_rebuild",
+    "admin_search_languages",
+    "admin_search_prepare",
   ],
 };
 const CARDS: Rule = { names: /'coverPhotoId'\s*,/, members: ["listing_cards"] };

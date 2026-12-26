@@ -3,7 +3,7 @@
 # owner: a resource name (a staff door that writes the table asks a permission of that resource);
 #        shared  - any door writes it through the door mechanism (the audit trail, the dial counts, the refusal counts);
 #        none    - no staff door writes it: a member's own rows, a job's rows, a derived index, reference data set by migration.
-ad_translation_jobs | none | the ad translation worker's queue
+ad_translation_jobs | search | the ad translation worker's queue; admin_search_prepare adds the shown ads of one language with search:manage
 age_checks | standing | the under-18 rule's check of one report or phrase: opened by the report door and the word check, answered by the minute job or by admin_standing_decide with standing:decide
 age_phrases | standing | the word check's phrases, set by admin_age_phrase_set with standing:decide
 age_word_queue | none | the word check's queue of delivered messages and live ads, filled by triggers and emptied by the minute job
@@ -144,11 +144,11 @@ screening_test_sets | screening | a language's test and attack sets: made, seale
 screening_verdicts | screening | every answer of the screening, and a person's decision
 screening_words | screening | the forcing word list: typed, retired and brought back by admin_set_screening_word with screening:dials
 search_affixes | none | reference data set by migration
-search_aliases | none | reference data set by migration
+search_aliases | search | two names of one thing, set by admin_search_name_set and admin_search_name_clear with search:manage
 search_fold_map | none | derived from search_folds by its trigger
-search_folds | none | reference data set by migration
+search_folds | search | the letters a search reads as one, set by admin_search_fold_set and admin_search_fold_clear with search:manage
 search_roman | none | reference data set by migration
-search_settings | none | reference data set by migration
+search_settings | search | the numbers of a search, set by admin_search_number_set with search:manage
 search_terms | none | derived word list (the scheduled job search-terms)
 seller_kind_history | none | a person's past seller kinds, written by a trigger on profiles
 seller_name_sweep_runs | none | job heartbeat
