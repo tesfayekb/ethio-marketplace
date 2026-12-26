@@ -207,6 +207,35 @@ test.describe("SEARCH ROUTE", () => {
     expect([none.status, idsOf(none.body)]).toEqual([200, []]);
   });
 
+  test("SRH-1 a text written as a query, a statement or a pattern is read as plain words: no answer but an empty page, and a ninth word is not asked", async ({
+    request,
+  }) => {
+    const seed = await scene();
+    const known = word("zel");
+    const id = await ad(seed, known);
+    // the start of the ad's own word, marked as a query would mark it, and words the ad does not hold
+    for (const hostile of [
+      `${known.slice(0, 5)}:*`,
+      `!${known.slice(0, 5)}`,
+      "qqxvwz' OR 'a'='a",
+      "qqxvwz'); DROP TABLE countries; --",
+      "(((qqxvwz <-> & | !",
+      'qqxvwz\\ "%_',
+    ]) {
+      const r = await ask(request, seed, hostile);
+      expect([r.status, idsOf(r.body), r.body.error], hostile).toEqual([200, [], undefined]);
+    }
+    // the ad's own word with the marks around it is still that word
+    expect(idsOf((await ask(request, seed, `"${known}" & (${known})`)).body)).toEqual([id]);
+    // eight distinct words are read; a ninth is not asked, so nothing had to give way for it
+    const eight = Array.from({ length: 8 }, () => word(""));
+    const all = await ad(seed, eight.join(" "));
+    const long = await ask(request, seed, `${eight.join(" ")} qqxvwz`);
+    expect([long.status, idsOf(long.body)]).toEqual([200, [all]]);
+    expect(long.body.relaxed).toBe(false);
+    expect((long.body.words ?? []).map((read) => read.typed)).toEqual(eight);
+  });
+
   test("SDN-1 a draft, a removed and a screening ad are found by none of their words and are in no count", async ({
     request,
   }) => {

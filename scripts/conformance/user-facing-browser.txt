@@ -1,0 +1,14 @@
+# The rows a BROWSER test answers (DEC-948): every control a person presses and every action that changes data, in
+# the lanes this rule binds. A row in a range below needs a test under e2e/: its id in the row's second cell of the
+# list, or a `uf:<row id>` in the test's title. A row in a range that only shows text has its own `shown` line and may
+# stay with component tests; the line is a reviewer's reading of the row, never a guess by its words. A lane that adds
+# rows the rule binds adds their range here in the same change. Read by user-facing.ts, judged by CF-UF-6.
+# <first row>..<last row> | <what the rows are> | <the decision>
+# shown <row> | <what it shows> | <the decision>
+S1.23..S1.30 | the find bar of a list of ads, its two sheets and its states (Stage 5) | DEC-948
+S1.33..S1.42 | the find bar, as above; S1.31 and S1.32 join with the currency list (lane L5H, FND-13) | DEC-948
+S2.33..S2.36 | the approximate price on an ad's page (Stage 5) | DEC-948
+A25.13..A25.21 | the exchange rates of Admin › Monetisation (Stage 5) | DEC-948
+shown A25.13 | the table's rows: a code, its rates and their days | DEC-948
+shown A25.14 | the sentence of a table with no currency | DEC-948
+shown A25.16 | two notes: no rate from the service, and rates of an earlier day | DEC-948

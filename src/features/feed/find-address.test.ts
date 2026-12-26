@@ -4,6 +4,7 @@ import {
   RouterProvider,
   createMemoryHistory,
   createRootRoute,
+  createRoute,
   createRouter,
 } from "@tanstack/react-router";
 import { createElement } from "react";
@@ -107,6 +108,51 @@ describe("the find's address (L5A2)", () => {
       next: "/post",
       here: "1",
     });
+  });
+
+  it("FADR-7 a list still drawn keeps its find while another page opens from it, and Back brings the same find (INC-2000)", async () => {
+    let open: () => void = () => {};
+    const arrives = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    const renders: FindSpec[] = [];
+    const root = createRootRoute();
+    const list = createRoute({
+      getParentRoute: () => root,
+      path: "/",
+      component: function List() {
+        renders.push(useFindAddress().find);
+        return null;
+      },
+    });
+    const ad = createRoute({
+      getParentRoute: () => root,
+      path: "/ad",
+      beforeLoad: () => arrives,
+      component: () => "the ad",
+    });
+    const query = new URLSearchParams(findSearch(FULL)).toString();
+    const history = createMemoryHistory({ initialEntries: [`/?${query}`] });
+    const router = createRouter({ routeTree: root.addChildren([list, ad]), history });
+    const { container } = render(createElement(RouterProvider, { router }));
+    await waitFor(() => expect(renders.at(-1)).toEqual(FULL));
+    // The ad is pressed and its page has not arrived: the address is the ad's, the list is still drawn.
+    let gone: Promise<void> = Promise.resolve();
+    await act(async () => {
+      gone = router.navigate({ to: "/ad" as never });
+      await Promise.resolve();
+    });
+    await waitFor(() => expect(router.state.location.pathname).toBe("/ad"));
+    expect(container.textContent).toBe("");
+    await act(async () => {
+      open();
+      await gone;
+    });
+    await waitFor(() => expect(container.textContent).toBe("the ad"));
+    await act(async () => history.back());
+    await waitFor(() => expect(container.textContent).toBe(""));
+    await waitFor(() => expect(renders.at(-1)).toEqual(FULL));
+    expect(renders.filter((find) => JSON.stringify(find) !== JSON.stringify(FULL))).toEqual([]);
   });
 
   it("FWIR-20 the find is the same object for as long as its canonical text is the same", async () => {

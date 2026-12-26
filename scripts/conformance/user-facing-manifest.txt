@@ -42,7 +42,7 @@ S1.33 | FWIR-23 | The filters' or the rates' read fails: the one failure notice 
 S1.34 | FARE-1,FARE-2,FARE-4,FWIR-33 | Area line `find-area-line`, a sentence with no control, inside the find bar's on-demand part and only for an address that holds a find: `find.area.nearby` / `find.area.only`; none with no place, none on a plain address before or after a button is first touched; area-line.tsx
 S1.35 | FARE-3,FARE-5 | Only here, the Filters panel's first row: switch `find-area-here` named `find.area.onlyHereRow` with the chosen place; drawn only when a place is chosen; Show writes `here=1` to the address; filter-sheet.tsx, find-rows.ts
 S1.36 | FWIR-8 | A category with no curated filter: the panel shows the price and With photos only alone
-S1.37 | FWIR-12,FADR-4,FWIR-21 | Reload and Back restore the find from the address alone; a find's address never draws the plain feed's first page
+S1.37 | FWIR-12,FADR-4,FADR-7,FWIR-21 | Reload and Back restore the find from the address alone; a find's address never draws the plain feed's first page, nor does the list while an ad opens from it
 S1.38 | FWIR-26,FCNT-3 | A count with no number: the sheet's button reads `find.show.plain` "Show listings" and still works
 S1.39 | FWIR-27,FHB-4 | A plain address's first paint: of the find bar the two buttons alone, nothing else asked for (feed-find-bar.tsx); while the feed streams, its place holds the heading row and the bar's row (feed-fallback.tsx)
 S1.40 | FWIR-28,FWIR-29,FWIR-29b,FBAR-8,FHB-5 | The rest of the find bar on demand (feed-find.tsx, behind the member layer): at once for an address that holds a find name, else at the first pointer or focus on either button; its place holds its rows meanwhile; a press before it is in opens its sheet as it arrives

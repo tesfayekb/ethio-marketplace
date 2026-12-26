@@ -9,17 +9,21 @@ import { pageRoutes } from "./failure-crawl";
 import { TREE_SCAN_MS, report } from "./kit";
 import {
   ALLOWLIST,
+  BROWSER_SCOPE,
   CENSUS,
   MANIFEST,
   allowlistFindings,
   answersOf,
+  browserFindings,
   floorFindings,
   manifestFindings,
   namedTestFindings,
   owedKeys,
   pageFindings,
+  parseBrowserScope,
   parseManifest,
   readAllowances,
+  runningTitles,
   sha256Of,
   testIdOf,
   testTitles,
@@ -29,11 +33,12 @@ import {
 } from "./user-facing";
 
 /**
- * INC-1278, DEC-459, DEC-482, DEC-493 (CF-UF-1…5) — THE USER-FACING LIST. Every control, event and
+ * INC-1278, DEC-459, DEC-482, DEC-493, DEC-948 (CF-UF-1…6) — THE USER-FACING LIST. Every control, event and
  * list row a person meets is a row of scripts/conformance/user-facing-manifest.txt; a row is
  * answered by a browser test or a component test; a row with no test, and a page route no screen
  * names, has its line in scripts/conformance/user-facing-allowlist.txt, which only shrinks. The
- * reader (user-facing.ts) reads the files and the tests' titles and never runs a test.
+ * reader (user-facing.ts) reads the files and the tests' titles and never runs a test. The rows a
+ * browser test answers are the ranges of scripts/conformance/user-facing-browser.txt (CF-UF-6).
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
@@ -226,6 +231,71 @@ describe("the user-facing list (CF-UF)", () => {
       const judged = report(allowlistFindings(manifest, answers, refused.allowances, pinned));
       expect(judged).toContain(`${listed.id}: permanent is only for a row`);
       expect(judged).toContain("page /planted: permanent is only for a development page");
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-UF-6 a row the browser rule binds is answered by a browser test or has a shown line; planted: a bound row with a component test alone, a stale shown line, one of no range, a range that ends at no row, a line of no grammar, an empty scope, a browser test that never runs",
+    () => {
+      const { manifest, answers } = tree();
+      const scope = parseBrowserScope(readFileSync(join(ROOT, BROWSER_SCOPE), "utf8"));
+      expect(report(scope.findings)).toBe("");
+      expect(report(browserFindings(manifest, answers, scope))).toBe("");
+      expect(scope.ranges.length).toBeGreaterThan(0);
+
+      const planted = parseManifest(
+        [
+          "screen S1 | / | a screen",
+          "S1.1 | AA-1,BB-1 | a control both kinds of test press",
+          "S1.2 | AA-1 | a control a component test alone presses",
+          "S1.3 | AA-1 | a sentence",
+          "S1.4 | BB-1 | a sentence a browser test reads",
+          "S1.5 | - | a control a title answers by its token",
+          "S1.6 | AA-1 | a sentence outside the range",
+        ].join("\n"),
+      );
+      const title = (file: string, words: string) => ({
+        file,
+        line: 1,
+        titleLine: 1,
+        title: words,
+      });
+      const held = answersOf([
+        title("src/a.test.tsx", "AA-1 a component test"),
+        title("e2e/b.spec.ts", "BB-1 a browser test uf:S1.5"),
+      ]);
+      const judge = (...lines: string[]) => {
+        const read = parseBrowserScope(lines.join("\n"));
+        return [...read.findings, ...browserFindings(planted, held, read)].map(({ what }) => what);
+      };
+      const range = "S1.1..S1.5 | the screen | DEC-948";
+      const shown = (row: string) => `shown ${row} | a sentence | DEC-948`;
+      expect(judge(range, shown("S1.3"), shown("S1.4"), shown("S1.6"))).toEqual([
+        `row S1.2 needs a browser test under e2e/ (DEC-948); a row that only shows text has a \`shown S1.2\` line in ${BROWSER_SCOPE}`,
+        "shown S1.4: a browser test answers the row, so the line is stale",
+        "shown S1.6: no range holds such a row",
+      ]);
+      expect(judge("S1.3..S1.9 | past the screen's last row | DEC-948")).toContain(
+        "the range S1.3..S1.9 ends at S1.9, which is no row",
+      );
+      for (const bad of [
+        "S1.1..S2.3 | two screens | DEC-948",
+        "S1.5..S1.1 | backwards | DEC-948",
+        "S1.1..S1.5 | no decision",
+        "S1.1..S1.5 | | DEC-948",
+        "S1.* | a pattern | DEC-948",
+        "shown S1.3 | | DEC-948",
+      ])
+        expect(judge(bad)[0], bad).toContain("expected `<first row>..<last row>");
+      expect(judge(range, shown("S1.3"), shown("S1.3"))[0]).toContain("(once a row)");
+      expect(judge("# nothing but a comment")[0]).toBe("the scope names no range");
+      // a test that never runs proves nothing, so its title answers no row (built here, never a call)
+      const call = (verb: string, id: string) => `${verb}(${JSON.stringify(`${id} a title`)}, f);`;
+      const planned = [call("test", "CC-1"), call("test.skip", "CC-2"), call("test.fixme", "CC-3")];
+      expect(
+        runningTitles("e2e/c.spec.ts", planned.join("\n")).map(({ title: words }) => words),
+      ).toEqual(["CC-1 a title"]);
     },
     TREE_SCAN_MS,
   );

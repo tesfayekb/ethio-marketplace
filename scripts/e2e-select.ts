@@ -203,7 +203,11 @@ export const AREAS: Area[] = [
       "src/routes/admin.coverage.tsx",
       "src/features/admin-monetisation/**",
     ],
-    specs: ["e2e/admin-monetisation.spec.ts", "e2e/admin-roles.spec.ts"],
+    specs: [
+      "e2e/admin-monetisation.spec.ts",
+      "e2e/admin-roles.spec.ts",
+      "e2e/exchange-rates.spec.ts",
+    ],
   },
   {
     name: "admin-listings",
@@ -411,6 +415,8 @@ export const AREAS: Area[] = [
       "e2e/feed-route.spec.ts",
       "e2e/feed-screens.spec.ts",
       "e2e/find.spec.ts",
+      "e2e/find-bar.spec.ts",
+      "e2e/exchange-rates.spec.ts",
       "e2e/search.spec.ts",
       "e2e/shell.spec.ts",
       "e2e/breadcrumbs.spec.ts",
@@ -522,6 +528,7 @@ export const AREAS: Area[] = [
     specs: [
       "e2e/ad-page-routes.spec.ts",
       "e2e/ad-page*.spec.ts",
+      "e2e/exchange-rates.spec.ts",
       // Stage 2 B9: the ad page's read answers a checked translation (PLT-1 to PLT-4); its counts, PLT-5 and PLT-6.
       "e2e/ad-translation-counts.spec.ts",
     ],

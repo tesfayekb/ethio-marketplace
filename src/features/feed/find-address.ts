@@ -145,8 +145,17 @@ export interface FindAddress {
 
 export function useFindAddress(): FindAddress {
   // One text for the address's parameters, so a new object for the same address reads nothing again.
+  // INC-2000 — the router sets its location the moment a navigation starts and commits the next page
+  // later (INC-581): once the location is another page's, the list still drawn keeps its own page's.
   const searchText = useRouterState({
-    select: (state) => JSON.stringify(state.location.search ?? {}),
+    select: (state) => {
+      const leaf = state.matches[state.matches.length - 1];
+      const leaving =
+        leaf !== undefined &&
+        leaf.routeId !== "__root__" &&
+        leaf.pathname !== state.location.pathname;
+      return JSON.stringify((leaving ? leaf.search : state.location.search) ?? {});
+    },
   });
   const navigate = useNavigate();
   const read = useMemo(
