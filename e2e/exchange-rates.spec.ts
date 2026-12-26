@@ -211,6 +211,13 @@ test.describe("EXCHANGE RATES", () => {
   const rateAction = (page: Page, code: string, name: "edit" | "delete") =>
     drawn(page).getByTestId(`fx-rate-actions-${code}-${name}`);
 
+  /** The row shows no hand rate: the table draws the cell empty, a card leaves it out (INC-1219). */
+  async function expectNoHandRate(page: Page, code: string): Promise<void> {
+    await expect(cell(page, code, "currency")).toHaveText(code);
+    if (isCardTwin(page, 1024)) await expect(cell(page, code, "hand")).toHaveCount(0);
+    else await expect(cell(page, code, "hand")).toBeEmpty();
+  }
+
   /** The hand rate as the service client reads it. */
   async function handRate(code: string) {
     const { data, error } = await adminClient()
@@ -250,7 +257,7 @@ test.describe("EXCHANGE RATES", () => {
     await openConsole(page);
     await showRow(page, code);
     await expect(cell(page, code, "service")).toHaveText("80");
-    await expect(cell(page, code, "hand")).toBeEmpty();
+    await expectNoHandRate(page, code);
     await expect(rateAction(page, code, "delete")).toHaveCount(0);
 
     await page.getByTestId(`${GUIDE}-guide`).click();
@@ -294,7 +301,7 @@ test.describe("EXCHANGE RATES", () => {
       describe: `the hand rate of ${code} removed`,
     });
     await expect(remove).toHaveCount(0);
-    await expect(cell(page, code, "hand")).toBeEmpty();
+    await expectNoHandRate(page, code);
     await expect(rateAction(page, code, "delete")).toHaveCount(0);
     expect(await audited(code, "fx_rate.hand.clear")).toBe(1);
 

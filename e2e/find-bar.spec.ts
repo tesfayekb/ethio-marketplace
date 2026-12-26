@@ -148,7 +148,8 @@ test.describe("FIND BAR", () => {
     await openFindList(page, seed, `f=${pick}:a;${flag}:yes`);
     const none = page.getByTestId("find-none");
     await expect(none).toBeVisible();
-    await expect(none).toContainText(seed.chain.city.name_en);
+    // the scratch city holds one sub-city, so the shell's place is the sub-city (auto-select law)
+    await expect(none).toContainText(seed.chain.subCity.name_en);
     await expect(page.getByTestId("feed-invite")).toHaveCount(0);
     await expect(page.getByTestId("listing-card")).toHaveCount(0);
 
@@ -319,6 +320,6 @@ test.describe("FIND BAR", () => {
     await expect(line, "a touched button draws no area line").toHaveCount(0);
 
     await gotoReady(page, `/c/${seed.slug}?sort=new`);
-    await expect(line).toContainText(seed.chain.city.name_en);
+    await expect(line).toContainText(seed.chain.subCity.name_en);
   });
 });
