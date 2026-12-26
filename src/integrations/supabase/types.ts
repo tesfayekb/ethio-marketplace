@@ -9753,6 +9753,23 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_search_fold_clear: { Args: { p_from: string }; Returns: Json }
+      admin_search_fold_set: {
+        Args: { p_from: string; p_note: string; p_script: string; p_to: string }
+        Returns: Json
+      }
+      admin_search_languages: { Args: never; Returns: Json }
+      admin_search_name_clear: { Args: { p_id: string }; Returns: Json }
+      admin_search_name_set: {
+        Args: { p_other: string; p_term: string }
+        Returns: Json
+      }
+      admin_search_number_set: {
+        Args: { p_key: string; p_value: number }
+        Returns: Json
+      }
+      admin_search_prepare: { Args: { p_language: string }; Returns: Json }
+      admin_search_rules: { Args: never; Returns: Json }
       admin_seller_profile: { Args: { p_user: string }; Returns: Json }
       admin_set_account_status: {
         Args: { p_reason?: string; p_status: string; p_user_id: string }
@@ -10757,10 +10774,12 @@ export type Database = {
         }
         Returns: Json
       }
+      feed_find_off: { Args: { p_only: string[] }; Returns: string[] }
       feed_find_repair: { Args: { p_only: string[] }; Returns: number }
       feed_index_check: { Args: { p_listing_id?: string }; Returns: Json }
       feed_index_check_sweep: { Args: never; Returns: Json }
       feed_index_refresh: { Args: { p_listing_id: string }; Returns: number }
+      feed_index_rows_check: { Args: { p_listing_id: string }; Returns: Json }
       feed_keys: {
         Args: { p_category_id: string; p_location_ids: string[] }
         Returns: {

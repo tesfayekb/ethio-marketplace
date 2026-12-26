@@ -223,3 +223,4 @@ grant-without-caller admin_message_decision_reverse(uuid,text) | its first calle
 # cursor-stage2-scr: the doors the migration stop grants before their first caller; each line goes with the first src or
 # e2e caller (STEP 6 or the screens' lane).
 grant-without-caller admin_set_ai_provider(text,boolean,integer,integer,integer,integer,integer,integer,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+reader-names-other admin_search_languages | the languages are the page's rows: each with the count of ads that hold its words, never a language's own settings | 2027-05-31

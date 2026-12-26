@@ -72,6 +72,12 @@ admin_save_legal_draft(text,character,text,text,text,text,jsonb) | staff | Write
 admin_save_translation(text,text,text) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:update before its mutations
 admin_seal_screening_dial(text,numeric,numeric,numeric,text) | staff | Writes screening_dials, audit_log; rejects callers lacking screening:dials before its mutations
 admin_seal_screening_test_set(text,character,text,text) | staff | Writes screening_test_sets, screening_test_runs, screening_test_run_items, audit_log; rejects callers lacking screening:policy before its mutations
+admin_search_fold_clear(text) | staff | Deletes one search_folds row, audit_log; rejects callers lacking search:manage before its mutations
+admin_search_fold_set(text,text,text,text) | staff | Writes one search_folds row, audit_log; rejects callers lacking search:manage before its mutations
+admin_search_name_clear(uuid) | staff | Deletes one search_aliases row, audit_log; rejects callers lacking search:manage before its mutations
+admin_search_name_set(text,text) | staff | Writes one search_aliases row, audit_log; rejects callers lacking search:manage before its mutations
+admin_search_number_set(text,numeric) | staff | Writes one search_settings row, audit_log; rejects callers lacking search:manage before its mutations
+admin_search_prepare(text) | staff | Queues ad_translation_jobs rows for one language, audit_log; rejects callers lacking search:manage before its mutations
 admin_set_account_status(uuid,text,text) | staff | Writes profiles; rejects callers lacking profiles:update before its mutations
 admin_notice_channel_set(text,boolean) | staff | Writes notice_channels, audit_log; rejects callers lacking services:manage before its mutations
 admin_notice_event_channel_set(text,text,boolean) | staff | Writes notice_event_channels, audit_log; rejects callers lacking services:manage before its mutations

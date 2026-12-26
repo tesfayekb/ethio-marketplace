@@ -561,6 +561,14 @@ export type DoorCodeMap = {
     | "noteRequired"
     | "noteTooLong"
     | "unknownMarket";
+  readonly admin_search_fold_clear: "nothingChanged";
+  readonly admin_search_fold_set: "badValue" | "foldChain" | "nothingChanged";
+  readonly admin_search_languages: never;
+  readonly admin_search_name_clear: "nothingChanged";
+  readonly admin_search_name_set: "badValue" | "oneWord" | "pairExists" | "sameWord";
+  readonly admin_search_number_set: "badValue" | "nothingChanged" | "numbersCross";
+  readonly admin_search_prepare: "languageNotReady" | "nothingChanged";
+  readonly admin_search_rules: never;
   readonly admin_seller_profile: "badValue";
   readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
   readonly admin_set_ai_day_budget: "badValue" | "unknownFeature";

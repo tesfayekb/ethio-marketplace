@@ -222,6 +222,17 @@ describe("readFirstFeedPage (D234 S5)", () => {
     ).not.toBeNull();
   });
 
+  it("FSP-11 INC-2001: an address that carries a find reads no plain page and asks no market; one that names nothing a find reads does", async () => {
+    for (const find of ["?sort=new", "?photos=1", "?f=color:red", "?pmin=5&cur=USD", "?here=1"]) {
+      expect(await readFirstFeedPage(at(`/${find}`), null), find).toBeNull();
+      expect(await readFirstFeedPage(at(`/c/phones${find}`), null), find).toBeNull();
+    }
+    expect(state.asked).toEqual([]);
+    expect((await readFirstFeedPage(at("/?utm_source=x&sort=nonsense"), null))?.path).toBe(
+      "/api/feed",
+    );
+  });
+
   it("FSP-5 a refused or failed feed read: no first page (the browser reads as before)", async () => {
     state.feedStatus = 500;
     expect(await readFirstFeedPage(at("/"), null)).toBeNull();

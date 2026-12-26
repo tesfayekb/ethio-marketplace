@@ -351,6 +351,7 @@ export const enAdmin = {
   "admin.roles.perm.resource.profiles": "Profiles",
   "admin.roles.perm.resource.roles": "Roles",
   "admin.roles.perm.resource.screening": "Ad screening",
+  "admin.roles.perm.resource.search": "Search",
   "admin.roles.perm.resource.services": "Services",
   "admin.roles.perm.resource.translations": "Translations",
   "admin.roles.perm.resource.user_roles": "User roles",
@@ -445,6 +446,10 @@ export const enAdmin = {
   "admin.roles.perm.help.screening.switch": "Turn on a market's automatic decisions.",
   "admin.roles.perm.help.screening.view":
     "See the ad screening: what is waiting, the decisions, the settings and the policy.",
+  "admin.roles.perm.help.search.manage":
+    "Change the rules a search reads words by, and prepare ads in a language.",
+  "admin.roles.perm.help.search.view":
+    "See the rules a search reads words by, and how many ads each language holds.",
   "admin.roles.perm.help.services.manage":
     "Switch an AI feature on or off, and set its budget and price.",
   "admin.roles.perm.help.services.view": "See the AI features, their spend and the recent calls.",

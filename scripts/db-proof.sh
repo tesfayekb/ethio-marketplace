@@ -401,6 +401,7 @@ search_quality_check "$STATE/search-quality.tsv" > "$STATE/search-quality.log" 2
   tail -n 12 "$STATE/search-quality.log"
   failed "the search fell below a mark (scripts/search-quality, DEC-918)"
 }
+tail -n 12 "$STATE/search-quality.log"
 acceptance=$(sed -n 's/^Acceptance-doors guard OK (\([0-9]* write doors\).*$/\1/p' "$STATE/acceptance.log")
 echo "db:proof PASS$pass_name — $(cat "$STATE/ledger.txt")$pass_note, acceptance check OK (${acceptance:-no summary line}), CLI $version, $start_kind, $(($(date +%s) - began)) s"
 if [ "$mode" = shaped ]; then

@@ -22,6 +22,7 @@ import {
   parseFeedPage,
   type FirstFeedPage,
 } from "@/features/feed/feed-page";
+import { isPlain, parseFind } from "@/features/feed/find-spec";
 import { CARD_THEN_THUMB, photoUrl } from "@/features/posting/photo-links";
 import { isE2E } from "@/lib/env-flags";
 import { errorText } from "@/lib/error-text";
@@ -188,6 +189,9 @@ async function read(request: Request, areaCookie: string | null): Promise<FirstF
   const url = new URL(request.url);
   const route = feedRouteOf(url.pathname);
   if (route === null) return null;
+  // INC-2001, INC-1925: a find's first page is the browser's own read (it spends the visitor's allowance, never one shared
+  // by all), and the list draws no plain page for it, so none is read or sent.
+  if (!isPlain(parseFind(Object.fromEntries(url.searchParams)).spec)) return null;
   const savedArea = parseAreaCookie(areaCookie);
   const everywhere = parseEverywhere(areaCookie);
   const geo = geoGuess(request);

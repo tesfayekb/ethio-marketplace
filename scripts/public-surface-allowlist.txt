@@ -389,3 +389,11 @@ admin_ai_provider_resume | authenticated | cursor-stage2-scr: door_context(staff
 my_seller_profile | authenticated | cursor-stage2-scr: door_context(signed-in-reader); the caller's own seller kind and usual roles
 set_usual_role | authenticated | cursor-stage2-scr: door_context(owner, seller_tools) on auth.uid(); writes only the caller's seller_usual_roles row
 admin_seller_profile | authenticated | cursor-stage2-scr: door_context(staff-reader, profiles:view); one seller's kind, roles and kind history; read only
+admin_search_rules | authenticated | cursor-s5-c: door_context(staff-reader, search:view); the letters read as one, the other names, the numbers with their bounds; no personal data
+admin_search_languages | authenticated | cursor-s5-c: door_context(staff-reader, search:view); counts of ads by language alone, never an ad
+admin_search_fold_set | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); one letter a search reads as another
+admin_search_fold_clear | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); takes one such letter away
+admin_search_name_set | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); two names of one thing
+admin_search_name_clear | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); takes one such pair away
+admin_search_number_set | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); one number of a search, inside its bounds
+admin_search_prepare | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); queues shown ads for one language, a bounded step

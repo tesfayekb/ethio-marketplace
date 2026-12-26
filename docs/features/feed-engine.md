@@ -163,3 +163,9 @@ What a buyer asks for is read in one place and judged in one place:
   address (`findAddress`, `findCountAddress`). Route tests: FNDR-1 to FNDR-6.
 - Guards: FRD-1, FRD-2 and FRD-4 (`scripts/conformance/find-readers.test.ts`) name the readers of `listing_facets`,
   of the card builder's fields and of the rate tables.
+
+## The daily check, and what the rates say (lane C5C)
+
+- `feed_find_off` names the ads whose answers, search record or comparison price are not what they owe (INC-1910). The sweep asks it once, repairs those ads, and reads only them again; `feed_index_rows_check` is the check of the feed's own rows, and `feed_index_check` answers as before.
+- `fx_table` names the `reference` currency its rates are counted in, so no reader writes one; `admin_fx_rates` answers each rate as a number and, whole, as `text` (INC-1930).
+- A seller's count of live ads (`seller_regular_live`) starts from the seller's own ads, never from the places of the country (INC-1948).
