@@ -36,7 +36,8 @@ import {
  * list row a person meets is a row of scripts/conformance/user-facing-manifest.txt; a row is
  * answered by a browser test or a component test; a row with no test, and a page route no screen
  * names, has its line in scripts/conformance/user-facing-allowlist.txt, which only shrinks. The
- * reader (user-facing.ts) reads the files and the tests' titles and never runs a test.
+ * reader (user-facing.ts) reads the files and the tests' titles and never runs a test. The rows a
+ * browser test answers are the ranges of scripts/conformance/user-facing-browser.txt (CF-UF-6).
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
