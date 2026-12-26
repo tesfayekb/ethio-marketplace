@@ -1,18 +1,19 @@
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 import { describe, expect, it } from "vitest";
 
 import { FLOOR_STAMP } from "../ci/migration-time";
-import { walkFiles } from "./kit";
+import { TREE_SCAN_MS, walkFiles } from "./kit";
 
 import {
   adChildTables,
   adChildTablesOf,
   declarationsOf,
   lastDeclarations,
+  lastDeclarationsOf,
   listingUpdateTriggers,
   listingUpdateTriggersOf,
   type AdChildren,
@@ -44,6 +45,8 @@ import {
   splitByAllowlist,
   statementHead,
   tableCreatesOutsideProofs,
+  wholeTableCalls,
+  WHOLE_TABLE_FLOOR,
 } from "./migration-guards";
 
 /**
@@ -884,4 +887,52 @@ describe("the migration guard's proof rules (INC-1207)", () => {
     // with no table of the tree that hangs from an ad, the same text is no offender
     expect(newRuleLines([planted("20261213100000")], [planted("20261213100000")])).toEqual([]);
   });
+
+  it(
+    "MGR-38 a proof never performs a function that reaches rows no list of ids names; the same call with a list, a door by id and a reader pass; no file from the floor does (INC-1731)",
+    () => {
+      const fns = lastDeclarationsOf([
+        {
+          file: "001.sql",
+          sql: [
+            "CREATE FUNCTION public.sweep_core(p_only uuid[] DEFAULT NULL) RETURNS integer LANGUAGE plpgsql AS $$ BEGIN DELETE FROM public.t WHERE at < now() AND (p_only IS NULL OR id = ANY (p_only)); END $$;",
+            "CREATE FUNCTION public.sweep() RETURNS integer LANGUAGE sql AS $$ SELECT public.sweep_core(NULL) $$;",
+            "CREATE FUNCTION public.claim(p_limit integer) RETURNS void LANGUAGE plpgsql AS $$ BEGIN UPDATE public.t x SET a = 1 WHERE x.id IN (SELECT id FROM public.t LIMIT p_limit); END $$;",
+            "CREATE FUNCTION public.door(p_id uuid) RETURNS void LANGUAGE plpgsql AS $$ BEGIN UPDATE public.t SET a = 1, at = now() WHERE id = p_id; END $$;",
+            "CREATE FUNCTION public.reader() RETURNS bigint LANGUAGE sql AS $$ SELECT count(*) FROM public.t WHERE at < now() $$;",
+          ].join("\n"),
+        },
+      ]);
+      const proof = (call: string) => `DO $p$ BEGIN PERFORM ${call}; END $p$;`;
+      for (const call of [
+        "public.sweep()",
+        "public.sweep_core(NULL)",
+        "public.sweep_core()",
+        "public.claim(3)",
+      ])
+        expect(wholeTableCalls(proof(call), fns), call).toHaveLength(1);
+      for (const call of [
+        "public.sweep_core(ARRAY[v_id])",
+        "public.sweep_core(v_ids)",
+        "public.door(v_id)",
+        "public.reader()",
+      ])
+        expect(wholeTableCalls(proof(call), fns), call).toEqual([]);
+      const dir = join("supabase", "migrations");
+      const files = readdirSync(dir)
+        .filter((file) => file.endsWith(".sql"))
+        .sort()
+        .map((file) => ({ file, sql: readFileSync(join(dir, file), "utf8") }));
+      const declared = lastDeclarationsOf(files);
+      const judged = files.filter(({ file }) => file.slice(0, 14) >= WHOLE_TABLE_FLOOR);
+      expect(judged.length).toBeGreaterThan(0);
+      expect(
+        judged.flatMap(({ file, sql }) =>
+          wholeTableCalls(sql, declared).map((fn) => `${file} ${fn}`),
+        ),
+      ).toEqual([]);
+      // Timeout: reads the migrations tree (INC-1394).
+    },
+    TREE_SCAN_MS,
+  );
 });

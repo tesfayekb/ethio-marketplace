@@ -10,7 +10,13 @@ import { log } from "@/server/log";
 import { wordsReader } from "@/server/mail/mail-words";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { sendBotMessage } from "@/server/telegram/bot";
-import { readUpdate, SECRET_HEADER, secretMatches, type BotAsk } from "@/server/telegram/update";
+import {
+  readUpdate,
+  SECRET_HEADER,
+  secretMatches,
+  TELEGRAM_PATH,
+  type BotAsk,
+} from "@/server/telegram/update";
 import { telegramWebhookSecret } from "@/server/telegram/webhook-secret";
 
 /**
@@ -31,7 +37,6 @@ import { telegramWebhookSecret } from "@/server/telegram/webhook-secret";
  * call throws, so the provider sends the update again; the database side answers the same update
  * the same way. A reply the provider refuses is logged by its kind and not tried again.
  */
-export const TELEGRAM_PATH = "/api/public/telegram";
 /** The ceiling of one update, checked by the route mechanism before the text is read. */
 const UPDATE_BYTES = 65_536;
 

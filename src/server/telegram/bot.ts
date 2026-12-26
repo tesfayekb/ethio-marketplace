@@ -325,3 +325,17 @@ export async function checkChannel(name: string): Promise<ChannelCheck> {
   if (member.data.can_delete_messages !== true) return { kind: "refused", code: "cannotDelete" };
   return { kind: "ok", chatId: chat.data.id };
 }
+
+/**
+ * The webhook's one registration: the provider is told our address and the secret it sends back in
+ * every call's header, and asked for messages and the bot's own membership changes alone. Run by the
+ * operator's script (scripts/notices/telegram-webhook.ts), never by the site.
+ */
+export async function setBotWebhook(url: string, secret: string): Promise<"ok" | Reply["kind"]> {
+  const reply = await call("setWebhook", {
+    url,
+    secret_token: secret,
+    allowed_updates: ["message", "my_chat_member"],
+  });
+  return reply.kind === "answer" && reply.result === true ? "ok" : reply.kind;
+}

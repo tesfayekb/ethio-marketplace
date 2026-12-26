@@ -422,6 +422,8 @@ describe("a pre-check names marks and never orders them (INC-1739, migration law
       read("version > '29990101000000'"),
       read("m.version <= '29990101000000'"),
       read("'29990101000000' <= version"),
+      read("version BETWEEN '29990101000000' AND '29990102000000'"),
+      read("m.version NOT BETWEEN '29990101000000' AND '29990102000000'"),
       "(SELECT max(version) FROM public.migration_marks) > '29990101000000'",
       "'29990101000000' < (SELECT version FROM public.migration_marks ORDER BY version DESC LIMIT 1)",
     ])

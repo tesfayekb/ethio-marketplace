@@ -49,6 +49,11 @@ import {
  *   without one it asserts the planner's cost choice among paths that all serve the query, which
  *   statistics and dead entries decide differently from run to run (`explainPlanBlocks`, MGR-21).
  *
+ * - cursor-stage3-x3 (contract 9, INC-1731), `whole-table` (files stamped `WHOLE_TABLE_FLOOR` or
+ *   later): a proof block never performs a function that deletes or updates by a time or a limit
+ *   with no list of ids: on a live database it would reach rows the proof did not make
+ *   (`wholeTableCalls`, MGR-38).
+ *
  * The rules read a file's bytes, one character per byte (`readMigrationBytes`), and fold only
  * ASCII whitespace: a refused statement is named by its head — whitespace runs made one space,
  * leading space dropped, cut at 120 bytes, trailing spaces trimmed (INC-760) — and the allowlist
@@ -653,6 +658,93 @@ export function splitByAllowlist(
   return { refused, allowed, problems };
 }
 
+/** The first stamp of the lane that wrote the whole-table rule (contract 9). */
+export const WHOLE_TABLE_FLOOR = "20261227100000";
+
+const TIMED = /\bnow\s*\(|\binterval\b|\bcurrent_timestamp\b|\bclock_timestamp\b/i;
+const WRITE =
+  /\bDELETE\s+FROM\b|\bUPDATE\s+(?:ONLY\s+)?(?:public\.)?[a-z0-9_]+(?:\s+(?:AS\s+)?(?!SET\b)[a-z0-9_]+)?\s+SET\b/i;
+const PUBLIC_CALL = /\bpublic\.([a-z0-9_]+)\s*\(/gi;
+
+/** The top-level comma-separated parts of the list opening at `open`. */
+function partsAt(code: string, open: number): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let from = open + 1;
+  for (let at = open; at < code.length; at += 1) {
+    const ch = code[at];
+    if (ch === "(" || ch === "[") depth += 1;
+    else if (ch === ")" || ch === "]") {
+      depth -= 1;
+      if (depth === 0) {
+        parts.push(code.slice(from, at).trim());
+        break;
+      }
+    } else if (ch === "," && depth === 1) {
+      parts.push(code.slice(from, at).trim());
+      from = at + 1;
+    }
+  }
+  return parts.filter((part) => part !== "");
+}
+
+/** Whether the body writes rows it chose by a time or a limit: in the write, or in the loop's read. */
+function writesByChoice(body: string): boolean {
+  const chooses = (text: string): boolean => {
+    const where = text.search(/\bWHERE\b/i);
+    return /\bLIMIT\b/i.test(text) || (where >= 0 && TIMED.test(text.slice(where)));
+  };
+  if (body.split(";").some((statement) => WRITE.test(statement) && chooses(statement))) return true;
+  return [...body.matchAll(/\bIN\s+(SELECT\b[\s\S]*?)\bLOOP\b([\s\S]*?)\bEND\s+LOOP\b/gi)].some(
+    (loop) => chooses(loop[1] ?? "") && WRITE.test(loop[2] ?? ""),
+  );
+}
+
+/** Whether calling `fn` with `args` can reach rows no list of ids names. */
+function reachesAll(
+  fn: string,
+  args: readonly string[],
+  last: ReadonlyMap<string, LastDeclaration>,
+  seen: Set<string> = new Set(),
+): boolean {
+  const declared = last.get(fn);
+  if (declared === undefined || seen.has(fn)) return false;
+  seen.add(fn);
+  const open = declared.header.indexOf("(");
+  const params = open < 0 ? [] : partsAt(declared.header, open);
+  const list = params.findIndex((param) => /\b(?:uuid|text)\s*\[\]/i.test(param));
+  if (list >= 0) {
+    const given = args[list];
+    if (given !== undefined && !/^NULL\b/i.test(given)) return false;
+  } else if (params.some((param) => /\buuid\b/i.test(param))) {
+    return false;
+  }
+  const body = declared.body;
+  if (writesByChoice(body)) return true;
+  return [...body.matchAll(PUBLIC_CALL)].some((call) =>
+    reachesAll(
+      (call[1] ?? "").toLowerCase(),
+      partsAt(body, (call.index ?? 0) + call[0].length - 1),
+      last,
+      seen,
+    ),
+  );
+}
+
+/** Each function a proof block performs that reaches rows no list of ids names. */
+export function wholeTableCalls(sql: string, last: ReadonlyMap<string, LastDeclaration>): string[] {
+  const found = new Set<string>();
+  for (const { body } of doBlocksOf(sql)) {
+    const code = body.replace(/'(?:[^']|'')*'/g, "''");
+    for (const call of code.matchAll(PUBLIC_CALL)) {
+      const fn = (call[1] ?? "").toLowerCase();
+      if (reachesAll(fn, partsAt(code, (call.index ?? 0) + call[0].length - 1), last))
+        found.add(fn);
+    }
+  }
+  return [...found].sort();
+}
+
 /** The stamp of a migration path (its file name's first fourteen digits), or "" for a name with none. */
 export function stampOfPath(path: string): string {
   return /^(\d{14})_/.exec(path.replace(/^.*[\\/]/, ""))?.[1] ?? "";
@@ -693,6 +785,14 @@ export function newRuleLines(
     for (const head of explainPlanBlocks(sql))
       lines.push(
         `${file}: explain-plan a proof compares an EXPLAIN's text and sets no planner setting (SET LOCAL enable_*) in its block (INC-1524): ${head}`,
+      );
+  const declared = lastDeclarationsOf(whole);
+  for (const { file, sql } of files
+    .filter(({ file: path }) => stampOfPath(path) >= WHOLE_TABLE_FLOOR)
+    .sort((a, b) => (a.file < b.file ? -1 : 1)))
+    for (const fn of wholeTableCalls(sql, declared))
+      lines.push(
+        `${file}: whole-table a proof performs ${fn}, which deletes or updates by a time or a limit with no list of ids (INC-1731)`,
       );
   const offenders = lockOrderOffenders(
     lastDeclarationsOf(whole),

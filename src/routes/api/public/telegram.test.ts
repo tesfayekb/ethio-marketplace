@@ -50,7 +50,8 @@ vi.mock("@/integrations/supabase/client.server", () => {
   };
 });
 
-const { Route, TELEGRAM_PATH } = await import("@/routes/api/public/telegram");
+const { Route } = await import("@/routes/api/public/telegram");
+const { TELEGRAM_PATH } = await import("@/server/telegram/update");
 
 type Handler = (ctx: { request: Request; params: unknown }) => Promise<Response>;
 const POST = (Route.options as { server: { handlers: { POST: Handler } } }).server.handlers.POST;

@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+import { basename, join } from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { TREE_SCAN_MS } from "./kit";
+import { readAllowlist, TREE_SCAN_MS, walkFiles } from "./kit";
 import {
   cronState,
   everySeconds,
@@ -8,7 +10,9 @@ import {
   listedTables,
   literalJobUses,
   readTree,
+  registryCores,
   registryRows,
+  unguardedRowCores,
   type Tree,
 } from "./scheduled-jobs";
 
@@ -179,5 +183,74 @@ describe("the scheduled jobs (Cursor bundle C2a, Part B)", () => {
     expect(everySeconds("17 * * * *")).toBe(3600);
     expect(everySeconds("43 3 * * *")).toBe(86400);
     expect(everySeconds("0 0 * * 1")).toBeNull();
+  });
+
+  it(
+    "CF-JOB-ROWS-1 the tree: a sql job's core that writes for each row holds that write in the row's own block and counts the failed rows",
+    () => {
+      const root = process.cwd();
+      const files = walkFiles([join(root, "supabase", "migrations")], { ext: ["sql"] })
+        .sort((a, b) => basename(a).localeCompare(basename(b)))
+        .map((file) => ({ name: basename(file), sql: readFileSync(file, "utf8") }));
+      const bodies = readTree(root).bodies;
+      const found = unguardedRowCores(bodies, registryCores(files).values());
+      const allowed = readAllowlist("scripts/conformance/job-rows-allowlist.txt", found);
+      expect(found.filter((name) => !allowed.has(name))).toEqual([]);
+      // The census is not blind: the two cores that hold each row in its own block are read and pass.
+      for (const name of ["conversations_erase_core", "minor_close_core"]) {
+        const open = (bodies.get(name) ?? "").replace(/EXCEPTION WHEN OTHERS THEN/, "");
+        expect(unguardedRowCores(new Map([[name, open]]), [name]), name).toEqual([name]);
+        expect(found, name).not.toContain(name);
+      }
+    },
+    TREE_SCAN_MS,
+  );
+
+  it("CF-JOB-ROWS-2 planted: a loop that writes with no block of its own, and one whose only block is in an inner loop, are named", () => {
+    const core = (loop: string, answer = "jsonb_build_object('failed', v_failed)") =>
+      new Map([["planted_core", `BEGIN ${loop} RETURN ${answer}; END`]]);
+    const named = (bodies: Map<string, string>) => unguardedRowCores(bodies, ["planted_core"]);
+    const held =
+      "FOR v_id IN SELECT id FROM public.t LOOP BEGIN DELETE FROM public.t WHERE id = v_id; EXCEPTION WHEN OTHERS THEN v_failed := v_failed + 1; END; END LOOP;";
+    expect(named(core(held))).toEqual([]);
+    expect(named(core(held, "v_count"))).toEqual(["planted_core"]);
+    expect(named(core("FOR v_id IN SELECT 1 LOOP UPDATE public.t SET a = 1; END LOOP;"))).toEqual([
+      "planted_core",
+    ]);
+    expect(
+      named(core("FOREACH v_id IN ARRAY v LOOP PERFORM public.thing(v_id); END LOOP;")),
+    ).toEqual(["planted_core"]);
+    expect(
+      named(
+        core(
+          "FOR v_p IN SELECT 1 LOOP FOR v_a IN SELECT 1 LOOP BEGIN DELETE FROM public.t; EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP; END LOOP;",
+        ),
+      ),
+    ).toEqual(["planted_core"]);
+    expect(
+      named(
+        core(
+          "FOR v_p IN SELECT 1 LOOP BEGIN FOR v_a IN SELECT 1 LOOP DELETE FROM public.t; END LOOP; EXCEPTION WHEN OTHERS THEN NULL; END; END LOOP;",
+        ),
+      ),
+    ).toEqual([]);
+    // a case's END is not a block's, a raised exception is no handler, a locking read is no write
+    expect(
+      named(
+        core(
+          "FOR v_id IN SELECT 1 LOOP BEGIN PERFORM 1 FROM public.t FOR UPDATE SKIP LOCKED; UPDATE public.t x SET a = CASE WHEN a THEN 1 END; RAISE EXCEPTION 'x'; END; END LOOP;",
+        ),
+      ),
+    ).toEqual(["planted_core"]);
+    // a wrapper's work is read in the core it hands it to
+    expect(
+      unguardedRowCores(
+        new Map([
+          ["planted", "SELECT public.planted_core(NULL)"],
+          ["planted_core", "BEGIN LOOP DELETE FROM public.t; END LOOP; END"],
+        ]),
+        ["planted"],
+      ),
+    ).toEqual(["planted_core"]);
   });
 });

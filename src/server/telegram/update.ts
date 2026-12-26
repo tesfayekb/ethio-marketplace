@@ -29,6 +29,9 @@ const updateShape = z.object({
     .optional(),
 });
 
+/** The webhook's address: the route's, and the one the registration gives the provider. */
+export const TELEGRAM_PATH = "/api/public/telegram";
+
 /** What one call asks of the bot. `at` is the provider's time of it, as an ISO string. */
 export type BotAsk =
   | { kind: "code"; chat: number; code: string; at: string }
