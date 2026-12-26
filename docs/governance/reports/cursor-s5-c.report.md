@@ -173,7 +173,20 @@ The base (dev), `ci-evidence:docs/tracking/ci-status.md`:
 
 The stop commit `d94bc23cd`: run 51956201081, SUCCESS, lanes skipped (draft pull request).
 
-The final code commit's run: completed below after the push.
+The one push carried the final code commit `58129762e` and the report commit `6456581ba`, which shares its code tree. `ci-evidence:docs/tracking/branches/cursor/s5-c/ci-status.md`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `6456581bab0d7bc3112ab5bb4d4f064c5230b18a` (short `6456581`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-26T15:04:11Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/51962790651
+```
+
+`gh pr checks 269` on it: every check passes, the sixteen numbered browser lanes, smoke, e-mail, webkit and repeat among them; `Promote to main` and `Lovable branch guard (DEC-413)` are skipped, as on a pull request. No red and no re-run. Run 51962779827 was cancelled: marking the pull request ready started it, and the push six seconds later replaced it (rule 40, class d). `flake-ledger.md` holds no line for this branch or for SRU.
+
+First download, CI against CI (the bundle job of dev's run 51937728840 and of run 51962790651): entry JS and CSS unchanged; no page grew; the pages that differ read 0.1 or 0.2 KiB smaller.
 
 ## 12. Limits
 
