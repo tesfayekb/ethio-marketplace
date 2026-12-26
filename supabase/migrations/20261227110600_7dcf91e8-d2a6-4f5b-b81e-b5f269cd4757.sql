@@ -252,8 +252,8 @@ BEGIN
     PERFORM 1 FROM public.listings l WHERE l.seller_id = v_person ORDER BY l.id FOR UPDATE;
     PERFORM 1 FROM public.profiles p WHERE p.user_id = v_person FOR UPDATE;
     PERFORM 1 FROM public.minor_pauses p WHERE p.id = v_pause FOR UPDATE;
-    -- lifted, or appealed, while this waited: nothing is closed
-    CONTINUE WHEN public.minor_close_at(v_pause) IS NULL OR public.is_super_admin(v_person);
+    -- lifted, appealed or put back anew while this waited: nothing is closed
+    CONTINUE WHEN coalesce(public.minor_close_at(v_pause) > now(), true) OR public.is_super_admin(v_person);
     UPDATE public.minor_pauses p SET closed_at = now() WHERE p.id = v_pause;
     -- a held or a refused ad stays as evidence; every other one ends
     FOR v_ad IN SELECT l.id FROM public.listings l WHERE l.seller_id = v_person AND l.status IN ('active', 'reduced', 'screening', 'paused', 'closed', 'sold') ORDER BY l.id LOOP
