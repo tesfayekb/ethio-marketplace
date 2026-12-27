@@ -693,6 +693,7 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.inbox.support.guide.col.owner": "ጥያቄውን የያዘው ሠራተኛ፣ ወይም «እስካሁን ማንም»።",
   "admin.inbox.support.guide.col.due": "መልስ መሰጠት ያለበት ጊዜ፤ ጊዜው ካለፈ «ዘግይቷል»።",
   "admin.inbox.support.guide.col.last": "የመጨረሻው መልእክት የተጻፈበት ጊዜ።",
+  "admin.inbox.support.guide.col.topic": "ሰውየው ሲጽፍ የነበረበት የእገዛ ርዕስ።",
   "admin.inbox.reports.guide.what":
     "ተደጋጋሚ ጥሰቶች፣ ሪፖርት የተደረጉ መልእክቶችና ከ18 ዓመት በታች ሊሆኑ የሚችሉ ሰዎች፤ እያንዳንዱ የሰው ውሳኔ ይጠብቃል።",
   "admin.inbox.reports.guide.how": "ሪፖርቱን ይክፈቱ፣ ስለ ምን እንደሆነ ያንብቡ፣ ውሳኔ ይምረጡና ምክንያትዎን ይስጡ።",

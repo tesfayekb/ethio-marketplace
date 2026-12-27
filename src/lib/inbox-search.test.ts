@@ -14,6 +14,11 @@ describe("the staff Inbox's addresses check shape alone (lovable-lx2 part 2a, de
       case: ID,
     });
     expect(supportSearch({ mine: "true" })).toEqual({ mine: true });
+    // lovable-lx6 (item 3): a Help topic by its key's shape alone.
+    expect(supportSearch({ topic: "scratch_topic" })).toEqual({ topic: "scratch_topic" });
+    expect(supportSearch({ topic: "Scratch Topic" })).toEqual({});
+    expect(supportSearch({ topic: "a" })).toEqual({});
+    expect(supportSearch({ topic: ["scratch_topic"] })).toEqual({});
     expect(
       supportSearch({ desk: "standing", state: "new", mine: "yes", case: "not-an-id", x: 1 }),
     ).toEqual({});

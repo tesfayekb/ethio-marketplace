@@ -13,7 +13,7 @@ import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
-import { useI18n } from "@/i18n";
+import { BASE_LANGUAGE, useI18n } from "@/i18n";
 import { useLanguageName } from "@/i18n/language-name";
 import { formatDate } from "@/lib/format";
 import { INBOX_DESKS, type InboxDesk, type SupportSearch } from "@/lib/inbox-search";
@@ -22,7 +22,14 @@ import { caseCountsQuery, type DeskCount } from "./case-counts";
 import { CaseView } from "./case-view";
 import { CodeWord, DueTime } from "./inbox-bits";
 import { InboxFrame } from "./inbox-frame";
-import { casesKey, fetchCases, type CaseRow } from "./inbox-service";
+import {
+  HELP_TOPICS_KEY,
+  casesKey,
+  fetchCases,
+  fetchHelpTopics,
+  topicName,
+  type CaseRow,
+} from "./inbox-service";
 import { CASE_KIND_WORDS, CASE_STATE_WORDS, DESK_WORDS } from "./inbox-words";
 import { ListScope } from "./list-scope";
 import { useInboxPages } from "./use-inbox-pages";
@@ -41,6 +48,11 @@ type Props = {
  * lovable-lx2 part 2a — SUPPORT: the letters of the three desks. The desks a reader may see come
  * from `admin_case_counts`, each with its number open; the desk, Closed instead of Open and "only
  * mine" live in the address, and a case opens in place (`?case=`).
+ *
+ * lovable-lx6 (item 3) — THE TOPIC a person wrote from is a column, and a filter kept in the
+ * address (`?topic=`) for a reader who may read the Help topics (`admin_help_topics`): the filter
+ * names them and the column says the topic's name. Without that right the topics are never asked:
+ * the column alone, by the key's plain form, and no filter.
  */
 export function SupportPage(props: Props) {
   const { t } = useI18n();
@@ -112,6 +124,22 @@ function SupportList({
 }) {
   const { t, tv, language } = useI18n();
   const languageName = useLanguageName();
+  const permissions = useMayCall();
+  const mayTopics = !permissions.loading && permissions.mayCall({ door: "admin_help_topics" });
+  const topics = useQuery({
+    queryKey: HELP_TOPICS_KEY,
+    queryFn: fetchHelpTopics,
+    retry: false,
+    enabled: mayTopics,
+  });
+  const topicRows = mayTopics ? topics.data : undefined;
+  // A topic the read does not hold is no filter; while the read is out the address stands.
+  const topic =
+    !mayTopics || search.topic === undefined
+      ? null
+      : topicRows === undefined || topicRows.some((one) => one.key === search.topic)
+        ? search.topic
+        : null;
   const desk = desks.find((one) => one.desk === search.desk)?.desk ?? first;
   const deskLabel = (one: { desk: InboxDesk; open: number }) =>
     tv("admin.inbox.desk.count", { desk: t(DESK_WORDS[one.desk]), count: one.open });
@@ -155,14 +183,38 @@ function SupportList({
         onSearch(next[0] === "mine" ? { ...rest, mine: true } : rest);
       },
     },
+    // The topics a reader may read; none read (or no right) draws no choice.
+    ...(topicRows === undefined || topicRows.length === 0
+      ? []
+      : [
+          {
+            kind: "select" as const,
+            id: "inbox-support-topic",
+            chipKey: "topic",
+            name: t("admin.inbox.support.filter.topic"),
+            choices: { fixed: true as const },
+            kept: false,
+            options: topicRows.map((one) => ({
+              value: one.key,
+              label: topicName(one, language, BASE_LANGUAGE),
+            })),
+            allLabel: t("admin.inbox.support.filter.allTopics"),
+            addressValue: topic === null ? [] : [topic],
+            onAddress: (next: string[]) => {
+              const { topic: _old, ...rest } = search;
+              const [chosen] = next;
+              onSearch(chosen === undefined ? rest : { ...rest, topic: chosen });
+            },
+          },
+        ]),
   ]);
   const closed = search.state === "closed";
   const mine = filterValues(filters, "inbox-support-owner")[0] === "mine";
   const read = useCallback(
-    (mark: string | null) => fetchCases({ desk, closed, mine }, mark),
-    [desk, closed, mine],
+    (mark: string | null) => fetchCases({ desk, closed, mine, topic }, mark),
+    [desk, closed, mine, topic],
   );
-  const list = useInboxPages(casesKey({ desk, closed, mine }), read);
+  const list = useInboxPages(casesKey({ desk, closed, mine, topic }), read);
   const [hidden, toggleColumn] = useHiddenColumns("inbox-support");
   const columns: DataTableColumn<CaseRow>[] = [
     {
@@ -205,6 +257,22 @@ function SupportList({
       priority: "secondary",
       size: "short",
       cell: (row) => <CodeWord code={row.kind} words={CASE_KIND_WORDS} />,
+    },
+    {
+      key: "topic",
+      header: t("admin.inbox.support.col.topic"),
+      priority: "secondary",
+      size: "name",
+      cell: (row) => {
+        if (row.topic === null) return t("admin.inbox.none");
+        const known = topicRows?.find((one) => one.key === row.topic);
+        // A topic the reader may not name (or one the read lacks) is said by its key's plain form.
+        return known === undefined ? (
+          <code className="font-mono text-xs">{row.topic}</code>
+        ) : (
+          <CutText text={topicName(known, language, BASE_LANGUAGE)} />
+        );
+      },
     },
     {
       key: "state",

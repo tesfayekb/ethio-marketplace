@@ -77,7 +77,10 @@ const rawCase = (letters: unknown[], more: boolean) => ({
   id: CASE,
   kind: "place",
   subject: "Scratch subject",
+  topic: "scratch_topic",
+  question: null,
   state: "answered",
+  closes_at: "2027-01-05T08:00:00+00:00",
   at: "2026-12-20T08:00:00+00:00",
   facts: { country: "ET", place: "Scratch place" },
   seen: 1,
@@ -334,8 +337,14 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     ]);
     expect(read.facts).toEqual({ country: "ET", place: "Scratch place" });
     expect(read.seen).toBe(1);
-    state.rpc.mockReset().mockResolvedValue(ok({ ...rawCase([], false), facts: null }));
-    expect((await readMyCase(CASE)).facts).toBeNull();
+    // lovable-lx6 (item 2): the topic's key and the day the request closes by itself.
+    expect(read.topic).toBe("scratch_topic");
+    expect(read.closesAt).toBe("2027-01-05T08:00:00+00:00");
+    state.rpc
+      .mockReset()
+      .mockResolvedValue(ok({ ...rawCase([], false), facts: null, topic: null, closes_at: null }));
+    const bare = await readMyCase(CASE);
+    expect([bare.facts, bare.topic, bare.closesAt]).toEqual([null, null, null]);
     state.rpc.mockResolvedValue(refused("caseNotFound"));
     await expect(readMyCase(CASE)).rejects.toSatisfy(
       (error) => refusalCode(error) === "caseNotFound",

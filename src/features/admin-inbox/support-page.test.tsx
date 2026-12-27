@@ -10,6 +10,7 @@ import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { en } from "@/i18n/locales/en";
 import type { SupportSearch } from "@/lib/inbox-search";
+import { formatDate } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -24,6 +25,7 @@ import {
   letter,
   refused,
   present,
+  topicRow,
 } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
@@ -603,6 +605,83 @@ describe("Help requests: the requests of the three desks (lovable-lx2 part 2a; l
     expect(await screen.findByTestId("inbox-permissions-error")).toBeInTheDocument();
     expect(state.rpc).not.toHaveBeenCalled();
     expect(screen.queryByTestId("inbox-cases-toolbar")).toBeNull();
+  });
+
+  it("SUP-18 the Topic column says the topic's name, and the filter Topic is kept in the address and asks the door for that topic, for a reader who may read the Help topics; without that right the topics are never asked: the column says the key's plain form and no filter is drawn uf:A43.4", async () => {
+    state.permissions = [...VIEW, ...WORK, HELD.topics];
+    doors["admin_help_topics"] = () => [
+      topicRow(),
+      topicRow({ key: "scratch_other", names: { en: "Scratch other", am: "ሌላ" }, on: false }),
+    ];
+    doors["admin_cases"] = () => ({
+      rows: [
+        caseRow({ topic: "scratch_topic" }),
+        caseRow({ id: IDS.other, topic: "scratch_later" }),
+        caseRow({ id: IDS.staff }),
+      ],
+      more: false,
+    });
+    draw({ topic: "scratch_other" });
+    await waitFor(async () => expect(await rowText()).toContain("Scratch topic"));
+    // A topic the read does not hold is said by its key, and no topic at all as None.
+    expect(await rowText(IDS.other)).toContain("scratch_later");
+    expect(await rowText(IDS.staff)).toContain("None");
+    await waitFor(() =>
+      expect(callsOf("admin_cases")).toContainEqual({
+        p_desk: "support",
+        p_mine: false,
+        p_topic: "scratch_other",
+      }),
+    );
+    expect(screen.getByTestId("inbox-cases-chips")).toHaveTextContent("Scratch other");
+    cleanup();
+
+    // A topic in the address that is no topic at all is no filter.
+    state.rpc.mockClear();
+    draw({ topic: "scratch_none" });
+    await waitFor(async () => expect(await rowText()).toContain("Scratch topic"));
+    expect(callsOf("admin_cases").at(-1)).toEqual({ p_desk: "support", p_mine: false });
+    expect(screen.queryByTestId("inbox-cases-chips")?.textContent ?? "").not.toContain("Scratch");
+    cleanup();
+
+    state.rpc.mockClear();
+    state.permissions = [...VIEW, ...WORK];
+    draw({ topic: "scratch_other" });
+    expect(await rowText()).toContain("scratch_topic");
+    expect(callsOf("admin_help_topics")).toEqual([]);
+    expect(callsOf("admin_cases")).toEqual([{ p_desk: "support", p_mine: false }]);
+    expect(screen.queryByTestId("inbox-cases-chips")?.textContent ?? "").not.toContain(
+      "Scratch other",
+    );
+  });
+
+  it("SUP-19 a request says the topic the person wrote from under its subject, by name for a reader who may read the topics and by the key's plain form otherwise, and the day it closes by itself while one is set uf:A43.5", async () => {
+    const CLOSES = "2027-01-05T08:00:00+00:00";
+    state.permissions = [...VIEW, ...WORK, HELD.topics];
+    doors["admin_help_topics"] = () => [topicRow()];
+    doors["admin_case"] = () => caseDetail({ topic: "scratch_topic", closes_at: CLOSES });
+    draw({ case: IDS.case });
+    await waitFor(async () =>
+      expect(await screen.findByTestId("inbox-case-topic")).toHaveTextContent("Scratch topic"),
+    );
+    expect(screen.getByTestId("inbox-case-closes").textContent).toBe(
+      `This request closes on ${formatDate("day", CLOSES, "en")} if nobody writes.`,
+    );
+    cleanup();
+
+    state.rpc.mockClear();
+    state.permissions = [...VIEW, ...WORK];
+    draw({ case: IDS.case });
+    expect(await screen.findByTestId("inbox-case-topic")).toHaveTextContent("scratch_topic");
+    expect(callsOf("admin_help_topics")).toEqual([]);
+    cleanup();
+
+    // No topic and no closing day: neither line is drawn.
+    doors["admin_case"] = () => caseDetail();
+    draw({ case: IDS.case });
+    await screen.findByTestId("inbox-case-subject");
+    expect(screen.queryByTestId("inbox-case-topic")).toBeNull();
+    expect(screen.queryByTestId("inbox-case-closes")).toBeNull();
   });
 });
 

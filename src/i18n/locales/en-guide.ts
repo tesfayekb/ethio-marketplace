@@ -778,6 +778,7 @@ export const enGuide = {
   "admin.inbox.support.guide.col.owner": "Who has the request, or Nobody yet.",
   "admin.inbox.support.guide.col.due": "When an answer is due; Late once that time has passed.",
   "admin.inbox.support.guide.col.last": "When the last message was written.",
+  "admin.inbox.support.guide.col.topic": "The Help topic the person wrote from.",
   "admin.inbox.reports.guide.what":
     "Repeated breaches, reported messages and people who may be under 18, each waiting for a person's decision.",
   "admin.inbox.reports.guide.how":

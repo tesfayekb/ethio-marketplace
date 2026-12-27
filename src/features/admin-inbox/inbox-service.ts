@@ -1,4 +1,5 @@
 import type { ListPage } from "@/features/notices/use-notice-pages";
+import { ownValue } from "@/lib/own-key";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { refusalsOf } from "@/lib/refusal";
 import { rpc } from "@/lib/supabase-door";
@@ -109,6 +110,8 @@ export type CaseRow = Readonly<{
   desk: string;
   state: string;
   subject: string;
+  /** The Help topic the person wrote from, by its key; null when they chose none. */
+  topic: string | null;
   country: string | null;
   owner: string | null;
   ownerName: string | null;
@@ -136,6 +139,8 @@ export type CaseDetail = CaseRow &
   Readonly<{
     /** A place request's country and place, as typed; null for every other kind. */
     facts: Readonly<{ country: string | null; place: string | null }> | null;
+    /** DEC-737: the instant the request closes by itself if nobody writes; null while none is set. */
+    closesAt: string | null;
     closedAt: string | null;
     closedNote: string | null;
     closedByName: string | null;
@@ -153,6 +158,7 @@ function caseRowOf(row: Raw, door: string): CaseRow {
     desk: str(row["desk"], door),
     state: str(row["state"], door),
     subject: str(row["subject"], door),
+    topic: nstr(row["topic"], door),
     country: nstr(row["country"], door),
     owner: nstr(row["owner"], door),
     ownerName: nstr(row["owner_name"], door),
@@ -166,10 +172,16 @@ function caseRowOf(row: Raw, door: string): CaseRow {
   };
 }
 
-export type CasesInput = Readonly<{ desk: string; closed: boolean; mine: boolean }>;
+/** `topic` is a Help topic's key, or null for the requests of every topic and of none. */
+export type CasesInput = Readonly<{
+  desk: string;
+  closed: boolean;
+  mine: boolean;
+  topic: string | null;
+}>;
 
 export const casesKey = (input: CasesInput) =>
-  [...CASES_KEY, input.desk, input.closed, input.mine] as const;
+  [...CASES_KEY, input.desk, input.closed, input.mine, input.topic] as const;
 
 export async function fetchCases(
   input: CasesInput,
@@ -180,6 +192,7 @@ export async function fetchCases(
     p_desk: input.desk,
     ...(input.closed ? { p_state: "closed" } : {}),
     p_mine: input.mine,
+    ...(input.topic === null ? {} : { p_topic: input.topic }),
     ...before(mark),
   });
   if (error) throw readFailed(error);
@@ -202,6 +215,7 @@ export function caseOf(raw: unknown): CaseDetail {
       facts === null
         ? null
         : { country: nstr(facts["country"], door), place: nstr(facts["place"], door) },
+    closesAt: nstr(answer["closes_at"], door),
     closedAt: nstr(answer["closed_at"], door),
     closedNote: nstr(answer["closed_note"], door),
     closedByName: nstr(answer["closed_by_name"], door),
@@ -806,7 +820,56 @@ export async function fetchOpenings(conversation: string): Promise<Opening[]> {
   }));
 }
 
-// ---------------------------------------------------------------- Approved answers
+// ---------------------------------------------------------------- Help topics
+
+export const HELP_TOPICS_KEY = [...INBOX_KEY, "topics"] as const;
+
+/** One Help topic as staff keep it: its name in each language it has, and where it is shown. */
+export type HelpTopicRow = Readonly<{
+  key: string;
+  /** The name by language code; the site's base language is always there. */
+  names: Readonly<Record<string, string>>;
+  kind: string;
+  sort: number;
+  /** The markets it is shown in; none is every market. */
+  countries: readonly string[];
+  on: boolean;
+  /** How many answers stand in it. */
+  answers: number;
+}>;
+
+function texts(value: unknown, door: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(rec(value, door)).map(([code, text]) => [code, str(text, door)]),
+  );
+}
+function codes(value: unknown, door: string): string[] {
+  if (!Array.isArray(value)) throw malformed(door);
+  return value.map((code) => str(code, door));
+}
+
+/** Every Help topic, on or off, in the page's order (`admin_help_topics`, `support:answers`). */
+export async function fetchHelpTopics(): Promise<HelpTopicRow[]> {
+  const door = "admin_help_topics";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  return rows(data, door).map((row) => ({
+    key: str(row["key"], door),
+    names: texts(row["names"], door),
+    kind: str(row["kind"], door),
+    sort: num(row["sort"], door),
+    countries: codes(row["countries"], door),
+    on: bool(row["on"], door),
+    answers: num(row["answers"], door),
+  }));
+}
+
+/** A topic's name for a reader: their language, then the site's base language, then its key. */
+export function topicName(topic: HelpTopicRow, language: string, base: string): string {
+  return ownValue(topic.names, language) ?? ownValue(topic.names, base) ?? topic.key;
+}
+
+// ---------------------------------------------------------------- Help answers
 
 export const ANSWERS_KEY = [...INBOX_KEY, "answers"] as const;
 

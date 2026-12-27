@@ -15,16 +15,32 @@ const oneOf = <T extends string>(value: unknown, list: readonly T[]): T | undefi
 export const INBOX_DESKS = ["support", "privacy", "legal"] as const;
 export type InboxDesk = (typeof INBOX_DESKS)[number];
 
-/** Support: the desk, Closed instead of Open, only the reader's own, and the case opened in place. */
-export type SupportSearch = { desk?: InboxDesk; state?: "closed"; mine?: true; case?: string };
+/** A Help topic's key, as the topics' table holds it (`help_topics.key`). */
+const TOPIC_KEY = /^[a-z][a-z0-9_]{1,63}$/;
+const topicKey = (value: unknown): string | undefined =>
+  typeof value === "string" && TOPIC_KEY.test(value) ? value : undefined;
+
+/**
+ * Support: the desk, Closed instead of Open, only the reader's own, one Help topic's requests
+ * (lovable-lx6 item 3; the key's shape alone), and the case opened in place.
+ */
+export type SupportSearch = {
+  desk?: InboxDesk;
+  state?: "closed";
+  mine?: true;
+  topic?: string;
+  case?: string;
+};
 
 export function supportSearch(search: Record<string, unknown>): SupportSearch {
   const desk = oneOf(search["desk"], INBOX_DESKS);
   const opened = uuid(search["case"]);
+  const topic = topicKey(search["topic"]);
   return {
     ...(desk === undefined ? {} : { desk }),
     ...(search["state"] === "closed" ? { state: "closed" as const } : {}),
     ...(search["mine"] === true || search["mine"] === "true" ? { mine: true as const } : {}),
+    ...(topic === undefined ? {} : { topic }),
     ...(opened === undefined ? {} : { case: opened }),
   };
 }

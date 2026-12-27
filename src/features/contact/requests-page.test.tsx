@@ -18,6 +18,7 @@ const service = vi.hoisted(() => ({
   readMyCase: vi.fn(),
   replyToCase: vi.fn(),
   markCaseSeen: vi.fn(),
+  readHelpPage: vi.fn(),
 }));
 const router = vi.hoisted(() => ({ go: (_request: string | null): void => undefined }));
 const ids = vi.hoisted(() => ({ n: 0 }));
@@ -36,6 +37,7 @@ vi.mock("@/features/messages/messages-service", async (original) => ({
   newClientId: () => `client-${(ids.n += 1)}`,
 }));
 vi.mock("@/components/shell/page-guide", () => ({ PageGuide: () => null }));
+vi.mock("@/components/shell-context", () => ({ useShell: () => ({ locationCountry: "ET" }) }));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => false }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
@@ -79,7 +81,9 @@ const detail = (over: Partial<RequestDetail> = {}): RequestDetail => ({
   id: CASE,
   kind: "help",
   subject: "Scratch subject 01",
+  topic: null,
   state: "answered",
+  closesAt: null,
   at: AT,
   facts: null,
   seen: 1,
@@ -115,6 +119,11 @@ beforeEach(() => {
   service.readMyCase.mockReset().mockResolvedValue(detail());
   service.replyToCase.mockReset().mockResolvedValue({ request: CASE, seq: 3, opened: false });
   service.markCaseSeen.mockReset().mockResolvedValue(undefined);
+  service.readHelpPage
+    .mockReset()
+    .mockResolvedValue([
+      { key: "scratch_topic", kind: "help", name: "Scratch topic", answers: [] },
+    ]);
 });
 
 describe("My requests (lovable-lx2 part 2b)", () => {
@@ -352,5 +361,36 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     service.readMyCase.mockResolvedValue(detail());
     fireEvent.click(await screen.findByTestId("request-failed-retry"));
     expect(await screen.findByTestId("request-view")).toBeInTheDocument();
+  });
+
+  it("RQP-10 the topic the person wrote from stands under the subject by its name in Help's one read, and a topic that read does not hold draws nothing; while the request is set to close by itself one line says the day uf:S28.2", async () => {
+    const CLOSES = "2027-01-05T08:00:00+00:00";
+    service.readMyCase.mockResolvedValue(detail({ topic: "scratch_topic", closesAt: CLOSES }));
+    const first = draw(CASE);
+    const view = await screen.findByTestId("request-view");
+    expect(await within(view).findByTestId("request-topic")).toHaveTextContent("Scratch topic");
+    expect(service.readHelpPage).toHaveBeenCalledWith("en", "ET");
+    expect(within(view).getByTestId("request-closes").textContent).toBe(
+      `This request closes on ${formatDate("day", CLOSES, "en")} if nobody writes.`,
+    );
+    first.unmount();
+
+    // A topic staff switched off meanwhile is not in the read: nothing is drawn, never its key.
+    service.readMyCase.mockResolvedValue(detail({ topic: "scratch_gone" }));
+    const second = draw(CASE);
+    const plain = await screen.findByTestId("request-view");
+    await waitFor(() => expect(service.readHelpPage).toHaveBeenCalledTimes(2));
+    expect(within(plain).queryByTestId("request-topic")).toBeNull();
+    expect(within(plain).queryByTestId("request-closes")).toBeNull();
+    expect(plain).not.toHaveTextContent("scratch_gone");
+    second.unmount();
+
+    // A failed Help read hides the topic alone: the request is drawn whole.
+    service.readHelpPage.mockRejectedValue(readFailed("route 503", 503));
+    service.readMyCase.mockResolvedValue(detail({ topic: "scratch_topic" }));
+    draw(CASE);
+    const whole = await screen.findByTestId("request-view");
+    expect(within(whole).getByTestId("request-subject")).toHaveTextContent("Scratch subject 01");
+    expect(within(whole).queryByTestId("request-topic")).toBeNull();
   });
 });

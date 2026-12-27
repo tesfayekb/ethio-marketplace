@@ -10,6 +10,7 @@ function only(target: CallTarget): string {
 /** The permissions the Inbox's tests hold, each named by the door (and the row's desk) that asks it. */
 export const HELD = {
   answers: only({ door: "admin_desk_answers" }),
+  topics: only({ door: "admin_help_topics" }),
   supportView: only({ door: "admin_cases", resource: "support" }),
   privacyView: only({ door: "admin_cases", resource: "privacy_requests" }),
   legalView: only({ door: "admin_cases", resource: "legal_requests" }),
@@ -65,6 +66,8 @@ export function caseRow(over: Row = {}): Row {
     desk: "support",
     state: "new",
     subject: "Scratch subject",
+    topic: null,
+    question: null,
     country: "ZZ",
     owner: null,
     owner_name: null,
@@ -75,6 +78,20 @@ export function caseRow(over: Row = {}): Row {
     summary: null,
     at: AT,
     last_letter_at: AT,
+    ...over,
+  };
+}
+
+/** One row of `admin_help_topics`. */
+export function topicRow(over: Row = {}): Row {
+  return {
+    key: "scratch_topic",
+    names: { en: "Scratch topic" },
+    kind: "help",
+    sort: 10,
+    countries: [],
+    on: true,
+    answers: 0,
     ...over,
   };
 }
@@ -98,6 +115,7 @@ export function caseDetail(over: Row = {}): Row {
   return {
     ...caseRow(),
     facts: null,
+    closes_at: null,
     closed_at: null,
     closed_note: null,
     closed_by_name: null,

@@ -278,7 +278,11 @@ export type RequestDetail = Readonly<{
   id: string;
   kind: string;
   subject: string;
+  /** The Help topic the person wrote from, by its key; null when they chose none. */
+  topic: string | null;
   state: string;
+  /** DEC-737: the instant the request closes by itself if nobody writes; null while none is set. */
+  closesAt: string | null;
   at: string;
   /** A place request's country and place; null for every other kind. */
   facts: PlaceFacts | null;
@@ -318,7 +322,9 @@ export async function readMyCase(id: string): Promise<RequestDetail> {
         id: str(answer["id"], door),
         kind: str(answer["kind"], door),
         subject: str(answer["subject"], door),
+        topic: optional(answer["topic"], door),
         state: str(answer["state"], door),
+        closesAt: optional(answer["closes_at"], door),
         at: str(answer["at"], door),
         facts: placeFacts(answer["facts"]),
         seen: num(answer["seen"], door),
