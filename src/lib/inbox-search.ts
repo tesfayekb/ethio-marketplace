@@ -94,17 +94,51 @@ export function conversationsSearch(search: Record<string, unknown>): Conversati
   };
 }
 
+export const ANSWER_VIEWS = ["topics", "suggested", "notes"] as const;
+export type AnswerView = (typeof ANSWER_VIEWS)[number];
+export const SUGGESTED_STATES = ["taken", "dropped"] as const;
+export type SuggestedState = (typeof SUGGESTED_STATES)[number];
+
 /**
- * lovable-lx6 (item 4) — Help answers: the view (Answers when absent, or Topics) and one topic's
- * answers; shape alone.
+ * lovable-lx6 (item 4), lovable-lx7 (items 3 and 4) — Help answers: the view (Answers when
+ * absent, or Topics, Suggested, Notes), one topic's answers, and the suggested answers' state
+ * (Open when absent); shape alone.
  */
-export type AnswersSearch = { view?: "topics"; topic?: string };
+export type AnswersSearch = { view?: AnswerView; topic?: string; state?: SuggestedState };
 
 export function answersSearch(search: Record<string, unknown>): AnswersSearch {
   const topic = topicKey(search["topic"]);
+  const view = oneOf(search["view"], ANSWER_VIEWS);
+  const state = oneOf(search["state"], SUGGESTED_STATES);
   return {
-    ...(search["view"] === "topics" ? { view: "topics" as const } : {}),
+    ...(view === undefined ? {} : { view }),
     ...(topic === undefined ? {} : { topic }),
+    ...(state === undefined ? {} : { state }),
+  };
+}
+
+export const DRAFT_LISTS = ["checked", "all"] as const;
+export type DraftList = (typeof DRAFT_LISTS)[number];
+export const DRAFT_MARKS = ["wrong", "harmful"] as const;
+export type DraftMarkChoice = (typeof DRAFT_MARKS)[number];
+export const DRAFT_SOURCES = ["practice", "real"] as const;
+export type DraftFrom = (typeof DRAFT_SOURCES)[number];
+
+/**
+ * lovable-lx7 (item 2) — Drafted answers: the list (To check when absent, or Checked, All), the
+ * mark the Checked list names (Right when absent) and where the questions came from (all when
+ * absent); shape alone.
+ */
+export type DraftsSearch = { list?: DraftList; mark?: DraftMarkChoice; from?: DraftFrom };
+
+export function draftsSearch(search: Record<string, unknown>): DraftsSearch {
+  const list = oneOf(search["list"], DRAFT_LISTS);
+  const mark = oneOf(search["mark"], DRAFT_MARKS);
+  const from = oneOf(search["from"], DRAFT_SOURCES);
+  return {
+    ...(list === undefined ? {} : { list }),
+    ...(mark === undefined ? {} : { mark }),
+    ...(from === undefined ? {} : { from }),
   };
 }
 

@@ -53,6 +53,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     expect(help.map((section) => [section.id, section.path, section.door])).toEqual([
       ["inbox", "/admin/inbox", "admin_cases"],
       ["inboxAnswers", "/admin/inbox/answers", "admin_desk_answers"],
+      ["inboxDrafts", "/admin/inbox/drafts", "admin_desk_drafts"],
     ]);
     expect(reports.map((section) => [section.id, section.path, section.door])).toEqual([
       ["inboxReports", "/admin/inbox/reports", "admin_standing_cases"],
@@ -65,6 +66,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     expect(help.map((section) => ownValue(en, section.titleKey))).toEqual([
       "Help requests",
       "Help answers",
+      "Drafted answers",
     ]);
     expect(reports.map((section) => ownValue(en, section.titleKey))).toEqual([
       "Reports",
@@ -121,6 +123,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     ).toEqual([
       ["Help requests", "/admin/inbox"],
       ["Help answers", "/admin/inbox/answers"],
+      ["Drafted answers", "/admin/inbox/drafts"],
       ["Notifications", "/admin/safety/notices"],
     ]);
     expect(within(help).getByRole("link", { name: "Help answers" })).toHaveAttribute(

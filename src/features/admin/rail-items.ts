@@ -16,6 +16,7 @@ import {
   ListChecks,
   FolderTree,
   Bot,
+  BotMessageSquare,
   LifeBuoy,
   MessageCircleQuestion,
   MessagesSquare,
@@ -110,6 +111,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   inboxDecisions: Bot,
   inboxConversations: MessagesSquare,
   inboxAnswers: MessageCircleQuestion,
+  // lovable-lx7 (item 2) — the AI's drafted answers.
+  inboxDrafts: BotMessageSquare,
   // lovable-lx6 (items 6, 7) — our channels: the broadcast; the holds: the lock that keeps a record.
   siteChannels: Radio,
   inboxHolds: LockKeyhole,
