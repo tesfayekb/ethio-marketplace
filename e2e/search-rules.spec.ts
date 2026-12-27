@@ -263,7 +263,9 @@ test.describe("ADMIN SEARCH", () => {
 
     await page.getByTestId("search-names-find").fill(`${word}b`);
     const list = drawn(page, "names");
-    await expect(list.getByTestId(`search-name-${row?.id}`)).toHaveCount(1);
+    // a row's own id on the table; its card's ends in -card (data-table.tsx)
+    const mine = `search-name-${row?.id}${isCardTwin(page, 1024) ? "-card" : ""}`;
+    await expect(list.getByTestId(mine)).toHaveCount(1);
     await page.getByTestId("search-names-find").fill(`${word}zz`);
     await expect(page.getByTestId("search-names-empty").filter({ visible: true })).toHaveText(
       en["admin.search.noneFound"],
