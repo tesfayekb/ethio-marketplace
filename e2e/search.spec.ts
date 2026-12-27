@@ -20,7 +20,7 @@ import { adminClient } from "./helpers/users";
  * Cursor stage 5 (C5B, contract 7) — THE SEARCH THROUGH ITS ROUTE (SRCH-1..SRCH-6, SDN-1..SDN-3), signed
  * out, on scratch ads in a scratch category of a scratch city. Each test's searches meter on its own address
  * (`x-e2e-catalog-find-key`); afterEach removes that address's counters and the test's rows. SRW-1 to
- * SRW-5 (L5B) search as a person does, from the header's box; the engine's own reach is judged by
+ * SRW-7 (L5B, L5B3) search as a person does, from the header's box; the engine's own reach is judged by
  * scripts/search-quality.
  */
 
@@ -162,6 +162,22 @@ test.describe("SEARCH ROUTE", () => {
     await boxOf(page).fill(words);
     await boxOf(page).press("Enter");
   }
+  /** The finder's list is rebuilt by its own job, so the page is told the scratch category here. */
+  const nameCategory = (page: Page, seed: Scene) =>
+    page.route("**/api/catalog/find**", (route) =>
+      route.fulfill({ json: { ok: true, results: [{ leaf_id: seed.leaf, matches: [] }] } }),
+    );
+  /** Words typed into the header's box and not sent. */
+  async function typeWords(page: Page, words: string) {
+    const phone = (page.viewportSize()?.width ?? 0) < 768;
+    if (phone && !(await boxOf(page).isVisible())) await page.getByTestId("search-toggle").click();
+    // Emptied first: words the box already holds are no typing.
+    await boxOf(page).fill("");
+    await boxOf(page).fill(words);
+  }
+  /** The form of the header's box on this screen. */
+  const formOf = (page: Page) =>
+    page.getByTestId((page.viewportSize()?.width ?? 0) < 768 ? "search-row" : "search-inline");
   const shown = (page: Page) =>
     page
       .getByTestId("listing-card")
@@ -200,18 +216,14 @@ test.describe("SEARCH ROUTE", () => {
     expect(addressOf(page).searchParams.get("pmax")).toBe("15");
   });
 
-  test("SRW-2 a search inside a category goes to every category in one press, and from there to a category its words name; when the categories cannot be looked up it says so and Retry brings them uf:S1.48 uf:S1.49", async ({
+  test("SRW-2 a search inside a category goes to every category in one press, and from there to a category its words name uf:S1.48 uf:S1.49", async ({
     page,
   }) => {
     const seed = await scene();
     const wanted = word("zel");
     const id = await ad(seed, wanted);
     await meter(page, seed);
-    // the finder's list is rebuilt by its own job, so the page is told the scratch category here
-    await page.route("**/api/catalog/find**", (route) =>
-      route.fulfill({ json: { ok: true, results: [{ leaf_id: seed.leaf, matches: [] }] } }),
-    );
-    const finder = await failRead(page, "/api/catalog/find");
+    await nameCategory(page, seed);
     await gotoReady(page, `/c/${seed.slug}?q=${wanted}`);
     await expect.poll(() => shown(page)).toEqual([id]);
     await page.getByTestId("search-everywhere").click();
@@ -219,14 +231,10 @@ test.describe("SEARCH ROUTE", () => {
     expect(addressOf(page).searchParams.get("q")).toBe(wanted);
     await expect.poll(() => shown(page)).toEqual([id]);
 
-    await expect(page.getByTestId("search-categories-failed")).toBeVisible();
-    finder.on = false;
-    await page.getByTestId("search-categories-failed-retry").click();
     await page.getByTestId(`search-category-${seed.slug}`).click();
     await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
     expect(addressOf(page).searchParams.get("q")).toBe(wanted);
     await expect.poll(() => shown(page)).toEqual([id]);
-    await expect(page.getByTestId("search-categories-failed")).toHaveCount(0);
   });
 
   test("SRW-3 a misspelling says which words it used, and a word no ad holds says which words the ads have uf:S1.45 uf:S1.46", async ({
@@ -296,6 +304,87 @@ test.describe("SEARCH ROUTE", () => {
       "data-failure-reason",
       "rateLimited",
     );
+  });
+
+  test("SRW-6 while words are typed the box lists the categories and the ads that match; a row opens its category or its ad, the last row and the Search button search, and Escape puts the list away uf:S1.52 uf:S1.53", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const wanted = word("zel");
+    const id = await ad(seed, wanted);
+    await meter(page, seed);
+    await nameCategory(page, seed);
+    await gotoReady(page, "/");
+    const matches = () => formOf(page).getByTestId("search-matches");
+
+    // nothing was sent: the address has no words, and the matches are there
+    await typeWords(page, wanted);
+    await expect(matches().getByTestId(`search-match-category-${seed.slug}`)).toBeVisible();
+    await expect(matches().getByTestId("search-match-ad")).toHaveCount(1);
+    await expect(matches().getByTestId("search-match-ad")).toContainText(wanted);
+    expect(addressOf(page).searchParams.has("q")).toBe(false);
+
+    // Escape puts the list away (on a phone it closes the row)
+    await boxOf(page).press("Escape");
+    await expect(page.getByTestId("search-matches")).toHaveCount(0);
+
+    // a category row opens that category as it is
+    await typeWords(page, wanted);
+    await matches().getByTestId(`search-match-category-${seed.slug}`).click();
+    await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+    await expect(page.getByTestId("search-matches")).toHaveCount(0);
+    await expect.poll(() => shown(page)).toEqual([id]);
+    // the category was opened without the words, so the box holds none
+    if ((page.viewportSize()?.width ?? 0) >= 768) await expect(boxOf(page)).toHaveValue("");
+
+    // an ad row opens the ad
+    await typeWords(page, wanted);
+    await matches().getByTestId("search-match-ad").click();
+    await expect.poll(() => addressOf(page).pathname.startsWith("/l/")).toBe(true);
+    await expect(page.getByTestId("search-matches")).toHaveCount(0);
+
+    // the last row searches every ad for the words
+    await typeWords(page, wanted);
+    await matches().getByTestId("search-match-all").click();
+    await expect.poll(() => addressOf(page).pathname).toBe("/");
+    await expect.poll(() => addressOf(page).searchParams.get("q")).toBe(wanted);
+    await expect.poll(() => shown(page)).toEqual([id]);
+
+    // the Search button asks as Enter does
+    await gotoReady(page, `/c/${seed.slug}`);
+    await typeWords(page, wanted);
+    await formOf(page).getByTestId("search-submit").click();
+    await expect.poll(() => addressOf(page).searchParams.get("q")).toBe(wanted);
+    expect(addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+    await expect(page.getByTestId("search-matches")).toHaveCount(0);
+    await expect.poll(() => shown(page)).toEqual([id]);
+  });
+
+  test("SRW-7 a search no ad answers leads on by the categories its words name, each opened as it is; when the categories cannot be looked up the search still answers and nothing is said about it uf:S1.51 uf:S1.48", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const wanted = word("zel");
+    const id = await ad(seed, wanted);
+    await meter(page, seed);
+    await nameCategory(page, seed);
+    await gotoReady(page, "/?q=qqxvwz");
+    await expect(page.getByTestId("find-none")).toContainText("qqxvwz");
+    await page.getByTestId(`search-category-${seed.slug}`).click();
+    await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+    expect(addressOf(page).searchParams.has("q")).toBe(false);
+    await expect.poll(() => shown(page)).toEqual([id]);
+
+    // the category lookup fails: the ads come, no failure is drawn, and the typed matches still list the ad
+    const finder = await failRead(page, "/api/catalog/find");
+    await gotoReady(page, `/?q=${wanted}`);
+    await expect.poll(() => shown(page)).toEqual([id]);
+    await expect(page.getByTestId("search-categories-failed")).toHaveCount(0);
+    await expect(page.getByTestId(`search-category-${seed.slug}`)).toHaveCount(0);
+    await typeWords(page, wanted);
+    await expect(formOf(page).getByTestId("search-match-ad")).toHaveCount(1);
+    await expect(formOf(page).getByRole("alert")).toHaveCount(0);
+    expect(finder.on).toBe(true);
   });
 
   test("SRCH-1 an ad is found by a word of its title the moment it is posted, and by its new word alone once it is edited", async ({

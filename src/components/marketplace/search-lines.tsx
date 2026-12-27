@@ -1,11 +1,10 @@
 import { Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 
-import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import {
   type CategoryNode,
-  type CategoryTree,
+  searchLeaves,
   useCategoryTree,
 } from "@/features/categories/category-tree";
 import { findLeaves, FINDER_MAX, FINDER_MIN } from "@/features/categories/find-leaves";
@@ -18,63 +17,63 @@ import { routerValue } from "@/lib/own-key";
 export const SEARCH_CATEGORIES = 3;
 const PLACE = "h-11 md:pointer-fine:h-9 max-w-full";
 
-/** The categories a text names, as the tree on the page holds them; none for a text the finder refuses. */
-type Named = { of: string; ids: string[] } | { of: string; error: unknown };
-
 /**
- * The categories a search names, asked once for its words and the reader's language. An answer to
- * words no longer asked is dropped. A failure is a state with its error, and `ask` asks again.
+ * The categories the catalog finder names for a search, asked once for its words and the reader's
+ * language; null until it answers, and when it fails. An answer to words no longer asked is dropped.
+ * L5B3 (INC-2008): a failed look is no notice. The categories are a shortcut beside the search's own
+ * answer, so the names the page already holds stay the list and the failure is one console line.
  */
-function useNamedCategories(words: string | null): { named: Named | null; ask: () => void } {
+function useFinderCategories(words: string | null): string[] | null {
   const { language } = useI18n();
-  const [named, setNamed] = useState<Named | null>(null);
-  const [again, setAgain] = useState(0);
+  const [named, setNamed] = useState<{ of: string; ids: string[] } | null>(null);
   useEffect(() => {
     if (words === null || words.length < FINDER_MIN || words.length > FINDER_MAX) return;
     const controller = new AbortController();
     findLeaves(words, language, controller.signal).then(
       (hits) => setNamed({ of: words, ids: [...new Set(hits.map((hit) => hit.leafId))] }),
       (error: unknown) => {
-        if (!controller.signal.aborted) setNamed({ of: words, error });
+        if (!controller.signal.aborted) console.warn("[search-shortcuts] name matches only", error);
       },
     );
     return () => controller.abort();
-  }, [words, language, again]);
-  // Another search's answer is never drawn for this one.
-  return {
-    named: named !== null && named.of === words ? named : null,
-    ask: () => {
-      setNamed(null);
-      setAgain((n) => n + 1);
-    },
-  };
+  }, [words, language]);
+  return named !== null && named.of === words ? named.ids : null;
 }
-
-const nodesOf = (tree: CategoryTree, ids: readonly string[]): CategoryNode[] =>
-  ids.flatMap((id) => tree.byId.get(id) ?? []).slice(0, SEARCH_CATEGORIES);
 
 /**
  * L5B — WHAT A SEARCH SAYS ABOVE ITS ADS, inside the find bar's on-demand part: the spelling it
  * used when a word was read otherwise (`corrected`), or that no ad held every word and which words
  * the ads have (`relaxed`); then a way to a narrower or a wider list with the same words: from every
  * category, a link to each category the words name; from one category, a link to all of them.
+ * L5B3 (DEC-860) — a search that found no ad still leads somewhere: its categories are then the way
+ * on, each opened as it is (the words would find nothing there either).
  */
 export function SearchLines({
   words,
   searched,
   categoryId,
+  none,
 }: {
   /** The words in the address. */
   words: string;
   /** What the search did with them, or null while it is asked or when it failed. */
   searched: SearchReading | null;
   categoryId: string | null;
+  /** The list holds no ad for the words. */
+  none: boolean;
 }) {
   const { t, tv, entities } = useI18n();
   const { tree } = useCategoryTree();
-  const { named, ask } = useNamedCategories(categoryId === null ? words : null);
+  const found = useFinderCategories(categoryId === null ? words : null);
   const search = { q: routerValue(words) };
-  const categories = named !== null && "ids" in named ? nodesOf(tree, named.ids) : [];
+  const categories: CategoryNode[] =
+    categoryId !== null
+      ? []
+      : found === null
+        ? words.length < FINDER_MIN || words.length > FINDER_MAX
+          ? []
+          : searchLeaves(tree, words, entities, SEARCH_CATEGORIES)
+        : found.flatMap((id) => tree.byId.get(id) ?? []).slice(0, SEARCH_CATEGORIES);
   const said =
     searched === null
       ? null
@@ -83,6 +82,8 @@ export function SearchLines({
         : searched.corrected !== null
           ? tv("search.corrected", { words: searched.corrected })
           : null;
+  const label = (category: string) =>
+    none ? tv("search.browseCategory", { category }) : tv("search.inCategory", { category });
   return (
     <>
       {said === null ? null : (
@@ -109,25 +110,14 @@ export function SearchLines({
               <Link
                 to="/c/$slug"
                 params={{ slug: node.slug }}
-                search={search}
+                {...(none ? {} : { search })}
                 data-testid={`search-category-${node.slug}`}
               >
-                {tv("search.inCategory", { category: entityName("category", node, entities) })}
+                {label(entityName("category", node, entities))}
               </Link>
             </Button>
           ))}
         </nav>
-      ) : null}
-      {named !== null && "error" in named ? (
-        <div className="mt-2">
-          <FailureNotice
-            error={named.error}
-            testid="search-categories-failed"
-            size="line"
-            subject={<span>{t("search.categoriesFailed")}</span>}
-            onRetry={ask}
-          />
-        </div>
       ) : null}
     </>
   );

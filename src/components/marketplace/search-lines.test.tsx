@@ -51,7 +51,10 @@ vi.mock("@tanstack/react-router", () => ({
     search?: { q: string | number };
     children: ReactNode;
   }) => (
-    <a href={`${to.replace("$slug", params?.slug ?? "")}?q=${String(search?.q)}`} {...rest}>
+    <a
+      href={to.replace("$slug", params?.slug ?? "") + (search ? `?q=${String(search.q)}` : "")}
+      {...rest}
+    >
       {children}
     </a>
   ),
@@ -59,6 +62,9 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/features/categories/category-tree", async (original) => ({
   ...(await original<typeof import("@/features/categories/category-tree")>()),
   useCategoryTree: () => ({ tree: { byId: new Map(NODES.map((node) => [node.id, node])) } }),
+  // the names the page holds: a scratch match on the slug
+  searchLeaves: (_tree: unknown, term: string, _bundle: unknown, limit: number) =>
+    NODES.filter((node) => node.slug.includes(term)).slice(0, limit),
 }));
 vi.mock("@/features/categories/find-leaves", async (original) => ({
   ...(await original<typeof import("@/features/categories/find-leaves")>()),
@@ -101,7 +107,7 @@ beforeEach(() => {
 describe("what a search says above its ads (L5B)", () => {
   it("SRLN-1 a word read otherwise names the words used, a search no ad answered whole names the words kept, in both languages; words found as typed say nothing uf:S1.45 uf:S1.46", async () => {
     const lines = (reading: SearchReading | null) => (
-      <SearchLines words="lammp oil" searched={reading} categoryId={null} />
+      <SearchLines words="lammp oil" searched={reading} categoryId={null} none={false} />
     );
     const view = render(lines(null));
     await settle();
@@ -124,8 +130,11 @@ describe("what a search says above its ads (L5B)", () => {
 
   it("SRLN-2 from every category the words' own categories are links that keep the words, each once and at most three; a category the page does not know is left out uf:S1.48", async () => {
     finder.find.mockResolvedValue(hits("c-0", "c-0", "c-gone", "c-1", "c-2", "c-3"));
-    render(<SearchLines words="lamp" searched={read({})} categoryId={null} />);
-    expect(screen.queryByTestId("search-categories")).toBeNull();
+    render(<SearchLines words="lamp" searched={read({})} categoryId={null} none={false} />);
+    // at once: the names the page holds
+    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
+      "In Scratch lamps",
+    ]);
     await settle();
     const row = screen.getByRole("navigation", { name: "Categories for these words" });
     const links = within(row).getAllByRole("link");
@@ -140,7 +149,9 @@ describe("what a search says above its ads (L5B)", () => {
   });
 
   it("SRLN-3 inside a category one link asks every category for the same words, and the finder is not asked; nor is it for a text it would refuse uf:S1.49", async () => {
-    const inside = render(<SearchLines words="2012" searched={read({})} categoryId="c-0" />);
+    const inside = render(
+      <SearchLines words="2012" searched={read({})} categoryId="c-0" none={false} />,
+    );
     await settle();
     expect(screen.getByRole("link", { name: "Search all categories" })).toHaveAttribute(
       "href",
@@ -149,7 +160,9 @@ describe("what a search says above its ads (L5B)", () => {
     expect(screen.queryByTestId("search-categories")).toBeNull();
     inside.unmount();
     for (const words of ["a", "a".repeat(65)]) {
-      const view = render(<SearchLines words={words} searched={null} categoryId={null} />);
+      const view = render(
+        <SearchLines words={words} searched={null} categoryId={null} none={false} />,
+      );
       await settle();
       expect(view.container).toBeEmptyDOMElement();
       view.unmount();
@@ -157,21 +170,34 @@ describe("what a search says above its ads (L5B)", () => {
     expect(finder.find).not.toHaveBeenCalled();
   });
 
-  it("SRLN-4 a failed look for the categories is said with its reason and Retry asks again; an answer to earlier words is never drawn uf:S1.48", async () => {
+  it("SRLN-4 a failed look for the categories draws no notice: the names the page holds stay the links; an answer to earlier words is never drawn uf:S1.48", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     finder.find.mockRejectedValueOnce(await routeFailure(refused));
-    const view = render(<SearchLines words="lamp" searched={read({})} categoryId={null} />);
+    const view = render(
+      <SearchLines words="lamp" searched={read({})} categoryId={null} none={false} />,
+    );
     await settle();
-    const notice = screen.getByTestId("search-categories-failed");
-    expect(notice).toHaveTextContent("We couldn't look up the categories.");
-    expect(await failureReasonOf(notice)).toBe("rateLimited");
-    finder.find.mockResolvedValueOnce(hits("c-0"));
-    fireEvent.click(within(notice).getByRole("button"));
-    await settle();
-    expect(screen.queryByTestId("search-categories-failed")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
     expect(screen.getByRole("link", { name: "In Scratch lamps" })).toBeInTheDocument();
-    // other words: the held answer goes at once, before theirs arrives
-    finder.find.mockReturnValueOnce(new Promise(() => {}));
-    view.rerender(<SearchLines words="wick" searched={null} categoryId={null} />);
-    expect(screen.queryByTestId("search-categories")).toBeNull();
+    expect(warned).toHaveBeenCalledTimes(1);
+    warned.mockRestore();
+    // other words: the finder's held answer goes at once, before theirs arrives
+    finder.find.mockResolvedValueOnce(hits("c-1"));
+    view.rerender(<SearchLines words="oils" searched={null} categoryId={null} none={false} />);
+    expect(screen.queryByRole("link", { name: "In Scratch wicks" })).toBeNull();
+    await settle();
+    expect(screen.getByRole("link", { name: "In Scratch wicks" })).toBeInTheDocument();
+  });
+
+  it("SRLN-5 a search that found no ad leads on by its categories, each opened as it is, without the words uf:S1.51", async () => {
+    finder.find.mockResolvedValue(hits("c-0", "c-2"));
+    render(<SearchLines words="lamp" searched={read({})} categoryId={null} none />);
+    await settle();
+    const links = screen.getAllByRole("link");
+    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
+      ["Browse Scratch lamps", "/c/lamps"],
+      ["Browse Scratch oils", "/c/oils"],
+    ]);
   });
 });
