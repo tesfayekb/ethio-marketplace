@@ -28,7 +28,7 @@ export function ContactConfirmPage({ token: fromAddress }: { token?: string }) {
   const busy = useRef(false);
   useEffect(() => {
     if (fromAddress !== undefined)
-      void navigate({ to: "/contact/confirm", search: {}, replace: true });
+      void navigate({ to: "/help/confirm", search: {}, replace: true });
   }, [fromAddress, navigate]);
 
   const confirm = async () => {

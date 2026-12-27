@@ -11,6 +11,28 @@ it("CTS-1 Contact's address names a kind it offers, and drops any other", () => 
     expect(contactSearch({ about })).toEqual({});
 });
 
+it("CTS-4 Help's address names the open topic by a key's shape, beside what it is about, and drops any other (lovable-lx6)", () => {
+  expect(contactSearch({ topic: "posting" })).toEqual({ topic: "posting" });
+  expect(contactSearch({ about: "place", topic: "missing_place_2" })).toEqual({
+    about: "place",
+    topic: "missing_place_2",
+  });
+  for (const topic of [
+    "",
+    "P",
+    "Posting",
+    "a",
+    "9lives",
+    "a b",
+    "a-b",
+    "x".repeat(65),
+    5,
+    null,
+    ["posting"],
+  ])
+    expect(contactSearch({ topic })).toEqual({});
+});
+
 it("CTS-2 the confirm address keeps a token of the link's own shape and length", () => {
   const token = "aB0_-".repeat(8);
   expect(confirmSearch({ token })).toEqual({ token });

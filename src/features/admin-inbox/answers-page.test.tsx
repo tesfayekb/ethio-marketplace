@@ -153,7 +153,7 @@ afterEach(() => {
   forgetTableViewsForTests();
 });
 
-describe("Approved answers (lovable-lx2 part 2a)", () => {
+describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
   it("APA-1 the list has one row for each question in each language, with its state and who approved it; the page says what it is for uf:A47.1", async () => {
     draw();
     const english = await rowText();
@@ -167,7 +167,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     expect(second).toContain("Amharic");
     expect(second).toContain("Off");
     expect(screen.getByTestId("inbox-purpose")).toHaveTextContent(
-      "Answers the Contact page shows and the AI assistant may give.",
+      "Help answers and topics, in every language of the site.",
     );
     expect(callsOf("admin_desk_answers")).toHaveLength(1);
   });
@@ -176,7 +176,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     doors["admin_desk_answers"] = () => [];
     draw();
     expect(await screen.findByTestId("inbox-answers-empty")).toHaveTextContent(
-      "No approved answer yet.",
+      "No Help answer yet.",
     );
     cleanup();
     doors["admin_desk_answers"] = () => new Error("Failed to fetch");

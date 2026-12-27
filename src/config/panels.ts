@@ -149,13 +149,13 @@ export const PANELS: Record<PanelId, Panel> = {
         hash: "security",
       },
       { id: "ac-settings", labelKey: "settings.navLabel", icon: Settings, path: "/settings" },
-      // DEC-736 — Help is the person's requests with "New request", whose page is Contact.
+      // DEC-736 — Help is the person's requests with "New request", whose page is Help (/help).
       {
         id: "ac-help",
         labelKey: "nav.help",
         icon: HelpCircle,
         path: "/account/requests",
-        owns: "/contact",
+        owns: "/help",
       },
     ],
   },
@@ -191,8 +191,8 @@ const OFF_MENU_PAGES: readonly NavItem[] = [
  * fixed route with no name here and no panel row fails PRW-3 (breadcrumbs-fixed-pages.census.test.ts).
  */
 export const PUBLIC_PAGES: Readonly<Record<string, MessageKey>> = {
-  "/contact": "nav.help",
-  "/contact/confirm": "nav.help",
+  "/help": "nav.help",
+  "/help/confirm": "nav.help",
   "/why-refused": "footer.whyRefused",
   "/terms": "footer.terms",
   "/privacy": "footer.privacy",

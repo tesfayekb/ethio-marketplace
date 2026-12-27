@@ -765,7 +765,8 @@ export const enGuide = {
   "prim.guide.how": "How to add, change or remove",
   "prim.guide.next": "What to do next",
   // lovable-lx2 part 2a — the staff Inbox. Each table's Guide.
-  "admin.inbox.support.guide.what": "Letters people sent to a desk, the newest letter first.",
+  "admin.inbox.support.guide.what":
+    "Help requests people sent to a desk, the newest message first.",
   "admin.inbox.support.guide.how":
     "Open a request, take it, then answer the person or leave a staff-only note. Close it with a note when it is done.",
   "admin.inbox.support.guide.next": "See the reports.",
@@ -776,14 +777,14 @@ export const enGuide = {
   "admin.inbox.support.guide.col.language": "The language the person wrote in.",
   "admin.inbox.support.guide.col.owner": "Who has the request, or Nobody yet.",
   "admin.inbox.support.guide.col.due": "When an answer is due; Late once that time has passed.",
-  "admin.inbox.support.guide.col.last": "When the last letter was written.",
+  "admin.inbox.support.guide.col.last": "When the last message was written.",
   "admin.inbox.reports.guide.what":
     "Repeated breaches, reported messages and people who may be under 18, each waiting for a person's decision.",
   "admin.inbox.reports.guide.how":
-    "Open a case, read what it is about, choose a decision and give your reason.",
+    "Open a report, read what it is about, choose a decision and give your reason.",
   "admin.inbox.reports.guide.next": "Check the AI's decisions.",
   "admin.inbox.reports.guide.col.person":
-    "The person the case is about; Appeal when an appeal waits.",
+    "The person the report is about; Appeal when an appeal waits.",
   "admin.inbox.reports.guide.col.kind": "Repeated breaches, a reported message, or under 18.",
   "admin.inbox.reports.guide.col.reason": "The reporter's reason, or the rule that was broken.",
   "admin.inbox.reports.guide.col.state": "Waiting for a person, being checked or closed.",
@@ -829,26 +830,27 @@ export const enGuide = {
   "admin.inbox.conversations.guide.col.last":
     "When the last message was written; Ended and Blocked when they apply.",
   "admin.inbox.conversations.guide.col.open": "Asks for your reason, then shows the text.",
-  "admin.inbox.answers.guide.what": "Answers to common questions, one row for each language.",
+  "admin.inbox.answers.guide.what": "Help answers, one row for each language, and their topics.",
   "admin.inbox.answers.guide.how":
     "Add a question in the site's main language, then add its other languages. Change or switch off an answer from its row. Deleting removes every language.",
-  "admin.inbox.answers.guide.next": "Answer the letters in Support.",
+  "admin.inbox.answers.guide.next": "Answer the help requests.",
   "admin.inbox.answers.guide.col.question": "The question as people read it.",
   "admin.inbox.answers.guide.col.language": "The language of this answer.",
-  "admin.inbox.answers.guide.col.answer": "The answer the Contact page shows.",
+  "admin.inbox.answers.guide.col.answer": "The Help answer people read.",
   "admin.inbox.answers.guide.col.on": "On when it is shown and the AI assistant may give it.",
   "admin.inbox.answers.guide.col.approved": "Who approved this text, and when.",
-  "contact.guide.what": "Answers to common questions, and a form to write to us.",
-  "contact.guide.part.questions": "Open a question to read its answer.",
+  "contact.guide.what": "Help answers by topic, and a form to contact us.",
+  "contact.guide.part.questions":
+    "Choose a topic, then open an answer. Search finds words in the answers.",
   "contact.guide.part.form":
-    "No answer there? Press Write to us, say what it is about and send your message.",
+    "Didn't find your answer? Press Contact us and send your help request.",
   "contact.guide.how": "With an account our answer comes in My requests; without one, by e-mail.",
   "contact.guide.next": "Browse all listings",
   "accountRequests.guide.what": "What you wrote to us, and what we answered.",
   "accountRequests.guide.part.row": "A request, its state, and a number when an answer is unread.",
-  "accountRequests.guide.part.request": "The letters in order, yours and ours.",
+  "accountRequests.guide.part.request": "Your messages and our answers, in order.",
   "accountRequests.guide.part.write":
-    "Write again in the box under the letters, while the request is open.",
+    "Write again in the box under the messages while the request is open.",
   "accountRequests.guide.how": "A closed request stays closed; write a new one.",
   "accountRequests.guide.next": "Write a new request",
 } as const;

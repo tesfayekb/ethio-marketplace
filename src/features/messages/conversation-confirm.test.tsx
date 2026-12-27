@@ -65,7 +65,7 @@ describe("the confirm before a block or an end (LX1 part 3)", () => {
     const first = draw("block");
     const dialog = await screen.findByRole("dialog", { name: "Block Abebe Motors?" });
     expect(dialog).toHaveTextContent(
-      "They can't message you about any ad. You can still read this conversation. Only ethio.com support can undo a block.",
+      "They can't message you about any ad. You can still read this conversation. Only ethio.com can undo a block.",
     );
     fireEvent.click(within(dialog).getByRole("button", { name: en["common.cancel"] }));
     expect(onOpenChange).toHaveBeenCalledWith(false);

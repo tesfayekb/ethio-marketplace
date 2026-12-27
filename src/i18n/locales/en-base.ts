@@ -79,7 +79,7 @@ export const enBase = {
     "Something went wrong on our end. You can try refreshing or head back home.",
   "auth.signIn": "Sign in",
   "auth.deactivated":
-    "Your account is deactivated and you have been signed out. Contact support if you think this is a mistake.",
+    "Your account is deactivated and you have been signed out. Contact us if you think this is a mistake.",
   "auth.createAccount": "Create account",
   "auth.email": "Email",
   "auth.password": "Password",
@@ -417,7 +417,7 @@ export const enBase = {
   "footer.sectionLegal": "Legal",
   "footer.about": "About",
   "footer.safety": "Safety",
-  "footer.contact": "Contact",
+  "footer.contact": "Help answers",
   "footer.terms": "Terms",
   "footer.privacy": "Privacy",
   "footer.rights": "All rights reserved.",
@@ -843,10 +843,11 @@ export const enBase = {
   "admin.translations.error.unknownTranslation": "This translation is no longer on record.",
   "footer.whyRefused": "Why ads are refused",
   // lovable-lx2 part 2a — the staff Inbox. The menu's words: the rail draws them on every page.
-  "admin.nav.group.inbox": "Inbox",
-  "admin.nav.alert.casesOverdue": "Late requests wait in the inbox.",
-  "admin.section.inbox.title": "Support",
-  "admin.section.inbox.body": "Letters from people. Take one, answer it, close it.",
+  "admin.nav.group.inbox": "Help",
+  "admin.nav.group.reports": "Reports",
+  "admin.nav.alert.casesOverdue": "Late help requests wait in Help.",
+  "admin.section.inbox.title": "Help requests",
+  "admin.section.inbox.body": "Help requests from people. Take one, answer it, close it.",
   "admin.section.inboxReports.title": "Reports",
   "admin.section.inboxReports.body": "Reports and repeated breaches that need a person's decision.",
   "admin.section.inboxDecisions.title": "AI decisions",
@@ -855,7 +856,6 @@ export const enBase = {
   "admin.section.inboxConversations.title": "Conversations",
   "admin.section.inboxConversations.body":
     "Who writes to whom. Reading one asks for a reason and is written down.",
-  "admin.section.inboxAnswers.title": "Approved answers",
-  "admin.section.inboxAnswers.body":
-    "Answers the Contact page shows and the AI assistant may give.",
+  "admin.section.inboxAnswers.title": "Help answers",
+  "admin.section.inboxAnswers.body": "Help answers and topics, in every language of the site.",
 } as const;

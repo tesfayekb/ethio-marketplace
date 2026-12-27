@@ -668,7 +668,7 @@ describe("the conversation's menu, the warning and the saved replies (LX1 part 3
     ["noPublicName", "Set a public name before you write.", true],
     ["messagingClosed", en["messages.refused.messagingClosed"], true],
     ["paused", "Messaging is paused for now. Try again a little later.", true],
-    ["accountDeactivated", "Your account is deactivated. Contact support.", true],
+    ["accountDeactivated", "Your account is deactivated. Contact us.", true],
     ["listingNotAvailable", "This ad is no longer available.", false],
     ["acceptanceRequired", "You can't send messages here right now.", true],
     ["somethingNew", "You can't send messages here right now.", true],

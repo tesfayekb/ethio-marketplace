@@ -19,13 +19,13 @@ export const enMail = {
   "mail.case.confirm.subject": "Confirm your e-mail address",
   "mail.case.confirm.body":
     "You wrote to ethio.com. Confirm your e-mail address with the link below, so that we can answer you.",
-  "mail.case.reply.subject": "ethio.com Support answered you",
+  "mail.case.reply.subject": "ethio.com answered your help request",
   "mail.case.reply.body": "This is our answer to your message.",
   "mail.ads.saved_gone.subject": "An ad you saved is gone",
   "mail.ads.saved_gone.body": "An ad you saved was sold or removed. Open your saved ads to see it.",
   "mail.appeal.result.subject": "Your appeal has an answer",
   "mail.appeal.result.body": "We read your appeal and decided. Open ethio.com to read the answer.",
-  "mail.cases.answered.subject": "ethio.com Support answered you",
+  "mail.cases.answered.subject": "ethio.com answered your help request",
   "mail.cases.answered.body":
     "We answered your request. Open it to read the answer and to write back.",
   "mail.listing.held.subject": "Your ad is waiting for a review",
@@ -73,23 +73,20 @@ export const enMail = {
   "mail.staff.item_failed.body":
     "An item could not be checked after three tries. Open the staff panel to look at it.",
   "mail.staff.legal_case.subject": "A new legal request is waiting",
-  "mail.staff.legal_case.body":
-    "A new legal request is waiting in the staff Inbox. Open it to take it.",
+  "mail.staff.legal_case.body": "A new legal request is waiting in Help. Open it to take it.",
   "mail.staff.privacy_case.subject": "A new privacy request is waiting",
-  "mail.staff.privacy_case.body":
-    "A new privacy request is waiting in the staff Inbox. Open it to take it.",
+  "mail.staff.privacy_case.body": "A new privacy request is waiting in Help. Open it to take it.",
   "mail.staff.setting_changed.subject": "A screening setting was changed",
   "mail.staff.setting_changed.body":
     "A screening setting was changed. Open the staff panel to see which one.",
   "mail.staff.severe_hold.subject": "An ad is held for a person's decision",
   "mail.staff.severe_hold.body":
     "An ad is held and waits for a person's decision. Open the staff panel to decide.",
-  "mail.staff.standing_case.subject": "A case waits for a decision",
+  "mail.staff.standing_case.subject": "A report waits for a decision",
   "mail.staff.standing_case.body":
-    "A case about a person waits for a decision in the staff Inbox. Open it to decide.",
-  "mail.staff.support_case.subject": "A new Support request is waiting",
-  "mail.staff.support_case.body":
-    "A new Support request is waiting in the staff Inbox. Open it to take it.",
+    "A report about a person is waiting in Reports. Open it to decide.",
+  "mail.staff.support_case.subject": "A new help request is waiting",
+  "mail.staff.support_case.body": "A new help request is waiting in Help. Open it to take it.",
   "mail.standing.limit.subject": "Your account is limited for a while",
   "mail.standing.limit.body":
     "Your account is limited for a while because of our rules. Open your account to see what is limited, and until when.",
@@ -106,7 +103,7 @@ export const enMail = {
   "mail.bot.dead_code":
     "This link no longer works. Open your notification settings on ethio.com and link Telegram again.",
   "mail.bot.stopped": "Stopped. We no longer write to you here.",
-  "mail.bot.other": "Nobody reads messages sent here. Write to us on ethio.com/contact",
+  "mail.bot.other": "Nobody reads messages sent here. Contact us on ethio.com/help",
   "mail.channel.see": "See the ad",
   "mail.channel.sold": "Sold",
   "mail.channel.gone": "No longer available",

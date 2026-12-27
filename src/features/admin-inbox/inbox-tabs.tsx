@@ -1,11 +1,21 @@
 import { AreaTabs, type AreaTab } from "@/features/admin/area-tabs";
 
 /**
- * lovable-lx2 part 2a — THE STAFF INBOX'S PAGES, in the shared area row: each link drawn for a
- * person its page's door admits. The last is Notifications, a link to the page that stays where
- * it is (the Admin panel's own notices).
+ * lovable-lx2 part 2a; lovable-lx6 (item 0) — THE PAGES OF HELP AND OF REPORTS, in the shared area
+ * row: each link drawn for a person its page's door admits. Help's row holds the help requests and
+ * the Help answers; Reports' row holds the reports, the AI's own decisions and the conversations.
+ * Each row ends with Notifications, a link to the page that stays where it is (the Admin panel's
+ * own notices). The ids, addresses, doors and purposes are the ones the area always had.
  */
-export const INBOX_TABS = [
+const NOTIFICATIONS = {
+  id: "notifications",
+  to: "/admin/safety/notices",
+  door: "admin_screening_notices",
+  key: "nav.notifications",
+  purpose: "admin.section.safetyNotices.body",
+} as const satisfies AreaTab;
+
+export const HELP_TABS = [
   {
     id: "support",
     to: "/admin/inbox",
@@ -13,6 +23,17 @@ export const INBOX_TABS = [
     key: "admin.section.inbox.title",
     purpose: "admin.section.inbox.body",
   },
+  {
+    id: "answers",
+    to: "/admin/inbox/answers",
+    door: "admin_desk_answers",
+    key: "admin.section.inboxAnswers.title",
+    purpose: "admin.section.inboxAnswers.body",
+  },
+  NOTIFICATIONS,
+] as const satisfies readonly AreaTab[];
+
+export const REPORTS_TABS = [
   {
     id: "reports",
     to: "/admin/inbox/reports",
@@ -34,27 +55,21 @@ export const INBOX_TABS = [
     key: "admin.section.inboxConversations.title",
     purpose: "admin.section.inboxConversations.body",
   },
-  {
-    id: "answers",
-    to: "/admin/inbox/answers",
-    door: "admin_desk_answers",
-    key: "admin.section.inboxAnswers.title",
-    purpose: "admin.section.inboxAnswers.body",
-  },
-  {
-    id: "notifications",
-    to: "/admin/safety/notices",
-    door: "admin_screening_notices",
-    key: "nav.notifications",
-    purpose: "admin.section.safetyNotices.body",
-  },
+  NOTIFICATIONS,
 ] as const satisfies readonly AreaTab[];
 
-export type InboxTabId = (typeof INBOX_TABS)[number]["id"];
+export type InboxTabId = (typeof HELP_TABS)[number]["id"] | (typeof REPORTS_TABS)[number]["id"];
 
+/** The row a page stands in: Reports' for its three pages, Help's for every other. */
 export function InboxTabs({ active }: { active: InboxTabId }) {
+  const reports = REPORTS_TABS.some((tab) => tab.id === active && tab.id !== "notifications");
   return (
-    <AreaTabs tabs={INBOX_TABS} active={active} labelKey="admin.inbox.tabs.label" prefix="inbox" />
+    <AreaTabs
+      tabs={reports ? REPORTS_TABS : HELP_TABS}
+      active={active}
+      labelKey={reports ? "admin.inbox.reports.tabs.label" : "admin.inbox.tabs.label"}
+      prefix="inbox"
+    />
   );
 }
 

@@ -1,68 +1,86 @@
 import { ChevronDown } from "lucide-react";
 
-import { Section } from "@/components/layout/section";
-import { FailureNotice } from "@/components/shell/failure-notice";
-import { LoadingState } from "@/components/ui/loading-state";
-import { useI18n } from "@/i18n";
+import { Button } from "@/components/ui/button";
+import { helpStep, type HelpStep } from "@/lib/help-step";
 
-import type { HelpAnswers } from "./use-help-answers";
+import type { HelpAnswer } from "./contact-service";
 
 /**
- * lovable-lx2 part 2b — THE COMMON QUESTIONS, before the form: the approved answers in the
- * reader's language (`help_answers`; one with no words in it comes in the site's base language and
- * says which it is in, by its `lang`). Each opens in place. With none the block is not drawn; a
- * failed read draws its one line with Retry, and the form under it stays usable. A question and an
- * answer are drawn as plain text.
+ * lovable-lx2 part 2b; lovable-lx6 (item 1) — A TOPIC'S ANSWERS, in the reader's language (one
+ * with no words in it comes in the site's base language and says which it is in, by its `lang`).
+ * Each opens in place, and the page is told which was opened last. A question and an answer are
+ * drawn as plain text. An answer with a step has its one button: a page of our own site is a
+ * link, and a step to the form opens the form in place (help-step.ts).
  */
-export function CommonQuestions({ query }: { query: HelpAnswers }) {
-  const { t } = useI18n();
-  if (query.isSuccess && query.data.length === 0) return null;
+export function CommonQuestions({
+  answers,
+  open,
+  onOpened,
+  onForm,
+}: {
+  answers: readonly HelpAnswer[];
+  /** The answer a search result opened, or null. */
+  open: string | null;
+  onOpened: (answer: string) => void;
+  onForm: (step: Extract<HelpStep, { kind: "form" }>) => void;
+}) {
   return (
-    <Section testid="contact-questions" title={t("contact.questions.title")}>
-      <div className="mt-2">
-        {query.isPending ? (
-          <LoadingState
-            label={t("common.loading")}
-            shape="rows"
-            rows={3}
-            testid="contact-questions-loading"
-          />
-        ) : query.isError ? (
-          <FailureNotice
-            error={query.error}
-            size="line"
-            testid="contact-questions-failed"
-            subject={t("contact.questions.failed")}
-            onRetry={() => void query.refetch()}
-          />
-        ) : (
-          <ul className="divide-y divide-border">
-            {query.data.map((row) => (
-              <li key={row.key} data-testid="contact-question">
-                <details className="group">
-                  <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                    <span className="min-w-0 break-words" lang={row.language}>
-                      {row.question}
-                    </span>
-                    <ChevronDown
-                      className="ms-auto h-4 w-4 shrink-0 text-muted-foreground group-open:rotate-180"
-                      aria-hidden="true"
-                    />
-                  </summary>
-                  <p
-                    data-testid="contact-answer"
+    <ul className="divide-y divide-border">
+      {answers.map((row) => {
+        const step = row.button === null ? null : helpStep(row.step);
+        return (
+          <li key={row.key} data-testid="contact-question">
+            <details
+              className="group"
+              open={row.key === open ? true : undefined}
+              onToggle={(event) => {
+                if (event.currentTarget.open) onOpened(row.key);
+              }}
+            >
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                <span className="min-w-0 break-words" lang={row.language}>
+                  {row.question}
+                </span>
+                <ChevronDown
+                  className="ms-auto h-4 w-4 shrink-0 text-muted-foreground group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <div className="space-y-3 pb-3">
+                <p
+                  data-testid="contact-answer"
+                  lang={row.language}
+                  className="text-sm break-words whitespace-pre-wrap text-foreground"
+                >
+                  {row.answer}
+                </p>
+                {step === null ? null : step.kind === "link" ? (
+                  <Button asChild size="touch" variant="outline">
+                    <a href={step.href} data-testid="contact-answer-step" lang={row.language}>
+                      {row.button}
+                    </a>
+                  </Button>
+                ) : (
+                  <Button
+                    type="button"
+                    size="touch"
+                    variant="outline"
+                    data-testid="contact-answer-step"
                     lang={row.language}
-                    className="pb-3 text-sm break-words whitespace-pre-wrap text-foreground"
+                    onClick={() => {
+                      onOpened(row.key);
+                      onForm(step);
+                    }}
                   >
-                    {row.answer}
-                  </p>
-                </details>
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    </Section>
+                    {row.button}
+                  </Button>
+                )}
+              </div>
+            </details>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 

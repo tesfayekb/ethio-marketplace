@@ -358,8 +358,8 @@ export const enAdmin = {
   "admin.roles.perm.resource.conversations": "Conversations",
   "admin.roles.perm.resource.legal_requests": "Legal requests",
   "admin.roles.perm.resource.privacy_requests": "Privacy requests",
-  "admin.roles.perm.resource.standing": "Cases about people",
-  "admin.roles.perm.resource.support": "Support",
+  "admin.roles.perm.resource.standing": "Reports about people",
+  "admin.roles.perm.resource.support": "Help requests",
   "admin.roles.perm.help.account_panel.access":
     "Every signed-in account has it; it opens no staff page.",
   "admin.roles.perm.help.admin_panel.access":
@@ -392,7 +392,7 @@ export const enAdmin = {
   "admin.roles.perm.help.countries.view": "See the countries and their markets.",
   "admin.roles.perm.help.errors.view": "See the site's error reports, grouped.",
   "admin.roles.perm.help.impersonation.use":
-    "See another person's profile and ads as they see them, for support.",
+    "See another person's profile and ads as they see them, to help them.",
   "admin.roles.perm.help.languages.create": "Add a new language.",
   "admin.roles.perm.help.languages.delete": "Delete a language, after seeing what it would remove.",
   "admin.roles.perm.help.languages.update":
@@ -472,12 +472,14 @@ export const enAdmin = {
   "admin.roles.perm.help.privacy_requests.work":
     "Take, answer, hand over and close privacy requests.",
   "admin.roles.perm.help.standing.decide":
-    "Decide the cases about people, and manage the phrases of the age check.",
+    "Decide the reports about people, and manage the phrases of the age check.",
   "admin.roles.perm.help.standing.view":
-    "See a person's strikes, limits and pauses, and the cases about them.",
-  "admin.roles.perm.help.support.answers": "Write, change and delete Support's approved answers.",
-  "admin.roles.perm.help.support.view": "See the Support cases.",
-  "admin.roles.perm.help.support.work": "Take, answer, hand over and close Support cases.",
+    "See a person's strikes, limits and pauses, and the reports about them.",
+  "admin.roles.perm.help.support.answers":
+    "Keep the Help answers and topics, and set the Help assistant's level, notes, trial questions and proposals.",
+  "admin.roles.perm.help.support.view": "See help requests and their drafted answers.",
+  "admin.roles.perm.help.support.work":
+    "Take, answer, hand over and close help requests, and mark their drafted answers.",
   "admin.roles.members.title": "Members",
   "admin.roles.members.count.one": "{count} member holds this role",
   "admin.roles.members.count.other": "{count} members hold this role",
@@ -545,7 +547,7 @@ export const enAdmin = {
   "admin.ai.feature.screening_test_first": "Ad check test, first judge",
   "admin.ai.feature.screening_test_second": "Ad check test, second judge",
   "admin.ai.feature.ad_translation": "Ad translation",
-  "admin.ai.feature.desk_assistant": "Support assistant",
+  "admin.ai.feature.desk_assistant": "Help assistant",
   "admin.ai.feature.age_check": "Age check",
   "admin.ai.about.photo_screen": "Checks every photo sellers upload (Google Gemini).",
   "admin.ai.about.writing_helper":
@@ -568,7 +570,7 @@ export const enAdmin = {
   "admin.ai.about.ad_translation":
     "Puts a live ad's own words into the other site languages for readers; code checks each translation before anyone sees it (Google Gemini).",
   "admin.ai.about.desk_assistant":
-    "Sorts new Support cases, and answers a help question with an approved answer when one fits (Google Gemini).",
+    "Sorts new help requests and answers a help question with a Help answer when one fits (Google Gemini).",
   "admin.ai.about.age_check":
     "Reads a message or an ad in which a person seems to say they are under the adult age, and the appeal of a pause (Google Gemini).",
   "admin.ai.state.on": "On",
@@ -825,7 +827,7 @@ export const enAdmin = {
   "admin.operations.jobs.resume.notPaused": "The job was not paused, so nothing changed.",
   "admin.operations.jobs.name.ai_calls_prune": "AI call log clean-up",
   "admin.operations.jobs.name.ai_credit_review": "AI credit review",
-  "admin.operations.jobs.name.cases_prune": "Closed case clean-up",
+  "admin.operations.jobs.name.cases_prune": "Closed request clean-up",
   "admin.operations.jobs.name.catalog_find_sweep": "Catalogue finder clean-up",
   "admin.operations.jobs.name.error_reports_prune": "Error report clean-up",
   "admin.operations.jobs.name.feed_index_check": "Listings index check",
@@ -1809,9 +1811,9 @@ export const enAdmin = {
   "admin.attributes.import.error.reason": "Reason: {reason}",
   "admin.roles.perm.action.import": "Import",
   "admin.roles.perm.action.act": "Act",
-  "admin.roles.perm.action.answers": "Approved answers",
+  "admin.roles.perm.action.answers": "Help answers",
   "admin.roles.perm.action.read": "Read the words",
-  "admin.roles.perm.action.work": "Work on cases",
+  "admin.roles.perm.action.work": "Work on requests",
   "admin.attributes.inherited.badge": "Inherited from {origin}",
   "admin.attributes.inherited.openOrigin": "Open origin category",
   "admin.attributes.col.usage": "Used by",
@@ -2769,7 +2771,7 @@ export const enAdmin = {
   "mfa.stepUpGoToSettings": "Go to settings",
   "impersonation.viewAs": "View as (impersonate)",
   "impersonation.reasonLabel": "Reason for viewing as this account",
-  "impersonation.reasonPlaceholder": "Support ticket #…",
+  "impersonation.reasonPlaceholder": "Help request reference",
   "impersonation.reasonTooShort": "Give a reason of at least 5 characters.",
   "impersonation.start": "Start session",
   "impersonation.failed": "The impersonation session could not be started.",
@@ -2778,7 +2780,7 @@ export const enAdmin = {
   "impersonation.error.sessionActive": "A view-as session is already active. End it first.",
   "impersonation.title": "Viewing as {name}",
   "impersonation.readOnlyNote":
-    "Read-only support view — you are seeing this account's data, not acting as this account. No action here can change their data.",
+    "Read-only view — you are seeing this account's data, not acting as this account. No action here can change their data.",
   "impersonation.roadmapNote":
     "Full view-as-user is planned and will block all changes server-side while impersonating.",
   "impersonation.endsIn": "Ends in",
@@ -3474,7 +3476,8 @@ export const enAdmin = {
   "admin.safety.confirm.reasonLimits": "Kept in the audit trail. {min} to {max} characters.",
   "admin.safety.confirm.reasonLength": "Write {min} to {max} characters.",
   "admin.users.detail.conversations": "See conversations",
-  "admin.inbox.tabs.label": "Inbox pages",
+  "admin.inbox.tabs.label": "Help pages",
+  "admin.inbox.reports.tabs.label": "Reports pages",
   "admin.inbox.all": "All",
   "admin.inbox.none": "None",
   "admin.inbox.noName": "No public name",
@@ -3515,7 +3518,7 @@ export const enAdmin = {
   "admin.inbox.support.col.language": "Language",
   "admin.inbox.support.col.owner": "Owner",
   "admin.inbox.support.col.due": "Due",
-  "admin.inbox.support.col.last": "Last letter",
+  "admin.inbox.support.col.last": "Last message",
   "admin.inbox.support.nobody": "Nobody yet",
   "admin.inbox.support.summary": "AI summary",
   "admin.inbox.support.urgent": "Urgent",
@@ -3610,8 +3613,8 @@ export const enAdmin = {
   "admin.inbox.reports.decided.pause": "The account is paused",
   "admin.inbox.reports.does.ban": "This person can never use {track} again, and is told.",
   "admin.inbox.reports.does.suspend": "The account is switched off until staff switch it on again.",
-  "admin.inbox.reports.does.nothing": "Nothing changes for this person. The case closes.",
-  "admin.inbox.reports.does.fine": "The message stays as it is. The case closes.",
+  "admin.inbox.reports.does.nothing": "Nothing changes for this person. The report closes.",
+  "admin.inbox.reports.does.fine": "The message stays as it is. The report closes.",
   "admin.inbox.reports.does.keep": "This is final.",
   "admin.inbox.reports.does.pause": "The account is paused and the person is told.",
   "admin.inbox.reports.evidence": "The person's own words that show it",
@@ -3700,8 +3703,7 @@ export const enAdmin = {
   "admin.inbox.answers.new": "New answer",
   "admin.inbox.answers.newBody":
     "Write the question and its answer in {language} first. Other languages are added to it afterwards.",
-  "admin.inbox.answers.editBody":
-    "The Contact page shows this answer, and the AI assistant may give it.",
+  "admin.inbox.answers.editBody": "Help shows this answer, and the Help assistant may give it.",
   "admin.inbox.answers.addLanguage": "Add a language",
   "admin.inbox.answers.change": "Change answer",
   "admin.inbox.answers.save": "Save answer",
@@ -3714,7 +3716,7 @@ export const enAdmin = {
   "admin.inbox.answers.col.answer": "Answer",
   "admin.inbox.answers.col.on": "State",
   "admin.inbox.answers.col.approved": "Approved",
-  "admin.inbox.answers.empty": "No approved answer yet.",
+  "admin.inbox.answers.empty": "No Help answer yet.",
   "admin.inbox.answers.read": "The answers could not be read.",
   "admin.inbox.answers.done": "Saved.",
   "admin.inbox.answers.deleteTitle": "Delete this answer?",

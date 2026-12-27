@@ -5,6 +5,7 @@ import { Field } from "@/components/forms/field";
 import { FieldSelect } from "@/components/forms/field-select";
 import { useOpenMarkets } from "@/components/shell/location-data";
 import { SignInLink } from "@/components/shell/sign-in-link";
+import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AudienceChoice, type AudienceOption } from "@/features/messages/audience-choice";
 import {
@@ -49,8 +50,15 @@ type Sent =
 /** One try: the letter as it was sent and its client id, kept while the same letter is tried again. */
 type Attempt = Readonly<{ client: string; letter: string }>;
 
+/** The kinds a topic may open; a kind the screen does not know opens a question or a problem. */
+const KINDS: readonly MemberKind[] = ["help", "privacy", "place"];
+const kindOf = (kind: string): MemberKind => KINDS.find((one) => one === kind) ?? "help";
+
+/** The topic the form was opened from: its key, its name as the page read it, and its kind. */
+export type FormTopic = Readonly<{ key: string; name: string; kind: string }>;
+
 /**
- * lovable-lx2 part 2b — "WRITE TO US", the one form of the Contact page, in the one box
+ * lovable-lx2 part 2b — "CONTACT US", the one form of the Help page, in the one box
  * (message-composer.tsx) with its other answers above it.
  *
  * Signed in: what it is about (a question or a problem, chosen at first; my personal data; a place
@@ -67,21 +75,40 @@ type Attempt = Readonly<{ client: string; letter: string }>;
  * another one. Each box says its own refusal before any call; a refused send keeps every word, with
  * its sentence and one next step (the dial says when to try again). The typed address goes to the
  * route alone.
+ *
+ * lovable-lx6 (item 1) — THE TOPIC AND THE LAST ANSWER OPENED travel with the request (`topic`,
+ * `question`), and the topic is said above the boxes with Change, which opens the topics while
+ * every typed word stays. For a signed-in person the topic says what the request is about (its
+ * kind), so the choice is not asked; with no topic it is asked as before. A visitor's form keeps
+ * its one kind and asks neither the kind nor a place (ruling 1, point 3).
  */
 export function ContactForm({
   viewer,
   about,
+  topic = null,
+  question = null,
+  onChangeTopic,
 }: {
   viewer: "signedIn" | "signedOut";
   /** What the address asks about; a question or a problem when it names none. */
-  about?: ContactAbout;
+  about?: ContactAbout | undefined;
+  /** The open Help topic, or null when the person chose none. */
+  topic?: FormTopic | null;
+  /** The answer the person opened last in that topic, or null. */
+  question?: string | null;
+  /** Opens the topics; the form stays where it is. */
+  onChangeTopic?: () => void;
 }) {
   const { t, tv, language, entities } = useI18n();
   const id = useId();
   const phone = useIsMobile();
   const member = viewer === "signedIn";
   const markets = useOpenMarkets();
-  const [kind, setKind] = useState<MemberKind>(about ?? "help");
+  const [chosenKind, setKind] = useState<MemberKind>(about ?? "help");
+  // With a topic, what the address or an answer's button asks about leads, then the topic's own
+  // kind, and the choice is not asked; with none the choice is asked, starting on the address's.
+  const kind: MemberKind = topic === null ? chosenKind : (about ?? kindOf(topic.kind));
+  const asksKind = member && topic === null;
   const [subject, setSubject] = useState("");
   const [words, setWords] = useState("");
   const [email, setEmail] = useState("");
@@ -124,7 +151,15 @@ export function ContactForm({
     if (badSubject || subjectLinked || placeLinked || badCountry || badPlace || badEmail)
       return false;
     const facts = asksPlace ? { country: country[0] ?? "", place: cleanPlace } : null;
-    const letter = JSON.stringify([member ? kind : "", cleanSubject, text, cleanEmail, facts]);
+    const reference = { topic: topic?.key ?? null, question };
+    const letter = JSON.stringify([
+      member ? kind : "",
+      cleanSubject,
+      text,
+      cleanEmail,
+      facts,
+      reference,
+    ]);
     const kept = attempt.current;
     const now: Attempt =
       kept !== null && kept.letter === letter ? kept : { client: newClientId(), letter };
@@ -134,7 +169,14 @@ export function ContactForm({
     setFailure(undefined);
     try {
       if (member) {
-        await openCase({ kind, subject: cleanSubject, text, client: now.client, facts });
+        await openCase({
+          kind,
+          subject: cleanSubject,
+          text,
+          client: now.client,
+          facts,
+          reference,
+        });
         attempt.current = null;
         setSent({ road: "member" });
         return true;
@@ -145,6 +187,7 @@ export function ContactForm({
         email: cleanEmail,
         language,
         client: now.client,
+        reference,
       });
       setSent({ road: "visitor", confirmation, email: cleanEmail });
       // A link that did not leave: the letter stays in the box, and Try again sends it again.
@@ -222,11 +265,31 @@ export function ContactForm({
         limit={TEXT_LIMIT}
         above={
           <>
-            {member ? (
+            {topic === null ? null : (
+              <p
+                data-testid="contact-topic"
+                className="flex min-h-11 flex-wrap items-center gap-x-3 text-sm text-foreground"
+              >
+                <span className="min-w-0 break-words font-medium">{topic.name}</span>
+                {onChangeTopic === undefined ? null : (
+                  <Button
+                    type="button"
+                    variant="link"
+                    size="touch"
+                    data-testid="contact-topic-change"
+                    disabled={sending}
+                    onClick={onChangeTopic}
+                  >
+                    {t("help.changeTopic")}
+                  </Button>
+                )}
+              </p>
+            )}
+            {asksKind ? (
               <AudienceChoice
                 legend={t("contact.about")}
                 options={kinds}
-                value={kind}
+                value={chosenKind}
                 disabled={sending}
                 onChange={setKind}
                 testid="contact-about"

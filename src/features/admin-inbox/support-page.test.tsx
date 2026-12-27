@@ -181,13 +181,13 @@ afterEach(() => {
   forgetTableViewsForTests();
 });
 
-describe("Support: the letters of the three desks (lovable-lx2 part 2a)", () => {
+describe("Help requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)", () => {
   it("SUP-1 the page says what it is for, and the list asks the first desk a reader may see, open requests of everyone uf:A43.3", async () => {
     draw();
     await rowText();
-    expect(screen.getByRole("heading", { level: 1, name: "Support" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Help requests" })).toBeInTheDocument();
     expect(screen.getByTestId("inbox-purpose")).toHaveTextContent(
-      "Letters from people. Take one, answer it, close it.",
+      "Help requests from people. Take one, answer it, close it.",
     );
     expect(callsOf("admin_cases")).toEqual([{ p_desk: "support", p_mine: false }]);
   });

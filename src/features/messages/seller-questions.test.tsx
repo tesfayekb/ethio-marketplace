@@ -323,7 +323,7 @@ describe("the Seller Centre's Messages and Questions (lovable-lx2 part 1)", () =
       null,
     ],
     ["badValue", "Write an answer of up to 1,000 characters.", null, null],
-    ["accountDeactivated", "Your account is deactivated. Contact support.", null, null],
+    ["accountDeactivated", "Your account is deactivated. Contact us.", null, null],
   ] as const)(
     "SQA-8 an answer refused as %s says its own sentence under the box, keeps the words and the row, and offers its one next step uf:S25.8",
     async (code, words, step, href) => {

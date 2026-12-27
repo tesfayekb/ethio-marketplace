@@ -1,13 +1,14 @@
 import type { ListPage } from "@/features/notices/use-notice-pages";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
+import { splitRefusal } from "@/lib/refusal-split";
 import { callRoute, routeFailure } from "@/lib/route-client";
 import { withResetInstant } from "@/features/messages/reset-instant";
 import { rpc } from "@/lib/supabase-door";
 
 /**
  * lovable-lx2 part 2b — CONTACT'S ONE SERVICE: the one place that calls the doors of a person's own
- * requests (`help_answers`, `case_open`, `my_cases`, `my_case`, `case_reply`, `case_seen`), the
+ * requests (`help_page`, `case_open`, `my_cases`, `my_case`, `case_reply`, `case_seen`), the
  * appeal of the under-18 pause (`minor_appeal_open`) and the contact route with its confirm page
  * (`POST /api/public/contact`, `POST /api/public/contact/confirm`), each a typed read or write,
  * with their query keys. A failed call, or an answer out of shape, is a typed ReaderError made at
@@ -65,25 +66,83 @@ export const REQUESTS_KEY = [AUTH_DERIVED_ROOT, "requests"] as const;
 export const REQUEST_LIST_KEY = [...REQUESTS_KEY, "list"] as const;
 export const requestKey = (id: string) => [...REQUESTS_KEY, "one", id] as const;
 
-/** One common question, in the reader's language or, without one, the site's base language. */
+/** A text the door leaves out (NULL) or gives. */
+function optional(value: unknown, door: string): string | null {
+  return value === null || value === undefined ? null : str(value, door);
+}
+
+/**
+ * One Help answer, in the reader's language or, without one, the site's base language. `step` is
+ * the page of our own site its one button leads to and `button` that button's words; both are
+ * there together or not at all (the door gives a button only with a step).
+ */
 export type HelpAnswer = Readonly<{
   key: string;
   language: string;
   question: string;
   answer: string;
+  step: string | null;
+  button: string | null;
 }>;
 
-/** The common questions the Contact page shows, in the reader's language. */
-export async function readHelpAnswers(language: string): Promise<readonly HelpAnswer[]> {
-  const door = "help_answers";
-  const { data, error } = await rpc(door, { p_language: language });
+/** One Help topic: the kind of request it opens, its name and its answers in order. */
+export type HelpTopic = Readonly<{
+  key: string;
+  kind: string;
+  name: string;
+  answers: readonly HelpAnswer[];
+}>;
+
+/**
+ * lovable-lx6 (item 1) — Help's one read: the topics of a market in a language, in order, each
+ * with its answers (`help_page`). No market (a visitor who has chosen none) reads the topics and
+ * answers of every market.
+ */
+export async function readHelpPage(
+  language: string,
+  country: string | null,
+): Promise<readonly HelpTopic[]> {
+  const door = "help_page";
+  const { data, error } = await rpc(door, { p_language: language, p_country: country });
   if (error) throw readFailed(error);
   return list(data, door).map((raw) => ({
     key: str(raw["key"], door),
-    language: str(raw["language"], door),
-    question: str(raw["question"], door),
-    answer: str(raw["answer"], door),
+    kind: str(raw["kind"], door),
+    name: str(raw["name"], door),
+    answers: list(raw["answers"], door).map((one) => ({
+      key: str(one["key"], door),
+      language: str(one["language"], door),
+      question: str(one["question"], door),
+      answer: str(one["answer"], door),
+      step: optional(one["step"], door),
+      button: optional(one["button"], door),
+    })),
   }));
+}
+
+/** What a new request was written from: the Help topic and the last answer the person opened. */
+export type HelpReference = Readonly<{ topic: string | null; question: string | null }>;
+
+/**
+ * lovable-lx6 (item 1) — A REQUEST IS NEVER LOST TO A STALE REFERENCE. A topic or an answer that
+ * staff switched off while the person wrote is refused as `badValue:topic` or `badValue:question`:
+ * the same request is sent once more without both, under the same client id, so the person's
+ * words arrive and no second request is opened. Any other refusal, and a refusal of the second
+ * send, is the caller's to show.
+ */
+async function withoutStaleReference<T>(
+  reference: HelpReference,
+  send: (reference: HelpReference) => Promise<T>,
+): Promise<T> {
+  try {
+    return await send(reference);
+  } catch (failure) {
+    if (reference.topic === null && reference.question === null) throw failure;
+    const said = failure instanceof Error ? splitRefusal(failure.message.trim()) : null;
+    if (said?.key !== "badValue" || (said.tail !== "topic" && said.tail !== "question"))
+      throw failure;
+    return send({ topic: null, question: null });
+  }
 }
 
 /** The kinds a signed-in person opens. */
@@ -97,17 +156,23 @@ export async function openCase(input: {
   text: string;
   client: string;
   facts: PlaceFacts | null;
+  /** The topic and the last answer opened; left out, the request names neither. */
+  reference?: HelpReference;
 }): Promise<string> {
   const door = "case_open";
-  const { data, error } = await rpc(door, {
-    p_kind: input.kind,
-    p_subject: input.subject,
-    p_text: input.text,
-    p_client: input.client,
-    ...(input.facts === null ? {} : { p_facts: input.facts }),
+  return withoutStaleReference(input.reference ?? { topic: null, question: null }, async (from) => {
+    const { data, error } = await rpc(door, {
+      p_kind: input.kind,
+      p_subject: input.subject,
+      p_text: input.text,
+      p_client: input.client,
+      ...(input.facts === null ? {} : { p_facts: input.facts }),
+      ...(from.topic === null ? {} : { p_topic: from.topic }),
+      ...(from.question === null ? {} : { p_question: from.question }),
+    });
+    if (error) throw readFailed(error);
+    return str(written(data, door)["case"], door);
   });
-  if (error) throw readFailed(error);
-  return str(written(data, door)["case"], door);
 }
 
 /** What became of a signed-out person's confirmation mail: the request is kept either way. */
@@ -125,14 +190,28 @@ export async function sendContact(input: {
   email: string;
   language: string;
   client: string;
+  /** The topic and the last answer opened; left out, the request names neither. */
+  reference?: HelpReference;
 }): Promise<Confirmation> {
-  const answer = await callRoute(CONTACT_ROUTE, { method: "POST", auth: "none", json: input });
-  // The spent dial says when to try again: its instant rides the refusal.
-  if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(withResetInstant(answer));
-  if (answer.payload?.["ok"] !== true) throw malformed(CONTACT_ROUTE);
-  const confirmation = answer.payload["confirmation"];
-  if (confirmation !== "sent" && confirmation !== "notSent") throw malformed(CONTACT_ROUTE);
-  return confirmation;
+  const { reference, ...letter } = input;
+  return withoutStaleReference(reference ?? { topic: null, question: null }, async (from) => {
+    const answer = await callRoute(CONTACT_ROUTE, {
+      method: "POST",
+      auth: "none",
+      json: {
+        ...letter,
+        ...(from.topic === null ? {} : { topic: from.topic }),
+        ...(from.question === null ? {} : { question: from.question }),
+      },
+    });
+    // The spent dial says when to try again: its instant rides the refusal.
+    if (answer.kind !== "answered" || !answer.ok)
+      throw await routeFailure(withResetInstant(answer));
+    if (answer.payload?.["ok"] !== true) throw malformed(CONTACT_ROUTE);
+    const confirmation = answer.payload["confirmation"];
+    if (confirmation !== "sent" && confirmation !== "notSent") throw malformed(CONTACT_ROUTE);
+    return confirmation;
+  });
 }
 
 const CONFIRM_ROUTE = "/api/public/contact/confirm";

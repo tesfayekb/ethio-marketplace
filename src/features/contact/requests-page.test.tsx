@@ -133,7 +133,7 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     draw();
     expect(screen.getByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
     expect(screen.queryByRole("navigation", { name: "Help" })).toBeNull();
-    expect(screen.getByRole("link", { name: "New request" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: "New request" })).toHaveAttribute("href", "/help");
     const rows = await screen.findAllByTestId("request-row");
     expect(rows.map((one) => within(one).getByTestId("request-row-state").textContent)).toEqual([
       "Waiting for us",
@@ -161,7 +161,7 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     const empty = await screen.findByTestId("request-list-empty");
     expect(empty).toHaveTextContent("You have no requests.");
     expect(within(empty).queryByRole("link")).toBeNull();
-    expect(screen.getByRole("link", { name: "New request" })).toHaveAttribute("href", "/contact");
+    expect(screen.getByRole("link", { name: "New request" })).toHaveAttribute("href", "/help");
     unmount();
 
     service.readMyCases.mockReset().mockRejectedValueOnce(readFailed("route 503", 503));
@@ -184,7 +184,7 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     expect(screen.queryByRole("button", { name: "Show more" })).toBeNull();
   });
 
-  it("RQP-3 a request (`?r=`): its subject, state and day, and the letters in order under their authors, You, ethio.com Support and the assistant's automatic answer, each as plain text; a place request shows its country and place uf:S28.2", async () => {
+  it("RQP-3 a request (`?r=`): its subject, state and day, and the letters in order under their authors, You, ethio.com and the assistant's automatic answer, each as plain text; a place request shows its country and place uf:S28.2", async () => {
     const MARKED = ["<b>", "bold", "</b>"].join("");
     service.readMyCase.mockResolvedValue(
       detail({
@@ -208,12 +208,7 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     const letters = within(view).getAllByTestId("request-letter");
     expect(
       letters.map((one) => within(one).getByTestId("request-letter-author").textContent),
-    ).toEqual([
-      "You",
-      "ethio.com Support, automatic answer",
-      "ethio.com Support",
-      "ethio.com Support",
-    ]);
+    ).toEqual(["You", "ethio.com, automatic answer", "ethio.com", "ethio.com"]);
     expect(within(letters[2] as HTMLElement).getByTestId("request-letter-text").textContent).toBe(
       MARKED,
     );
@@ -315,7 +310,7 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     );
     expect(within(closed).getByRole("link", { name: "New request" })).toHaveAttribute(
       "href",
-      "/contact",
+      "/help",
     );
     expect(screen.getByTestId("request-state")).toHaveTextContent("Closed");
     expect(screen.getAllByTestId("request-letter")).toHaveLength(2);

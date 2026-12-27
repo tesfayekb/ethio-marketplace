@@ -94,7 +94,7 @@ describe("UF-1 the breadcrumbs", () => {
   it("BRC-7 every page of the account and every public page ends on its own name: Home › Help › New request, Home › Account › Messages, Home › Why ads are refused (INC-1756) uf:S6c.2", () => {
     const trails: [string, (string | null)[][]][] = [
       [
-        "/contact",
+        "/help",
         [
           ["Home", "/"],
           ["Help", "/account/requests"],
@@ -150,9 +150,9 @@ describe("UF-1 the breadcrumbs", () => {
       ).toEqual(want);
       unmount();
     }
-    // DEC-736 — a visitor has no requests: Contact is Home › Help.
+    // DEC-736 — a visitor has no requests: Help's page is Home › Help.
     state.member = false;
-    state.pathname = "/contact";
+    state.pathname = "/help";
     render(<Breadcrumbs />);
     expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Help");
     expect(screen.queryByTestId("breadcrumb-owner")).toBeNull();

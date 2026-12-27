@@ -20,7 +20,7 @@ import {
   markCaseSeen,
   openCase,
   openMinorAppeal,
-  readHelpAnswers,
+  readHelpPage,
   readMyCase,
   readMyCases,
   replyToCase,
@@ -91,22 +91,120 @@ beforeEach(() => {
 });
 
 describe("Contact's one service (lovable-lx2 part 2b)", () => {
-  it("CNS-1 readHelpAnswers asks help_answers in the reader's language and reads each question with the language it came in; a row out of shape is malformed", async () => {
+  it("CNS-1 readHelpPage asks help_page in the reader's language and the viewing market (none: every market's) and reads each topic with its answers, an answer's step and button there or left out; a row out of shape is malformed uf:S26.1", async () => {
+    const topic = {
+      key: "posting",
+      kind: "help",
+      name: "Posting an ad",
+      answers: [
+        {
+          key: "how_to_post",
+          language: "en",
+          question: "How do I post?",
+          answer: "Press Post.",
+          step: "/post",
+          button: "Post an ad",
+        },
+        { key: "is_it_free", language: "en", question: "Free?", answer: "Yes.", step: null },
+      ],
+    };
     state.rpc.mockResolvedValue(
-      ok([
-        { key: "how-to-post", language: "en", question: "How do I post?", answer: "Press Post." },
-      ]),
+      ok([topic, { key: "empty", kind: "place", name: "E", answers: [] }]),
     );
-    expect(await readHelpAnswers("am")).toEqual([
-      { key: "how-to-post", language: "en", question: "How do I post?", answer: "Press Post." },
+    expect(await readHelpPage("am", "KE")).toEqual([
+      {
+        ...topic,
+        answers: [topic.answers[0], { ...topic.answers[1], step: null, button: null }],
+      },
+      { key: "empty", kind: "place", name: "E", answers: [] },
     ]);
-    expect(state.rpc).toHaveBeenCalledWith("help_answers", { p_language: "am" });
-    state.rpc.mockResolvedValue(ok([{ key: "x", language: "en", question: 5, answer: "y" }]));
-    await expect(readHelpAnswers("en")).rejects.toBeInstanceOf(ReaderError);
+    expect(state.rpc).toHaveBeenLastCalledWith("help_page", { p_language: "am", p_country: "KE" });
+    state.rpc.mockResolvedValue(ok([]));
+    expect(await readHelpPage("en", null)).toEqual([]);
+    expect(state.rpc).toHaveBeenLastCalledWith("help_page", { p_language: "en", p_country: null });
+    for (const bad of [
+      [{ key: "x", kind: "help", name: 5, answers: [] }],
+      [{ key: "x", kind: "help", name: "X" }],
+      [{ key: "x", kind: "help", name: "X", answers: [{ key: "a", language: "en", question: 5 }] }],
+      [{ key: "x", kind: "help", name: "X", answers: [{ ...topic.answers[0], step: 7 }] }],
+      { rows: [] },
+    ]) {
+      state.rpc.mockResolvedValue(ok(bad));
+      await expect(readHelpPage("en", null)).rejects.toBeInstanceOf(ReaderError);
+    }
     state.rpc.mockResolvedValue(refused("badValue:language"));
-    await expect(readHelpAnswers("en")).rejects.toSatisfy(
+    await expect(readHelpPage("en", null)).rejects.toSatisfy(
       (error) => refusalCode(error) === "badValue",
     );
+  });
+
+  it("LXD-4 a request carries its topic and the last answer opened; refused as badValue:topic or badValue:question it is sent once more without both under the same client id, and a second refusal or any other refusal is the caller's uf:S26.5", async () => {
+    const reference = { topic: "posting", question: "how_to_post" };
+    const input = { kind: "help", subject: "S", text: "T", client: CLIENT, facts: null } as const;
+    const base = { p_kind: "help", p_subject: "S", p_text: "T", p_client: CLIENT };
+    state.rpc.mockResolvedValue(ok({ ok: true, case: CASE }));
+    expect(await openCase({ ...input, reference })).toBe(CASE);
+    expect(state.rpc.mock.calls).toEqual([
+      ["case_open", { ...base, p_topic: "posting", p_question: "how_to_post" }],
+    ]);
+    // A topic alone: the answer's key is left out, never sent empty.
+    await openCase({ ...input, reference: { topic: "posting", question: null } });
+    expect(state.rpc).toHaveBeenLastCalledWith("case_open", { ...base, p_topic: "posting" });
+    for (const stale of ["topic", "question"]) {
+      state.rpc.mockReset();
+      state.rpc
+        .mockResolvedValueOnce(returned("badValue", stale))
+        .mockResolvedValueOnce(ok({ ok: true, case: OTHER }));
+      expect(await openCase({ ...input, reference })).toBe(OTHER);
+      expect(state.rpc.mock.calls).toEqual([
+        ["case_open", { ...base, p_topic: "posting", p_question: "how_to_post" }],
+        ["case_open", base],
+      ]);
+    }
+    // The second send's refusal is shown: never a third send.
+    state.rpc.mockReset();
+    state.rpc.mockResolvedValue(returned("badValue", "topic"));
+    await expect(openCase({ ...input, reference })).rejects.toSatisfy(
+      (error) => refusalCode(error) === "badValue",
+    );
+    expect(state.rpc).toHaveBeenCalledTimes(2);
+    // Another refusal, and a request with no reference, are sent once.
+    state.rpc.mockReset();
+    state.rpc.mockResolvedValue(returned("badValue", "subject"));
+    await expect(openCase({ ...input, reference })).rejects.toBeDefined();
+    await expect(openCase(input)).rejects.toBeDefined();
+    expect(state.rpc).toHaveBeenCalledTimes(2);
+    state.rpc.mockReset();
+    state.rpc.mockResolvedValue(returned("badValue", "topic"));
+    await expect(openCase(input)).rejects.toBeDefined();
+    expect(state.rpc).toHaveBeenCalledTimes(1);
+  });
+
+  it("LXD-5 a visitor's request carries the same reference to the contact route, and a refused reference is sent once more without it, the same letter and client id uf:S26.5", async () => {
+    const letter = {
+      subject: "S",
+      text: "T",
+      email: "a@example.com",
+      language: "en",
+      client: CLIENT,
+    };
+    const reference = { topic: "posting", question: "how_to_post" };
+    const sent = (json: unknown) => ["/api/public/contact", { method: "POST", auth: "none", json }];
+    state.callRoute.mockResolvedValue(answered(200, { ok: true, confirmation: "sent" }));
+    expect(await sendContact({ ...letter, reference })).toBe("sent");
+    expect(state.callRoute.mock.calls).toEqual([sent({ ...letter, ...reference })]);
+    state.callRoute.mockReset();
+    state.callRoute
+      .mockResolvedValueOnce(answered(400, { error: "badValue:question" }))
+      .mockResolvedValueOnce(answered(200, { ok: true, confirmation: "notSent" }));
+    expect(await sendContact({ ...letter, reference })).toBe("notSent");
+    expect(state.callRoute.mock.calls).toEqual([sent({ ...letter, ...reference }), sent(letter)]);
+    state.callRoute.mockReset();
+    state.callRoute.mockResolvedValue(answered(400, { error: "badValue:topic" }));
+    await expect(sendContact({ ...letter, reference })).rejects.toSatisfy(
+      (error) => refusalCode(error) === "badValue",
+    );
+    expect(state.callRoute).toHaveBeenCalledTimes(2);
   });
 
   it("CNS-2 openCase sends the kind, the subject, the text and the client id, the place's facts for a place alone, and answers the new request; a returned refusal is the door's own", async () => {
