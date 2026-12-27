@@ -1,23 +1,119 @@
 {
-  "run": 52079703799,
-  "seconds": {
-    "Component tests": 734,
-    "Changed test files, each alone": 55,
-    "Build, typecheck, lint": 176,
-    "Scope (docs-only push, DEC-365)": 10,
-    "Migration linter (with self-test)": 102,
-    "i18n used-on map is fresh (U4i ②)": 25,
-    "Lovable branch guard ran (INC-1460)": 8,
-    "Hardcoded string scan (enforcing)": 9,
-    "E2E preflight (migration parity, staging)": 19,
-    "Listing-write seam guard (with self-test)": 10,
-    "Semgrep (enforcing on ERROR)": 196,
-    "Gitleaks secrets scan": 12,
-    "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 12,
-    "Dependency vulnerability audit (enforcing on high/critical)": 11,
-    "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
-    "Import gate guard (with self-test)": 8,
-    "E2E (Playwright, ethio-staging)": 13,
-    "Promote to main (fast-forward on green)": 13
-  }
+  "runs": [
+    {
+      "run": 52106941229,
+      "seconds": {
+        "Build, typecheck, lint": 172,
+        "Changed test files, each alone": 85,
+        "Component tests": 1014,
+        "Import gate guard (with self-test)": 13,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 11,
+        "Semgrep (enforcing on ERROR)": 195,
+        "Gitleaks secrets scan": 9,
+        "Scope (docs-only push, DEC-365)": 10,
+        "E2E preflight (migration parity, staging)": 24,
+        "Listing-write seam guard (with self-test)": 8,
+        "Lovable branch guard ran (INC-1460)": 9,
+        "Hardcoded string scan (enforcing)": 10,
+        "Migration linter (with self-test)": 91,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 8,
+        "i18n used-on map is fresh (U4i ②)": 19,
+        "Dependency vulnerability audit (enforcing on high/critical)": 10,
+        "E2E (Playwright, ethio-staging)": 16,
+        "Promote to main (fast-forward on green)": 10
+      }
+    },
+    {
+      "run": 52079703799,
+      "seconds": {
+        "Component tests": 734,
+        "Changed test files, each alone": 55,
+        "Build, typecheck, lint": 176,
+        "Scope (docs-only push, DEC-365)": 10,
+        "Migration linter (with self-test)": 102,
+        "i18n used-on map is fresh (U4i ②)": 25,
+        "Lovable branch guard ran (INC-1460)": 8,
+        "Hardcoded string scan (enforcing)": 9,
+        "E2E preflight (migration parity, staging)": 19,
+        "Listing-write seam guard (with self-test)": 10,
+        "Semgrep (enforcing on ERROR)": 196,
+        "Gitleaks secrets scan": 12,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 12,
+        "Dependency vulnerability audit (enforcing on high/critical)": 11,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
+        "Import gate guard (with self-test)": 8,
+        "E2E (Playwright, ethio-staging)": 13,
+        "Promote to main (fast-forward on green)": 13
+      }
+    },
+    {
+      "run": 52059193399,
+      "seconds": {
+        "Scope (docs-only push, DEC-365)": 14,
+        "Lovable branch guard ran (INC-1460)": 12,
+        "Changed test files, each alone": 137,
+        "Component tests": 629,
+        "Migration linter (with self-test)": 92,
+        "Gitleaks secrets scan": 10,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 13,
+        "Dependency vulnerability audit (enforcing on high/critical)": 10,
+        "Build, typecheck, lint": 187,
+        "Listing-write seam guard (with self-test)": 10,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 13,
+        "Import gate guard (with self-test)": 10,
+        "i18n used-on map is fresh (U4i ②)": 26,
+        "Semgrep (enforcing on ERROR)": 230,
+        "Hardcoded string scan (enforcing)": 6,
+        "E2E preflight (migration parity, staging)": 19,
+        "E2E (Playwright, ethio-staging)": 14,
+        "Promote to main (fast-forward on green)": 12
+      }
+    },
+    {
+      "run": 52042246643,
+      "seconds": {
+        "Scope (docs-only push, DEC-365)": 20,
+        "Changed test files, each alone": 18,
+        "Build, typecheck, lint": 194,
+        "Component tests": 993,
+        "Dependency vulnerability audit (enforcing on high/critical)": 10,
+        "E2E preflight (migration parity, staging)": 11,
+        "i18n used-on map is fresh (U4i ②)": 22,
+        "Lovable branch guard ran (INC-1460)": 9,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 10,
+        "Hardcoded string scan (enforcing)": 10,
+        "Import gate guard (with self-test)": 13,
+        "Gitleaks secrets scan": 11,
+        "Semgrep (enforcing on ERROR)": 200,
+        "Migration linter (with self-test)": 90,
+        "Listing-write seam guard (with self-test)": 10,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 9,
+        "E2E (Playwright, ethio-staging)": 14,
+        "Promote to main (fast-forward on green)": 12
+      }
+    },
+    {
+      "run": 51998848733,
+      "seconds": {
+        "Lovable branch guard ran (INC-1460)": 16,
+        "Semgrep (enforcing on ERROR)": 195,
+        "Scope (docs-only push, DEC-365)": 13,
+        "Component tests": 604,
+        "Build, typecheck, lint": 173,
+        "Changed test files, each alone": 38,
+        "Hardcoded string scan (enforcing)": 7,
+        "i18n used-on map is fresh (U4i ②)": 26,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 10,
+        "Import gate guard (with self-test)": 11,
+        "E2E preflight (migration parity, staging)": 18,
+        "Gitleaks secrets scan": 12,
+        "Listing-write seam guard (with self-test)": 6,
+        "Dependency vulnerability audit (enforcing on high/critical)": 9,
+        "Migration linter (with self-test)": 74,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 12,
+        "E2E (Playwright, ethio-staging)": 15,
+        "Promote to main (fast-forward on green)": 13
+      }
+    }
+  ]
 }
