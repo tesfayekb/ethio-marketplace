@@ -25,7 +25,14 @@ import type { DeskAnswer } from "./inbox-service";
 /** What the editor is opened for. */
 export type AnswerAsk =
   /** A new question: its first answer is in the site's base language, whose question makes the key. */
-  | { mode: "new" }
+  | {
+      mode: "new";
+      /**
+       * lovable-lx7 (item 3): a suggested answer's two texts, filled in; the answer is saved on
+       * (the switch is locked), because a suggested answer closes only into one that is on.
+       */
+      filled?: Readonly<{ question: string; answer: string }>;
+    }
   /** Another language of a question that exists: the languages it does not have yet. */
   | { mode: "language"; key: string; languages: readonly string[] }
   /** One answer as it stands: every stored field is kept (the language and the key are shown). */
@@ -67,8 +74,9 @@ export function AnswerEditor({
   const languageName = useLanguageName();
   const id = useId();
   const stored = ask.mode === "change" ? ask.answer : null;
-  const [question, setQuestion] = useState(stored?.question ?? "");
-  const [answer, setAnswer] = useState(stored?.answer ?? "");
+  const filled = ask.mode === "new" ? ask.filled : undefined;
+  const [question, setQuestion] = useState(stored?.question ?? filled?.question ?? "");
+  const [answer, setAnswer] = useState(stored?.answer ?? filled?.answer ?? "");
   const [on, setOn] = useState(stored?.on ?? true);
   const [chosen, setChosen] = useState(ask.mode === "language" ? (ask.languages[0] ?? "") : "");
   const [tried, setTried] = useState(false);
@@ -202,7 +210,7 @@ export function AnswerEditor({
                   {...control}
                   data-testid="inbox-answer-on"
                   checked={on}
-                  disabled={busy}
+                  disabled={busy || filled !== undefined}
                   onCheckedChange={setOn}
                 />
               )}

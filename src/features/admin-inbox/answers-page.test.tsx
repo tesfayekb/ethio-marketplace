@@ -9,12 +9,23 @@ import { renderPanel as render } from "@/components/ui/dialog-parts-test-render"
 import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { en } from "@/i18n/locales/en";
+import { formatDate } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import type { AnswersSearch } from "@/lib/inbox-search";
 
-import { HELD, deskAnswer, refused, present, topicRow } from "./inbox-fixture";
+import {
+  AT,
+  HELD,
+  PAST,
+  deskAnswer,
+  noteRow,
+  proposalRow,
+  refused,
+  present,
+  topicRow,
+} from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -130,6 +141,27 @@ async function menu(language = "en") {
   fireEvent.keyDown(button, { key: "Enter", code: "Enter" });
   return (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
 }
+
+const SUGGESTED = "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb";
+const SUGGESTED_KE = "eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee";
+const suggestedText = async (id = SUGGESTED) =>
+  (await screen.findAllByTestId(`inbox-suggested-row-${id}`))
+    .map((row) => row.textContent)
+    .join(" ");
+const noteText = async (key = "note_scratch") =>
+  (await screen.findAllByTestId(`inbox-note-row-${key}`)).map((row) => row.textContent).join(" ");
+/** Opens the three-dots menu of this test id. */
+async function menuOf(testid: string) {
+  const button = (await screen.findAllByTestId(testid)).find(
+    (element) => element.tagName === "BUTTON",
+  );
+  if (button === undefined) throw new Error("the row's actions are missing");
+  button.focus();
+  fireEvent.keyDown(button, { key: "Enter", code: "Enter" });
+  return (await screen.findAllByRole("menuitem")).map((item) => item.textContent);
+}
+const suggestedMenu = () => menuOf(`inbox-suggested-actions-${SUGGESTED}-more`);
+const noteMenu = (key = "note_scratch") => menuOf(`inbox-note-actions-${key}-more`);
 
 beforeEach(() => {
   state.error = null;
@@ -557,5 +589,437 @@ describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
     expect(await screen.findByTestId("inbox-answers-notice")).toHaveTextContent(
       en["admin.inbox.answers.done"],
     );
+  });
+  it("LXS-1 Help answers has four views in the address; Suggested lists each suggested answer with how many people asked, its market and its first and last day, the open ones at first; Open, Used and Dropped are kept in the address; the door's pages one at a time; each state's empty words; a failed read with Retry uf:A47.8", async () => {
+    doors["admin_desk_proposals"] = () => ({
+      rows: [proposalRow(), proposalRow({ id: SUGGESTED_KE, country: "KE", times: 12 })],
+      more: false,
+    });
+    draw({ view: "suggested" });
+    const first = await suggestedText();
+    expect(first).toContain("Scratch suggested question");
+    expect(first).toContain("Scratch suggested answer");
+    expect(first).toContain("3");
+    expect(first).toContain("Every market");
+    expect(first).toContain(formatDate("day", PAST, "en"));
+    expect(first).toContain(formatDate("day", AT, "en"));
+    expect(await suggestedText(SUGGESTED_KE)).toContain("Kenya");
+    expect(callsOf("admin_desk_proposals")).toEqual([{ p_state: "open" }]);
+    const views = screen.getByTestId("inbox-answers-views");
+    expect(
+      within(views)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")?.replace(/\?$/, "")]),
+    ).toEqual([
+      ["Answers", "/admin/inbox/answers"],
+      ["Topics", "/admin/inbox/answers?view=topics"],
+      ["Suggested", "/admin/inbox/answers?view=suggested"],
+      ["Notes", "/admin/inbox/answers?view=notes"],
+    ]);
+    expect(within(views).getByRole("link", { name: "Suggested" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(screen.queryByRole("button", { name: "New answer" })).toBeNull();
+    const scope = screen.getByRole("group", { name: "State" });
+    expect(within(scope).getByRole("button", { name: "Open" })).toHaveAttribute(
+      "aria-pressed",
+      "true",
+    );
+    fireEvent.click(within(scope).getByRole("button", { name: "Used" }));
+    await waitFor(() =>
+      expect(callsOf("admin_desk_proposals").at(-1)).toEqual({ p_state: "taken" }),
+    );
+    fireEvent.click(within(scope).getByRole("button", { name: "Open" }));
+    await waitFor(() =>
+      expect(callsOf("admin_desk_proposals").at(-1)).toEqual({ p_state: "open" }),
+    );
+    cleanup();
+
+    // A used or a dropped one has no act.
+    state.rpc.mockClear();
+    doors["admin_desk_proposals"] = () => ({
+      rows: [proposalRow({ state: "dropped" })],
+      more: false,
+    });
+    draw({ view: "suggested", state: "dropped" });
+    await suggestedText();
+    expect(callsOf("admin_desk_proposals")).toEqual([{ p_state: "dropped" }]);
+    expect(screen.queryAllByTestId(`inbox-suggested-actions-${SUGGESTED}-more`)).toEqual([]);
+    cleanup();
+
+    state.rpc.mockClear();
+    doors["admin_desk_proposals"] = (args) =>
+      args["p_before"] === undefined
+        ? { rows: [proposalRow()], more: true }
+        : { rows: [proposalRow({ id: SUGGESTED_KE })], more: false };
+    draw({ view: "suggested" });
+    await suggestedText();
+    fireEvent.click(screen.getAllByRole("button", { name: "Next" })[0] as HTMLElement);
+    await suggestedText(SUGGESTED_KE);
+    expect(callsOf("admin_desk_proposals")).toEqual([
+      { p_state: "open" },
+      { p_state: "open", p_before: AT, p_before_id: SUGGESTED },
+    ]);
+    cleanup();
+
+    doors["admin_desk_proposals"] = () => ({ rows: [], more: false });
+    for (const [search, words] of [
+      [{ view: "suggested" }, "No suggested answer."],
+      [{ view: "suggested", state: "taken" }, "No used suggested answer."],
+      [{ view: "suggested", state: "dropped" }, "No dropped suggested answer."],
+    ] as const) {
+      draw(search);
+      expect(await screen.findByTestId("inbox-suggested-empty")).toHaveTextContent(words);
+      cleanup();
+    }
+
+    for (const failure of [
+      new Error("Failed to fetch"),
+      { rows: [{ id: SUGGESTED }], more: false },
+    ]) {
+      doors["admin_desk_proposals"] = () => failure;
+      draw({ view: "suggested" });
+      expect(
+        await screen.findByText("The suggested answers could not be read."),
+      ).toBeInTheDocument();
+      doors["admin_desk_proposals"] = () => ({ rows: [proposalRow()], more: false });
+      fireEvent.click(
+        (await screen.findAllByRole("button", { name: "Retry" })).at(-1) as HTMLElement,
+      );
+      expect(await suggestedText()).toContain("Scratch suggested question");
+      cleanup();
+    }
+  });
+
+  it("LXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9", async () => {
+    doors["admin_help_topics"] = () => [topicRow()];
+    doors["admin_desk_proposals"] = () => ({
+      rows: [proposalRow({ country: "KE" })],
+      more: false,
+    });
+    let closes: unknown = { ok: true };
+    doors["admin_desk_proposal_close"] = () => closes;
+    const made = answerKey("Scratch suggested question");
+    draw({ view: "suggested" });
+    expect(await suggestedMenu()).toEqual(["Add Help answer", "Add note", "Drop suggestion"]);
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Add Help answer" }));
+    const editor = await screen.findByTestId("inbox-answer-editor");
+    expect(within(editor).getByTestId("inbox-answer-question")).toHaveValue(
+      "Scratch suggested question",
+    );
+    expect(within(editor).getByTestId("inbox-answer-answer")).toHaveValue(
+      "Scratch suggested answer",
+    );
+    const on = within(editor).getByTestId("inbox-answer-on");
+    expect(on).toBeChecked();
+    expect(on).toBeDisabled();
+
+    // A refused save stands in the editor and closes nothing.
+    doors["admin_desk_answer_set"] = () => refused("badValue", "answer");
+    fireEvent.click(within(editor).getByRole("button", { name: "Save answer" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-answer-problem")).toHaveTextContent(
+        "Write an answer of 1 to 2000 characters.",
+      ),
+    );
+    expect(callsOf("admin_desk_proposal_close")).toEqual([]);
+
+    // Saved; the close fails: the answer is saved, and the close alone is offered again.
+    doors["admin_desk_answer_set"] = () => ({ ok: true });
+    closes = new Error("Failed to fetch");
+    fireEvent.click(within(editor).getByRole("button", { name: "Save answer" }));
+    const unclosed = await screen.findByTestId("inbox-suggested-unclosed");
+    expect(unclosed).toHaveTextContent(
+      "The answer is saved, but the suggested answer is still open.",
+    );
+    expect(screen.queryByTestId("inbox-answer-editor")).toBeNull();
+    expect(screen.queryByTestId("inbox-answer-place")).toBeNull();
+    expect(callsOf("admin_desk_answer_set").at(-1)).toEqual({
+      p_key: made,
+      p_language: "en",
+      p_question: "Scratch suggested question",
+      p_answer: "Scratch suggested answer",
+      p_on: true,
+    });
+    closes = { ok: true };
+    fireEvent.click(within(unclosed).getByRole("button", { name: "Close it again" }));
+    const place = await screen.findByTestId("inbox-answer-place");
+    expect(callsOf("admin_desk_proposal_close")).toEqual([
+      { p_proposal: SUGGESTED, p_outcome: "taken", p_key: made },
+      { p_proposal: SUGGESTED, p_outcome: "taken", p_key: made },
+    ]);
+    // The answer was not saved twice.
+    expect(callsOf("admin_desk_answer_set")).toHaveLength(2);
+    expect(screen.queryByTestId("inbox-suggested-unclosed")).toBeNull();
+    // The suggestion's market is chosen; Cancel leaves the answer saved and places nothing.
+    expect(within(place).getByTestId("inbox-answer-place-markets-KE")).toBeChecked();
+    expect(within(place).getByTestId("inbox-answer-place-markets-ET")).not.toBeChecked();
+    fireEvent.click(within(place).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByTestId("inbox-answer-place")).toBeNull());
+    expect(callsOf("admin_desk_answer_place")).toEqual([]);
+    cleanup();
+
+    // Saved and closed at once: the placement opens, and its save is sent.
+    state.rpc.mockClear();
+    draw({ view: "suggested" });
+    await suggestedMenu();
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Add Help answer" }));
+    fireEvent.click(
+      within(await screen.findByTestId("inbox-answer-editor")).getByRole("button", {
+        name: "Save answer",
+      }),
+    );
+    const placed = await screen.findByTestId("inbox-answer-place");
+    expect(callsOf("admin_desk_proposal_close")).toEqual([
+      { p_proposal: SUGGESTED, p_outcome: "taken", p_key: made },
+    ]);
+    fireEvent.change(within(placed).getByTestId("inbox-answer-place-topic"), {
+      target: { value: "scratch_topic" },
+    });
+    fireEvent.click(within(placed).getByTestId("inbox-answer-place-save"));
+    await waitFor(() => expect(screen.queryByTestId("inbox-answer-place")).toBeNull());
+    expect(callsOf("admin_desk_answer_place")).toEqual([
+      {
+        p_key: made,
+        p_topic: "scratch_topic",
+        p_sort: 0,
+        p_step: null,
+        p_buttons: {},
+        p_countries: ["KE"],
+      },
+    ]);
+    cleanup();
+
+    // Add note: both texts and the market filled, the switch on and locked; then the close.
+    state.rpc.mockClear();
+    closes = refused("unknownKey");
+    draw({ view: "suggested" });
+    await suggestedMenu();
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Add note" }));
+    const note = await screen.findByTestId("inbox-note-editor");
+    expect(within(note).getByTestId("inbox-note-text")).toHaveValue(
+      "Scratch suggested question\nScratch suggested answer",
+    );
+    expect(within(note).getByTestId("inbox-note-markets-KE")).toBeChecked();
+    expect(within(note).getByTestId("inbox-note-on")).toBeChecked();
+    expect(within(note).getByTestId("inbox-note-on")).toBeDisabled();
+    fireEvent.click(within(note).getByRole("button", { name: "Save note" }));
+    const open = await screen.findByTestId("inbox-suggested-unclosed");
+    expect(open).toHaveTextContent("The note is saved, but the suggested answer is still open.");
+    expect(screen.getByTestId("inbox-suggested-close-problem")).toHaveTextContent(
+      "The suggested answer is gone, or what you made of it is switched off.",
+    );
+    const [saved] = callsOf("admin_desk_note_set") as { p_key: string }[];
+    expect(saved).toEqual({
+      p_key: saved?.p_key,
+      p_text: "Scratch suggested question\nScratch suggested answer",
+      p_countries: ["KE"],
+      p_on: true,
+    });
+    expect(saved?.p_key).toMatch(/^note_[0-9a-f]{12}$/);
+    expect(callsOf("admin_desk_proposal_close")).toEqual([
+      { p_proposal: SUGGESTED, p_outcome: "taken", p_key: saved?.p_key },
+    ]);
+    closes = { ok: true };
+    fireEvent.click(within(open).getByRole("button", { name: "Close it again" }));
+    await waitFor(() => expect(screen.queryByTestId("inbox-suggested-unclosed")).toBeNull());
+    // A note has no placement.
+    expect(screen.queryByTestId("inbox-answer-place")).toBeNull();
+    cleanup();
+
+    // Drop suggestion asks once; Cancel sends nothing; a refusal stands in the confirm.
+    state.rpc.mockClear();
+    draw({ view: "suggested" });
+    await suggestedMenu();
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Drop suggestion" }));
+    const drop = await screen.findByRole("alertdialog", { name: "Drop this suggested answer?" });
+    expect(drop).toHaveTextContent("Scratch suggested question");
+    expect(drop).toHaveTextContent("It leaves the open list. Help is not changed.");
+    fireEvent.click(within(drop).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(callsOf("admin_desk_proposal_close")).toEqual([]);
+    await suggestedMenu();
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Drop suggestion" }));
+    closes = refused("nothingChanged");
+    const again = await screen.findByRole("alertdialog");
+    fireEvent.click(within(again).getByRole("button", { name: "Drop suggestion" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-suggested-drop-problem")).toHaveTextContent(
+        "This suggested answer was already used or dropped.",
+      ),
+    );
+    closes = { ok: true };
+    fireEvent.click(within(again).getByRole("button", { name: "Drop suggestion" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(callsOf("admin_desk_proposal_close").at(-1)).toEqual({
+      p_proposal: SUGGESTED,
+      p_outcome: "dropped",
+    });
+    cleanup();
+
+    // The two reads the acts need: each failure is said above the list, with Retry.
+    doors["admin_desk_answers"] = () => new Error("Failed to fetch");
+    doors["admin_help_topics"] = () => new Error("Failed to fetch");
+    draw({ view: "suggested" });
+    const failed = await screen.findByTestId("inbox-suggested-answers-failed");
+    expect(failed).toHaveTextContent("The answers could not be read.");
+    expect(await screen.findByTestId("inbox-topics-unread")).toHaveTextContent(
+      "The Help topics could not be read.",
+    );
+    await suggestedMenu();
+    expect(await screen.findByRole("menuitem", { name: "Add Help answer" })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    );
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    doors["admin_desk_answers"] = () => [deskAnswer()];
+    doors["admin_help_topics"] = () => [topicRow()];
+    fireEvent.click(within(failed).getByRole("button", { name: "Retry" }));
+    fireEvent.click(
+      within(screen.getByTestId("inbox-topics-unread")).getByRole("button", { name: "Retry" }),
+    );
+    await waitFor(() => expect(screen.queryByTestId("inbox-suggested-answers-failed")).toBeNull());
+    await waitFor(() => expect(screen.queryByTestId("inbox-topics-unread")).toBeNull());
+  });
+
+  it("LXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10", async () => {
+    doors["admin_desk_notes"] = () => [
+      noteRow(),
+      noteRow({ key: "note_second", text: "Scratch second note", countries: ["KE"], on: false }),
+    ];
+    draw({ view: "notes" });
+    const first = await noteText();
+    expect(screen.getByTestId("inbox-notes-intro")).toHaveTextContent(
+      "Facts only the AI reads when it writes an answer.",
+    );
+    expect(first).toContain("Scratch note");
+    expect(first).toContain("Every market");
+    expect(first).toContain("On");
+    expect(first).toContain(formatDate("dayTime", AT, "en"));
+    // The key is never shown.
+    expect(first).not.toContain("note_scratch");
+    const second = await noteText("note_second");
+    expect(second).toContain("Kenya");
+    expect(second).toContain("Off");
+    expect(
+      within(screen.getByTestId("inbox-answers-views")).getByRole("link", { name: "Notes" }),
+    ).toHaveAttribute("aria-current", "page");
+
+    fireEvent.click(screen.getByRole("button", { name: "Add note" }));
+    const editor = await screen.findByTestId("inbox-note-editor");
+    const box = within(editor).getByTestId("inbox-note-text");
+    expect(box).toHaveAccessibleName(/Note/);
+    fireEvent.click(within(editor).getByRole("button", { name: "Save note" }));
+    expect(
+      await within(editor).findByText("Write a note of 1 to 2000 characters."),
+    ).toBeInTheDocument();
+    type(box, "x".repeat(2001));
+    fireEvent.click(within(editor).getByRole("button", { name: "Save note" }));
+    expect(callsOf("admin_desk_note_set")).toEqual([]);
+    // A note in any script saves: its key is not made from its words.
+    type(box, "  ማስታወሻ  ");
+    doors["admin_desk_note_set"] = () => refused("linkNotAllowed");
+    fireEvent.click(within(editor).getByRole("button", { name: "Save note" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-note-problem")).toHaveTextContent(
+        "Links to other sites can't be sent. Take the link out and send again.",
+      ),
+    );
+    expect(box).toHaveValue("  ማስታወሻ  ");
+    doors["admin_desk_note_set"] = () => ({ ok: true });
+    fireEvent.click(within(editor).getByTestId("inbox-note-markets-ET"));
+    fireEvent.click(within(editor).getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(screen.queryByTestId("inbox-note-editor")).toBeNull());
+    const sent = callsOf("admin_desk_note_set") as { p_key: string }[];
+    expect(sent.at(-1)).toEqual({
+      p_key: sent[0]?.p_key,
+      p_text: "ማስታወሻ",
+      p_countries: ["ET"],
+      p_on: true,
+    });
+    // The retry wrote the same note.
+    expect(sent[0]?.p_key).toMatch(/^note_[0-9a-f]{12}$/);
+    expect(screen.getByTestId("inbox-notes-notice")).toHaveTextContent("Saved.");
+
+    // Change note keeps the key and every stored field.
+    state.rpc.mockClear();
+    expect(await noteMenu("note_second")).toEqual(["Switch on"]);
+    fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
+    fireEvent.click(
+      screen
+        .getAllByRole("button", { name: /^Change note/ })
+        .find((button) => button.getAttribute("aria-label")?.includes("Scratch second")) ??
+        present(undefined),
+    );
+    const change = await screen.findByTestId("inbox-note-editor");
+    expect(within(change).getByTestId("inbox-note-text")).toHaveValue("Scratch second note");
+    expect(within(change).getByTestId("inbox-note-on")).not.toBeChecked();
+    expect(within(change).getByTestId("inbox-note-on")).toBeEnabled();
+    type(within(change).getByTestId("inbox-note-text"), "Scratch second note, changed");
+    fireEvent.click(within(change).getByRole("button", { name: "Save note" }));
+    await waitFor(() => expect(screen.queryByTestId("inbox-note-editor")).toBeNull());
+    expect(callsOf("admin_desk_note_set")).toEqual([
+      {
+        p_key: "note_second",
+        p_text: "Scratch second note, changed",
+        p_countries: ["KE"],
+        p_on: false,
+      },
+    ]);
+
+    // Switch off sends the note whole with the other state; its refusal is said above the list's end.
+    state.rpc.mockClear();
+    doors["admin_desk_note_set"] = () => refused("nothingChanged");
+    expect(await noteMenu()).toEqual(["Switch off"]);
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-notes-problem")).toHaveTextContent(
+        "Someone did this already. What you see is up to date now.",
+      ),
+    );
+    expect(callsOf("admin_desk_note_set")).toEqual([
+      { p_key: "note_scratch", p_text: "Scratch note", p_countries: [], p_on: false },
+    ]);
+
+    // Delete note asks once.
+    fireEvent.click(
+      screen
+        .getAllByRole("button", { name: /^Delete note/ })
+        .find((button) => button.getAttribute("aria-label")?.endsWith("Scratch note")) ??
+        present(undefined),
+    );
+    const ask = await screen.findByRole("alertdialog", { name: "Delete this note?" });
+    expect(ask).toHaveTextContent("Scratch note");
+    expect(ask).toHaveTextContent("The AI stops reading it.");
+    doors["admin_desk_note_delete"] = () => refused("unknownKey");
+    fireEvent.click(within(ask).getByRole("button", { name: "Delete note" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-note-delete-problem")).toHaveTextContent(
+        "This is no longer available.",
+      ),
+    );
+    doors["admin_desk_note_delete"] = () => ({ ok: true });
+    fireEvent.click(within(ask).getByRole("button", { name: "Delete note" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(callsOf("admin_desk_note_delete").at(-1)).toEqual({ p_key: "note_scratch" });
+    cleanup();
+
+    doors["admin_desk_notes"] = () => [];
+    draw({ view: "notes" });
+    expect(await screen.findByTestId("inbox-notes-empty")).toHaveTextContent("No note yet.");
+    cleanup();
+
+    for (const failure of [new Error("Failed to fetch"), [{ key: "note_scratch" }]]) {
+      doors["admin_desk_notes"] = () => failure;
+      draw({ view: "notes" });
+      expect(await screen.findByText("The notes could not be read.")).toBeInTheDocument();
+      doors["admin_desk_notes"] = () => [noteRow()];
+      fireEvent.click(
+        (await screen.findAllByRole("button", { name: "Retry" })).at(-1) as HTMLElement,
+      );
+      expect(await noteText()).toContain("Scratch note");
+      cleanup();
+    }
   });
 });

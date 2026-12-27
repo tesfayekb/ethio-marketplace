@@ -77,6 +77,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     expect([...help, ...reports].map((section) => ownValue(en, section.bodyKey))).toEqual([
       "Help requests from people. Take one, answer it, close it.",
       "Help answers and topics, in every language of the site.",
+      ownValue(en, "admin.section.inboxDrafts.body"),
       "Reports and repeated breaches that need a person's decision.",
       "What the AI decided by itself. Check it, and undo what is wrong.",
       "Who writes to whom. Reading one asks for a reason and is written down.",

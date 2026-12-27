@@ -15,7 +15,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { AT, DRAFT_ID, HELD, IDS, draftRow, refused, writerState } from "./inbox-fixture";
 import { fetchWriter } from "./inbox-service";
-import { practiceLines } from "./practice-add";
+import { practiceLines } from "./practice-lines";
 import { barMissing, progressOf } from "./writer-progress";
 
 /**
