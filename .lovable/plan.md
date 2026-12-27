@@ -9,32 +9,32 @@ Proposed scope only; closed paths wait for exact rulings. Existing source names 
 ### Turn 1 — items 0, 1, 2, 3 and 5
 
 Within `src/features/contact/`:
-- `contact-service.ts` → `contact-service.test.ts`: strict Help read, metadata recovery, request topic/question/closes_at.
-- `contact-refusals.ts` → `contact-refusals.test.ts`: Help family and metadata details; generic fallback retained.
-- `use-help-answers.ts` → new `use-help-answers.test.tsx`: use Help page's single market/language read, no parallel answer reader.
-- `contact-page.tsx`, `common-questions.tsx`, `contact-form.tsx` → `contact-page.test.tsx`: existing CTP plus HLP-1…8, topic/search/step/form/retry and all visitor/member states.
+- `contact-service.ts` → `contact-service.test.ts`.
+- `contact-refusals.ts` → `contact-refusals.test.ts`.
+- `use-help-answers.ts` → new `use-help-answers.test.tsx`.
+- `contact-page.tsx`, `common-questions.tsx`, `contact-form.tsx` → `contact-page.test.tsx`.
 - New `help-topics.tsx` → new `help-topics.test.tsx` (HLT-1…3).
 - New `help-search-results.tsx` → new `help-search-results.test.tsx` (HLS-1…3).
-- `new-request-link.tsx`, `requests-page.tsx`, `request-view.tsx`, `request-words.ts` → `requests-page.test.tsx`: RQP, topic/close sentence/authors/New request.
-- `contact-confirm-page.tsx` → `contact-confirm-page.test.tsx`: CCF, new address and existing token rules.
+- `new-request-link.tsx`, `requests-page.tsx`, `request-view.tsx`, `request-words.ts` → `requests-page.test.tsx`.
+- `contact-confirm-page.tsx` → `contact-confirm-page.test.tsx`.
 
 Other paths:
-- New `src/lib/help-search.ts` → new `src/lib/help-search.test.ts` (HSF-1…3): Unicode local matching.
-- New `src/lib/help-step.ts` → new `src/lib/help-step.test.ts` (HST-1…3): local paths, Contact-to-form, query preservation.
-- `src/lib/contact-search.ts` → `src/lib/contact-search.test.ts`: topic/old about/explicit form/token shapes only.
-- `src/routes/contact.tsx`, `contact_.confirm.tsx`; new `src/routes/help.tsx`, `help_.confirm.tsx` → new `src/routes/help-route.test.ts` (HLR-1…3): full-query redirects and head. Generator alone writes `src/routeTree.gen.ts`.
-- `src/features/admin-inbox/inbox-service.ts` → new `inbox-service.test.ts` in that directory (LXD-1…5): topics read, p_topic and request fields.
-- `src/features/admin-inbox/inbox-refusals.ts` → `inbox-refusals.test.ts`: typed topics family.
-- `src/features/admin-inbox/support-page.tsx`, `case-view.tsx` → `support-page.test.tsx`: topic/filter/detail/close sentence, read-only and failed permissions.
-- `src/lib/inbox-search.ts`, `src/routes/admin.inbox.tsx` → `src/lib/inbox-search.test.ts`, `support-page.test.tsx`: topic/back/address/head.
-- `src/features/notices/notices-service.ts`, `notice-refusals.ts` → `notices-service.test.ts`, new `telegram-refusals.test.ts`: status/start/unlink, sanitized answers and all refusals.
+- New `src/lib/help-search.ts` → new `src/lib/help-search.test.ts` (HSF-1…3).
+- New `src/lib/help-step.ts` → new `src/lib/help-step.test.ts` (HST-1…3).
+- `src/lib/contact-search.ts` → `src/lib/contact-search.test.ts`.
+- `src/routes/contact.tsx`, `contact_.confirm.tsx`; new `src/routes/help.tsx`, `help_.confirm.tsx` → new `src/routes/help-route.test.ts` (HLR-1…3).
+- `src/features/admin-inbox/inbox-service.ts` → new `inbox-service.test.ts` in that directory (LXD-1…5).
+- `src/features/admin-inbox/inbox-refusals.ts` → `inbox-refusals.test.ts`.
+- `src/features/admin-inbox/support-page.tsx`, `case-view.tsx` → `support-page.test.tsx`.
+- `src/lib/inbox-search.ts`, `src/routes/admin.inbox.tsx` → `src/lib/inbox-search.test.ts`, `support-page.test.tsx`.
+- `src/features/notices/notices-service.ts`, `notice-refusals.ts` → `notices-service.test.ts`, new `telegram-refusals.test.ts`.
 - New `src/features/notices/telegram-card.tsx` → new `telegram-card.test.tsx` (TGC-1…7).
-- `src/features/notices/notice-settings.tsx`, `notice-settings-rows.ts`, `notice-settings-link.tsx` → their existing `.test.tsx`/`.test.ts` companions: independent card and linked-only channel.
+- `src/features/notices/notice-settings.tsx`, `notice-settings-rows.ts`, `notice-settings-link.tsx` → their existing `.test.tsx`/`.test.ts` companions.
 - Test-only `src/features/notices/seller-settings-page-states.test.tsx`: one card on seller/shop settings; source already mounts NoticeSettings once at seller-settings-page.tsx:40, so no source change there.
-- `src/routes/settings.tsx`, `auth.tsx`, `src/features/account/paused-section.tsx` → `src/routes/settings-states.test.tsx`, `auth-landing-states.test.tsx`, `src/features/account/paused-section.test.tsx`: Contact us links.
-- `src/components/shell/app-footer.tsx`, `src/config/panels.ts`, `src/components/shell/menu-current.ts` → `app-footer-links.test.tsx`, `src/config/panels.test.ts`, `menu-current.test.ts`: names/ownership/addresses.
+- `src/routes/settings.tsx`, `auth.tsx`, `src/features/account/paused-section.tsx` → `src/routes/settings-states.test.tsx`, `auth-landing-states.test.tsx`, `src/features/account/paused-section.test.tsx`.
+- `src/components/shell/app-footer.tsx`, `src/config/panels.ts`, `src/components/shell/menu-current.ts` → `app-footer-links.test.tsx`, `src/config/panels.test.ts`, `menu-current.test.ts`.
 - Test-only `src/components/shell/breadcrumbs-trails.test.tsx`: /help and My requests trails; breadcrumbs production derivation stays.
-- `src/features/admin/sections.ts`, `rail-items.ts`, `src/features/admin-inbox/inbox-tabs.tsx` → `sections.test.ts`, `rail-items.test.ts`, `inbox-tabs.test.tsx`: split groups, stable ids.
+- `src/features/admin/sections.ts`, `rail-items.ts`, `src/features/admin-inbox/inbox-tabs.tsx` → `sections.test.ts`, `rail-items.test.ts`, `inbox-tabs.test.tsx`.
 - New `src/features/admin/section-search.census.test.ts` (LXK-1/2): every section searchKey, planted missing record.
 - New `src/i18n/help-words.census.test.ts` (LXW-1/2): retired Help wording, planted value and non-Help exemptions.
 - `src/i18n/locales/en-base.ts`, `en-member.ts`, `en-admin.ts`, `en-guide.ts`, `en-mail.ts` → LXW plus existing layer/unread-key/mail/permission/guide censuses; inventory below.
@@ -42,37 +42,37 @@ Other paths:
 - `docs/features/staff-desks.md`, `docs/features/settings-surface.md` → service/route/Telegram proofs; documentation only, no copy snapshots.
 - `scripts/conformance/user-facing-manifest.txt` → `scripts/conformance/user-facing.test.ts`, branch guard; ruled rows below.
 
-Help shares one read across cards, answers and search, keyed by applied language/locationCountry. Topics/form changes preserve the typed form and do not refetch. New request explicitly opens the form; plain /help opens topics. A metadata refusal retries once without BOTH topic and question, unchanged words/client id; subsequent failures are shown. Telegram belongs to notices-service; its card is lazy within settings. Cache safe status under auth-derived notices, never the start URL/code; open the response once with noopener, discard it, keep ends_at only. I pressed Start reads again, never polls. Pending actions exclude duplicate presses.
+One Help read serves topics/answers/search, keyed by language/locationCountry. Topic/form changes preserve typing; metadata retry once drops both references with same client id. Telegram status alone is cached; its start URL is opened once with noopener, discarded, never logged. Card stays independent of preferences.
 
 ### Turn 2 — items 4, 6, 7 and 8
 
 Within `src/features/admin-inbox/`:
-- `inbox-service.ts`, `inbox-refusals.ts` → `inbox-service.test.ts`, `inbox-refusals.test.ts`: complete placement/topic/holds read-write shapes.
+- `inbox-service.ts`, `inbox-refusals.ts` → `inbox-service.test.ts`, `inbox-refusals.test.ts`.
 - `answers-page.tsx`, `answer-editor.tsx` → `answers-page.test.tsx` (LXQ-1…6), including all existing actions.
 - New `topics-table.tsx`, `topic-editor.tsx` → new `topics-table.test.tsx`, `topic-editor.test.tsx` (LXT-1…5).
 - New `answer-place-editor.tsx` → new `answer-place-editor.test.tsx` (LXP-1…4), one placement/all languages.
 - New `holds-page.tsx`, `hold-action.tsx` → new `holds-page.test.tsx`, `hold-action.test.tsx` (HLD-1…6).
-- `inbox-frame.tsx`, `inbox-tabs.tsx` → `inbox-tabs.test.tsx`: holds frame and Reports area links.
-- `case-view.tsx`, `conversation-view.tsx` → `support-page.test.tsx`, `conversations-page.test.tsx`: Hold this record.
+- `inbox-frame.tsx`, `inbox-tabs.tsx` → `inbox-tabs.test.tsx`.
+- `case-view.tsx`, `conversation-view.tsx` → `support-page.test.tsx`, `conversations-page.test.tsx`.
 
 Other paths:
-- `src/routes/admin.inbox_.answers.tsx`, `src/lib/inbox-search.ts` → answers page tests and `src/lib/inbox-search.test.ts`: Answers/Topics, topic filter, holds scope.
+- `src/routes/admin.inbox_.answers.tsx`, `src/lib/inbox-search.ts` → answers page tests and `src/lib/inbox-search.test.ts`.
 - New `src/features/admin-channels/channels-service.ts`, `channel-refusals.ts` → new `channels-service.test.ts`, `channel-refusals.test.ts` (CHS-1…5).
 - New `src/features/admin-channels/channels-page.tsx`, `channel-editor.tsx`, `channel-posts.tsx` → new `channels-page.test.tsx`, `channel-editor.test.tsx`, `channel-posts.test.tsx` (CHU-1…7).
 - New `src/features/admin-channels/channel-objection.tsx` → new `channel-objection.test.tsx` (CHO-1…3).
 - New `src/lib/channels-search.ts` → new `src/lib/channels-search.test.ts` (CHR-1/2).
-- New `src/routes/admin.channels.tsx`, `admin.inbox_.holds.tsx` → new `src/routes/admin.channels.test.tsx`, `admin.inbox_.holds.test.tsx`: section/permission/head; generator owns route tree.
-- `src/features/admin/users/user-detail.tsx` → `user-detail-states.test.tsx`: hold and both posting-objection actions, no assumed status.
-- `src/features/admin/sections.ts`, `rail-items.ts` → their existing tests and LXK: exhaustive records/icons.
-- `src/features/shops/shops-service.ts`, `shop-activity.tsx` → `shops-service.test.ts`, `shop-page.test.tsx`: by_staff/null actor.
-- `src/features/messages/messages-service.ts`, `conversation-row.tsx` → `messages-service.test.ts`, new `conversation-row.test.tsx`: exact assignee_me and You.
+- New `src/routes/admin.channels.tsx`, `admin.inbox_.holds.tsx` → new `src/routes/admin.channels.test.tsx`, `admin.inbox_.holds.test.tsx`.
+- `src/features/admin/users/user-detail.tsx` → `user-detail-states.test.tsx`.
+- `src/features/admin/sections.ts`, `rail-items.ts` → their existing tests and LXK.
+- `src/features/shops/shops-service.ts`, `shop-activity.tsx` → `shops-service.test.ts`, `shop-page.test.tsx`.
+- `src/features/messages/messages-service.ts`, `conversation-row.tsx` → `messages-service.test.ts`, new `conversation-row.test.tsx`.
 - `src/features/admin-notices/notice-control-page-states.test.tsx` → split NCP-1 into loading/channels/kinds, preserving every assertion and half-timeout requirement.
-- `src/features/admin-monetisation/use-monetisation-error.ts`, `src/features/admin-ai/ai-refusals.ts`, `src/features/admin-categories/category-refusals.ts` → `use-monetisation-error.test.ts`, new `ai-refusals.test.ts`, `category-refusals.test.tsx`: report non-refusal once; known refusal/cancel not reported. Production changes ONLY if a real gap is exposed; noteFailure already exists.
+- `src/features/admin-monetisation/use-monetisation-error.ts`, `src/features/admin-ai/ai-refusals.ts`, `src/features/admin-categories/category-refusals.ts` → `use-monetisation-error.test.ts`, new `ai-refusals.test.ts`, `category-refusals.test.tsx`.
 - `src/i18n/locales/en-base.ts`, `en-admin.ts`, `en-member.ts`, `en-guide.ts` → inventory/layer/guide censuses.
 - `docs/features/staff-desks.md`, `docs/features/site-channels.md` → topics/channels/holds contracts; correct channel_objections documentation typo.
 - `scripts/conformance/user-facing-manifest.txt` → user-facing census/branch guard.
 
-All lists use DataTable/toolbar/columns/reader slots: full-list topics/answers/channels use its local paging; posts/requests/holds use server keyset paging, no invented totals. Every column defines key and cell together. Editors preserve all fields/languages/markets and use Field/dialog primitives. SafetyConfirm handles reasons; every move uses the existing guard once and says refused/cancelled/saved correctly. The server alone authorizes. No new model call, data table, private endpoint, credential, dependency or allowlist.
+DataTable owns list controls/paging: full-list topics/answers/channels local; requests/posts/holds keyset. Editors round-trip all fields; Field/SafetyConfirm/guard are shared. No new data table/model/endpoint/dependency/allowlist.
 
 ## 2. English strings — keys, layers and complete proposed values
 
@@ -80,108 +80,104 @@ Stable permission/resource, section, notice-event and mail-event ids stay. Value
 
 ### Turn 1: existing values to replace
 
-| Layer | Key | English |
-|---|---|---|
-| base | `footer.contact` | Help |
-| base | `auth.deactivated` | Your account is deactivated and you have been signed out. Contact us if you think this is a mistake. |
-| base | `post.refusal.aliasRole` | That name could mislead buyers. Choose another name. |
-| base | `admin.nav.group.inbox` | Help |
-| base | `admin.nav.alert.casesOverdue` | Late help requests wait in Help. |
-| base | `admin.section.inbox.title` | Help requests |
-| base | `admin.section.inbox.body` | Help requests from people. Take one, answer it, close it. |
-| base | `admin.section.inboxAnswers.title` | Help answers |
-| base | `admin.section.inboxAnswers.body` | Help answers and topics, in every language of the site. |
-| member | `head.contact.title` | Help · ethio.com |
-| member | `head.contact.description` | Find Help answers by topic, or contact ethio.com. |
-| member | `contact.intro` | Find your answer by topic. If you need more help, contact us. |
-| member | `contact.introNone` | Contact us and we answer you. |
-| member | `contact.questions.title` | Help answers |
-| member | `contact.questions.failed` | The Help answers could not be loaded. |
-| member | `contact.write.title` | Contact us |
-| member | `contact.write.ask` | Didn't find your answer? |
-| member | `account.deactivatedBanner` | Your account is deactivated. Contact us. |
-| member | `messages.refused.accountDeactivated` | Your account is deactivated. Contact us. |
-| member | `messages.block.body` | They can't message you about any ad. You can still read this conversation. Only ethio.com can undo a block. |
-| member | `requests.author.support` | ethio.com |
-| member | `requests.author.assistant` | ethio.com, automatic answer |
-| member | `notices.tells.caseAnswered` | ethio.com answered your help request. |
-| member | `notices.event.caseAnswered` | ethio.com answered your help request. Open it to read the answer. |
-| member | `notices.kind.supportCase` | Help requests |
-| member | `notices.tells.supportCase` | A person sent a help request. |
-| member | `admin.safety.notices.event.supportCase` | A new help request is waiting. |
-| member | `notices.tells.standingCase` | A report needs a person's decision. |
-| member | `admin.safety.notices.event.standingCase` | A report about a person waits for a decision. |
-| admin | `admin.roles.perm.resource.support` | Help requests |
-| admin | `admin.roles.perm.action.answers` | Help answers |
-| admin | `admin.roles.perm.help.support.view` | See help requests and their drafted answers. |
-| admin | `admin.roles.perm.help.support.work` | Take, answer, hand over and close help requests, and mark their drafted answers. |
-| admin | `admin.roles.perm.help.support.answers` | Keep Help answers and topics, and see the writer's level, notes, trial questions and proposals. |
-| admin | `admin.roles.perm.help.impersonation.use` | See another person's profile and ads as they see them, to help them. |
-| admin | `admin.ai.feature.desk_assistant` | Help assistant |
-| admin | `admin.ai.about.desk_assistant` | Sorts new help requests and answers a help question with a Help answer when one fits. |
-| admin | `admin.operations.jobs.name.cases_prune` | Closed request clean-up |
-| admin | `impersonation.reasonPlaceholder` | Help request reference |
-| admin | `impersonation.readOnlyNote` | Read-only Help view — you are seeing this account's data, not acting as this account. No action here can change their data. |
-| admin | `admin.inbox.support.col.last` | Last message |
-| admin | `admin.inbox.tabs.label` | Help pages |
-| admin | `admin.inbox.reports.does.nothing` | Nothing changes for this person. The report closes. |
-| admin | `admin.inbox.reports.does.fine` | The message stays as it is. The report closes. |
-| admin | `admin.inbox.answers.error.question` | Write a question of 1 to 280 characters that can make a key. |
-| guide | `admin.inbox.support.guide.what` | Help requests people sent to a desk, the newest message first. |
-| guide | `admin.inbox.support.guide.col.last` | When the last message was written. |
-| guide | `admin.inbox.reports.guide.how` | Open a report, read what it is about, choose a decision and give your reason. |
-| guide | `admin.inbox.reports.guide.col.person` | The person the report is about; Appeal when an appeal waits. |
-| guide | `admin.inbox.answers.guide.what` | Help answers, one row for each language, and their topics. |
-| guide | `admin.inbox.answers.guide.next` | Answer the help requests. |
-| guide | `admin.inbox.answers.guide.col.answer` | The Help answer people read. |
-| guide | `contact.guide.what` | Help answers by topic, and a form to contact us. |
-| guide | `contact.guide.part.questions` | Choose a topic, then open an answer. Search finds words in the answers. |
-| guide | `contact.guide.part.form` | Didn't find your answer? Press Contact us and send your help request. |
-| guide | `accountRequests.guide.part.request` | Your messages and our answers, in order. |
-| guide | `accountRequests.guide.part.write` | Write again in the box under the messages while the request is open. |
-| mail | `mail.case.reply.subject`, `mail.cases.answered.subject` | ethio.com answered your help request |
-| mail | `mail.staff.support_case.subject` | A new help request is waiting |
-| mail | `mail.staff.support_case.body` | A new help request is waiting in Help. Open it to take it. |
-| mail | `mail.staff.privacy_case.body` | A new privacy request is waiting in Help. Open it to take it. |
-| mail | `mail.staff.legal_case.body` | A new legal request is waiting in Help. Open it to take it. |
-| mail | `mail.staff.standing_case.subject` | A report waits for a decision |
-| mail | `mail.staff.standing_case.body` | A report about a person is waiting in Reports. Open it to decide. |
-| mail | `mail.bot.other` | Nobody reads messages sent here. Contact us on ethio.com/help |
+base · `footer.contact` = Help
+base · `auth.deactivated` = Your account is deactivated and you have been signed out. Contact us if you think this is a mistake.
+base · `post.refusal.aliasRole` = That name could mislead buyers. Choose another name.
+base · `admin.nav.group.inbox` = Help
+base · `admin.nav.alert.casesOverdue` = Late help requests wait in Help.
+base · `admin.section.inbox.title` = Help requests
+base · `admin.section.inbox.body` = Help requests from people. Take one, answer it, close it.
+base · `admin.section.inboxAnswers.title` = Help answers
+base · `admin.section.inboxAnswers.body` = Help answers and topics, in every language of the site.
+member · `head.contact.title` = Help · ethio.com
+member · `head.contact.description` = Find Help answers by topic, or contact ethio.com.
+member · `contact.intro` = Find your answer by topic. If you need more help, contact us.
+member · `contact.introNone` = Contact us and we answer you.
+member · `contact.questions.title` = Help answers
+member · `contact.questions.failed` = The Help answers could not be loaded.
+member · `contact.write.title` = Contact us
+member · `contact.write.ask` = Didn't find your answer?
+member · `account.deactivatedBanner` = Your account is deactivated. Contact us.
+member · `messages.refused.accountDeactivated` = Your account is deactivated. Contact us.
+member · `messages.block.body` = They can't message you about any ad. You can still read this conversation. Only ethio.com can undo a block.
+member · `requests.author.support` = ethio.com
+member · `requests.author.assistant` = ethio.com, automatic answer
+member · `notices.tells.caseAnswered` = ethio.com answered your help request.
+member · `notices.event.caseAnswered` = ethio.com answered your help request. Open it to read the answer.
+member · `notices.kind.supportCase` = Help requests
+member · `notices.tells.supportCase` = A person sent a help request.
+member · `admin.safety.notices.event.supportCase` = A new help request is waiting.
+member · `notices.tells.standingCase` = A report needs a person's decision.
+member · `admin.safety.notices.event.standingCase` = A report about a person waits for a decision.
+admin · `admin.roles.perm.resource.support` = Help requests
+admin · `admin.roles.perm.action.answers` = Help answers
+admin · `admin.roles.perm.help.support.view` = See help requests and their drafted answers.
+admin · `admin.roles.perm.help.support.work` = Take, answer, hand over and close help requests, and mark their drafted answers.
+admin · `admin.roles.perm.help.support.answers` = Keep Help answers and topics, and see the writer's level, notes, trial questions and proposals.
+admin · `admin.roles.perm.help.impersonation.use` = See another person's profile and ads as they see them, to help them.
+admin · `admin.ai.feature.desk_assistant` = Help assistant
+admin · `admin.ai.about.desk_assistant` = Sorts new help requests and answers a help question with a Help answer when one fits.
+admin · `admin.operations.jobs.name.cases_prune` = Closed request clean-up
+admin · `impersonation.reasonPlaceholder` = Help request reference
+admin · `impersonation.readOnlyNote` = Read-only Help view — you are seeing this account's data, not acting as this account. No action here can change their data.
+admin · `admin.inbox.support.col.last` = Last message
+admin · `admin.inbox.tabs.label` = Help pages
+admin · `admin.inbox.reports.does.nothing` = Nothing changes for this person. The report closes.
+admin · `admin.inbox.reports.does.fine` = The message stays as it is. The report closes.
+admin · `admin.inbox.answers.error.question` = Write a question of 1 to 280 characters that can make a key.
+guide · `admin.inbox.support.guide.what` = Help requests people sent to a desk, the newest message first.
+guide · `admin.inbox.support.guide.col.last` = When the last message was written.
+guide · `admin.inbox.reports.guide.how` = Open a report, read what it is about, choose a decision and give your reason.
+guide · `admin.inbox.reports.guide.col.person` = The person the report is about; Appeal when an appeal waits.
+guide · `admin.inbox.answers.guide.what` = Help answers, one row for each language, and their topics.
+guide · `admin.inbox.answers.guide.next` = Answer the help requests.
+guide · `admin.inbox.answers.guide.col.answer` = The Help answer people read.
+guide · `contact.guide.what` = Help answers by topic, and a form to contact us.
+guide · `contact.guide.part.questions` = Choose a topic, then open an answer. Search finds words in the answers.
+guide · `contact.guide.part.form` = Didn't find your answer? Press Contact us and send your help request.
+guide · `accountRequests.guide.part.request` = Your messages and our answers, in order.
+guide · `accountRequests.guide.part.write` = Write again in the box under the messages while the request is open.
+mail · `mail.case.reply.subject`, `mail.cases.answered.subject` = ethio.com answered your help request
+mail · `mail.staff.support_case.subject` = A new help request is waiting
+mail · `mail.staff.support_case.body` = A new help request is waiting in Help. Open it to take it.
+mail · `mail.staff.privacy_case.body` = A new privacy request is waiting in Help. Open it to take it.
+mail · `mail.staff.legal_case.body` = A new legal request is waiting in Help. Open it to take it.
+mail · `mail.staff.standing_case.subject` = A report waits for a decision
+mail · `mail.staff.standing_case.body` = A report about a person is waiting in Reports. Open it to decide.
+mail · `mail.bot.other` = Nobody reads messages sent here. Contact us on ethio.com/help
 
 `contact.title` already says Contact us and `nav.help` already says Help. My requests, New request, existing form labels and confirmation subjects stay. Alphabet uses of letter, a device that supports tapping, and Move to inbox are not Help vocabulary. Section searchKey synonyms deliberately contain retired search words but are metadata, not a displayed string.
 
 ### Turn 1: added values
 
-| Layer | Key | English |
-|---|---|---|
-| base | `admin.nav.group.reports` | Reports |
-| member | `help.topics` | Help topics |
-| member | `help.allTopics` | All topics |
-| member | `help.answerCount.one` | {count} answer |
-| member | `help.answerCount.other` | {count} answers |
-| member | `help.search` | Search Help answers |
-| member | `help.search.none` | No answer found. |
-| member | `help.changeTopic` | Change |
-| member | `help.missingPlace` | A place is missing from the lists |
-| member | `requests.closesAt` | This request closes on {date} if nobody writes. |
-| member | `telegram.title` | Get your notices in Telegram |
-| member | `telegram.connect` | Connect Telegram |
-| member | `telegram.starting` | Opening Telegram… |
-| member | `telegram.start` | Press Start in Telegram. This link works until {time}. |
-| member | `telegram.started` | I pressed Start |
-| member | `telegram.connected` | Connected since {date} |
-| member | `telegram.disconnect` | Disconnect |
-| member | `telegram.disconnect.title` | Disconnect Telegram? |
-| member | `telegram.disconnect.body` | Your notices will no longer arrive in Telegram. |
-| member | `telegram.notOpen` | Telegram notices are not open yet. |
-| member | `telegram.readFailed` | Your Telegram connection could not be read. |
-| member | `telegram.failed` | Your Telegram connection could not be changed. |
-| admin | `admin.inbox.support.col.topic` | Topic |
-| admin | `admin.inbox.support.filter.topic` | Topic |
-| admin | `admin.inbox.support.filter.allTopics` | All topics |
-| admin | `admin.inbox.case.closesAt` | This request closes on {date} if nobody writes. |
-| admin | `admin.inbox.reports.tabs.label` | Reports pages |
-| guide | `admin.inbox.support.guide.col.topic` | The Help topic the person wrote from. |
+base · `admin.nav.group.reports` = Reports
+member · `help.topics` = Help topics
+member · `help.allTopics` = All topics
+member · `help.answerCount.one` = {count} answer
+member · `help.answerCount.other` = {count} answers
+member · `help.search` = Search Help answers
+member · `help.search.none` = No answer found.
+member · `help.changeTopic` = Change
+member · `help.missingPlace` = A place is missing from the lists
+member · `requests.closesAt` = This request closes on {date} if nobody writes.
+member · `telegram.title` = Get your notices in Telegram
+member · `telegram.connect` = Connect Telegram
+member · `telegram.starting` = Opening Telegram…
+member · `telegram.start` = Press Start in Telegram. This link works until {time}.
+member · `telegram.started` = I pressed Start
+member · `telegram.connected` = Connected since {date}
+member · `telegram.disconnect` = Disconnect
+member · `telegram.disconnect.title` = Disconnect Telegram?
+member · `telegram.disconnect.body` = Your notices will no longer arrive in Telegram.
+member · `telegram.notOpen` = Telegram notices are not open yet.
+member · `telegram.readFailed` = Your Telegram connection could not be read.
+member · `telegram.failed` = Your Telegram connection could not be changed.
+admin · `admin.inbox.support.col.topic` = Topic
+admin · `admin.inbox.support.filter.topic` = Topic
+admin · `admin.inbox.support.filter.allTopics` = All topics
+admin · `admin.inbox.case.closesAt` = This request closes on {date} if nobody writes.
+admin · `admin.inbox.reports.tabs.label` = Reports pages
+guide · `admin.inbox.support.guide.col.topic` = The Help topic the person wrote from.
 
 Existing channel vocabulary already supplies Telegram's column name. No topic/question fallback success notice is added: the person is not asked to send again.
 
@@ -189,77 +185,85 @@ Existing channel vocabulary already supplies Telegram's column name. No topic/qu
 
 Prefixes in this table denote full keys, not additional layers. Each listed suffix is one key.
 
-| Layer / prefix | Suffix = English |
-|---|---|
-| base / `admin.section.siteChannels.` | `title` = Our channels; `body` = Keep our channels, check them and read their posts. |
-| base / `admin.section.inboxHolds.` | `title` = Holds; `body` = Records kept from erasure, and the reasons they were released. |
-| admin / `admin.inbox.answers.` | `view.answers` = Answers; `view.topics` = Topics; `col.topic` = Topic; `col.order` = Order; `col.markets` = Markets; `filter.topic` = Topic; `filter.allTopics` = All topics; `placement` = Change placement; `placement.title` = Place this answer; `placement.staffOnly` = Staff only, not on the Help page; `placement.step` = Button's page; `placement.button` = Button's words; `placement.pair` = Give a page and button words in every language of this answer, or leave both empty.; `placement.path` = Use a path of our own site beginning with one /. |
-| admin / `admin.inbox.topics.` | `title` = Topics; `new` = Add topic; `change` = Change topic; `find` = Find a topic; `empty` = No Help topics.; `noneFound` = No topic found.; `read` = The Help topics could not be read.; `saved` = The Help topic was saved.; `col.name` = Name; `col.kind` = Kind; `col.answers` = Answers; `col.markets` = Markets; `col.order` = Order; `col.on` = State; `name` = Topic name; `kind.help` = A question or a problem; `kind.privacy` = Personal data; `kind.place` = A missing place; `everyMarket` = Every market; `error.name` = Give a name in the site's main language, up to 60 characters.; `error.order` = Choose a whole number from 0 to 10000.; `error.taken` = A topic already has this key. Change that topic instead.; `error.value` = Check the topic's names, kind, order and markets. |
-| admin / `admin.channels.` | `new` = Add channel; `change` = Change channel; `find` = Find a channel; `empty` = No channels.; `noneFound` = No channel found.; `read` = The channels could not be read.; `saved` = The channel was saved.; `check` = Check; `checked` = The channel was checked.; `switchOn` = Switch on; `switchOff` = Switch off; `posts` = Posts; `back` = All channels; `col.name` = Name; `col.market` = Market; `col.category` = Category; `col.place` = Place; `col.language` = Language; `col.on` = State; `col.checked` = Last good check; `col.posted` = Posted; `col.marked` = Marked sold; `col.removed` = Removed; `col.failed` = Failed; `col.failure` = Last failure; `sevenDays` = Last seven days; `nameHelp` = Use the channel's Telegram name without @.; `allCategories` = All; `wholeMarket` = The whole market; `error.name` = Use 5 to 32 letters, numbers or underscores, starting with a letter, without @.; `error.taken` = This channel name is already on the list.; `error.notChecked` = Check the channel first.; `error.gone` = This channel is no longer here.; `error.value` = Check the market, category, place and language.; `error.provider` = The channel could not be checked. Try again.; `check.notFound` = The channel could not be found.; `check.notChannel` = This is not a channel.; `check.notAdmin` = The bot is not a channel administrator.; `check.cannotPost` = The bot cannot post in this channel.; `check.cannotEdit` = The bot cannot edit posts in this channel.; `check.cannotDelete` = The bot cannot remove posts in this channel. |
-| admin / `admin.channels.posts.` | `empty` = No posts in this channel.; `read` = The posts could not be read.; `col.ad` = Ad; `col.state` = State; `col.failure` = Failure; `col.at` = When; `state.queued` = Queued; `state.posted` = Posted; `state.marked` = Marked sold; `state.removed` = Removed; `state.skipped` = Skipped; `state.failed` = Failed |
-| admin / `admin.channels.objection.` | `stop` = Don't post this person's ads; `allow` = Allow posting again; `stopBody` = This person's ads will leave our channels, and no new ones will be posted.; `allowBody` = This person's ads may be posted in our channels again.; `saved` = The posting choice was saved. |
-| admin / `admin.inbox.holds.` | `scope` = State; `standing` = Standing; `released` = Released; `empty` = No standing holds.; `emptyReleased` = No released holds.; `read` = The holds could not be read.; `col.kind` = Record; `col.reason` = Reason; `col.by` = Set by; `col.at` = Set on; `col.released` = Released on; `col.releaseReason` = Release reason; `kind.conversation` = Conversation; `kind.case` = Help request; `kind.person` = Person; `set` = Hold this record; `setBody` = A held record is not erased, whatever its age.; `release` = Release; `releaseBody` = This hold will no longer prevent erasure.; `reason` = Reason; `setDone` = The record was put on hold.; `releasedDone` = The hold was released.; `error.gone` = This hold is no longer here.; `error.unchanged` = This hold has already changed. |
-| member / `shop.activity.staff` | ethio.com staff |
-| member / `shop.messages.you` | You |
+base · `admin.section.siteChannels.`: `title` = Our channels; `body` = Keep our channels, check them and read their posts.
+base · `admin.section.inboxHolds.`: `title` = Holds; `body` = Records kept from erasure, and the reasons they were released.
+admin · `admin.inbox.answers.`: `view.answers` = Answers; `view.topics` = Topics; `col.topic` = Topic; `col.order` = Order; `col.markets` = Markets; `filter.topic` = Topic; `filter.allTopics` = All topics; `placement` = Change placement; `placement.title` = Place this answer; `placement.staffOnly` = Staff only, not on the Help page; `placement.step` = Button's page; `placement.button` = Button's words; `placement.pair` = Give a page and button words in every language of this answer, or leave both empty.; `placement.path` = Use a path of our own site beginning with one /.
+admin · `admin.inbox.topics.`: `title` = Topics; `new` = Add topic; `change` = Change topic; `find` = Find a topic; `empty` = No Help topics.; `noneFound` = No topic found.; `read` = The Help topics could not be read.; `saved` = The Help topic was saved.; `col.name` = Name; `col.kind` = Kind; `col.answers` = Answers; `col.markets` = Markets; `col.order` = Order; `col.on` = State; `name` = Topic name; `kind.help` = A question or a problem; `kind.privacy` = Personal data; `kind.place` = A missing place; `everyMarket` = Every market; `error.name` = Give a name in the site's main language, up to 60 characters.; `error.order` = Choose a whole number from 0 to 10000.; `error.taken` = A topic already has this key. Change that topic instead.; `error.value` = Check the topic's names, kind, order and markets.
+admin · `admin.channels.`: `new` = Add channel; `change` = Change channel; `find` = Find a channel; `empty` = No channels.; `noneFound` = No channel found.; `read` = The channels could not be read.; `saved` = The channel was saved.; `check` = Check; `checked` = The channel was checked.; `switchOn` = Switch on; `switchOff` = Switch off; `posts` = Posts; `back` = All channels; `col.name` = Name; `col.market` = Market; `col.category` = Category; `col.place` = Place; `col.language` = Language; `col.on` = State; `col.checked` = Last good check; `col.posted` = Posted; `col.marked` = Marked sold; `col.removed` = Removed; `col.failed` = Failed; `col.failure` = Last failure; `sevenDays` = Last seven days; `nameHelp` = Use the channel's Telegram name without @.; `allCategories` = All; `wholeMarket` = The whole market; `error.name` = Use 5 to 32 letters, numbers or underscores, starting with a letter, without @.; `error.taken` = This channel name is already on the list.; `error.notChecked` = Check the channel first.; `error.gone` = This channel is no longer here.; `error.value` = Check the market, category, place and language.; `error.provider` = The channel could not be checked. Try again.; `check.notFound` = The channel could not be found.; `check.notChannel` = This is not a channel.; `check.notAdmin` = The bot is not a channel administrator.; `check.cannotPost` = The bot cannot post in this channel.; `check.cannotEdit` = The bot cannot edit posts in this channel.; `check.cannotDelete` = The bot cannot remove posts in this channel.
+admin · `admin.channels.posts.`: `empty` = No posts in this channel.; `read` = The posts could not be read.; `col.ad` = Ad; `col.state` = State; `col.failure` = Failure; `col.at` = When; `state.queued` = Queued; `state.posted` = Posted; `state.marked` = Marked sold; `state.removed` = Removed; `state.skipped` = Skipped; `state.failed` = Failed
+admin · `admin.channels.objection.`: `stop` = Don't post this person's ads; `allow` = Allow posting again; `stopBody` = This person's ads will leave our channels, and no new ones will be posted.; `allowBody` = This person's ads may be posted in our channels again.; `saved` = The posting choice was saved.
+admin · `admin.inbox.holds.`: `scope` = State; `standing` = Standing; `released` = Released; `empty` = No standing holds.; `emptyReleased` = No released holds.; `read` = The holds could not be read.; `col.kind` = Record; `col.reason` = Reason; `col.by` = Set by; `col.at` = Set on; `col.released` = Released on; `col.releaseReason` = Release reason; `kind.conversation` = Conversation; `kind.case` = Help request; `kind.person` = Person; `set` = Hold this record; `setBody` = A held record is not erased, whatever its age.; `release` = Release; `releaseBody` = This hold will no longer prevent erasure.; `reason` = Reason; `setDone` = The record was put on hold.; `releasedDone` = The hold was released.; `error.gone` = This hold is no longer here.; `error.unchanged` = This hold has already changed.
+member · `shop.activity.staff`: ethio.com staff
+member · `shop.messages.you`: You
 
 Guide additions (guide layer; full keys are prefix + suffix):
 
-- `admin.inbox.answers.guide.col.topic` = The topic, or staff only when the answer has no topic.
-- `admin.inbox.answers.guide.col.order` = The answer's order inside its topic.
-- `admin.inbox.answers.guide.col.markets` = The markets where the answer is shown, or every market.
-- Replace `admin.inbox.answers.guide.how` = Choose Answers or Topics. Keep each answer's text by language and its placement once for all languages. Switch a topic off instead of deleting it.
-- `admin.inbox.topics.guide.what` = Topics that group the Help answers.
-- `admin.inbox.topics.guide.how` = Add or change the names, kind, order and markets. The site's main language is required. Switch a topic off to stop showing it.
-- `admin.inbox.topics.guide.next` = Keep the Help answers.
-- `admin.inbox.topics.guide.col.name` = The topic's name in the reader's language, then the main language.
-- `admin.inbox.topics.guide.col.kind` = The kind of help request this topic opens.
-- `admin.inbox.topics.guide.col.answers` = How many answer keys belong to the topic.
-- `admin.inbox.topics.guide.col.markets` = Where the topic is shown, or every market.
-- `admin.inbox.topics.guide.col.order` = A lower number comes first.
-- `admin.inbox.topics.guide.col.on` = On topics are shown on Help.
-- `admin.channels.guide.what` = Our channels, their checks and the last seven days of posts.
-- `admin.channels.guide.how` = Save a channel off, check it, then switch it on after a good check within 24 hours. Posts opens that channel's history.
-- `admin.channels.guide.next` = Read the holds.
-- `admin.channels.guide.col.name` = The channel's public name without @.
-- `admin.channels.guide.col.market` = The market whose ads it posts.
-- `admin.channels.guide.col.category` = One category, or all categories.
-- `admin.channels.guide.col.place` = One place, or the whole market.
-- `admin.channels.guide.col.language` = The language of its posts.
-- `admin.channels.guide.col.on` = Whether posting is switched on.
-- `admin.channels.guide.col.checked` = The last good check of this name.
-- `admin.channels.guide.col.posted` = Posts made in the last seven days.
-- `admin.channels.guide.col.marked` = Posts marked sold in the last seven days.
-- `admin.channels.guide.col.removed` = Posts removed in the last seven days.
-- `admin.channels.guide.col.failed` = Posts that failed in the last seven days.
-- `admin.channels.guide.col.failure` = The last failure, in words when known.
-- `admin.channels.posts.guide.what` = The posts of this channel, newest first.
-- `admin.channels.posts.guide.how` = Open an ad to see it. Previous and Next read one page at a time.
-- `admin.channels.posts.guide.next` = Return to the channels.
-- `admin.channels.posts.guide.col.ad` = The ad, or no link if it no longer exists.
-- `admin.channels.posts.guide.col.state` = What became of this post.
-- `admin.channels.posts.guide.col.failure` = Why it failed, when known.
-- `admin.channels.posts.guide.col.at` = When the post record was made.
-- `admin.inbox.holds.guide.what` = Records kept from erasure by staff.
-- `admin.inbox.holds.guide.how` = Choose Standing or Released. Release asks for a reason. Set a hold on the conversation, request or person's own page.
-- `admin.inbox.holds.guide.next` = Read the reports.
-- `admin.inbox.holds.guide.col.kind` = The record held, with its link when it still exists.
-- `admin.inbox.holds.guide.col.reason` = Why the record was held; staff alone read it.
-- `admin.inbox.holds.guide.col.by` = Who set the hold.
-- `admin.inbox.holds.guide.col.at` = When it was set.
-- `admin.inbox.holds.guide.col.released` = When it was released, if released.
-- `admin.inbox.holds.guide.col.releaseReason` = Why the hold ended.
+
+Guide prefix `admin.inbox.answers.guide.` (guide layer):
+- `col.topic` = The topic, or staff only when the answer has no topic.
+- `col.order` = The answer's order inside its topic.
+- `col.markets` = The markets where the answer is shown, or every market.
+- Replace `how` = Choose Answers or Topics. Keep each answer's text by language and its placement once for all languages. Switch a topic off instead of deleting it.
+
+Guide prefix `admin.inbox.topics.guide.` (guide layer):
+- `what` = Topics that group the Help answers.
+- `how` = Add or change the names, kind, order and markets. The site's main language is required. Switch a topic off to stop showing it.
+- `next` = Keep the Help answers.
+- `col.name` = The topic's name in the reader's language, then the main language.
+- `col.kind` = The kind of help request this topic opens.
+- `col.answers` = How many answer keys belong to the topic.
+- `col.markets` = Where the topic is shown, or every market.
+- `col.order` = A lower number comes first.
+- `col.on` = On topics are shown on Help.
+
+Guide prefix `admin.channels.guide.` (guide layer):
+- `what` = Our channels, their checks and the last seven days of posts.
+- `how` = Save a channel off, check it, then switch it on after a good check within 24 hours. Posts opens that channel's history.
+- `next` = Read the holds.
+- `col.name` = The channel's public name without @.
+- `col.market` = The market whose ads it posts.
+- `col.category` = One category, or all categories.
+- `col.place` = One place, or the whole market.
+- `col.language` = The language of its posts.
+- `col.on` = Whether posting is switched on.
+- `col.checked` = The last good check of this name.
+- `col.posted` = Posts made in the last seven days.
+- `col.marked` = Posts marked sold in the last seven days.
+- `col.removed` = Posts removed in the last seven days.
+- `col.failed` = Posts that failed in the last seven days.
+- `col.failure` = The last failure, in words when known.
+
+Guide prefix `admin.channels.posts.guide.` (guide layer):
+- `what` = The posts of this channel, newest first.
+- `how` = Open an ad to see it. Previous and Next read one page at a time.
+- `next` = Return to the channels.
+- `col.ad` = The ad, or no link if it no longer exists.
+- `col.state` = What became of this post.
+- `col.failure` = Why it failed, when known.
+- `col.at` = When the post record was made.
+
+Guide prefix `admin.inbox.holds.guide.` (guide layer):
+- `what` = Records kept from erasure by staff.
+- `how` = Choose Standing or Released. Release asks for a reason. Set a hold on the conversation, request or person's own page.
+- `next` = Read the reports.
+- `col.kind` = The record held, with its link when it still exists.
+- `col.reason` = Why the record was held; staff alone read it.
+- `col.by` = Who set the hold.
+- `col.at` = When it was set.
+- `col.released` = When it was released, if released.
+- `col.releaseReason` = Why the hold ended.
 
 Unknown channel/service/post/hold codes remain plain text; no guessed mapping. Known inherited reason/gate/notChanged refusals reuse existing admin strings. No new per-feature refusal parser.
 
 ## 3. Section, view, route and registration records
 
-- Preserve section ids `inbox`, `inboxAnswers`, `inboxReports`, `inboxDecisions`, `inboxConversations`, their addresses, permission/resource ids and test ids. Existing group id `inbox` becomes displayed Help, containing `inbox`, `inboxAnswers`. Add group `reports` displayed Reports before `services`, containing reports, decisions, conversations, then holds. Existing area-link ids stay; partition the area's links by group rather than leave a cross-group Inbox row; Notifications stays its current destination. Answers/Topics is an address view above one table, not a second console or new section.
-- Add `siteChannels`: path `/admin/channels`, group `services`, door `admin_site_channels`, base title/body keys above; rail icon `Radio`. Add `inboxHolds`: path `/admin/inbox/holds`, group `reports`, door `admin_holds`, base title/body keys above; rail icon `LockKeyhole`; reports group icon `Shield`. Add these keys to the exhaustive section/group icon records.
-- `/help`: member layer (as current Contact), canonical /help and translated head. `/help/confirm`: member layer, noindex, no mutation on opening. Legacy /contact routes redirect with **all** query parameters and hash preserved; public APIs and confirmation mail's old address remain valid.
-- `contact-search.ts`: topic plus about/form choice; `inbox-search.ts`: requests topic, Answers/Topics view, answer topic filter, holds scope; new `channels-search.ts`: channel UUID, optional post state. Only shape/check imports reach route-entry closures; no service/schema shaper/table import in validateSearch or head. Admin children inherit the existing signed-in Admin guard and layers; no own getSession.
-- `PUBLIC_PAGES`: /help and /help/confirm names; Account `ac-help` owns /help while /account/requests keeps My requests; legacy names retained for redirect transition. Footer's existing key/testid points to /help.
-- Query keys: public Help keyed by applied language and `locationCountry`; staff topics, answer lists and holds under existing auth-derived Inbox root; channels/posts under a new auth-derived admin channels root; Telegram under auth-derived notices root. No sensitive URL/code/reason in query keys. Topic text and requests are read through the named feature services only.
-- Guide prefixes added: `admin.inbox.topics`, `admin.channels`, `admin.channels.posts`, `admin.inbox.holds`; existing Contact and Help answers guide prefixes retained.
+- Keep inbox/inboxAnswers/inboxReports/inboxDecisions/inboxConversations section, route, permission and test ids. Group `inbox` displays Help, containing requests/answers; new `reports` displays Reports before services, containing reports/decisions/conversations/holds. Partition existing area links by group, keeping ids/purpose and Notifications destination. Answers/Topics is an address view above one table, no new section.
+- `siteChannels`: `/admin/channels`, services, `admin_site_channels`, base keys above, rail Radio. `inboxHolds`: `/admin/inbox/holds`, reports, `admin_holds`, base keys above, rail LockKeyhole; reports icon Shield. Update exhaustive icon records.
+- `/help`: member layer, canonical/head. `/help/confirm`: member layer/noindex, no opening mutation. Legacy routes preserve complete query/hash. Public APIs and old confirmation-mail links remain valid.
+- Shape-only entry modules: contact-search (topic/about/form/token), inbox-search (topic/answers view/holds scope), channels-search (channel UUID/post state). No heavy import in validateSearch/head. Admin children inherit the existing guard/layers.
+- PUBLIC_PAGES names /help and /help/confirm; ac-help owns /help; /account/requests keeps My requests; footer-contact id retained. Generator owns routeTree.gen.ts.
+- Public Help query: applied language/locationCountry. Staff topics/answers/holds: auth-derived Inbox root. Channels/posts: auth-derived admin channels root. Telegram status: auth-derived notices root. No URL/code/reason in keys.
+- New guides: admin.inbox.topics, admin.channels, admin.channels.posts, admin.inbox.holds; existing Help prefixes retained.
 
 Every section gets searchKey; proposed metadata (no UI string):
 
