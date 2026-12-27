@@ -80,104 +80,104 @@ Stable permission/resource, section, notice-event and mail-event ids stay. Value
 
 ### Turn 1: existing values to replace
 
-base · `footer.contact` = Help
-base · `auth.deactivated` = Your account is deactivated and you have been signed out. Contact us if you think this is a mistake.
-base · `post.refusal.aliasRole` = That name could mislead buyers. Choose another name.
-base · `admin.nav.group.inbox` = Help
-base · `admin.nav.alert.casesOverdue` = Late help requests wait in Help.
-base · `admin.section.inbox.title` = Help requests
-base · `admin.section.inbox.body` = Help requests from people. Take one, answer it, close it.
-base · `admin.section.inboxAnswers.title` = Help answers
-base · `admin.section.inboxAnswers.body` = Help answers and topics, in every language of the site.
-member · `head.contact.title` = Help · ethio.com
-member · `head.contact.description` = Find Help answers by topic, or contact ethio.com.
-member · `contact.intro` = Find your answer by topic. If you need more help, contact us.
-member · `contact.introNone` = Contact us and we answer you.
-member · `contact.questions.title` = Help answers
-member · `contact.questions.failed` = The Help answers could not be loaded.
-member · `contact.write.title` = Contact us
-member · `contact.write.ask` = Didn't find your answer?
-member · `account.deactivatedBanner` = Your account is deactivated. Contact us.
-member · `messages.refused.accountDeactivated` = Your account is deactivated. Contact us.
-member · `messages.block.body` = They can't message you about any ad. You can still read this conversation. Only ethio.com can undo a block.
-member · `requests.author.support` = ethio.com
-member · `requests.author.assistant` = ethio.com, automatic answer
-member · `notices.tells.caseAnswered` = ethio.com answered your help request.
-member · `notices.event.caseAnswered` = ethio.com answered your help request. Open it to read the answer.
-member · `notices.kind.supportCase` = Help requests
-member · `notices.tells.supportCase` = A person sent a help request.
-member · `admin.safety.notices.event.supportCase` = A new help request is waiting.
-member · `notices.tells.standingCase` = A report needs a person's decision.
-member · `admin.safety.notices.event.standingCase` = A report about a person waits for a decision.
-admin · `admin.roles.perm.resource.support` = Help requests
-admin · `admin.roles.perm.action.answers` = Help answers
-admin · `admin.roles.perm.help.support.view` = See help requests and their drafted answers.
-admin · `admin.roles.perm.help.support.work` = Take, answer, hand over and close help requests, and mark their drafted answers.
-admin · `admin.roles.perm.help.support.answers` = Keep Help answers and topics, and see the writer's level, notes, trial questions and proposals.
-admin · `admin.roles.perm.help.impersonation.use` = See another person's profile and ads as they see them, to help them.
-admin · `admin.ai.feature.desk_assistant` = Help assistant
-admin · `admin.ai.about.desk_assistant` = Sorts new help requests and answers a help question with a Help answer when one fits.
-admin · `admin.operations.jobs.name.cases_prune` = Closed request clean-up
-admin · `impersonation.reasonPlaceholder` = Help request reference
-admin · `impersonation.readOnlyNote` = Read-only Help view — you are seeing this account's data, not acting as this account. No action here can change their data.
-admin · `admin.inbox.support.col.last` = Last message
-admin · `admin.inbox.tabs.label` = Help pages
-admin · `admin.inbox.reports.does.nothing` = Nothing changes for this person. The report closes.
-admin · `admin.inbox.reports.does.fine` = The message stays as it is. The report closes.
-admin · `admin.inbox.answers.error.question` = Write a question of 1 to 280 characters that can make a key.
-guide · `admin.inbox.support.guide.what` = Help requests people sent to a desk, the newest message first.
-guide · `admin.inbox.support.guide.col.last` = When the last message was written.
-guide · `admin.inbox.reports.guide.how` = Open a report, read what it is about, choose a decision and give your reason.
-guide · `admin.inbox.reports.guide.col.person` = The person the report is about; Appeal when an appeal waits.
-guide · `admin.inbox.answers.guide.what` = Help answers, one row for each language, and their topics.
-guide · `admin.inbox.answers.guide.next` = Answer the help requests.
-guide · `admin.inbox.answers.guide.col.answer` = The Help answer people read.
-guide · `contact.guide.what` = Help answers by topic, and a form to contact us.
-guide · `contact.guide.part.questions` = Choose a topic, then open an answer. Search finds words in the answers.
-guide · `contact.guide.part.form` = Didn't find your answer? Press Contact us and send your help request.
-guide · `accountRequests.guide.part.request` = Your messages and our answers, in order.
-guide · `accountRequests.guide.part.write` = Write again in the box under the messages while the request is open.
-mail · `mail.case.reply.subject`, `mail.cases.answered.subject` = ethio.com answered your help request
-mail · `mail.staff.support_case.subject` = A new help request is waiting
-mail · `mail.staff.support_case.body` = A new help request is waiting in Help. Open it to take it.
-mail · `mail.staff.privacy_case.body` = A new privacy request is waiting in Help. Open it to take it.
-mail · `mail.staff.legal_case.body` = A new legal request is waiting in Help. Open it to take it.
-mail · `mail.staff.standing_case.subject` = A report waits for a decision
-mail · `mail.staff.standing_case.body` = A report about a person is waiting in Reports. Open it to decide.
-mail · `mail.bot.other` = Nobody reads messages sent here. Contact us on ethio.com/help
+- base · `footer.contact` = Help
+- base · `auth.deactivated` = Your account is deactivated and you have been signed out. Contact us if you think this is a mistake.
+- base · `post.refusal.aliasRole` = That name could mislead buyers. Choose another name.
+- base · `admin.nav.group.inbox` = Help
+- base · `admin.nav.alert.casesOverdue` = Late help requests wait in Help.
+- base · `admin.section.inbox.title` = Help requests
+- base · `admin.section.inbox.body` = Help requests from people. Take one, answer it, close it.
+- base · `admin.section.inboxAnswers.title` = Help answers
+- base · `admin.section.inboxAnswers.body` = Help answers and topics, in every language of the site.
+- member · `head.contact.title` = Help · ethio.com
+- member · `head.contact.description` = Find Help answers by topic, or contact ethio.com.
+- member · `contact.intro` = Find your answer by topic. If you need more help, contact us.
+- member · `contact.introNone` = Contact us and we answer you.
+- member · `contact.questions.title` = Help answers
+- member · `contact.questions.failed` = The Help answers could not be loaded.
+- member · `contact.write.title` = Contact us
+- member · `contact.write.ask` = Didn't find your answer?
+- member · `account.deactivatedBanner` = Your account is deactivated. Contact us.
+- member · `messages.refused.accountDeactivated` = Your account is deactivated. Contact us.
+- member · `messages.block.body` = They can't message you about any ad. You can still read this conversation. Only ethio.com can undo a block.
+- member · `requests.author.support` = ethio.com
+- member · `requests.author.assistant` = ethio.com, automatic answer
+- member · `notices.tells.caseAnswered` = ethio.com answered your help request.
+- member · `notices.event.caseAnswered` = ethio.com answered your help request. Open it to read the answer.
+- member · `notices.kind.supportCase` = Help requests
+- member · `notices.tells.supportCase` = A person sent a help request.
+- member · `admin.safety.notices.event.supportCase` = A new help request is waiting.
+- member · `notices.tells.standingCase` = A report needs a person's decision.
+- member · `admin.safety.notices.event.standingCase` = A report about a person waits for a decision.
+- admin · `admin.roles.perm.resource.support` = Help requests
+- admin · `admin.roles.perm.action.answers` = Help answers
+- admin · `admin.roles.perm.help.support.view` = See help requests and their drafted answers.
+- admin · `admin.roles.perm.help.support.work` = Take, answer, hand over and close help requests, and mark their drafted answers.
+- admin · `admin.roles.perm.help.support.answers` = Keep Help answers and topics, and see the writer's level, notes, trial questions and proposals.
+- admin · `admin.roles.perm.help.impersonation.use` = See another person's profile and ads as they see them, to help them.
+- admin · `admin.ai.feature.desk_assistant` = Help assistant
+- admin · `admin.ai.about.desk_assistant` = Sorts new help requests and answers a help question with a Help answer when one fits.
+- admin · `admin.operations.jobs.name.cases_prune` = Closed request clean-up
+- admin · `impersonation.reasonPlaceholder` = Help request reference
+- admin · `impersonation.readOnlyNote` = Read-only Help view — you are seeing this account's data, not acting as this account. No action here can change their data.
+- admin · `admin.inbox.support.col.last` = Last message
+- admin · `admin.inbox.tabs.label` = Help pages
+- admin · `admin.inbox.reports.does.nothing` = Nothing changes for this person. The report closes.
+- admin · `admin.inbox.reports.does.fine` = The message stays as it is. The report closes.
+- admin · `admin.inbox.answers.error.question` = Write a question of 1 to 280 characters that can make a key.
+- guide · `admin.inbox.support.guide.what` = Help requests people sent to a desk, the newest message first.
+- guide · `admin.inbox.support.guide.col.last` = When the last message was written.
+- guide · `admin.inbox.reports.guide.how` = Open a report, read what it is about, choose a decision and give your reason.
+- guide · `admin.inbox.reports.guide.col.person` = The person the report is about; Appeal when an appeal waits.
+- guide · `admin.inbox.answers.guide.what` = Help answers, one row for each language, and their topics.
+- guide · `admin.inbox.answers.guide.next` = Answer the help requests.
+- guide · `admin.inbox.answers.guide.col.answer` = The Help answer people read.
+- guide · `contact.guide.what` = Help answers by topic, and a form to contact us.
+- guide · `contact.guide.part.questions` = Choose a topic, then open an answer. Search finds words in the answers.
+- guide · `contact.guide.part.form` = Didn't find your answer? Press Contact us and send your help request.
+- guide · `accountRequests.guide.part.request` = Your messages and our answers, in order.
+- guide · `accountRequests.guide.part.write` = Write again in the box under the messages while the request is open.
+- mail · `mail.case.reply.subject`, `mail.cases.answered.subject` = ethio.com answered your help request
+- mail · `mail.staff.support_case.subject` = A new help request is waiting
+- mail · `mail.staff.support_case.body` = A new help request is waiting in Help. Open it to take it.
+- mail · `mail.staff.privacy_case.body` = A new privacy request is waiting in Help. Open it to take it.
+- mail · `mail.staff.legal_case.body` = A new legal request is waiting in Help. Open it to take it.
+- mail · `mail.staff.standing_case.subject` = A report waits for a decision
+- mail · `mail.staff.standing_case.body` = A report about a person is waiting in Reports. Open it to decide.
+- mail · `mail.bot.other` = Nobody reads messages sent here. Contact us on ethio.com/help
 
 `contact.title` already says Contact us and `nav.help` already says Help. My requests, New request, existing form labels and confirmation subjects stay. Alphabet uses of letter, a device that supports tapping, and Move to inbox are not Help vocabulary. Section searchKey synonyms deliberately contain retired search words but are metadata, not a displayed string.
 
 ### Turn 1: added values
 
-base · `admin.nav.group.reports` = Reports
-member · `help.topics` = Help topics
-member · `help.allTopics` = All topics
-member · `help.answerCount.one` = {count} answer
-member · `help.answerCount.other` = {count} answers
-member · `help.search` = Search Help answers
-member · `help.search.none` = No answer found.
-member · `help.changeTopic` = Change
-member · `help.missingPlace` = A place is missing from the lists
-member · `requests.closesAt` = This request closes on {date} if nobody writes.
-member · `telegram.title` = Get your notices in Telegram
-member · `telegram.connect` = Connect Telegram
-member · `telegram.starting` = Opening Telegram…
-member · `telegram.start` = Press Start in Telegram. This link works until {time}.
-member · `telegram.started` = I pressed Start
-member · `telegram.connected` = Connected since {date}
-member · `telegram.disconnect` = Disconnect
-member · `telegram.disconnect.title` = Disconnect Telegram?
-member · `telegram.disconnect.body` = Your notices will no longer arrive in Telegram.
-member · `telegram.notOpen` = Telegram notices are not open yet.
-member · `telegram.readFailed` = Your Telegram connection could not be read.
-member · `telegram.failed` = Your Telegram connection could not be changed.
-admin · `admin.inbox.support.col.topic` = Topic
-admin · `admin.inbox.support.filter.topic` = Topic
-admin · `admin.inbox.support.filter.allTopics` = All topics
-admin · `admin.inbox.case.closesAt` = This request closes on {date} if nobody writes.
-admin · `admin.inbox.reports.tabs.label` = Reports pages
-guide · `admin.inbox.support.guide.col.topic` = The Help topic the person wrote from.
+- base · `admin.nav.group.reports` = Reports
+- member · `help.topics` = Help topics
+- member · `help.allTopics` = All topics
+- member · `help.answerCount.one` = {count} answer
+- member · `help.answerCount.other` = {count} answers
+- member · `help.search` = Search Help answers
+- member · `help.search.none` = No answer found.
+- member · `help.changeTopic` = Change
+- member · `help.missingPlace` = A place is missing from the lists
+- member · `requests.closesAt` = This request closes on {date} if nobody writes.
+- member · `telegram.title` = Get your notices in Telegram
+- member · `telegram.connect` = Connect Telegram
+- member · `telegram.starting` = Opening Telegram…
+- member · `telegram.start` = Press Start in Telegram. This link works until {time}.
+- member · `telegram.started` = I pressed Start
+- member · `telegram.connected` = Connected since {date}
+- member · `telegram.disconnect` = Disconnect
+- member · `telegram.disconnect.title` = Disconnect Telegram?
+- member · `telegram.disconnect.body` = Your notices will no longer arrive in Telegram.
+- member · `telegram.notOpen` = Telegram notices are not open yet.
+- member · `telegram.readFailed` = Your Telegram connection could not be read.
+- member · `telegram.failed` = Your Telegram connection could not be changed.
+- admin · `admin.inbox.support.col.topic` = Topic
+- admin · `admin.inbox.support.filter.topic` = Topic
+- admin · `admin.inbox.support.filter.allTopics` = All topics
+- admin · `admin.inbox.case.closesAt` = This request closes on {date} if nobody writes.
+- admin · `admin.inbox.reports.tabs.label` = Reports pages
+- guide · `admin.inbox.support.guide.col.topic` = The Help topic the person wrote from.
 
 Existing channel vocabulary already supplies Telegram's column name. No topic/question fallback success notice is added: the person is not asked to send again.
 
@@ -185,16 +185,16 @@ Existing channel vocabulary already supplies Telegram's column name. No topic/qu
 
 Prefixes in this table denote full keys, not additional layers. Each listed suffix is one key.
 
-base · `admin.section.siteChannels.`: `title` = Our channels; `body` = Keep our channels, check them and read their posts.
-base · `admin.section.inboxHolds.`: `title` = Holds; `body` = Records kept from erasure, and the reasons they were released.
-admin · `admin.inbox.answers.`: `view.answers` = Answers; `view.topics` = Topics; `col.topic` = Topic; `col.order` = Order; `col.markets` = Markets; `filter.topic` = Topic; `filter.allTopics` = All topics; `placement` = Change placement; `placement.title` = Place this answer; `placement.staffOnly` = Staff only, not on the Help page; `placement.step` = Button's page; `placement.button` = Button's words; `placement.pair` = Give a page and button words in every language of this answer, or leave both empty.; `placement.path` = Use a path of our own site beginning with one /.
-admin · `admin.inbox.topics.`: `title` = Topics; `new` = Add topic; `change` = Change topic; `find` = Find a topic; `empty` = No Help topics.; `noneFound` = No topic found.; `read` = The Help topics could not be read.; `saved` = The Help topic was saved.; `col.name` = Name; `col.kind` = Kind; `col.answers` = Answers; `col.markets` = Markets; `col.order` = Order; `col.on` = State; `name` = Topic name; `kind.help` = A question or a problem; `kind.privacy` = Personal data; `kind.place` = A missing place; `everyMarket` = Every market; `error.name` = Give a name in the site's main language, up to 60 characters.; `error.order` = Choose a whole number from 0 to 10000.; `error.taken` = A topic already has this key. Change that topic instead.; `error.value` = Check the topic's names, kind, order and markets.
-admin · `admin.channels.`: `new` = Add channel; `change` = Change channel; `find` = Find a channel; `empty` = No channels.; `noneFound` = No channel found.; `read` = The channels could not be read.; `saved` = The channel was saved.; `check` = Check; `checked` = The channel was checked.; `switchOn` = Switch on; `switchOff` = Switch off; `posts` = Posts; `back` = All channels; `col.name` = Name; `col.market` = Market; `col.category` = Category; `col.place` = Place; `col.language` = Language; `col.on` = State; `col.checked` = Last good check; `col.posted` = Posted; `col.marked` = Marked sold; `col.removed` = Removed; `col.failed` = Failed; `col.failure` = Last failure; `sevenDays` = Last seven days; `nameHelp` = Use the channel's Telegram name without @.; `allCategories` = All; `wholeMarket` = The whole market; `error.name` = Use 5 to 32 letters, numbers or underscores, starting with a letter, without @.; `error.taken` = This channel name is already on the list.; `error.notChecked` = Check the channel first.; `error.gone` = This channel is no longer here.; `error.value` = Check the market, category, place and language.; `error.provider` = The channel could not be checked. Try again.; `check.notFound` = The channel could not be found.; `check.notChannel` = This is not a channel.; `check.notAdmin` = The bot is not a channel administrator.; `check.cannotPost` = The bot cannot post in this channel.; `check.cannotEdit` = The bot cannot edit posts in this channel.; `check.cannotDelete` = The bot cannot remove posts in this channel.
-admin · `admin.channels.posts.`: `empty` = No posts in this channel.; `read` = The posts could not be read.; `col.ad` = Ad; `col.state` = State; `col.failure` = Failure; `col.at` = When; `state.queued` = Queued; `state.posted` = Posted; `state.marked` = Marked sold; `state.removed` = Removed; `state.skipped` = Skipped; `state.failed` = Failed
-admin · `admin.channels.objection.`: `stop` = Don't post this person's ads; `allow` = Allow posting again; `stopBody` = This person's ads will leave our channels, and no new ones will be posted.; `allowBody` = This person's ads may be posted in our channels again.; `saved` = The posting choice was saved.
-admin · `admin.inbox.holds.`: `scope` = State; `standing` = Standing; `released` = Released; `empty` = No standing holds.; `emptyReleased` = No released holds.; `read` = The holds could not be read.; `col.kind` = Record; `col.reason` = Reason; `col.by` = Set by; `col.at` = Set on; `col.released` = Released on; `col.releaseReason` = Release reason; `kind.conversation` = Conversation; `kind.case` = Help request; `kind.person` = Person; `set` = Hold this record; `setBody` = A held record is not erased, whatever its age.; `release` = Release; `releaseBody` = This hold will no longer prevent erasure.; `reason` = Reason; `setDone` = The record was put on hold.; `releasedDone` = The hold was released.; `error.gone` = This hold is no longer here.; `error.unchanged` = This hold has already changed.
-member · `shop.activity.staff`: ethio.com staff
-member · `shop.messages.you`: You
+- base · `admin.section.siteChannels.`: `title` = Our channels; `body` = Keep our channels, check them and read their posts.
+- base · `admin.section.inboxHolds.`: `title` = Holds; `body` = Records kept from erasure, and the reasons they were released.
+- admin · `admin.inbox.answers.`: `view.answers` = Answers; `view.topics` = Topics; `col.topic` = Topic; `col.order` = Order; `col.markets` = Markets; `filter.topic` = Topic; `filter.allTopics` = All topics; `placement` = Change placement; `placement.title` = Place this answer; `placement.staffOnly` = Staff only, not on the Help page; `placement.step` = Button's page; `placement.button` = Button's words; `placement.pair` = Give a page and button words in every language of this answer, or leave both empty.; `placement.path` = Use a path of our own site beginning with one /.
+- admin · `admin.inbox.topics.`: `title` = Topics; `new` = Add topic; `change` = Change topic; `find` = Find a topic; `empty` = No Help topics.; `noneFound` = No topic found.; `read` = The Help topics could not be read.; `saved` = The Help topic was saved.; `col.name` = Name; `col.kind` = Kind; `col.answers` = Answers; `col.markets` = Markets; `col.order` = Order; `col.on` = State; `name` = Topic name; `kind.help` = A question or a problem; `kind.privacy` = Personal data; `kind.place` = A missing place; `everyMarket` = Every market; `error.name` = Give a name in the site's main language, up to 60 characters.; `error.order` = Choose a whole number from 0 to 10000.; `error.taken` = A topic already has this key. Change that topic instead.; `error.value` = Check the topic's names, kind, order and markets.
+- admin · `admin.channels.`: `new` = Add channel; `change` = Change channel; `find` = Find a channel; `empty` = No channels.; `noneFound` = No channel found.; `read` = The channels could not be read.; `saved` = The channel was saved.; `check` = Check; `checked` = The channel was checked.; `switchOn` = Switch on; `switchOff` = Switch off; `posts` = Posts; `back` = All channels; `col.name` = Name; `col.market` = Market; `col.category` = Category; `col.place` = Place; `col.language` = Language; `col.on` = State; `col.checked` = Last good check; `col.posted` = Posted; `col.marked` = Marked sold; `col.removed` = Removed; `col.failed` = Failed; `col.failure` = Last failure; `sevenDays` = Last seven days; `nameHelp` = Use the channel's Telegram name without @.; `allCategories` = All; `wholeMarket` = The whole market; `error.name` = Use 5 to 32 letters, numbers or underscores, starting with a letter, without @.; `error.taken` = This channel name is already on the list.; `error.notChecked` = Check the channel first.; `error.gone` = This channel is no longer here.; `error.value` = Check the market, category, place and language.; `error.provider` = The channel could not be checked. Try again.; `check.notFound` = The channel could not be found.; `check.notChannel` = This is not a channel.; `check.notAdmin` = The bot is not a channel administrator.; `check.cannotPost` = The bot cannot post in this channel.; `check.cannotEdit` = The bot cannot edit posts in this channel.; `check.cannotDelete` = The bot cannot remove posts in this channel.
+- admin · `admin.channels.posts.`: `empty` = No posts in this channel.; `read` = The posts could not be read.; `col.ad` = Ad; `col.state` = State; `col.failure` = Failure; `col.at` = When; `state.queued` = Queued; `state.posted` = Posted; `state.marked` = Marked sold; `state.removed` = Removed; `state.skipped` = Skipped; `state.failed` = Failed
+- admin · `admin.channels.objection.`: `stop` = Don't post this person's ads; `allow` = Allow posting again; `stopBody` = This person's ads will leave our channels, and no new ones will be posted.; `allowBody` = This person's ads may be posted in our channels again.; `saved` = The posting choice was saved.
+- admin · `admin.inbox.holds.`: `scope` = State; `standing` = Standing; `released` = Released; `empty` = No standing holds.; `emptyReleased` = No released holds.; `read` = The holds could not be read.; `col.kind` = Record; `col.reason` = Reason; `col.by` = Set by; `col.at` = Set on; `col.released` = Released on; `col.releaseReason` = Release reason; `kind.conversation` = Conversation; `kind.case` = Help request; `kind.person` = Person; `set` = Hold this record; `setBody` = A held record is not erased, whatever its age.; `release` = Release; `releaseBody` = This hold will no longer prevent erasure.; `reason` = Reason; `setDone` = The record was put on hold.; `releasedDone` = The hold was released.; `error.gone` = This hold is no longer here.; `error.unchanged` = This hold has already changed.
+- member · `shop.activity.staff`: ethio.com staff
+- member · `shop.messages.you`: You
 
 Guide additions (guide layer; full keys are prefix + suffix):
 
@@ -406,26 +406,22 @@ States in both turns: 360/768/1280 where layout changes; keyboard/role/name/dest
 
 ## 7. Confirmed code contradictions and limits
 
-| Evidence | Difference from this task / required handling |
-|---|---|
-| `contact-service.ts:78–87`, `contact-page.tsx:30–34`, `common-questions.tsx:42–75` | Flat help_answers and local Write to us state, no topic/search/step; replace inside existing service/page as planned |
-| `contact-search.ts:12–17` | Only privacy/place about accepted; topic and an explicit New request form entry missing |
-| `contact-service.ts:93–107,124–126`, `contact-form.tsx:128–160` | No topic/question sent; recovery missing; visitor form has no kind/facts |
-| `lib/schemas/contact.ts:25–40`, `routes/api/public/contact.ts:65–76`; migration `20261227111100:191–215` | Visitor API accepts topic/question but no kind or place facts; its writer always creates kind contact. **A true visitor privacy/place request cannot be implemented here without Cursor's closed intake/schema/database work.** Do not silently send place fields that the route drops. Topic context is supported; retain today's visitor intake until a ruling resolves this contract limit |
-| `contact-service.ts:214–226,260–269`; `admin-inbox/inbox-service.ts:106–143,194–226` | Topic/question/closes_at returned by newest migration are not parsed; parse strict nullable fields, then render |
-| Newest `my_case` and `admin_case` declarations (`20261227111200:211,240`) | They return topic **key**, not its name. Resolve names through the existing scoped Help read/public cache or permitted staff topics read; off/unknown/unavailable topic falls back to key. No invented topic name and no forbidden staff RPC |
-| `support-page.tsx:204–250`, `inbox-service.ts:169–184`, `inbox-search.ts:17–32` | Topic column/filter/argument/address missing |
-| `answers-page.tsx:26–34,183–230`, `inbox-service.ts:813–856` | No Topics view and placement fields absent, despite `admin_desk_answers` returning them; editor must round-trip them separately per answer key |
-| `sections.ts:62,118–159`, `rail-items.test.ts:36–90` | One Inbox group/five pages and no searchKey; implement split and census, keep section/link ids |
-| `notices-service.ts`, `notice-settings.tsx:75–80` | No Telegram status/start/unlink readers; empty preferences currently return before any independent card; keep card outside that early return |
-| `admin/users/admin-users-service.ts` and `use-admin-users.ts` have no objection/hold-status field | No authority for a guessed objection/standing-hold toggle. Offer independently gated requested actions, let the door say nothingChanged, and refresh available reads; no new direct table lookup |
-| `shops-service.ts:24–33,185–193`, `shop-activity.tsx:37` | Drops by_staff, null actor becomes departed-person label; use returned by_staff |
-| `messages-service.ts:43–45,152`, `conversation-row.tsx:61–65` | Does not read assignee_me; You inferred from mine-filter fact rather than returned row; read exact fact |
-| `notice-control-page-states.test.tsx:203–248` | NCP-1 still combines loading, channels and every kind; split preserving assertions |
-| `use-monetisation-error.ts:32`, `ai-refusals.ts:63,96`, `category-refusals.ts:98` | INC-1946 reporting **already uses noteFailure** on generic failures. No missing-report claim; add specific non-refusal/refusal/cancel tests, change production code only if those expose a genuine gap |
-| `server/sitemap.ts:23`, `server/desk/case-mail.ts:23` | Primary sitemap/mail constants still /contact. Redirect makes mail valid; sitemap canonical correction belongs to closed Cursor scope |
+- `contact-service.ts:78–87`, `contact-page.tsx:30–34`, `common-questions.tsx:42–75`: flat help_answers, no topics/search/step; replace inside existing service/page.
+- `contact-search.ts:12–17`: only privacy/place; add topic and explicit New request form entry.
+- `contact-service.ts:93–107,124–126`, `contact-form.tsx:128–160`: no topic/question sent or recovery.
+- `lib/schemas/contact.ts:25–40`, `routes/api/public/contact.ts:65–76`, migration `20261227111100:191–215`: visitor intake accepts references but no kind/place facts and always creates contact. **True visitor privacy/place requests require Cursor's closed intake/schema/database work.** Do not send fields the route drops; retain today's visitor intake pending that contract ruling.
+- `contact-service.ts:214–226,260–269`, `inbox-service.ts:106–143,194–226`: omit topic/question/closes_at. Newest `my_case`/`admin_case` (`20261227111200:211,240`) return topic key, not name. Resolve via scoped public Help read/cache or permitted staff topics; unavailable/off/unknown falls to plain key, no invented name or forbidden RPC.
+- `support-page.tsx:204–250`, `inbox-service.ts:169–184`, `inbox-search.ts:17–32`: no topic filter/column/argument/address.
+- `answers-page.tsx:26–34,183–230`, `inbox-service.ts:813–856`: no Topics view/placement parser, although newest read returns placement; preserve fields once per answer key.
+- `sections.ts:62,118–159`, `rail-items.test.ts:36–90`: one Inbox/five pages, no searchKey; split and test all records.
+- `notices-service.ts`, `notice-settings.tsx:75–80`: no Telegram callers; empty preferences return early. Card must be independent.
+- `admin/users/admin-users-service.ts`, `use-admin-users.ts`: no objection/hold status. Offer requested independently gated actions; door judges unchanged, no guessed toggle/table read.
+- `shops-service.ts:24–33,185–193`, `shop-activity.tsx:37`: drops by_staff; null actor becomes departed-person. `messages-service.ts:43–45,152`, `conversation-row.tsx:61–65`: drops assignee_me and infers You from mine scope; use returned facts.
+- `notice-control-page-states.test.tsx:203–248`: NCP-1 combines loading/channels/kinds; split intact.
+- `use-monetisation-error.ts:32`, `ai-refusals.ts:63,96`, `category-refusals.ts:98`: noteFailure already exists for generic failures. No missing-report claim; production changes only if new tests expose a gap.
+- `server/sitemap.ts:23`, `server/desk/case-mail.ts:23`: primary URLs still /contact. Redirect preserves mail; sitemap correction belongs to Cursor.
 
-No live database values, deployed settings or third-party privacy/compliance were queried or claimed. The new-door grep given in the task returned no screen callers at this head. Migration declarations were read only; no migration tool opened.
+No live values/deployed settings or third-party compliance were asserted. Specified new-door grep found no screen callers. Migrations read only; no migration tool.
 
 ## 8. K2 list
 
@@ -439,4 +435,4 @@ No live database values, deployed settings or third-party privacy/compliance wer
 
 ## 9. Shared paths with #275
 
-The task states #275 changes one job-name line in `en-admin.ts`/`am-admin.ts` and generated door files. This plan shares those two word **files**, and changes `en-admin.ts:828` (`admin.operations.jobs.name.cases_prune`) for item 0. The exact #275 job key/hunk is not present in this checkout and was not independently obtained; do not claim a same-line collision or clean merge without that patch. Preserve #275's other job word when the supervisor supplies its exact hunk; resolve a real same-key edit in the ruling. Amharic comes from the supervisor, not this plan. Generated door files, permission maps, Supabase types and migrations are read-only in this lane; no shared generated hunk is edited. No pull request is opened or merged here.
+Per the task, file overlap is `en-admin.ts`/`am-admin.ts`: #275 changes one job name and generated door files. This plan changes `en-admin.ts:828` (`admin.operations.jobs.name.cases_prune`). The exact #275 job key/hunk was not available or independently verified; no same-line collision or clean-merge claim. Supervisor supplies that hunk if shared, retaining its other job word and resolving any actual same-key conflict. Amharic is supplied, never authored. Generated door/permission/types/migration files remain untouched. No pull request opened or merged.
