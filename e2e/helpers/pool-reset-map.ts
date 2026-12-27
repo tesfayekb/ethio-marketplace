@@ -115,6 +115,12 @@ export const POOL_EXEMPT_TABLES = {
     "EXEMPT — set_by and released_by are attribution; a hold is proven on scratch rows, never a pooled account, so no lease inherits one (cursor-stage3-x3)",
   erasure_queue:
     "EXEMPT — person_id rows cascade with the account; the queue is proven on scratch accounts, never a pooled one, so no lease inherits a row (cursor-stage3-x3)",
+  desk_notes:
+    "EXEMPT — attribution; set_by names the staff member who wrote a note (cursor-stage3-x4)",
+  desk_drafts:
+    "EXEMPT — rows cascade with their case, and marked_by names the staff member who marked a draft; no member's lease reads a draft (cursor-stage3-x4)",
+  desk_writer_levels:
+    "EXEMPT — attribution; set_by names the staff member who set a level (cursor-stage3-x4)",
   entity_translations: "updated_by / approved_by are attribution",
   fx_hand_rates:
     "EXEMPT — attribution: a hand rate stays when its setter's account is reset (cursor-s5-a)",

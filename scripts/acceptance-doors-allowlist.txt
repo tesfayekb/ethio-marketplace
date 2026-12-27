@@ -39,6 +39,12 @@ admin_delete_role(uuid) | staff | Writes role_permissions, roles; rejects caller
 admin_desk_answer_delete(text) | staff | an approved answer goes, in every language; rejects callers lacking support:answers before its mutations
 admin_desk_answer_place(text,text,integer,text,jsonb,text[]) | staff | where an approved answer stands on the Help page; rejects callers lacking support:answers before its mutations
 admin_desk_answer_set(text,text,text,text,boolean) | staff | an approved answer in one language, on or off; the caller is who approved it; rejects callers lacking support:answers before its mutations
+admin_desk_draft_mark(uuid,text,text) | staff | a person's reading of a drafted answer; rejects callers lacking support:work before its mutations
+admin_desk_note_delete(text) | staff | a note for the desk writer goes; rejects callers lacking support:answers before its mutations
+admin_desk_note_set(text,text,text[],boolean) | staff | a note for the desk writer, on or off; rejects callers lacking support:answers before its mutations
+admin_desk_proposal_close(uuid,text,text) | staff | a proposed Help answer is taken or dropped; rejects callers lacking support:answers before its mutations
+admin_desk_trials_add(jsonb) | staff | staff's trial questions to the desk writer; rejects callers lacking support:answers before its mutations
+admin_desk_writer_set(text,text) | staff | the desk writer's level; rejects callers lacking support:answers before its mutations
 admin_discard_legal_draft(uuid) | staff | Writes legal_versions, audit_log; rejects callers lacking legal:edit before its mutations
 admin_edit_listing(uuid,jsonb,text,text) | staff | Writes listings, listing_photos, listing_revisions, audit_log, seller_notices; rejects callers lacking listings:enforce before its mutations
 admin_export_legal_acceptances(uuid,timestamp with time zone,uuid,integer) | staff | Writes audit_log; rejects callers lacking legal:export before its mutations

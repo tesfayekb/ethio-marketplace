@@ -226,7 +226,22 @@ export type DoorCodeMap = {
   readonly admin_desk_answer_place: "badValue" | "nothingChanged" | "unknownKey";
   readonly admin_desk_answer_set: "badValue" | "nothingChanged";
   readonly admin_desk_answers: never;
+  readonly admin_desk_draft_mark:
+    | "badValue"
+    | "notReady"
+    | "nothingChanged"
+    | "permissionDenied"
+    | "unknownKey";
+  readonly admin_desk_drafts: "badValue";
+  readonly admin_desk_note_delete: "unknownKey";
+  readonly admin_desk_note_set: "badValue" | "linkNotAllowed" | "nothingChanged";
+  readonly admin_desk_notes: never;
+  readonly admin_desk_proposal_close: "badValue" | "nothingChanged" | "unknownKey";
+  readonly admin_desk_proposals: "badValue";
   readonly admin_desk_staff: "badValue";
+  readonly admin_desk_trials_add: "badValue";
+  readonly admin_desk_writer: never;
+  readonly admin_desk_writer_set: "badValue" | "barNotMet" | "nothingChanged";
   readonly admin_discard_legal_draft: "notDraft" | "unknownVersion";
   readonly admin_edit_listing:
     | "accountDeactivated"

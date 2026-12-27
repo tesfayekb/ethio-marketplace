@@ -370,6 +370,16 @@ admin_desk_answer_delete | authenticated | cursor-stage3-x2: door_context(staff,
 admin_desk_answer_set | authenticated | cursor-stage3-x2: door_context(staff, support:answers); an approved answer in one language, on or off; the caller is who approved it.
 admin_desk_answers | authenticated | cursor-stage3-x2: door_context(staff-reader, support:answers); every approved answer, on or off, for its console.
 admin_desk_staff | authenticated | cursor-stage3-x2: door_context(staff-reader, legal_requests/privacy_requests/support:view); the id and name of each person who may work a desk, for the assign control.
+admin_desk_draft_mark | authenticated | cursor-stage3-x4: door_context(staff, support:work, staff_moderation); a person's reading of a drafted answer.
+admin_desk_drafts | authenticated | cursor-stage3-x4: door_context(staff-reader, support:view); the drafted answers in the caller's countries.
+admin_desk_note_delete | authenticated | cursor-stage3-x4: door_context(staff, support:answers); a note for the desk writer goes.
+admin_desk_note_set | authenticated | cursor-stage3-x4: door_context(staff, support:answers); a note for the desk writer, on or off.
+admin_desk_notes | authenticated | cursor-stage3-x4: door_context(staff-reader, support:answers); every note, for its console.
+admin_desk_proposal_close | authenticated | cursor-stage3-x4: door_context(staff, support:answers); a proposed Help answer is taken or dropped.
+admin_desk_proposals | authenticated | cursor-stage3-x4: door_context(staff-reader, support:answers); proposed Help answers, most asked first.
+admin_desk_trials_add | authenticated | cursor-stage3-x4: door_context(staff, support:answers); staff's trial questions to the desk writer.
+admin_desk_writer | authenticated | cursor-stage3-x4: door_context(staff-reader, support:answers); the writer's levels and its bar.
+admin_desk_writer_set | authenticated | cursor-stage3-x4: door_context(staff, support:answers); the writer's level for every market or one.
 admin_market_feature_ready | authenticated | cursor-stage3-x2: door_context(staff, markets:update); marks a market's feature ready to be switched on, with a note; a feature already ready is refused.
 admin_market_feature_set | authenticated | cursor-stage3-x2: door_context(staff, markets:update); switches a ready feature of a market on or off, with a note where one is asked; a feature that is not ready is refused.
 admin_message_decision_reverse | authenticated | cursor-stage3-x2: door_context(staff, screening:decide); delivers a message the AI wrongly hid, ends its strike and that strike's limit, and tells its sender; a severe hold and a person's own decision stay.

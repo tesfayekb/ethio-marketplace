@@ -42,6 +42,10 @@ country_root_order | countries | a country's order of root categories
 currencies | none | reference data set by migration
 desk_answer_places | support | where an approved answer stands on the Help page, set with support:answers
 desk_answers | support | the answers the help page and the desk assistant use, set with support:answers
+desk_drafts | support | the desk writer's drafted answers: written by the minute job, marked with support:work, and marked used by the staff reply
+desk_notes | support | notes for the desk writer, set with support:answers
+desk_proposals | support | questions staff answered, proposed as Help answers by a job and closed with support:answers
+desk_writer_levels | support | the desk writer's level, set with support:answers and lowered by its own function
 door_refusals | shared | the door mechanism's refusal counts
 entity_translations | translations | names and help in other languages
 erasure_queue | operations | the people whose account waits to be erased, written by erasure_queue_add and taken back by erasure_queue_drop alone
@@ -320,6 +324,9 @@ reader | impersonated_list_listings | the impersonation session's own read
 reader | admin_age_phrases | the phrases' console: the list is read by those who set it (standing:decide)
 reader | admin_case_counts | the console's own badge: the panel's entry opens it, and each desk's count is answered to that desk's holders alone
 reader | admin_desk_answers | the answers' console: the list is read by those who write it (support:answers)
+reader | admin_desk_notes | the writer's console: the list is read by those who write it (support:answers)
+reader | admin_desk_proposals | proposed Help answers are read by those who approve answers (support:answers)
+reader | admin_desk_writer | the writer's level is read by those who set it (support:answers)
 #
 # REFERENCE READS: a short list of another resource's names, asked under the permission of the console that draws it.
 #   reference | <door> | <asks> | <console and why>
@@ -403,5 +410,6 @@ verb | admin_import_translations | the translations import asks update: a transl
 verb | admin_import_translation_terms | the glossary import asks manage: a file of terms is the kit's configuration, as the single door's, and not a translator's edit (stage2-t2, a decision on the within-resource list)
 verb | admin_undo_import | the translations import's undo asks manage (the same decision)
 verb | admin_desk_answer_delete | an answer is written, changed and deleted by one permission, support:answers: a desk's text, not a console's row
+verb | admin_desk_note_delete | a note is written, changed and deleted by one permission, support:answers: a desk's text, not a console's row
 reference | admin_ad_translation_jobs | screening:view | the screening area's own read (screening:view); it counts the jobs of the ad translation queue, which runs on the screening area's model switch and budget, and answers counts by state and language with no ad's column, text or person; the word translation in its name is the queue's, not the translations kit's rows
 reference | admin_screening_notices | screening:view | the screening area's own read (screening:view); it reads the staff notices of the area's events and joins no ad's columns, and the word screening in its name is the area's, not the review queue's ads

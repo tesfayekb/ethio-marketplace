@@ -197,3 +197,4 @@ languageNotReady | the language takes no translated ads yet: the caller chooses 
 oneWord | a name of more than one word, which no search would meet: the caller changes it
 sameWord | the two names already read alike: the caller changes one
 linkNotAllowed | a link to another site in the person's own words: the caller takes it out and sends again (cursor-stage3-x3)
+barNotMet | a rule over the writer's reviewed answers: the caller keeps a lower level until the bar is met (cursor-stage3-x4)
