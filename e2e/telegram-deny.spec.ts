@@ -1,4 +1,4 @@
-import { createHash, randomBytes } from "node:crypto";
+import { createHash, randomBytes, randomInt } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
@@ -16,7 +16,7 @@ import { adminClient, type TestUser } from "./helpers/users";
  */
 
 const newCode = () => randomBytes(24).toString("base64url");
-const newChat = () => 1_000_000_000 + (randomBytes(4).readUInt32BE(0) % 1_000_000_000);
+const newChat = () => randomInt(1_000_000_000, 2_000_000_000);
 
 test.describe("TELEGRAM — what links nobody (stage 3, x3)", () => {
   const people: string[] = [];
