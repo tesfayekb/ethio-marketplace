@@ -1,77 +1,438 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# lovable-lx6 — Stage 3, task 14
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+Base/head `b9ebf34df42a1c0dd3eddda909058c90308e56af`, clean `lovable/next`. CI `b9ebf34` SUCCESS, run `52079703799` (lanes skipped against proven run `52077386030`); branch evidence `08ab1eb` SUCCESS. Plan only; no application/data/history edits or tests.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## 1. Files and their tests
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+Proposed scope only; closed paths wait for exact rulings. Existing source names and test ids stay; no source deletion. New components have one file each. In this inventory, a test named beside an existing source is updated; a test beside a new source is added. Test-only files are included. No application edits occur in this plan.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+### Turn 1 — items 0, 1, 2, 3 and 5
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+Within `src/features/contact/`:
+- `contact-service.ts` → `contact-service.test.ts`.
+- `contact-refusals.ts` → `contact-refusals.test.ts`.
+- `use-help-answers.ts` → new `use-help-answers.test.tsx`.
+- `contact-page.tsx`, `common-questions.tsx`, `contact-form.tsx` → `contact-page.test.tsx`.
+- New `help-topics.tsx` → new `help-topics.test.tsx` (HLT-1…3).
+- New `help-search-results.tsx` → new `help-search-results.test.tsx` (HLS-1…3).
+- `new-request-link.tsx`, `requests-page.tsx`, `request-view.tsx`, `request-words.ts` → `requests-page.test.tsx`.
+- `contact-confirm-page.tsx` → `contact-confirm-page.test.tsx`.
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+Other paths:
+- New `src/lib/help-search.ts` → new `src/lib/help-search.test.ts` (HSF-1…3).
+- New `src/lib/help-step.ts` → new `src/lib/help-step.test.ts` (HST-1…3).
+- `src/lib/contact-search.ts` → `src/lib/contact-search.test.ts`.
+- `src/routes/contact.tsx`, `contact_.confirm.tsx`; new `src/routes/help.tsx`, `help_.confirm.tsx` → new `src/routes/help-route.test.ts` (HLR-1…3).
+- `src/features/admin-inbox/inbox-service.ts` → new `inbox-service.test.ts` in that directory (LXD-1…5).
+- `src/features/admin-inbox/inbox-refusals.ts` → `inbox-refusals.test.ts`.
+- `src/features/admin-inbox/support-page.tsx`, `case-view.tsx` → `support-page.test.tsx`.
+- `src/lib/inbox-search.ts`, `src/routes/admin.inbox.tsx` → `src/lib/inbox-search.test.ts`, `support-page.test.tsx`.
+- `src/features/notices/notices-service.ts`, `notice-refusals.ts` → `notices-service.test.ts`, new `telegram-refusals.test.ts`.
+- New `src/features/notices/telegram-card.tsx` → new `telegram-card.test.tsx` (TGC-1…7).
+- `src/features/notices/notice-settings.tsx`, `notice-settings-rows.ts`, `notice-settings-link.tsx` → their existing `.test.tsx`/`.test.ts` companions.
+- Test-only `src/features/notices/seller-settings-page-states.test.tsx`: one card on seller/shop settings; source already mounts NoticeSettings once at seller-settings-page.tsx:40, so no source change there.
+- `src/routes/settings.tsx`, `auth.tsx`, `src/features/account/paused-section.tsx` → `src/routes/settings-states.test.tsx`, `auth-landing-states.test.tsx`, `src/features/account/paused-section.test.tsx`.
+- `src/components/shell/app-footer.tsx`, `src/config/panels.ts`, `src/components/shell/menu-current.ts` → `app-footer-links.test.tsx`, `src/config/panels.test.ts`, `menu-current.test.ts`.
+- Test-only `src/components/shell/breadcrumbs-trails.test.tsx`: /help and My requests trails; breadcrumbs production derivation stays.
+- `src/features/admin/sections.ts`, `rail-items.ts`, `src/features/admin-inbox/inbox-tabs.tsx` → `sections.test.ts`, `rail-items.test.ts`, `inbox-tabs.test.tsx`.
+- New `src/features/admin/section-search.census.test.ts` (LXK-1/2): every section searchKey, planted missing record.
+- New `src/i18n/help-words.census.test.ts` (LXW-1/2): retired Help wording, planted value and non-Help exemptions.
+- `src/i18n/locales/en-base.ts`, `en-member.ts`, `en-admin.ts`, `en-guide.ts`, `en-mail.ts` → LXW plus existing layer/unread-key/mail/permission/guide censuses; inventory below.
+- Test-only `src/features/notices/notice-row.test.tsx`, `notice-words.test.ts`, `src/features/admin-ai/ai-spend-days.test.tsx`: exact changed English assertions.
+- `docs/features/staff-desks.md`, `docs/features/settings-surface.md` → service/route/Telegram proofs; documentation only, no copy snapshots.
+- `scripts/conformance/user-facing-manifest.txt` → `scripts/conformance/user-facing.test.ts`, branch guard; ruled rows below.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+One Help read serves topics/answers/search, keyed by language/locationCountry. Topic/form changes preserve typing; metadata retry once drops both references with same client id. Telegram status alone is cached; its start URL is opened once with noopener, discarded, never logged. Card stays independent of preferences.
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+### Turn 2 — items 4, 6, 7 and 8
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+Within `src/features/admin-inbox/`:
+- `inbox-service.ts`, `inbox-refusals.ts` → `inbox-service.test.ts`, `inbox-refusals.test.ts`.
+- `answers-page.tsx`, `answer-editor.tsx` → `answers-page.test.tsx` (LXQ-1…6), including all existing actions.
+- New `topics-table.tsx`, `topic-editor.tsx` → new `topics-table.test.tsx`, `topic-editor.test.tsx` (LXT-1…5).
+- New `answer-place-editor.tsx` → new `answer-place-editor.test.tsx` (LXP-1…4), one placement/all languages.
+- New `holds-page.tsx`, `hold-action.tsx` → new `holds-page.test.tsx`, `hold-action.test.tsx` (HLD-1…6).
+- `inbox-frame.tsx`, `inbox-tabs.tsx` → `inbox-tabs.test.tsx`.
+- `case-view.tsx`, `conversation-view.tsx` → `support-page.test.tsx`, `conversations-page.test.tsx`.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+Other paths:
+- `src/routes/admin.inbox_.answers.tsx`, `src/lib/inbox-search.ts` → answers page tests and `src/lib/inbox-search.test.ts`.
+- New `src/features/admin-channels/channels-service.ts`, `channel-refusals.ts` → new `channels-service.test.ts`, `channel-refusals.test.ts` (CHS-1…5).
+- New `src/features/admin-channels/channels-page.tsx`, `channel-editor.tsx`, `channel-posts.tsx` → new `channels-page.test.tsx`, `channel-editor.test.tsx`, `channel-posts.test.tsx` (CHU-1…7).
+- New `src/features/admin-channels/channel-objection.tsx` → new `channel-objection.test.tsx` (CHO-1…3).
+- New `src/lib/channels-search.ts` → new `src/lib/channels-search.test.ts` (CHR-1/2).
+- New `src/routes/admin.channels.tsx`, `admin.inbox_.holds.tsx` → new `src/routes/admin.channels.test.tsx`, `admin.inbox_.holds.test.tsx`.
+- `src/features/admin/users/user-detail.tsx` → `user-detail-states.test.tsx`.
+- `src/features/admin/sections.ts`, `rail-items.ts` → their existing tests and LXK.
+- `src/features/shops/shops-service.ts`, `shop-activity.tsx` → `shops-service.test.ts`, `shop-page.test.tsx`.
+- `src/features/messages/messages-service.ts`, `conversation-row.tsx` → `messages-service.test.ts`, new `conversation-row.test.tsx`.
+- `src/features/admin-notices/notice-control-page-states.test.tsx` → split NCP-1 into loading/channels/kinds, preserving every assertion and half-timeout requirement.
+- `src/features/admin-monetisation/use-monetisation-error.ts`, `src/features/admin-ai/ai-refusals.ts`, `src/features/admin-categories/category-refusals.ts` → `use-monetisation-error.test.ts`, new `ai-refusals.test.ts`, `category-refusals.test.tsx`.
+- `src/i18n/locales/en-base.ts`, `en-admin.ts`, `en-member.ts`, `en-guide.ts` → inventory/layer/guide censuses.
+- `docs/features/staff-desks.md`, `docs/features/site-channels.md` → topics/channels/holds contracts; correct channel_objections documentation typo.
+- `scripts/conformance/user-facing-manifest.txt` → user-facing census/branch guard.
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+DataTable owns list controls/paging: full-list topics/answers/channels local; requests/posts/holds keyset. Editors round-trip all fields; Field/SafetyConfirm/guard are shared. No new data table/model/endpoint/dependency/allowlist.
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+## 2. English strings — keys, layers and complete proposed values
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+Keep contract keys/ids; new meanings get new keys. Reuse existing common controls and row names from data. English only; Amharic supplied.
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+### Turn 1: existing values to replace
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+- base · `footer.contact` = Help
+- base · `auth.deactivated` = Your account is deactivated and you have been signed out. Contact us if you think this is a mistake.
+- base · `post.refusal.aliasRole` = That name could mislead buyers. Choose another name.
+- base · `admin.nav.group.inbox` = Help
+- base · `admin.nav.alert.casesOverdue` = Late help requests wait in Help.
+- base · `admin.section.inbox.title` = Help requests
+- base · `admin.section.inbox.body` = Help requests from people. Take one, answer it, close it.
+- base · `admin.section.inboxAnswers.title` = Help answers
+- base · `admin.section.inboxAnswers.body` = Help answers and topics, in every language of the site.
+- member · `head.contact.title` = Help · ethio.com
+- member · `head.contact.description` = Find Help answers by topic, or contact ethio.com.
+- member · `contact.intro` = Find your answer by topic. If you need more help, contact us.
+- member · `contact.introNone` = Contact us and we answer you.
+- member · `contact.questions.title` = Help answers
+- member · `contact.questions.failed` = The Help answers could not be loaded.
+- member · `contact.write.title` = Contact us
+- member · `contact.write.ask` = Didn't find your answer?
+- member · `account.deactivatedBanner` = Your account is deactivated. Contact us.
+- member · `messages.refused.accountDeactivated` = Your account is deactivated. Contact us.
+- member · `messages.block.body` = They can't message you about any ad. You can still read this conversation. Only ethio.com can undo a block.
+- member · `requests.author.support` = ethio.com
+- member · `requests.author.assistant` = ethio.com, automatic answer
+- member · `notices.tells.caseAnswered` = ethio.com answered your help request.
+- member · `notices.event.caseAnswered` = ethio.com answered your help request. Open it to read the answer.
+- member · `notices.kind.supportCase` = Help requests
+- member · `notices.tells.supportCase` = A person sent a help request.
+- member · `admin.safety.notices.event.supportCase` = A new help request is waiting.
+- member · `notices.tells.standingCase` = A report needs a person's decision.
+- member · `admin.safety.notices.event.standingCase` = A report about a person waits for a decision.
+- admin · `admin.roles.perm.resource.support` = Help requests
+- admin · `admin.roles.perm.action.answers` = Help answers
+- admin · `admin.roles.perm.help.support.view` = See help requests and their drafted answers.
+- admin · `admin.roles.perm.help.support.work` = Take, answer, hand over and close help requests, and mark their drafted answers.
+- admin · `admin.roles.perm.help.support.answers` = Keep Help answers and topics, and see the writer's level, notes, trial questions and proposals.
+- admin · `admin.roles.perm.help.impersonation.use` = See another person's profile and ads as they see them, to help them.
+- admin · `admin.ai.feature.desk_assistant` = Help assistant
+- admin · `admin.ai.about.desk_assistant` = Sorts new help requests and answers a help question with a Help answer when one fits.
+- admin · `admin.operations.jobs.name.cases_prune` = Closed request clean-up
+- admin · `impersonation.reasonPlaceholder` = Help request reference
+- admin · `impersonation.readOnlyNote` = Read-only Help view — you are seeing this account's data, not acting as this account. No action here can change their data.
+- admin · `admin.inbox.support.col.last` = Last message
+- admin · `admin.inbox.tabs.label` = Help pages
+- admin · `admin.inbox.reports.does.nothing` = Nothing changes for this person. The report closes.
+- admin · `admin.inbox.reports.does.fine` = The message stays as it is. The report closes.
+- admin · `admin.inbox.answers.error.question` = Write a question of 1 to 280 characters that can make a key.
+- guide · `admin.inbox.support.guide.what` = Help requests people sent to a desk, the newest message first.
+- guide · `admin.inbox.support.guide.col.last` = When the last message was written.
+- guide · `admin.inbox.reports.guide.how` = Open a report, read what it is about, choose a decision and give your reason.
+- guide · `admin.inbox.reports.guide.col.person` = The person the report is about; Appeal when an appeal waits.
+- guide · `admin.inbox.answers.guide.what` = Help answers, one row for each language, and their topics.
+- guide · `admin.inbox.answers.guide.next` = Answer the help requests.
+- guide · `admin.inbox.answers.guide.col.answer` = The Help answer people read.
+- guide · `contact.guide.what` = Help answers by topic, and a form to contact us.
+- guide · `contact.guide.part.questions` = Choose a topic, then open an answer. Search finds words in the answers.
+- guide · `contact.guide.part.form` = Didn't find your answer? Press Contact us and send your help request.
+- guide · `accountRequests.guide.part.request` = Your messages and our answers, in order.
+- guide · `accountRequests.guide.part.write` = Write again in the box under the messages while the request is open.
+- mail · `mail.case.reply.subject`, `mail.cases.answered.subject` = ethio.com answered your help request
+- mail · `mail.staff.support_case.subject` = A new help request is waiting
+- mail · `mail.staff.support_case.body` = A new help request is waiting in Help. Open it to take it.
+- mail · `mail.staff.privacy_case.body` = A new privacy request is waiting in Help. Open it to take it.
+- mail · `mail.staff.legal_case.body` = A new legal request is waiting in Help. Open it to take it.
+- mail · `mail.staff.standing_case.subject` = A report waits for a decision
+- mail · `mail.staff.standing_case.body` = A report about a person is waiting in Reports. Open it to decide.
+- mail · `mail.bot.other` = Nobody reads messages sent here. Contact us on ethio.com/help
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+Keep existing Contact us, Help, My requests, New request and confirmation labels. Non-Help alphabet/device/Move to inbox words stay; searchKey is non-displayed metadata.
+
+### Turn 1: added values
+
+- base · `admin.nav.group.reports` = Reports
+- member · `help.topics` = Help topics
+- member · `help.allTopics` = All topics
+- member · `help.answerCount.one` = {count} answer
+- member · `help.answerCount.other` = {count} answers
+- member · `help.search` = Search Help answers
+- member · `help.search.none` = No answer found.
+- member · `help.changeTopic` = Change
+- member · `help.missingPlace` = A place is missing from the lists
+- member · `requests.closesAt` = This request closes on {date} if nobody writes.
+- member · `telegram.title` = Get your notices in Telegram
+- member · `telegram.connect` = Connect Telegram
+- member · `telegram.starting` = Opening Telegram…
+- member · `telegram.start` = Press Start in Telegram. This link works until {time}.
+- member · `telegram.started` = I pressed Start
+- member · `telegram.connected` = Connected since {date}
+- member · `telegram.disconnect` = Disconnect
+- member · `telegram.disconnect.title` = Disconnect Telegram?
+- member · `telegram.disconnect.body` = Your notices will no longer arrive in Telegram.
+- member · `telegram.notOpen` = Telegram notices are not open yet.
+- member · `telegram.readFailed` = Your Telegram connection could not be read.
+- member · `telegram.failed` = Your Telegram connection could not be changed.
+- admin · `admin.inbox.support.col.topic` = Topic
+- admin · `admin.inbox.support.filter.topic` = Topic
+- admin · `admin.inbox.support.filter.allTopics` = All topics
+- admin · `admin.inbox.case.closesAt` = This request closes on {date} if nobody writes.
+- admin · `admin.inbox.reports.tabs.label` = Reports pages
+- guide · `admin.inbox.support.guide.col.topic` = The Help topic the person wrote from.
+
+Reuse Telegram column name; metadata fallback adds no success notice.
+
+### Turn 2: added values
+
+Each prefix + suffix is one full key in its named layer.
+
+- base · `admin.section.siteChannels.`: `title` = Our channels; `body` = Keep our channels, check them and read their posts.
+- base · `admin.section.inboxHolds.`: `title` = Holds; `body` = Records kept from erasure, and the reasons they were released.
+- admin · `admin.inbox.answers.`: `view.answers` = Answers; `view.topics` = Topics; `col.topic` = Topic; `col.order` = Order; `col.markets` = Markets; `filter.topic` = Topic; `filter.allTopics` = All topics; `placement` = Change placement; `placement.title` = Place this answer; `placement.staffOnly` = Staff only, not on the Help page; `placement.step` = Button's page; `placement.button` = Button's words; `placement.pair` = Give a page and button words in every language of this answer, or leave both empty.; `placement.path` = Use a path of our own site beginning with one /.
+- admin · `admin.inbox.topics.`: `title` = Topics; `new` = Add topic; `change` = Change topic; `find` = Find a topic; `empty` = No Help topics.; `noneFound` = No topic found.; `read` = The Help topics could not be read.; `saved` = The Help topic was saved.; `col.name` = Name; `col.kind` = Kind; `col.answers` = Answers; `col.markets` = Markets; `col.order` = Order; `col.on` = State; `name` = Topic name; `kind.help` = A question or a problem; `kind.privacy` = Personal data; `kind.place` = A missing place; `everyMarket` = Every market; `error.name` = Give a name in the site's main language, up to 60 characters.; `error.order` = Choose a whole number from 0 to 10000.; `error.taken` = A topic already has this key. Change that topic instead.; `error.value` = Check the topic's names, kind, order and markets.
+- admin · `admin.channels.`: `new` = Add channel; `change` = Change channel; `find` = Find a channel; `empty` = No channels.; `noneFound` = No channel found.; `read` = The channels could not be read.; `saved` = The channel was saved.; `check` = Check; `checked` = The channel was checked.; `switchOn` = Switch on; `switchOff` = Switch off; `posts` = Posts; `back` = All channels; `col.name` = Name; `col.market` = Market; `col.category` = Category; `col.place` = Place; `col.language` = Language; `col.on` = State; `col.checked` = Last good check; `col.posted` = Posted; `col.marked` = Marked sold; `col.removed` = Removed; `col.failed` = Failed; `col.failure` = Last failure; `sevenDays` = Last seven days; `nameHelp` = Use the channel's Telegram name without @.; `allCategories` = All; `wholeMarket` = The whole market; `error.name` = Use 5 to 32 letters, numbers or underscores, starting with a letter, without @.; `error.taken` = This channel name is already on the list.; `error.notChecked` = Check the channel first.; `error.gone` = This channel is no longer here.; `error.value` = Check the market, category, place and language.; `error.provider` = The channel could not be checked. Try again.; `check.notFound` = The channel could not be found.; `check.notChannel` = This is not a channel.; `check.notAdmin` = The bot is not a channel administrator.; `check.cannotPost` = The bot cannot post in this channel.; `check.cannotEdit` = The bot cannot edit posts in this channel.; `check.cannotDelete` = The bot cannot remove posts in this channel.
+- admin · `admin.channels.posts.`: `empty` = No posts in this channel.; `read` = The posts could not be read.; `col.ad` = Ad; `col.state` = State; `col.failure` = Failure; `col.at` = When; `state.queued` = Queued; `state.posted` = Posted; `state.marked` = Marked sold; `state.removed` = Removed; `state.skipped` = Skipped; `state.failed` = Failed
+- admin · `admin.channels.objection.`: `stop` = Don't post this person's ads; `allow` = Allow posting again; `stopBody` = This person's ads will leave our channels, and no new ones will be posted.; `allowBody` = This person's ads may be posted in our channels again.; `saved` = The posting choice was saved.
+- admin · `admin.inbox.holds.`: `scope` = State; `standing` = Standing; `released` = Released; `empty` = No standing holds.; `emptyReleased` = No released holds.; `read` = The holds could not be read.; `col.kind` = Record; `col.reason` = Reason; `col.by` = Set by; `col.at` = Set on; `col.released` = Released on; `col.releaseReason` = Release reason; `kind.conversation` = Conversation; `kind.case` = Help request; `kind.person` = Person; `set` = Hold this record; `setBody` = A held record is not erased, whatever its age.; `release` = Release; `releaseBody` = This hold will no longer prevent erasure.; `reason` = Reason; `setDone` = The record was put on hold.; `releasedDone` = The hold was released.; `error.gone` = This hold is no longer here.; `error.unchanged` = This hold has already changed.
+- member · `shop.activity.staff`: ethio.com staff
+- member · `shop.messages.you`: You
+
+Guide additions (guide layer; full keys are prefix + suffix):
+
+
+Guide prefix `admin.inbox.answers.guide.` (guide layer):
+- `col.topic` = The topic, or staff only when the answer has no topic.
+- `col.order` = The answer's order inside its topic.
+- `col.markets` = The markets where the answer is shown, or every market.
+- Replace `how` = Choose Answers or Topics. Keep each answer's text by language and its placement once for all languages. Switch a topic off instead of deleting it.
+
+Guide prefix `admin.inbox.topics.guide.` (guide layer):
+- `what` = Topics that group the Help answers.
+- `how` = Add or change the names, kind, order and markets. The site's main language is required. Switch a topic off to stop showing it.
+- `next` = Keep the Help answers.
+- `col.name` = The topic's name in the reader's language, then the main language.
+- `col.kind` = The kind of help request this topic opens.
+- `col.answers` = How many answer keys belong to the topic.
+- `col.markets` = Where the topic is shown, or every market.
+- `col.order` = A lower number comes first.
+- `col.on` = On topics are shown on Help.
+
+Guide prefix `admin.channels.guide.` (guide layer):
+- `what` = Our channels, their checks and the last seven days of posts.
+- `how` = Save a channel off, check it, then switch it on after a good check within 24 hours. Posts opens that channel's history.
+- `next` = Read the holds.
+- `col.name` = The channel's public name without @.
+- `col.market` = The market whose ads it posts.
+- `col.category` = One category, or all categories.
+- `col.place` = One place, or the whole market.
+- `col.language` = The language of its posts.
+- `col.on` = Whether posting is switched on.
+- `col.checked` = The last good check of this name.
+- `col.posted` = Posts made in the last seven days.
+- `col.marked` = Posts marked sold in the last seven days.
+- `col.removed` = Posts removed in the last seven days.
+- `col.failed` = Posts that failed in the last seven days.
+- `col.failure` = The last failure, in words when known.
+
+Guide prefix `admin.channels.posts.guide.` (guide layer):
+- `what` = The posts of this channel, newest first.
+- `how` = Open an ad to see it. Previous and Next read one page at a time.
+- `next` = Return to the channels.
+- `col.ad` = The ad, or no link if it no longer exists.
+- `col.state` = What became of this post.
+- `col.failure` = Why it failed, when known.
+- `col.at` = When the post record was made.
+
+Guide prefix `admin.inbox.holds.guide.` (guide layer):
+- `what` = Records kept from erasure by staff.
+- `how` = Choose Standing or Released. Release asks for a reason. Set a hold on the conversation, request or person's own page.
+- `next` = Read the reports.
+- `col.kind` = The record held, with its link when it still exists.
+- `col.reason` = Why the record was held; staff alone read it.
+- `col.by` = Who set the hold.
+- `col.at` = When it was set.
+- `col.released` = When it was released, if released.
+- `col.releaseReason` = Why the hold ended.
+
+Unknown codes plain; inherited refusals reuse shared words/reader.
+
+## 3. Section, view, route and registration records
+
+- Keep inbox/inboxAnswers/inboxReports/inboxDecisions/inboxConversations section, route, permission and test ids. Group `inbox` displays Help, containing requests/answers; new `reports` displays Reports before services, containing reports/decisions/conversations/holds. Partition existing area links by group, keeping ids/purpose and Notifications destination. Answers/Topics is an address view above one table, no new section.
+- `siteChannels`: `/admin/channels`, services, `admin_site_channels`, base keys above, rail Radio. `inboxHolds`: `/admin/inbox/holds`, reports, `admin_holds`, base keys above, rail LockKeyhole; reports icon Shield. Update exhaustive icon records.
+- `/help`: member layer, canonical/head. `/help/confirm`: member layer/noindex, no opening mutation. Legacy routes preserve complete query/hash. Public APIs and old confirmation-mail links remain valid.
+- Shape-only entry modules: contact-search (topic/about/form/token), inbox-search (topic/answers view/holds scope), channels-search (channel UUID/post state). No heavy import in validateSearch/head. Admin children inherit the existing guard/layers.
+- PUBLIC_PAGES names /help and /help/confirm; ac-help owns /help; /account/requests keeps My requests; footer-contact id retained. Generator owns routeTree.gen.ts.
+- Public Help query: applied language/locationCountry. Staff topics/answers/holds: auth-derived Inbox root. Channels/posts: auth-derived admin channels root. Telegram status: auth-derived notices root. No URL/code/reason in keys.
+- New guides: admin.inbox.topics, admin.channels, admin.channels.posts, admin.inbox.holds; existing Help prefixes retained.
+
+Every section gets searchKey; proposed metadata (no UI string):
+
+```text
+listings: ads, adverts, posts
+screening: review, queue, listings
+inbox: support, contact, ticket, question, inbox
+inboxAnswers: FAQ, common questions, topics
+inboxReports: reports, breaches, appeals
+inboxDecisions: AI, decisions, review
+inboxConversations: messages, conversations, chat
+inboxHolds: holds, records, retention
+siteChannels: channels, Telegram, posts
+safety: overview, screening, safety
+safetyExceptions: exceptions, screening
+safetyLog: decisions, log, screening
+safetyReadings: readings, screening
+safetyNotices: notices, notifications
+safetyDials: dials, limits, screening
+safetyPolicy: policy, rules, screening
+safetyWords: words, judge, screening
+safetyLanguages: languages, models, trials
+safetyQuality: quality, scores, tests
+safetyStop: emergency, stop, screening
+ai: AI, providers, features
+users: people, users, accounts
+roles: roles, permissions, access
+categories: categories, catalog
+attributes: attributes, fields, definitions
+images: images, pictures, categories
+search: search, names, letters, numbers
+locations: places, locations, areas
+countries: countries, markets
+monetisation: pricing, prices, products, credits
+translations: translations, languages, words
+legal: legal, terms, privacy, agreements
+operations: operations, jobs, health
+errors: errors, failures, reports
+audit: audit, security, history
+noticeControl: notifications, channels, notices
+```
+
+Lines required from the supervisor before builds:
+
+1. Exact Amharic for each changed/new English key, in its named layer. Stable dynamic permission/mail keys need the ruling to expressly allow value replacement if D5 is interpreted as requiring key retirement; no permission or event id will be renamed.
+2. Exact budget rows/comments for `/help`, `/help_/confirm`, `/admin/channels`, `/admin/inbox_/holds`, and resulting legacy redirect rows; measured affected page ceilings and any MUST_NOT_CARRY marker. No estimate is offered as a measurement.
+3. Exact crawl rows replacing FCR-107 /contact, FCR-108 /contact/confirm, FCR-109 member /contact, plus new channels and holds rows with allocated ids and audiences; exact breadcrumb e2e hunk. These files remain closed until that ruling.
+4. Exact `admin-guides.test.ts` guided-prefix additions; it is closed by this brief. User-facing manifest rows are proposed below; no allowlist additions.
+5. Route generator output is accepted as generated, never handwritten. No manual generated door map/types edits, even to reconcile #275.
+
+## 4. User-facing manifest rows
+
+Proposed neighbouring rows; supervisor allocates new ids. Keep unchanged cases; test every case/link, titles carry row ids. Component tests are not browser proof.
+
+```text
+screen S26 | /help | Help: help.tsx, contact-page, help-topics, common-questions, help-search-results, contact-form
+S26.1 | HLP-1,HLT-1,HLT-2 | One help_page read for applied language/viewing market; topic cards name/count; loading/none/one/many/missing-language/malformed/failed; Retry and usable form
+S26.2 | HLP-2,HLT-3,HST-1 | ?topic= opens answers in place; All topics and Back; plain text/last-question; one step button; Contact step opens form; empty topic opens form
+S26.3 | HLP-3 | Topic chooses help/privacy/place; member country/place facts and missing-place fallback; Change opens topics, typed words stay
+S26.4 | HLP-4,CTP-6,CTP-7,CTP-8 | Contact us: member case_open, visitor contact route; topic/last question; existing sent/mail/notSent/email states; same client, one send
+S26.5 | HLP-5,CTP-10,CTP-11 | badValue:topic/question retries once without both, same words/client; further refusal/failure visible; no double tap
+S26.6 | HLP-6,HLS-1,HLS-2,HLS-3 | Local search of question/body; result names topic and opens answer; No answer found. and Contact us; no extra read
+S26.7 | HLR-1,HLP-7 | Footer Help, New request, one Account owner; /contact redirect keeps complete query; old ?about= and New request open form
+S26.8 | HLP-8 | Help/My requests/New request titles/trails; no Help tabs; visitor/member at 360/768/1280
+S26.9 | HLP-2,HLP-3 | Didn't find your answer? and Contact us under answers; failed read and form stay, no lost typing
+S26.10 | CTP-15 | Existing off-site-link refusal and same-site permission unchanged
+screen S27 | /help/confirm | Confirmation; /contact/confirm preserves query through redirect
+S27.1 | CCF-1,HLR-2 | No call on opening; token removed from address and kept in page; no link drawn
+S27.2 | CCF-2 | Confirm existing API once, original success words
+S27.3 | CCF-3 | Failed call keeps token for Retry
+S27.4 | CCF-4 | Missing token, no button/call
+S28.2 | RQP-3,RQP-4,RQP-9,LXD-3 | Existing request read/seen/failure/gone plus topic under subject, nullable closes_at sentence; authors You/ethio.com/automatic answer
+S28.7 | RQP-1,RQP-2,RQP-7 | New request on list/closed request opens Help form; My requests names the list
+S6e.4 | UFP-35 | Existing footer links/ids; footer-contact says Help → /help
+A43.1 | LXK-1,IBT-1,IBT-2 | Help: requests/answers; Reports: reports/decisions/conversations/holds, before AI and safety; stable ids, each own door, correct area links/purpose
+A43.4 | SUP-2,SUP-4,SUP-5,LXD-1 | Existing keyset list plus Topic; permitted topics reader supplies filter; otherwise plain key/no filter/RPC; topic in address/Back
+A43.5 | SUP-6,SUP-7,SUP-13,LXD-3 | Existing detail plus topic below subject and closes_at when set
+A43.11 | HLD-4 | Request Hold this record; legal_requests:work; 10–280 reason; held-record sentence; cancelled/refused/completed guard
+A46.8 | HLD-5 | Conversation Hold this record; same reason/door/guard; no cached conversation words
+A47.1 | LXQ-1,LXQ-2 | Existing answer table/actions plus Topic/Order/Markets/filter; loading/empty/failed/malformed/Retry/read-only
+A47.5 | LXQ-3,LXT-1 | Answers/Topics in address; topics table name/kind/count/markets/order/on; Columns/pages/Guide and reload/Back
+A47.6 | LXT-2,LXT-3,LXT-4,LXT-5 | Add/change topic; all languages/markets preserved; base name 1–60; generated key/collision; kind/order bounds; off not delete; cancelled/refused/saved
+A47.7 | LXP-1,LXP-2,LXP-3,LXP-4 | One placement/all languages: topic or staff-only/order/markets/local path/button words; pair refused before call; guard once/refusal stays
+screen A49 | /admin/channels | Our channels, siteChannels, services; channels-page.tsx
+A49.1 | CHU-1,CHU-2 | Gate/Guide/toolbar/columns/pages; name/market/category/place/language/state/check/7-day counts/failure; empty/one/more/loading/failed/malformed/Retry; no secrets
+A49.2 | CHU-3,CHU-4 | New/change full row, public name without @; market/category/place/language; blank/refused/cancelled/saved guard; all fields kept
+A49.3 | CHU-5,CHU-6 | Check true/false and bot-right words; Switch on only after same-name good check <24h; rename/stale/provider failure/channelNotChecked; Switch off/read-only
+A49.4 | CHU-7,CHR-1 | ?channel= posts: ad link or none/state/failure/date; keyset/Back; loading/empty/failed/Retry/unknown codes plain
+screen A50 | /admin/inbox/holds | Holds, inboxHolds, Reports; holds-page.tsx
+A50.1 | HLD-1,HLD-2,HLD-3 | Standing first/Released address choice; record link or historical null/reason/by/when/release; keyset/Guide/Columns; loading/empty/one/more/failed/malformed/Retry/view-only; reasons staff-only
+A50.2 | HLD-6 | Release/reason/SafetyConfirm; limits/cancelled/refused/saved guard; historical row retained; gone/changed words
+A4.17 | HLD-4,CHO-1,CHO-2,CHO-3 | Person hold under legal_requests:work; both posting-objection acts under privacy_requests:work; reason/guard/refused/unchanged/saved; no assumed state
+S29.10 | SHP-U7 | by_staff → ethio.com staff with actor null; ordinary actor unchanged
+S25.16 | MSG-U8 | assignee_me → You in either shop scope; other assignee unchanged; no inference from name
+S18.31 | TGC-1,TGC-2,TGC-3 | Telegram card hidden unavailable/unlinked, retained for existing link even shut; loading/failed/Retry; independent of empty preferences
+S18.32 | TGC-4,TGC-5 | Connect once/safe new tab/no retained or logged URL/code/expiry/I pressed Start read; pending excludes duplicate; notOpen/dial/generic
+S18.33 | TGC-6,TGC-7 | Connected since date/Disconnect confirm/refusal; linked-only Telegram column from returned channels
+S23.12 | TGC-1,TGC-2,TGC-3 | Same independent Telegram card on Seller/shop settings, once
+S23.13 | TGC-4,TGC-5 | Same Connect/pending/start/refusal cases on Seller/shop settings
+S23.14 | TGC-6,TGC-7 | Same linked/disconnect/preferences cases on Seller/shop settings
+```
+
+S18.30 keeps no empty notifications **list**, but allows the independent card. A42.1–3 replace NCP-1 references with split loading/channels/kinds ids without dropping assertions. Existing S11.16, S18.17 and auth deactivated rows gain Contact us destinations. Existing A43.2 and A47.2–4 descriptions adopt Help wording. No allowlist line added.
+
+## 5. Reader census and required expectation changes
+
+### `help_answers`
+
+Runtime readers: `src/features/contact/contact-service.ts:78`, `common-questions.tsx:12` (contract comment), `contact-refusals.ts:53`; indirect read holder `use-help-answers.ts:5`. Tests: `contact-service.test.ts:94,103` and page tests mocking that service. Update these to help_page and topic shape. Other records: `docs/features/staff-desks.md:169,171`, `user-facing-manifest.txt:483`. Generated/catalog records remain untouched: `src/integrations/supabase/types.ts:11760`, `src/lib/door-codes.generated.ts:988`, `scripts/doors/manifest.txt:298`, `scripts/public-surface-allowlist.txt:384`. No e2e runtime reader of help_answers was found by git grep; `e2e/help-page.spec.ts` already exercises help_page and topic arguments.
+
+### `/contact` page address versus unchanged APIs/import paths
+
+Page address readers to move: `app-footer.tsx:10,12,25`; `app-footer-links.test.tsx:40`; `menu-current.ts:98`, `menu-current.test.ts:72–76,146–150`; `config/panels.ts:158,194–195`, `panels.test.ts:85,92`; `breadcrumbs-trails.test.tsx:97,155`; `account/paused-section.tsx:104`, its test:222; `contact/new-request-link.tsx:11`; `requests-page.tsx:18`, its tests:136,164,318; `contact-confirm-page.tsx:31`, its test:55; `routes/contact.tsx:9,16`, `contact_.confirm.tsx:11`; `en-mail.ts:109`; `docs/features/staff-desks.md:46,169–173`; manifest S6e.4, S11.16, S26/S27/S28.1. Migration steps at `20261227111000:333–338` explicitly contain `/contact?topic=safety`: interpret those as form steps, do not rewrite migration data.
+
+Closed page-address readers: `e2e/breadcrumbs.spec.ts:214`; crawl `e2e/helpers/crawl-pages.ts:50,51,61`; `src/server/desk/case-mail.ts:23`; `src/server/sitemap.ts:23`, `src/routes/sitemap.test.ts:225`; `src/routes/api/public/contact.test.ts:191,193,234,238`; budget rows `scripts/route-budgets.mjs:170,172`. The old mail URL works through redirect; sitemap primary-address correction needs Cursor's closed-path ruling.
+
+Unchanged API callers/contracts: `contact-service.ts:116,138`, its tests:157,180; `e2e/staff-inbox.spec.ts:223`; public route sources/tests, schemas/contact imports, generated permission route records, dial comments, screening-hook list and e2e selection patterns. `/features/contact/...`, ad contact module imports, price mode contact and contact-detection imports are **not** page URLs and do not move. Link sample `scripts/conformance/link-samples.ts:63` is intentionally foreign-host evidence, not navigation; remains.
+
+### Retired displayed-word readers
+
+- Titles/menu/purpose: `routes/admin.inbox.tsx:17`, `admin.inbox_.answers.tsx:12`; `admin-inbox/support-page.tsx:56,254`, `answers-page.tsx:63,233`, `inbox-tabs.tsx:13,41`, `admin/sections.ts:122,155`; tests `support-page.test.tsx:188`, `inbox-tabs.test.tsx:52,56,77,81,87`, `rail-items.test.ts:13,36–90`.
+- Public Help: `contact-page.tsx:46,51,62`, `common-questions.tsx:21,35`, `contact-refusals.ts:51`, `routes/contact.tsx:21`; `contact-page.test.tsx:100,141,148,397,410–415`; author map `request-words.ts:23–25` and `requests-page.test.tsx:213–215`.
+- Closed accounts: `routes/auth.tsx:634`, `features/auth/deactivated.ts:14` (closed, key preserved), `routes/settings.tsx:439`, `settings-states.test.tsx:160`; `messages/message-refusals.ts:33`, `conversation-confirm.tsx:84`; e2e `auth-signout.spec.ts:647,686`, `admin-users.spec.ts:259` read the catalog, so new values travel without selector rewrites.
+- Notices: `notices/notice-words.ts:120,225,229–230,295,366,370`; tests `notice-row.test.tsx:122`, `notice-words.test.ts:280,292`; no event id is renamed.
+- Permission names/help are dynamic: `admin/roles/permission-matrix.tsx:89–92,111–115` builds `admin.roles.perm.{resource|action}.*` and `admin.roles.perm.help.<resource>.<action>`, with `features/permissions/permission-help.test.ts` census. Lack of literal-key rg matches is not lack of readers.
+- AI feature words: `admin-ai/ai-service.ts:86,108`, `ai-spend-days.test.tsx:73`. Job name: `admin-operations/job-names.ts:13`.
+- Help view words: `admin/impersonation/impersonation-starter.tsx:95,116`, `impersonation-view.tsx:185`, `admin-listings/listing-page.tsx:976`, `listings-page.tsx:829` read the catalog; only word values change, no listing/impersonation behavior.
+- Desk text: `support-page.tsx:244`; `report-decide.tsx:51,79,92`; `answer-editor.tsx:87`, `inbox-refusals.ts:175`. Guide words are read dynamically by PageGuide/DataTable from prefixes on `contact-page.tsx:18–19`, `requests-page.tsx:18–19`, `support-page.tsx`, `answers-page.tsx`, `reports-page.tsx`; no literal guide-key match is evidence of no reader.
+- Mail: `server/mail/case-reply.ts:9,21,38`, `server/desk/case-mail.test.ts:76` and dynamic event reader `server/mail/mail-words.ts`/render. Telegram test `routes/api/public/telegram.test.ts:212` compares enMail dynamically, so its expectation follows the changed value; no closed test edit needed there. `i18n/mail-words.census.test.ts` inventories keys, not the old Contact URL: unchanged.
+- Generic vocabulary exemptions: legal text readers and Move to inbox unchanged. Alphabet/format uses of letter, package-key character rules and a device supporting tapping are unrelated. Seller saved-reply guide's common questions describe buyers, not Help, so `seller-settings-page-states.test.tsx:70` stays.
+
+No key removals. Census covers displayed Help meanings and dynamic readers, not comments/codes/test ids.
+
+## 6. Two-build-turn order
+
+1. Turn 1: naming and address records; strict Help read and topic/search flow; metadata recovery and request details; staff Topic column/filter; Telegram status/start/unlink/card/preferences; people-facing tests and manifest rows. Help sends to the existing desk destination, never a stand-in or new submission store.
+2. Turn 2: staff Topics and answer placement; channels and posts; holds and three record actions; small fixes; guides, manifest and registration tests. Preserve full stored fields and completed reads while a save is refused.
+
+States in both turns: 360/768/1280 where layout changes; keyboard/role/name/destination; supplied languages; loading/empty/one/more/failure/refusal; new/change/read-only; cancelled/no-factor/refused/saved guard; double-tap and historical targets. The build rulings carry checks and Cursor's browser/crawl proof. No tests run in this plan.
+
+## 7. Confirmed code contradictions and limits
+
+- `contact-service.ts:78–87`, `contact-page.tsx:30–34`, `common-questions.tsx:42–75`: flat help_answers, no topics/search/step; replace inside existing service/page.
+- `contact-search.ts:12–17`: only privacy/place; add topic and explicit New request form entry.
+- `contact-service.ts:93–107,124–126`, `contact-form.tsx:128–160`: no topic/question sent or recovery.
+- `lib/schemas/contact.ts:25–40`, `routes/api/public/contact.ts:65–76`, migration `20261227111100:191–215`: visitor intake accepts references but no kind/place facts and always creates contact. **True visitor privacy/place requests require Cursor's closed intake/schema/database work.** Do not send fields the route drops; retain today's visitor intake pending that contract ruling.
+- `contact-service.ts:214–226,260–269`, `inbox-service.ts:106–143,194–226`: omit topic/question/closes_at. Newest `my_case`/`admin_case` (`20261227111200:211,240`) return topic key, not name. Resolve via scoped public Help read/cache or permitted staff topics; unavailable/off/unknown falls to plain key, no invented name or forbidden RPC.
+- `support-page.tsx:204–250`, `inbox-service.ts:169–184`, `inbox-search.ts:17–32`: no topic filter/column/argument/address.
+- `answers-page.tsx:26–34,183–230`, `inbox-service.ts:813–856`: no Topics view/placement parser, although newest read returns placement; preserve fields once per answer key.
+- `sections.ts:62,118–159`, `rail-items.test.ts:36–90`: one Inbox/five pages, no searchKey; split and test all records.
+- `notices-service.ts`, `notice-settings.tsx:75–80`: no Telegram callers; empty preferences return early. Card must be independent.
+- `admin/users/admin-users-service.ts`, `use-admin-users.ts`: no objection/hold status. Offer requested independently gated actions; door judges unchanged, no guessed toggle/table read.
+- `shops-service.ts:24–33,185–193`, `shop-activity.tsx:37`: drops by_staff; null actor becomes departed-person. `messages-service.ts:43–45,152`, `conversation-row.tsx:61–65`: drops assignee_me and infers You from mine scope; use returned facts.
+- `notice-control-page-states.test.tsx:203–248`: NCP-1 combines loading/channels/kinds; split intact.
+- `use-monetisation-error.ts:32`, `ai-refusals.ts:63,96`, `category-refusals.ts:98`: noteFailure already exists for generic failures. No missing-report claim; production changes only if new tests expose a gap.
+- `server/sitemap.ts:23`, `server/desk/case-mail.ts:23`: primary URLs still /contact. Redirect preserves mail; sitemap correction belongs to Cursor.
+
+No live values/deployed settings or third-party compliance were asserted. Specified new-door grep found no screen callers. Migrations read only; no migration tool.
+
+## 8. K2 list
+
+- Omitted fields in existing seams: `contact-service.ts:78,93,214`, `inbox-service.ts:169,194,813`, `shops-service.ts:185`, `messages-service.ts:139`; fix there, not parallel readers.
+- Old address ownership: `menu-current.ts:98`, `panels.ts:158,194–195`, footer:12, requests guide:18, paused link:104; fix in scope together.
+- Closed address paths: sitemap:23, case-mail:23, crawl:50–61, breadcrumbs e2e:214; report to Cursor, untouched.
+- No second new-door screen caller found by the supplied grep. Channel check already exists; callRoute only.
+- Three INC-1946 families already note generic failures; no confirmed reporting bypass, tests first.
+- `docs/features/site-channels.md`: channel_post_objections contradicts schema channel_objections; fix requested documentation.
+- Dynamic guide/permission readers cannot be treated as unused from literal-key grep alone.
+
+## 9. Shared paths with #275
+
+Per the task, file overlap is `en-admin.ts`/`am-admin.ts`: #275 changes one job name and generated door files. This plan changes `en-admin.ts:828` (`admin.operations.jobs.name.cases_prune`). The exact #275 job key/hunk was not available or independently verified; no same-line collision or clean-merge claim. Supervisor supplies that hunk if shared, retaining its other job word and resolving any actual same-key conflict. Amharic is supplied, never authored. Generated door/permission/types/migration files remain untouched. No pull request opened or merged.
