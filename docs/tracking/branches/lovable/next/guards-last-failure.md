@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52073231388
-- Commit: `1bb2c24b514258d2c9c8e6a094f30483181f5c22`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52073832308
+- Commit: `c00cfec41a75dd505c03d57da84710c644631eb3`
 - Attempt: 1
-- Written (UTC): 2026-12-27T07:17:27.621Z
+- Written (UTC): 2026-12-27T07:46:02.988Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -37,7 +37,7 @@ Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sum
 context download: 0 context files found.
   glob: shard-contexts/**/error-context.md
   searched: shard-contexts (unreadable or absent)
-Wrote docs/tracking/e2e-last-failure.md (0/19 source(s) with usable results, 0 context file(s) found).
+Wrote docs/tracking/e2e-last-failure.md (19/20 source(s) with usable results, 0 context file(s) found).
 Verdict class: TESTS (e2e-verdict-class.txt).
 publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/lovable/next/lane-weights.json to ci-evidence.
 ##[group]Run echo "lanes=cancelled"
@@ -65,7 +65,7 @@ publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-87f657f6075c… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-87f657f6075c… (1 read: 52073231388 not green)
   EVIDENCE_REF: lovable/next
 ##[endgroup]
 lanes=cancelled
@@ -74,7 +74,7 @@ lanes=cancelled
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/47dd12c1-89f1-4716-a834-e578e4cfe527' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/424a68a1-1c63-46b4-aed3-edaa618221cf' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
