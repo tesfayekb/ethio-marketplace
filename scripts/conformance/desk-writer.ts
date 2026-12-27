@@ -9,6 +9,7 @@ import {
   guideSources,
 } from "../../src/server/desk/writer-sources";
 import { parseManifest } from "../doors/manifest";
+import { pattern } from "../lib/pattern";
 import { visitTs, walkFiles } from "./kit";
 import { lastDeclarations, sqlCodeOf } from "./migration-reader";
 
@@ -88,7 +89,7 @@ const BAR_SUBJECT = /\bdesk_(?:drafts|writer_levels)\b|\bdesk_writer_bar\b/;
 const BOUNDS =
   /\bLIMIT\s+\d+|\bchar_length\s*\([^()]*\)\s*(?:NOT\s+)?(?:BETWEEN\s+\d+\s+AND\s+\d+|[<>=]+\s*\d+)/gi;
 const numberIn = (code: string, number: string) =>
-  new RegExp(`(?<![\\w.'])${number}(?![\\w'])`).test(code.replace(BOUNDS, " "));
+  pattern`(?<![\\w.'])${number}(?![\\w'])`.test(code.replace(BOUNDS, " "));
 
 /** A bar function without its three numbers, and any other function over the drafts holding one. */
 export function barFindings(bodies: Bodies): string[] {

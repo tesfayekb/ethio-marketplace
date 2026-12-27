@@ -147,7 +147,7 @@ async function noteSources(admin: Admin, country: string | null): Promise<Writer
   const parsed = z.array(Note).safeParse(rows);
   if (!parsed.success) throw new Error("desk_notes: answer out of shape");
   return parsed.data
-    .filter((note) => forMarket(note.country_codes, country))
+    .filter(({ country_codes }) => forMarket(country_codes, country))
     .flatMap((note) => sources("note", note.key, note.body));
 }
 
