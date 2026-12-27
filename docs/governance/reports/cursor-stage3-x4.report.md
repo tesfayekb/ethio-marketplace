@@ -438,6 +438,8 @@ conflict with `dev`) → ruling 2.
 7. Refused commands: the shell hook refused one `python3` heredoc (before stop 2) and, this turn, one command of
    mine that looped over the E2E variables' names by indirect expansion and tested for a file under my home
    directory. Neither was retried; the names were then tested one at a time in the form rule 50 gives.
+   The push judge also refused one command of mine that chained the report's commit to the push, because the
+   report was not yet committed when it judged; the report was committed alone and then pushed.
 8. A slip before stop 2: import lines in three `e2e` files and one glob were edited with `sed -i`, one line with
    `perl -0pi -e`, instead of the file tools.
 9. `git diff --name-only 609ebbace` holds `dev`'s files since ruling 2's merge (section 2).
@@ -457,8 +459,26 @@ first lines, its commit equal to `git rev-parse origin/dev`:
 ```
 
 This pull request's runs before this turn's push: 52073584386 failed in the staging preflight alone, the six
-files not yet applied (the expected red of the migration stop). No run of `CI` started on `bdd11d697` (the
-conflict). The run of this turn's push: to be written here.
+files not yet applied (class (a), the expected red of the migration stop). No run of `CI` started on `bdd11d697`
+(the conflict).
+
+The turn's one push, `da8976f2` (the code of 6f72628 and this report): run 52103318202, no red, no re-run.
+`branches/cursor/stage3-x4/ci-status.md`, its commit equal to the pushed one:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `da8976f2c595991409d23f3ba76e3e0695abb3cd` (short `da8976f`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-27T12:14:03Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52103318202
+```
+
+`gh pr checks 275`: every check `pass` (`CodeQL`, `Analyze` in three languages, `Semgrep`, the build and guard
+jobs, `Component tests`, the first-paint budget, `E2E`), but two that are `skipping` by design: `Promote to main`
+and `Lovable branch guard (DEC-413)`. All twenty browser lanes ran: `3803` passed, `0` failed, `0` flaky, `508`
+skipped. The repeat lane: `directly changed: 3 of 3 repeated`, `450` passed, `0` failed; what its time cap left
+out is named in `local-backend-proof.md`.
 
 ## 12. Limits
 
@@ -466,11 +486,20 @@ conflict). The run of this turn's push: to be written here.
 - No real model was called: every test uses a stand-in or a faked provider. The quality of a model's answers is
   judged by people at the level `draft`.
 - The minute job and the daily job were not dispatched in a browser test.
-- actionlint did not run here (no pinned build for arm64); CI judges the changed workflow. gitleaks likewise.
+- actionlint and gitleaks did not run here (no pinned build for arm64); CI ran both and passed.
 - The changed reporter workflow runs from the default branch, so this pull request's runs do not exercise it.
-- Page sizes: `bun run checks` passed the first-download check with `0 NEAR`; the chunk-by-chunk growth is read
-  from CI (section 11). What this lane adds to a page: one admin-layer string and the ten lines of
-  `door-permissions.generated.ts`.
+- Page sizes, CI against CI: job 161026311146 (PR #274's merge, `dev`'s tree; `dev`'s own run skipped the job)
+  and job 161109366162 (this branch merged into `dev`). The entry is unchanged (JS 220.8 of 222 KiB, CSS 22.5 of
+  24) and no ceiling moved. Of the pages, 11 admin pages read 0.1 KiB more and 11 others 0.1 KiB less; none moved
+  further. More: `/admin/audit`, `errors`, `errors_/$group`, `images`, `inbox_/conversations`,
+  `inbox_/decisions`, `legal_/$versionId`, `roles`, `safety-stop`, `safety_/languages`, `safety_/log`. Less:
+  `/$name`, `account_/legal`, `account_/messages`, `account_/requests`, `auth`, `auth_/callback`, `dev/style`,
+  `l/$slug`, `my-listings_/messages`, `post`, `why-refused`.
+- The named cause, by chunk (read from a local build; CI prints no chunks for a page): `use-may-call-*` carries
+  the door map's ten new lines, `en-admin-*` and `am-admin-*` the one new string, `admin.operations-*` the job's
+  name. The admin layout's chunk (`admin-*`) imports `use-may-call-*`, so every admin page draws the door map; that
+  this is the whole of each 0.1 is an inference (the two builds were not compared chunk by chunk). The pages that
+  read less have no source change in this lane; their cause was not measured.
 - Scratch under `/tmp/ethio-scratch/cursor-stage3-x4/` is the operator's to remove.
 
 ## 13. Findings
