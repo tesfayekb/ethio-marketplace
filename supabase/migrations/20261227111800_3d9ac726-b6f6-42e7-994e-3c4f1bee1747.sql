@@ -225,6 +225,7 @@ DECLARE
   v_code   character(2) := 'XZ';
   v_p      uuid := gen_random_uuid();
   v_o      uuid := gen_random_uuid();
+  v_r      uuid := gen_random_uuid();
   v_lang   text;
   v_s      text;
   v_cases  uuid[] := ARRAY[]::uuid[];
@@ -263,20 +264,23 @@ BEGIN
     IF v_lang IS NULL THEN RAISE EXCEPTION 'cursor-stage3-x4 file 4 proof: no base language on the site'; END IF;
     INSERT INTO auth.users (id, email, raw_user_meta_data, aud, role, created_at, updated_at)
     SELECT u, v_tag || '-' || substr(u::text, 1, 8) || '@example.invalid', '{}'::jsonb, 'authenticated', 'authenticated', now(), now()
-      FROM unnest(ARRAY[v_p, v_o]) u;
+      FROM unnest(ARRAY[v_p, v_o, v_r]) u;
     INSERT INTO public.countries (code, name_en, is_active) VALUES (v_code, v_tag, true);
     INSERT INTO public.markets (country_code, status) VALUES (v_code, 'open') ON CONFLICT DO NOTHING;
     INSERT INTO public.ai_feature_markets (feature, country_code, enabled) VALUES ('desk_assistant', v_code, true);
-    INSERT INTO public.rate_overrides (user_id, action, max_count) VALUES (v_o, 'staff_config', 1000) ON CONFLICT DO NOTHING;
+    INSERT INTO public.rate_overrides (user_id, action, max_count)
+    SELECT u, 'staff_config', 1000 FROM unnest(ARRAY[v_o, v_r]) u ON CONFLICT DO NOTHING;
     INSERT INTO auth.mfa_factors (id, user_id, friendly_name, factor_type, status, created_at, updated_at)
-    VALUES (gen_random_uuid(), v_o, v_tag, 'totp', 'verified', now(), now());
-    INSERT INTO auth.sessions (id, user_id, created_at, updated_at, aal) VALUES (v_o, v_o, now(), now(), 'aal2');
-    INSERT INTO auth.mfa_amr_claims (id, session_id, created_at, updated_at, authentication_method) VALUES (gen_random_uuid(), v_o, now(), now(), 'totp');
+    SELECT gen_random_uuid(), u, v_tag || '-' || substr(u::text, 1, 8), 'totp', 'verified', now(), now() FROM unnest(ARRAY[v_o, v_r]) u;
+    INSERT INTO auth.sessions (id, user_id, created_at, updated_at, aal) SELECT u, u, now(), now(), 'aal2' FROM unnest(ARRAY[v_o, v_r]) u;
+    INSERT INTO auth.mfa_amr_claims (id, session_id, created_at, updated_at, authentication_method)
+    SELECT gen_random_uuid(), u, now(), now(), 'totp' FROM unnest(ARRAY[v_o, v_r]) u;
     INSERT INTO public.roles (name, description) VALUES (v_tag || '-desk', v_tag);
     INSERT INTO public.role_permissions (role_id, permission_id)
     SELECT o.id, p.id FROM public.roles o, public.permissions p JOIN public.resources r ON r.id = p.resource_id
      WHERE o.name = v_tag || '-desk' AND r.name = 'support' AND p.action = 'answers';
     INSERT INTO public.user_roles (user_id, role_id, scope_type, scope_country) SELECT v_o, o.id, 'global', NULL FROM public.roles o WHERE o.name = v_tag || '-desk';
+    INSERT INTO public.user_roles (user_id, role_id, scope_type, scope_country) SELECT v_r, o.id, 'country', v_code FROM public.roles o WHERE o.name = v_tag || '-desk';
     -- eight requests of one letter each, sorted: one older than the level, one a person took, one of two letters, one not
     -- help, one in a language the site lacks
     FOR v_row IN SELECT * FROM (VALUES ('off', 'help', 'new', v_lang), ('one', 'help', 'new', v_lang), ('taken', 'help', 'assigned', v_lang),
@@ -376,8 +380,11 @@ BEGIN
     v_got := v_got || ' ' || (public.admin_desk_trials_add(jsonb_build_array(jsonb_build_object('question', 'q', 'language', 'zz', 'country', v_code))) ->> 'message');
     v_got := v_got || ' ' || (public.admin_desk_trials_add(jsonb_build_array(jsonb_build_object('question', 'q', 'language', v_lang, 'country', 'X1'))) ->> 'message');
     v_got := v_got || ' ' || (public.admin_desk_trials_add(jsonb_build_array(jsonb_build_object('question', 'q', 'language', v_lang))) ->> 'message');
+    -- a holder of one country alone is refused: trials are every market's to add
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_r::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_r::text)::text, true);
+    v_got := v_got || ' ' || split_part(public.admin_desk_trials_add('[]'::jsonb) ->> 'message', ':', 1);
     PERFORM set_config('request.jwt.claims', '{}', true);
-    IF v_got IS DISTINCT FROM 'permissionDenied badValue:questions badValue:question badValue:language badValue:country badValue:questions' THEN
+    IF v_got IS DISTINCT FROM 'permissionDenied badValue:questions badValue:question badValue:language badValue:country badValue:questions permissionDenied' THEN
       RAISE EXCEPTION 'cursor-stage3-x4 file 4 proof (g): the trials answered %', v_got;
     END IF;
     RAISE EXCEPTION 'cursor-stage3-x4-file-4-proof-ok';
