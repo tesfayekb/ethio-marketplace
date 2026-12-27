@@ -70,9 +70,7 @@ export function LevelEditor({
       <AlertDialogContent data-testid="inbox-writer-editor" bands size="narrow">
         <PanelHeader>
           <AlertDialogTitle>{t("admin.inbox.drafts.level.title")}</AlertDialogTitle>
-          <AlertDialogDescription>
-            {t("admin.inbox.drafts.levels.guide.what")}
-          </AlertDialogDescription>
+          <AlertDialogDescription>{t("admin.section.inboxDrafts.body")}</AlertDialogDescription>
         </PanelHeader>
         <PanelBody>
           <div className="min-w-0 space-y-3">
