@@ -1,6 +1,6 @@
 # Stage 3, Cursor's task x3 — report
-Base: 42fa03d27 · Final commit: 93b49f2 · Brief: docs/governance/briefs/cursor-stage3-x3.md (sha256 b5e7b0d49666ba8b4ad7cf9aef8857cd28814e1361232d0b30f45b38c4e65f31)
-Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 93b49f2 · tree 60d2e4de26fa609f0580e1af7ec35dc995dbf341
+Base: 42fa03d27 · Final commit: 2cbbddd · Brief: docs/governance/briefs/cursor-stage3-x3.md (sha256 b5e7b0d49666ba8b4ad7cf9aef8857cd28814e1361232d0b30f45b38c4e65f31)
+Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 2cbbddd · tree b30504da91815a3846c215182e3511fc70974a3c
 
 The MINOR is the migration files over about 25 KB, accepted at the stop and landed. Ruling 1: `docs/governance/briefs/cursor-stage3-x3-ruling-1.md` (sha256
 1a5e76d5d34771477121b9ffc208d1be61e9bdd7e5bd179e9403356da3d7fd23).
@@ -19,12 +19,14 @@ The MINOR is the migration files over about 25 KB, accepted at the stop and land
   feature guides.
 - STEP 6: done. The browser tests are written, and the owed run passed once file 15 was applied (section 5).
 - STEP 7: done.
-- STEP 8: this report, the pull request marked ready, one push. CI in section 11.
+- STEP 8: this report, the pull request marked ready, the final push. Its CodeQL check was red on two specs:
+  stop 2 (`docs/governance/reports/cursor-stage3-x3.stop-2.md`); the operator ordered the fix, and one fix push
+  carries it. CI in section 11.
 
 ## 2. Files changed
 
 The lane was cut from dev 6c0919ef4, as "THE BASE" of the brief orders. `git diff --name-only 6c0919ef4 HEAD`, the
-lane's own 135 files (against 42fa03d27 the list also holds the files of #269 and #270: 201 names, 13 of them shared):
+lane's own 136 files (against 42fa03d27 the list also holds the files of #269 and #270: 202 names, 13 of them shared):
 
 ```
 docs/features/conversations.md
@@ -36,6 +38,7 @@ docs/governance/briefs/cursor-stage3-x3-ruling-1.md
 docs/governance/briefs/cursor-stage3-x3.md
 docs/governance/reports/cursor-stage3-x3.report.md
 docs/governance/reports/cursor-stage3-x3.stop-1.md
+docs/governance/reports/cursor-stage3-x3.stop-2.md
 e2e/help-page.spec.ts
 e2e/helpers/pool-reset-map.ts
 e2e/messages-seller-tools.spec.ts
@@ -309,6 +312,15 @@ bun run e2e:local -- e2e/telegram-link.spec.ts e2e/telegram-deny.spec.ts e2e/sit
 
 None of the 27 ids is tagged `@webkit`. Two earlier starts stopped at the preflight before any test (`STAGING BEHIND`).
 
+After stop 2's fix (the two Telegram specs draw a chat number with `randomInt`), on tree b30504da: typecheck and lint
+clean, prettier clean on both, the laws 232 files, 1349 passed, 1 skipped; TGL-1, TGL-3, TGD-1 and TGD-2 in both
+projects, 0 retries, `8 passed (27.0s)`, `[ssr-error]` 0; the whole `bun run checks` on that tree:
+
+```
+checks (fast): 29 PASS · 0 FAIL · 1149s — laws-first, scope, lovable-guard-ran, red-law, build-and-check, component-tests, changed-tests, secrets-scan, migration-lint, i18n-usage-map, string-scan, import-gate, listing-write-seam, browse-path-guard, marketplace-weight, dependency-audit, e2e-preflight, e2e, promote; slow steps follow (build, budget, semgrep)
+checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1255s
+```
+
 J-audit of the new specs: scratch rows with random `e2e` names and pool persons (J1); each removed in `afterEach`, no
 real reference row edited (J3); database truth read through the service client (J4); no bare `.first()`, no
 `waitForTimeout`, no `test.only` (J5).
@@ -418,6 +430,17 @@ This pull request's runs:
 - 52008856373 on ed4929556 (the early push): the staging preflight alone, `STAGING BEHIND: apply
   20261227111400_f547b960-5a2e-4bd3-a196-3d0aeb45cfdf.sql`; 17 jobs passed, 3 skipped. Class: expected (ruling, STOP
   REDS). No code change.
+- 52027480390 on ed4929556 (started by marking the pull request ready): cancelled by the next push, no verdict.
+- 52027489836 on 71b9622de (the final push): success, 0 flaky; the promote job and the Lovable branch guard skipped by
+  design. The first-download job passed, no page over its line; the four staff pages of departure 12 as CI measured
+  them: /admin/attributes 350.2/351, /admin/audit 325.2/326, /admin/errors 269.2/270, /admin/safety_/policy
+  333.2/334 KiB.
+- The check `CodeQL` on 71b9622de: red, 2 high alerts (a modulo on a secure random draw) at
+  `e2e/telegram-deny.spec.ts:19` and `e2e/telegram-link.spec.ts:23`. Class: this task's defect, in test code. STOP
+  (stop 2), then the operator's order.
+- 52030596126 on 11682ff64 (the stop report alone): success.
+- The fix push: 2cbbddd and this report. Its CI and CodeQL verdicts are not known as this is written; the pull
+  request's check list and the comment on it carry them.
 
 ## 12. Limits
 
@@ -425,6 +448,7 @@ This pull request's runs:
   operator sets the two secrets; a whole account's erasure is the "Your data" lane's.
 - On ethio-staging this agent caused only the browser tests' own scratch rows; the mark's read-back is the operator's.
 - Every spec in full is CI's (DEC-374).
+- `bun run checks` does not run CodeQL; the alerts of stop 2 could first be seen on the pull request.
 - The shell hook refused commands, none tried another way: at the stop, one with `git -C` and a python heredoc; earlier
   in this chat, a `bun -e` import check, a test command that named an env file, a python program on stdin and a test
   for that file's existence.
