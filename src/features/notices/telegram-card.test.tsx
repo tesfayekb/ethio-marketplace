@@ -207,11 +207,10 @@ describe.each(PAGES)(
       service.startTelegramLink.mockRejectedValueOnce(readFailed("rateLimited", 429));
       fireEvent.click(connect);
       await waitFor(() =>
-        expect(screen.getByTestId("telegram-refused")).not.toHaveTextContent(
-          "Telegram notices are not open yet.",
+        expect(screen.getByTestId("telegram-refused")).toHaveTextContent(
+          "Too many tries in a short time. Try again in a little while.",
         ),
       );
-      expect(screen.getByTestId("telegram-refused").textContent).not.toBe("");
       await waitFor(() => expect(connect).toBeEnabled());
 
       service.startTelegramLink.mockRejectedValueOnce(new TypeError("Failed to fetch"));
