@@ -83,6 +83,8 @@ function list() {
       name: "Price",
       currencies: [{ value: "ETB", label: "ETB" }],
       currencyName: "Currency",
+      allCurrencies: "All currencies",
+      chooseCurrency: "Choose a currency to filter by price.",
       kept: false,
       value: { min: "1", max: "9", currency: "ETB", period: "month" },
       onChange: writes.price,
@@ -120,7 +122,7 @@ describe("a sheet's draft of a list's filters (L5A1)", () => {
     });
   });
 
-  it("FDRF-2 Reset empties every filter in the draft; a price keeps its currency and drops its period", () => {
+  it("FDRF-2 Reset empties every filter in the draft; a price goes back to every currency", () => {
     const { filters } = list();
     const hook = renderHook(() => useFilterDraft(filters));
     act(() => hook.result.current.reset());
@@ -130,7 +132,7 @@ describe("a sheet's draft of a list's filters (L5A1)", () => {
       words: "",
       made: { from: "", to: "" },
       area: { min: "", max: "" },
-      price: { min: "", max: "", currency: "ETB" },
+      price: { min: "", max: "", currency: "" },
     });
     // A draft filter's own clear empties only itself.
     act(() => {

@@ -87,10 +87,12 @@ function findTestFilters(
         { value: "USD", label: "USD" },
       ],
       currencyName: "Currency",
+      allCurrencies: "All currencies",
+      chooseCurrency: "Choose a currency to filter by price.",
       kept: false,
       value: values.price,
       onChange: writes.price,
-      clear: () => writes.price({ min: "", max: "", currency: values.price.currency }),
+      clear: () => writes.price({ min: "", max: "", currency: "" }),
       changed,
     },
     photos: {
@@ -175,7 +177,7 @@ describe("FilterSheet (L5A1)", () => {
     const sheet = openSheet();
     expect(sheet).toHaveAccessibleDescription("Choose what the list shows.");
     const order = Array.from(sheet.querySelectorAll("label"), (label) => label.textContent);
-    expect(order).toEqual(["Fuel", "Area", "Price", "Currency", "With photos only"]);
+    expect(order).toEqual(["Fuel", "Area", "Currency", "Price", "With photos only"]);
     expect(within(sheet).getByRole("switch", { name: "With photos only" })).not.toBeChecked();
     expect(within(sheet).getByRole("textbox", { name: "Area: lowest" })).toHaveValue("40");
     expect(show()).toHaveTextContent("Show 12 listings");
@@ -201,21 +203,21 @@ describe("FilterSheet (L5A1)", () => {
     expect(writes).not.toHaveBeenCalled();
   });
 
-  it("FSHT-3 Reset filters empties the draft, keeps the price's currency and leaves the sheet open", () => {
+  it("FSHT-3 Reset filters empties the draft, the price's currency with it, and leaves the sheet open", () => {
     const onShow = vi.fn();
     render(<Harness onShow={onShow} />);
     const sheet = openSheet();
     type(within(sheet).getByRole("textbox", { name: "Price: highest" }), "500");
     fireEvent.click(within(sheet).getByRole("button", { name: "Reset filters" }));
     expect(within(sheet).getByRole("textbox", { name: "Area: lowest" })).toHaveValue("");
-    expect(within(sheet).getByRole("textbox", { name: "Price: highest" })).toHaveValue("");
-    expect(screen.getByTestId("price-unit")).toHaveTextContent("USD");
+    expect(within(sheet).queryByRole("textbox", { name: "Price: highest" })).toBeNull();
+    expect(within(sheet).getByTestId("price-currency")).toHaveTextContent("All currencies");
     expect(screen.getByRole("dialog", { name: "Filters" })).toBeInTheDocument();
     fireEvent.click(show());
     expect(onShow).toHaveBeenCalledWith({
       fuel: [],
       area: { min: "", max: "" },
-      price: { min: "", max: "", currency: "USD" },
+      price: { min: "", max: "", currency: "" },
       photos: false,
     });
   });
@@ -348,8 +350,8 @@ describe("FilterSheet (L5A1)", () => {
     expect(names.map((label) => label.textContent)).toEqual([
       "Fuel",
       "Area",
-      "Price",
       "Currency",
+      "Price",
       "With photos only",
     ]);
     for (const label of names) {

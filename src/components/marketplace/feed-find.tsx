@@ -13,20 +13,12 @@ import {
   withoutLastFilter,
   type FindAddress,
 } from "@/features/feed/find-address";
-import {
-  ratedCurrencies,
-  ratesState,
-  readFindFilters,
-  readRates,
-  useFindCount,
-  type FindFilters,
-  type Rates,
-} from "@/features/feed/find-reads";
+import { readFindFilters, useFindCount, type FindFilters } from "@/features/feed/find-reads";
 import { findOfDraft, findRows, type FindRowsInput } from "@/features/feed/find-rows";
 import { findQuery, type FindSpec } from "@/features/feed/find-spec";
 import { useI18n, type MessageKey } from "@/i18n";
+import { useCurrencyName } from "@/i18n/language-name";
 import { ownValue } from "@/lib/own-key";
-import { refusalCode } from "@/lib/refusal";
 
 import { AreaLine } from "./area-line";
 import { FindParts, type FindSheet } from "./find-parts";
@@ -99,14 +91,14 @@ function useFindChange(address: FindAddress): (next: FindSpec) => void {
 
 /**
  * L5A2 — THE FIND BAR'S ON-DEMAND PART on a list page (ruling 3): everything of the bar but its
- * two buttons. The find from the address (find-address.ts), the category's filters, the count
- * and the rates through the feed's readers (find-reads.ts), the rows through find-rows.ts with
- * the viewing market's currency first; FindParts draws the chips, the results line and the two
- * sheets, then come this part's notices, the area line (for a find in the address) and what a
+ * two buttons. The find from the address (find-address.ts), the category's filters and the count
+ * through the feed's readers (find-reads.ts), the rows through find-rows.ts, where every currency
+ * is the start and the viewing market's is the first to choose (DEC-944); FindParts draws the
+ * chips, the results line and the two sheets, then come this part's notices, the area line (for a find in the address) and what a
  * find's list says when it is not its cards. Show, a chip, the sort and Clear all write the
  * address; Back and reload restore from it alone.
  *
- * WHEN IT READS: the filters and the rates at a person's first approach to a button (pointer,
+ * WHEN IT READS: the filters at a person's first approach to a button (pointer,
  * focus or press) or when the address already holds a filter or a price (their chips need the
  * names); the count while the filter sheet is open (for its draft) and for an address that
  * narrows the list (the results line). An address that holds only an order or Only here reads
@@ -127,6 +119,7 @@ export function FeedFind({
   approached,
 }: FeedFindProps) {
   const { t, tv, language } = useI18n();
+  const currencyName = useCurrencyName();
   const { marketCurrency } = useShell();
   const { find, dropped, rewrite } = address;
   const change = useFindChange(address);
@@ -142,22 +135,20 @@ export function FeedFind({
 
   const wanted = approached || find.filters.length > 0 || find.price !== undefined;
   const [panel, setPanel] = useState<{ of: string | null; answer: FindFilters } | null>(null);
-  const [rates, setRates] = useState<Rates | null>(null);
   const [readFailure, setReadFailure] = useState<unknown>(null);
   const [again, setAgain] = useState(0);
   useEffect(() => {
     if (!wanted) return;
     let left = false;
     setReadFailure(null);
-    const failed = (failure: unknown) => {
-      if (!left) setReadFailure(failure);
-    };
-    readFindFilters(categoryId).then((answer) => {
-      if (!left) setPanel({ of: categoryId, answer });
-    }, failed);
-    readRates().then((answer) => {
-      if (!left) setRates(answer);
-    }, failed);
+    readFindFilters(categoryId).then(
+      (answer) => {
+        if (!left) setPanel({ of: categoryId, answer });
+      },
+      (failure: unknown) => {
+        if (!left) setReadFailure(failure);
+      },
+    );
     return () => {
       left = true;
     };
@@ -165,21 +156,17 @@ export function FeedFind({
   // Another category's panel is never drawn for this one.
   const answer = panel !== null && panel.of === categoryId ? panel.answer : NO_PANEL;
 
-  // The viewing market's currency first, then the rates' own, each once.
-  const currencies = [
-    ...new Set([
-      ...(marketCurrency === null ? [] : [marketCurrency]),
-      ...(rates === null ? [] : ratedCurrencies(rates)),
-    ]),
-  ];
   const drawn: FindRowsInput = {
     panel: answer,
     find,
     language,
-    currencies,
+    marketCurrency,
     labels: {
       price: t("find.price"),
       currency: t("find.currency"),
+      allCurrencies: t("find.currency.all"),
+      chooseCurrency: t("find.price.choose"),
+      currencyText: currencyName,
       period: t("find.period"),
       photos: t("find.photosOnly"),
       here: place === null ? null : tv("find.area.onlyHereRow", { place }),
@@ -212,7 +199,6 @@ export function FeedFind({
     find: searched?.relaxed === true ? { ...counted, q: searched.usedQuery } : counted,
   });
 
-  const ownOnly = find.price !== undefined && rates !== null && ratesState(rates) !== "fresh";
   return (
     <>
       <FindParts
@@ -249,11 +235,6 @@ export function FeedFind({
           />
         </div>
       ) : null}
-      {ownOnly ? (
-        <p data-testid="find-own-only" className="mt-2 text-sm text-muted-foreground">
-          {t("find.price.ownOnly")}
-        </p>
-      ) : null}
       {saidDropped ? (
         <p role="status" data-testid="find-dropped" className="mt-2 text-sm text-muted-foreground">
           {t("find.dropped")}
@@ -287,9 +268,7 @@ export function FeedFind({
  *  - nothing matches in the chosen place: the sentence and three actions — Fewer filters, Clear
  *    all, Change area; the wider areas' rows the feed drew (if any) follow;
  *  - the list failed: Clear filters, above the feed's own notice with Retry (its words for too
- *    many requests are the one failure notice's);
- *  - no rate for the price's currency: the sentence, the market's currency offered, Clear
- *    filters; the feed draws no notice of its own for it.
+ *    many requests are the one failure notice's).
  * L5B — a search that finds nothing names its words, and says what else to try.
  * For a list that asks nothing of the buyer's own (`asks`) it draws nothing.
  */
@@ -301,7 +280,6 @@ export function FindStates({
   noneHere,
 }: Pick<FeedFindProps, "address" | "place" | "failure" | "isLoading" | "noneHere">) {
   const { t, tv } = useI18n();
-  const { marketCurrency } = useShell();
   const { find, show } = address;
   if (!asks(find)) return null;
   const filtered = narrows(find);
@@ -317,31 +295,7 @@ export function FindStates({
       {t("find.clear")}
     </Button>
   );
-  const price = find.price;
   if (failure !== null && failure !== undefined && failure !== false) {
-    if (refusalCode(failure) === "noRate" && price !== undefined) {
-      const offer = marketCurrency !== null && marketCurrency !== price.currency;
-      return (
-        <div role="alert" data-testid="find-no-rate" className="mt-4 flex min-w-0 flex-col gap-3">
-          <p className="min-w-0 text-sm text-foreground">
-            {tv("find.price.noRate", { currency: price.currency })}
-          </p>
-          <div className="flex min-w-0 flex-wrap gap-2">
-            {offer ? (
-              <Button
-                type="button"
-                className={ACTION}
-                data-testid="find-use-market"
-                onClick={() => show({ ...find, price: { ...price, currency: marketCurrency } })}
-              >
-                {tv("find.price.useMarket", { currency: marketCurrency })}
-              </Button>
-            ) : null}
-            {clear}
-          </div>
-        </div>
-      );
-    }
     return filtered ? <div className="mt-4 flex min-w-0 flex-wrap gap-2">{clear}</div> : null;
   }
   if (isLoading || !noneHere) return null;

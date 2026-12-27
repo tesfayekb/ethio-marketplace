@@ -28,8 +28,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261227120100') THEN
     RAISE EXCEPTION 'L5H: the migration marked 20261227120100 (94a6e3d7) must be applied first';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261227130000') THEN
-    RAISE EXCEPTION 'L5H: this file is already applied (mark 20261227130000)';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261227150000') THEN
+    RAISE EXCEPTION 'L5H: this file is already applied (mark 20261227150000)';
   END IF;
   FOR i IN 1..array_length(v_cases, 1) LOOP
     IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = v_cases[i][1]::regprocedure) IS DISTINCT FROM v_cases[i][2] THEN
@@ -483,4 +483,4 @@ EXCEPTION WHEN raise_exception THEN
   END IF;
 END $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20261227130000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261227150000') ON CONFLICT DO NOTHING;

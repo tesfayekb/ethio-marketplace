@@ -111,13 +111,15 @@ const DECLARE: {
     }),
   },
   price: {
-    empty: { min: "", max: "", currency: "ETB" },
+    empty: { min: "", max: "", currency: "" },
     chosen: { min: "", max: "500", currency: "ETB" },
     declare: (held) => ({
       ...base("price"),
       kind: "price",
       currencies: [{ value: "ETB", label: "ETB" }],
       currencyName: "Currency",
+      allCurrencies: "All currencies",
+      chooseCurrency: "Choose a currency to filter by price.",
       kept: false,
       value: held.value as { min: string; max: string; currency: string },
       onChange: held.set,

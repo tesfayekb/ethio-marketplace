@@ -77,7 +77,10 @@ export interface TableRangeValue {
   min: string;
   max: string;
 }
-/** L5A1 — a price's range with its currency (data) and, when the list offers one, its period. */
+/**
+ * L5A1 — a price's range with its currency (data) and, when the list offers one, its period. A
+ * currency of "" is every currency, and then no amount is asked (DEC-944).
+ */
 export interface TablePriceValue extends TableRangeValue {
   currency: string;
   period?: string;
@@ -102,9 +105,13 @@ export interface TablePriceFilter extends FilterBase {
   kind: "price";
   value: TablePriceValue;
   onChange: (value: TablePriceValue) => void;
-  /** The currencies offered; the first is the default. */
+  /** The currencies offered, in the order they are drawn; none chosen is every currency (DEC-944). */
   currencies: readonly TableFilterOption[];
   currencyName: string;
+  /** What the currency list says while none is chosen, and its first choice. */
+  allCurrencies: string;
+  /** What stands in the amounts' place until a currency is chosen. */
+  chooseCurrency: string;
   periods?: readonly TableFilterOption[];
   periodName?: string;
   kept: false;
@@ -256,7 +263,7 @@ export function useTableFilters(
           filter.onChange(next);
           changed();
         },
-        clear: () => filter.onChange(emptyPrice(filter.value)),
+        clear: () => filter.onChange(EMPTY_PRICE),
         changed,
       };
     if (filter.kind !== "dates") {
@@ -303,14 +310,8 @@ export function useTableFilters(
   };
 }
 
-/** Clear all empties a price's two boxes and keeps its currency (ruling 1, decision 5). */
-export function emptyPrice(value: TablePriceValue): TablePriceValue {
-  return { min: "", max: "", currency: value.currency };
-}
-/** The currency a price row shows: the chosen one, or the first offered (the default). */
-export function priceCurrency(filter: Pick<TablePriceFilter, "value" | "currencies">): string {
-  return filter.value.currency !== "" ? filter.value.currency : (filter.currencies[0]?.value ?? "");
-}
+/** A price that asks nothing: every currency, no amount, no period (DEC-944). */
+export const EMPTY_PRICE: TablePriceValue = Object.freeze({ min: "", max: "", currency: "" });
 
 export type RangeReading =
   | { fault: "none"; min?: number; max?: number }
@@ -439,13 +440,18 @@ export function tableFilterChips(filters: readonly TableFilter[], words: FilterC
       ];
     }
     if (filter.kind === "price") {
+      const { currency } = filter.value;
       const read = readRange(filter.value);
-      if (read.fault !== "none" || (read.min === undefined && read.max === undefined)) return [];
+      if (currency === "" || read.fault !== "none") return [];
       return [
         {
           key: filter.chipKey,
-          label: words.price(filter.name, read.min, read.max, priceCurrency(filter)),
-          onRemove: () => filter.onChange(emptyPrice(filter.value)),
+          // A currency alone is named as its choice is in the list, as a select's chip is.
+          label:
+            read.min === undefined && read.max === undefined
+              ? (filter.currencies.find((option) => option.value === currency)?.label ?? currency)
+              : words.price(filter.name, read.min, read.max, currency),
+          onRemove: () => filter.onChange(EMPTY_PRICE),
         },
       ];
     }

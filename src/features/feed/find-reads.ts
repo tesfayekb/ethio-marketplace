@@ -218,8 +218,3 @@ export function ratesState(rates: Rates, now: number = Date.now()): "fresh" | "s
 export function rateOf(rates: Rates, currency: string): number | null {
   return ownValue<number>(rates.rates, currency) ?? null;
 }
-
-/** The currencies the rates hold, in code order. */
-export function ratedCurrencies(rates: Rates): string[] {
-  return Object.keys(rates.rates).sort();
-}

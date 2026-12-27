@@ -353,7 +353,7 @@ it("FP-U49 the first read waits for the account's kept dates and never sends emp
 describe("the page's own number filters (L5A1)", () => {
   function useNumbers(firstPage: () => void) {
     const [range, setRange] = useState<TableRangeValue>({ min: "", max: "" });
-    const [price, setPrice] = useState<TablePriceValue>({ min: "", max: "", currency: "USD" });
+    const [price, setPrice] = useState<TablePriceValue>({ min: "", max: "", currency: "" });
     return useTableFilters(
       "numbers",
       [
@@ -377,6 +377,8 @@ describe("the page's own number filters (L5A1)", () => {
             { value: "USD", label: "USD" },
           ],
           currencyName: "Currency",
+          allCurrencies: "All currencies",
+          chooseCurrency: "Choose a currency to filter by price.",
           kept: false,
           value: price,
           onChange: setPrice,
@@ -427,7 +429,7 @@ describe("the page's own number filters (L5A1)", () => {
     expect(range(hook.result.current.filters).value).toEqual({ min: "", max: "" });
   });
 
-  it("FPRC-6 Clear all empties a price's two boxes, keeps its currency and says the first page once", () => {
+  it("FPRC-6 Clear all empties a price, its currency with it, and says the first page once", () => {
     const firstPage = vi.fn();
     const hook = renderHook(() => useNumbers(firstPage));
     act(() => range(hook.result.current.filters).onChange({ min: "1", max: "2" }));
@@ -447,15 +449,18 @@ describe("the page's own number filters (L5A1)", () => {
     act(() => clearTableFilters(hook.result.current.filters));
     expect(firstPage).toHaveBeenCalledTimes(1);
     expect(range(hook.result.current.filters).value).toEqual({ min: "", max: "" });
-    expect(price(hook.result.current.filters).value).toEqual({ min: "", max: "", currency: "USD" });
+    expect(price(hook.result.current.filters).value).toEqual({ min: "", max: "", currency: "" });
     expect(tableFilterChips(hook.result.current.filters)).toEqual([]);
   });
 
-  it("FPRC-7 a price with no currency chosen names the first offered in its chip", () => {
+  it("FPRC-7 a currency alone is a chip named as the list names it; every currency is no chip, whatever stands in the boxes", () => {
     const hook = renderHook(() => useNumbers(() => {}));
+    const labels = () => tableFilterChips(hook.result.current.filters).map((chip) => chip.label);
+    act(() => price(hook.result.current.filters).onChange({ min: "", max: "", currency: "USD" }));
+    expect(labels()).toEqual(["USD"]);
+    act(() => tableFilterChips(hook.result.current.filters)[0]?.onRemove());
+    expect(price(hook.result.current.filters).value).toEqual({ min: "", max: "", currency: "" });
     act(() => price(hook.result.current.filters).onChange({ min: "5", max: "", currency: "" }));
-    expect(tableFilterChips(hook.result.current.filters).map((chip) => chip.label)).toEqual([
-      "Price|5||ETB",
-    ]);
+    expect(labels()).toEqual([]);
   });
 });
