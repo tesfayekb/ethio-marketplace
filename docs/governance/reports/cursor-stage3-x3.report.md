@@ -1,6 +1,6 @@
 # Stage 3, Cursor's task x3 — report
-Base: 42fa03d27 · Final commit: 2cbbddd · Brief: docs/governance/briefs/cursor-stage3-x3.md (sha256 b5e7b0d49666ba8b4ad7cf9aef8857cd28814e1361232d0b30f45b38c4e65f31)
-Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 2cbbddd · tree b30504da91815a3846c215182e3511fc70974a3c
+Base: 42fa03d27 · Final commit: 71bdb24 · Brief: docs/governance/briefs/cursor-stage3-x3.md (sha256 b5e7b0d49666ba8b4ad7cf9aef8857cd28814e1361232d0b30f45b38c4e65f31)
+Review: READY · 0 BLOCKER · 1 MAJOR · 1 MINOR · on 71bdb24 · tree 44e56e711ec2da1a905508d8c5e7217255af72bd
 
 The MINOR is the migration files over about 25 KB, accepted at the stop and landed. Ruling 1: `docs/governance/briefs/cursor-stage3-x3-ruling-1.md` (sha256
 1a5e76d5d34771477121b9ffc208d1be61e9bdd7e5bd179e9403356da3d7fd23).
@@ -20,13 +20,14 @@ The MINOR is the migration files over about 25 KB, accepted at the stop and land
 - STEP 6: done. The browser tests are written, and the owed run passed once file 15 was applied (section 5).
 - STEP 7: done.
 - STEP 8: this report, the pull request marked ready, the final push. Its CodeQL check was red on two specs:
-  stop 2 (`docs/governance/reports/cursor-stage3-x3.stop-2.md`); the operator ordered the fix, and one fix push
-  carries it. CI in section 11.
+  stop 2 (`docs/governance/reports/cursor-stage3-x3.stop-2.md`); the operator ordered the fix. That fix push was red
+  in the repeat lane on SIB-3: stop 3 (`docs/governance/reports/cursor-stage3-x3.stop-3.md`); the operator ordered its
+  fix and allowed one more push. CI in section 11.
 
 ## 2. Files changed
 
 The lane was cut from dev 6c0919ef4, as "THE BASE" of the brief orders. `git diff --name-only 6c0919ef4 HEAD`, the
-lane's own 136 files (against 42fa03d27 the list also holds the files of #269 and #270: 202 names, 13 of them shared):
+lane's own 137 files (against 42fa03d27 the list also holds the files of #269 and #270: 203 names, 13 of them shared):
 
 ```
 docs/features/conversations.md
@@ -39,6 +40,7 @@ docs/governance/briefs/cursor-stage3-x3.md
 docs/governance/reports/cursor-stage3-x3.report.md
 docs/governance/reports/cursor-stage3-x3.stop-1.md
 docs/governance/reports/cursor-stage3-x3.stop-2.md
+docs/governance/reports/cursor-stage3-x3.stop-3.md
 e2e/help-page.spec.ts
 e2e/helpers/pool-reset-map.ts
 e2e/messages-seller-tools.spec.ts
@@ -321,6 +323,21 @@ checks (fast): 29 PASS · 0 FAIL · 1149s — laws-first, scope, lovable-guard-r
 checks: 41 PASS · 0 FAIL · 29 NOT RUN · 1255s
 ```
 
+After stop 3's fix (SIB-3 presses the confirm link from its own address), on tree 44e56e71: prettier and eslint clean
+on the spec, typecheck clean, the laws 232 files, 1349 passed, 1 skipped; SIB-3 in both projects, 0 retries,
+`2 passed (19.2s)`, `[ssr-error]` 0; the whole `bun run checks` on that tree:
+
+```
+checks (fast): 27 PASS · 1 FAIL · 1200s
+checks: 39 PASS · 1 FAIL · 30 NOT RUN · 1293s
+```
+
+The FAIL is one component test of 8580, CF-JOBTIME-1, judging dev's published job time, not this branch (stop 4):
+
+```
+"Component tests took 993 s of its 1200 s ceiling (run 52042246643)"
+```
+
 J-audit of the new specs: scratch rows with random `e2e` names and pool persons (J1); each removed in `afterEach`, no
 real reference row edited (J3); database truth read through the service client (J4); no bare `.first()`, no
 `waitForTimeout`, no `test.only` (J5).
@@ -439,8 +456,18 @@ This pull request's runs:
   `e2e/telegram-deny.spec.ts:19` and `e2e/telegram-link.spec.ts:23`. Class: this task's defect, in test code. STOP
   (stop 2), then the operator's order.
 - 52030596126 on 11682ff64 (the stop report alone): success.
-- The fix push: 2cbbddd and this report. Its CI and CodeQL verdicts are not known as this is written; the pull
-  request's check list and the comment on it carry them.
+- 52038849253 on 59da66b07 (stop 2's fix push): cancelled by the next run on the same commit, no verdict.
+- 52038853071 on 59da66b07: failure. `CodeQL` passed. The repeat lane: SIB-3 answered 429 twice (3689 passed, 2
+  failed). Class: this task's defect, in test code: the lane runs SIB-3 12 times from one address and the
+  `contact:confirm` dial takes 10 in a clock hour. STOP (stop 3).
+- 52042752933 on 282421fdc (the stop report alone): failure, the same SIB-3 429 in the repeat lane (3897 passed, 2
+  failed).
+- The last push (71bdb24): NOT MADE. The gate has a FAIL from dev's state (stop 4,
+  `docs/governance/reports/cursor-stage3-x3.stop-4.md`).
+- The `screening-start … refused transport` lines of stop 3: by the operator's word, not this task's; dev's runs from
+  before it show them too.
+- `origin/dev` moved to 05e616914 (#273) during the fix; by the operator's word the branch merges cleanly with it. No
+  merge or rebase here.
 
 ## 12. Limits
 
