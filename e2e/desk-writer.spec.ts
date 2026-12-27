@@ -283,6 +283,19 @@ test.describe("STAFF — the Help answer writer (stage 3, x4)", () => {
       .eq("home_country_code", code);
     expect(trials.error, "DWB-3: reading the market's drafts").toBeNull();
     expect(trials.count, "DWB-3: no trial was added").toBe(0);
+    const level = await adminClient()
+      .from("desk_writer_levels")
+      .select("level")
+      .eq("country_code", code)
+      .single();
+    expect(level.error, "DWB-3: reading the market's level").toBeNull();
+    expect(level.data?.level, "DWB-3: the level stays").toBe("draft");
+    const made = await adminClient()
+      .from("desk_notes")
+      .select("key", { count: "exact", head: true })
+      .eq("key", key);
+    expect(made.error, "DWB-3: reading the note").toBeNull();
+    expect(made.count, "DWB-3: no note was made").toBe(0);
   });
 
   test("DWB-4 a trial question is answered and marked, and no person's request is touched", async () => {
