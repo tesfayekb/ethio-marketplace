@@ -460,7 +460,10 @@ first lines, its commit equal to `git rev-parse origin/dev`:
 
 This pull request's runs before this turn's push: 52073584386 failed in the staging preflight alone, the six
 files not yet applied (class (a), the expected red of the migration stop). No run of `CI` started on `bdd11d697`
-(the conflict).
+(the conflict). Then 52097103782 on `7647f9366` (the operator's merge of `dev` into the branch) failed in two jobs,
+`Migration linter` and `Component tests`: `MGR-32b`, `dev`'s `20261227130000` file sorting after this lane's by name
+with a lower mark (class (e); the cause ruling 2 point 1b names, fixed by the rename). 52103309028, also on
+`7647f9366`, was cancelled.
 
 The turn's one push, `da8976f2` (the code of 6f72628 and this report): run 52103318202, no red, no re-run.
 `branches/cursor/stage3-x4/ci-status.md`, its commit equal to the pushed one:
@@ -479,6 +482,10 @@ jobs, `Component tests`, the first-paint budget, `E2E`), but two that are `skipp
 and `Lovable branch guard (DEC-413)`. All twenty browser lanes ran: `3803` passed, `0` failed, `0` flaky, `508`
 skipped. The repeat lane: `directly changed: 3 of 3 repeated`, `450` passed, `0` failed; what its time cap left
 out is named in `local-backend-proof.md`.
+
+The operator merged the pull request at 2026-12-27T12:14:43Z (`bbea5f558`, head `da8976f2`), after that run ended
+and before this section was pushed. `dev` therefore holds the code and this report's first form; this completed form
+is on `cursor/stage3-x4` alone.
 
 ## 12. Limits
 
