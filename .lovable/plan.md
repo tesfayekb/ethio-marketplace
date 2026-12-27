@@ -1,6 +1,6 @@
 # lovable-lx6 — Stage 3, task 14
 
-Base and current head: `b9ebf34df42a1c0dd3eddda909058c90308e56af`, clean working tree on `lovable/next`. Completed base CI: `b9ebf34` **SUCCESS**, run `52079703799`; its evidence says lanes were skipped using run `52077386030`'s proven code tree. Branch evidence separately names `08ab1eb` SUCCESS. This is a plan only: no application, migration, data, test, dependency or repository-history change, and no tests run.
+Base/head `b9ebf34df42a1c0dd3eddda909058c90308e56af`, clean `lovable/next`. CI `b9ebf34` SUCCESS, run `52079703799` (lanes skipped against proven run `52077386030`); branch evidence `08ab1eb` SUCCESS. Plan only; no application/data/history edits or tests.
 
 ## 1. Files and their tests
 
@@ -76,7 +76,7 @@ DataTable owns list controls/paging: full-list topics/answers/channels local; re
 
 ## 2. English strings — keys, layers and complete proposed values
 
-Stable permission/resource, section, notice-event and mail-event ids stay. Values change at their existing catalog keys where that identity is a contract. New UI meanings use new keys. No Amharic is authored; no runtime topic/name/answer/market/service label is compiled into English. Existing common loading, Retry, Save, Cancel, Columns, pagination, On/Off, language and country labels are reused, not duplicated.
+Keep contract keys/ids; new meanings get new keys. Reuse existing common controls and row names from data. English only; Amharic supplied.
 
 ### Turn 1: existing values to replace
 
@@ -146,7 +146,7 @@ Stable permission/resource, section, notice-event and mail-event ids stay. Value
 - mail · `mail.staff.standing_case.body` = A report about a person is waiting in Reports. Open it to decide.
 - mail · `mail.bot.other` = Nobody reads messages sent here. Contact us on ethio.com/help
 
-`contact.title` already says Contact us and `nav.help` already says Help. My requests, New request, existing form labels and confirmation subjects stay. Alphabet uses of letter, a device that supports tapping, and Move to inbox are not Help vocabulary. Section searchKey synonyms deliberately contain retired search words but are metadata, not a displayed string.
+Keep existing Contact us, Help, My requests, New request and confirmation labels. Non-Help alphabet/device/Move to inbox words stay; searchKey is non-displayed metadata.
 
 ### Turn 1: added values
 
@@ -179,11 +179,11 @@ Stable permission/resource, section, notice-event and mail-event ids stay. Value
 - admin · `admin.inbox.reports.tabs.label` = Reports pages
 - guide · `admin.inbox.support.guide.col.topic` = The Help topic the person wrote from.
 
-Existing channel vocabulary already supplies Telegram's column name. No topic/question fallback success notice is added: the person is not asked to send again.
+Reuse Telegram column name; metadata fallback adds no success notice.
 
 ### Turn 2: added values
 
-Prefixes in this table denote full keys, not additional layers. Each listed suffix is one key.
+Each prefix + suffix is one full key in its named layer.
 
 - base · `admin.section.siteChannels.`: `title` = Our channels; `body` = Keep our channels, check them and read their posts.
 - base · `admin.section.inboxHolds.`: `title` = Holds; `body` = Records kept from erasure, and the reasons they were released.
@@ -253,7 +253,7 @@ Guide prefix `admin.inbox.holds.guide.` (guide layer):
 - `col.released` = When it was released, if released.
 - `col.releaseReason` = Why the hold ended.
 
-Unknown channel/service/post/hold codes remain plain text; no guessed mapping. Known inherited reason/gate/notChanged refusals reuse existing admin strings. No new per-feature refusal parser.
+Unknown codes plain; inherited refusals reuse shared words/reader.
 
 ## 3. Section, view, route and registration records
 
@@ -316,7 +316,7 @@ Lines required from the supervisor before builds:
 
 ## 4. User-facing manifest rows
 
-Proposals in the neighbours' form. Existing rows retain every unchanged case. New A49/A50 and suffixes require supervisor allocation. Test titles carry row ids; assertions cover the whole row, including every named link's role/name/destination. No component test claims browser proof.
+Proposed neighbouring rows; supervisor allocates new ids. Keep unchanged cases; test every case/link, titles carry row ids. Component tests are not browser proof.
 
 ```text
 screen S26 | /help | Help: help.tsx, contact-page, help-topics, common-questions, help-search-results, contact-form
@@ -395,7 +395,7 @@ Unchanged API callers/contracts: `contact-service.ts:116,138`, its tests:157,180
 - Mail: `server/mail/case-reply.ts:9,21,38`, `server/desk/case-mail.test.ts:76` and dynamic event reader `server/mail/mail-words.ts`/render. Telegram test `routes/api/public/telegram.test.ts:212` compares enMail dynamically, so its expectation follows the changed value; no closed test edit needed there. `i18n/mail-words.census.test.ts` inventories keys, not the old Contact URL: unchanged.
 - Generic vocabulary exemptions: legal text readers and Move to inbox unchanged. Alphabet/format uses of letter, package-key character rules and a device supporting tapping are unrelated. Seller saved-reply guide's common questions describe buyers, not Help, so `seller-settings-page-states.test.tsx:70` stays.
 
-English retirement census has no key removals: stable keys keep their readers; new words are checked by meaning/prefix, including dynamic permission, mail and guide readers. Source comments, backend kind `case`, raw codes, test titles and ids are not displayed-word replacements.
+No key removals. Census covers displayed Help meanings and dynamic readers, not comments/codes/test ids.
 
 ## 6. Two-build-turn order
 
