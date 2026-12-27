@@ -411,8 +411,14 @@ describe("a Lovable branch's pull request changes only screen files (DEC-394)", 
     ]);
     expect(added.code).toBe(1);
     expect(added.out).toContain(NOT_REMOVAL(FORMS_ALLOWLIST));
-    // The door check's allowlist takes the same rule: removed lines only (INC-1403).
-    const doors = "scripts/doors/check-doors-allowlist.txt";
+    // The door check's allowances take the same rule: removed lines only (INC-1403, INC-1754); the
+    // file the folder replaced and a nested file stay closed.
+    for (const path of [
+      "scripts/doors/check-doors-allowlist.txt",
+      "scripts/doors/allowances/nested/x-allowlist.txt",
+    ])
+      expect(run([[modified(path, REMOVED_ONLY)]]).out, path).toContain(`${path} — modified:`);
+    const doors = "scripts/doors/allowances/standing-allowlist.txt";
     expect(run([[modified(doors, REMOVED_ONLY)]]).code).toBe(0);
     const doorAdded = run([[modified(doors, `${REMOVED_ONLY}\n+${GONE_B}`)]]);
     expect(doorAdded.code).toBe(1);

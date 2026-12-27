@@ -141,7 +141,7 @@ describe("a warning before an allowance ends (DEC-512)", () => {
         "src/i18n/message-values-allowlist.txt",
         "src/test/logical-directions-allowlist.txt",
         "scripts/ci/turn-checks-allowlist.txt",
-        "scripts/doors/check-doors-allowlist.txt",
+        "scripts/doors/allowances/standing-allowlist.txt",
       ]),
     );
     expect(census.read.some((path) => path.includes("/fixtures/"))).toBe(false);

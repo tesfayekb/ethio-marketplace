@@ -187,3 +187,5 @@ src/routes/admin.settings.tsx
 src/routes/admin.settings.test.tsx
 # lovable-lx4 [intentional-delete]: DEC-736, Help is the person's requests with a New request button; its two tabs go
 src/features/contact/help-tabs.tsx
+# cursor-stage3-x4 [intentional-delete]: INC-1754, the doors allowances are a folder, one file for each task
+scripts/doors/check-doors-allowlist.txt

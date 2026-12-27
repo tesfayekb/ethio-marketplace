@@ -546,8 +546,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // DOORS-18 (cursor-bundle-2, DEC-423): the list rule's guard — `filter-off-helper`, judged by
     // check-doors.ts in both modes (the arguments' names come from the static declaration and from the
     // live definition), so a country or category argument is read through door_filter_countries /
-    // door_filter_categories or stands on a line of scripts/doors/check-doors-allowlist.txt.
+    // door_filter_categories or stands on a line of a file of scripts/doors/allowances/ (INC-1754,
+    // DOORS-29: one list over the folder).
     expect(doorsTests).toContain("DOORS-18");
+    expect(doorsTests).toContain("DOORS-29");
+    expect(readFileSync(join(ROOT, "scripts/doors/check-doors.ts"), "utf8")).toContain(
+      '"doors", "allowances"',
+    );
     expect(readFileSync(join(ROOT, "scripts/doors/judge.ts"), "utf8")).toContain(
       '"filter-off-helper"',
     );

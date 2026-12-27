@@ -1,0 +1,15 @@
+# cursor-stage3-x4: `<kind> <key> | reason | until` — kit grammar; stale or expired lines fail.
+# The market a note or a level is written for, never a list filter.
+filter-off-helper admin_desk_note_set(text,text,text[],boolean) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
+filter-off-helper admin_desk_writer_set(text,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
+# Doors made before their callers; each line goes with the screens' own lane.
+grant-without-caller admin_desk_draft_mark(uuid,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_drafts(text,boolean,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_note_delete(text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_note_set(text,text,text[],boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_notes() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_proposal_close(uuid,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_proposals(text,timestamp with time zone,uuid,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_trials_add(jsonb) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_writer() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
+grant-without-caller admin_desk_writer_set(text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31

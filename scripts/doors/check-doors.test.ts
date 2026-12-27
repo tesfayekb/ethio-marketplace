@@ -1350,6 +1350,35 @@ describe("check-doors (CF-DOORS)", () => {
     );
   });
 
+  it("DOORS-29 the allowances are one list over a folder's files; a key on two files and a line in the replaced file fail (cursor-stage3-x4, INC-1754)", () => {
+    const planted = (key: string) => ({
+      kind: "permission-join-off-core" as const,
+      key,
+      what: "planted",
+      where: "planted",
+    });
+    const line = (key: string) => `permission-join-off-core ${key} | planted | INC-1387\n`;
+    const dir = mkdtempSync(join(tmpdir(), "doors-29-"));
+    try {
+      const folder = join(dir, "allowances");
+      const retired = join(dir, "check-doors-allowlist.txt");
+      mkdirSync(folder);
+      writeFileSync(join(folder, "one-allowlist.txt"), line("e2e_planted_a(uuid)"));
+      writeFileSync(join(folder, "two-allowlist.txt"), line("e2e_planted_b(uuid)"));
+      writeFileSync(retired, "# moved to the folder\n");
+      const findings = [planted("e2e_planted_a(uuid)"), planted("e2e_planted_b(uuid)")];
+      expect(allow(findings, folder, "static", retired)).toEqual([]);
+      expect(() => allow(findings.slice(0, 1), folder, "static", retired)).toThrow(/stale/);
+      writeFileSync(retired, line("e2e_planted_a(uuid)"));
+      expect(() => allow(findings, folder, "static", retired)).toThrow(/replaced by the folder/);
+      writeFileSync(retired, "");
+      writeFileSync(join(folder, "two-allowlist.txt"), line("e2e_planted_a(uuid)"));
+      expect(() => allow(findings, folder, "static", retired)).toThrow(/duplicate key/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("DOORS-28 a door on its row's resource names every resource in order, asks it of a known function alone and opts out of no step-up (cursor-stage3-x2)", () => {
     const line = (permission: string, stepUp = "row") =>
       `e2e_planted_staff(uuid) | staff | authenticated | ${permission} | ${stepUp} | staff_moderation | - | global | staff | - | -`;
