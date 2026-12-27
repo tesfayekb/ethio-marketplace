@@ -4,77 +4,75 @@ Base and current head: `b9ebf34df42a1c0dd3eddda909058c90308e56af`, clean working
 
 ## 1. Files and their tests
 
-Paths below are proposed build scope, not permission to touch a closed path. Existing files keep their names and test ids. No source file is deleted. A new component has one file. New test names below are proposed ids, checked for uniqueness before the ruling. Existing tests retain their ids and gain the missing assertions. Generated route files are written only by the route generator.
+Proposed scope only; closed paths wait for exact rulings. Existing source names and test ids stay; no source deletion. New components have one file each. In this inventory, a test named beside an existing source is updated; a test beside a new source is added. Test-only files are included. No application edits occur in this plan.
 
 ### Turn 1 — items 0, 1, 2, 3 and 5
 
-| Change/add | Test or proof |
-|---|---|
-| `src/features/contact/contact-service.ts` | Update `contact-service.test.ts`: scoped `help_page` read, all answer fields, malformed rows, topic/question arguments, identical-client retry, nullable topic/question/closes_at on request reads |
-| `src/features/contact/contact-refusals.ts` | Update `contact-refusals.test.ts`: new Help door family; detail-specific topic/question recovery; original generic fallback stays |
-| `src/features/contact/use-help-answers.ts` | Add `use-help-answers.test.tsx`: change its exported read to the Help page's single language/market query; no second answers mechanism |
-| `src/features/contact/contact-page.tsx` | Update `contact-page.test.tsx`: HLP-1…8, all topic/search/form/loading/failure states, Back, visitor/member, at 360/768/1280 |
-| `src/features/contact/common-questions.tsx` | `contact-page.test.tsx`: existing answer ids, plain text, one open answer, last-question tracking, step button |
-| New `src/features/contact/help-topics.tsx` | New `help-topics.test.tsx`: HLT-1…3, card names/counts, none/one/many, topic navigation, empty topic opens form |
-| New `src/features/contact/help-search-results.tsx` | New `help-search-results.test.tsx`: HLS-1…3, matching question/body, topic label, no-match Contact us, no extra read |
-| New `src/lib/help-search.ts` | New `help-search.test.ts`: HSF-1…3, Unicode text matching, empty search, no mutation of read order |
-| New `src/lib/help-step.ts` | New `help-step.test.ts`: HST-1…3, safe local step; `/contact` and `/help` steps open the form; query preserved; no protocol-relative/external step |
-| `src/features/contact/contact-form.tsx` | `contact-page.test.tsx`: selected topic kind, Change preserves typed fields, member place fallback, same-client metadata fallback exactly once, no double send |
-| `src/features/contact/new-request-link.tsx`, `requests-page.tsx` | Update `requests-page.test.tsx`: every New request and guide destination opens `/help`'s form, including closed requests |
-| `src/features/contact/request-view.tsx`, `request-words.ts` | `requests-page.test.tsx`: topic under subject, conditional closes_at sentence, exact authors, unknown-code fallback |
-| `src/features/contact/contact-confirm-page.tsx` | Update `contact-confirm-page.test.tsx`: remove token at `/help/confirm`, no call on opening, same token on retry |
-| `src/lib/contact-search.ts` | Update `contact-search.test.ts`: topic key shape, old about values, explicit help-form entry, confirm token; shape-only imports |
-| `src/routes/contact.tsx`, `contact_.confirm.tsx`; new `help.tsx`, `help_.confirm.tsx` | New `help-route.test.ts`: HLR-1…3, full-query redirects, canonical Help head, noindex confirm; generator owns `src/routeTree.gen.ts` |
-| `src/features/admin-inbox/inbox-service.ts` | New `inbox-service.test.ts`: LXD-1…5, parse topic/question/closes_at; `admin_cases.p_topic`; topics read; permission-sensitive reads, malformed failures |
-| `src/features/admin-inbox/inbox-refusals.ts` | Update `inbox-refusals.test.ts`: include topics' reader now; preserve each generic assertion |
-| `src/features/admin-inbox/support-page.tsx`, `case-view.tsx` | Update `support-page.test.tsx`: topic column/filter/address/paging, no topics permission means no topics RPC/filter; detail name/fallback and closing sentence |
-| `src/lib/inbox-search.ts`, `src/routes/admin.inbox.tsx` | Update `inbox-search.test.ts`, `support-page.test.tsx`: topic filter and case/back preserve other filters; route head words |
-| `src/features/notices/notices-service.ts`, `notice-refusals.ts` | Update `notices-service.test.ts`; new `telegram-refusals.test.ts`: my_telegram, start, unlink, typed/sanitized answers, notOpen/dial/generic |
-| New `src/features/notices/telegram-card.tsx` | New `telegram-card.test.tsx`: TGC-1…7, hidden/pending/failed/unlinked/link-out/linked/refused; no duplicate start; opener safety; no URL/code in cache/storage/logs |
-| `src/features/notices/notice-settings.tsx`, `notice-settings-rows.ts`, `notice-settings-link.tsx` | Update `notice-settings.test.tsx`, `notice-settings-rows.test.ts`, `notice-settings-link.test.tsx`: card independent of empty preferences; linked-only Telegram column; failed reads Retry; settings link remains reachable when Telegram alone is offered |
-| `src/features/notices/seller-settings-page.tsx` only if its composition must change | Update `seller-settings-page-states.test.tsx`: one card on seller and shop settings, no duplicate settings mount; otherwise test-only change |
-| `src/routes/settings.tsx`, `auth.tsx`, `src/features/account/paused-section.tsx` | Update `settings-states.test.tsx`, `auth-landing-states.test.tsx`, `paused-section.test.tsx`: closed-account Contact us link wherever the sentence holds a link; plain refusal messages use the same words |
-| `src/components/shell/app-footer.tsx`, `src/config/panels.ts`, `src/components/shell/menu-current.ts` | Update `app-footer-links.test.tsx`, `panels.test.ts`, `menu-current.test.ts`: /help, one Account owner, My requests distinction; legacy aliases recognized until redirected |
-| `src/components/shell/breadcrumbs.tsx` only if existing derivation needs it | Update `breadcrumbs-trails.test.tsx`, `breadcrumbs-fixed-pages.census.test.ts`: new public names; My requests → New request; no duplicate Help crumb |
-| `src/features/admin/sections.ts`, `rail-items.ts`, `src/features/admin-inbox/inbox-tabs.tsx` | Update `sections.test.ts`, `rail-items.test.ts`, `inbox-tabs.test.tsx`: Help/Reports split, existing ids preserved, correct purpose/link destinations; every section searchKey |
-| New `src/features/admin/section-search.census.test.ts` | LXK-1/2: census every section's nonempty searchKey and plant a section without it |
-| New `src/i18n/help-words.census.test.ts` | LXW-1/2: English Help values contain no retired wording; planted Help value fails; unrelated alphabet words, legal content and Move to inbox are not banned |
-| `src/i18n/locales/en-base.ts`, `en-member.ts`, `en-admin.ts`, `en-guide.ts`, `en-mail.ts` | LXW, existing strings-layer/unread-key/mail/permission-help/guide censuses; exact English inventory below; supplied Amharic required in build ruling |
-| `src/features/notices/notice-row.test.tsx`, `notice-words.test.ts`, `src/features/admin-ai/ai-spend-days.test.tsx` | Update only exact old-English assertions affected by item 0 |
-| `docs/features/staff-desks.md`, `docs/features/settings-surface.md` | Document read/service/address contracts; covered by Help/Telegram and route tests, no standalone copy snapshots |
-| `scripts/conformance/user-facing-manifest.txt` | Exact ruled rows below; `user-facing.test.ts` and branch guard |
+Within `src/features/contact/`:
+- `contact-service.ts` → `contact-service.test.ts`: strict Help read, metadata recovery, request topic/question/closes_at.
+- `contact-refusals.ts` → `contact-refusals.test.ts`: Help family and metadata details; generic fallback retained.
+- `use-help-answers.ts` → new `use-help-answers.test.tsx`: use Help page's single market/language read, no parallel answer reader.
+- `contact-page.tsx`, `common-questions.tsx`, `contact-form.tsx` → `contact-page.test.tsx`: existing CTP plus HLP-1…8, topic/search/step/form/retry and all visitor/member states.
+- New `help-topics.tsx` → new `help-topics.test.tsx` (HLT-1…3).
+- New `help-search-results.tsx` → new `help-search-results.test.tsx` (HLS-1…3).
+- `new-request-link.tsx`, `requests-page.tsx`, `request-view.tsx`, `request-words.ts` → `requests-page.test.tsx`: RQP, topic/close sentence/authors/New request.
+- `contact-confirm-page.tsx` → `contact-confirm-page.test.tsx`: CCF, new address and existing token rules.
 
-`contact-form.tsx` keeps the existing composer, client-id holder and field primitives. Help shares one read across topic cards, answers and local search. Changing a topic or opening the form does not refetch; changing the viewing market or applied language changes its key. The form's words survive switching between form and topics. An answer's step is one button using the returned words; a Contact step targets the form rather than bouncing through the redirect. A metadata refusal retries once with **both** topic and question omitted, same client id and unchanged text; any subsequent failure is shown normally. New request explicitly opens the form, while a plain `/help` opens topics.
+Other paths:
+- New `src/lib/help-search.ts` → new `src/lib/help-search.test.ts` (HSF-1…3): Unicode local matching.
+- New `src/lib/help-step.ts` → new `src/lib/help-step.test.ts` (HST-1…3): local paths, Contact-to-form, query preservation.
+- `src/lib/contact-search.ts` → `src/lib/contact-search.test.ts`: topic/old about/explicit form/token shapes only.
+- `src/routes/contact.tsx`, `contact_.confirm.tsx`; new `src/routes/help.tsx`, `help_.confirm.tsx` → new `src/routes/help-route.test.ts` (HLR-1…3): full-query redirects and head. Generator alone writes `src/routeTree.gen.ts`.
+- `src/features/admin-inbox/inbox-service.ts` → new `inbox-service.test.ts` in that directory (LXD-1…5): topics read, p_topic and request fields.
+- `src/features/admin-inbox/inbox-refusals.ts` → `inbox-refusals.test.ts`: typed topics family.
+- `src/features/admin-inbox/support-page.tsx`, `case-view.tsx` → `support-page.test.tsx`: topic/filter/detail/close sentence, read-only and failed permissions.
+- `src/lib/inbox-search.ts`, `src/routes/admin.inbox.tsx` → `src/lib/inbox-search.test.ts`, `support-page.test.tsx`: topic/back/address/head.
+- `src/features/notices/notices-service.ts`, `notice-refusals.ts` → `notices-service.test.ts`, new `telegram-refusals.test.ts`: status/start/unlink, sanitized answers and all refusals.
+- New `src/features/notices/telegram-card.tsx` → new `telegram-card.test.tsx` (TGC-1…7).
+- `src/features/notices/notice-settings.tsx`, `notice-settings-rows.ts`, `notice-settings-link.tsx` → their existing `.test.tsx`/`.test.ts` companions: independent card and linked-only channel.
+- Test-only `src/features/notices/seller-settings-page-states.test.tsx`: one card on seller/shop settings; source already mounts NoticeSettings once at seller-settings-page.tsx:40, so no source change there.
+- `src/routes/settings.tsx`, `auth.tsx`, `src/features/account/paused-section.tsx` → `src/routes/settings-states.test.tsx`, `auth-landing-states.test.tsx`, `src/features/account/paused-section.test.tsx`: Contact us links.
+- `src/components/shell/app-footer.tsx`, `src/config/panels.ts`, `src/components/shell/menu-current.ts` → `app-footer-links.test.tsx`, `src/config/panels.test.ts`, `menu-current.test.ts`: names/ownership/addresses.
+- Test-only `src/components/shell/breadcrumbs-trails.test.tsx`: /help and My requests trails; breadcrumbs production derivation stays.
+- `src/features/admin/sections.ts`, `rail-items.ts`, `src/features/admin-inbox/inbox-tabs.tsx` → `sections.test.ts`, `rail-items.test.ts`, `inbox-tabs.test.tsx`: split groups, stable ids.
+- New `src/features/admin/section-search.census.test.ts` (LXK-1/2): every section searchKey, planted missing record.
+- New `src/i18n/help-words.census.test.ts` (LXW-1/2): retired Help wording, planted value and non-Help exemptions.
+- `src/i18n/locales/en-base.ts`, `en-member.ts`, `en-admin.ts`, `en-guide.ts`, `en-mail.ts` → LXW plus existing layer/unread-key/mail/permission/guide censuses; inventory below.
+- Test-only `src/features/notices/notice-row.test.tsx`, `notice-words.test.ts`, `src/features/admin-ai/ai-spend-days.test.tsx`: exact changed English assertions.
+- `docs/features/staff-desks.md`, `docs/features/settings-surface.md` → service/route/Telegram proofs; documentation only, no copy snapshots.
+- `scripts/conformance/user-facing-manifest.txt` → `scripts/conformance/user-facing.test.ts`, branch guard; ruled rows below.
 
-The Telegram card is an on-demand module of the settings feature, not an entry import. Its reusable service belongs to `notices-service.ts`; no second notification service. Only the safe status `{open, bot, linked, since}` is query-cached under the existing auth-derived notices root. A start response is used locally to open its URL and then discarded; only ends_at survives for the sentence. It never polls or auto-restarts: I pressed Start performs the next read. Both pending start and unlink disable conflicting presses. Unlink uses the shared confirm. Existing notice rows still come from `my_notice_prefs`, including channel codes the client does not know.
+Help shares one read across cards, answers and search, keyed by applied language/locationCountry. Topics/form changes preserve the typed form and do not refetch. New request explicitly opens the form; plain /help opens topics. A metadata refusal retries once without BOTH topic and question, unchanged words/client id; subsequent failures are shown. Telegram belongs to notices-service; its card is lazy within settings. Cache safe status under auth-derived notices, never the start URL/code; open the response once with noopener, discard it, keep ends_at only. I pressed Start reads again, never polls. Pending actions exclude duplicate presses.
 
 ### Turn 2 — items 4, 6, 7 and 8
 
-| Change/add | Test or proof |
-|---|---|
-| `src/features/admin-inbox/inbox-service.ts`, `inbox-refusals.ts` | LXD tests and `inbox-refusals.test.ts`: complete answer placement, topic setter, hold list/set/release; every field kept; unknown codes plain |
-| `src/features/admin-inbox/answers-page.tsx`, `answer-editor.tsx`, `src/routes/admin.inbox_.answers.tsx` | Update `answers-page.test.tsx`: LXQ-1…6, Answers/Topics address views; all existing actions retained; columns/filter; common placement applies to all languages; failure/retry/read-only |
-| New `src/features/admin-inbox/topics-table.tsx`, `topic-editor.tsx` | New `topics-table.test.tsx`, `topic-editor.test.tsx`: LXT-1…5, all columns, new/change/off, base name required, 60-character bounds, keys, markets, existing untranslated fields preserved |
-| New `src/features/admin-inbox/answer-place-editor.tsx` | New `answer-place-editor.test.tsx`: LXP-1…4, one placement per answer key, every language's button, step/words pair, bounds/path, refused save stays open |
-| Extend `src/lib/inbox-search.ts` | `inbox-search.test.ts`: answers view/topic and holds Standing/Released; invalid shapes discarded, filter/back retained |
-| New `src/features/admin-channels/channels-service.ts`, `channel-refusals.ts` | New `channels-service.test.ts`, `channel-refusals.test.ts`: CHS-1…5, complete channels read, keyset posts, check response, full-row setter, obstruction action, malformed/failure/refusals; no secret fields |
-| New `src/features/admin-channels/channels-page.tsx`, `channel-editor.tsx`, `channel-posts.tsx` | New `channels-page.test.tsx`, `channel-editor.test.tsx`, `channel-posts.test.tsx`: CHU-1…7, all list/verb/dialog states, stale check, rename, URL-selected posts, paging, unknown codes, reader without manage |
-| New `src/lib/channels-search.ts` | New `channels-search.test.ts`: CHR-1/2, UUID channel, state and Back preservation; shape-only import |
-| New `src/routes/admin.channels.tsx` | New `admin.channels.test.tsx`: section/permission/head; CHU proves view |
-| New `src/features/admin-inbox/holds-page.tsx`, `hold-action.tsx` | New `holds-page.test.tsx`, `hold-action.test.tsx`: HLD-1…6, Standing/Released, links, staff-only reasons, null historical target, reason limits, step-up cancelled/refused/completed, keyset pages |
-| New `src/routes/admin.inbox_.holds.tsx`; `src/features/admin-inbox/inbox-frame.tsx`, `inbox-tabs.tsx` | New `admin.inbox_.holds.test.tsx`, existing `inbox-tabs.test.tsx`: section/door/head and Reports area links, no borrowed permission |
-| `src/features/admin-inbox/case-view.tsx`, `conversation-view.tsx`, `src/features/admin/users/user-detail.tsx` | Existing `support-page.test.tsx`, `conversations-page.test.tsx`, `user-detail-states.test.tsx`: one Hold this record action per record with own door; identity/record read stays authoritative |
-| New `src/features/admin-channels/channel-objection.tsx` | New `channel-objection.test.tsx`: CHO-1…3, both permitted actions, reason, second sign-in, nothingChanged, no guessed objection flag |
-| `src/features/admin/sections.ts`, `rail-items.ts` | Existing section/rail tests and LXK: siteChannels, inboxHolds, group/icons, all records covered |
-| `src/features/shops/shops-service.ts`, `shop-activity.tsx` | Update `shops-service.test.ts`, `shop-page.test.tsx`: by_staff strict boolean, staff actor label with actor null, normal actor unchanged |
-| `src/features/messages/messages-service.ts`, `conversation-row.tsx` | Update `messages-service.test.ts`; new `conversation-row.test.tsx`: assignee_me read, You from returned fact in both shop scopes, never inferred from name or mine filter alone |
-| `src/features/admin-notices/notice-control-page-states.test.tsx` | Split NCP-1 into loading/channels/kinds assertions without dropping any; each stays below half its existing timeout; update manifest references if ids split |
-| `src/features/admin-monetisation/use-monetisation-error.ts`, `src/features/admin-ai/ai-refusals.ts`, `src/features/admin-categories/category-refusals.ts` | Existing `use-monetisation-error.test.ts`, new `ai-refusals.test.ts`, existing `category-refusals.test.tsx`: non-refusal report exactly once, no report of known refusal/cancel, visible refusal unchanged |
-| `src/i18n/locales/en-base.ts`, `en-admin.ts`, `en-member.ts`, `en-guide.ts` | Inventory below plus word/layer/guide censuses; supplied Amharic |
-| `docs/features/staff-desks.md`, `docs/features/site-channels.md` | Describe topics, placement, channels and holds; channel doc's store typo corrected to `channel_objections`, verified at migration 20261227110200:125 |
-| `scripts/conformance/user-facing-manifest.txt` | Ruled rows below, every new control covered |
+Within `src/features/admin-inbox/`:
+- `inbox-service.ts`, `inbox-refusals.ts` → `inbox-service.test.ts`, `inbox-refusals.test.ts`: complete placement/topic/holds read-write shapes.
+- `answers-page.tsx`, `answer-editor.tsx` → `answers-page.test.tsx` (LXQ-1…6), including all existing actions.
+- New `topics-table.tsx`, `topic-editor.tsx` → new `topics-table.test.tsx`, `topic-editor.test.tsx` (LXT-1…5).
+- New `answer-place-editor.tsx` → new `answer-place-editor.test.tsx` (LXP-1…4), one placement/all languages.
+- New `holds-page.tsx`, `hold-action.tsx` → new `holds-page.test.tsx`, `hold-action.test.tsx` (HLD-1…6).
+- `inbox-frame.tsx`, `inbox-tabs.tsx` → `inbox-tabs.test.tsx`: holds frame and Reports area links.
+- `case-view.tsx`, `conversation-view.tsx` → `support-page.test.tsx`, `conversations-page.test.tsx`: Hold this record.
 
-Every list uses DataTable, its toolbar, columns, pagination and existing reader/error slots. Full-list doors (`admin_help_topics`, `admin_desk_answers`, `admin_site_channels`) use DataTable's local paging; **posts, Help requests and holds use server keyset pages**, no invented totals or slicing. Every column defines its key and cell together. One editor per move uses Field and existing dialog anatomy; reasons use SafetyConfirm's 10–280 check. UI permission switches name the actual door; the server alone authorizes. No model call, new database/table read, private endpoint, credential or dependency is introduced.
+Other paths:
+- `src/routes/admin.inbox_.answers.tsx`, `src/lib/inbox-search.ts` → answers page tests and `src/lib/inbox-search.test.ts`: Answers/Topics, topic filter, holds scope.
+- New `src/features/admin-channels/channels-service.ts`, `channel-refusals.ts` → new `channels-service.test.ts`, `channel-refusals.test.ts` (CHS-1…5).
+- New `src/features/admin-channels/channels-page.tsx`, `channel-editor.tsx`, `channel-posts.tsx` → new `channels-page.test.tsx`, `channel-editor.test.tsx`, `channel-posts.test.tsx` (CHU-1…7).
+- New `src/features/admin-channels/channel-objection.tsx` → new `channel-objection.test.tsx` (CHO-1…3).
+- New `src/lib/channels-search.ts` → new `src/lib/channels-search.test.ts` (CHR-1/2).
+- New `src/routes/admin.channels.tsx`, `admin.inbox_.holds.tsx` → new `src/routes/admin.channels.test.tsx`, `admin.inbox_.holds.test.tsx`: section/permission/head; generator owns route tree.
+- `src/features/admin/users/user-detail.tsx` → `user-detail-states.test.tsx`: hold and both posting-objection actions, no assumed status.
+- `src/features/admin/sections.ts`, `rail-items.ts` → their existing tests and LXK: exhaustive records/icons.
+- `src/features/shops/shops-service.ts`, `shop-activity.tsx` → `shops-service.test.ts`, `shop-page.test.tsx`: by_staff/null actor.
+- `src/features/messages/messages-service.ts`, `conversation-row.tsx` → `messages-service.test.ts`, new `conversation-row.test.tsx`: exact assignee_me and You.
+- `src/features/admin-notices/notice-control-page-states.test.tsx` → split NCP-1 into loading/channels/kinds, preserving every assertion and half-timeout requirement.
+- `src/features/admin-monetisation/use-monetisation-error.ts`, `src/features/admin-ai/ai-refusals.ts`, `src/features/admin-categories/category-refusals.ts` → `use-monetisation-error.test.ts`, new `ai-refusals.test.ts`, `category-refusals.test.tsx`: report non-refusal once; known refusal/cancel not reported. Production changes ONLY if a real gap is exposed; noteFailure already exists.
+- `src/i18n/locales/en-base.ts`, `en-admin.ts`, `en-member.ts`, `en-guide.ts` → inventory/layer/guide censuses.
+- `docs/features/staff-desks.md`, `docs/features/site-channels.md` → topics/channels/holds contracts; correct channel_objections documentation typo.
+- `scripts/conformance/user-facing-manifest.txt` → user-facing census/branch guard.
+
+All lists use DataTable/toolbar/columns/reader slots: full-list topics/answers/channels use its local paging; posts/requests/holds use server keyset paging, no invented totals. Every column defines key and cell together. Editors preserve all fields/languages/markets and use Field/dialog primitives. SafetyConfirm handles reasons; every move uses the existing guard once and says refused/cancelled/saved correctly. The server alone authorizes. No new model call, data table, private endpoint, credential, dependency or allowlist.
 
 ## 2. English strings — keys, layers and complete proposed values
 
@@ -125,6 +123,7 @@ Stable permission/resource, section, notice-event and mail-event ids stay. Value
 | admin | `impersonation.reasonPlaceholder` | Help request reference |
 | admin | `impersonation.readOnlyNote` | Read-only Help view — you are seeing this account's data, not acting as this account. No action here can change their data. |
 | admin | `admin.inbox.support.col.last` | Last message |
+| admin | `admin.inbox.tabs.label` | Help pages |
 | admin | `admin.inbox.reports.does.nothing` | Nothing changes for this person. The report closes. |
 | admin | `admin.inbox.reports.does.fine` | The message stays as it is. The report closes. |
 | admin | `admin.inbox.answers.error.question` | Write a question of 1 to 280 characters that can make a key. |
@@ -181,6 +180,7 @@ Stable permission/resource, section, notice-event and mail-event ids stay. Value
 | admin | `admin.inbox.support.filter.topic` | Topic |
 | admin | `admin.inbox.support.filter.allTopics` | All topics |
 | admin | `admin.inbox.case.closesAt` | This request closes on {date} if nobody writes. |
+| admin | `admin.inbox.reports.tabs.label` | Reports pages |
 | guide | `admin.inbox.support.guide.col.topic` | The Help topic the person wrote from. |
 
 Existing channel vocabulary already supplies Telegram's column name. No topic/question fallback success notice is added: the person is not asked to send again.
@@ -328,15 +328,15 @@ S26.9 | HLP-2,HLP-3 | Didn't find your answer? and Contact us remain under topic
 S26.10 | CTP-15 | Existing off-site-link refusal and same-site permission stay; no link is sent on refusal
 screen S27 | /help/confirm | Screen 27 — confirmation page; /contact/confirm is its query-preserving redirect
 S27.1 | HLR-2 | Opening does not confirm; token removed at /help/confirm and held only in page state; no link drawn
-S27.2 | CCP-1 | Confirm posts once to the existing public confirm API; identical success sentence retained
-S27.3 | CCP-2 | Failed call keeps token for retry
-S27.4 | CCP-3 | Missing token says so, no button/call
+S27.2 | CCF-2 | Confirm posts once to the existing public confirm API; identical success sentence retained
+S27.3 | CCF-3 | Failed call keeps token for retry
+S27.4 | CCF-4 | Missing token says so, no button/call
 S28.2 | RQP-3,LXD-3 | Request subject and topic name/fallback, conditional closes_at sentence, existing facts/state/day/messages/seen/failed/gone states; authors You, ethio.com, ethio.com automatic answer
-S28.7 | RQP-8 | New request on list and closed request opens /help's form; My requests remains the list's name
-S6e.4 | FTL-1 | Existing footer links and ids retained; footer-contact says Help and points to /help
+S28.7 | RQP-1,RQP-2,RQP-7 | New request on list and closed request opens /help's form; My requests remains the list's name
+S6e.4 | UFP-35 | Existing footer links and ids retained; footer-contact says Help and points to /help
 A43.1 | LXK-1,IBT-1,IBT-2 | Help group contains Help requests and Help answers; Reports contains reports, decisions, conversations and holds, before AI and safety; each section/area link keeps its own door and stable id
-A43.4 | SUP-1,LXD-1 | Existing keyset request list additionally shows Topic; Topic filter from admin_help_topics only for its reader; otherwise plain topic key, no filter or forbidden read; topic preserved in address and Back
-A43.5 | SUP-2,LXD-3 | Existing request detail adds topic name/fallback beneath subject and closes_at sentence only when set; existing staff facts/messages/actions unaffected
+A43.4 | SUP-2,SUP-4,SUP-5,LXD-1 | Existing keyset request list additionally shows Topic; Topic filter from admin_help_topics only for its reader; otherwise plain topic key, no filter or forbidden read; topic preserved in address and Back
+A43.5 | SUP-6,SUP-7,SUP-13,LXD-3 | Existing request detail adds topic name/fallback beneath subject and closes_at sentence only when set; existing staff facts/messages/actions unaffected
 A43.11 | HLD-4 | Hold this record on a request, for admin_hold_set's reader: reason 10–280, line A held record is not erased, whatever its age.; cancelled/refused/completed second sign-in; no phantom success
 A46.8 | HLD-5 | Hold this record on a conversation: same reason/permission/second-sign-in cases, no additional conversation text cached
 A47.1 | LXQ-1,LXQ-2 | Help answers view keeps existing table and actions; Topic, Order, Markets columns and topic filter; empty, loading, failed/malformed with Retry; readers without change rights see no verbs
@@ -351,15 +351,15 @@ A49.4 | CHU-7,CHR-1 | Posts opens ?channel= in place, ad link or none, state/fai
 screen A50 | /admin/inbox/holds | Holds, inboxHolds, Reports group; holds-page.tsx
 A50.1 | HLD-1,HLD-2,HLD-3 | Standing initially, Released choice in address; record link, staff-only reason, set by/time, release reason/time; null historical item has no link; keyset pages/Guide/Columns; empty/loading/failed/malformed/Retry; no write for view-only reader
 A50.2 | HLD-6 | Release with reason and SafetyConfirm; limits, second-sign-in cancelled/refused/saved, row stays historically; already released/gone refusal in words
-A6.14 | HLD-4,CHO-1,CHO-2,CHO-3 | Person page adds Hold this record under legal_requests:work and posting-objection actions under privacy_requests:work; reasons, second sign-in, refused/unchanged/saved; no assumed objection state
-S29.11 | SHP-U7 | Shop history by_staff shows ethio.com staff even with null actor; ordinary actors still use their name/fallback
-S29.12 | MSG-U8 | Shop conversation assignee_me says You in either scope; false uses returned assignee, never inferred by matching name
-S9.14 | TGC-1,TGC-2,TGC-3 | Notification settings' Telegram card hidden when unavailable/unlinked, visible for an existing link even if shut; status failure says so with Retry; one card on account/seller/shop settings
-S9.15 | TGC-4,TGC-5 | Connect Telegram asks start once, safe new tab with noopener, no stored/logged URL/code, expiry sentence; I pressed Start reads again; pending prevents duplicate presses; notOpen/dial/generic refusals
-S9.16 | TGC-6,TGC-7 | Connected since date, Disconnect confirmation and refusal; Telegram preference column only for linked status, still from the returned channel rows; empty preferences do not hide the card
+A4.17 | HLD-4,CHO-1,CHO-2,CHO-3 | Person page adds Hold this record under legal_requests:work and posting-objection actions under privacy_requests:work; reasons, second sign-in, refused/unchanged/saved; no assumed objection state
+S29.10 | SHP-U7 | Shop history by_staff shows ethio.com staff even with null actor; ordinary actors still use their name/fallback
+S25.22 | MSG-U8 | Shop conversation assignee_me says You in either scope; false uses returned assignee, never inferred by matching name
+S18.31 | TGC-1,TGC-2,TGC-3 | Notification settings' Telegram card hidden when unavailable/unlinked, visible for an existing link even if shut; status failure says so with Retry; one card on account/seller/shop settings
+S18.32 | TGC-4,TGC-5 | Connect Telegram asks start once, safe new tab with noopener, no stored/logged URL/code, expiry sentence; I pressed Start reads again; pending prevents duplicate presses; notOpen/dial/generic refusals
+S18.33 | TGC-6,TGC-7 | Connected since date, Disconnect confirmation and refusal; Telegram preference column only for linked status, still from the returned channel rows; empty preferences do not hide the card
 ```
 
-Before ruling these rows, bind existing CTP/CCP/RQP/SUP ids to their actual assertions rather than claim a renamed or unavailable id. S9/A6/S29 suffixes need supervisor allocation in their neighbours. Split NCP-1 references on A42.2/A42.3 to the new loading/channel/kind test ids with all existing cases retained. No browser range is claimed by these component tests; e2e remains Cursor's scope.
+Before ruling these rows, bind existing CTP/CCF/RQP/SUP ids to their actual assertions rather than claim a renamed or unavailable id. S18/S23/A4/S25/S29 suffixes need supervisor allocation in their neighbours. Split NCP-1 references on A42.2/A42.3 to the new loading/channel/kind test ids with all existing cases retained. Mirror Telegram rows on S23.12…14 for Seller/shop settings; S18.30 keeps no empty notifications list but permits the independent card. No browser range is claimed by these component tests; e2e remains Cursor's scope.
 
 ## 5. Reader census and required expectation changes
 
@@ -390,7 +390,7 @@ Unchanged API callers/contracts: `contact-service.ts:116,138`, its tests:157,180
 
 English retirement census has no key removals: stable keys keep their readers; new words are checked by meaning/prefix, including dynamic permission, mail and guide readers. Source comments, backend kind `case`, raw codes, test titles and ids are not displayed-word replacements.
 
-## 6. Two-build-turn order and checks
+## 6. Two-build-turn order
 
 1. Turn 1: naming and address records; strict Help read and topic/search flow; metadata recovery and request details; staff Topic column/filter; Telegram status/start/unlink/card/preferences; people-facing tests and manifest rows. Help sends to the existing desk destination, never a stand-in or new submission store.
 2. Turn 2: staff Topics and answer placement; channels and posts; holds and three record actions; small fixes; guides, manifest and registration tests. Preserve full stored fields and completed reads while a save is refused.
