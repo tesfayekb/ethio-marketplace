@@ -20,9 +20,8 @@ import {
   readTelegram,
   readUnseen,
   setNoticePref,
-  startTelegramLink,
-  unlinkTelegram,
 } from "./notices-service";
+import { startTelegramLink, unlinkTelegram } from "./telegram-service";
 
 const ok = (data: unknown) => ({ data, error: null });
 const refused = (reason: string) => ({

@@ -3823,7 +3823,7 @@ export const enAdmin = {
   "admin.channels.posts.state.removed": "Removed",
   "admin.channels.posts.state.skipped": "Skipped",
   "admin.channels.posts.state.failed": "Failed",
-  "admin.channels.objection.open": "Ads in our channels",
+  "admin.channels.objection.open": "Posting in channels",
   "admin.channels.objection.stop": "Don't post this person's ads",
   "admin.channels.objection.allow": "Allow posting again",
   "admin.channels.objection.stopBody":

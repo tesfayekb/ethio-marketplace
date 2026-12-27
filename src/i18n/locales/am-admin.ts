@@ -3587,7 +3587,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.channels.posts.state.removed": "ተወግዷል",
   "admin.channels.posts.state.skipped": "ታልፏል",
   "admin.channels.posts.state.failed": "አልተሳካም",
-  "admin.channels.objection.open": "በቻናሎቻችን ላይ ያሉ ማስታወቂያዎች",
+  "admin.channels.objection.open": "በቻናሎች ላይ መለጠፍ",
   "admin.channels.objection.stop": "የዚህን ሰው ማስታወቂያዎች አትለጥፍ",
   "admin.channels.objection.allow": "እንደገና መለጠፍ ፍቀድ",
   "admin.channels.objection.stopBody": "የዚህ ሰው ማስታወቂያዎች ከቻናሎቻችን ይወገዳሉ፤ አዲስም አይለጠፍም።",

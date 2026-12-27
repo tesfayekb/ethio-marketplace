@@ -172,9 +172,18 @@ afterEach(() => {
   forgetTableViewsForTests();
 });
 
+/** The order and who approved it are left out at first: Columns, Show all brings them. */
+async function everyColumn() {
+  fireEvent.click(await screen.findByTestId("inbox-answers-columns"));
+  fireEvent.click(await screen.findByTestId("inbox-answers-columns-all"));
+  fireEvent.click(await screen.findByTestId("inbox-answers-columns-done"));
+}
+
 describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
   it("APA-1 the list has one row for each question in each language, with its state and who approved it; the page says what it is for uf:A47.1", async () => {
     draw();
+    expect(await rowText()).not.toContain("Scratch staff");
+    await everyColumn();
     const english = await rowText();
     expect(english).toContain("How do I post?");
     expect(english).toContain("English");
@@ -435,6 +444,7 @@ describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
     ];
     draw();
     await waitFor(async () => expect(await rowText()).toContain("Scratch topic"));
+    await everyColumn();
     const placed = await rowText();
     expect(placed).toContain("30");
     expect(placed).toContain("Ethiopia, Kenya");

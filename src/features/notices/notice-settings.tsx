@@ -1,15 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
-import { useId, useState } from "react";
+import { Suspense, useId, useState } from "react";
 
 import { Field } from "@/components/forms/field";
 import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { LoadFailedHere } from "@/components/shell/on-demand-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n";
 import { readRefusal, refusalText, type RefusalRead } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
+import { resilientLazy } from "@/lib/resilient-lazy";
 
 import { NOTICE_REFUSALS } from "./notice-refusals";
 import {
@@ -34,7 +36,20 @@ import {
   setNoticePref,
   type NoticeChannelPref,
 } from "./notices-service";
-import { TelegramCard } from "./telegram-card";
+
+function TelegramUnreachable() {
+  return (
+    <LoadFailedHere testid="telegram-unreachable" refreshTestid="telegram-unreachable-refresh" />
+  );
+}
+
+/** The card is fetched only for a visit that draws it. */
+const TelegramCard = resilientLazy<object>(
+  () => import("./telegram-card").then((module) => module.TelegramCard),
+  "the Telegram card",
+  TelegramUnreachable,
+  { inPlace: true },
+);
 
 /** The word `my_notice_pref_set` takes for the one staff switch. */
 const STAFF = "staff";
@@ -68,9 +83,20 @@ export function NoticeSettings(props: {
   /** No block while the read is out: the section appears once the door answers a row. */
   quiet?: boolean;
 }) {
+  // The card's own read, shared by its key with the section below and the card itself.
+  const link = useQuery({ queryKey: TELEGRAM_KEY, queryFn: readTelegram, retry: false });
+  // Shut for the site, or with no bot, and no link of the person's: no card, and nothing of it is
+  // fetched. While the read is out nothing is drawn.
+  const card =
+    link.isError ||
+    (link.isSuccess && (link.data.linked || (link.data.open && link.data.bot !== null)));
   return (
     <>
-      <TelegramCard />
+      {card ? (
+        <Suspense fallback={null}>
+          <TelegramCard />
+        </Suspense>
+      ) : null}
       <NoticeSection {...props} />
     </>
   );

@@ -28,7 +28,13 @@ vi.mock("@/i18n", async (original) => ({
 }));
 vi.mock("./notices-service", async (original) => ({
   ...(await original<typeof import("./notices-service")>()),
-  ...service,
+  readNoticePrefs: service.readNoticePrefs,
+  setNoticePref: service.setNoticePref,
+  readTelegram: service.readTelegram,
+}));
+vi.mock("./telegram-service", () => ({
+  startTelegramLink: service.startTelegramLink,
+  unlinkTelegram: service.unlinkTelegram,
 }));
 
 import { NoticeSettings } from "./notice-settings";
@@ -153,7 +159,7 @@ describe.each(PAGES)("the Telegram card on $panel settings (lovable-lx6 item 5)"
     expect(screen.queryByTestId("telegram-failed")).toBeNull();
   });
 
-  it("TGC-4 Connect Telegram asks for the address once, opens it in a new tab that cannot reach the page, and says until when it works; the address and its code are never drawn or logged; a double tap asks once; I pressed Start reads the link again uf:S18.32 uf:S23.13", async () => {
+  it("TGC-4 Connect Telegram asks for the address once and draws it as the link Open Telegram, which opens a new tab that cannot reach the page, and says until when it works; no window is opened by code; the code is no text and no log line; a double tap asks once; I pressed Start reads the link again uf:S18.32 uf:S23.13", async () => {
     let answer: (value: { url: string; endsAt: string }) => void = () => undefined;
     service.startTelegramLink.mockReturnValueOnce(
       new Promise((resolve) => {
@@ -165,7 +171,7 @@ describe.each(PAGES)("the Telegram card on $panel settings (lovable-lx6 item 5)"
     fireEvent.click(connect);
     fireEvent.click(connect);
     // On its way: the button says so and answers no second press.
-    const waiting = await screen.findByRole("button", { name: "Opening Telegram…" });
+    const waiting = await screen.findByRole("button", { name: "Making your link…" });
     expect(waiting).toBeDisabled();
     expect(service.startTelegramLink).toHaveBeenCalledTimes(1);
     answer({ url: URL_ASKED, endsAt: ENDS });
@@ -173,10 +179,14 @@ describe.each(PAGES)("the Telegram card on $panel settings (lovable-lx6 item 5)"
     expect(said.textContent).toBe(
       `Press Start in Telegram. This link works until ${formatDate("dayTime", ENDS, "en")}.`,
     );
-    expect(opened).toHaveBeenCalledTimes(1);
-    expect(opened).toHaveBeenCalledWith(URL_ASKED, "_blank", "noopener,noreferrer");
-    expect(document.body.innerHTML).not.toContain("scratch-code");
-    expect(document.body.innerHTML).not.toContain("t.me");
+    const leads = screen.getByRole("link", { name: "Open Telegram" });
+    expect(leads).toHaveAttribute("href", URL_ASKED);
+    expect(leads).toHaveAttribute("target", "_blank");
+    expect(leads).toHaveAttribute("rel", "noopener noreferrer");
+    expect(opened).not.toHaveBeenCalled();
+    expect(screen.queryByTestId("telegram-connect")).toBeNull();
+    expect(document.body.textContent).not.toContain("scratch-code");
+    expect(document.body.textContent).not.toContain("t.me");
     expect(everythingLogged()).not.toContain("scratch-code");
 
     const before = service.readTelegram.mock.calls.length;
@@ -187,6 +197,23 @@ describe.each(PAGES)("the Telegram card on $panel settings (lovable-lx6 item 5)"
     );
     expect(service.readTelegram.mock.calls.length).toBeGreaterThan(before);
     expect(screen.queryByTestId("telegram-start")).toBeNull();
+  });
+
+  it("TGC-8 I pressed Start with no link made keeps the address while it works, and past its time gives Connect Telegram back uf:S18.32 uf:S23.13", async () => {
+    const soon = new Date(Date.now() + 60_000).toISOString();
+    service.startTelegramLink.mockResolvedValueOnce({ url: URL_ASKED, endsAt: soon });
+    draw(panel);
+    fireEvent.click(await screen.findByRole("button", { name: "Connect Telegram" }));
+    fireEvent.click(await screen.findByRole("button", { name: "I pressed Start" }));
+    await waitFor(() => expect(service.readTelegram).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(screen.getByTestId("telegram-started")).toBeEnabled());
+    expect(screen.getByRole("link", { name: "Open Telegram" })).toBeInTheDocument();
+
+    const late = vi.spyOn(Date, "now").mockReturnValue(Date.parse(soon) + 1);
+    fireEvent.click(screen.getByTestId("telegram-started"));
+    expect(await screen.findByRole("button", { name: "Connect Telegram" })).toBeEnabled();
+    expect(screen.queryByTestId("telegram-open")).toBeNull();
+    late.mockRestore();
   });
 
   it("TGC-5 a refused address says why and opens nothing: not open yet in its own words, the dial with when to try again, anything else as a change that could not be made uf:S18.32 uf:S23.13", async () => {

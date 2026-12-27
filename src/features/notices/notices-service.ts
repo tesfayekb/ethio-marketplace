@@ -73,16 +73,16 @@ export type NoticePrefs = Readonly<{
 
 type Raw = Record<string, unknown>;
 
-function malformed(door: string): ReaderError {
+export function malformed(door: string): ReaderError {
   return new ReaderError({ class: "malformed", message: `${door}: answer out of shape` });
 }
 
-function record(value: unknown, door: string): Raw {
+export function record(value: unknown, door: string): Raw {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw malformed(door);
   return value as Raw;
 }
 
-function text(value: unknown, door: string): string {
+export function text(value: unknown, door: string): string {
   if (typeof value !== "string" || value === "") throw malformed(door);
   return value;
 }
@@ -92,7 +92,7 @@ function count(value: unknown, door: string): number {
   return value;
 }
 
-function flag(value: unknown, door: string): boolean {
+export function flag(value: unknown, door: string): boolean {
   if (typeof value !== "boolean") throw malformed(door);
   return value;
 }
@@ -289,33 +289,4 @@ export async function readTelegram(): Promise<TelegramLink> {
     // A site with no Telegram channel row answers no value: that is not open.
     open: answer["open"] === true,
   };
-}
-
-/** The one host a link's address may name. */
-const TELEGRAM_ORIGIN = "https://t.me";
-
-/**
- * Asks for a link's address (`telegram_link_start`): the address to open ONCE and the instant it
- * stops working. The address carries the link's code: the caller opens it and keeps nothing of it;
- * it is no part of a key, a log or a drawn text. An address of any other host is out of shape.
- */
-export async function startTelegramLink(): Promise<Readonly<{ url: string; endsAt: string }>> {
-  const door = "telegram_link_start";
-  const { data, error } = await rpc(door);
-  if (error) throw readFailed(error);
-  const answer = record(data, door);
-  if (answer["ok"] === false) throw readFailed(answer);
-  const url = text(answer["url"], door);
-  if (!url.startsWith(`${TELEGRAM_ORIGIN}/`)) throw malformed(door);
-  return { url, endsAt: text(answer["ends_at"], door) };
-}
-
-/** Ends the person's Telegram link (`telegram_unlink`); with none standing the door still answers done. */
-export async function unlinkTelegram(): Promise<void> {
-  const door = "telegram_unlink";
-  const { data, error } = await rpc(door);
-  if (error) throw readFailed(error);
-  const answer = record(data, door);
-  if (answer["ok"] === false) throw readFailed(answer);
-  flag(answer["was_linked"], door);
 }

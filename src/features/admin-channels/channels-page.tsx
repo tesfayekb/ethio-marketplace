@@ -49,6 +49,8 @@ import { useChannelNames } from "./use-channel-names";
 
 /** The columns that always show: the row's name and whether it is on. */
 const LOCKED = ["name", "on"];
+/** Left out until turned on in Columns, so that the others keep their room. */
+const OFF_AT_FIRST = ["place", "language", "marked", "removed"];
 
 /** The last seven days' four counts, each a column of its own. */
 const COUNTS = [
@@ -138,7 +140,7 @@ function ChannelsBody({
   const [notice, setNotice] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage("channels");
-  const [hidden, toggleColumn] = useHiddenColumns("channels");
+  const [hidden, toggleColumn] = useHiddenColumns("channels", OFF_AT_FIRST);
   const channels = query.data ?? [];
 
   if (search.channel !== undefined) {

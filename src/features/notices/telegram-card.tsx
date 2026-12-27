@@ -11,29 +11,26 @@ import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { readRefusal, refusalText, type RefusalRead } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
-import { safeHref } from "@/lib/safe-href";
+import type { SafeHref } from "@/lib/safe-href";
 
 import { TELEGRAM_REFUSALS } from "./notice-refusals";
-import {
-  NOTICE_PREFS_KEY,
-  TELEGRAM_KEY,
-  readTelegram,
-  startTelegramLink,
-  unlinkTelegram,
-} from "./notices-service";
+import { NOTICE_PREFS_KEY, TELEGRAM_KEY, readTelegram } from "./notices-service";
+import { startTelegramLink, unlinkTelegram } from "./telegram-service";
 
 /**
  * lovable-lx6 (item 5) — THE TELEGRAM CARD, above a Settings page's list of notices (`my_telegram`).
- * It is drawn only while Telegram notices are open on the site with a bot set, or while the
+ * The section fetches it on demand (notice-settings.tsx). It is drawn only while Telegram notices are open on the site with a bot set, or while the
  * person's link stands (so a link is never left without its Disconnect); while the read is out it
  * draws nothing, and a failed read says so with Retry. It never depends on the notice settings'
  * own read: a page with no kind of notice still draws it.
  *
- * NOT LINKED: "Connect Telegram" asks `telegram_link_start` and opens the answered address ONCE,
- * in a new tab that cannot reach this page (`noopener`). The address carries the link's code: it
- * is opened and dropped, never drawn, kept or logged; only the instant it stops working is kept,
- * for the sentence. "I pressed Start" reads the link again. While the address is on its way no
- * button of the card answers a second press.
+ * NOT LINKED: "Connect Telegram" asks `telegram_link_start`, and the answered address becomes the
+ * link "Open Telegram", which the person presses: a window opened by code after an answer from the
+ * network is one a phone's browser blocks, and nothing could say so. It opens in a new tab that
+ * cannot reach this page (`noopener`). The address carries the link's code: it is the link's own
+ * target and nothing else, never a text, a key or a log line, and it goes with the page, with the
+ * link made, or once its time has passed. "I pressed Start" reads the link again. While an answer
+ * is on its way no button of the card answers a second press.
  * LINKED: "Connected since {date}" and Disconnect, behind its confirm (`telegram_unlink`); the
  * notice settings read again, so each kind's Telegram switch leaves with the link.
  * A refusal is said through the one refusal reader: `notOpen` in its own words, the dial with
@@ -43,9 +40,16 @@ export function TelegramCard() {
   const { t, tv, language } = useI18n();
   const client = useQueryClient();
   const heading = useId();
-  const link = useQuery({ queryKey: TELEGRAM_KEY, queryFn: readTelegram, retry: false });
-  /** The instant the address asked for stops working; null before any was asked. */
-  const [until, setUntil] = useState<string | null>(null);
+  // The section asked already: arriving with that answer, or its failure, the card asks nothing.
+  const link = useQuery({
+    queryKey: TELEGRAM_KEY,
+    queryFn: readTelegram,
+    retry: false,
+    refetchOnMount: false,
+    retryOnMount: false,
+  });
+  /** The address asked for and the instant it stops working; null before any was asked. */
+  const [asked, setAsked] = useState<Readonly<{ href: SafeHref; until: string }> | null>(null);
   const [starting, setStarting] = useState(false);
   const [reading, setReading] = useState(false);
   const [refused, setRefused] = useState<RefusalRead | null>(null);
@@ -89,10 +93,8 @@ export function TelegramCard() {
     setStarting(true);
     setRefused(null);
     try {
-      const asked = await startTelegramLink();
-      const href = safeHref(asked.url);
-      if (href !== null) window.open(href, "_blank", "noopener,noreferrer");
-      setUntil(asked.endsAt);
+      const { url, endsAt } = await startTelegramLink();
+      setAsked({ href: url, until: endsAt });
     } catch (error) {
       setRefused(readRefusal(error, TELEGRAM_REFUSALS));
     } finally {
@@ -107,6 +109,8 @@ export function TelegramCard() {
     setRefused(null);
     try {
       await again();
+      // An address past its time leads nowhere: Connect Telegram asks for a new one.
+      setAsked((held) => (held !== null && Date.parse(held.until) <= Date.now() ? null : held));
     } finally {
       busy.current = false;
       setReading(false);
@@ -119,7 +123,7 @@ export function TelegramCard() {
     setEndRefused(null);
     try {
       await unlinkTelegram();
-      setUntil(null);
+      setAsked(null);
       setConfirm(false);
       await again();
     } catch (error) {
@@ -155,33 +159,46 @@ export function TelegramCard() {
         </div>
       ) : (
         <>
-          {until === null ? null : (
+          {asked === null ? null : (
             <p role="status" data-testid="telegram-start" className="text-sm text-foreground">
-              {tv("telegram.start", { time: formatDate("dayTime", until, language) })}
+              {tv("telegram.start", { time: formatDate("dayTime", asked.until, language) })}
             </p>
           )}
           <div className="flex min-w-0 flex-wrap gap-3">
-            {until === null ? null : (
+            {asked === null ? (
               <Button
                 type="button"
                 size="touch"
-                data-testid="telegram-started"
+                data-testid="telegram-connect"
                 disabled={waiting}
-                onClick={() => void readAgain()}
+                onClick={() => void start()}
               >
-                {t("telegram.started")}
+                {t(starting ? "telegram.starting" : "telegram.connect")}
               </Button>
+            ) : (
+              <>
+                <Button asChild size="touch">
+                  <a
+                    href={asked.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-testid="telegram-open"
+                  >
+                    {t("telegram.open")}
+                  </a>
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="touch"
+                  data-testid="telegram-started"
+                  disabled={waiting}
+                  onClick={() => void readAgain()}
+                >
+                  {t("telegram.started")}
+                </Button>
+              </>
             )}
-            <Button
-              type="button"
-              variant={until === null ? "default" : "outline"}
-              size="touch"
-              data-testid="telegram-connect"
-              disabled={waiting}
-              onClick={() => void start()}
-            >
-              {t(starting ? "telegram.starting" : "telegram.connect")}
-            </Button>
           </div>
         </>
       )}

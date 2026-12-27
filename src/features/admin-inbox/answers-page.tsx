@@ -53,6 +53,8 @@ import { TopicsTable, type TopicAsk } from "./topics-table";
 
 /** The columns that always show: the row's name and what it is. */
 const LOCKED = ["question", "language"];
+/** Left out until turned on in Columns, so that the others keep their room. */
+const OFF_AT_FIRST = ["order", "approved"];
 
 /**
  * lovable-lx2 part 2a — APPROVED ANSWERS: the answers of the Contact page's common questions,
@@ -337,7 +339,7 @@ function AnswersBody({
       ],
     };
   };
-  const [hidden, toggleColumn] = useHiddenColumns("inbox-answers");
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-answers", OFF_AT_FIRST);
 
   const columns: DataTableColumn<DeskAnswer>[] = [
     {

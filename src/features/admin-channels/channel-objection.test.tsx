@@ -34,7 +34,7 @@ import { ChannelObjection } from "./channel-objection";
 const PERSON = "3f5d7e99-1c6a-4b8f-8e9d-6a2b3c4d5f66";
 const REASON = "The person asked us in writing.";
 const open = async () => {
-  fireEvent.click(screen.getByRole("button", { name: "Ads in our channels" }));
+  fireEvent.click(screen.getByRole("button", { name: "Posting in channels" }));
   return screen.findByTestId("channel-objection-confirm");
 };
 const type = (dialog: HTMLElement, words: string) =>
@@ -56,7 +56,7 @@ afterEach(cleanup);
 describe("one person's ads in our channels (lovable-lx6 item 6)", () => {
   it("CHO-1 one button opens one dialog with both choices, neither chosen, each with its line, and the reason; no state of the person is claimed and nothing is read; a choice not made is said before any call; a reason too short is refused before any call uf:A4.17", async () => {
     render(<ChannelObjection person={PERSON} guard={state.guard} />);
-    expect(screen.getByTestId("channel-objection")).toHaveTextContent(/^Ads in our channels$/);
+    expect(screen.getByTestId("channel-objection")).toHaveTextContent(/^Posting in channels$/);
     const dialog = await open();
     const stop = within(dialog).getByRole("radio", { name: /Don't post this person's ads/ });
     const allow = within(dialog).getByRole("radio", { name: /Allow posting again/ });

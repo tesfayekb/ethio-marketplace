@@ -18,7 +18,7 @@ type Choice = "" | "stop" | "allow";
 
 /**
  * lovable-lx6 (item 6) — ONE PERSON'S ADS IN OUR CHANNELS, an act on the person's page in Users
- * for `privacy_requests:work` (`admin_channel_objection_set`): one button, "Ads in our channels",
+ * for `privacy_requests:work` (`admin_channel_objection_set`): one button, "Posting in channels",
  * opens one dialog with the two choices, "Don't post this person's ads" and "Allow posting again",
  * NONE chosen at first, and the reason. No read tells the page which of the two stands, so the
  * page claims no state: the door answers, and when that is how it stands already it says "This is

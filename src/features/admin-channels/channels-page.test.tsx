@@ -217,9 +217,18 @@ afterEach(() => {
   forgetTableViewsForTests();
 });
 
+/** Place, language and two of the counts are left out at first: Columns, Show all brings them. */
+async function everyColumn() {
+  fireEvent.click(await screen.findByTestId("channels-columns"));
+  fireEvent.click(await screen.findByTestId("channels-columns-all"));
+  fireEvent.click(await screen.findByTestId("channels-columns-done"));
+}
+
 describe("Our channels (lovable-lx6 item 6)", () => {
   it("CHU-1 a row says the channel's name, market, category, place, language, whether it is on, its last good check, the last seven days' four counts and the last failure in words; a channel with none says All, the whole market and no check uf:A49.1", async () => {
     draw();
+    expect(await rowText()).not.toContain("place p1");
+    await everyColumn();
     const first = await rowText();
     expect(first).toContain("scratch_channel");
     expect(first).toContain("market ET");

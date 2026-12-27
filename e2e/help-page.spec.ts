@@ -143,6 +143,13 @@ test.describe("HELP — the page's topics, requests and links (stage 3, x3)", ()
     };
     expect(await answersIn(here), "HPB-1: answered there").toEqual([answerKey]);
     expect(await answersIn(there), "HPB-1: not elsewhere").toEqual([]);
+    // A page opened before Help had topics reads its answers by the older door until it is reloaded.
+    const older = await visitor.rpc("help_answers", { p_language: "en" });
+    expect(older.error, "HPB-1: the older read").toBeNull();
+    expect(
+      msgObjects(older.data, "the older read").map((row) => row["key"]),
+      "HPB-1: the older read still holds the answer",
+    ).toContain(answerKey);
 
     doorAnswer(
       await answers.rpc("admin_desk_answer_set", { ...answer, p_on: false }),

@@ -10,6 +10,7 @@ import { readAllowlist, TREE_SCAN_MS } from "./kit";
 import {
   CRAWL_ALLOWLIST,
   crawlCensus,
+  onlyMoves,
   pageRoutes,
   rowRunFindings,
   unroutedFooterItems,
@@ -56,6 +57,15 @@ describe("the failure crawl's page coverage (CF-CRAWL-1)", () => {
 
   it("CFC-2 planted: a page route nobody crawls or names fails", () => {
     expect(unnamed([...pageRoutes(ROOT), "/planted"])).toEqual(["page /planted"]);
+  });
+
+  it("CFC-8 a route that only moves its reader on is no page to crawl; one that draws anything is", () => {
+    const moves =
+      'createFileRoute("/old")({ beforeLoad: () => { throw redirect({ href: "/new" }); } })';
+    expect(onlyMoves(moves)).toBe(true);
+    expect(onlyMoves(moves.replace("({ before", "({ component: Page, before"))).toBe(false);
+    expect(onlyMoves(moves.replace("({ before", "({ loader: read, before"))).toBe(false);
+    expect(onlyMoves('createFileRoute("/new")({ component: Page })')).toBe(false);
   });
 
   it("CFC-3 planted: a row that crawls no page route fails", () => {

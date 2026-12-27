@@ -28,8 +28,8 @@ export const CRAWL_ALLOWLIST = "scripts/conformance/failure-crawl-allowlist.txt"
 /** The route of a `read` line every page shares: a shell-wide read. */
 const EVERY_PAGE = "*";
 
-/** The page routes of the generated route tree, by full path. */
-export function pageRoutes(root: string): string[] {
+/** The page routes of the generated route tree: each full path and its route file. */
+function pageFiles(root: string): Map<string, string> {
   const tree = readFileSync(join(root, "src", "routeTree.gen.ts"), "utf8");
   const files = new Map<string, string>();
   for (const [, name, file] of tree.matchAll(
@@ -38,14 +38,34 @@ export function pageRoutes(root: string): string[] {
     files.set(name, file);
   const body = /export interface FileRoutesByFullPath \{([\s\S]*?)\n\}/.exec(tree)?.[1];
   if (body === undefined) throw new Error("src/routeTree.gen.ts: no FileRoutesByFullPath");
-  const pages: string[] = [];
+  const pages = new Map<string, string>();
   for (const [, path, route] of body.matchAll(/^\s*'([^']+)': typeof (\w+)$/gm)) {
     const name = `${route.replace(/WithChildren$/, "").replace(/Route$/, "")}RouteImport`;
     const file = files.get(name);
     if (file === undefined) throw new Error(`src/routeTree.gen.ts: ${path} has no import`);
-    if (existsSync(join(root, "src", "routes", `${file}.tsx`))) pages.push(path);
+    const source = join(root, "src", "routes", `${file}.tsx`);
+    if (existsSync(source)) pages.set(path, source);
   }
   return pages;
+}
+
+/** The page routes of the generated route tree, by full path. */
+export function pageRoutes(root: string): string[] {
+  return [...pageFiles(root).keys()];
+}
+
+/** Whether a route file draws nothing and only moves its reader on: an old address (lovable-lx6). */
+export function onlyMoves(source: string): boolean {
+  return /\bthrow redirect\(/.test(source) && !/\b(?:component|loader)\s*:/.test(source);
+}
+
+/** The page routes that only move their reader on: there is no page there for the crawl to open. */
+function movedRoutes(root: string): Set<string> {
+  return new Set(
+    [...pageFiles(root)]
+      .filter(([, source]) => onlyMoves(readFileSync(source, "utf8")))
+      .map(([path]) => path),
+  );
 }
 
 /** The footer's items that have no route yet: COLUMNS' items not keyed in ROUTED. */
@@ -93,8 +113,9 @@ export function crawlCensus(
   for (const row of rows)
     if (!pageSet.has(row.route))
       findings.push({ what: `${row.id} crawls ${row.route}, which is no page route` });
+  const moved = movedRoutes(root);
   const owed = [
-    ...pages.filter((page) => !crawled.has(page)).map((page) => `page ${page}`),
+    ...pages.filter((page) => !crawled.has(page) && !moved.has(page)).map((page) => `page ${page}`),
     ...unroutedFooterItems(root).map((item) => `footer ${item}`),
   ];
   const found = new Set(owed);

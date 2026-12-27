@@ -64,10 +64,13 @@ export async function revealContact(publicId: string): Promise<RevealAnswer> {
   return { ok: true, channels };
 }
 
+/** Telegram's public site: a person's handle or a bot follows. */
+export const TELEGRAM_SITE = "https://t.me/";
+
 /** https://t.me/<handle> — the handle without a leading @, only [A-Za-z0-9_]; null when nothing is left. */
 export function telegramHref(handle: string): SafeHref | null {
   const clean = handle.replace(/^@+/, "").replace(/[^A-Za-z0-9_]/g, "");
-  return clean === "" ? null : safeHref(`https://t.me/${clean}`);
+  return clean === "" ? null : safeHref(`${TELEGRAM_SITE}${clean}`);
 }
 
 /** https://wa.me/<digits>?text=... — the leading + dropped; null under 8 digits. */

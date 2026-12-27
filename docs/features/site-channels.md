@@ -54,7 +54,7 @@ page of that area's link row) is `src/features/admin-channels/channels-page.tsx`
   of a good check of the same name; the door decides (`channelNotChecked`). Switch off needs none.
 - Posts opens one channel's posts in the address (`?channel=`), a keyset list
   (`channel-posts.tsx`): the ad as a link, or a dash once it is gone, its state, its failure, when.
-- One person's ads: on the person's page in Users one button, "Ads in our channels", opens one
+- One person's ads: on the person's page in Users one button, "Posting in channels", opens one
   dialog with both choices, neither chosen, and the reason (`channel-objection.tsx`,
   `admin_channel_objection_set`). No read tells the page which stands, so it claims no state; the
   door's `nothingChanged` says "This is already so. Nothing was changed."

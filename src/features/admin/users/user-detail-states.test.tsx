@@ -261,16 +261,16 @@ describe("one person's page (UF-2)", () => {
     expect(screen.queryByTestId("user-conversations-link")).toBeNull();
   });
 
-  it("UFA-95 this person's records: Ads in our channels and Hold this record each show with their own door, for this person, and the card with neither is not drawn; no state of the person is claimed uf:A4.17", async () => {
+  it("UFA-95 this person's records: Posting in channels and Hold this record each show with their own door, for this person, and the card with neither is not drawn; no state of the person is claimed uf:A4.17", async () => {
     mocks.user.mockResolvedValue(person({ accountStatus: "active" }));
     draw();
     const card = await screen.findByTestId("user-records-card");
-    expect(card).toHaveTextContent(/^Ads in our channelsHold this record$/);
+    expect(card).toHaveTextContent(/^Posting in channelsHold this record$/);
     cleanup();
     mocks.denied = new Set(["admin_hold_set"]);
     draw();
     expect(await screen.findByTestId("user-records-card")).toHaveTextContent(
-      /^Ads in our channels$/,
+      /^Posting in channels$/,
     );
     cleanup();
     mocks.denied = new Set(["admin_channel_objection_set"]);
