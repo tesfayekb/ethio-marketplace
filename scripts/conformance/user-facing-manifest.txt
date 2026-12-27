@@ -582,6 +582,7 @@ S25.12 | - | Our-side messages by another hand and automatic answer are not repo
 S25.13 | - | Hand-over Take it, another person and Nobody; returned name and refused assignment
 S25.14 | - | Removed while reading: explanation and first available choice
 S25.15 | - | Buyers see only the shop name under the composer when the shop has more than one person
+S25.16 | - | In a shop's list a conversation the reader holds says "You" (`conversation-row-assignee`) by the door's own fact `assignee_me`, in every scope (All, Nobody has it, With me); another person's says "With {name}", nobody's "Nobody has it"; nothing is inferred from a first name or the chosen scope (lovable-lx6 item 8)
 
 screen A1 | /admin | Screen A1 — admin shell: `src/routes/admin.tsx` (118 lines)
 A1.1 | A-6,A-8 | Enter /admin
@@ -1070,8 +1071,8 @@ A41.14 | - | Age-phrase Columns and page-size controls use the shared table
 
 screen A42 | /admin/notices | Screen A42 — Admin settings, Notification control: `src/routes/admin.notices.tsx` → admin-notices/notice-control-page.tsx (Stage 3, LS3A; DEC-686; LS3B, DEC-702: the first area of Admin settings)
 A42.1 | NCP-1,NCP-2,NCP-3,NCP-4 | The first area of Admin settings (the menu's last row, the group `admin-group-settings`; the trail Home › Admin › Admin settings › Notification control; its address /admin/notices unchanged), shown to a person who may call `admin_notice_matrix`; loading, a failed read said once with Retry, each table's empty line, and no read without the permission, at 360, 768 and 1280 px
-A42.2 | NCP-1,NCP-6,NCP-13 | Channels: each channel's switch, its waiting count and its failed count of the last 24 hours; the switch sits at the start of its cell, under its heading, named by a label drawn for screen readers only (INC-1660), and so does every switch and select of the Notices table
-A42.3 | NCP-1,NCP-7,NCP-12 | Notices: each kind's label first, its group, panel and priority, its site switch and one switch per channel; a filter by group with every group the door can answer
+A42.2 | NCP-14,NCP-6,NCP-13 | Channels: each channel's switch, its waiting count and its failed count of the last 24 hours; the switch sits at the start of its cell, under its heading, named by a label drawn for screen readers only (INC-1660), and so does every switch and select of the Notices table
+A42.3 | NCP-15,NCP-7,NCP-12 | Notices: each kind's label first, its group, panel and priority, its site switch and one switch per channel; a filter by group with every group the door can answer
 A42.4 | NCP-8 | A locked kind draws `admin.notices.locked` and no site switch; its priority and its channel switches still work
 A42.5 | NCP-10,NCP-11 | Each write asks the second factor first; a cancelled second factor sends nothing and says nothing; while one change is out every control waits
 A42.6 | NCP-9 | `nothingChanged` and `notEditable` draw their own words and read the page again; a saved change says Saved
@@ -1139,6 +1140,7 @@ S29.6 | - | Activity kinds, departed people and unknown kinds; Show more
 S29.7 | - | Managers and agents see no owner actions; messages link and confirmed Leave
 S29.8 | - | Shop family exact refusal words and Settings for two-step requirement
 S29.9 | - | Role change and removal with confirmation; cancellation sends nothing
+S29.10 | - | A row of the shop's history the staff made (`by_staff`) says "ethio.com staff" in place of the person, whose name is never sent; an ordinary row keeps its person, and one whose person is gone "Someone who left" (lovable-lx6 item 8)
 
 screen A48 | /admin/search | Screen A48 — Search (lane L5B2): `src/routes/admin.search.tsx`, `src/features/admin-search/`
 A48.1 | ASW-1,ASW-2,ASP-1,ASP-3 | Menu row Search in the group Catalog, after Images, gated by `admin_search_rules` (sections.ts); the title, four blocks with Columns, page size, pages and Guide; loading; a failed or malformed read is its own block's failure with Retry and the other read's blocks stand; empty lists say so

@@ -41,7 +41,7 @@ export type ConversationRow = Readonly<{
   archived: boolean;
   /** Shop-only first name; null when nobody has it. */
   assignee?: string | null;
-  /** Proven by the shop’s mine filter, never inferred from a name. */
+  /** The door's own fact (`assignee_me`): the reader holds it. Never inferred from a name or a filter. */
   assignedToMe?: true;
   /** True when either person ended the conversation. */
   ended?: true;
@@ -150,6 +150,7 @@ function conversationRow(raw: Raw, door: string): ConversationRow {
     unread: count(raw["unread"], door),
     archived: flag(raw["archived"], door),
     ...(assignee === undefined ? {} : { assignee }),
+    ...(raw["assignee_me"] === true ? { assignedToMe: true as const } : {}),
     ...(raw["ended"] === true ? { ended: true as const } : {}),
   };
 }
@@ -209,10 +210,7 @@ export async function readShopConversations(
   if (answer["ok"] === false) throw readFailed(answer);
   const rows = answer["rows"];
   if (!Array.isArray(rows)) throw malformed(door);
-  const items = rows.map((row) => ({
-    ...conversationRow(record(row, door), door),
-    ...(who === "mine" ? { assignedToMe: true as const } : {}),
-  }));
+  const items = rows.map((row) => conversationRow(record(row, door), door));
   const last = items.at(-1);
   return {
     items,
