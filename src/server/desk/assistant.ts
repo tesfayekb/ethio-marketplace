@@ -59,7 +59,7 @@ async function marketOf(admin: Admin, id: string): Promise<string | null> {
 }
 
 /** The keys that stand on the Help page under a topic, for every market or for the case's own. */
-async function placed(admin: Admin, market: string | null): Promise<Set<string>> {
+export async function placed(admin: Admin, market: string | null): Promise<Set<string>> {
   const rows = await readAllPages(
     (after, limit) => {
       const page = admin
@@ -104,13 +104,18 @@ async function approved(admin: Admin, language: string, market: string | null) {
   return parsed.data.filter((row) => keys.has(row.key));
 }
 
-/** A person's words as the model may read them: every link, ours too, replaced by its mark. */
-function withoutLinks(value: string, max: number, options?: { lines?: boolean }): string {
-  let text = forJudge(value, max, options);
+/** A text with every link, ours too, replaced by its mark. */
+export function markLinks(value: string): string {
+  let text = value;
   for (const link of findLinks(text).sort((a, b) => b.length - a.length))
     text = text.split(link).join(MARKS.link);
   // A disguised link that is not written as it is read leaves nothing of the text to trust.
   return findLinks(text).length > 0 ? MARKS.link : text;
+}
+
+/** A person's words as the model may read them: contacts masked, every link its mark. */
+export function withoutLinks(value: string, max: number, options?: { lines?: boolean }): string {
+  return markLinks(forJudge(value, max, options));
 }
 
 async function failed(admin: Admin, row: z.infer<typeof CaseRow>): Promise<void> {
@@ -136,16 +141,18 @@ async function read(
 > {
   const subject = withoutLinks(row.subject, 120);
   const letter = withoutLinks(row.body ?? "", 4000, { lines: true });
+  // every call of the assistant names its case's market, so the market's own switch speaks
+  const market = await marketOf(admin, row.id);
   const sort = await aiCall(
     "desk_sort",
     { subject, letter, kinds: row.kinds },
-    { actorId: null, path: PATH },
+    { actorId: null, path: PATH, country: market },
   );
   if (!sort.ok) return { ok: false };
   const { kind, language, urgency, summary } = sort.value;
   const found = { ok: true as const, kind, language, urgency, summary, answer: null };
   if (!row.may_answer || kind !== "help") return found;
-  const answers = await approved(admin, language, await marketOf(admin, row.id));
+  const answers = await approved(admin, language, market);
   if (answers.length === 0) return found;
   if (answers.length > ANSWERS_MAX) {
     if (!run.tooManySaid) log.warn(`[desk] ${answers.length} answers: more than ${ANSWERS_MAX}`);
@@ -160,7 +167,7 @@ async function read(
       answers: answers.map((entry) => `${entry.key}: ${entry.question}`),
       keys: answers.map((entry) => entry.key),
     },
-    { actorId: null, path: PATH },
+    { actorId: null, path: PATH, country: market },
   );
   if (!named.ok) return { ok: false };
   return named.value.answer === NO_ANSWER ? found : { ...found, answer: named.value.answer };

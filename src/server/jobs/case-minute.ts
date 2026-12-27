@@ -17,7 +17,8 @@ export async function caseMinuteWork(
   run: JobRun,
   leaseEndsAt: number = Number.POSITIVE_INFINITY,
 ): Promise<void> {
-  const mayClaim: MayClaim = (task) => leaseEndsAt - run.now() >= taskDeadlineMs(task);
+  const mayClaim: MayClaim = (...tasks) =>
+    leaseEndsAt - run.now() >= tasks.reduce((sum, task) => sum + taskDeadlineMs(task), 0);
   const age = await ageCheckWork(run.admin, mayClaim);
   const desk = await deskAssistWork(run.admin, mayClaim);
   const mails = await caseReplyMailWork(run.admin);

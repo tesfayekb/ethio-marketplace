@@ -656,6 +656,9 @@ describe("the one AI call", () => {
       | "screening_message_second"
       | "desk_sort"
       | "desk_answer"
+      | "desk_write"
+      | "desk_write_check"
+      | "desk_learn"
       | "minor_check"
       | "minor_appeal"
     >();

@@ -10,6 +10,7 @@ import { runScreeningJob } from "@/server/jobs/screening-run";
 import { runScreeningTestJob } from "@/server/jobs/screening-test-run";
 import { runStoragePurge } from "@/server/jobs/storage-purge";
 import { runChannelPostsJob } from "@/server/jobs/channel-posts";
+import { runDeskLearnJob } from "@/server/desk/learn";
 import { runTelegramSendJob } from "@/server/jobs/telegram-send";
 import { jobSignatureVerdict, type JobRefusal } from "@/server/jobs/signature";
 import { log } from "@/server/log";
@@ -52,6 +53,7 @@ export const JOBS: Readonly<Record<JobName, Core>> = {
   "storage-purge": (admin, run) => runStoragePurge(admin, run),
   "telegram-send": (admin, run, origin) => runTelegramSendJob(admin, run, origin),
   "channel-posts": (admin, run, origin) => runChannelPostsJob(admin, run, origin),
+  "desk-learn": (admin, run) => runDeskLearnJob(admin, run),
 };
 
 export const refused = (): Response => clientError("unauthorized", 401);

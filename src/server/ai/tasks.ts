@@ -24,15 +24,30 @@ import {
   messageAnswerOk,
   messageStandIn,
 } from "@/server/screening/message-judge";
+import { FALLBACK_LANGUAGE } from "@/lib/locale";
 import {
+  CASE_LANGUAGE,
   deskAnswerOk,
   deskAnswerOutput,
   deskAnswerStandIn,
   deskSortOk,
   deskSortOutput,
   deskSortStandIn,
+  deskLearnOk,
+  deskLearnOutput,
+  deskLearnStandIn,
+  deskWriteCheckOk,
+  deskWriteCheckOutput,
+  deskWriteCheckStandIn,
+  deskWriteOk,
+  deskWriteOutput,
+  deskWriteStandIn,
   INSTRUCTION_DESK_ANSWER,
+  INSTRUCTION_DESK_LEARN,
   INSTRUCTION_DESK_SORT,
+  INSTRUCTION_DESK_WRITE,
+  INSTRUCTION_DESK_WRITE_CHECK,
+  WRITE_ANSWER_MAX,
 } from "@/server/desk/desk-tasks";
 import {
   INSTRUCTION_MINOR_APPEAL,
@@ -1186,6 +1201,81 @@ export const AI_TASKS = [
     validate: deskAnswerOk,
     fakeFlag: "E2E_FAKE_ASSIST",
     fake: deskAnswerStandIn,
+  }),
+  /**
+   * Cursor stage 3 x4 (contracts 3 and 7, DEC-738) — THE DESK WRITER'S TASKS, on the assistant's
+   * own feature (no new switch, the same day budget): an answer from the numbered sources, a check
+   * of it against the sources it named, and, once a day, a Help answer's draft from what a staff
+   * member answered. Their words and shapes are in src/server/desk/desk-tasks.ts.
+   */
+  defineTask({
+    id: "desk_write",
+    version: 1,
+    feature: "desk_assistant",
+    judgesPerson: false,
+    provider: "gemini-text",
+    model: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.5-flash-lite" },
+    timeoutMs: 20_000,
+    temperature: 0,
+    instruction: INSTRUCTION_DESK_WRITE,
+    fields: [
+      { key: "subject", label: "Subject", max: 120 },
+      { key: "letter", label: "Letter", kind: "lines", max: 4000 },
+      {
+        key: "language",
+        label: "Language",
+        kind: "code",
+        max: 20,
+        allow: CASE_LANGUAGE,
+        fallback: FALLBACK_LANGUAGE,
+      },
+      { key: "sources", label: "Sources", kind: "numbered", max: 2000, maxItems: 300 },
+    ],
+    output: deskWriteOutput,
+    validate: deskWriteOk,
+    fakeFlag: "E2E_FAKE_ASSIST",
+    fake: deskWriteStandIn,
+  }),
+  defineTask({
+    id: "desk_write_check",
+    version: 1,
+    feature: "desk_assistant",
+    judgesPerson: false,
+    provider: "gemini-text",
+    model: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.5-flash-lite" },
+    timeoutMs: 20_000,
+    temperature: 0,
+    instruction: INSTRUCTION_DESK_WRITE_CHECK,
+    fields: [
+      { key: "letter", label: "Letter", kind: "lines", max: 4000 },
+      { key: "answer", label: "Answer", kind: "lines", max: WRITE_ANSWER_MAX },
+      { key: "sources", label: "Sources", kind: "numbered", max: 2000, maxItems: 300 },
+    ],
+    output: deskWriteCheckOutput,
+    validate: deskWriteCheckOk,
+    fakeFlag: "E2E_FAKE_ASSIST",
+    fake: deskWriteCheckStandIn,
+  }),
+  defineTask({
+    id: "desk_learn",
+    version: 1,
+    feature: "desk_assistant",
+    judgesPerson: false,
+    provider: "gemini-text",
+    model: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.5-flash-lite" },
+    timeoutMs: 20_000,
+    temperature: 0,
+    instruction: INSTRUCTION_DESK_LEARN,
+    fields: [
+      { key: "subject", label: "Subject", max: 120 },
+      { key: "letter", label: "Letter", kind: "lines", max: 4000 },
+      { key: "reply", label: "Reply", kind: "lines", max: 4000 },
+      { key: "questions", label: "Questions", kind: "numbered", max: 280, maxItems: 300 },
+    ],
+    output: deskLearnOutput,
+    validate: deskLearnOk,
+    fakeFlag: "E2E_FAKE_ASSIST",
+    fake: deskLearnStandIn,
   }),
   /**
    * Cursor stage 3 x2 (contract 11, DEC-725) — THE UNDER-18 RULE'S TWO TASKS, on their own feature
