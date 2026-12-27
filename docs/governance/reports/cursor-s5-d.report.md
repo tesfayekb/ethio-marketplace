@@ -235,7 +235,69 @@ The Base's CI (read at stop 1; the commit equals the Base):
 
 Reds of this pull request so far, both class (a), neither re-run: run 52124938185 on `01fb3cf8b` and run 52137040532 on `6f5259d5c`, each the staging preflight waiting for a migration's apply.
 
-This push's run: PENDING
+This push's run, 52172869111 on `f835101c3` (the code of `2f4d53b` with this report), green on its first push; nothing re-run. It tested the merge of `f835101c3` into `0a1be9e91`.
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `f835101c39fcd871ce2fc2c93b0d7b304e686e8c` (short `f835101`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-27T21:49:28Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52172869111
+```
+
+`gh pr checks 277`:
+
+```
+pass  Analyze (actions)
+pass  Analyze (javascript-typescript)
+pass  Analyze (python)
+pass  Browse-path guard (no RBAC seam on the marketplace path, with self-test)
+pass  Build, typecheck, lint
+pass  Changed test files, each alone
+pass  CodeQL
+pass  Component tests
+pass  Dependency vulnerability audit (enforcing on high/critical)
+pass  E2E (Playwright, ethio-staging)
+pass  E2E lanes / Backend images (DEC-309)
+pass  E2E lanes / Lane 1 on temporary Supabase
+pass  E2E lanes / Lane 10 on temporary Supabase
+pass  E2E lanes / Lane 11 on temporary Supabase
+pass  E2E lanes / Lane 12 on temporary Supabase
+pass  E2E lanes / Lane 13 on temporary Supabase
+pass  E2E lanes / Lane 14 on temporary Supabase
+pass  E2E lanes / Lane 15 on temporary Supabase
+pass  E2E lanes / Lane 16 on temporary Supabase
+pass  E2E lanes / Lane 2 on temporary Supabase
+pass  E2E lanes / Lane 3 on temporary Supabase
+pass  E2E lanes / Lane 4 on temporary Supabase
+pass  E2E lanes / Lane 5 on temporary Supabase
+pass  E2E lanes / Lane 6 on temporary Supabase
+pass  E2E lanes / Lane 7 on temporary Supabase
+pass  E2E lanes / Lane 8 on temporary Supabase
+pass  E2E lanes / Lane 9 on temporary Supabase
+pass  E2E lanes / Lane email on temporary Supabase
+pass  E2E lanes / Lane repeat on temporary Supabase
+pass  E2E lanes / Lane smoke on temporary Supabase
+pass  E2E lanes / Lane webkit on temporary Supabase
+pass  E2E lanes / Summarize temporary backend lanes
+pass  E2E preflight (migration parity, staging)
+pass  First-paint bundle budget (gzipped ceiling)
+pass  Gitleaks secrets scan
+pass  Hardcoded string scan (enforcing)
+pass  Import gate guard (with self-test)
+pass  Listing-write seam guard (with self-test)
+pass  Lovable branch guard ran (INC-1460)
+pass  Marketplace weight guard (no heavy deps on the first-paint path)
+pass  Migration linter (with self-test)
+pass  Red law: no third push after two reds (INC-1681)
+pass  Scope (docs-only push, DEC-365)
+pass  Semgrep (enforcing on ERROR)
+pass  Semgrep OSS
+pass  i18n used-on map is fresh (U4i ②)
+skipping  Lovable branch guard (DEC-413)
+skipping  Promote to main (fast-forward on green)
+```
 
 ## 12. Limits
 
@@ -245,8 +307,8 @@ This push's run: PENDING
 - An ad saved before the apply says no price of its day.
 - The proofs park staff's real limits inside their rollback (DEC-350); no test writes one.
 - No browser test sees the daily notice's e-mail queued while the e-mail channel is off.
-- The 170 specs that import a changed helper were not run here beyond the owed ones; CI runs them.
-- No result here is from the merge with the new `dev`.
+- The 170 specs that import a changed helper were not run here beyond the owed ones; CI ran them.
+- No local result is from the merge with the new `dev`; CI's run tested that merge.
 
 ## 13. Findings
 
