@@ -1,7 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { useCallback } from "react";
 
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { TableActions } from "@/components/shell/table-actions";
+import { TableToolbar } from "@/components/shell/table-toolbar";
 import { Button } from "@/components/ui/button";
 import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -19,6 +23,9 @@ import { channelPostsKey, fetchChannelPosts, type ChannelPost } from "./channels
  * a time (`before`, `before_id`), newest first. A state or a failure this build has no word for is
  * said as it came. A channel that is gone is the read's own refusal, said with the way back.
  */
+/** The columns that always show: the ad and what became of its post. */
+const LOCKED = ["ad", "state"];
+
 export function ChannelPosts({
   channel,
   name,
@@ -32,6 +39,7 @@ export function ChannelPosts({
   const { t, language } = useI18n();
   const read = useCallback((mark: string | null) => fetchChannelPosts(channel, mark), [channel]);
   const list = useInboxPages(channelPostsKey(channel), read);
+  const [hidden, toggleColumn] = useHiddenColumns("channel-posts");
   const word = (code: string, words: Readonly<Record<string, Parameters<typeof t>[0]>>) => {
     const key = ownValue(words, code);
     return key === undefined ? code : t(key);
@@ -101,14 +109,14 @@ export function ChannelPosts({
       >
         {t("admin.channels.back")}
       </Button>
-      {name === null ? null : (
-        <h2 data-testid="channel-posts-name" className="min-w-0 break-words text-lg font-semibold">
-          {name}
-        </h2>
-      )}
+      <TableActions
+        level="h2"
+        testid="channel-posts-header"
+        title={<span data-testid="channel-posts-name">{name ?? t("admin.channels.posts")}</span>}
+      />
       <DataTable<ChannelPost>
         caption={t("admin.channels.posts")}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{ prefix: "admin.channels.posts", next: { section: "siteChannels" } }}
         serverPage={list.serverPage}
         keyset={list.keyset}
@@ -120,6 +128,23 @@ export function ChannelPosts({
         error={list.error}
         errorState={t("admin.channels.posts.read")}
         retry={list.onRetry}
+        toolbar={
+          <TableToolbar
+            testid="channel-posts-toolbar"
+            columns={
+              <ColumnsButton
+                testid="channel-posts-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
         emptyState={
           <p data-testid="channel-posts-empty" className="text-sm text-muted-foreground">
             {t("admin.channels.posts.empty")}

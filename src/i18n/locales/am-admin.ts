@@ -447,10 +447,13 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.roles.perm.help.privacy_requests.work":
     "የግላዊነት ጥያቄዎችን ይውሰዱ፣ መልስ ይስጡባቸው፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ።",
   "admin.roles.perm.help.standing.decide": "ስለ ሰዎች በቀረቡ ሪፖርቶች ላይ ይወስኑ፤ የዕድሜ ፍተሻውን ሐረጎችም ያስተዳድሩ።",
-  "admin.roles.perm.help.standing.view": "የአንድን ሰው ቅጣቶች፣ ገደቦችና ጊዜያዊ እገዳዎች እንዲሁም ስለ እሱ የቀረቡትን ሪፖርቶች ይመልከቱ።",
-  "admin.roles.perm.help.support.answers": "የእገዛ መልሶችንና ርዕሶችን ያስተዳድሩ፤ የእገዛ ረዳቱን ደረጃ፣ ማስታወሻዎች፣ የሙከራ ጥያቄዎችና ጥቆማዎችም ይወስኑ።",
+  "admin.roles.perm.help.standing.view":
+    "የአንድን ሰው ቅጣቶች፣ ገደቦችና ጊዜያዊ እገዳዎች እንዲሁም ስለ እሱ የቀረቡትን ሪፖርቶች ይመልከቱ።",
+  "admin.roles.perm.help.support.answers":
+    "የእገዛ መልሶችንና ርዕሶችን ያስተዳድሩ፤ የእገዛ ረዳቱን ደረጃ፣ ማስታወሻዎች፣ የሙከራ ጥያቄዎችና ጥቆማዎችም ይወስኑ።",
   "admin.roles.perm.help.support.view": "የእገዛ ጥያቄዎችንና የተዘጋጁላቸውን ረቂቅ መልሶች ይመልከቱ።",
-  "admin.roles.perm.help.support.work": "የእገዛ ጥያቄዎችን ይውሰዱ፣ ይመልሱ፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ፤ ረቂቅ መልሶቻቸውንም ይገምግሙ።",
+  "admin.roles.perm.help.support.work":
+    "የእገዛ ጥያቄዎችን ይውሰዱ፣ ይመልሱ፣ ለሌላ ሠራተኛ ያስተላልፉ ወይም ይዝጉ፤ ረቂቅ መልሶቻቸውንም ይገምግሙ።",
   "admin.roles.members.title": "አባላት",
   "admin.roles.members.count.one": "{count} አባል ይህን ሚና ይዟል",
   "admin.roles.members.count.other": "{count} አባላት ይህን ሚና ይዘዋል",
@@ -536,7 +539,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "ቋንቋን የሚያረጋግጡትን የሙከራ ማስታወቂያዎች ለሁለተኛው ዳኛ ያቀርባል፤ የሻጭን ማስታወቂያ አይነካም (Google Gemini)።",
   "admin.ai.about.ad_translation":
     "የንቁ ማስታወቂያን የሻጩን ቃላት ለአንባቢዎች ወደ ሌሎቹ የጣቢያው ቋንቋዎች ይተረጉማል፤ ማንም ከማየቱ በፊት እያንዳንዱ ትርጉም በኮድ ይፈተሻል (Google Gemini)።",
-  "admin.ai.about.desk_assistant": "አዲስ የእገዛ ጥያቄዎችን በዓይነት ይለያል፤ የሚስማማ የእገዛ መልስ ካለም በእሱ ይመልሳል (Google Gemini)።",
+  "admin.ai.about.desk_assistant":
+    "አዲስ የእገዛ ጥያቄዎችን በዓይነት ይለያል፤ የሚስማማ የእገዛ መልስ ካለም በእሱ ይመልሳል (Google Gemini)።",
   "admin.ai.about.age_check":
     "አንድ ሰው ለአካለ መጠን እንዳልደረሰ የገለጸ የሚመስልበትን መልእክት ወይም ማስታወቂያ፣ እንዲሁም በጊዜያዊ እገዳ ላይ የቀረበን ይግባኝ ያነባል (Google Gemini)።",
   "admin.ai.state.on": "በርቷል",
@@ -2593,7 +2597,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "impersonation.error.superAdmin": "እንደ ዋና አስተዳዳሪ መመልከት አይችሉም።",
   "impersonation.error.sessionActive": "የመወከል ክፍለ ጊዜ አስቀድሞ ንቁ ነው። መጀመሪያ ያቁሙት።",
   "impersonation.title": "እንደ {name} በመመልከት ላይ",
-  "impersonation.readOnlyNote": "ለንባብ ብቻ የሆነ እይታ — የዚህን መለያ መረጃ እያዩ ነው እንጂ እንደዚህ መለያ ሆነው እየሠሩ አይደለም። እዚህ የሚደረግ ምንም እርምጃ የእነሱን መረጃ አይለውጥም።",
+  "impersonation.readOnlyNote":
+    "ለንባብ ብቻ የሆነ እይታ — የዚህን መለያ መረጃ እያዩ ነው እንጂ እንደዚህ መለያ ሆነው እየሠሩ አይደለም። እዚህ የሚደረግ ምንም እርምጃ የእነሱን መረጃ አይለውጥም።",
   "impersonation.roadmapNote": "ሙሉ እንደ-ተጠቃሚ እይታ ታቅዷል፤ በመወከል ጊዜ ሁሉንም ለውጦች በሰርቨር በኩል ይከለክላል።",
   "impersonation.endsIn": "የሚያበቃው በ",
   "impersonation.expired": "ይህ የመወከል ክፍለ ጊዜ አብቅቷል።",
@@ -3557,7 +3562,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.channels.nameHelp": "የቻናሉን የቴሌግራም ስም ያለ @ ይጻፉ።",
   "admin.channels.allCategories": "ሁሉም",
   "admin.channels.wholeMarket": "መላው ገበያ",
-  "admin.channels.error.name": "በፊደል የሚጀምር፣ ከ5 እስከ 32 የላቲን ፊደላት፣ ቁጥሮች ወይም ከስር ሰረዞች ያለው ስም ያለ @ ይጠቀሙ።",
+  "admin.channels.error.name":
+    "በፊደል የሚጀምር፣ ከ5 እስከ 32 የላቲን ፊደላት፣ ቁጥሮች ወይም ከስር ሰረዞች ያለው ስም ያለ @ ይጠቀሙ።",
   "admin.channels.error.taken": "ይህ የቻናል ስም አስቀድሞ በዝርዝሩ ውስጥ አለ።",
   "admin.channels.error.notChecked": "መጀመሪያ ቻናሉን ይፈትሹ።",
   "admin.channels.error.gone": "ይህ ቻናል ከእንግዲህ እዚህ የለም።",

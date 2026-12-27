@@ -3743,7 +3743,8 @@ export const enAdmin = {
   "admin.inbox.answers.placement.staffOnly": "Staff only, not on the Help page",
   "admin.inbox.answers.placement.step": "Button's page",
   "admin.inbox.answers.placement.button": "Button's words",
-  "admin.inbox.answers.placement.pair": "Give a page and button words in every language of this answer, or leave both empty.",
+  "admin.inbox.answers.placement.pair":
+    "Give a page and button words in every language of this answer, or leave both empty.",
   "admin.inbox.answers.placement.path": "Use a path of our own site beginning with one /.",
   "admin.inbox.topics.title": "Topics",
   "admin.inbox.topics.new": "Add topic",
@@ -3797,7 +3798,8 @@ export const enAdmin = {
   "admin.channels.nameHelp": "Use the channel's Telegram name without @.",
   "admin.channels.allCategories": "All",
   "admin.channels.wholeMarket": "The whole market",
-  "admin.channels.error.name": "Use 5 to 32 letters, numbers or underscores, starting with a letter, without @.",
+  "admin.channels.error.name":
+    "Use 5 to 32 letters, numbers or underscores, starting with a letter, without @.",
   "admin.channels.error.taken": "This channel name is already on the list.",
   "admin.channels.error.notChecked": "Check the channel first.",
   "admin.channels.error.gone": "This channel is no longer here.",
@@ -3824,7 +3826,8 @@ export const enAdmin = {
   "admin.channels.objection.open": "Ads in our channels",
   "admin.channels.objection.stop": "Don't post this person's ads",
   "admin.channels.objection.allow": "Allow posting again",
-  "admin.channels.objection.stopBody": "This person's ads will leave our channels, and no new ones will be posted.",
+  "admin.channels.objection.stopBody":
+    "This person's ads will leave our channels, and no new ones will be posted.",
   "admin.channels.objection.allowBody": "This person's ads may be posted in our channels again.",
   "admin.channels.objection.saved": "The posting choice was saved.",
   "admin.channels.objection.unchanged": "This is already so. Nothing was changed.",

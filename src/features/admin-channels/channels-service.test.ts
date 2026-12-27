@@ -1,4 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { providerError } from "@/test/provider-errors";
+
+import { errorText } from "@/lib/error-text";
 
 import { CHANNEL_ID, POST_ID, channelRow, postRow, refused } from "./channels-fixture";
 
@@ -31,7 +34,7 @@ const answered = (status: number, payload: Record<string, unknown> | null) => ({
 const failure = async (work: Promise<unknown>) =>
   work.then(
     () => null,
-    (error: unknown) => (error instanceof Error ? error.message : String(error)),
+    (error: unknown) => errorText(error),
   );
 
 beforeEach(() => {
@@ -84,7 +87,7 @@ describe("our channels' doors (lovable-lx6 item 6)", () => {
     expect(await failure(fetchSiteChannels())).not.toBeNull();
     state.rpc.mockResolvedValueOnce({ data: [], error: null });
     expect(await failure(fetchSiteChannels())).not.toBeNull();
-    state.rpc.mockResolvedValueOnce({ data: null, error: { message: "Failed to fetch" } });
+    state.rpc.mockResolvedValueOnce({ data: null, error: providerError("TypeError") });
     expect(await failure(fetchSiteChannels())).not.toBeNull();
   });
 

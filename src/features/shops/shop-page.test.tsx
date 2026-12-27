@@ -265,7 +265,7 @@ it("SHP-U6 all activity kinds, null people, empty, failed Retry and more pages u
   await waitFor(() => expect(screen.getAllByTestId("shop-activity-row")).toHaveLength(12));
   expect(service.readShopActivity).toHaveBeenCalledWith("s", "next");
 });
-it("SHP-U7 a row the staff made says ethio.com staff in place of a person, never Someone who left; an ordinary row keeps its person uf:S29.10", async () => {
+it("SHP-U14 a row the staff made says ethio.com staff in place of a person, never Someone who left; an ordinary row keeps its person uf:S29.10", async () => {
   service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
   service.readShopActivity.mockResolvedValueOnce({
     items: [

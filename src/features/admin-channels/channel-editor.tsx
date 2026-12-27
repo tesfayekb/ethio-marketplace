@@ -97,7 +97,7 @@ export function ChannelEditor({
           <AlertDialogTitle>
             {t(channel === null ? "admin.channels.new" : "admin.channels.change")}
           </AlertDialogTitle>
-          <AlertDialogDescription>{t("admin.channels.guide.how")}</AlertDialogDescription>
+          <AlertDialogDescription>{t("admin.section.siteChannels.body")}</AlertDialogDescription>
         </PanelHeader>
         <PanelBody>
           <div className="min-w-0 space-y-3">

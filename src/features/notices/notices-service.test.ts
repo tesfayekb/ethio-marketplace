@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { providerError } from "@/test/provider-errors";
 
 import { ReaderError } from "@/lib/reader-failure";
 import { refusalCode } from "@/lib/refusal";
@@ -322,7 +323,7 @@ describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
       await expect(unlinkTelegram()).resolves.toBeUndefined();
     }
     expect(state.rpc).toHaveBeenLastCalledWith("telegram_unlink", undefined);
-    state.rpc.mockResolvedValue({ data: null, error: { message: "Failed to fetch" } });
+    state.rpc.mockResolvedValue({ data: null, error: providerError("TypeError") });
     await expect(unlinkTelegram()).rejects.toBeInstanceOf(ReaderError);
   });
 });

@@ -109,7 +109,7 @@ export function TopicEditor({
           <AlertDialogTitle>
             {t(topic === null ? "admin.inbox.topics.new" : "admin.inbox.topics.change")}
           </AlertDialogTitle>
-          <AlertDialogDescription>{t("admin.inbox.topics.guide.what")}</AlertDialogDescription>
+          <AlertDialogDescription>{t("admin.section.inboxAnswers.body")}</AlertDialogDescription>
         </PanelHeader>
         <PanelBody>
           <div className="min-w-0 space-y-3">

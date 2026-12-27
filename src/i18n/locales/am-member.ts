@@ -1228,7 +1228,8 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "messages.report.minorNote": "ይህ ሰው የጻፈውን እንመረምራለን። ሪፖርት ብቻውን በአካውንቱ ላይ ምንም አይለውጥም።",
   "messages.block.title": "{name}ን ያግዱ?",
   "messages.block.titleNoName": "ይህን ሰው ያግዱ?",
-  "messages.block.body": "ስለ ማንኛውም ማስታወቂያ መልእክት ሊልክልዎ አይችልም። ይህን ውይይት አሁንም ማንበብ ይችላሉ። እገዳን ማንሳት የሚችለው ethio.com ብቻ ነው።",
+  "messages.block.body":
+    "ስለ ማንኛውም ማስታወቂያ መልእክት ሊልክልዎ አይችልም። ይህን ውይይት አሁንም ማንበብ ይችላሉ። እገዳን ማንሳት የሚችለው ethio.com ብቻ ነው።",
   "messages.block.yes": "አግድ",
   "messages.block.refused.already": "ይህን ሰው አስቀድመው አግደዋል።",
   "messages.block.failed": "ይህን ሰው ማገድ አልተቻለም።",

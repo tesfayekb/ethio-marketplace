@@ -93,7 +93,7 @@ describe("the staff desk's service: topics, closing days and places (lovable-lx6
     expect([without.topic, without.closesAt]).toEqual([null, null]);
   });
 
-  it("LXD-4 a topic's name is the reader's language's, then the base language's, then its key", () => {
+  it("LXD-7 a topic's name is the reader's language's, then the base language's, then its key", () => {
     const [topic] = [
       {
         key: "scratch_topic",
@@ -112,7 +112,7 @@ describe("the staff desk's service: topics, closing days and places (lovable-lx6
     expect(topicName(topic, "constructor", "en")).toBe("Scratch topic");
   });
 
-  it("LXD-5 setHelpTopic and placeDeskAnswer send every field by the door's own argument names; a returned refusal is the door's own code; an answer keeps its place key by key", async () => {
+  it("LXD-8 setHelpTopic and placeDeskAnswer send every field by the door's own argument names; a returned refusal is the door's own code; an answer keeps its place key by key", async () => {
     state.rpc.mockResolvedValue(ok({ ok: true }));
     await setHelpTopic({
       key: "scratch_topic",

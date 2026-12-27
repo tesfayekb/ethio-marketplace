@@ -739,7 +739,8 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.inbox.conversations.guide.col.last": "የመጨረሻው መልእክት የተጻፈበት ጊዜ፤ ሲሆኑ «ያበቃ» እና «የታገደ»።",
   "admin.inbox.conversations.guide.col.open": "ምክንያትዎን ይጠይቃል፤ ከዚያ ጽሑፉን ያሳያል።",
   "admin.inbox.answers.guide.what": "የእገዛ መልሶች፣ ለእያንዳንዱ ቋንቋ አንድ ረድፍ፣ ከርዕሶቻቸው ጋር።",
-  "admin.inbox.answers.guide.how": "«መልሶች» ወይም «ርዕሶች» ይምረጡ። የእያንዳንዱን መልስ ጽሑፍ በየቋንቋው፣ ቦታውን ግን ለቋንቋዎቹ ሁሉ አንድ ጊዜ ያስቀምጡ። ርዕስን ከመሰረዝ ይልቅ ያጥፉት።",
+  "admin.inbox.answers.guide.how":
+    "«መልሶች» ወይም «ርዕሶች» ይምረጡ። የእያንዳንዱን መልስ ጽሑፍ በየቋንቋው፣ ቦታውን ግን ለቋንቋዎቹ ሁሉ አንድ ጊዜ ያስቀምጡ። ርዕስን ከመሰረዝ ይልቅ ያጥፉት።",
   "admin.inbox.answers.guide.next": "የእገዛ ጥያቄዎቹን ይመልሱ።",
   "admin.inbox.answers.guide.col.question": "ሰዎች እንደሚያነቡት ጥያቄው።",
   "admin.inbox.answers.guide.col.language": "የዚህ መልስ ቋንቋ።",
@@ -750,7 +751,8 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.inbox.answers.guide.col.order": "መልሱ በርዕሱ ውስጥ ያለው ቅደም ተከተል።",
   "admin.inbox.answers.guide.col.markets": "መልሱ የሚታይባቸው ገበያዎች፣ ወይም ሁሉም ገበያዎች።",
   "admin.inbox.topics.guide.what": "የእገዛ መልሶችን የሚያሰባስቡ ርዕሶች።",
-  "admin.inbox.topics.guide.how": "ስሞቹን፣ ዓይነቱን፣ ቅደም ተከተሉንና ገበያዎቹን ይጨምሩ ወይም ይለውጡ። የጣቢያው ዋና ቋንቋ ግዴታ ነው። ርዕስ እንዳይታይ ያጥፉት።",
+  "admin.inbox.topics.guide.how":
+    "ስሞቹን፣ ዓይነቱን፣ ቅደም ተከተሉንና ገበያዎቹን ይጨምሩ ወይም ይለውጡ። የጣቢያው ዋና ቋንቋ ግዴታ ነው። ርዕስ እንዳይታይ ያጥፉት።",
   "admin.inbox.topics.guide.next": "የእገዛ መልሶቹን ያስተዳድሩ።",
   "admin.inbox.topics.guide.col.name": "የርዕሱ ስም በአንባቢው ቋንቋ፣ ከሌለ በዋናው ቋንቋ።",
   "admin.inbox.topics.guide.col.kind": "ይህ ርዕስ የሚከፍተው የእገዛ ጥያቄ ዓይነት።",
@@ -759,7 +761,8 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.inbox.topics.guide.col.order": "ትንሹ ቁጥር ይቀድማል።",
   "admin.inbox.topics.guide.col.on": "የበሩ ርዕሶች በእገዛ ገጽ ላይ ይታያሉ።",
   "admin.channels.guide.what": "ቻናሎቻችን፣ ፍተሻዎቻቸውና የመጨረሻዎቹ ሰባት ቀናት ልጥፎች።",
-  "admin.channels.guide.how": "ቻናሉን እንደጠፋ ያስቀምጡ፣ ይፈትሹት፣ ከትክክለኛ ፍተሻ በኋላ በ24 ሰዓታት ውስጥ ያብሩት። «ልጥፎች» የቻናሉን ታሪክ ይከፍታል።",
+  "admin.channels.guide.how":
+    "ቻናሉን እንደጠፋ ያስቀምጡ፣ ይፈትሹት፣ ከትክክለኛ ፍተሻ በኋላ በ24 ሰዓታት ውስጥ ያብሩት። «ልጥፎች» የቻናሉን ታሪክ ይከፍታል።",
   "admin.channels.guide.next": "የተያዙትን መዝገቦች ያንብቡ።",
   "admin.channels.guide.col.name": "የቻናሉ ይፋዊ ስም ያለ @።",
   "admin.channels.guide.col.market": "ማስታወቂያዎቹ የሚለጠፉለት ገበያ።",
@@ -781,7 +784,8 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.channels.posts.guide.col.failure": "ያልተሳካበት ምክንያት፣ ሲታወቅ።",
   "admin.channels.posts.guide.col.at": "የልጥፉ መዝገብ የተፈጠረበት ጊዜ።",
   "admin.inbox.holds.guide.what": "ሠራተኞች እንዳይጠፉ የያዟቸው መዝገቦች።",
-  "admin.inbox.holds.guide.how": "«አሁን የተያዙ» ወይም «የተለቀቁ» ይምረጡ። «ልቀቅ» ምክንያት ይጠይቃል። መዝገብ የሚያዘው በውይይቱ፣ በጥያቄው ወይም በሰውየው በራሱ ገጽ ላይ ነው።",
+  "admin.inbox.holds.guide.how":
+    "«አሁን የተያዙ» ወይም «የተለቀቁ» ይምረጡ። «ልቀቅ» ምክንያት ይጠይቃል። መዝገብ የሚያዘው በውይይቱ፣ በጥያቄው ወይም በሰውየው በራሱ ገጽ ላይ ነው።",
   "admin.inbox.holds.guide.next": "ሪፖርቶቹን ያንብቡ።",
   "admin.inbox.holds.guide.col.kind": "የተያዘው መዝገብ፤ አሁንም ካለ ከማገናኛው ጋር።",
   "admin.inbox.holds.guide.col.reason": "መዝገቡ የተያዘበት ምክንያት፤ ሠራተኞች ብቻ ያነቡታል።",

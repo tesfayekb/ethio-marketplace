@@ -10,6 +10,7 @@ import {
 } from "@/components/shell/data-table";
 import { noteFailure } from "@/components/shell/failure-reason";
 import { RowActions } from "@/components/shell/row-actions";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { useKeptPage } from "@/components/shell/use-kept-page";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -170,6 +171,7 @@ export function TopicsTable({
   return (
     <>
       <ActionMessage testid="inbox-topics-notice" tone="done" text={notice} />
+      <TableActions level="h2" testid="inbox-topics-header" title={t("admin.inbox.topics.title")} />
       <DataTable<HelpTopicRow>
         caption={t("admin.inbox.topics.title")}
         columns={visibleColumns(columns, hidden, LOCKED)}

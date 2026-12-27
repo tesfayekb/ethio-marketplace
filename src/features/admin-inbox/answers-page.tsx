@@ -225,30 +225,29 @@ function AnswersBody({
       : null;
   const { filters } = useTableFilters(
     "inbox-answers",
-    topics.length === 0
-      ? []
-      : [
-          {
-            kind: "select" as const,
-            id: "inbox-answers-topic",
-            chipKey: "topic",
-            name: t("admin.inbox.answers.filter.topic"),
-            choices: { fixed: true as const },
-            kept: false,
-            options: topics.map((one) => ({
-              value: one.key,
-              label: topicName(one, language, BASE_LANGUAGE),
-            })),
-            allLabel: t("admin.inbox.answers.filter.allTopics"),
-            addressValue: topic === null ? [] : [topic],
-            onAddress: (next: string[]) => {
-              const { topic: _old, ...rest } = search;
-              const [chosen] = next;
-              onSearch(chosen === undefined ? rest : { ...rest, topic: chosen });
-              setPage(0);
-            },
-          },
-        ],
+    // The page's readers hold the topics' door: the filter is always the toolbar's (TBF-1).
+    [
+      {
+        kind: "select" as const,
+        id: "inbox-answers-topic",
+        chipKey: "topic",
+        name: t("admin.inbox.answers.filter.topic"),
+        choices: { fixed: true as const },
+        kept: false,
+        options: topics.map((one) => ({
+          value: one.key,
+          label: topicName(one, language, BASE_LANGUAGE),
+        })),
+        allLabel: t("admin.inbox.answers.filter.allTopics"),
+        addressValue: topic === null ? [] : [topic],
+        onAddress: (next: string[]) => {
+          const { topic: _old, ...rest } = search;
+          const [chosen] = next;
+          onSearch(chosen === undefined ? rest : { ...rest, topic: chosen });
+          setPage(0);
+        },
+      },
+    ],
   );
   const shown = topic === null ? answers : answers.filter((row) => row.topic === topic);
 
@@ -454,16 +453,8 @@ function AnswersBody({
           <TableToolbar
             testid="inbox-answers-toolbar"
             scope={scope}
-            filters={
-              filters.length === 0 ? undefined : (
-                <FiltersButton testid="inbox-answers-filters" filters={filters} />
-              )
-            }
-            chips={
-              filters.length === 0 ? undefined : (
-                <FilterChips testid="inbox-answers-chips" filters={filters} />
-              )
-            }
+            filters={<FiltersButton testid="inbox-answers-filters" filters={filters} />}
+            chips={<FilterChips testid="inbox-answers-chips" filters={filters} />}
             columns={
               <ColumnsButton
                 testid="inbox-answers-columns"

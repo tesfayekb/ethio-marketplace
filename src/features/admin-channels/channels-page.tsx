@@ -58,6 +58,16 @@ const COUNTS = [
   ["failed", "admin.channels.col.failed"],
 ] as const satisfies readonly (readonly ["posted" | "marked" | "removed" | "failed", MessageKey])[];
 
+/** One of the last seven days' counts, in the reader's digits. */
+function Count({ id, name, value }: { id: string; name: string; value: number }) {
+  const { language } = useI18n();
+  return (
+    <span className="tabular-nums" data-testid={`channel-${name}-${id}`}>
+      {formatNumber(value, language)}
+    </span>
+  );
+}
+
 type Props = {
   search: ChannelsSearch;
   /** Opens a channel's posts in place, or (null) returns to the list. */
@@ -270,19 +280,34 @@ function ChannelsBody({
           <span className="tabular-nums">{formatDate("dayTime", row.checkedAt, language)}</span>
         ),
     },
-    ...COUNTS.map(
-      ([key, label]): DataTableColumn<SiteChannel> => ({
-        key,
-        header: t(label),
-        priority: "detail",
-        size: "short",
-        cell: (row) => (
-          <span className="tabular-nums" data-testid={`channel-${key}-${row.id}`}>
-            {formatNumber(row[key], language)}
-          </span>
-        ),
-      }),
-    ),
+    {
+      key: "posted",
+      header: t("admin.channels.col.posted"),
+      priority: "detail",
+      size: "short",
+      cell: (row) => <Count id={row.id} name="posted" value={row.posted} />,
+    },
+    {
+      key: "marked",
+      header: t("admin.channels.col.marked"),
+      priority: "detail",
+      size: "short",
+      cell: (row) => <Count id={row.id} name="marked" value={row.marked} />,
+    },
+    {
+      key: "removed",
+      header: t("admin.channels.col.removed"),
+      priority: "detail",
+      size: "short",
+      cell: (row) => <Count id={row.id} name="removed" value={row.removed} />,
+    },
+    {
+      key: "failed",
+      header: t("admin.channels.col.failed"),
+      priority: "detail",
+      size: "short",
+      cell: (row) => <Count id={row.id} name="failed" value={row.failed} />,
+    },
     {
       key: "failure",
       header: t("admin.channels.col.failure"),

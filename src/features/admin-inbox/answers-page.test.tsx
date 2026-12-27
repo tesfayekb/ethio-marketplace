@@ -464,7 +464,8 @@ describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
     draw({ topic: "scratch_topic" });
     expect(await rowText()).toContain("scratch_topic");
     expect(await rowText("am")).toContain("Staff only");
-    expect(screen.queryByTestId("inbox-answers-filters")).toBeNull();
+    // The toolbar keeps its Filters (TBF-1); with no topic read, the address's topic narrows nothing.
+    expect(screen.getByTestId("inbox-answers-filters")).toBeInTheDocument();
   });
 
   it("LXQ-3 Answers and Topics are two views in the address: Answers is current at first with New answer, Topics with Add topic and the topics' list uf:A47.5", async () => {
