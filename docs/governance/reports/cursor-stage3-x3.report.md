@@ -1,6 +1,6 @@
 # Stage 3, Cursor's task x3 — report
-Base: 42fa03d27 · Final commit: 71bdb24 · Brief: docs/governance/briefs/cursor-stage3-x3.md (sha256 b5e7b0d49666ba8b4ad7cf9aef8857cd28814e1361232d0b30f45b38c4e65f31)
-Review: READY · 0 BLOCKER · 1 MAJOR · 1 MINOR · on 71bdb24 · tree 44e56e711ec2da1a905508d8c5e7217255af72bd
+Base: 42fa03d27 · Final commit: 9c5a3a9 · Brief: docs/governance/briefs/cursor-stage3-x3.md (sha256 b5e7b0d49666ba8b4ad7cf9aef8857cd28814e1361232d0b30f45b38c4e65f31)
+Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 9c5a3a9 · tree 6feca3d8fe36571dd9098a1b41b43cece517894c
 
 The MINOR is the migration files over about 25 KB, accepted at the stop and landed. Ruling 1: `docs/governance/briefs/cursor-stage3-x3-ruling-1.md` (sha256
 1a5e76d5d34771477121b9ffc208d1be61e9bdd7e5bd179e9403356da3d7fd23).
@@ -22,14 +22,18 @@ The MINOR is the migration files over about 25 KB, accepted at the stop and land
 - STEP 8: this report, the pull request marked ready, the final push. Its CodeQL check was red on two specs:
   stop 2 (`docs/governance/reports/cursor-stage3-x3.stop-2.md`); the operator ordered the fix. That fix push was red
   in the repeat lane on SIB-3: stop 3 (`docs/governance/reports/cursor-stage3-x3.stop-3.md`); the operator ordered its
-  fix and allowed one more push. CI in section 11.
+  fix and allowed one more push. The gate then failed on dev's published job time: stop 4
+  (`docs/governance/reports/cursor-stage3-x3.stop-4.md`); the operator's answer (DEC-741) takes the fix into that push.
+  CI in section 11.
 
 ## 2. Files changed
 
 The lane was cut from dev 6c0919ef4, as "THE BASE" of the brief orders. `git diff --name-only 6c0919ef4 HEAD`, the
-lane's own 137 files (against 42fa03d27 the list also holds the files of #269 and #270: 203 names, 13 of them shared):
+lane's own 140 files (against 42fa03d27 the list also holds the files of #269 and #270: 206 names, 13 of them shared):
 
 ```
+.github/workflows/ci.yml
+scripts/ci/job-time.test.ts
 docs/features/conversations.md
 docs/features/legal.md
 docs/features/notifications-core.md
@@ -41,6 +45,7 @@ docs/governance/reports/cursor-stage3-x3.report.md
 docs/governance/reports/cursor-stage3-x3.stop-1.md
 docs/governance/reports/cursor-stage3-x3.stop-2.md
 docs/governance/reports/cursor-stage3-x3.stop-3.md
+docs/governance/reports/cursor-stage3-x3.stop-4.md
 e2e/help-page.spec.ts
 e2e/helpers/pool-reset-map.ts
 e2e/messages-seller-tools.spec.ts
@@ -338,6 +343,12 @@ The FAIL is one component test of 8580, CF-JOBTIME-1, judging dev's published jo
 "Component tests took 993 s of its 1200 s ceiling (run 52042246643)"
 ```
 
+After DEC-741 (the component tests job's ceiling, 20 → 30 minutes, and CF-JOBTIME-1 with it), on tree 6feca3d8:
+prettier and eslint clean on the two files, typecheck clean, `bunx vitest run scripts --maxWorkers=2` (scripts/ci and
+scripts/conformance among them) 232 files, 1349 passed, 1 skipped; CF-JOBTIME-1 and -2 against dev's published times
+(run 52042246643, 993 s), 2 passed. By the operator's word the rest of the gate run on tree 44e56e71 above stands; it
+was not run again.
+
 J-audit of the new specs: scratch rows with random `e2e` names and pool persons (J1); each removed in `afterEach`, no
 real reference row edited (J3); database truth read through the service client (J4); no bare `.first()`, no
 `waitForTimeout`, no `test.only` (J5).
@@ -427,6 +438,10 @@ sha256, proofs and body md5s are in the stop report. File 15:
     `/admin/safety_/policy` 332.6 of 333. CI judges.
 13. This chat runs Claude Sonnet 5.6; the ruling names Claude Sonnet 5.5.
 14. The departures of the stop report stand as the ruling accepted them.
+15. DEC-741, by the operator's answer to stop 4: `.github/workflows/ci.yml`, job `component-tests`, `timeout-minutes`
+    30 (was 20), with its comment line; `scripts/ci/job-time.test.ts`, CF-JOBTIME-1 reads 30 and its planted time
+    follows. The 80 in 100 share stays.
+16. The last push was marked ready after it, not before, by the operator's order of steps.
 
 ## 11. CI
 
@@ -462,8 +477,10 @@ This pull request's runs:
   `contact:confirm` dial takes 10 in a clock hour. STOP (stop 3).
 - 52042752933 on 282421fdc (the stop report alone): failure, the same SIB-3 429 in the repeat lane (3897 passed, 2
   failed).
-- The last push (71bdb24): NOT MADE. The gate has a FAIL from dev's state (stop 4,
-  `docs/governance/reports/cursor-stage3-x3.stop-4.md`).
+- The last push: 71bdb24, 9c5a3a9 and the reports, stop 4 among them. Its verdicts are not known as this is written;
+  the pull request's check list and the comment on it carry them.
+- Dev's run 52042246643 on 05e616914: success; its component tests job took 993 s, past 80 in 100 of the 20 minutes
+  (stop 4).
 - The `screening-start … refused transport` lines of stop 3: by the operator's word, not this task's; dev's runs from
   before it show them too.
 - `origin/dev` moved to 05e616914 (#273) during the fix; by the operator's word the branch merges cleanly with it. No
