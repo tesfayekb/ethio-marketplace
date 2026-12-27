@@ -44,7 +44,9 @@ for two hours; then the mark goes on, so no search holds up the others (INC-1760
 
 `saved_news_tell`, job `saved-news`, hourly. A person is told once a day, from the hour their
 market has (`countries.saved_news_hour`, UTC) or the usual one, and only on a day with something
-new: ads found for searches that tell, and lower prices on saved ads. The notice `ads.saved_news`
+new: ads found for searches that tell, and lower prices on saved ads. Only a person with something
+to tell stands in a run's queue (INC-2018): news of an ad since sold or removed holds no place in
+it, and a closed account is told nothing. The notice `ads.saved_news`
 and its e-mail carry three counts and no word of an ad or a search. What was told is told: the next
 notice counts from there. A search nobody has opened for a season rests (`paused_at`) and opening
 it wakes it.
