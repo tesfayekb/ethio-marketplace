@@ -947,10 +947,11 @@ describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
     expect(await noteMenu("note_second")).toEqual(["Switch on"]);
     fireEvent.keyDown(document.activeElement ?? document.body, { key: "Escape" });
     fireEvent.click(
-      screen
-        .getAllByRole("button", { name: /^Change note/ })
-        .find((button) => button.getAttribute("aria-label")?.includes("Scratch second")) ??
-        present(undefined),
+      present(
+        screen
+          .getAllByRole("button", { name: /^Change note/ })
+          .find((button) => button.getAttribute("aria-label")?.includes("Scratch second")),
+      ),
     );
     const change = await screen.findByTestId("inbox-note-editor");
     expect(within(change).getByTestId("inbox-note-text")).toHaveValue("Scratch second note");
@@ -984,10 +985,11 @@ describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
 
     // Delete note asks once.
     fireEvent.click(
-      screen
-        .getAllByRole("button", { name: /^Delete note/ })
-        .find((button) => button.getAttribute("aria-label")?.endsWith("Scratch note")) ??
-        present(undefined),
+      present(
+        screen
+          .getAllByRole("button", { name: /^Delete note/ })
+          .find((button) => button.getAttribute("aria-label")?.endsWith("Scratch note")),
+      ),
     );
     const ask = await screen.findByRole("alertdialog", { name: "Delete this note?" });
     expect(ask).toHaveTextContent("Scratch note");
