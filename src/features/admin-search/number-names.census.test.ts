@@ -16,13 +16,27 @@ import { NUMBER_NAME_KEY, numberName } from "./number-names";
  */
 const DIR = join(process.cwd(), "supabase", "migrations");
 
-/** The keys of each `INSERT INTO public.search_settings … VALUES ('key', …), …` in a file's text. */
+const INSERT = "INSERT INTO public.search_settings";
+
+/**
+ * The keys of each `INSERT INTO public.search_settings … VALUES ('key', …), …` in a file's text: the
+ * first string of each row. It reads one string, bracket or word at a time (a doubled quote reads as
+ * two strings), so its time grows with the text and no faster.
+ */
 export function insertedKeys(sql: string): string[] {
   const keys: string[] = [];
-  for (const [, rows] of sql.matchAll(
-    /INSERT INTO public\.search_settings\s*\([^)]*\)\s*VALUES\s*((?:\s*\((?:[^()']|'(?:[^']|'')*')*\)\s*,?)+)/g,
-  ))
-    for (const [, key] of (rows ?? "").matchAll(/\(\s*'([a-z_]+)'/g)) keys.push(key ?? "");
+  for (const statement of sql.split(INSERT).slice(1)) {
+    const [, rows = ""] = statement.split(/\bVALUES\b(.*)/s);
+    let depth = 0;
+    let first = false;
+    for (const [mark] of rows.matchAll(/'[^']*'|[();]|[^\s'();]+/g)) {
+      if (mark === ";") break;
+      if (first && mark.startsWith("'")) keys.push(mark.slice(1, -1));
+      if (mark === "(") depth += 1;
+      if (mark === ")") depth -= 1;
+      first = mark === "(" && depth === 1;
+    }
+  }
   return keys;
 }
 
@@ -47,6 +61,13 @@ describe("ASN — every number of the search has its words", () => {
         "INSERT INTO public.search_settings (key, value, note) VALUES\n  ('one_a', 1, 'it''s (one)'),\n  ('two_b', 2, 'b');",
       ),
     ).toEqual(["one_a", "two_b"]);
+    // a row whose key is a variable, a second statement, and a string no quote closes
+    expect(
+      insertedKeys(
+        `${INSERT} (key) VALUES (v_tag, 'no'); ${INSERT} (key) VALUES (lower('x'), 'no'), ('three', ''); SELECT ('no')`,
+      ),
+    ).toEqual(["three"]);
+    expect(insertedKeys(`${INSERT}(key) VALUES('${"''".repeat(20000)}`)).toHaveLength(1);
     const t = (key: string) => `words of ${key}`;
     expect(numberName({ key: "planted", note: "its note" }, t)).toBe("its note");
     expect(numberName({ key: "fuzzy_min", note: "its note" }, t)).toBe(
