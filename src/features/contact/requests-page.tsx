@@ -15,7 +15,7 @@ import { RequestList } from "./request-list";
 import { RequestView } from "./request-view";
 
 /** The page's Guide: a row and its mark, a request and its letters, writing again; texts under `accountRequests.guide.*`. */
-const GUIDE: BlockGuideSpec = { prefix: "accountRequests", next: { to: "/contact" } };
+const GUIDE: BlockGuideSpec = { prefix: "accountRequests", next: { to: "/help" } };
 const GUIDE_PARTS: readonly GuidePart[] = [{ key: "row" }, { key: "request" }, { key: "write" }];
 
 /**

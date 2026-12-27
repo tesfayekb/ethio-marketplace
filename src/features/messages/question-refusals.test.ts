@@ -45,7 +45,7 @@ describe("a public question's and its answer's refusals (lovable-lx2 part 1, CF-
     ["messagingLimited", "You can't send messages for now.", "account"],
     ["noPublicName", "Set a public name before you write.", "setName"],
     ["paused", "Messaging is paused for now. Try again a little later.", "retry"],
-    ["accountDeactivated", "Your account is deactivated. Contact support.", "none"],
+    ["accountDeactivated", "Your account is deactivated. Contact us.", "none"],
   ] as const)(
     "QREF-2 a question refused as %s draws its own sentence and its one next step uf:S2.43",
     (code, words, step) => {
@@ -69,7 +69,7 @@ describe("a public question's and its answer's refusals (lovable-lx2 part 1, CF-
     ["messagingLimited", "You can't send messages for now.", "account"],
     ["noPublicName", "Set a public name before you write.", "setName"],
     ["paused", "Messaging is paused for now. Try again a little later.", "retry"],
-    ["accountDeactivated", "Your account is deactivated. Contact support.", "none"],
+    ["accountDeactivated", "Your account is deactivated. Contact us.", "none"],
   ] as const)(
     "QREF-3 an answer refused as %s draws its own sentence and its one next step uf:S25.8",
     (code, words, step) => {

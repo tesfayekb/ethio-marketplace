@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { conversationsSearch, decisionsSearch, reportsSearch, supportSearch } from "./inbox-search";
+import {
+  answersSearch,
+  conversationsSearch,
+  decisionsSearch,
+  holdsSearch,
+  reportsSearch,
+  supportSearch,
+} from "./inbox-search";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 
@@ -14,6 +21,11 @@ describe("the staff Inbox's addresses check shape alone (lovable-lx2 part 2a, de
       case: ID,
     });
     expect(supportSearch({ mine: "true" })).toEqual({ mine: true });
+    // lovable-lx6 (item 3): a Help topic by its key's shape alone.
+    expect(supportSearch({ topic: "scratch_topic" })).toEqual({ topic: "scratch_topic" });
+    expect(supportSearch({ topic: "Scratch Topic" })).toEqual({});
+    expect(supportSearch({ topic: "a" })).toEqual({});
+    expect(supportSearch({ topic: ["scratch_topic"] })).toEqual({});
     expect(
       supportSearch({ desk: "standing", state: "new", mine: "yes", case: "not-an-id", x: 1 }),
     ).toEqual({});
@@ -52,5 +64,22 @@ describe("the staff Inbox's addresses check shape alone (lovable-lx2 part 2a, de
     expect(
       conversationsSearch({ c: "scratch@example.test", person: "Scratch P.", ad: "abcdefghjk" }),
     ).toEqual({});
+  });
+
+  it("IBS-5 Help answers keeps the Topics view and a topic's key by its shape, and drops everything else (lovable-lx6 item 4)", () => {
+    expect(answersSearch({})).toEqual({});
+    expect(answersSearch({ view: "topics", topic: "scratch_topic" })).toEqual({
+      view: "topics",
+      topic: "scratch_topic",
+    });
+    expect(answersSearch({ view: "answers", topic: "Scratch", x: 1 })).toEqual({});
+    expect(answersSearch({ view: ["topics"], topic: "a" })).toEqual({});
+  });
+
+  it("IBS-6 Holds keeps the released choice alone; anything else is the standing holds (lovable-lx6 item 7)", () => {
+    expect(holdsSearch({ state: "released", other: 1 })).toEqual({ state: "released" });
+    expect(holdsSearch({ state: "standing" })).toEqual({});
+    expect(holdsSearch({ state: 1 })).toEqual({});
+    expect(holdsSearch({})).toEqual({});
   });
 });

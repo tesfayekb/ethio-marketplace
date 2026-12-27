@@ -264,7 +264,11 @@ export const STAFF_NOTICE_KINDS: readonly NoticeEvent[] = NOTICE_EVENTS.filter(
   (event) => KIND[event].audience === "staff",
 );
 
-const CHANNEL = { email: "notices.channel.email" } as const satisfies Record<string, MessageKey>;
+const CHANNEL = {
+  email: "notices.channel.email",
+  // lovable-lx6 (item 5): the channel's own name, as the ad's contact channels say it.
+  telegram: "post.who.channel.telegram",
+} as const satisfies Record<string, MessageKey>;
 
 /** A channel's name; a channel with no name here is `notices.settings.other`. */
 export function noticeChannelLabel(channel: string): MessageKey {

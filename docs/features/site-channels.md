@@ -10,7 +10,7 @@ the channel service is off until staff fill and check a channel.
   language of the site, `off` or `on`, the last good check and the moment it posts from.
 - `channel_posts`: one row for each channel and ad, never two, with what was posted, marked or
   removed, and the last failure's code.
-- `channel_post_objections`: the people whose ads staff stopped from being posted.
+- `channel_objections`: the people whose ads staff stopped from being posted.
 
 The service role alone reads these tables; staff go through the doors.
 
@@ -39,6 +39,27 @@ alone: never a phone number, a seller's name or a contact. A sold ad's post gain
 longer shown there has its post deleted, and where the service no longer lets the bot delete it, its
 text becomes "No longer available". An edited title or price updates the post once an hour at most.
 A first post that times out is recorded failed (`timeout`) and is never sent again.
+
+## The staff page (lovable-lx6 item 6)
+
+`/admin/channels` (section `siteChannels`, the menu group AI and safety, after AI features, and a
+page of that area's link row) is `src/features/admin-channels/channels-page.tsx`.
+
+- The list is one read of `admin_site_channels`: the name without @, the market, the category or
+  "All", the place or "The whole market", the language, on or off, the last good check, the last
+  seven days' four counts and the last failure in words. A code with no word is shown as it came.
+- Add and Change open one editor (`channel-editor.tsx`). A new channel is saved off. A change sends
+  every stored field back, those the lists no longer hold too, and whether the channel is on.
+- Check posts the id to `/api/admin/site-channels/check`. Switch on is offered only inside 24 hours
+  of a good check of the same name; the door decides (`channelNotChecked`). Switch off needs none.
+- Posts opens one channel's posts in the address (`?channel=`), a keyset list
+  (`channel-posts.tsx`): the ad as a link, or a dash once it is gone, its state, its failure, when.
+- One person's ads: on the person's page in Users one button, "Posting in channels", opens one
+  dialog with both choices, neither chosen, and the reason (`channel-objection.tsx`,
+  `admin_channel_objection_set`). No read tells the page which stands, so it claims no state; the
+  door's `nothingChanged` says "This is already so. Nothing was changed."
+- The refusals are worded once in `channel-refusals.ts`; every write runs through the second
+  sign-in.
 
 ## Guards and tests
 

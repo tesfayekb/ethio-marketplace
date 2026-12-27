@@ -199,8 +199,10 @@ afterEach(() => {
 });
 
 describe("NCP the notice control page (Stage 3, LS3A)", () => {
-  for (const width of [360, 768, 1280])
-    it(`NCP-1 at ${width} px: the heading and loading, then each channel with its switch and counts, and each kind with its group, panel, priority, site switch and channel switch`, async () => {
+  // INC-1944 (lovable-lx6 item 8) — one long test was three: the loading, the channels and the
+  // kinds each draw the page once, so no part passes half its time limit. Every assertion is kept.
+  for (const width of [360, 768, 1280]) {
+    it(`NCP-1 at ${width} px: the heading and loading, then the tables in place of the loading words`, async () => {
       atWidth(width);
       let release: (value: unknown) => void = () => undefined;
       answer(() => new Promise((resolve) => (release = resolve)));
@@ -215,19 +217,35 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
         word("admin.notices.loading"),
       );
       expect(screen.queryByTestId("notice-control-channels")).toBeNull();
-      // The capture's counts are zero: this copy sets a waiting count of 4 and a failed count of 1.
-      const [email] = MATRIX_ANSWER.channels;
-      release({
-        data: { ...MATRIX_ANSWER, channels: [{ ...email, queued: 4, failed_24h: 1 }] },
-        error: null,
-      });
+      release({ data: MATRIX_ANSWER, error: null });
       await ready();
       expect(screen.queryByTestId("notice-control-loading")).toBeNull();
+      expect(screen.queryByTestId("notice-control-read-only")).toBeNull();
+      expect(screen.getByTestId("notice-control-notice")).toBeEmptyDOMElement();
+    });
+
+    it(`NCP-14 at ${width} px: each channel with its switch and counts`, async () => {
+      atWidth(width);
+      // The capture's counts are zero: this copy sets a waiting count of 4 and a failed count of 1.
+      const [email] = MATRIX_ANSWER.channels;
+      answer(async () => ({
+        data: { ...MATRIX_ANSWER, channels: [{ ...email, queued: 4, failed_24h: 1 }] },
+        error: null,
+      }));
+      draw();
+      await ready();
       const channel = first("notice-channel-email");
       expect(channel).toHaveTextContent(EMAIL);
       expect(channel).toHaveTextContent("4");
       expect(channel).toHaveTextContent("1");
       expect(control("switch", SITE_CHANNEL)).not.toBeChecked();
+    });
+
+    it(`NCP-15 at ${width} px: each kind with its group, panel, priority, site switch and channel switch`, async () => {
+      atWidth(width);
+      answer(async () => ({ data: MATRIX_ANSWER, error: null }));
+      draw();
+      await ready();
       const rowOf = kindRows();
       for (const event of MATRIX_ANSWER.events) {
         const row = rowOf(event.event);
@@ -242,9 +260,8 @@ describe("NCP the notice control page (Stage 3, LS3A)", () => {
       expect(screen.getAllByText(word("admin.notices.panel.selling")).length).toBeGreaterThan(0);
       expect(screen.getAllByText(word("admin.notices.panel.admin")).length).toBeGreaterThan(0);
       expect(control("switch", siteName(FREE.event))).toBeChecked();
-      expect(screen.queryByTestId("notice-control-read-only")).toBeNull();
-      expect(screen.getByTestId("notice-control-notice")).toBeEmptyDOMElement();
     });
+  }
 
   it("NCP-2 a failed read is said once with Retry, never as empty tables; Retry reads again", async () => {
     let fail = true;

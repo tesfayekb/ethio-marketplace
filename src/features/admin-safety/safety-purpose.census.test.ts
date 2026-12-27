@@ -43,6 +43,8 @@ const folderPages = walkFiles(["src/features/admin-safety"], {
 const pagePaths = [
   ...folderPages.filter((path) => !NOT_OF_THE_AREA.includes(path)),
   "src/features/admin-ai/ai-page.tsx",
+  // lovable-lx6 (item 6) — Our channels, a page of the area in its own folder.
+  "src/features/admin-channels/channels-page.tsx",
 ];
 const pages = Object.fromEntries(
   pagePaths.map((path) => [path, readFileSync(join(ROOT, path), "utf-8")]),

@@ -211,7 +211,7 @@ test.describe("breadcrumbs — the seller's and the account's pages (D198)", () 
     await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.help"]);
 
     await page.getByTestId("new-request").click();
-    await expect(page).toHaveURL(/\/contact$/, { timeout: 15000 });
+    await expect(page).toHaveURL(/\/help$/, { timeout: 15000 });
     await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.newRequest"]);
     await expect(page.getByTestId("contact-write")).toBeVisible();
     const owner = trail.getByTestId("breadcrumb-owner");

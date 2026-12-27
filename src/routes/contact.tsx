@@ -1,40 +1,17 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
 
-import { ContactPage } from "@/features/contact/contact-page";
-import { contactSearch } from "@/lib/contact-search";
-import { pageHead } from "@/lib/page-head";
-import { siteHref } from "@/lib/safe-href";
+import { movedAddress } from "@/lib/contact-search";
+import { safeReturnPath } from "@/lib/return-path";
 
-/** lovable-lx2 part 2b — Contact, public and indexed: the common questions and "Write to us". */
+/**
+ * lovable-lx6 (item 0) — Help's old address: it moves (301) to /help with its whole query and
+ * mark, so a link written before the move (`?about=`, `?topic=`) opens what it always opened.
+ */
 export const Route = createFileRoute("/contact")({
-  // What the link asks about (`?about=`): shape alone, in the entry (src/lib/contact-search.ts).
-  validateSearch: contactSearch,
-  // DEC-258 — this screen shows the member strings layer; the shell's gate loads it first.
-  staticData: { strings: ["member"] },
-  head: ({ matches }) => {
-    const root = matches[0]?.loaderData as { origin?: string } | undefined;
-    const url = root?.origin ? siteHref(root.origin, "/contact") : null;
-    return {
-      meta: [
-        ...pageHead(
-          "head.contact.title",
-          "head.contact.description",
-          null,
-          null,
-          "Contact · ethio.com",
-          "Common questions, and how to write to ethio.com.",
-        ).meta,
-        { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
-        ...(url ? [{ property: "og:url", content: url }] : []),
-      ],
-      links: url ? [{ rel: "canonical", href: url }] : [],
-    };
+  beforeLoad: ({ location }) => {
+    throw redirect({
+      href: safeReturnPath(movedAddress("/help", location.searchStr, location.hash)),
+      statusCode: 301,
+    });
   },
-  component: ContactRoute,
 });
-
-function ContactRoute() {
-  const { about } = Route.useSearch();
-  return <ContactPage about={about} />;
-}

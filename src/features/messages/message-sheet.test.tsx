@@ -289,7 +289,7 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
       null,
     ],
     ["secretCode", "Never send a code or a password. Take it out and send again.", null, null],
-    ["accountDeactivated", "Your account is deactivated. Contact support.", null, null],
+    ["accountDeactivated", "Your account is deactivated. Contact us.", null, null],
   ] as const)(
     "MSHT-7 a send refused as %s says its own sentence, keeps the words in the box and offers its one next step uf:S2.29",
     async (code, words, step, href) => {

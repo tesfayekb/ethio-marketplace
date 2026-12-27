@@ -52,7 +52,7 @@ describe("the confirm page (lovable-lx2 part 2b, INC-1734)", () => {
     expect(screen.getByRole("button", { name: "Confirm" })).toBeEnabled();
     await waitFor(() => expect(router.navigate).toHaveBeenCalledTimes(1));
     expect(router.navigate).toHaveBeenCalledWith({
-      to: "/contact/confirm",
+      to: "/help/confirm",
       search: {},
       replace: true,
     });

@@ -26,6 +26,8 @@ export type ShopActivity = Readonly<{
   kind: string;
   at: string;
   actor: string | null;
+  /** lovable-lx6 (item 8): the staff did it; no staff member is named (`actor` is null). */
+  byStaff: boolean;
   member: string | null;
   role: string | null;
   role_before: string | null;
@@ -187,6 +189,7 @@ export async function readShopActivity(
     kind: text(row["kind"], door),
     at: text(row["at"], door),
     actor: nullable(row["actor"], door),
+    byStaff: row["by_staff"] === true,
     member: nullable(row["member"], door),
     role: nullable(row["role"], door),
     role_before: nullable(row["role_before"], door),

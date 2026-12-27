@@ -25,7 +25,7 @@ vi.mock("@/i18n", async () => {
 const { AppFooter } = await import("./app-footer");
 
 describe("UF-1 the footer", () => {
-  it("UFP-35 Terms, Privacy, Contact and Why ads are refused link to their pages, the other items are text, and the copyright says the rights uf:S6e.4 uf:S26.7", () => {
+  it("UFP-35 Terms, Privacy, Help answers and Why ads are refused link to their pages, the other items are text, and the copyright says the rights uf:S6e.4 uf:S26.7", () => {
     render(<AppFooter />);
     expect(screen.getByRole("link", { name: en["footer.terms"] })).toHaveAttribute(
       "href",
@@ -37,10 +37,19 @@ describe("UF-1 the footer", () => {
     );
     expect(screen.getByTestId("footer-why-refused")).toHaveAttribute("href", "/why-refused");
     expect(screen.getByTestId("footer-why-refused")).toHaveTextContent(en["footer.whyRefused"]);
-    expect(screen.getByTestId("footer-contact")).toHaveAttribute("href", "/contact");
-    expect(screen.getByRole("link", { name: en["footer.contact"] })).toBe(
+    expect(screen.getByTestId("footer-contact")).toHaveAttribute("href", "/help");
+    expect(screen.getByRole("link", { name: "Help answers" })).toBe(
       screen.getByTestId("footer-contact"),
     );
+    // lovable-lx6 (item 0) — Help answers stands first under Help; Safety took its place under Company.
+    const columns = screen.getAllByTestId("footer-column");
+    expect(
+      columns.map((column) => [...column.querySelectorAll("li")].map((item) => item.textContent)),
+    ).toEqual([
+      [en["footer.about"], en["footer.safety"]],
+      ["Help answers", en["footer.whyRefused"]],
+      [en["footer.terms"], en["footer.privacy"]],
+    ]);
     for (const key of ["footer.about", "footer.safety"] as const) {
       expect(screen.getByText(en[key])).toBeInTheDocument();
       expect(screen.queryByRole("link", { name: en[key] })).toBeNull();

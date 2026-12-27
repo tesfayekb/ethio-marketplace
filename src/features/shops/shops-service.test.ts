@@ -90,11 +90,18 @@ it("SHP-S4 activity preserves null people and advances by the returned time/id p
     kind: "opened",
     at: "2026-12-25T12:00:00Z",
     actor: null,
+    byStaff: false,
     member: null,
     role: null,
     role_before: null,
     conversation: null,
   };
+  // lovable-lx6 (item 8): the door's own `by_staff` is the row's fact; a row without it is no staff act.
+  const { byStaff: _fact, ...raw } = row;
+  answer({ rows: [{ ...raw, by_staff: true }], more: false });
+  expect((await readShopActivity("s", null)).items).toEqual([{ ...row, byStaff: true }]);
+  answer({ rows: [raw], more: false });
+  expect((await readShopActivity("s", null)).items).toEqual([row]);
   answer({ rows: [row], more: true });
   expect(await readShopActivity("s", "2026-12-25T13:00:00Z|b")).toEqual({
     items: [row],

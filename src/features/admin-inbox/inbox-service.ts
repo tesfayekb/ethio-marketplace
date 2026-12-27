@@ -1,4 +1,5 @@
 import type { ListPage } from "@/features/notices/use-notice-pages";
+import { ownValue } from "@/lib/own-key";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { refusalsOf } from "@/lib/refusal";
 import { rpc } from "@/lib/supabase-door";
@@ -109,6 +110,8 @@ export type CaseRow = Readonly<{
   desk: string;
   state: string;
   subject: string;
+  /** The Help topic the person wrote from, by its key; null when they chose none. */
+  topic: string | null;
   country: string | null;
   owner: string | null;
   ownerName: string | null;
@@ -136,6 +139,8 @@ export type CaseDetail = CaseRow &
   Readonly<{
     /** A place request's country and place, as typed; null for every other kind. */
     facts: Readonly<{ country: string | null; place: string | null }> | null;
+    /** DEC-737: the instant the request closes by itself if nobody writes; null while none is set. */
+    closesAt: string | null;
     closedAt: string | null;
     closedNote: string | null;
     closedByName: string | null;
@@ -153,6 +158,7 @@ function caseRowOf(row: Raw, door: string): CaseRow {
     desk: str(row["desk"], door),
     state: str(row["state"], door),
     subject: str(row["subject"], door),
+    topic: nstr(row["topic"], door),
     country: nstr(row["country"], door),
     owner: nstr(row["owner"], door),
     ownerName: nstr(row["owner_name"], door),
@@ -166,10 +172,16 @@ function caseRowOf(row: Raw, door: string): CaseRow {
   };
 }
 
-export type CasesInput = Readonly<{ desk: string; closed: boolean; mine: boolean }>;
+/** `topic` is a Help topic's key, or null for the requests of every topic and of none. */
+export type CasesInput = Readonly<{
+  desk: string;
+  closed: boolean;
+  mine: boolean;
+  topic: string | null;
+}>;
 
 export const casesKey = (input: CasesInput) =>
-  [...CASES_KEY, input.desk, input.closed, input.mine] as const;
+  [...CASES_KEY, input.desk, input.closed, input.mine, input.topic] as const;
 
 export async function fetchCases(
   input: CasesInput,
@@ -180,6 +192,7 @@ export async function fetchCases(
     p_desk: input.desk,
     ...(input.closed ? { p_state: "closed" } : {}),
     p_mine: input.mine,
+    ...(input.topic === null ? {} : { p_topic: input.topic }),
     ...before(mark),
   });
   if (error) throw readFailed(error);
@@ -202,6 +215,7 @@ export function caseOf(raw: unknown): CaseDetail {
       facts === null
         ? null
         : { country: nstr(facts["country"], door), place: nstr(facts["place"], door) },
+    closesAt: nstr(answer["closes_at"], door),
     closedAt: nstr(answer["closed_at"], door),
     closedNote: nstr(answer["closed_note"], door),
     closedByName: nstr(answer["closed_by_name"], door),
@@ -806,7 +820,56 @@ export async function fetchOpenings(conversation: string): Promise<Opening[]> {
   }));
 }
 
-// ---------------------------------------------------------------- Approved answers
+// ---------------------------------------------------------------- Help topics
+
+export const HELP_TOPICS_KEY = [...INBOX_KEY, "topics"] as const;
+
+/** One Help topic as staff keep it: its name in each language it has, and where it is shown. */
+export type HelpTopicRow = Readonly<{
+  key: string;
+  /** The name by language code; the site's base language is always there. */
+  names: Readonly<Record<string, string>>;
+  kind: string;
+  sort: number;
+  /** The markets it is shown in; none is every market. */
+  countries: readonly string[];
+  on: boolean;
+  /** How many answers stand in it. */
+  answers: number;
+}>;
+
+function texts(value: unknown, door: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(rec(value, door)).map(([code, text]) => [code, str(text, door)]),
+  );
+}
+function codes(value: unknown, door: string): string[] {
+  if (!Array.isArray(value)) throw malformed(door);
+  return value.map((code) => str(code, door));
+}
+
+/** Every Help topic, on or off, in the page's order (`admin_help_topics`, `support:answers`). */
+export async function fetchHelpTopics(): Promise<HelpTopicRow[]> {
+  const door = "admin_help_topics";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  return rows(data, door).map((row) => ({
+    key: str(row["key"], door),
+    names: texts(row["names"], door),
+    kind: str(row["kind"], door),
+    sort: num(row["sort"], door),
+    countries: codes(row["countries"], door),
+    on: bool(row["on"], door),
+    answers: num(row["answers"], door),
+  }));
+}
+
+/** A topic's name for a reader: their language, then the site's base language, then its key. */
+export function topicName(topic: HelpTopicRow, language: string, base: string): string {
+  return ownValue(topic.names, language) ?? ownValue(topic.names, base) ?? topic.key;
+}
+
+// ---------------------------------------------------------------- Help answers
 
 export const ANSWERS_KEY = [...INBOX_KEY, "answers"] as const;
 
@@ -818,6 +881,17 @@ export type DeskAnswer = Readonly<{
   on: boolean;
   approvedByName: string | null;
   approvedAt: string | null;
+  /**
+   * Its place on the Help page (lovable-lx6 item 4), one for every language of the key: the topic
+   * (null: staff only, not on the Help page), the order inside it, the page its button opens
+   * (a path of our own site) and the markets it is shown in (none is every market).
+   */
+  topic: string | null;
+  sort: number;
+  step: string | null;
+  countries: readonly string[];
+  /** The button's words in this row's language; null without a step. */
+  button: string | null;
 }>;
 
 export async function fetchDeskAnswers(): Promise<DeskAnswer[]> {
@@ -832,6 +906,11 @@ export async function fetchDeskAnswers(): Promise<DeskAnswer[]> {
     on: bool(row["on"], door),
     approvedByName: nstr(row["approved_by_name"], door),
     approvedAt: nstr(row["approved_at"], door),
+    topic: nstr(row["topic"], door),
+    sort: num(row["sort"], door),
+    step: nstr(row["step"], door),
+    countries: codes(row["countries"], door),
+    button: nstr(row["button"], door),
   }));
 }
 
@@ -859,6 +938,116 @@ export async function setDeskAnswer(
 export async function deleteDeskAnswer(key: string): Promise<void> {
   const door = "admin_desk_answer_delete";
   const { data, error } = await rpc(door, { p_key: key });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+/** A Help topic as its editor sends it: every stored field, changed or not. */
+export type HelpTopicInput = Readonly<{
+  key: string;
+  names: Readonly<Record<string, string>>;
+  kind: string;
+  sort: number;
+  countries: readonly string[];
+  on: boolean;
+}>;
+
+/** Adds a topic or changes the one of this key (`admin_help_topic_set`); a topic is never deleted. */
+export async function setHelpTopic(input: HelpTopicInput): Promise<void> {
+  const door = "admin_help_topic_set";
+  const { data, error } = await rpc(door, {
+    p_key: input.key,
+    p_names: input.names,
+    p_kind: input.kind,
+    p_sort: input.sort,
+    p_countries: [...input.countries],
+    p_on: input.on,
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+/** An answer's place, once for all its languages: `buttons` holds words by language, or none. */
+export type AnswerPlaceInput = Readonly<{
+  key: string;
+  topic: string | null;
+  sort: number;
+  step: string | null;
+  buttons: Readonly<Record<string, string>>;
+  countries: readonly string[];
+}>;
+
+export async function placeDeskAnswer(input: AnswerPlaceInput): Promise<void> {
+  const door = "admin_desk_answer_place";
+  const { data, error } = await rpc(door, {
+    p_key: input.key,
+    p_topic: input.topic,
+    p_sort: input.sort,
+    p_step: input.step,
+    p_buttons: input.buttons,
+    p_countries: [...input.countries],
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+// ---------------------------------------------------------------- Records on hold
+
+export const HOLDS_KEY = [...INBOX_KEY, "holds"] as const;
+export const holdsKey = (released: boolean) => [...HOLDS_KEY, released] as const;
+
+/** One hold: the record it keeps from erasure, why, who set it and when, and its release. */
+export type HoldRow = Readonly<{
+  id: string;
+  /** conversation, case or person; a kind the screens do not know is kept as it came. */
+  kind: string;
+  /** The held record's id. */
+  item: string;
+  reason: string;
+  setByName: string | null;
+  setAt: string;
+  releasedAt: string | null;
+  releaseReason: string | null;
+}>;
+
+/** A page of the holds, newest first: the standing ones, or (`released`) those that were released. */
+export async function fetchHolds(
+  released: boolean,
+  mark: string | null,
+): Promise<ListPage<HoldRow>> {
+  const door = "admin_holds";
+  const { data, error } = await rpc(door, { p_open: !released, ...before(mark) });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({
+      id: str(row["id"], door),
+      kind: str(row["kind"], door),
+      item: str(row["item"], door),
+      reason: str(row["reason"], door),
+      setByName: nstr(row["set_by_name"], door),
+      setAt: str(row["set_at"], door),
+      releasedAt: nstr(row["released_at"], door),
+      releaseReason: nstr(row["release_reason"], door),
+    }),
+    (last) => `${last.setAt}|${last.id}`,
+  );
+}
+
+/** The records a hold may keep (`admin_hold_set`'s kinds). */
+export type HoldKind = "conversation" | "case" | "person";
+
+export async function setHold(kind: HoldKind, id: string, reason: string): Promise<void> {
+  const door = "admin_hold_set";
+  const { data, error } = await rpc(door, { p_kind: kind, p_id: id, p_reason: reason });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function releaseHold(hold: string, reason: string): Promise<void> {
+  const door = "admin_hold_release";
+  const { data, error } = await rpc(door, { p_hold: hold, p_reason: reason });
   if (error) throw readFailed(error);
   done(data, door);
 }

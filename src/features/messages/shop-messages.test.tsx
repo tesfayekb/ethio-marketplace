@@ -148,7 +148,7 @@ it("SHP-I2 a non-owner's own ads and shop choice survive as address states uf:S2
   expect(route.navigate).toHaveBeenCalledWith({ to: ".", search: { shop: "s" } });
 });
 for (const who of [undefined, "nobody", "mine"] as const)
-  it(`SHP-I3 ${who ?? "all"} filter, empty and rows uf:S25.10 uf:S25.11`, async () => {
+  it(`SHP-I3 ${who ?? "all"} filter, empty and rows uf:S25.10 uf:S25.11 uf:S25.16`, async () => {
     service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
     route.search = who === undefined ? {} : { who };
     service.readShopConversations.mockResolvedValue({
@@ -165,7 +165,7 @@ for (const who of [undefined, "nobody", "mine"] as const)
     expect(screen.getAllByTestId("conversation-row-assignee").map((el) => el.textContent)).toEqual([
       "Nobody has it",
       "With Hanna",
-      "With you",
+      "You",
     ]);
     expect(screen.getByTestId("conversation-row-archived")).toHaveTextContent("Archived");
     fireEvent.click(screen.getByRole("button", { name: "Nobody has it" }));

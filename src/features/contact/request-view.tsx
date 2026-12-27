@@ -33,6 +33,7 @@ import {
 } from "./contact-service";
 import { NewRequestLink } from "./new-request-link";
 import { letterAuthorWord, requestStateWord } from "./request-words";
+import { useHelpAnswers } from "./use-help-answers";
 
 const TEXT_LIMIT: ComposerLimit = { max: CONTACT_LIMITS.text, sentence: "contact.refused.text" };
 
@@ -42,8 +43,13 @@ type Attempt = Readonly<{ client: string; words: string }>;
 /**
  * lovable-lx2 part 2b — ONE REQUEST OF THE PERSON'S OWN (`my_case`): its subject, its state in the
  * person's words and the day, a place request's country and place, and the letters oldest first,
- * each as plain text under its author: "You", "ethio.com Support", or for the assistant
- * "ethio.com Support, automatic answer". Then the one box to write again (`case_reply`).
+ * each as plain text under its author: "You", "ethio.com", or for the assistant
+ * "ethio.com, automatic answer". Then the one box to write again (`case_reply`).
+ *
+ * lovable-lx6 (item 2) — THE TOPIC the person wrote from stands under the subject, by its name in
+ * Help's one read; a topic that read does not hold (switched off or unknown) draws nothing, and a
+ * failed read says so in its place with Retry. While the request is set to close by itself (`closes_at`, DEC-737) one line says
+ * the day.
  *
  * SEEN is marked once the letters are drawn (`case_seen`, up to the last letter), and the list
  * reads again so its mark clears; a failed mark is logged and changes nothing drawn.
@@ -64,9 +70,10 @@ export function RequestView({
   opened: boolean;
   onOpened: (request: string) => void;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const client = useQueryClient();
   const phone = useIsMobile();
+  const help = useHelpAnswers();
   const query = useQuery({ queryKey: requestKey(id), queryFn: () => readMyCase(id), retry: false });
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
@@ -139,6 +146,7 @@ export function RequestView({
     };
   })();
   const state = requestStateWord(data.state);
+  const topic = help.data?.find((one) => one.key === data.topic)?.name;
 
   return (
     <article data-testid="request-view" data-state={data.state} className="min-w-0 space-y-4">
@@ -149,6 +157,20 @@ export function RequestView({
         >
           {data.subject}
         </h2>
+        {topic === undefined ? null : (
+          <p data-testid="request-topic" className="min-w-0 break-words text-sm text-foreground">
+            {topic}
+          </p>
+        )}
+        {data.topic === null || !help.isError ? null : (
+          <FailureNotice
+            error={help.error}
+            size="line"
+            testid="request-topic-failed"
+            subject={t("contact.questions.failed")}
+            onRetry={() => void help.refetch()}
+          />
+        )}
         <p className="flex min-w-0 flex-wrap gap-x-2 text-sm text-muted-foreground">
           <span data-testid="request-state">{state === null ? data.state : t(state)}</span>
           <time dateTime={data.at} data-testid="request-day">
@@ -170,6 +192,11 @@ export function RequestView({
           </dl>
         )}
       </header>
+      {data.closesAt === null ? null : (
+        <p data-testid="request-closes" className="text-sm text-muted-foreground">
+          {tv("requests.closesAt", { date: formatDate("day", data.closesAt, language) })}
+        </p>
+      )}
       {opened ? (
         <p role="status" data-testid="request-opened" className="text-sm text-foreground">
           {t("requests.opened")}

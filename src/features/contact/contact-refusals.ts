@@ -46,13 +46,13 @@ export const REQUEST_REFUSALS = {
   };
 }>;
 
-/** The common questions: the screen sends the reader's own language code. */
+/** The Help answers: the screen sends the reader's own language code and the viewing market's. */
 export const HELP_REFUSALS = {
   generic: "contact.questions.failed",
 } as const satisfies DoorFamily<{
-  doors: "help_answers";
+  doors: "help_page";
   unreachable: {
-    badValue: "the screen sends the reader's own language code, which the door's one check accepts";
+    badValue: "the screen sends the reader's own language code and the viewing market's own code, which the door's two checks accept";
   };
 }>;
 

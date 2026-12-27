@@ -15,16 +15,32 @@ const oneOf = <T extends string>(value: unknown, list: readonly T[]): T | undefi
 export const INBOX_DESKS = ["support", "privacy", "legal"] as const;
 export type InboxDesk = (typeof INBOX_DESKS)[number];
 
-/** Support: the desk, Closed instead of Open, only the reader's own, and the case opened in place. */
-export type SupportSearch = { desk?: InboxDesk; state?: "closed"; mine?: true; case?: string };
+/** A Help topic's key, as the topics' table holds it (`help_topics.key`). */
+const TOPIC_KEY = /^[a-z][a-z0-9_]{1,63}$/;
+const topicKey = (value: unknown): string | undefined =>
+  typeof value === "string" && TOPIC_KEY.test(value) ? value : undefined;
+
+/**
+ * Support: the desk, Closed instead of Open, only the reader's own, one Help topic's requests
+ * (lovable-lx6 item 3; the key's shape alone), and the case opened in place.
+ */
+export type SupportSearch = {
+  desk?: InboxDesk;
+  state?: "closed";
+  mine?: true;
+  topic?: string;
+  case?: string;
+};
 
 export function supportSearch(search: Record<string, unknown>): SupportSearch {
   const desk = oneOf(search["desk"], INBOX_DESKS);
   const opened = uuid(search["case"]);
+  const topic = topicKey(search["topic"]);
   return {
     ...(desk === undefined ? {} : { desk }),
     ...(search["state"] === "closed" ? { state: "closed" as const } : {}),
     ...(search["mine"] === true || search["mine"] === "true" ? { mine: true as const } : {}),
+    ...(topic === undefined ? {} : { topic }),
     ...(opened === undefined ? {} : { case: opened }),
   };
 }
@@ -76,4 +92,25 @@ export function conversationsSearch(search: Record<string, unknown>): Conversati
     ...(opened === undefined ? {} : { case: opened }),
     ...(person === undefined ? {} : { person }),
   };
+}
+
+/**
+ * lovable-lx6 (item 4) — Help answers: the view (Answers when absent, or Topics) and one topic's
+ * answers; shape alone.
+ */
+export type AnswersSearch = { view?: "topics"; topic?: string };
+
+export function answersSearch(search: Record<string, unknown>): AnswersSearch {
+  const topic = topicKey(search["topic"]);
+  return {
+    ...(search["view"] === "topics" ? { view: "topics" as const } : {}),
+    ...(topic === undefined ? {} : { topic }),
+  };
+}
+
+/** lovable-lx6 (item 7) — Holds: the released ones instead of the standing. */
+export type HoldsSearch = { state?: "released" };
+
+export function holdsSearch(search: Record<string, unknown>): HoldsSearch {
+  return search["state"] === "released" ? { state: "released" } : {};
 }

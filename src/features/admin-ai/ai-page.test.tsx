@@ -117,7 +117,7 @@ import { AdminAiPage } from "./ai-page";
 
 /** Bundle 13 turn 5 (D158) — the page draws each feature's state, spend and price; Edit needs manage. */
 describe("AdminAiPage (D158)", () => {
-  it("AIP-5 the AI and safety tabs draw above the page, AI features current after Overview; this page alone draws none uf:A27.16", () => {
+  it("AIP-5 the AI and safety tabs draw above the page, AI features current after Overview; this page's right alone draws it and Our channels uf:A27.16", () => {
     shell.permissions = [
       doorPermission("admin_ai_features"),
       doorPermission("admin_screening_overview"),
@@ -134,7 +134,12 @@ describe("AdminAiPage (D158)", () => {
     unmount();
     shell.permissions = [doorPermission("admin_ai_features")];
     render(<AdminAiPage />);
-    expect(screen.queryByTestId("safety-tabs")).toBeNull();
+    // lovable-lx6 (item 6): this page's own right also opens Our channels, and nothing more.
+    expect(
+      within(screen.getByTestId("safety-tabs"))
+        .getAllByRole("link")
+        .map((tab) => tab.getAttribute("data-testid")),
+    ).toEqual(["safety-tab-features", "safety-tab-channels"]);
     expect(screen.getByTestId("admin-section-ai")).toBeInTheDocument();
   });
 

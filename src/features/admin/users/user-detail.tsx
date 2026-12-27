@@ -1,6 +1,6 @@
 import { LoadingState } from "@/components/ui/loading-state";
 import { Link } from "@tanstack/react-router";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 
 import { Field } from "@/components/forms/field";
 import { useFormGate } from "@/components/forms/use-form-gate";
@@ -37,7 +37,22 @@ import {
 } from "./use-admin-users";
 import { dateFormatter } from "@/lib/format";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { LoadFailedHere } from "@/components/shell/on-demand-notice";
+import { resilientLazy } from "@/lib/resilient-lazy";
 import { useMayCall } from "@/features/permissions/use-may-call";
+
+function RecordsUnreachable() {
+  return (
+    <LoadFailedHere testid="user-records-failed" refreshTestid="user-records-failed-refresh" />
+  );
+}
+
+const UserRecords = resilientLazy<{ person: string; guard: GuardFn }>(
+  () => import("./user-records").then((module) => module.UserRecords),
+  "the person's records card",
+  RecordsUnreachable,
+  { inPlace: true },
+);
 
 /**
  * The per-user detail (Phase U1). Buttons are hidden without the matching
@@ -194,6 +209,15 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
               homeCountryCode={user.homeCountryCode}
               guard={guard}
             />
+          ) : null}
+
+          {/* lovable-lx6 (items 6, 7) — this person's records (user-records.tsx), for a caller
+              whom one of its two doors admits. */}
+          {mayCall({ door: "admin_channel_objection_set" }) ||
+          mayCall({ door: "admin_hold_set" }) ? (
+            <Suspense fallback={null}>
+              <UserRecords person={userId} guard={guard} />
+            </Suspense>
           ) : null}
 
           {/* U3 / DEC-016 — VIEW AS. Super-admin only, step-up gated, never on

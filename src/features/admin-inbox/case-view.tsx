@@ -7,14 +7,23 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
-import { useI18n } from "@/i18n";
+import { BASE_LANGUAGE, useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { formatCountryName } from "@/lib/reader-locale";
 
 import { CaseActs } from "./case-acts";
+import { HoldAction } from "./hold-action";
 import { BackToList, CodeWord, DueTime, Fact, PersonLink } from "./inbox-bits";
-import { CASE_KEY, fetchCase, type CaseDetail, type CaseLetter } from "./inbox-service";
+import {
+  CASE_KEY,
+  HELP_TOPICS_KEY,
+  fetchCase,
+  fetchHelpTopics,
+  topicName,
+  type CaseDetail,
+  type CaseLetter,
+} from "./inbox-service";
 import {
   CASE_KIND_WORDS,
   CASE_STATE_WORDS,
@@ -22,11 +31,16 @@ import {
   LETTER_AUTHOR_WORDS,
   MAIL_WORDS,
 } from "./inbox-words";
+import { TopicsUnread } from "./topics-unread";
 
 /**
  * lovable-lx2 part 2a — ONE CASE of a letter desk, opened in place: its facts, its letters in
  * order (a staff-only note set apart, a mailed reply with its state), and the acts a person who
  * may work its desk can do. Every letter and every typed address is drawn as plain text.
+ *
+ * lovable-lx6 (item 2) — under the subject: the Help topic the person wrote from (its name for a
+ * reader who may read the topics, the key's plain form otherwise) and, while the request is set to
+ * close by itself (`closes_at`, DEC-737), the line that says the day.
  */
 export function CaseView({
   id,
@@ -62,8 +76,16 @@ export function CaseView({
 }
 
 function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const { mayCall, loading } = useMayCall();
+  const mayTopics = !loading && mayCall({ door: "admin_help_topics" });
+  const topics = useQuery({
+    queryKey: HELP_TOPICS_KEY,
+    queryFn: fetchHelpTopics,
+    retry: false,
+    enabled: mayTopics && found.topic !== null,
+  });
+  const topic = mayTopics ? topics.data?.find((one) => one.key === found.topic) : undefined;
   const resource = ownValue(DESK_RESOURCE, found.desk);
   // The acts ask the desk's own work permission: the row's desk names the resource.
   const mayWork =
@@ -155,6 +177,8 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
           <div className="mt-3 min-w-0 space-y-4">
             {facts}
             {acts}
+            {/* lovable-lx6 (item 7): a request, open or closed, may be kept from erasure. */}
+            <HoldAction kind="case" id={found.id} guard={guard} />
           </div>
         </Section>
       }
@@ -177,6 +201,21 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
       <h2 className="min-w-0 break-words text-lg font-semibold" data-testid="inbox-case-subject">
         {found.subject}
       </h2>
+      {found.topic === null ? null : (
+        <p data-testid="inbox-case-topic" className="min-w-0 break-words text-sm">
+          {topic === undefined ? (
+            <code className="font-mono text-xs">{found.topic}</code>
+          ) : (
+            topicName(topic, language, BASE_LANGUAGE)
+          )}
+        </p>
+      )}
+      <TopicsUnread topics={topics} />
+      {found.closesAt === null ? null : (
+        <p data-testid="inbox-case-closes" className="text-sm text-muted-foreground">
+          {tv("admin.inbox.case.closesAt", { date: formatDate("day", found.closesAt, language) })}
+        </p>
+      )}
       {closed ? (
         frame(null, ended)
       ) : mayWork ? (

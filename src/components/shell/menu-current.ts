@@ -94,8 +94,8 @@ export type PathPanel = "account" | "admin" | "my-listings";
 export function panelOf(pathname: string, signedIn = false): PathPanel | null {
   const under = (path: string) => isCurrentAt({ path }, { pathname, hash: "" });
   if (under("/settings") || under("/account")) return "account";
-  // INC-1756 — Contact is public; for a signed-in person it is their Account's Help.
-  if (signedIn && pathname.replace(/\/$/, "") === "/contact") return "account";
+  // INC-1756 — Help is public; for a signed-in person it is their Account's Help.
+  if (signedIn && pathname.replace(/\/$/, "") === "/help") return "account";
   if (under("/admin")) return "admin";
   if (under("/post") || under("/my-listings")) return "my-listings";
   return null;

@@ -57,6 +57,8 @@ describe("the breadcrumbs' fixed pages (INC-1657)", () => {
     ["/auth/callback", "under /auth"],
     ["/auth/reset", "under /auth"],
     ["/offline", "drawn with no connection, outside the frame's trail"],
+    ["/contact", "moved to /help (lovable-lx6): a redirect, never drawn"],
+    ["/contact/confirm", "moved to /help/confirm (lovable-lx6): a redirect, never drawn"],
   ]);
   it("PRW-3 every fixed page outside the admin has its own name in the trail (INC-1756) uf:S6c.2", () => {
     const named = ROUTES.filter(

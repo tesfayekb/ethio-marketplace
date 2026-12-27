@@ -10,6 +10,7 @@ function only(target: CallTarget): string {
 /** The permissions the Inbox's tests hold, each named by the door (and the row's desk) that asks it. */
 export const HELD = {
   answers: only({ door: "admin_desk_answers" }),
+  topics: only({ door: "admin_help_topics" }),
   supportView: only({ door: "admin_cases", resource: "support" }),
   privacyView: only({ door: "admin_cases", resource: "privacy_requests" }),
   legalView: only({ door: "admin_cases", resource: "legal_requests" }),
@@ -25,6 +26,8 @@ export const HELD = {
   screeningDecide: only({ door: "admin_ai_decision_review", resource: "screening" }),
   profilesView: only({ door: "admin_get_user" }),
   panel: only({ door: "admin_case_counts" }),
+  holdsView: only({ door: "admin_holds" }),
+  holdsWork: only({ door: "admin_hold_set" }),
 } as const;
 
 /**
@@ -65,6 +68,8 @@ export function caseRow(over: Row = {}): Row {
     desk: "support",
     state: "new",
     subject: "Scratch subject",
+    topic: null,
+    question: null,
     country: "ZZ",
     owner: null,
     owner_name: null,
@@ -75,6 +80,20 @@ export function caseRow(over: Row = {}): Row {
     summary: null,
     at: AT,
     last_letter_at: AT,
+    ...over,
+  };
+}
+
+/** One row of `admin_help_topics`. */
+export function topicRow(over: Row = {}): Row {
+  return {
+    key: "scratch_topic",
+    names: { en: "Scratch topic" },
+    kind: "help",
+    sort: 10,
+    countries: [],
+    on: true,
+    answers: 0,
     ...over,
   };
 }
@@ -98,6 +117,7 @@ export function caseDetail(over: Row = {}): Row {
   return {
     ...caseRow(),
     facts: null,
+    closes_at: null,
     closed_at: null,
     closed_note: null,
     closed_by_name: null,
@@ -285,6 +305,11 @@ export function deskAnswer(over: Row = {}): Row {
     on: true,
     approved_by_name: "Scratch staff",
     approved_at: AT,
+    topic: null,
+    sort: 0,
+    step: null,
+    button: null,
+    countries: [],
     ...over,
   };
 }
@@ -300,3 +325,20 @@ export function present<T>(value: T | undefined): T {
   if (value === undefined) throw new Error("the element the test needs is missing");
   return value;
 }
+
+/**
+ * One row of `admin_holds`, key by key as the door builds it (COMPOSED from its
+ * `jsonb_build_object`, migration 20261227110400; I1: no value of a real hold).
+ */
+export const holdRow = (over: Row = {}): Row => ({
+  id: "9c2a4b66-8f3d-4e5c-9b6a-3d9e0f1a2c33",
+  kind: "conversation",
+  item: "1d3b5c77-9a4e-4f6d-8c7b-4e0f1a2b3d44",
+  reason: "A court asked us to keep this.",
+  set_by: "2e4c6d88-0b5f-4a7e-9d8c-5f1a2b3c4e55",
+  set_by_name: "Scratch Staff",
+  set_at: "2026-12-20T08:00:00+00:00",
+  released_at: null,
+  release_reason: null,
+  ...over,
+});

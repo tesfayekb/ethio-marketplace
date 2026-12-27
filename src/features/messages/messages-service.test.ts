@@ -843,12 +843,24 @@ it("SHP-M1 the shop inbox reads the same rows, assignee null, and keyset cursor"
     p_limit: 20,
   });
 });
-it("SHP-M2 the mine filter proves With you without guessing from a first name", async () => {
+it("SHP-M2 the reader's own conversation is the door's fact in every scope, never guessed from a first name or the filter uf:S25.16", async () => {
   const { readShopConversations } = await import("./messages-service");
   state.rpc.mockResolvedValue(
-    ok({ rows: [{ ...rawRow(CONVERSATION_A, null), assignee: "Hanna" }], more: false }),
+    ok({
+      rows: [
+        { ...rawRow(CONVERSATION_A, null), assignee: "Hanna", assignee_me: true },
+        { ...rawRow(CONVERSATION_A, null), assignee: "Hanna", assignee_me: false },
+        { ...rawRow(CONVERSATION_A, null), assignee: "Hanna" },
+      ],
+      more: false,
+    }),
   );
-  expect((await readShopConversations("s", "mine")).items[0]?.assignedToMe).toBe(true);
+  for (const who of [undefined, "mine", "nobody"] as const)
+    expect((await readShopConversations("s", who)).items.map((row) => row.assignedToMe)).toEqual([
+      true,
+      undefined,
+      undefined,
+    ]);
 });
 it("SHP-M3 same-side member and automatic answers survive the one message reader", async () => {
   state.rpc.mockResolvedValue(

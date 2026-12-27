@@ -37,7 +37,7 @@ describe("what an inbox list opens on is said above it (INC-1757)", () => {
     const uses = files.filter((name) =>
       /<ListScope\b/.test(readFileSync(`${FOLDER}/${name}`, "utf8")),
     );
-    expect(uses.sort()).toEqual(["decision-scope.tsx", "support-page.tsx"]);
+    expect(uses.sort()).toEqual(["decision-scope.tsx", "holds-page.tsx", "support-page.tsx"]);
   });
 
   it("LSC-2 the filter as it stood is found; one whose first choice is All is not", () => {

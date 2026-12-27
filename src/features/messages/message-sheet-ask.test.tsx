@@ -279,7 +279,7 @@ describe("the message sheet's private message or public question (lovable-lx2 pa
       null,
     ],
     ["badValue", "Write a question of up to 1,000 characters.", null, null],
-    ["accountDeactivated", "Your account is deactivated. Contact support.", null, null],
+    ["accountDeactivated", "Your account is deactivated. Contact us.", null, null],
   ] as const)(
     "MASK-6 a question refused as %s says its own sentence, keeps the words in the box and offers its one next step uf:S2.43",
     async (code, words, step, href) => {

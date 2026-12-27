@@ -35,6 +35,11 @@ type AdminSectionShape = {
   readonly titleKey: MessageKey;
   readonly bodyKey: MessageKey;
   /**
+   * lovable-lx6 (item 0) — the words a person may look for this section by when its name is
+   * another: plain data, never drawn. Every section has one (LXK-1, section-search.census.test.ts).
+   */
+  readonly searchKey: string;
+  /**
    * Admin menu by relation — the menu's word for the section when it differs from its title: the
    * rail item and the breadcrumb show it; the page heading and the home card keep `titleKey`.
    */
@@ -60,9 +65,12 @@ export const ADMIN_GROUPS = {
   // Bundle 11, the Listings console, L2 (D134) — All listings and the Screening
   // queue under one group, as Catalog holds Categories; no page of its own.
   listings: { id: "listings", titleKey: "admin.nav.group.listings" },
-  // lovable-lx2 part 2a — the staff Inbox: everything that waits for a person (letters, reports,
-  // the AI's own decisions, conversations) and the approved answers. No page of its own (F3).
+  // lovable-lx6 (item 0) — the id stays `inbox`; its label is "Help": the help requests and the
+  // Help answers. No page of its own (F3).
   inbox: { id: "inbox", titleKey: "admin.nav.group.inbox" },
+  // lovable-lx6 (item 0) — Reports: what waits for a person's decision (reports, the AI's own
+  // decisions, conversations). Right after Help, before AI and safety. No page of its own (F3).
+  reports: { id: "reports", titleKey: "admin.nav.group.reports" },
   // Bundle 13 turn 5 (D158, DEC-091) — the id stays `services`; its label is "AI and safety":
   // the automatic screening's pages and the AI features. No page of its own (F3).
   services: { id: "services", titleKey: "admin.nav.group.services" },
@@ -103,6 +111,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_listings",
     titleKey: "admin.section.listings.title",
     bodyKey: "admin.section.listings.body",
+    searchKey: "ads, adverts, posts",
     group: "listings",
   },
   {
@@ -111,42 +120,20 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_queue",
     titleKey: "admin.section.screening.title",
     bodyKey: "admin.section.screening.body",
+    searchKey: "review, queue, listings",
     group: "listings",
   },
   {
-    // lovable-lx2 part 2a — Support: the letters of the three desks. Its door asks any one desk's
-    // reader (a row-resource door); the menu's mark says that a request is late.
+    // lovable-lx2 part 2a — Help requests: the requests of the three desks. Its door asks any one
+    // desk's reader (a row-resource door); the menu's mark says that a request is late.
     id: "inbox",
     path: "/admin/inbox",
     door: "admin_cases",
     titleKey: "admin.section.inbox.title",
     bodyKey: "admin.section.inbox.body",
+    searchKey: "support, contact, ticket, question, inbox, help desk",
     group: "inbox",
     alert: "casesOverdue",
-  },
-  {
-    id: "inboxReports",
-    path: "/admin/inbox/reports",
-    door: "admin_standing_cases",
-    titleKey: "admin.section.inboxReports.title",
-    bodyKey: "admin.section.inboxReports.body",
-    group: "inbox",
-  },
-  {
-    id: "inboxDecisions",
-    path: "/admin/inbox/decisions",
-    door: "admin_account_decisions",
-    titleKey: "admin.section.inboxDecisions.title",
-    bodyKey: "admin.section.inboxDecisions.body",
-    group: "inbox",
-  },
-  {
-    id: "inboxConversations",
-    path: "/admin/inbox/conversations",
-    door: "admin_conversations",
-    titleKey: "admin.section.inboxConversations.title",
-    bodyKey: "admin.section.inboxConversations.body",
-    group: "inbox",
   },
   {
     id: "inboxAnswers",
@@ -154,7 +141,46 @@ export const ADMIN_SECTIONS = [
     door: "admin_desk_answers",
     titleKey: "admin.section.inboxAnswers.title",
     bodyKey: "admin.section.inboxAnswers.body",
+    searchKey: "FAQ, common questions, topics",
     group: "inbox",
+  },
+  {
+    id: "inboxReports",
+    path: "/admin/inbox/reports",
+    door: "admin_standing_cases",
+    titleKey: "admin.section.inboxReports.title",
+    bodyKey: "admin.section.inboxReports.body",
+    searchKey: "reports, breaches, appeals",
+    group: "reports",
+  },
+  {
+    id: "inboxDecisions",
+    path: "/admin/inbox/decisions",
+    door: "admin_account_decisions",
+    titleKey: "admin.section.inboxDecisions.title",
+    bodyKey: "admin.section.inboxDecisions.body",
+    searchKey: "AI, decisions, review",
+    group: "reports",
+  },
+  {
+    id: "inboxConversations",
+    path: "/admin/inbox/conversations",
+    door: "admin_conversations",
+    titleKey: "admin.section.inboxConversations.title",
+    bodyKey: "admin.section.inboxConversations.body",
+    searchKey: "messages, conversations, chat",
+    group: "reports",
+  },
+  {
+    // lovable-lx6 (item 7) — the records staff keep from erasure. Its door is the list's read
+    // (legal_requests:view); setting and releasing a hold ask legal_requests:work.
+    id: "inboxHolds",
+    path: "/admin/inbox/holds",
+    door: "admin_holds",
+    titleKey: "admin.section.inboxHolds.title",
+    bodyKey: "admin.section.inboxHolds.body",
+    searchKey: "holds, records, retention",
+    group: "reports",
   },
   {
     // Stage 2 screens, part A — AI and safety: automatic screening's overview, dials, policy and
@@ -164,6 +190,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_overview",
     titleKey: "admin.section.safety.title",
     bodyKey: "admin.section.safety.body",
+    searchKey: "overview, screening, safety",
     // The menu says Overview; the page heading and the home card keep the title.
     navKey: "admin.safety.tabs.overview",
     group: "services",
@@ -174,6 +201,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_exceptions",
     titleKey: "admin.section.safetyExceptions.title",
     bodyKey: "admin.section.safetyExceptions.body",
+    searchKey: "exceptions, screening",
     navKey: "admin.safety.tabs.exceptions",
     group: "services",
   },
@@ -183,6 +211,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_log",
     titleKey: "admin.section.safetyLog.title",
     bodyKey: "admin.section.safetyLog.body",
+    searchKey: "decisions, log, screening",
     navKey: "admin.safety.tabs.log",
     group: "services",
   },
@@ -192,6 +221,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_readings",
     titleKey: "admin.section.safetyReadings.title",
     bodyKey: "admin.section.safetyReadings.body",
+    searchKey: "readings, screening",
     navKey: "admin.safety.tabs.readings",
     group: "services",
   },
@@ -207,6 +237,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_notices",
     titleKey: "nav.notifications",
     bodyKey: "admin.section.safetyNotices.body",
+    searchKey: "notices, notifications",
     unseen: "admin",
   },
   {
@@ -216,6 +247,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_dials",
     titleKey: "admin.section.safetyDials.title",
     bodyKey: "admin.section.safetyDials.body",
+    searchKey: "dials, limits, screening",
     navKey: "admin.safety.tabs.dials",
     group: "services",
   },
@@ -226,6 +258,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_policy",
     titleKey: "admin.section.safetyPolicy.title",
     bodyKey: "admin.section.safetyPolicy.body",
+    searchKey: "policy, rules, screening",
     navKey: "admin.safety.tabs.policy",
     group: "services",
   },
@@ -236,6 +269,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_words",
     titleKey: "admin.section.safetyWords.title",
     bodyKey: "admin.section.safetyWords.body",
+    searchKey: "words, judge, screening",
     navKey: "admin.safety.tabs.words",
     group: "services",
   },
@@ -246,6 +280,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_tests",
     titleKey: "admin.section.safetyLanguages.title",
     bodyKey: "admin.section.safetyLanguages.body",
+    searchKey: "languages, models, trials",
     navKey: "admin.safety.tabs.languages",
     group: "services",
   },
@@ -256,6 +291,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_screening_tests",
     titleKey: "admin.section.safetyQuality.title",
     bodyKey: "admin.section.safetyQuality.body",
+    searchKey: "quality, scores, tests",
     navKey: "admin.safety.tabs.quality",
     group: "services",
   },
@@ -266,6 +302,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_stop_screening",
     titleKey: "admin.section.safetyStop.title",
     bodyKey: "admin.section.safetyStop.body",
+    searchKey: "emergency, stop, screening",
     group: "services",
   },
   {
@@ -274,6 +311,18 @@ export const ADMIN_SECTIONS = [
     door: "admin_ai_features",
     titleKey: "admin.section.ai.title",
     bodyKey: "admin.section.ai.body",
+    searchKey: "AI, providers, features",
+    group: "services",
+  },
+  {
+    // lovable-lx6 (item 6) — the site's own channels, where ads are posted. Its door is the
+    // list's read (services:view); each write asks services:manage inside its door.
+    id: "siteChannels",
+    path: "/admin/channels",
+    door: "admin_site_channels",
+    titleKey: "admin.section.siteChannels.title",
+    bodyKey: "admin.section.siteChannels.body",
+    searchKey: "channels, Telegram, posts",
     group: "services",
   },
   {
@@ -282,6 +331,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_users",
     titleKey: "admin.section.users.title",
     bodyKey: "admin.section.users.body",
+    searchKey: "people, users, accounts",
     group: "people",
   },
   {
@@ -290,6 +340,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_roles_detailed",
     titleKey: "admin.section.roles.title",
     bodyKey: "admin.section.roles.body",
+    searchKey: "roles, permissions, access",
     group: "people",
   },
   {
@@ -298,6 +349,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_categories",
     titleKey: "admin.section.categories.title",
     bodyKey: "admin.section.categories.body",
+    searchKey: "categories, catalog",
     group: "categories",
   },
   {
@@ -306,6 +358,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_attributes",
     titleKey: "admin.section.attributes.title",
     bodyKey: "admin.section.attributes.body",
+    searchKey: "attributes, fields, definitions",
     group: "categories",
   },
   {
@@ -314,6 +367,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_categories",
     titleKey: "admin.section.images.title",
     bodyKey: "admin.section.images.body",
+    searchKey: "images, pictures, categories",
     group: "categories",
   },
   {
@@ -323,6 +377,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_search_rules",
     titleKey: "admin.section.search.title",
     bodyKey: "admin.section.search.body",
+    searchKey: "search, names, letters, numbers",
     group: "categories",
   },
   {
@@ -331,6 +386,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_locations",
     titleKey: "admin.section.places.title",
     bodyKey: "admin.section.places.body",
+    searchKey: "places, locations, areas",
     group: "locations",
   },
   {
@@ -339,6 +395,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_countries",
     titleKey: "admin.section.countries.title",
     bodyKey: "admin.section.countries.body",
+    searchKey: "countries, markets",
     group: "locations",
   },
   {
@@ -351,6 +408,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_monetisation",
     titleKey: "admin.section.monetisation.title",
     bodyKey: "admin.section.monetisation.body",
+    searchKey: "pricing, prices, products, credits",
     group: "monetisation",
   },
   {
@@ -359,6 +417,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_translations",
     titleKey: "admin.section.translations.title",
     bodyKey: "admin.section.translations.body",
+    searchKey: "translations, languages, words",
     group: "content",
   },
   {
@@ -367,6 +426,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_legal_documents",
     titleKey: "admin.section.legal.title",
     bodyKey: "admin.section.legal.body",
+    searchKey: "legal, terms, privacy, agreements",
     group: "content",
     alert: "legalReview",
   },
@@ -376,6 +436,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_jobs_health",
     titleKey: "admin.section.operations.title",
     bodyKey: "admin.section.operations.body",
+    searchKey: "operations, jobs, health",
     group: "system",
     alert: "jobsAttention",
   },
@@ -385,6 +446,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_error_groups",
     titleKey: "admin.section.errors.title",
     bodyKey: "admin.section.errors.body",
+    searchKey: "errors, failures, reports",
     group: "system",
   },
   {
@@ -393,6 +455,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_list_audit",
     titleKey: "admin.section.audit.title",
     bodyKey: "admin.section.audit.body",
+    searchKey: "audit, security, history",
     group: "system",
   },
   {
@@ -404,6 +467,7 @@ export const ADMIN_SECTIONS = [
     door: "admin_notice_matrix",
     titleKey: "admin.section.noticeControl.title",
     bodyKey: "admin.section.noticeControl.body",
+    searchKey: "notifications, channels, notices",
     group: "settings",
   },
 ] as const satisfies readonly AdminSectionShape[];

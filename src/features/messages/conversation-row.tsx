@@ -58,10 +58,11 @@ export function ConversationRowLink({
           </span>
           {row.assignee === undefined ? null : (
             <span data-testid="conversation-row-assignee" className="block text-sm">
-              {row.assignee === null
-                ? t("shop.messages.nobody")
-                : row.assignedToMe === true
-                  ? t("shop.messages.withYou")
+              {/* lovable-lx6 (item 8): the reader's own is said by the door's fact, in any scope. */}
+              {row.assignedToMe === true
+                ? t("shop.messages.you")
+                : row.assignee === null
+                  ? t("shop.messages.nobody")
                   : tv("shop.messages.with", { name: row.assignee })}
             </span>
           )}

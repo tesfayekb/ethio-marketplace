@@ -219,3 +219,15 @@ The notice settings are a section of a Settings page, never a block under a Noti
 - **Admin settings** is a menu group (`ADMIN_GROUPS.settings`, docs/features/admin-shell.md) of site-wide settings alone; its first area is Notification control. There is no `/admin/settings` page.
 
 The one rule of what each page's section holds, and where each panel's link leads, is `src/features/notices/notice-settings-rows.ts` (NSR-1 to NSR-4).
+
+## The Telegram card (lovable-lx6 item 5)
+
+Above the Notifications section of both Settings pages stands one card, `src/features/notices/telegram-card.tsx`, placed by the section's own component (`NoticeSettings`), so no page imports it and both pages draw it once. It has its own read (`my_telegram`, key `TELEGRAM_KEY`) and never depends on the notice settings' read: a page with no kind of notice still draws it.
+
+- **Drawn** only while Telegram notices are open on the site with a bot set (`open` true and `bot` not null), or while the person's link stands, so a link is never left without its Disconnect. Nothing is drawn while the read is out; a failed read says "Your Telegram connection could not be read." with Retry.
+- **Not linked**: "Get your notices in Telegram" and Connect Telegram, which asks `telegram_link_start`. The answered address becomes the link Open Telegram (a new tab, `noopener noreferrer`), which the person presses: a window opened by code after an answer from the network is blocked by phone browsers. The address carries the link's code: it is that link's target and nothing else, never a text, a query key or a log line; the service refuses an address of any host but `https://t.me/` as malformed. "I pressed Start" reads the link again, and past the address's time Connect Telegram returns.
+- **Linked**: "Connected since {date}" and Disconnect behind its confirm (`telegram_unlink`). Done, the card and the notice settings read again.
+- **Refusals** (`TELEGRAM_REFUSALS`, notice-refusals.ts) through the one refusal reader: `notOpen` "Telegram notices are not open yet."; the dial with when to try again; any other failure "Your Telegram connection could not be changed."
+- **Each kind's Telegram cell** is the settings' own channel column, drawn from the channel's row of `my_notice_prefs` like e-mail's (name `post.who.channel.telegram`), and only while the link stands: the section reads the same `my_telegram` key and leaves the cell out otherwise.
+
+Tests: telegram-card.test.tsx (TGC-1 to TGC-7, each for both pages), notices-service.test.ts (NSV-9 to NSV-11), telegram-refusals.test.ts (TGR-1 to TGR-3).

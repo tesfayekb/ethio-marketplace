@@ -43,7 +43,7 @@ The body has a byte ceiling; the dials `contact:network` and `contact:address` a
 parses, and a link off the site is refused `linkNotAllowed` before the address dial. A signed-in
 letter opens a `contact` case for the caller. A signed-out one is stored with its address
 unconfirmed, and one confirmation e-mail goes to that address with a one-time link to the page
-`/contact/confirm`. The page confirms by POST to `/api/public/contact/confirm` under the dial
+`/contact/confirm`, which moves to `/help/confirm` (lovable-lx6). The page confirms by POST to `/api/public/contact/confirm` under the dial
 `contactConfirm`, which answers every token the same; a GET of the route only leads to the page.
 Staff replies to such a case are
 mailed by `src/server/desk/case-mail.ts`. The mail's words are catalogue keys (`mail.*`); while they
@@ -147,19 +147,27 @@ message moves no seen or archive mark (CF-MSG-16).
 market's row; dated exceptions in `market-dials-allowlist.txt`), `public-id-doors`, `case-store`,
 `age-check`, `shop-rights` and `messages-store` (CF-MSG-14 to CF-MSG-16).
 
-## The staff Inbox
+## The staff side: Help and Reports
 
-Admin, Inbox (lovable-lx2 part 2a) is where staff meet everything that waits for a person. The menu
-group `inbox` sits right after Listings and holds five sections (`src/features/admin/sections.ts`),
-each shown by its own page's first read:
+Staff meet everything that waits for a person in two menu groups (lovable-lx2 part 2a; lovable-lx6,
+item 0), right after Listings and before AI and safety: `inbox`, shown as **Help** (the help
+requests and the Help answers), and `reports`, shown as **Reports** (the reports, the AI's own
+decisions and the conversations). The sections, their addresses, doors and test ids are the ones
+the area always had (`src/features/admin/sections.ts`), each shown by its own page's first read:
 
-| Section              | Address                      | Door                      |
-| -------------------- | ---------------------------- | ------------------------- |
-| `inbox`              | `/admin/inbox`               | `admin_cases`             |
-| `inboxReports`       | `/admin/inbox/reports`       | `admin_standing_cases`    |
-| `inboxDecisions`     | `/admin/inbox/decisions`     | `admin_account_decisions` |
-| `inboxConversations` | `/admin/inbox/conversations` | `admin_conversations`     |
-| `inboxAnswers`       | `/admin/inbox/answers`       | `admin_desk_answers`      |
+| Group     | Section              | Address                      | Door                      |
+| --------- | -------------------- | ---------------------------- | ------------------------- |
+| `inbox`   | `inbox`              | `/admin/inbox`               | `admin_cases`             |
+| `inbox`   | `inboxAnswers`       | `/admin/inbox/answers`       | `admin_desk_answers`      |
+| `reports` | `inboxReports`       | `/admin/inbox/reports`       | `admin_standing_cases`    |
+| `reports` | `inboxDecisions`     | `/admin/inbox/decisions`     | `admin_account_decisions` |
+| `reports` | `inboxConversations` | `/admin/inbox/conversations` | `admin_conversations`     |
+
+Each group has its own link row (`HELP_TABS`, `REPORTS_TABS` in `inbox-tabs.tsx`; the row's ids
+stay `inbox-tabs`, `inbox-tab-<id>`), ended by Notifications. Every section of the register says
+the words it may be looked for by (`searchKey`, plain data, never drawn): Help requests still
+answers to support, contact, ticket, question, inbox and help desk. `section-search.census.test.ts`
+(LXK) fails on a section without them.
 
 Every page draws `InboxFrame` (`src/features/admin-inbox/inbox-frame.tsx`): its own second sign-in
 gate, the page's heading, and the area's link row (`AreaTabs`, `src/features/admin/area-tabs.tsx`,
@@ -223,15 +231,43 @@ The four staff notices lead here: `staff.support_case`, `staff.privacy_case` and
 `/admin/inbox/reports` (`src/features/notices/notice-words.ts`). A person's page in Users links to
 their conversations (`?person=`).
 
-## A person's side: Contact, My requests, the paused account (lovable-lx2 part 2b)
+### Topics on the staff side (lovable-lx6 items 2 to 4)
 
-`src/features/contact/contact-service.ts` is the one place that calls a person's own doors of the desks (`help_answers`, `case_open`, `my_cases`, `my_case`, `case_reply`, `case_seen`, `minor_appeal_open`) and the contact route with its confirm page. The addresses' shapes are `src/lib/contact-search.ts` (`contactSearch`, `confirmSearch`, `requestsSearch`), which rides in the entry and imports the uuid's shape alone.
+- **Help requests** (`/admin/inbox`): the column Topic and, for a reader who may read the Help topics (`admin_help_topics`, `support:answers`), the filter Topic kept in the address (`?topic=`, shape checked in `src/lib/inbox-search.ts`), sent as `admin_cases`' `p_topic`. Without that right the topics are never asked: the column says the key's plain form and no filter is drawn. A topic the address names and the read does not hold is no filter. An opened request says its topic under the subject (name or plain key by the same rule) and, while `closes_at` is set (DEC-737), "This request closes on {date} if nobody writes." (`inbox-case-topic`, `inbox-case-closes`).
+- **Help answers** (`/admin/inbox/answers`) has two views kept in the address: Answers (at first) and Topics (`?view=topics`). Both are links of one row (`inbox-answers-views`) in the table's toolbar; no section is added.
+  - **Answers** gains each answer's place on the Help page: the columns Topic (or "Staff only, not on the Help page"), Order and Markets, a filter by topic (`?topic=`), and the row's act Change placement (`answer-place-editor.tsx`, `admin_desk_answer_place`), which sets the place ONCE for all the languages of a question: the topic or staff only, the order (0 to 10000), the markets, the page its one button opens (a path of our own site that begins with one `/`, the door's `help_step_ok` shape in `place-rules.ts`) and the button's words in each language the answer has. A page without words in every language, words without a page, and a path that is not ours are refused before the call.
+  - **Topics** (`topics-table.tsx`, `admin_help_topics`): name, kind, number of answers, markets, order, on or off; a find box on the rows in hand. Add and change in one editor (`topic-editor.tsx`, `admin_help_topic_set`): the name in each of the site's languages (the base language required, 60 characters), the kind, the order, the markets ("Every market" or a choice, `market-choice.tsx`) and on or off. A new topic's key is made from its base name by code (`answer-key.ts`), and one a topic already has is refused before the call, since the door sets a topic by its key. A topic is never deleted: it is switched off.
+  - **Every stored field round-trips**: a name in a language the site no longer lists, and a market the list no longer holds, are sent back as they came; a topic the read lacks stays an answer's own in the placement editor, by its key.
+- Refusals: `TOPIC_REFUSALS` and `ANSWER_REFUSALS` (inbox-refusals.ts); a bad value's detail says what to mend (`names`, `sort`, `step`, `buttons`).
+- Tests: support-page.test.tsx (SUP-18, SUP-19), answers-page.test.tsx (LXQ-1 to LXQ-3, LXP-4), topics-table.test.tsx (LXT-1, LXT-6 to LXT-9), topic-editor.test.tsx (LXT-2 to LXT-5), answer-place-editor.test.tsx (LXP-1 to LXP-3), inbox-service.test.ts (LXD-1 to LXD-5), inbox-refusals.test.ts (IRF-7).
 
-**Contact** (`/contact`, public, indexed, with its canonical address; the footer's Contact and Account's Help row lead to it). First the common questions (`help_answers` in the reader's language, each opening in place; none: no block; a failed read: one line with Retry, and the form stays usable). Then "Write to us", drawn once the session is known; the page with its form is the route's own chunk, not a part fetched after the first paint (INC-940: such a part would need its box held). Signed in: what it is about (a question or a problem, my personal data, a place is missing with a country of the site's markets and the place's name; `?about=` chooses), the subject and the message, through `case_open`. Signed out: the subject, the message and the address, to `POST /api/public/contact` with no session and the page's language; `sent` says a link went to the address, `notSent` keeps the letter in the box with Try again. One client id lives from the first try until the request is taken; a changed letter is another one. The typed address goes to the route alone.
+### Records on hold (lovable-lx6 item 7)
 
-**The confirm page** (`/contact/confirm`, not indexed). Opening it changes nothing: the token is read once, kept in the page's state and taken out of the address bar, and only Confirm POSTs it. The answer is the same sentence for every token. The route behind the mail's link and the sitemap's line for `/contact` are the server's (INC-1734).
+`/admin/inbox/holds` (section `inboxHolds`, the fourth page of Reports) is
+`src/features/admin-inbox/holds-page.tsx`, a keyset list of `admin_holds`.
 
-**My requests** (`/account/requests`, a row of the Account panel after Notifications; `?r=` opens one, as Messages opens `?c=`). The list is newest letter first with the state in the person's words and a mark for unread letters. A request shows its letters under "You", "ethio.com Support" and, for the assistant, "ethio.com Support, automatic answer"; seen is marked once drawn; the one box writes again. A closed request says that writing opens it again; a letter to a closed request opens a new request (DEC-737), and the page goes to it and says so. The view is keyed by its id (`opened-in-place.census.test.ts`).
+- Standing is chosen at first; Released is kept in the address (`?state=released`) and adds when
+  and why each hold ended.
+- A row says what is held (a conversation, a help request, a person) as a link to where it is read,
+  for a reader that page's door admits, with the reason, who set it and when. A hold's reason is
+  drawn on this page alone.
+- Release (`admin_hold_release`) asks a reason through the second sign-in. A hold that is gone or
+  already released says so and the list reads again.
+- A hold is SET where its record is read: `hold-action.tsx` ("Hold this record", `admin_hold_set`)
+  stands on the conversation, on the request and on the person's page in Users. No read tells it
+  whether the record is held; one already held says "This record is already on hold."
+
+## A person's side: Help, My requests, the paused account (lovable-lx2 part 2b; lovable-lx6)
+
+`src/features/contact/contact-service.ts` is the one place that calls a person's own doors of the desks (`help_page`, `case_open`, `my_cases`, `my_case`, `case_reply`, `case_seen`, `minor_appeal_open`) and the contact route with its confirm page. The addresses' shapes are `src/lib/contact-search.ts` (`contactSearch`, `confirmSearch`, `requestsSearch`), which rides in the entry and imports the uuid's shape alone.
+
+**One name: Help** (lovable-lx6, item 0). The site says Help, Help answers, help request and Contact us; `src/i18n/help-words.census.test.ts` (LXW) reads the English words of the Help, requests, notices, account, messages, staff Help, permission, AI and mail keys and names a value that says Support, FAQ, common questions, case, ticket, letter, approved answer, the Contact page or the inbox for them. Keys, permission, event and mail names are unchanged (DEC-743).
+
+**Help** (`/help`, public, indexed, with its canonical address; the footer's Help answers and Account's Help row lead to it; the old address `/contact` moves here by a 301 with its whole query and mark, `movedAddress` in `src/lib/contact-search.ts`). ONE read, `help_page` for the page's language and the viewing market (`use-help-answers.ts`; no market: every market's), draws three things. The topics (`help-topics.tsx`): each with its name and its number of answers, a link to the same page with `?topic=`. A topic's answers (`common-questions.tsx`): each opening in place as plain text; an answer with a step has one button with its own words, read by `src/lib/help-step.ts` through `safeHref`: a page of our own site is a link, a step to the form (`/contact…`) opens the form in place with the kind and topic its address says, anything else draws no button. The search (`src/lib/help-search.ts`, `help-search-results.tsx`): every typed word found in a question or an answer of that same read, no call; nothing found offers Contact us. No topic: no block; a topic the read does not hold: the topics; a failed read: one line with Retry, and the form stays usable. The form is told the open topic and the answer opened last (`case_open`'s `p_topic` and `p_question`, the contact route's `topic` and `question`); a reference refused as `badValue:topic` or `badValue:question` (switched off meanwhile) is sent once more without both under the same client id, in the service (`withoutStaleReference`). With a topic, a signed-in person's kind is the topic's and the choice is not asked; Change opens the topics while the typed words stay. A visitor's form keeps its one kind and asks neither a kind nor a place (ruling 1, point 3). Then "Contact us", drawn once the session is known; the page with its form is the route's own chunk, not a part fetched after the first paint (INC-940: such a part would need its box held). Signed in: what it is about (a question or a problem, my personal data, a place is missing with a country of the site's markets and the place's name; `?about=` chooses), the subject and the message, through `case_open`. Signed out: the subject, the message and the address, to `POST /api/public/contact` with no session and the page's language; `sent` says a link went to the address, `notSent` keeps the letter in the box with Try again. One client id lives from the first try until the request is taken; a changed letter is another one. The typed address goes to the route alone.
+
+**The confirm page** (`/help/confirm`, not indexed; `/contact/confirm`, the address the mail's link reaches, moves here with its token). Opening it changes nothing: the token is read once, kept in the page's state and taken out of the address bar, and only Confirm POSTs it. The answer is the same sentence for every token. The route behind the mail's link and the sitemap's line for `/contact` are the server's (INC-1734).
+
+**My requests** (`/account/requests`, a row of the Account panel after Notifications; `?r=` opens one, as Messages opens `?c=`). The list is newest letter first with the state in the person's words and a mark for unread letters. A request shows its letters under "You", "ethio.com" and, for the assistant, "ethio.com, automatic answer"; seen is marked once drawn; the one box writes again. A closed request says that writing opens it again; a letter to a closed request opens a new request (DEC-737), and the page goes to it and says so. The view is keyed by its id (`opened-in-place.census.test.ts`).
 
 **The paused account** (DEC-724, DEC-725). `my_standing`'s `minor` (read by `messages-service.ts`) draws "Your account is paused" first on Account (`src/features/account/paused-section.tsx`) and nowhere else: the rule with no number, the person's own quoted words, who decided, what still works, and the one appeal of 10 to 500 characters with its last day (`minor_appeal_open`). After it: the automatic check reads it, a person reads it, or the pause stays; past the last day with no appeal, Contact us. A refusal that means the standing changed reads it again. While the pause stands the standing card says no freeze. A refused send elsewhere keeps its own words and its link to Notifications (decision F).
 

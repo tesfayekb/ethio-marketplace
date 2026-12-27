@@ -6,12 +6,15 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
+import { StepUpCancelled } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
-import { HELD, deskAnswer, refused, present } from "./inbox-fixture";
+import type { AnswersSearch } from "@/lib/inbox-search";
+
+import { HELD, deskAnswer, refused, present, topicRow } from "./inbox-fixture";
 
 const state = vi.hoisted(() => ({
   rpc: vi.fn(),
@@ -34,6 +37,16 @@ vi.mock("@/i18n", async (original) => ({
     publicLanguages: state.languages,
   }),
   useStringsLayers: () => ({ state: "ready" }),
+}));
+// The site's markets, as the shell's one read hands them (the page asks for their codes alone).
+vi.mock("@/components/shell/location-data", () => ({
+  useOpenMarkets: () => ({
+    markets: [{ code: "ET" }, { code: "KE" }],
+    isLoading: false,
+    failed: false,
+    failure: null,
+    retry: () => undefined,
+  }),
 }));
 vi.mock("@/features/admin/admin-context", () => ({
   useAdminShellIfAny: () => ({ mayOpenSection: () => true }),
@@ -83,13 +96,18 @@ let doors: Record<string, (args: Record<string, unknown>) => unknown>;
 const callsOf = (name: string) =>
   state.rpc.mock.calls.filter(([door]) => door === name).map(([, args]) => args);
 
-function draw() {
+/** The page with the address in a host's state: `?view=` and `?topic=` move as the page asks. */
+function Host({ first }: { first: AnswersSearch }) {
+  const [search, setSearch] = useState(first);
+  return <AnswersPage search={search} onSearch={setSearch} />;
+}
+function draw(first: AnswersSearch = {}) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const Shell = tableViewTestShell("inbox-test");
   render(
     <Shell>
       <QueryClientProvider client={client}>
-        <AnswersPage />
+        <Host first={first} />
       </QueryClientProvider>
     </Shell>,
   );
@@ -128,6 +146,7 @@ beforeEach(() => {
       deskAnswer(),
       deskAnswer({ language: "am", question: "Scratch second-language question", on: false }),
     ],
+    admin_help_topics: () => [],
   };
   state.rpc.mockReset();
   state.rpc.mockImplementation(async (name: string, args: Record<string, unknown> = {}) => {
@@ -153,9 +172,18 @@ afterEach(() => {
   forgetTableViewsForTests();
 });
 
-describe("Approved answers (lovable-lx2 part 2a)", () => {
+/** The order and who approved it are left out at first: Columns, Show all brings them. */
+async function everyColumn() {
+  fireEvent.click(await screen.findByTestId("inbox-answers-columns"));
+  fireEvent.click(await screen.findByTestId("inbox-answers-columns-all"));
+  fireEvent.click(await screen.findByTestId("inbox-answers-columns-done"));
+}
+
+describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
   it("APA-1 the list has one row for each question in each language, with its state and who approved it; the page says what it is for uf:A47.1", async () => {
     draw();
+    expect(await rowText()).not.toContain("Scratch staff");
+    await everyColumn();
     const english = await rowText();
     expect(english).toContain("How do I post?");
     expect(english).toContain("English");
@@ -167,7 +195,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     expect(second).toContain("Amharic");
     expect(second).toContain("Off");
     expect(screen.getByTestId("inbox-purpose")).toHaveTextContent(
-      "Answers the Contact page shows and the AI assistant may give.",
+      "Help answers and topics, in every language of the site.",
     );
     expect(callsOf("admin_desk_answers")).toHaveLength(1);
   });
@@ -176,7 +204,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     doors["admin_desk_answers"] = () => [];
     draw();
     expect(await screen.findByTestId("inbox-answers-empty")).toHaveTextContent(
-      "No approved answer yet.",
+      "No Help answer yet.",
     );
     cleanup();
     doors["admin_desk_answers"] = () => new Error("Failed to fetch");
@@ -260,7 +288,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     );
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
 
-    expect(await menu()).toEqual(["Switch off", "Add a language"]);
+    expect(await menu()).toEqual(["Switch off", "Change placement", "Add a language"]);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Switch off" }));
     await waitFor(() =>
       expect(callsOf("admin_desk_answer_set")[1]).toEqual({
@@ -271,7 +299,7 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
         p_on: false,
       }),
     );
-    expect(await menu("am")).toEqual(["Switch on", "Add a language"]);
+    expect(await menu("am")).toEqual(["Switch on", "Change placement", "Add a language"]);
     fireEvent.click(await screen.findByRole("menuitem", { name: "Add a language" }));
     dialog = await screen.findByRole("alertdialog");
     const language = within(dialog).getByRole("combobox", { name: /Language/ });
@@ -406,5 +434,128 @@ describe("Approved answers (lovable-lx2 part 2a)", () => {
     expect(screen.queryByTestId("inbox-answers-toolbar")).toBeNull();
     expect(screen.queryByRole("button", { name: "New answer" })).toBeNull();
     expect(state.rpc).not.toHaveBeenCalled();
+  });
+
+  it("LXQ-1 each answer says its place: its topic by name, or Staff only without one, its order and its markets by name, or Every market uf:A47.1", async () => {
+    doors["admin_help_topics"] = () => [topicRow()];
+    doors["admin_desk_answers"] = () => [
+      deskAnswer({ topic: "scratch_topic", sort: 30, countries: ["ET", "KE"] }),
+      deskAnswer({ language: "am", question: "Scratch second-language question" }),
+    ];
+    draw();
+    await waitFor(async () => expect(await rowText()).toContain("Scratch topic"));
+    await everyColumn();
+    const placed = await rowText();
+    expect(placed).toContain("30");
+    expect(placed).toContain("Ethiopia, Kenya");
+    const bare = await rowText("am");
+    expect(bare).toContain("Staff only, not on the Help page");
+    expect(bare).toContain("Every market");
+  });
+
+  it("LXQ-2 the filter Topic is kept in the address and shows that topic's answers alone; a topic the read lacks is no filter, and a failed topics read is said with Retry, the keys standing meanwhile uf:A47.1", async () => {
+    doors["admin_help_topics"] = () => [topicRow()];
+    doors["admin_desk_answers"] = () => [
+      deskAnswer({ topic: "scratch_topic" }),
+      deskAnswer({ language: "am", question: "Scratch second-language question" }),
+    ];
+    draw({ topic: "scratch_topic" });
+    await waitFor(async () => expect(await rowText()).toContain("Scratch topic"));
+    await waitFor(() => expect(screen.queryByTestId(`inbox-answer-row-${KEY}-am`)).toBeNull());
+    expect(screen.getByTestId("inbox-answers-chips")).toHaveTextContent("Scratch topic");
+    cleanup();
+
+    draw({ topic: "scratch_none" });
+    await rowText();
+    expect(await rowText("am")).toContain("Staff only");
+    cleanup();
+
+    doors["admin_help_topics"] = () => new Error("Failed to fetch");
+    draw({ topic: "scratch_topic" });
+    expect(await rowText()).toContain("scratch_topic");
+    expect(await rowText("am")).toContain("Staff only");
+    // The toolbar keeps its Filters (TBF-1); with no topic read, the address's topic narrows nothing.
+    expect(screen.getByTestId("inbox-answers-filters")).toBeInTheDocument();
+    const unread = screen.getByTestId("inbox-topics-unread");
+    expect(unread).toHaveTextContent("The Help topics could not be read.");
+    doors["admin_help_topics"] = () => [topicRow()];
+    fireEvent.click(within(unread).getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.queryByTestId("inbox-topics-unread")).toBeNull());
+    await waitFor(async () => expect(await rowText()).toContain("Scratch topic"));
+  });
+
+  it("LXQ-3 Answers and Topics are two views in the address: Answers is current at first with New answer, Topics with Add topic and the topics' list uf:A47.5", async () => {
+    doors["admin_help_topics"] = () => [topicRow()];
+    draw();
+    await rowText();
+    const views = screen.getByTestId("inbox-answers-views");
+    expect(within(views).getByRole("link", { name: "Answers" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    const topics = within(views).getByRole("link", { name: "Topics" });
+    expect(topics).toHaveAttribute("href", "/admin/inbox/answers?view=topics");
+    expect(topics).not.toHaveAttribute("aria-current");
+    expect(screen.getByRole("button", { name: "New answer" })).toBeInTheDocument();
+    cleanup();
+
+    draw({ view: "topics" });
+    expect(await screen.findAllByTestId("inbox-topic-row-scratch_topic")).not.toHaveLength(0);
+    const second = screen.getByTestId("inbox-answers-views");
+    expect(within(second).getByRole("link", { name: "Topics" })).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
+    expect(within(second).getByRole("link", { name: "Answers" }).getAttribute("href")).toMatch(
+      /^\/admin\/inbox\/answers\??$/,
+    );
+    expect(screen.getByRole("button", { name: "Add topic" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "New answer" })).toBeNull();
+    expect(screen.queryByTestId(`inbox-answer-row-${KEY}-en`)).toBeNull();
+  });
+
+  it("LXP-4 Change placement opens the place of every language of the question and sends it once through the second sign-in; the door's refusal stands in the editor with the typed words, and a cancelled second sign-in says nothing uf:A47.7", async () => {
+    doors["admin_help_topics"] = () => [topicRow()];
+    expect(await (async () => (draw(), menu()))()).toContain("Change placement");
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Change placement" }));
+    const dialog = await screen.findByTestId("inbox-answer-place");
+    expect(dialog).toHaveTextContent("Place this answer");
+    // Both languages of the question have their own words.
+    expect(within(dialog).getByTestId("inbox-answer-place-button-en")).toBeInTheDocument();
+    expect(within(dialog).getByTestId("inbox-answer-place-button-am")).toBeInTheDocument();
+    fireEvent.change(within(dialog).getByTestId("inbox-answer-place-topic"), {
+      target: { value: "scratch_topic" },
+    });
+    type(within(dialog).getByTestId("inbox-answer-place-order"), "20");
+
+    doors["admin_desk_answer_place"] = () => refused("badValue", "step");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save answer" }));
+    expect(await screen.findByTestId("inbox-answer-place-problem")).toHaveTextContent(
+      "Use a path of our own site beginning with one /.",
+    );
+    expect(within(dialog).getByTestId("inbox-answer-place-order")).toHaveValue("20");
+
+    state.guard.mockImplementationOnce(async () => {
+      throw new StepUpCancelled();
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save answer" }));
+    await waitFor(() => expect(state.guard).toHaveBeenCalledTimes(2));
+    expect(callsOf("admin_desk_answer_place")).toHaveLength(1);
+    expect(screen.getByTestId("inbox-answer-place")).toBeInTheDocument();
+
+    doors["admin_desk_answer_place"] = () => ({ ok: true });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Save answer" }));
+    await waitFor(() => expect(screen.queryByTestId("inbox-answer-place")).toBeNull());
+    expect(callsOf("admin_desk_answer_place").at(-1)).toEqual({
+      p_key: KEY,
+      p_topic: "scratch_topic",
+      p_sort: 20,
+      p_step: null,
+      p_buttons: {},
+      p_countries: [],
+    });
+    expect(await screen.findByTestId("inbox-answers-notice")).toHaveTextContent(
+      en["admin.inbox.answers.done"],
+    );
   });
 });

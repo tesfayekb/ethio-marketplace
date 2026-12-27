@@ -72,6 +72,19 @@ describe("ColumnsButton, useHiddenColumns and TableToolbar", () => {
     expect(blocked.result.current[0]).toEqual(["sent"]);
   });
 
+  it("HS-30 a column that is off at first is left out until it is turned on, and that choice is kept", () => {
+    forgetTableViewsForTests();
+    const wrapper = tableViewTestShell("columns-account");
+    const hook = () => renderHook(() => useHiddenColumns("t-wide", ["order"]), { wrapper });
+    const first = hook();
+    expect(first.result.current[0]).toEqual(["order"]);
+    act(() => first.result.current[1]("order", true));
+    act(() => first.result.current[1]("sent", false));
+    expect(hook().result.current[0]).toEqual(["sent"]);
+    act(() => first.result.current[1]("order", false));
+    expect(hook().result.current[0]).toEqual(["sent", "order"]);
+  });
+
   it("HS-9 a table draws its locked columns always and the others unless hidden; the toolbar places its parts", () => {
     const columns = [{ key: "title" }, { key: "place" }, { key: "sent" }];
     expect(visibleColumns(columns, ["title", "sent"], ["title"]).map((c) => c.key)).toEqual([

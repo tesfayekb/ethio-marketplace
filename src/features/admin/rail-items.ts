@@ -5,6 +5,7 @@ import {
   BadgeDollarSign,
   BookCheck,
   ChartColumn,
+  CircleHelp,
   FlaskConical,
   Bug,
   ClipboardCheck,
@@ -18,11 +19,12 @@ import {
   LifeBuoy,
   MessageCircleQuestion,
   MessagesSquare,
+  Radio,
+  LockKeyhole,
   ShieldAlert,
   Gauge,
   Globe2,
   Image,
-  Inbox,
   Languages,
   LibraryBig,
   List,
@@ -35,6 +37,7 @@ import {
   ScrollText,
   Scale,
   Server,
+  Shield,
   ShieldCheck,
   ShieldHalf,
   Settings,
@@ -100,13 +103,16 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   safetyLanguages: FlaskConical,
   safetyQuality: ChartColumn,
   safetyStop: OctagonAlert,
-  // lovable-lx2 part 2a — the staff Inbox: letters, reports, the AI's decisions, conversations
-  // and the approved answers.
+  // lovable-lx2 part 2a; lovable-lx6 — Help (requests, answers) and Reports (reports, the AI's
+  // decisions, conversations).
   inbox: LifeBuoy,
   inboxReports: ShieldAlert,
   inboxDecisions: Bot,
   inboxConversations: MessagesSquare,
   inboxAnswers: MessageCircleQuestion,
+  // lovable-lx6 (items 6, 7) — our channels: the broadcast; the holds: the lock that keeps a record.
+  siteChannels: Radio,
+  inboxHolds: LockKeyhole,
   // L5 (D1) — the operations page: the incident pauses and the scheduled jobs.
   operations: Activity,
 };
@@ -120,8 +126,10 @@ const GROUP_ICONS: Record<AdminGroupId, LucideIcon> = {
   categories: LibraryBig,
   locations: Globe2,
   listings: Store,
-  // lovable-lx2 part 2a — the Inbox's tray; each child keeps its own glyph.
-  inbox: Inbox,
+  // lovable-lx6 (item 0) — Help: the question in a circle; each child keeps its own glyph.
+  inbox: CircleHelp,
+  // lovable-lx6 (item 0) — Reports: the plain shield; Reports itself keeps the shield's alert.
+  reports: Shield,
   monetisation: BadgeDollarSign,
   services: Plug,
   // Admin menu by relation — each differs from every child's glyph.

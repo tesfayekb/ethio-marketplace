@@ -78,6 +78,14 @@ export const TABS = [
     key: "admin.safety.tabs.stop",
     purpose: "admin.safety.purpose.stop",
   },
+  // lovable-lx6 (item 6) — Our channels, a page of this menu group (SAT-1): its own title and body.
+  {
+    id: "channels",
+    to: "/admin/channels",
+    door: "admin_site_channels",
+    key: "admin.section.siteChannels.title",
+    purpose: "admin.section.siteChannels.body",
+  },
 ] as const satisfies readonly AreaTab[];
 
 type SafetyTabId = (typeof TABS)[number]["id"];

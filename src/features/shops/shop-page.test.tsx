@@ -265,6 +265,23 @@ it("SHP-U6 all activity kinds, null people, empty, failed Retry and more pages u
   await waitFor(() => expect(screen.getAllByTestId("shop-activity-row")).toHaveLength(12));
   expect(service.readShopActivity).toHaveBeenCalledWith("s", "next");
 });
+it("SHP-U14 a row the staff made says ethio.com staff in place of a person, never Someone who left; an ordinary row keeps its person uf:S29.10", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  service.readShopActivity.mockResolvedValueOnce({
+    items: [
+      { id: "1", kind: "closed", at: "2026-12-25T12:00:00Z", actor: null, byStaff: true },
+      { id: "2", kind: "reopened", at: "2026-12-25T12:00:00Z", actor: "Hanna", byStaff: false },
+      { id: "3", kind: "opened", at: "2026-12-25T12:00:00Z", actor: null, byStaff: false },
+    ].map((row) => ({ ...row, member: null, role: null, role_before: null, conversation: null })),
+    next: null,
+  });
+  draw();
+  await waitFor(() => expect(screen.getAllByTestId("shop-activity-row")).toHaveLength(3));
+  const rows = screen.getAllByTestId("shop-activity-row").map((row) => row.textContent);
+  expect(rows[0]).toContain("ethio.com staff closed the shop.");
+  expect(rows[1]).toContain("Hanna opened the shop again.");
+  expect(rows[2]).toContain("Someone who left opened the shop.");
+});
 for (const code of [
   "shopNotFound",
   "memberNotFound",

@@ -162,8 +162,65 @@ export const ANSWER_REFUSALS = {
   sentences: SENTENCES,
   generic: "common.error",
 } as const satisfies DoorFamily<{
-  doors: "admin_desk_answers" | "admin_desk_answer_set" | "admin_desk_answer_delete";
+  doors:
+    | "admin_desk_answers"
+    | "admin_desk_answer_set"
+    | "admin_desk_answer_delete"
+    | "admin_desk_answer_place";
   also: { P0009: "raise" };
+}>;
+
+/** lovable-lx6 (item 4) — the Help topics' doors: a bad value names the topic's own fields. */
+export const TOPIC_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    nothingChanged: "admin.inbox.error.nothingChanged",
+    badValue: "admin.inbox.topics.error.value",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_help_topics" | "admin_help_topic_set";
+  also: { P0009: "raise" };
+}>;
+
+/** lovable-lx6 (item 7) — putting a record on hold: one already held says so. */
+export const HOLD_SET_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    nothingChanged: "admin.inbox.holds.already",
+    caseNotFound: "failure.gone",
+    conversationNotFound: "failure.gone",
+    unknownUser: "failure.gone",
+    reasonRequired: "admin.inbox.error.reasonRequired",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_hold_set";
+  also: { P0009: "raise"; reasonLength: "parser" };
+}>;
+
+/** lovable-lx6 (item 7) — the holds' list and a hold's release. */
+export const HOLD_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    holdNotFound: "admin.inbox.holds.error.gone",
+    nothingChanged: "admin.inbox.holds.error.unchanged",
+    reasonRequired: "admin.inbox.error.reasonRequired",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_holds" | "admin_hold_release";
+  also: { P0009: "raise"; reasonLength: "parser" };
 }>;
 
 /** A code's words by its detail (`<code>:<detail>`): what a person can mend or must know. */
@@ -175,6 +232,10 @@ const DETAILS: Readonly<Record<string, MessageKey>> = {
   "badValue:question": "admin.inbox.answers.error.question",
   "badValue:answer": "admin.inbox.answers.error.answer",
   "badValue:person": "admin.inbox.error.own",
+  "badValue:names": "admin.inbox.topics.error.name",
+  "badValue:sort": "admin.inbox.topics.error.order",
+  "badValue:step": "admin.inbox.answers.placement.path",
+  "badValue:buttons": "admin.inbox.answers.placement.pair",
 };
 
 /** The limits the sentences name. */
@@ -184,6 +245,10 @@ export const INBOX_LIMITS = {
   reason: { min: 10, max: 280 },
   question: 280,
   answer: 2000,
+  topicName: 60,
+  order: { min: 0, max: 10000 },
+  step: 200,
+  button: 60,
 } as const;
 
 export type InboxRefusal = Readonly<{

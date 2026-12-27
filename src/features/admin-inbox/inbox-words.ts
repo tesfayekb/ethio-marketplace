@@ -130,3 +130,17 @@ export const REPORT_REASON_WORDS = {
   minor: "messages.report.reason.minor",
   other: "messages.report.reason.other",
 } as const satisfies Record<string, MessageKey>;
+
+/** lovable-lx6 (item 4) — the kind of request a Help topic opens (`help_topics.kind`). */
+export const TOPIC_KIND_WORDS = {
+  help: "admin.inbox.topics.kind.help",
+  privacy: "admin.inbox.topics.kind.privacy",
+  place: "admin.inbox.topics.kind.place",
+} as const satisfies Record<string, MessageKey>;
+
+/** lovable-lx6 (item 7) — what a hold keeps (`record_holds.kind`). */
+export const HOLD_KIND_WORDS = {
+  conversation: "admin.inbox.holds.kind.conversation",
+  case: "admin.inbox.holds.kind.case",
+  person: "admin.inbox.holds.kind.person",
+} as const satisfies Record<string, MessageKey>;

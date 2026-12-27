@@ -34,7 +34,10 @@ export function ShopActivityList({ shop }: { shop: string }) {
                     : tv(
                         key,
                         offered({
-                          actor: row.actor ?? t("shop.person.left"),
+                          // The staff act as the staff: a row they made names no person.
+                          actor: row.byStaff
+                            ? t("shop.activity.staff")
+                            : (row.actor ?? t("shop.person.left")),
                           member: row.member ?? t("shop.person.left"),
                           role: row.role === null ? "" : shopWord(SHOP_ROLES, row.role, t),
                         }),

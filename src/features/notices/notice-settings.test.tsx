@@ -15,7 +15,13 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
  * My settings the group "Staff work" for a person who reads staff notices: the staff switch first,
  * then the staff kinds. Seams: the service's two doors; the words are the real English catalogue.
  */
-const service = vi.hoisted(() => ({ readNoticePrefs: vi.fn(), setNoticePref: vi.fn() }));
+const service = vi.hoisted(() => ({
+  readNoticePrefs: vi.fn(),
+  setNoticePref: vi.fn(),
+  // lovable-lx6 (item 5): the Telegram card above the section has its own states test
+  // (telegram-card.test.tsx); here Telegram is shut, so no card and no Telegram cell is drawn.
+  readTelegram: vi.fn(),
+}));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key), "en"), language: "en" }),
@@ -24,6 +30,7 @@ vi.mock("./notices-service", async (original) => ({
   ...(await original<typeof import("./notices-service")>()),
   readNoticePrefs: service.readNoticePrefs,
   setNoticePref: service.setNoticePref,
+  readTelegram: service.readTelegram,
 }));
 
 import { NoticeSettings } from "./notice-settings";
@@ -86,6 +93,9 @@ function held() {
 beforeEach(() => {
   service.readNoticePrefs.mockReset();
   service.setNoticePref.mockReset().mockResolvedValue(undefined);
+  service.readTelegram
+    .mockReset()
+    .mockResolvedValue({ linked: false, since: null, bot: null, open: false });
 });
 
 describe("a panel's Notifications section (LS3B, INC-1658)", () => {

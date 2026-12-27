@@ -81,7 +81,7 @@ describe("the conversations' refusals, worded once (LX1 part 1, CF-MSG-8)", () =
   it.each([
     ["listingNotAvailable", "This ad is no longer available.", "leave"],
     ["paused", "Messaging is paused for now. Try again a little later.", "retry"],
-    ["accountDeactivated", "Your account is deactivated. Contact support.", "none"],
+    ["accountDeactivated", "Your account is deactivated. Contact us.", "none"],
     ["badValue", "Write a message of up to 1,000 characters.", "mend"],
     [
       "linkNotAllowed",
@@ -113,7 +113,7 @@ describe("the conversations' refusals, worded once (LX1 part 1, CF-MSG-8)", () =
       ["noPublicName", "Set a public name before you write."],
       ["listingNotAvailable", "This ad is no longer available."],
       ["paused", "Messaging is paused for now. Try again a little later."],
-      ["accountDeactivated", "Your account is deactivated. Contact support."],
+      ["accountDeactivated", "Your account is deactivated. Contact us."],
       ["messagingClosed", en["messages.refused.messagingClosed"]],
     ] as const)
       expect(closedWords(code, t, "en")).toBe(words);

@@ -1,15 +1,17 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Lock } from "lucide-react";
-import { useId, useState } from "react";
+import { Suspense, useId, useState } from "react";
 
 import { Field } from "@/components/forms/field";
 import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { LoadFailedHere } from "@/components/shell/on-demand-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Switch } from "@/components/ui/switch";
 import { useI18n } from "@/i18n";
 import { readRefusal, refusalText, type RefusalRead } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
+import { resilientLazy } from "@/lib/resilient-lazy";
 
 import { NOTICE_REFUSALS } from "./notice-refusals";
 import {
@@ -28,13 +30,31 @@ import {
 } from "./notice-words";
 import {
   NOTICE_PREFS_KEY,
+  TELEGRAM_KEY,
   readNoticePrefs,
+  readTelegram,
   setNoticePref,
   type NoticeChannelPref,
 } from "./notices-service";
 
+function TelegramUnreachable() {
+  return (
+    <LoadFailedHere testid="telegram-unreachable" refreshTestid="telegram-unreachable-refresh" />
+  );
+}
+
+/** The card is fetched only for a visit that draws it. */
+const TelegramCard = resilientLazy<object>(
+  () => import("./telegram-card").then((module) => module.TelegramCard),
+  "the Telegram card",
+  TelegramUnreachable,
+  { inPlace: true },
+);
+
 /** The word `my_notice_pref_set` takes for the one staff switch. */
 const STAFF = "staff";
+/** The channel whose cells are drawn only while the person's link stands. */
+const TELEGRAM = "telegram";
 
 /**
  * Stage 3 (LS3A, DEC-664; LS3B, INC-1658, DEC-702) — THE SECTION "NOTIFICATIONS" OF A SETTINGS
@@ -52,8 +72,37 @@ const STAFF = "staff";
  *
  * INC-1665 — a list's item keeps no role (a role takes it out of its list): the kind's group and
  * its name sit on the item's one child (LIR-1, src/components/ui/list-items.census.test.ts).
+ *
+ * lovable-lx6 (item 5) — THE TELEGRAM CARD stands above the section (telegram-card.tsx), with its
+ * own read: it is drawn whether or not the section has a row. A kind's Telegram cell is the
+ * channel's own, drawn from the door's row like e-mail's, and only while the person's link stands.
  */
-export function NoticeSettings({
+export function NoticeSettings(props: {
+  /** The Settings page the section sits in: My settings (account) or Seller settings (selling). */
+  panel: NoticeSettingsPage;
+  /** No block while the read is out: the section appears once the door answers a row. */
+  quiet?: boolean;
+}) {
+  // The card's own read, shared by its key with the section below and the card itself.
+  const link = useQuery({ queryKey: TELEGRAM_KEY, queryFn: readTelegram, retry: false });
+  // Shut for the site, or with no bot, and no link of the person's: no card, and nothing of it is
+  // fetched. While the read is out nothing is drawn.
+  const card =
+    link.isError ||
+    (link.isSuccess && (link.data.linked || (link.data.open && link.data.bot !== null)));
+  return (
+    <>
+      {card ? (
+        <Suspense fallback={null}>
+          <TelegramCard />
+        </Suspense>
+      ) : null}
+      <NoticeSection {...props} />
+    </>
+  );
+}
+
+function NoticeSection({
   panel,
   quiet = false,
 }: {
@@ -66,6 +115,11 @@ export function NoticeSettings({
   const queryClient = useQueryClient();
   const heading = useId();
   const prefs = useQuery({ queryKey: NOTICE_PREFS_KEY, queryFn: readNoticePrefs, retry: false });
+  // The card's own read, shared by its key: no link (or no answer yet) draws no Telegram cell.
+  const telegram = useQuery({ queryKey: TELEGRAM_KEY, queryFn: readTelegram, retry: false });
+  const linked = telegram.data?.linked === true;
+  const drawn = (channels: readonly NoticeChannelPref[]) =>
+    channels.filter((channel) => channel.channel !== TELEGRAM || linked);
   const [busy, setBusy] = useState<string | null>(null);
   const [refused, setRefused] = useState<RefusalRead | null>(null);
 
@@ -139,7 +193,7 @@ export function NoticeSettings({
               </div>
               <div className="flex min-w-0 shrink-0 flex-col gap-1 md:flex-row md:items-center md:gap-6">
                 {required(t(NOTICE_SETTINGS.inApp), `notice-setting-${row.event}-app`)}
-                {row.channels.map((channel) => {
+                {drawn(row.channels).map((channel) => {
                   const label = t(noticeChannelLabel(channel.channel));
                   return channel.mayMute
                     ? toggle(row.event, channel, label)
@@ -182,12 +236,12 @@ export function NoticeSettings({
                 <h3 className="text-sm font-semibold text-foreground">
                   {t(NOTICE_SETTINGS.staffWork)}
                 </h3>
-                {shown.staffWork.channels.length === 0 ? null : (
+                {drawn(shown.staffWork.channels).length === 0 ? null : (
                   <div
                     data-testid="notice-settings-staff"
                     className="mt-2 border-b border-border pb-3"
                   >
-                    {shown.staffWork.channels.map((channel) =>
+                    {drawn(shown.staffWork.channels).map((channel) =>
                       toggle(STAFF, channel, t(staffSwitchLabel(channel.channel))),
                     )}
                   </div>
