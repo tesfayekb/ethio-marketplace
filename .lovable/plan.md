@@ -312,54 +312,57 @@ Lines required from the supervisor before builds:
 
 ## 4. User-facing manifest rows
 
-Proposed rows follow `id | tests | description`; reuse current screen numbers. New screen numbers A49/A50 and test prefixes are proposals subject to the supervisor's allocation. Existing ids not listed here keep their cases; changed wording in their descriptions follows item 0. Each component test title carries its row ids, and asserts **all** cases of its row, not just its title. Existing non-task rows are not wholesale reworded.
+Proposals in the neighbours' form. Existing rows retain every unchanged case. New A49/A50 and suffixes require supervisor allocation. Test titles carry row ids; assertions cover the whole row, including every named link's role/name/destination. No component test claims browser proof.
 
 ```text
-screen S26 | /help | Screen 26 — Help: help.tsx → contact-page.tsx, help-topics.tsx, common-questions.tsx, help-search-results.tsx and contact-form.tsx
-S26.1 | HLP-1,HLT-1,HLT-2 | One help_page read in the applied language and viewing market; topic cards name the topic and answer count; loading, none, one and many; missing-language answers keep their returned language; malformed and failed reads say so with Retry and the form available
-S26.2 | HLP-2,HLT-3,HST-1 | A topic opens at ?topic= with All topics; Back returns to topics; answers open in place as plain text; one returned step button leads on; a Contact step opens the form in place; an empty topic goes straight to the form
-S26.3 | HLP-3 | The form's selected topic supplies help/privacy/place; member place form keeps country/place facts and the help form still offers A place is missing from the lists; Change opens topics without losing typed words
-S26.4 | HLP-4 | Contact us sends once: member case_open, visitor contact route, topic and last read question included; subject/message/email and original sent/refused/confirmation states retained; no duplicate client id
-S26.5 | HLP-5 | A badValue:topic or badValue:question sends once more without both metadata values, same client id and words, no second question to the person; any further failure stays visible with Retry
-S26.6 | HLP-6,HLS-1,HLS-2,HLS-3 | Search matches questions and answer words locally; each result names its topic and opens its answer; no result says No answer found. and offers Contact us; typing makes no extra read
-S26.7 | HLR-1,HLP-7 | Help footer and New request destinations, one Account owner, /contact redirect retaining complete query; ?about= still opens the form; New request opens the form, plain /help opens topics
-S26.8 | HLP-8 | Title and trail say Help, My requests and New request at their proper places; no Help tabs; a visitor and member at 360/768/1280
-S26.9 | HLP-2,HLP-3 | Didn't find your answer? and Contact us remain under topic answers; opening the form does not hide the answers' failure or lose typed words
-S26.10 | CTP-15 | Existing off-site-link refusal and same-site permission stay; no link is sent on refusal
-screen S27 | /help/confirm | Screen 27 — confirmation page; /contact/confirm is its query-preserving redirect
-S27.1 | HLR-2 | Opening does not confirm; token removed at /help/confirm and held only in page state; no link drawn
-S27.2 | CCF-2 | Confirm posts once to the existing public confirm API; identical success sentence retained
-S27.3 | CCF-3 | Failed call keeps token for retry
-S27.4 | CCF-4 | Missing token says so, no button/call
-S28.2 | RQP-3,LXD-3 | Request subject and topic name/fallback, conditional closes_at sentence, existing facts/state/day/messages/seen/failed/gone states; authors You, ethio.com, ethio.com automatic answer
-S28.7 | RQP-1,RQP-2,RQP-7 | New request on list and closed request opens /help's form; My requests remains the list's name
-S6e.4 | UFP-35 | Existing footer links and ids retained; footer-contact says Help and points to /help
-A43.1 | LXK-1,IBT-1,IBT-2 | Help group contains Help requests and Help answers; Reports contains reports, decisions, conversations and holds, before AI and safety; each section/area link keeps its own door and stable id
-A43.4 | SUP-2,SUP-4,SUP-5,LXD-1 | Existing keyset request list additionally shows Topic; Topic filter from admin_help_topics only for its reader; otherwise plain topic key, no filter or forbidden read; topic preserved in address and Back
-A43.5 | SUP-6,SUP-7,SUP-13,LXD-3 | Existing request detail adds topic name/fallback beneath subject and closes_at sentence only when set; existing staff facts/messages/actions unaffected
-A43.11 | HLD-4 | Hold this record on a request, for admin_hold_set's reader: reason 10–280, line A held record is not erased, whatever its age.; cancelled/refused/completed second sign-in; no phantom success
-A46.8 | HLD-5 | Hold this record on a conversation: same reason/permission/second-sign-in cases, no additional conversation text cached
-A47.1 | LXQ-1,LXQ-2 | Help answers view keeps existing table and actions; Topic, Order, Markets columns and topic filter; empty, loading, failed/malformed with Retry; readers without change rights see no verbs
-A47.5 | LXQ-3,LXT-1 | Answers and Topics views in the address; Topics lists name, kind, answer count, markets, order and On/Off with shared table controls and Guide; Back/reload retains view
-A47.6 | LXT-2,LXT-3,LXT-4,LXT-5 | Add/change topic in one editor, all stored languages and markets preserved; required base name at most 60 characters, generated key and duplicate protection; kinds and sort bounds; off not delete; cancelled/refused/saved states
-A47.7 | LXP-1,LXP-2,LXP-3,LXP-4 | One placement editor per answer key: topic or staff-only, order, markets, local step, all answer languages' button words; unpaired step/words refused before call; save once through guard, refusal stays, all languages preserved
-screen A49 | /admin/channels | Our channels, siteChannels, services group; channels-page.tsx
-A49.1 | CHU-1,CHU-2 | Own reader gate, headings/Guide/toolbar/Columns/pages; channel name/market/category/place/language/state/check/seven-day counts/last failure; empty/one/more/failed/malformed; no private chat/token/code fields
-A49.2 | CHU-3,CHU-4 | Add/change full channel row; public name without @, market/category/place/language; good or refused save and cancelled second sign-in; existing fields never dropped
-A49.3 | CHU-5,CHU-6 | Check reads checked true/false and words for what bot cannot do; Switch on offered only after good check within 24h of same name; renamed/stale/failed check never grants it; channelNotChecked own words; Switch off and reader-without-manage
-A49.4 | CHU-7,CHR-1 | Posts opens ?channel= in place, ad link or none, state/failure/date, server keyset pages, empty/error/Retry/Back; unknown codes plain
-screen A50 | /admin/inbox/holds | Holds, inboxHolds, Reports group; holds-page.tsx
-A50.1 | HLD-1,HLD-2,HLD-3 | Standing initially, Released choice in address; record link, staff-only reason, set by/time, release reason/time; null historical item has no link; keyset pages/Guide/Columns; empty/loading/failed/malformed/Retry; no write for view-only reader
-A50.2 | HLD-6 | Release with reason and SafetyConfirm; limits, second-sign-in cancelled/refused/saved, row stays historically; already released/gone refusal in words
-A4.17 | HLD-4,CHO-1,CHO-2,CHO-3 | Person page adds Hold this record under legal_requests:work and posting-objection actions under privacy_requests:work; reasons, second sign-in, refused/unchanged/saved; no assumed objection state
-S29.10 | SHP-U7 | Shop history by_staff shows ethio.com staff even with null actor; ordinary actors still use their name/fallback
-S25.22 | MSG-U8 | Shop conversation assignee_me says You in either scope; false uses returned assignee, never inferred by matching name
-S18.31 | TGC-1,TGC-2,TGC-3 | Notification settings' Telegram card hidden when unavailable/unlinked, visible for an existing link even if shut; status failure says so with Retry; one card on account/seller/shop settings
-S18.32 | TGC-4,TGC-5 | Connect Telegram asks start once, safe new tab with noopener, no stored/logged URL/code, expiry sentence; I pressed Start reads again; pending prevents duplicate presses; notOpen/dial/generic refusals
-S18.33 | TGC-6,TGC-7 | Connected since date, Disconnect confirmation and refusal; Telegram preference column only for linked status, still from the returned channel rows; empty preferences do not hide the card
+screen S26 | /help | Help: help.tsx, contact-page, help-topics, common-questions, help-search-results, contact-form
+S26.1 | HLP-1,HLT-1,HLT-2 | One help_page read for applied language/viewing market; topic cards name/count; loading/none/one/many/missing-language/malformed/failed; Retry and usable form
+S26.2 | HLP-2,HLT-3,HST-1 | ?topic= opens answers in place; All topics and Back; plain text/last-question; one step button; Contact step opens form; empty topic opens form
+S26.3 | HLP-3 | Topic chooses help/privacy/place; member country/place facts and missing-place fallback; Change opens topics, typed words stay
+S26.4 | HLP-4,CTP-6,CTP-7,CTP-8 | Contact us: member case_open, visitor contact route; topic/last question; existing sent/mail/notSent/email states; same client, one send
+S26.5 | HLP-5,CTP-10,CTP-11 | badValue:topic/question retries once without both, same words/client; further refusal/failure visible; no double tap
+S26.6 | HLP-6,HLS-1,HLS-2,HLS-3 | Local search of question/body; result names topic and opens answer; No answer found. and Contact us; no extra read
+S26.7 | HLR-1,HLP-7 | Footer Help, New request, one Account owner; /contact redirect keeps complete query; old ?about= and New request open form
+S26.8 | HLP-8 | Help/My requests/New request titles/trails; no Help tabs; visitor/member at 360/768/1280
+S26.9 | HLP-2,HLP-3 | Didn't find your answer? and Contact us under answers; failed read and form stay, no lost typing
+S26.10 | CTP-15 | Existing off-site-link refusal and same-site permission unchanged
+screen S27 | /help/confirm | Confirmation; /contact/confirm preserves query through redirect
+S27.1 | CCF-1,HLR-2 | No call on opening; token removed from address and kept in page; no link drawn
+S27.2 | CCF-2 | Confirm existing API once, original success words
+S27.3 | CCF-3 | Failed call keeps token for Retry
+S27.4 | CCF-4 | Missing token, no button/call
+S28.2 | RQP-3,RQP-4,RQP-9,LXD-3 | Existing request read/seen/failure/gone plus topic under subject, nullable closes_at sentence; authors You/ethio.com/automatic answer
+S28.7 | RQP-1,RQP-2,RQP-7 | New request on list/closed request opens Help form; My requests names the list
+S6e.4 | UFP-35 | Existing footer links/ids; footer-contact says Help → /help
+A43.1 | LXK-1,IBT-1,IBT-2 | Help: requests/answers; Reports: reports/decisions/conversations/holds, before AI and safety; stable ids, each own door, correct area links/purpose
+A43.4 | SUP-2,SUP-4,SUP-5,LXD-1 | Existing keyset list plus Topic; permitted topics reader supplies filter; otherwise plain key/no filter/RPC; topic in address/Back
+A43.5 | SUP-6,SUP-7,SUP-13,LXD-3 | Existing detail plus topic below subject and closes_at when set
+A43.11 | HLD-4 | Request Hold this record; legal_requests:work; 10–280 reason; held-record sentence; cancelled/refused/completed guard
+A46.8 | HLD-5 | Conversation Hold this record; same reason/door/guard; no cached conversation words
+A47.1 | LXQ-1,LXQ-2 | Existing answer table/actions plus Topic/Order/Markets/filter; loading/empty/failed/malformed/Retry/read-only
+A47.5 | LXQ-3,LXT-1 | Answers/Topics in address; topics table name/kind/count/markets/order/on; Columns/pages/Guide and reload/Back
+A47.6 | LXT-2,LXT-3,LXT-4,LXT-5 | Add/change topic; all languages/markets preserved; base name 1–60; generated key/collision; kind/order bounds; off not delete; cancelled/refused/saved
+A47.7 | LXP-1,LXP-2,LXP-3,LXP-4 | One placement/all languages: topic or staff-only/order/markets/local path/button words; pair refused before call; guard once/refusal stays
+screen A49 | /admin/channels | Our channels, siteChannels, services; channels-page.tsx
+A49.1 | CHU-1,CHU-2 | Gate/Guide/toolbar/columns/pages; name/market/category/place/language/state/check/7-day counts/failure; empty/one/more/loading/failed/malformed/Retry; no secrets
+A49.2 | CHU-3,CHU-4 | New/change full row, public name without @; market/category/place/language; blank/refused/cancelled/saved guard; all fields kept
+A49.3 | CHU-5,CHU-6 | Check true/false and bot-right words; Switch on only after same-name good check <24h; rename/stale/provider failure/channelNotChecked; Switch off/read-only
+A49.4 | CHU-7,CHR-1 | ?channel= posts: ad link or none/state/failure/date; keyset/Back; loading/empty/failed/Retry/unknown codes plain
+screen A50 | /admin/inbox/holds | Holds, inboxHolds, Reports; holds-page.tsx
+A50.1 | HLD-1,HLD-2,HLD-3 | Standing first/Released address choice; record link or historical null/reason/by/when/release; keyset/Guide/Columns; loading/empty/one/more/failed/malformed/Retry/view-only; reasons staff-only
+A50.2 | HLD-6 | Release/reason/SafetyConfirm; limits/cancelled/refused/saved guard; historical row retained; gone/changed words
+A4.17 | HLD-4,CHO-1,CHO-2,CHO-3 | Person hold under legal_requests:work; both posting-objection acts under privacy_requests:work; reason/guard/refused/unchanged/saved; no assumed state
+S29.10 | SHP-U7 | by_staff → ethio.com staff with actor null; ordinary actor unchanged
+S25.16 | MSG-U8 | assignee_me → You in either shop scope; other assignee unchanged; no inference from name
+S18.31 | TGC-1,TGC-2,TGC-3 | Telegram card hidden unavailable/unlinked, retained for existing link even shut; loading/failed/Retry; independent of empty preferences
+S18.32 | TGC-4,TGC-5 | Connect once/safe new tab/no retained or logged URL/code/expiry/I pressed Start read; pending excludes duplicate; notOpen/dial/generic
+S18.33 | TGC-6,TGC-7 | Connected since date/Disconnect confirm/refusal; linked-only Telegram column from returned channels
+S23.12 | TGC-1,TGC-2,TGC-3 | Same independent Telegram card on Seller/shop settings, once
+S23.13 | TGC-4,TGC-5 | Same Connect/pending/start/refusal cases on Seller/shop settings
+S23.14 | TGC-6,TGC-7 | Same linked/disconnect/preferences cases on Seller/shop settings
 ```
 
-Before ruling these rows, bind existing CTP/CCF/RQP/SUP ids to their actual assertions rather than claim a renamed or unavailable id. S18/S23/A4/S25/S29 suffixes need supervisor allocation in their neighbours. Split NCP-1 references on A42.2/A42.3 to the new loading/channel/kind test ids with all existing cases retained. Mirror Telegram rows on S23.12…14 for Seller/shop settings; S18.30 keeps no empty notifications list but permits the independent card. No browser range is claimed by these component tests; e2e remains Cursor's scope.
+S18.30 keeps no empty notifications **list**, but allows the independent card. A42.1–3 replace NCP-1 references with split loading/channels/kinds ids without dropping assertions. Existing S11.16, S18.17 and auth deactivated rows gain Contact us destinations. Existing A43.2 and A47.2–4 descriptions adopt Help wording. No allowlist line added.
 
 ## 5. Reader census and required expectation changes
 
@@ -395,7 +398,7 @@ English retirement census has no key removals: stable keys keep their readers; n
 1. Turn 1: naming and address records; strict Help read and topic/search flow; metadata recovery and request details; staff Topic column/filter; Telegram status/start/unlink/card/preferences; people-facing tests and manifest rows. Help sends to the existing desk destination, never a stand-in or new submission store.
 2. Turn 2: staff Topics and answer placement; channels and posts; holds and three record actions; small fixes; guides, manifest and registration tests. Preserve full stored fields and completed reads while a save is refused.
 
-For both turns: named component/service tests, related tests, English/Amharic layer and unread-key censuses, section/guide/table/manifest/test-id checks, format/lint, typecheck/build/budgets only as the exact build ruling says. Layout assertions at 360/768/1280 for changing layouts, role/name keyboard checks, both supplied languages where words change; list loading/empty/one/more/failure/refusal, new/change editors, permission failure versus no right, second-sign-in cancel/none/refuse/save, double-tap and historical target cases. No allowlist, timeout inflation, weakened assertion, browser test edit or direct local browser run under this plan. Failure crawl/browser proofs are supplied by Cursor's ruling, not falsely claimed from unit tests.
+States in both turns: 360/768/1280 where layout changes; keyboard/role/name/destination; supplied languages; loading/empty/one/more/failure/refusal; new/change/read-only; cancelled/no-factor/refused/saved guard; double-tap and historical targets. The build rulings carry checks and Cursor's browser/crawl proof. No tests run in this plan.
 
 ## 7. Confirmed code contradictions and limits
 
@@ -422,13 +425,13 @@ No live database values, deployed settings or third-party privacy/compliance wer
 
 ## 8. K2 list
 
-- Shared concern already served, but omitted fields: `contact-service.ts:78,93,214`, `admin-inbox/inbox-service.ts:169,194,813`, `shops-service.ts:185`, `messages-service.ts:139`. Fix in scope, never create parallel readers.
-- Address ownership outside the route: `menu-current.ts:98`, `panels.ts:158,194–195`, footer:12, requests guide:18, paused link:104. Fix all in scope together; no special Help owner in a new component.
-- Closed address paths: sitemap:23, case-mail:23, crawl:50–61, breadcrumbs e2e:214. Name for Cursor/ruling, do not touch.
-- No second caller of the new Help/Telegram/channels/holds doors found in screen code by the specified grep. API channel check already exists; channels service calls it through callRoute, never reimplements provider access.
-- No missing-report bypass confirmed in the three item-8 families: their shared noteFailure calls already exist. Retain them and prove behavior instead of writing another reporter.
-- Documentation bypass only: `docs/features/site-channels.md` names channel_post_objections; schema names channel_objections. Correct that factual row in the requested feature document.
-- Existing guide and permission words are dynamic readers; they must not be wrongly retired as unused after a literal-key-only search.
+- Omitted fields in existing seams: `contact-service.ts:78,93,214`, `inbox-service.ts:169,194,813`, `shops-service.ts:185`, `messages-service.ts:139`; fix there, not parallel readers.
+- Old address ownership: `menu-current.ts:98`, `panels.ts:158,194–195`, footer:12, requests guide:18, paused link:104; fix in scope together.
+- Closed address paths: sitemap:23, case-mail:23, crawl:50–61, breadcrumbs e2e:214; report to Cursor, untouched.
+- No second new-door screen caller found by the supplied grep. Channel check already exists; callRoute only.
+- Three INC-1946 families already note generic failures; no confirmed reporting bypass, tests first.
+- `docs/features/site-channels.md`: channel_post_objections contradicts schema channel_objections; fix requested documentation.
+- Dynamic guide/permission readers cannot be treated as unused from literal-key grep alone.
 
 ## 9. Shared paths with #275
 
