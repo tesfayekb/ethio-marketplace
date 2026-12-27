@@ -1,4 +1,4 @@
--- e2e-areas: admin-services
+-- e2e-areas: admin-services, messages
 -- cursor-stage3-x4 file 4 (docs/governance/briefs/cursor-stage3-x4.md):
 --   contracts 4, 5 and 8, A LETTER IS CLAIMED AND ITS ANSWER KEPT: a signed-in person's new help request of one letter is
 --   drafted once, at most two a minute with the trial questions after the letters; the draft is kept, and at the level

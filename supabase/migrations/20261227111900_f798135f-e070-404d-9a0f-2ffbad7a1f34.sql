@@ -1,4 +1,4 @@
--- e2e-areas: admin-services
+-- e2e-areas: admin-services, messages
 -- cursor-stage3-x4 file 5 (docs/governance/briefs/cursor-stage3-x4.md):
 --   contract 9, WHAT STAFF SEE: a request's page gains the draft of the person's newest letter; a staff reply records
 --   what became of a ready draft; and contract 5's list of answers to read.

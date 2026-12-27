@@ -1,4 +1,4 @@
--- e2e-areas: admin-services
+-- e2e-areas: admin-services, messages
 -- cursor-stage3-x4 file 6 (docs/governance/briefs/cursor-stage3-x4.md):
 --   contract 7, WHAT A PERSON ANSWERED BECOMES A HELP ANSWER: the daily job reads the help requests staff answered since
 --   its last run; a question that comes back is counted, a new one is proposed with no person in it; staff read the

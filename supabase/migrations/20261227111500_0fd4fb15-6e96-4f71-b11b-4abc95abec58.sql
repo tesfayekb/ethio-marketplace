@@ -1,4 +1,4 @@
--- e2e-areas: admin-services, admin-roles
+-- e2e-areas: admin-services, admin-roles, messages
 -- cursor-stage3-x4 file 1 (docs/governance/briefs/cursor-stage3-x4.md):
 --   THE DESK WRITER'S STORES (DEC-738): the notes for the assistant with their three doors (contract 2), the drafted
 --   answers (contract 4) and the proposed Help answers (contract 7). Every table is closed to a browser; a note is read

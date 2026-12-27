@@ -1,4 +1,4 @@
--- e2e-areas: admin-services, my-listings, admin-screening
+-- e2e-areas: admin-services, my-listings, admin-screening, messages
 -- cursor-stage3-x4 file 3 (docs/governance/briefs/cursor-stage3-x4.md):
 --   GATE REACH: the desk assistant's claim reads its feature's switch by the request's market, and a market may hold its
 --   own row for it; contract 6: the asking person's own ads and, for a refused or limited one, the reasons exactly as the

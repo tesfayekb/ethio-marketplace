@@ -1,4 +1,4 @@
--- e2e-areas: admin-services, admin-roles
+-- e2e-areas: admin-services, admin-roles, messages
 -- cursor-stage3-x4 file 2 (docs/governance/briefs/cursor-stage3-x4.md):
 --   contract 5, THE WRITER'S LEVEL AND ITS BAR (DEC-497 (6), DEC-738): one level for every market with a market's own
 --   row over it (off, draft, alone; off shipped), the frozen bar in one function, the staff's doors over the level and a
