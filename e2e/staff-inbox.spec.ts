@@ -219,7 +219,10 @@ test.describe("STAFF — the desks' cases and the under-18 rule (stage 3, x2)", 
     await refused(staffer.staff, "admin_case_reply", reply, "addressUnconfirmed");
     expect((await caseRow(id))?.last_seq, "SIB-3: no letter was written").toBe(1);
 
-    const confirmed = await request.post(`/api/public/contact/confirm?token=${token}`);
+    // The confirm dial counts by address and the repeat lane runs this often: each press has its own.
+    const confirmed = await request.post(`/api/public/contact/confirm?token=${token}`, {
+      headers: { "x-forwarded-for": `198.51.100.1-sib3-${randomBytes(6).toString("hex")}` },
+    });
     expect(confirmed.status(), "SIB-3: the link").toBe(200);
     doorAnswer(await staffer.staff.rpc("admin_case_reply", reply), "SIB-3: answering");
     expect(await caseRow(id), "SIB-3: answered").toMatchObject({ state: "answered", last_seq: 2 });
