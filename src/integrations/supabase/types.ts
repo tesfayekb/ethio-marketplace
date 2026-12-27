@@ -1689,6 +1689,7 @@ export type Database = {
           display_order: number
           is_active: boolean
           name_en: string
+          saved_news_hour: number | null
           unit_system: string
           updated_at: string
         }
@@ -1699,6 +1700,7 @@ export type Database = {
           display_order?: number
           is_active?: boolean
           name_en: string
+          saved_news_hour?: number | null
           unit_system?: string
           updated_at?: string
         }
@@ -1709,6 +1711,7 @@ export type Database = {
           display_order?: number
           is_active?: boolean
           name_en?: string
+          saved_news_hour?: number | null
           unit_system?: string
           updated_at?: string
         }
@@ -2563,6 +2566,38 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "profiles"
             referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      fx_held_rates: {
+        Row: {
+          created_at: string
+          currency: string
+          day: string
+          per_usd: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          currency: string
+          day: string
+          per_usd: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          currency?: string
+          day?: string
+          per_usd?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "fx_held_rates_currency_fkey"
+            columns: ["currency"]
+            isOneToOne: true
+            referencedRelation: "currencies"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -3927,6 +3962,38 @@ export type Database = {
           updated_by?: string | null
         }
         Relationships: []
+      }
+      listing_price_moves: {
+        Row: {
+          currency: string
+          listing_id: string
+          moved_at: string
+          was_amount: number
+          was_cmp: number | null
+        }
+        Insert: {
+          currency: string
+          listing_id: string
+          moved_at?: string
+          was_amount: number
+          was_cmp?: number | null
+        }
+        Update: {
+          currency?: string
+          listing_id?: string
+          moved_at?: string
+          was_amount?: number
+          was_cmp?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "listing_price_moves_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: true
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       listing_questions: {
         Row: {
@@ -6337,20 +6404,35 @@ export type Database = {
       saved_listings: {
         Row: {
           created_at: string
+          dropped_at: string | null
           home_country_code: string | null
+          known_amount: number | null
           listing_id: string
+          note: string | null
+          price_amount: number | null
+          price_currency: string | null
           user_id: string
         }
         Insert: {
           created_at?: string
+          dropped_at?: string | null
           home_country_code?: string | null
+          known_amount?: number | null
           listing_id: string
+          note?: string | null
+          price_amount?: number | null
+          price_currency?: string | null
           user_id: string
         }
         Update: {
           created_at?: string
+          dropped_at?: string | null
           home_country_code?: string | null
+          known_amount?: number | null
           listing_id?: string
+          note?: string | null
+          price_amount?: number | null
+          price_currency?: string | null
           user_id?: string
         }
         Relationships: [
@@ -6405,6 +6487,155 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "saved_replies_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      saved_search_hits: {
+        Row: {
+          cause: string
+          listing_id: string
+          matched_at: string
+          search_id: string
+          told_at: string | null
+        }
+        Insert: {
+          cause: string
+          listing_id: string
+          matched_at?: string
+          search_id: string
+          told_at?: string | null
+        }
+        Update: {
+          cause?: string
+          listing_id?: string
+          matched_at?: string
+          search_id?: string
+          told_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_search_hits_listing_id_fkey"
+            columns: ["listing_id"]
+            isOneToOne: false
+            referencedRelation: "listings"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_search_hits_search_id_fkey"
+            columns: ["search_id"]
+            isOneToOne: false
+            referencedRelation: "saved_searches"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      saved_search_mark: {
+        Row: {
+          id: boolean
+          read_to: string
+        }
+        Insert: {
+          id?: boolean
+          read_to: string
+        }
+        Update: {
+          id?: boolean
+          read_to?: string
+        }
+        Relationships: []
+      }
+      saved_searches: {
+        Row: {
+          alerts: boolean
+          asked: string
+          category_id: string | null
+          category_key: string
+          created_at: string
+          find: Json
+          home_country_code: string | null
+          id: string
+          location_id: string | null
+          name: string
+          open_word: boolean
+          opened_at: string
+          paused_at: string | null
+          place_key: string
+          reads: Json | null
+          reads_at: string
+          reads_code: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          alerts?: boolean
+          asked: string
+          category_id?: string | null
+          category_key: string
+          created_at?: string
+          find: Json
+          home_country_code?: string | null
+          id?: string
+          location_id?: string | null
+          name: string
+          open_word?: boolean
+          opened_at?: string
+          paused_at?: string | null
+          place_key: string
+          reads?: Json | null
+          reads_at?: string
+          reads_code?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          alerts?: boolean
+          asked?: string
+          category_id?: string | null
+          category_key?: string
+          created_at?: string
+          find?: Json
+          home_country_code?: string | null
+          id?: string
+          location_id?: string | null
+          name?: string
+          open_word?: boolean
+          opened_at?: string
+          paused_at?: string | null
+          place_key?: string
+          reads?: Json | null
+          reads_at?: string
+          reads_code?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "saved_searches_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_searches_home_country_code_fkey"
+            columns: ["home_country_code"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "saved_searches_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "locations"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "saved_searches_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
             referencedRelation: "profiles"
@@ -11922,6 +12153,7 @@ export type Database = {
         }
         Returns: Json
       }
+      find_cards: { Args: { p_public_ids: string[] }; Returns: Json }
       find_cmp_price: {
         Args: { p_amount: number; p_currency: string; p_mode: string }
         Returns: number
@@ -12736,6 +12968,7 @@ export type Database = {
         Args: { p_after?: Json; p_size?: number }
         Returns: Json
       }
+      my_saved_searches: { Args: never; Returns: Json }
       my_seller_line: { Args: never; Returns: Json }
       my_seller_place: { Args: never; Returns: Json }
       my_seller_profile: { Args: never; Returns: Json }
@@ -13048,6 +13281,10 @@ export type Database = {
         Returns: Json
       }
       save_listing: { Args: { p_public_id: string }; Returns: Json }
+      save_listing_note: {
+        Args: { p_note: string; p_public_id: string }
+        Returns: Json
+      }
       save_posting_identity: {
         Args: {
           p_alias?: string
@@ -13060,12 +13297,47 @@ export type Database = {
         }
         Returns: Json
       }
+      save_search: {
+        Args: {
+          p_alerts: boolean
+          p_category_id: string
+          p_find: Json
+          p_location_id: string
+          p_name: string
+        }
+        Returns: Json
+      }
       save_seller_place: { Args: { p_listing_id: string }; Returns: Json }
+      saved_find: { Args: { p_find: Json }; Returns: Json }
+      saved_moved: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          cause: string
+          currency: string
+          listing_id: string
+          moved_at: string
+          was_amount: number
+          was_cmp: number
+        }[]
+      }
+      saved_news_tell: { Args: { p_only?: string[] }; Returns: Json }
       saved_reply_delete: { Args: { p_reply: string }; Returns: Json }
       saved_reply_set: {
         Args: { p_reply: string; p_text: string }
         Returns: Json
       }
+      saved_search_delete: { Args: { p_id: string }; Returns: Json }
+      saved_search_match: {
+        Args: { p_from?: string; p_only?: string[] }
+        Returns: Json
+      }
+      saved_search_opened: { Args: { p_id: string }; Returns: Json }
+      saved_search_read: { Args: { p_id: string }; Returns: undefined }
+      saved_search_set: {
+        Args: { p_alerts: boolean; p_id: string; p_name: string }
+        Returns: Json
+      }
+      saved_state: { Args: { p_public_ids: string[] }; Returns: Json }
       screening_answer_read: {
         Args: {
           p_answer: Json
@@ -13264,6 +13536,7 @@ export type Database = {
         }[]
       }
       search_norm: { Args: { p: string }; Returns: string }
+      search_number: { Args: { p_key: string }; Returns: number }
       search_page: {
         Args: {
           p_after: Json

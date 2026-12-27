@@ -54,6 +54,7 @@ export type NoticePlace =
   | { to: "/account/messages"; search: { c?: string }; label: MessageKey }
   | { to: "/account/requests"; search: { r?: string }; label: MessageKey }
   | { to: "/account"; label: MessageKey }
+  | { to: "/account/saved"; label: MessageKey }
   | { to: "/my-listings/shop"; label: MessageKey }
   | { to: "/l/$slug"; params: { slug: string }; label: MessageKey };
 
@@ -108,6 +109,11 @@ const KIND = {
   "ads.saved_gone": {
     name: "notices.kind.savedGone",
     tells: "notices.tells.savedGone",
+    audience: "member",
+  },
+  "ads.saved_news": {
+    name: "notices.kind.savedNews",
+    tells: "notices.tells.savedNews",
     audience: "member",
   },
   "appeal.result": {
@@ -296,6 +302,7 @@ const PLAIN = {
   "standing.limit": "notices.event.limit",
   "standing.strike": "notices.event.strike",
   "ads.saved_gone": "notices.event.savedGone",
+  "ads.saved_news": "notices.event.savedNews",
   "cases.answered": "notices.event.caseAnswered",
   "messages.received_shop": "notices.event.receivedShop",
   "shop.member_changed": "notices.event.shopMembers",
@@ -464,6 +471,7 @@ function memberPlace(event: string, facts: NoticeFacts): NoticePlace | undefined
     return { to: inbox, search: c === undefined ? {} : { c }, label: "messages.sheet.open" };
   }
   if (STANDING_EVENTS.includes(event)) return ACCOUNT_PLACE;
+  if (event === "ads.saved_news") return { to: "/account/saved", label: "notices.link.saved" };
   if (event === "questions.to_answer")
     return {
       to: "/my-listings/messages",

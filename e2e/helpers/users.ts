@@ -264,6 +264,9 @@ async function reapPoolAccount(id: string, email: string, password: string): Pro
   // Bundle 19 turn 12a (M3) — the saves a lease made never carry into the next.
   const saved = await supabase.from("saved_listings").delete().eq("user_id", id);
   if (saved.error) fail("saved listings", saved.error.message);
+  // cursor-s5-d — the searches a lease saved never carry into the next (their hits go with them).
+  const searches = await supabase.from("saved_searches").delete().eq("user_id", id);
+  if (searches.error) fail("saved searches", searches.error.message);
   // Bundle 19 turn 13a (M4) — reports made by this account never carry into a new lease.
   const reports = await supabase.from("listing_reports").delete().eq("reporter_id", id);
   if (reports.error) fail("listing reports", reports.error.message);

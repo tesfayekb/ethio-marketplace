@@ -10,6 +10,7 @@ export const JOB_NAMES = [
   "ad-translation-run",
   "channel-posts",
   "desk-learn",
+  "fx-fetch",
   "name-check-catchup",
   "notice-send",
   "screening-run",

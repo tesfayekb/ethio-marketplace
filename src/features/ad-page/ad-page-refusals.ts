@@ -23,6 +23,8 @@ export const SAVE_REFUSALS = {
   unreachable: {
     ownListing: "handled elsewhere: the ad page reads it by name and stops offering Save on the person's own ad";
   };
+  // Stage 5 (C5C) — one saved ad is removed first; the line comes with the hearts (lane L5C).
+  owed: { savedLimit: "INC-1307" };
 }>;
 
 export const REPORT_REFUSALS = {

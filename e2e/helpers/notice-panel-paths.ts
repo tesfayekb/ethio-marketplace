@@ -100,6 +100,10 @@ export const EVENT_CONTROL: ReadonlyMap<string, EventControl> = new Map([
     { group: "ads", priority: "routine", panel: "account", locked: false, may_mute: true },
   ],
   [
+    "ads.saved_news",
+    { group: "ads", priority: "routine", panel: "account", locked: false, may_mute: true },
+  ],
+  [
     "appeal.result",
     { group: "ads", priority: "important", panel: "selling", locked: true, may_mute: false },
   ],

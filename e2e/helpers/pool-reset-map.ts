@@ -27,6 +27,8 @@ export const POOL_RESET_TABLES = {
   contact_reveals: "viewer_id rows deleted; rows on the account's listings cascade",
   saved_listings:
     "user_id rows deleted (B19 M3 — a lease's saved ads never carry into a later lease)",
+  saved_searches:
+    "user_id rows deleted (cursor-s5-d — a lease's saved searches never carry into a later lease); their hits cascade",
   listing_reports:
     "reporter_id rows deleted (B19 M4 — a lease's own reports never carry into a later lease)",
   reveal_flags:

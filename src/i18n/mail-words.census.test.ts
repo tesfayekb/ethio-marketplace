@@ -29,8 +29,13 @@ const OUTSIDE = [
 ] as const;
 const SUBJECT_MAX = 60;
 
-/** The facts an event's mail may name as a slot `{name}`; none in this part. */
-const FACTS: Readonly<Record<string, readonly string[]>> = {};
+/**
+ * The facts an event's mail may name as a slot `{name}`: Stage 5's daily notice of saved searches and
+ * ads carries three counts (`saved_news_tell` writes them as text).
+ */
+const FACTS: Readonly<Record<string, readonly string[]>> = {
+  "ads.saved_news": ["count", "ads", "drops"],
+};
 
 const WORDS: Readonly<Record<string, string>> = enMail;
 const SLOT = /\{([^}]*)\}/g;

@@ -47,10 +47,15 @@ door#report_listing(text,text,text) | later | a report starts a new judgement of
 door#resume_listing(uuid) | no-content | a state
 door#reveal_listing_contact(text) | no-content | records a reveal
 door#save_listing(text) | no-content | a saved-ad mark
+door#save_listing_note(text,text) | no-content | a note only its writer reads, on the writer's own saved ad (cursor-s5-d)
+door#save_search(text,uuid,uuid,jsonb,boolean) | no-content | a search's name and words, read by the writer alone (cursor-s5-d)
 door#save_posting_identity(text,text,text,text,text,jsonb,character) | own-path | seller and business names go through the name check, the spec's one recorded exception (stage2-spec.md, Exceptions) (DEC-458)
 door#save_seller_place(uuid) | no-content | stores a place id
 door#saved_reply_delete(uuid) | no-content | deletes one of the caller's own saved texts (cursor-stage3-x1)
 door#saved_reply_set(uuid,text) | no-content | stores a saved text only its writer reads; sent, it is an ordinary message the pipeline judges (cursor-stage3-x1)
+door#saved_search_delete(uuid) | no-content | deletes one of the caller's own searches (cursor-s5-d)
+door#saved_search_opened(uuid) | no-content | marks one of the caller's own searches opened (cursor-s5-d)
+door#saved_search_set(uuid,text,boolean) | no-content | a search's name, read by its writer alone (cursor-s5-d)
 door#seller_away_set(timestamp with time zone,text,boolean) | own-path | the Away text, judged in each Away reply message_store writes from it, pending with its own job until screening_apply delivers or hides it (DEC-706)
 door#set_cover_photo(uuid,uuid) | no-content | a choice among the ad's photos
 door#set_listing_level(uuid,text) | no-content | a level

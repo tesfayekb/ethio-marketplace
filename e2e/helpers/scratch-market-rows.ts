@@ -68,6 +68,10 @@ export async function removeScratchMarketRows(supabase: Db, code: string): Promi
   // An ad homed in the market, and what names the ad's home: the ad's own children first.
   check("saved ads", await supabase.from("saved_listings").delete().eq("home_country_code", code));
   check(
+    "saved searches",
+    await supabase.from("saved_searches").delete().eq("home_country_code", code),
+  );
+  check(
     "contact reveals",
     await supabase.from("contact_reveals").delete().eq("home_country_code", code),
   );

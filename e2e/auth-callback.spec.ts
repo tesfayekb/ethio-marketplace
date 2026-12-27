@@ -56,8 +56,8 @@ test("C-4: INC-010a guard — the callback exposes no arbitrary-recipient resend
   await expect(page.getByText(en["auth.checking"])).toHaveCount(0, { timeout: 15000 });
 
   // No free-text address capture of any kind on this surface.
-  await expect(page.locator('input[type="email"]')).toHaveCount(0);
-  await expect(page.locator('input[type="text"]')).toHaveCount(0);
+  await expect(page.locator('main input[type="email"]')).toHaveCount(0);
+  await expect(page.locator('main input[type="text"]')).toHaveCount(0);
   await expect(page.getByRole("textbox")).toHaveCount(0);
   await expect(page.getByRole("button", { name: new RegExp(en["auth.resend"], "i") })).toHaveCount(
     0,

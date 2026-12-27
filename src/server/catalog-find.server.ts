@@ -6,6 +6,7 @@ import { isE2E } from "@/lib/env-flags";
 import { errorText } from "@/lib/error-text";
 import { dialLimit } from "@/server/dials";
 import { log } from "@/server/log";
+import { standInMode } from "@/server/stand-in";
 
 export const CATALOG_FIND_TTL_MS = 60_000;
 export const CATALOG_FIND_MAX_ROWS = 8;
@@ -70,7 +71,8 @@ export async function catalogSearch(
     lang,
     lim: CATALOG_FIND_MAX_ROWS,
     p_rate_key: hashAddress(clientAddress(request)),
-    p_rate_limit: isE2E ? 2 : dialLimit(DIALS.catalogFind),
+    // INC-2007: the tests' low limit is the harness's own, never a development server's.
+    p_rate_limit: standInMode("E2E_LOW_DIALS") ? 2 : dialLimit(DIALS.catalogFind),
   });
   if (error) throw new Error(`catalog search: ${error.message}`);
   const searchMs = performance.now() - started;

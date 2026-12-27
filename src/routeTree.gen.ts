@@ -109,6 +109,7 @@ import { Route as AdminTranslationsLangRouteImport } from './routes/admin.transl
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users_.$userId'
 import { Route as ApiCatalogFindRouteImport } from './routes/api/catalog.find'
 import { Route as ApiCategoriesTreeRouteImport } from './routes/api/categories.tree'
+import { Route as ApiFeedCardsRouteImport } from './routes/api/feed.cards'
 import { Route as ApiFeedCountRouteImport } from './routes/api/feed.count'
 import { Route as ApiFeedFiltersRouteImport } from './routes/api/feed.filters'
 import { Route as ApiGeoOutlineRouteImport } from './routes/api/geo/outline'
@@ -653,6 +654,11 @@ const ApiCategoriesTreeRoute = ApiCategoriesTreeRouteImport.update({
   path: '/api/categories/tree',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiFeedCardsRoute = ApiFeedCardsRouteImport.update({
+  id: '/cards',
+  path: '/cards',
+  getParentRoute: () => ApiFeedRoute,
+} as any)
 const ApiFeedCountRoute = ApiFeedCountRouteImport.update({
   id: '/count',
   path: '/count',
@@ -974,6 +980,7 @@ export interface FileRoutesByFullPath {
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
+  '/api/feed/cards': typeof ApiFeedCardsRoute
   '/api/feed/count': typeof ApiFeedCountRoute
   '/api/feed/filters': typeof ApiFeedFiltersRoute
   '/api/geo/outline': typeof ApiGeoOutlineRoute
@@ -1117,6 +1124,7 @@ export interface FileRoutesByTo {
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
+  '/api/feed/cards': typeof ApiFeedCardsRoute
   '/api/feed/count': typeof ApiFeedCountRoute
   '/api/feed/filters': typeof ApiFeedFiltersRoute
   '/api/geo/outline': typeof ApiGeoOutlineRoute
@@ -1262,6 +1270,7 @@ export interface FileRoutesById {
   '/admin/users_/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
+  '/api/feed/cards': typeof ApiFeedCardsRoute
   '/api/feed/count': typeof ApiFeedCountRoute
   '/api/feed/filters': typeof ApiFeedFiltersRoute
   '/api/geo/outline': typeof ApiGeoOutlineRoute
@@ -1408,6 +1417,7 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/api/catalog/find'
     | '/api/categories/tree'
+    | '/api/feed/cards'
     | '/api/feed/count'
     | '/api/feed/filters'
     | '/api/geo/outline'
@@ -1551,6 +1561,7 @@ export interface FileRouteTypes {
     | '/admin/users/$userId'
     | '/api/catalog/find'
     | '/api/categories/tree'
+    | '/api/feed/cards'
     | '/api/feed/count'
     | '/api/feed/filters'
     | '/api/geo/outline'
@@ -1695,6 +1706,7 @@ export interface FileRouteTypes {
     | '/admin/users_/$userId'
     | '/api/catalog/find'
     | '/api/categories/tree'
+    | '/api/feed/cards'
     | '/api/feed/count'
     | '/api/feed/filters'
     | '/api/geo/outline'
@@ -2530,6 +2542,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCategoriesTreeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/feed/cards': {
+      id: '/api/feed/cards'
+      path: '/cards'
+      fullPath: '/api/feed/cards'
+      preLoaderRoute: typeof ApiFeedCardsRouteImport
+      parentRoute: typeof ApiFeedRoute
+    }
     '/api/feed/count': {
       id: '/api/feed/count'
       path: '/count'
@@ -2934,11 +2953,13 @@ const AdminRouteChildren: AdminRouteChildren = {
 const AdminRouteWithChildren = AdminRoute._addFileChildren(AdminRouteChildren)
 
 interface ApiFeedRouteChildren {
+  ApiFeedCardsRoute: typeof ApiFeedCardsRoute
   ApiFeedCountRoute: typeof ApiFeedCountRoute
   ApiFeedFiltersRoute: typeof ApiFeedFiltersRoute
 }
 
 const ApiFeedRouteChildren: ApiFeedRouteChildren = {
+  ApiFeedCardsRoute: ApiFeedCardsRoute,
   ApiFeedCountRoute: ApiFeedCountRoute,
   ApiFeedFiltersRoute: ApiFeedFiltersRoute,
 }

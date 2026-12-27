@@ -37,6 +37,7 @@ vi.mock("@/server/dials", async (importOriginal) => {
   };
 });
 
+import { cardsGet } from "./feed.cards";
 import { countGet } from "./feed.count";
 import { filtersGet } from "./feed.filters";
 import { ratesGet } from "./rates";
@@ -97,5 +98,24 @@ describe("the find engine's readers (cursor-s5-a contract 11)", () => {
       "anon fx_table",
     ]);
     expect(state.spent).toEqual([]);
+  });
+
+  it("FNDR-7 /api/feed/cards spends findCardsAddress once, asks for the ids in their order and refuses what is no list of ids", async () => {
+    state.data = { cards: [{ publicId: "2345678abc" }], levels: [] };
+    const response = await cardsGet(request("/api/feed/cards?ids=2345678abc,2345678abd"));
+    expect(response.status).toBe(200);
+    expect(response.headers.get("Cache-Control")).toBe("public, max-age=60");
+    expect(await response.json()).toEqual(state.data);
+    expect(state.calls).toEqual([
+      { client: "service", fn: "find_cards", args: { p_public_ids: ["2345678abc", "2345678abd"] } },
+    ]);
+    for (const ids of ["", "x", `2345678abc,`, Array(31).fill("2345678abc").join(",")]) {
+      const bad = await cardsGet(request(`/api/feed/cards?ids=${ids}`));
+      expect([bad.status, await bad.json()], ids).toEqual([400, { error: "badIds" }]);
+    }
+    expect(state.spent, "a refused shape spends nothing").toEqual(["find-cards:address"]);
+    // an answer without its cards is ours to report, never an empty list
+    state.data = { cards: null, levels: [] };
+    expect((await cardsGet(request("/api/feed/cards?ids=2345678abc"))).status).toBe(500);
   });
 });

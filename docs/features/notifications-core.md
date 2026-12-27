@@ -102,6 +102,7 @@ notices removed; an unlocked member event's e-mail row may be muted, a locked ev
 | Event                       | Group       | Priority  | Panel     | Locked |
 | --------------------------- | ----------- | --------- | --------- | ------ |
 | `ads.saved_gone`            | `ads`       | routine   | `account` | no     |
+| `ads.saved_news`            | `ads`       | routine   | `account` | no     |
 | `appeal.result`             | `ads`       | important | `selling` | yes    |
 | `listing.held`              | `ads`       | important | `selling` | yes    |
 | `listing.needs_edits`       | `ads`       | important | `selling` | yes    |

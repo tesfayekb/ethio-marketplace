@@ -137,7 +137,7 @@ What a buyer asks for is read in one place and judged in one place:
   `find_passing` once for all of them and returns the passing ones in that order. The first walk of a page is short,
   20 rows for each ad the page still needs and 200 at least; only a page it does not fill goes on to walks of 2,000
   (INC-1949).
-- `find_page`, `find_count` (capped at 1000) and `find_filters` (a category's filter panel, versioned) are the
+- `find_page`, `find_count` (capped at `count_most`, a number of `search_settings`) and `find_filters` (a category's filter panel, versioned) are the
   readers; `listing_cards` is the one card builder, used by `feed_page` and `seller_feed_page` too.
 - A filter shows once its link has a `filter_rank` (1 to 99; `links.csv`, set by the curator's file). Each filter also
   says what the posting form knows of it: `depends_on` (the filter its list hangs under), each such option's `parent`,
@@ -158,8 +158,11 @@ What a buyer asks for is read in one place and judged in one place:
 - Prices compare across currencies through `fx_rate` (the service's daily rate, staff's hand rate wins), applied by
   the job `fx-apply`; `fx_table()` publishes the rates, and the staff doors `admin_fx_rates`,
   `admin_fx_hand_set` and `admin_fx_hand_clear` read and set them.
-- A new service rate is refused when it moves more than 30% from the rate in force (`fx_store`), so a hand rate set
-  at a new level lets the service's rate in. `fx_table` answers the applied rate of each currency in use.
+- The rates come by themselves (DEC-857): the route job `fx-fetch` reads the service once a day at 03:10 UTC
+  (`src/server/rates/fetch.ts`, the key in the server's `EXCHANGE_RATE_API_KEY`) and hands the day to `fx_store`; without
+  the key the run fails as `not_configured` on Admin → Operations and the rates in force stay.
+- A service rate more than 30% from the rate in force is held (`fx_held_rates`), not stored; a later day's reading within
+  30% of the held one is the new level and is stored, so a devaluation is taken a day later and nobody sets a rate. `fx_table` answers the applied rate of each currency in use.
 - Every ad of a price-enabled category has a `$period` answer. A scope takes periods when the browsed category or one
   below it does (`find_takes_periods`, DEC-929): a price bound then compares one period, the browsed category's unless
   another is asked, and the panel offers the choice.

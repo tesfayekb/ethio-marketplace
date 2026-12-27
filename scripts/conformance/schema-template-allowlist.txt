@@ -8,3 +8,9 @@ find_refresh_queue: no created_at column | a queue the job empties, as feed_rein
 find_refresh_queue: no updated_at column | a queue the job empties, as feed_reindex_queue carries none (cursor-s5-a ruling 1) | DEC-928
 search_terms: no created_at column | a derived word list: search_terms_rebuild keeps it to the words the records hold (cursor-s5-b) | DEC-945
 search_terms: no updated_at column | a derived word list: search_terms_rebuild keeps it to the words the records hold (cursor-s5-b) | DEC-945
+listing_price_moves: no created_at column | derived rows: a lowered price waits here for the next matcher run, which removes it a day later; moved_at is its time (cursor-s5-d) | DEC-853
+listing_price_moves: no updated_at column | derived rows: a lowered price waits here for the next matcher run, which removes it a day later; moved_at is its time (cursor-s5-d) | DEC-853
+saved_search_hits: no created_at column | derived rows: the matcher writes one once and the teller stamps it; matched_at is its time (cursor-s5-d) | DEC-853
+saved_search_hits: no updated_at column | derived rows: the matcher writes one once and the teller stamps it; matched_at is its time (cursor-s5-d) | DEC-853
+saved_search_mark: no created_at column | one row, the matcher's own place in time (cursor-s5-d) | DEC-853
+saved_search_mark: no updated_at column | one row, the matcher's own place in time (cursor-s5-d) | DEC-853

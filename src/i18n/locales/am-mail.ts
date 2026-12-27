@@ -11,6 +11,9 @@ export const amMail: { [K in keyof typeof enMail]: string } = {
   "mail.case.reply.body": "ለመልእክትዎ የሰጠነው መልስ ይህ ነው።",
   "mail.ads.saved_gone.subject": "ያስቀመጡት ማስታወቂያ ከእንግዲህ የለም",
   "mail.ads.saved_gone.body": "ያስቀመጡት ማስታወቂያ ተሽጧል ወይም ተወግዷል። ያስቀመጧቸውን ማስታወቂያዎች ከፍተው ይመልከቱ።",
+  "mail.ads.saved_news.subject": "ባስቀመጧቸው ፍለጋዎችና ማስታወቂያዎች ውስጥ አዲስ፦ {count}",
+  "mail.ads.saved_news.body":
+    "ለተቀመጡ ፍለጋዎችዎ አዳዲስ ማስታወቂያዎች፦ {ads}። ዋጋቸው የቀነሱ ያስቀመጧቸው ማስታወቂያዎች፦ {drops}።",
   "mail.appeal.result.subject": "ይግባኝዎ መልስ አግኝቷል",
   "mail.appeal.result.body": "ይግባኝዎን አንብበን ወስነናል። መልሱን ለማንበብ ethio.com ን ይክፈቱ።",
   "mail.cases.answered.subject": "ethio.com ለእገዛ ጥያቄዎ መልስ ሰጥቷል",

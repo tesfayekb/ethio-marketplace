@@ -192,6 +192,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         (event) => noticeLine({ event, facts: { listing: "ab23cd45ef" } }).place !== undefined,
       ),
     ).toEqual([
+      "ads.saved_news",
       "appeal.result",
       "cases.answered",
       "messages.received_buying",
@@ -236,7 +237,7 @@ describe("a notice's fixed words (Stage 2, DEC-490)", () => {
         keys.add(line.key);
         if (line.second !== undefined) keys.add(line.second);
       }
-    expect(keys.size).toBe(53);
+    expect(keys.size).toBe(54);
     for (const key of keys) {
       expect(Object.prototype.hasOwnProperty.call(en, key), `en lacks ${key}`).toBe(true);
       expect(Object.prototype.hasOwnProperty.call(am, key), `am lacks ${key}`).toBe(true);

@@ -257,7 +257,7 @@ test.describe("Legal acceptance", () => {
     page.on("framenavigated", (frame) => {
       if (frame === page.mainFrame()) seen.push(new URL(frame.url()).pathname);
     });
-    await page.locator('form button[type="submit"]').click();
+    await page.locator('main form button[type="submit"]').click();
     return seen;
   }
 

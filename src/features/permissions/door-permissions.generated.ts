@@ -311,6 +311,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/categories/tree": { GET: null },
   "/api/error-reports": { POST: null },
   "/api/feed": { GET: null },
+  "/api/feed/cards": { GET: null },
   "/api/feed/count": { GET: null },
   "/api/feed/filters": { GET: null },
   "/api/geo": { GET: null },

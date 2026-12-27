@@ -79,6 +79,44 @@ export function nearestRank(ms: number[], q: number): number {
   return sorted[index] as number;
 }
 
+/** The slowest batch of ads that landed. */
+export interface SlowestBatch {
+  ads: number;
+  ms: number;
+}
+
+/** The smallest batch the seed cuts to before a time limit is a failure. */
+export const SMALLEST_BATCH = 25;
+
+/**
+ * INC-2002 — a batch that meets the database's time limit landed nothing: it is cut in two and goes on, and the slowest batch
+ * that landed is kept. A dearer insert is then read in the status file and never met as a failed run. The answer is the
+ * size the next batch starts with, so a database that is slow today is not waited for again at every batch.
+ */
+export async function insertHalving<T>(
+  rows: readonly T[],
+  insert: (part: readonly T[]) => Promise<string | null>,
+  landed: (batch: SlowestBatch) => void,
+  pauseMs = 5000,
+): Promise<number> {
+  const parts = [rows];
+  let size: number = BATCH;
+  for (let part = parts.shift(); part !== undefined; part = parts.shift()) {
+    const from = Date.now();
+    const error = await insert(part);
+    if (error === null) {
+      landed({ ads: part.length, ms: Date.now() - from });
+      continue;
+    }
+    if (!isStatementTimeout(error) || part.length <= SMALLEST_BATCH)
+      throw new Error(`insert listings: ${error}`);
+    await new Promise((resolve) => setTimeout(resolve, pauseMs));
+    size = Math.ceil(part.length / 2);
+    parts.unshift(part.slice(0, size), part.slice(size));
+  }
+  return size;
+}
+
 export function isStatementTimeout(message: string): boolean {
   return message.includes("statement timeout");
 }
@@ -211,6 +249,8 @@ export interface StatusInput {
   /** INC-1181 — the seed's two costs apart: the sellers' creation and the listings' insert. */
   sellerSeconds: number;
   insertSeconds: number;
+  /** INC-2002 — the slowest batch of ads that landed: what one insert costs, beside the database's own limit. */
+  slowest?: SlowestBatch;
   cleanupSeconds: number;
   leftovers: number;
   /** The scratch market (INC-1169): its sellers, its code and its free number. */
@@ -223,6 +263,9 @@ export interface StatusInput {
   /** The find shapes timed (C5A); absent on a run that never reached the measure. */
   find?: ShapeResult[];
 }
+
+const slowestWords = (slowest: SlowestBatch | undefined) =>
+  slowest ? `; slowest batch ${(slowest.ms / 1000).toFixed(1)} s for ${slowest.ads} ads` : "";
 
 function findSection(shapes: ShapeResult[]): string[] {
   return [
@@ -264,7 +307,7 @@ export function renderStatus(input: StatusInput): string {
     `- Commit: ${input.runSha}`,
     `- Timestamp (UTC): ${input.timestamp}`,
     `- Verdict: ${shown}`,
-    `- Listings seeded: ${input.seeded} · seed ${input.seedSeconds.toFixed(1)} s (sellers ${input.sellerSeconds.toFixed(1)} s, listings ${input.insertSeconds.toFixed(1)} s) · cleanup ${input.cleanupSeconds.toFixed(1)} s · leftovers ${input.leftovers} · sellers ${input.sellers} · market ${input.market} free ${input.free}`,
+    `- Listings seeded: ${input.seeded} · seed ${input.seedSeconds.toFixed(1)} s (sellers ${input.sellerSeconds.toFixed(1)} s, listings ${input.insertSeconds.toFixed(1)} s${slowestWords(input.slowest)}) · cleanup ${input.cleanupSeconds.toFixed(1)} s · leftovers ${input.leftovers} · sellers ${input.sellers} · market ${input.market} free ${input.free}`,
     "",
     "| Shape | Runs | p50 ms | p95 ms | Max ms | Cards |",
     "| --- | --- | --- | --- | --- | --- |",
@@ -574,6 +617,7 @@ export interface Progress {
   seedSeconds: number;
   sellerSeconds: number;
   insertSeconds: number;
+  slowest?: SlowestBatch;
   seedStart: number;
   insertStart: number;
   market: string;
@@ -716,30 +760,30 @@ export async function seedBench(
     home_country_code: market,
   });
   let batch: ReturnType<typeof row>[] = [];
+  let size = BATCH;
   const flush = async () => {
     if (batch.length === 0) return;
     await checkGate();
-    for (let attempt = 1; ; attempt++) {
-      const res = await db.from("listings").insert(batch);
-      if (!res.error) break;
-      if (attempt < 3 && isStatementTimeout(res.error.message)) {
-        await new Promise((resolve) => setTimeout(resolve, 5000));
-        continue;
-      }
-      throw new Error(`insert listings: ${res.error.message}`);
-    }
-    progress.seeded += batch.length;
+    const next = await insertHalving(
+      batch,
+      async (part) => (await db.from("listings").insert([...part])).error?.message ?? null,
+      (landed) => {
+        progress.seeded += landed.ads;
+        if (landed.ms > (progress.slowest?.ms ?? 0)) progress.slowest = landed;
+      },
+    );
+    size = Math.min(size, next);
     batch = [];
   };
   progress.insertStart = Date.now();
   for (let g = 1; g <= scale.listings; g++) {
     batch.push(row(g, leaves[(g * 7919) % 156]!, cities[(g * 104729) % 100]!, g % 86400));
-    if (batch.length === BATCH) await flush();
+    if (batch.length >= size) await flush();
   }
   await flush();
   for (let g = 1; g <= scale.hot; g++) {
     batch.push(row(scale.listings + g, leaves[0]!, cities[0]!, g));
-    if (batch.length === BATCH) await flush();
+    if (batch.length >= size) await flush();
   }
   await flush();
   progress.insertSeconds = (Date.now() - progress.insertStart) / 1000;
@@ -1065,6 +1109,7 @@ export async function main(statusPath: string = STATUS_PATH, askKey?: AskKey): P
       seedSeconds: progress.seedSeconds,
       sellerSeconds: progress.sellerSeconds,
       insertSeconds: progress.insertSeconds,
+      slowest: progress.slowest,
       cleanupSeconds,
       leftovers,
       sellers: progress.sellerIds.length,

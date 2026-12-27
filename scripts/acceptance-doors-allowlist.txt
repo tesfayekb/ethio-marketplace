@@ -177,11 +177,16 @@ remove_own_password() | account | Clears only auth.uid()’s encrypted_password 
 report_listing(text,text,text) | signal | Inserts the caller’s private listing_reports safety report after validation and rate limiting; D227 explicitly keeps report open
 revoke_role(uuid,text) | staff | Writes user_roles; rejects callers lacking roles:assign before its mutations
 save_listing(text) | signal | Inserts the caller’s saved_listings buyer bookmark and returns the aggregate count; D227 explicitly keeps save open
+save_listing_note(text,text) | account | Changes only the note on the caller's own saved_listings row, read solely by my_saved_listings for that caller
 save_posting_identity(text,text,text,text,text,jsonb,character) | guarded | Updates the caller’s seller alias, type, business name and contact preferences in profiles through acceptance_guard before alias_history — DEC-216, LG-31
+save_search(text,uuid,uuid,jsonb,boolean) | account | Inserts only the caller's own saved_searches row, read solely by my_saved_searches for that caller
 save_seller_place(uuid) | account | Upserts only the caller’s reusable seller_places posting preset from an owned listing, read solely by my_seller_place for that caller; no public listing is changed
 resume_listing(uuid) | guarded | Resumes the caller's paused listing through transition_listing, whose status and clock writes pass acceptance_guard; a step up from paused to live is held while an acceptance is owed — DEC-216, LG-33 (P-2 (a))
 saved_reply_delete(uuid) | account | Deletes only one of the caller's own saved_replies rows, read solely by my_seller_tools for that caller; no one else sees a saved text until it is sent as a message, which message_gate holds while an acceptance is owed
 saved_reply_set(uuid,text) | account | Inserts or changes only the caller's own saved_replies row, read solely by my_seller_tools for that caller; no one else sees a saved text until it is sent as a message, which message_gate holds while an acceptance is owed
+saved_search_delete(uuid) | account | Deletes only one of the caller's own saved_searches rows
+saved_search_opened(uuid) | account | Marks only one of the caller's own saved_searches rows opened, and its hits told
+saved_search_set(uuid,text,boolean) | account | Changes only the name and the telling of one of the caller's own saved_searches rows
 set_cover_photo(uuid,uuid) | guarded | Reorders listing_photos and updates the owned listing’s cover_photo_id; photo row writes pass acceptance_guard — DEC-216, LG-28
 set_listing_photos_soon(uuid,boolean) | guarded | Updates photos_soon through acceptance_guard before inserting an edit revision — DEC-216, LG-28
 set_listing_level(uuid,text) | guarded | Updates the owned listing's tier, tier_until, tier_source and clock through acceptance_guard before an edit revision and an audit row — DEC-216, LG-33 (P-2 (a))

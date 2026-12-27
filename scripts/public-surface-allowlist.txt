@@ -422,3 +422,10 @@ admin_search_name_set | authenticated | cursor-s5-c: door_context(staff, search:
 admin_search_name_clear | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); takes one such pair away
 admin_search_number_set | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); one number of a search, inside its bounds
 admin_search_prepare | authenticated | cursor-s5-c: door_context(staff, search:manage, staff_config); queues shown ads for one language, a bounded step
+save_listing_note | authenticated | cursor-s5-d: door_context(owner, save); the caller's own note on an ad the caller saved, read by the caller alone
+saved_state | authenticated | cursor-s5-d: door_context(reader); which of a page's ads the caller has saved, at most fifty, never another person's
+save_search | authenticated | cursor-s5-d: door_context(owner, saved_search); one search of the caller's own, judged by the find's own rules, at most saved_searches_max
+my_saved_searches | authenticated | cursor-s5-d: door_context(reader); the caller's own saved searches with the count of what is new
+saved_search_set | authenticated | cursor-s5-d: door_context(owner, saved_search); the name and the telling of one of the caller's own searches
+saved_search_opened | authenticated | cursor-s5-d: door_context(owner, saved_search); one of the caller's own searches, opened now
+saved_search_delete | authenticated | cursor-s5-d: door_context(owner, saved_search); deletes one of the caller's own searches

@@ -594,7 +594,7 @@ export function authFields(page: Page) {
     password: page.locator("#auth-password"),
     // The form's only submit control; the "create an account" toggle, the
     // resend button and the OAuth slots are all type="button".
-    submit: page.locator('form button[type="submit"]'),
+    submit: page.locator('main form button[type="submit"]'),
   };
 }
 
