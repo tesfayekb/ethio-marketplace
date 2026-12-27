@@ -340,6 +340,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "admin.inbox.decisions.people",
         "admin.inbox.reports",
         "admin.inbox.support",
+        "admin.inbox.topics",
         "admin.listings",
         "admin.locations",
         "admin.monetisation.levelOverrides",

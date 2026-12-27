@@ -11,6 +11,7 @@ import {
   CONVERSATION_REFUSALS,
   DECISION_REFUSALS,
   REPORT_REFUSALS,
+  TOPIC_REFUSALS,
   inboxRefusal,
 } from "./inbox-refusals";
 import { done } from "./inbox-service";
@@ -114,5 +115,29 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
     const read = inboxRefusal(new Error("Failed to fetch"), CASE_REFUSALS, t, "en");
     expect(read.code).toBeNull();
     expect(read.words).toBe(t("common.error"));
+  });
+
+  it("IRF-7 a topic's and a place's bad values say what to mend: the name, the order, the page and the button's words; any other bad value of a topic names its fields uf:A47.6 uf:A47.7", () => {
+    const cases: [string, typeof TOPIC_REFUSALS | typeof ANSWER_REFUSALS, string][] = [
+      ["names", TOPIC_REFUSALS, "Give a name in the site's main language, up to 60 characters."],
+      ["sort", TOPIC_REFUSALS, "Choose a whole number from 0 to 10000."],
+      ["countries", TOPIC_REFUSALS, "Check the topic's names, kind, order and markets."],
+      ["kind", TOPIC_REFUSALS, "Check the topic's names, kind, order and markets."],
+      ["sort", ANSWER_REFUSALS, "Choose a whole number from 0 to 10000."],
+      ["step", ANSWER_REFUSALS, "Use a path of our own site beginning with one /."],
+      [
+        "buttons",
+        ANSWER_REFUSALS,
+        "Give a page and button words in every language of this answer, or leave both empty.",
+      ],
+    ];
+    for (const [detail, family, words] of cases) {
+      const read = inboxRefusal(returned("badValue", detail), family, t, "en");
+      expect(read.code, detail).toBe("badValue");
+      expect(read.words, detail).toBe(words);
+    }
+    expect(inboxRefusal(returned("nothingChanged"), TOPIC_REFUSALS, t, "en").words).toBe(
+      "Someone did this already. What you see is up to date now.",
+    );
   });
 });

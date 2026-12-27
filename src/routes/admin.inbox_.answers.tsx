@@ -1,9 +1,11 @@
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AnswersPage } from "@/features/admin-inbox/answers-page";
+import { answersSearch } from "@/lib/inbox-search";
 import { pageHead } from "@/lib/page-head";
 
 export const Route = createFileRoute("/admin/inbox_/answers")({
+  validateSearch: answersSearch,
   head: () => ({
     meta: [
       ...pageHead(
@@ -19,5 +21,13 @@ export const Route = createFileRoute("/admin/inbox_/answers")({
       { name: "twitter:card", content: "summary" },
     ],
   }),
-  component: AnswersPage,
+  component: AnswersRoute,
 });
+
+function AnswersRoute() {
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return (
+    <AnswersPage search={search} onSearch={(next) => void navigate({ to: ".", search: next })} />
+  );
+}

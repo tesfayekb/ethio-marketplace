@@ -93,3 +93,17 @@ export function conversationsSearch(search: Record<string, unknown>): Conversati
     ...(person === undefined ? {} : { person }),
   };
 }
+
+/**
+ * lovable-lx6 (item 4) — Help answers: the view (Answers when absent, or Topics) and one topic's
+ * answers; shape alone.
+ */
+export type AnswersSearch = { view?: "topics"; topic?: string };
+
+export function answersSearch(search: Record<string, unknown>): AnswersSearch {
+  const topic = topicKey(search["topic"]);
+  return {
+    ...(search["view"] === "topics" ? { view: "topics" as const } : {}),
+    ...(topic === undefined ? {} : { topic }),
+  };
+}

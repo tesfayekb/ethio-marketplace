@@ -1,6 +1,12 @@
 import { describe, expect, it } from "vitest";
 
-import { conversationsSearch, decisionsSearch, reportsSearch, supportSearch } from "./inbox-search";
+import {
+  answersSearch,
+  conversationsSearch,
+  decisionsSearch,
+  reportsSearch,
+  supportSearch,
+} from "./inbox-search";
 
 const ID = "11111111-1111-4111-8111-111111111111";
 
@@ -57,5 +63,15 @@ describe("the staff Inbox's addresses check shape alone (lovable-lx2 part 2a, de
     expect(
       conversationsSearch({ c: "scratch@example.test", person: "Scratch P.", ad: "abcdefghjk" }),
     ).toEqual({});
+  });
+
+  it("IBS-5 Help answers keeps the Topics view and a topic's key by its shape, and drops everything else (lovable-lx6 item 4)", () => {
+    expect(answersSearch({})).toEqual({});
+    expect(answersSearch({ view: "topics", topic: "scratch_topic" })).toEqual({
+      view: "topics",
+      topic: "scratch_topic",
+    });
+    expect(answersSearch({ view: "answers", topic: "Scratch", x: 1 })).toEqual({});
+    expect(answersSearch({ view: ["topics"], topic: "a" })).toEqual({});
   });
 });

@@ -881,6 +881,17 @@ export type DeskAnswer = Readonly<{
   on: boolean;
   approvedByName: string | null;
   approvedAt: string | null;
+  /**
+   * Its place on the Help page (lovable-lx6 item 4), one for every language of the key: the topic
+   * (null: staff only, not on the Help page), the order inside it, the page its button opens
+   * (a path of our own site) and the markets it is shown in (none is every market).
+   */
+  topic: string | null;
+  sort: number;
+  step: string | null;
+  countries: readonly string[];
+  /** The button's words in this row's language; null without a step. */
+  button: string | null;
 }>;
 
 export async function fetchDeskAnswers(): Promise<DeskAnswer[]> {
@@ -895,6 +906,11 @@ export async function fetchDeskAnswers(): Promise<DeskAnswer[]> {
     on: bool(row["on"], door),
     approvedByName: nstr(row["approved_by_name"], door),
     approvedAt: nstr(row["approved_at"], door),
+    topic: nstr(row["topic"], door),
+    sort: num(row["sort"], door),
+    step: nstr(row["step"], door),
+    countries: codes(row["countries"], door),
+    button: nstr(row["button"], door),
   }));
 }
 
@@ -922,6 +938,55 @@ export async function setDeskAnswer(
 export async function deleteDeskAnswer(key: string): Promise<void> {
   const door = "admin_desk_answer_delete";
   const { data, error } = await rpc(door, { p_key: key });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+/** A Help topic as its editor sends it: every stored field, changed or not. */
+export type HelpTopicInput = Readonly<{
+  key: string;
+  names: Readonly<Record<string, string>>;
+  kind: string;
+  sort: number;
+  countries: readonly string[];
+  on: boolean;
+}>;
+
+/** Adds a topic or changes the one of this key (`admin_help_topic_set`); a topic is never deleted. */
+export async function setHelpTopic(input: HelpTopicInput): Promise<void> {
+  const door = "admin_help_topic_set";
+  const { data, error } = await rpc(door, {
+    p_key: input.key,
+    p_names: input.names,
+    p_kind: input.kind,
+    p_sort: input.sort,
+    p_countries: [...input.countries],
+    p_on: input.on,
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+/** An answer's place, once for all its languages: `buttons` holds words by language, or none. */
+export type AnswerPlaceInput = Readonly<{
+  key: string;
+  topic: string | null;
+  sort: number;
+  step: string | null;
+  buttons: Readonly<Record<string, string>>;
+  countries: readonly string[];
+}>;
+
+export async function placeDeskAnswer(input: AnswerPlaceInput): Promise<void> {
+  const door = "admin_desk_answer_place";
+  const { data, error } = await rpc(door, {
+    p_key: input.key,
+    p_topic: input.topic,
+    p_sort: input.sort,
+    p_step: input.step,
+    p_buttons: input.buttons,
+    p_countries: [...input.countries],
+  });
   if (error) throw readFailed(error);
   done(data, door);
 }

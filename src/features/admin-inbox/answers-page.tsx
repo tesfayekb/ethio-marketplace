@@ -1,7 +1,12 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { Link } from "@tanstack/react-router";
+import { useState, type ReactNode } from "react";
 
+import { BAND_SEGMENT_CURRENT } from "@/components/shell/band-row";
 import { noteFailure } from "@/components/shell/failure-reason";
+import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
+import { useOpenMarkets } from "@/components/shell/location-data";
+import { useTableFilters } from "@/components/shell/table-filters";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -20,22 +25,31 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
-import { useI18n } from "@/i18n";
+import { BASE_LANGUAGE, useI18n } from "@/i18n";
 import { useLanguageName } from "@/i18n/language-name";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatNumber } from "@/lib/format";
+import type { AnswersSearch } from "@/lib/inbox-search";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
+import { cn } from "@/lib/utils";
 import { Plus } from "lucide-react";
 
 import { AnswerDelete, AnswerEditor, type AnswerAsk, type AnswerInput } from "./answer-editor";
+import { AnswerPlaceEditor } from "./answer-place-editor";
 import { InboxFrame } from "./inbox-frame";
 import { ANSWER_REFUSALS, inboxRefusal } from "./inbox-refusals";
 import {
   ANSWERS_KEY,
+  HELP_TOPICS_KEY,
   deleteDeskAnswer,
   fetchDeskAnswers,
+  fetchHelpTopics,
+  placeDeskAnswer,
   setDeskAnswer,
+  topicName,
   type DeskAnswer,
 } from "./inbox-service";
+import { MarketNames } from "./market-names";
+import { TopicsTable, type TopicAsk } from "./topics-table";
 
 /** The columns that always show: the row's name and what it is. */
 const LOCKED = ["question", "language"];
@@ -45,13 +59,61 @@ const LOCKED = ["question", "language"];
  * which the AI assistant may also give. One row for each question in each language; add a
  * question (in English first), add a language, change, switch off, delete. Deleting removes every
  * language of the question.
+ *
+ * lovable-lx6 (item 4) — TWO VIEWS KEPT IN THE ADDRESS: Answers (at first) and Topics (`?view=`).
+ * Answers gains each answer's place on the Help page (its topic or "Staff only, not on the Help
+ * page", its order and its markets), a filter by topic (`?topic=`) and "Change placement", which
+ * sets the place once for all the languages of a question. Topics is topics-table.tsx.
  */
-export function AnswersPage() {
+export function AnswersPage({
+  search,
+  onSearch,
+}: {
+  search: AnswersSearch;
+  onSearch: (next: AnswersSearch) => void;
+}) {
   const permissions = useMayCall();
   const mayRead = !permissions.loading && permissions.mayCall({ door: "admin_desk_answers" });
   const [ask, setAsk] = useState<AnswerAsk | null>(null);
-  const { t } = useI18n();
+  const [topicAsk, setTopicAsk] = useState<TopicAsk | null>(null);
+  const { t, publicLanguages } = useI18n();
   const maySet = mayRead && permissions.mayCall({ door: "admin_desk_answer_set" });
+  const maySetTopic = mayRead && permissions.mayCall({ door: "admin_help_topic_set" });
+  const topicsView = search.view === "topics";
+  const { markets } = useOpenMarkets();
+  const marketCodes = markets.map((market) => market.code);
+  const views = (
+    <nav
+      aria-label={t("admin.section.inboxAnswers.title")}
+      data-testid="inbox-answers-views"
+      className="min-w-0"
+    >
+      <ul className="flex min-w-0 flex-nowrap gap-2 overflow-x-auto">
+        {(["answers", "topics"] as const).map((one) => (
+          <li key={one} className="shrink-0">
+            <Link
+              to="/admin/inbox/answers"
+              search={one === "topics" ? { view: "topics" } : {}}
+              data-testid={`inbox-answers-view-${one}`}
+              aria-current={topicsView === (one === "topics") ? "page" : undefined}
+              className={cn(
+                "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium",
+                topicsView === (one === "topics")
+                  ? BAND_SEGMENT_CURRENT
+                  : "text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              {t(
+                one === "topics"
+                  ? "admin.inbox.answers.view.topics"
+                  : "admin.inbox.answers.view.answers",
+              )}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
   return (
     <div data-testid="admin-section-inboxAnswers" className="min-w-0 space-y-4">
       <InboxFrame
@@ -61,7 +123,17 @@ export function AnswersPage() {
         permissionsError={permissions.error}
         header={
           <TableActions testid="inboxAnswers-header" title={t("admin.section.inboxAnswers.title")}>
-            {maySet ? (
+            {topicsView ? (
+              maySetTopic ? (
+                <TableActionButton
+                  data-testid="inbox-topics-new"
+                  icon={<Plus />}
+                  label={t("admin.inbox.topics.new")}
+                  variant="default"
+                  onClick={() => setTopicAsk({ topic: null })}
+                />
+              ) : null
+            ) : maySet ? (
               <TableActionButton
                 data-testid="inbox-answers-new"
                 icon={<Plus />}
@@ -73,7 +145,28 @@ export function AnswersPage() {
           </TableActions>
         }
       >
-        {(guard) => <AnswersBody guard={guard} ask={ask} setAsk={setAsk} />}
+        {(guard) =>
+          topicsView ? (
+            <TopicsTable
+              guard={guard}
+              ask={topicAsk}
+              setAsk={setTopicAsk}
+              scope={views}
+              languages={publicLanguages.map((row) => row.code)}
+              markets={marketCodes}
+            />
+          ) : (
+            <AnswersBody
+              guard={guard}
+              ask={ask}
+              setAsk={setAsk}
+              scope={views}
+              search={search}
+              onSearch={onSearch}
+              markets={marketCodes}
+            />
+          )
+        }
       </InboxFrame>
     </div>
   );
@@ -83,10 +176,20 @@ function AnswersBody({
   guard,
   ask,
   setAsk,
+  scope,
+  search,
+  onSearch,
+  markets,
 }: {
   guard: GuardFn;
   ask: AnswerAsk | null;
   setAsk: (next: AnswerAsk | null) => void;
+  /** The page's view choice, the toolbar's first place. */
+  scope: ReactNode;
+  search: AnswersSearch;
+  onSearch: (next: AnswersSearch) => void;
+  /** The site's markets, by code, for the placement editor. */
+  markets: readonly string[];
 }) {
   const { t, language, publicLanguages } = useI18n();
   const languageName = useLanguageName();
@@ -94,13 +197,60 @@ function AnswersBody({
   const { mayCall } = useMayCall();
   const maySet = mayCall({ door: "admin_desk_answer_set" });
   const mayDelete = mayCall({ door: "admin_desk_answer_delete" });
+  const mayPlace = mayCall({ door: "admin_desk_answer_place" });
   const query = useQuery({ queryKey: ANSWERS_KEY, queryFn: fetchDeskAnswers, retry: false });
+  // The topics name each answer's place and feed the filter; their failed read leaves the keys.
+  const topicsQuery = useQuery({
+    queryKey: HELP_TOPICS_KEY,
+    queryFn: fetchHelpTopics,
+    retry: false,
+  });
+  const topics = topicsQuery.data ?? [];
+  const topicLabel = (key: string) => {
+    const known = topics.find((one) => one.key === key);
+    return known === undefined ? key : topicName(known, language, BASE_LANGUAGE);
+  };
   const [removing, setRemoving] = useState<DeskAnswer | null>(null);
+  /** The key whose place is being changed, once for all its languages. */
+  const [placing, setPlacing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const answers = query.data ?? [];
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage("inbox-answers");
+  // A topic the address names and the read does not hold is no filter.
+  const topic =
+    search.topic !== undefined && topics.some((one) => one.key === search.topic)
+      ? search.topic
+      : null;
+  const { filters } = useTableFilters(
+    "inbox-answers",
+    topics.length === 0
+      ? []
+      : [
+          {
+            kind: "select" as const,
+            id: "inbox-answers-topic",
+            chipKey: "topic",
+            name: t("admin.inbox.answers.filter.topic"),
+            choices: { fixed: true as const },
+            kept: false,
+            options: topics.map((one) => ({
+              value: one.key,
+              label: topicName(one, language, BASE_LANGUAGE),
+            })),
+            allLabel: t("admin.inbox.answers.filter.allTopics"),
+            addressValue: topic === null ? [] : [topic],
+            onAddress: (next: string[]) => {
+              const { topic: _old, ...rest } = search;
+              const [chosen] = next;
+              onSearch(chosen === undefined ? rest : { ...rest, topic: chosen });
+              setPage(0);
+            },
+          },
+        ],
+  );
+  const shown = topic === null ? answers : answers.filter((row) => row.topic === topic);
 
   /** Runs one write; a refusal stands in the open dialog, and a row that is gone reads the list again. */
   const run = async (write: () => Promise<void>, close: () => void) => {
@@ -161,6 +311,18 @@ function AnswersBody({
               () => undefined,
             ),
         },
+        ...(mayPlace
+          ? [
+              {
+                key: "place",
+                label: t("admin.inbox.answers.placement"),
+                onSelect: () => {
+                  setProblem(null);
+                  setPlacing(row.key);
+                },
+              },
+            ]
+          : []),
         ...(others.length === 0
           ? []
           : [
@@ -202,6 +364,32 @@ function AnswersBody({
       cell: (row) => <CutText text={row.answer} />,
     },
     {
+      key: "topic",
+      header: t("admin.inbox.answers.col.topic"),
+      priority: "secondary",
+      size: "name",
+      cell: (row) =>
+        row.topic === null ? (
+          t("admin.inbox.answers.placement.staffOnly")
+        ) : (
+          <CutText text={topicLabel(row.topic)} />
+        ),
+    },
+    {
+      key: "order",
+      header: t("admin.inbox.answers.col.order"),
+      priority: "detail",
+      size: "short",
+      cell: (row) => <span className="tabular-nums">{formatNumber(row.sort, language)}</span>,
+    },
+    {
+      key: "markets",
+      header: t("admin.inbox.answers.col.markets"),
+      priority: "detail",
+      size: "name",
+      cell: (row) => <MarketNames codes={row.countries} />,
+    },
+    {
       key: "on",
       header: t("admin.inbox.answers.col.on"),
       priority: "primary",
@@ -233,7 +421,7 @@ function AnswersBody({
         caption={t("admin.section.inboxAnswers.title")}
         columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{ prefix: "admin.inbox.answers", next: { section: "inbox" } }}
-        rows={answers}
+        rows={shown}
         page={page}
         pageSize={pageSize}
         pagination={
@@ -241,7 +429,7 @@ function AnswersBody({
             testid="inbox-answers-pagination"
             offset={page * pageSize}
             pageSize={pageSize}
-            total={answers.length}
+            total={shown.length}
             onPrevious={() => setPage((value) => Math.max(0, value - 1))}
             onNext={() => setPage((value) => value + 1)}
             onPage={setPage}
@@ -265,6 +453,17 @@ function AnswersBody({
         toolbar={
           <TableToolbar
             testid="inbox-answers-toolbar"
+            scope={scope}
+            filters={
+              filters.length === 0 ? undefined : (
+                <FiltersButton testid="inbox-answers-filters" filters={filters} />
+              )
+            }
+            chips={
+              filters.length === 0 ? undefined : (
+                <FilterChips testid="inbox-answers-chips" filters={filters} />
+              )
+            }
             columns={
               <ColumnsButton
                 testid="inbox-answers-columns"
@@ -301,10 +500,10 @@ function AnswersBody({
           />
         )}
       />
-      {ask === null ? (
+      {ask === null && placing === null ? (
         // A switch's refusal has no dialog to stand in: it is said above the table's end.
         <ActionMessage testid="inbox-answers-problem" tone="error" text={problem} />
-      ) : (
+      ) : ask === null ? null : (
         <AnswerEditor
           ask={ask}
           taken={answers.map((row) => row.key)}
@@ -312,6 +511,23 @@ function AnswersBody({
           refusal={problem}
           onCancel={() => setAsk(null)}
           onSave={save}
+        />
+      )}
+      {placing === null ? null : (
+        <AnswerPlaceEditor
+          key={placing}
+          answers={answers.filter((row) => row.key === placing)}
+          topics={topics}
+          markets={markets}
+          busy={busy}
+          refusal={problem}
+          onCancel={() => setPlacing(null)}
+          onSave={(input) =>
+            void run(
+              () => placeDeskAnswer(input),
+              () => setPlacing(null),
+            )
+          }
         />
       )}
       {removing === null ? null : (

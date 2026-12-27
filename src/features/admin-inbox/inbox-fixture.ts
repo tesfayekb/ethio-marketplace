@@ -303,6 +303,11 @@ export function deskAnswer(over: Row = {}): Row {
     on: true,
     approved_by_name: "Scratch staff",
     approved_at: AT,
+    topic: null,
+    sort: 0,
+    step: null,
+    button: null,
+    countries: [],
     ...over,
   };
 }
