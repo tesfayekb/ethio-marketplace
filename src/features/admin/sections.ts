@@ -317,6 +317,15 @@ export const ADMIN_SECTIONS = [
     group: "categories",
   },
   {
+    // Stage 5 (L5B2) — the rules the site's search reads words by, gated by their reader door.
+    id: "search",
+    path: "/admin/search",
+    door: "admin_search_rules",
+    titleKey: "admin.section.search.title",
+    bodyKey: "admin.section.search.body",
+    group: "categories",
+  },
+  {
     id: "locations",
     path: "/admin/places",
     door: "admin_list_locations",

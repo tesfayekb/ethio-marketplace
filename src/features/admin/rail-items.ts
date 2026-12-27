@@ -31,6 +31,7 @@ import {
   Plug,
   Sparkles,
   Store,
+  TextSearch,
   ScrollText,
   Scale,
   Server,
@@ -76,6 +77,8 @@ const SECTION_ICONS: Record<AdminSectionId, LucideIcon> = {
   categories: FolderTree,
   attributes: SlidersHorizontal,
   images: Image,
+  // Stage 5 (L5B2) — the search's rules: words under a lens.
+  search: TextSearch,
   translations: Languages,
   legal: Scale,
   screening: ClipboardCheck,

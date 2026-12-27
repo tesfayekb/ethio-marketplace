@@ -71,7 +71,7 @@ it("AMR-1 the menu follows the flow of the work: Notifications first, ten groups
       "/admin/ai",
     ],
     ["/admin/users", "/admin/roles"],
-    ["/admin/categories", "/admin/attributes", "/admin/images"],
+    ["/admin/categories", "/admin/attributes", "/admin/images", "/admin/search"],
     ["/admin/places", "/admin/countries"],
     ["/admin/monetisation"],
     ["/admin/translations", "/admin/legal"],

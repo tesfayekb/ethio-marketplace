@@ -1,6 +1,6 @@
 import type { FileRoutesByPath } from "@tanstack/react-router";
 
-import { ADMIN_SECTIONS, sectionById, type AdminSectionId } from "./sections";
+import { sectionById, type AdminSectionId } from "./sections";
 
 /**
  * P-1c (D313) — WHERE A GUIDE'S "WHAT TO DO NEXT" LEADS.
@@ -30,7 +30,7 @@ export type GuideRoute = Exclude<
 
 export type GuideNext =
   | {
-      readonly section: AdminSectionId | "search";
+      readonly section: AdminSectionId;
       /** The frame to land on inside that section's page (its anchor id). */
       readonly block?: string;
     }
@@ -61,15 +61,8 @@ export function resolveGuideNext(
   mayOpenSection: ((section: AdminSectionId) => boolean) | null,
 ): ResolvedGuideNext {
   if ("to" in next) return { to: next.to, hash: next.hash, allowed: true };
-  // Search's blocks land before its registered page; never link to an absent page.
-  const section =
-    next.section === "search"
-      ? ADMIN_SECTIONS.find((entry) => entry.id === next.section)
-      : sectionById(next.section);
-  if (section === undefined) {
-    return { to: LANDING, hash: undefined, allowed: false };
-  }
-  if (mayOpenSection === null || !mayOpenSection(section.id)) {
+  const section = sectionById(next.section);
+  if (mayOpenSection === null || !mayOpenSection(next.section)) {
     return { to: LANDING, hash: undefined, allowed: false };
   }
   return { to: section.path, hash: next.block, allowed: true };

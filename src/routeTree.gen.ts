@@ -52,6 +52,7 @@ import { Route as AdminRolesRouteImport } from './routes/admin.roles'
 import { Route as AdminSafetyRouteImport } from './routes/admin.safety'
 import { Route as AdminSafetyStopRouteImport } from './routes/admin.safety-stop'
 import { Route as AdminScreeningRouteImport } from './routes/admin.screening'
+import { Route as AdminSearchRouteImport } from './routes/admin.search'
 import { Route as AdminTranslationsRouteImport } from './routes/admin.translations'
 import { Route as AdminUsersRouteImport } from './routes/admin.users'
 import { Route as ApiErrorReportsRouteImport } from './routes/api/error-reports'
@@ -358,6 +359,11 @@ const AdminSafetyStopRoute = AdminSafetyStopRouteImport.update({
 const AdminScreeningRoute = AdminScreeningRouteImport.update({
   id: '/screening',
   path: '/screening',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminSearchRoute = AdminSearchRouteImport.update({
+  id: '/search',
+  path: '/search',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminTranslationsRoute = AdminTranslationsRouteImport.update({
@@ -873,6 +879,7 @@ export interface FileRoutesByFullPath {
   '/admin/safety': typeof AdminSafetyRoute
   '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
+  '/admin/search': typeof AdminSearchRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
@@ -1009,6 +1016,7 @@ export interface FileRoutesByTo {
   '/admin/safety': typeof AdminSafetyRoute
   '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
+  '/admin/search': typeof AdminSearchRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
@@ -1147,6 +1155,7 @@ export interface FileRoutesById {
   '/admin/safety': typeof AdminSafetyRoute
   '/admin/safety-stop': typeof AdminSafetyStopRoute
   '/admin/screening': typeof AdminScreeningRoute
+  '/admin/search': typeof AdminSearchRoute
   '/admin/translations': typeof AdminTranslationsRoute
   '/admin/users': typeof AdminUsersRoute
   '/api/error-reports': typeof ApiErrorReportsRoute
@@ -1286,6 +1295,7 @@ export interface FileRouteTypes {
     | '/admin/safety'
     | '/admin/safety-stop'
     | '/admin/screening'
+    | '/admin/search'
     | '/admin/translations'
     | '/admin/users'
     | '/api/error-reports'
@@ -1422,6 +1432,7 @@ export interface FileRouteTypes {
     | '/admin/safety'
     | '/admin/safety-stop'
     | '/admin/screening'
+    | '/admin/search'
     | '/admin/translations'
     | '/admin/users'
     | '/api/error-reports'
@@ -1559,6 +1570,7 @@ export interface FileRouteTypes {
     | '/admin/safety'
     | '/admin/safety-stop'
     | '/admin/screening'
+    | '/admin/search'
     | '/admin/translations'
     | '/admin/users'
     | '/api/error-reports'
@@ -2040,6 +2052,13 @@ declare module '@tanstack/react-router' {
       path: '/screening'
       fullPath: '/admin/screening'
       preLoaderRoute: typeof AdminScreeningRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/search': {
+      id: '/admin/search'
+      path: '/search'
+      fullPath: '/admin/search'
+      preLoaderRoute: typeof AdminSearchRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/translations': {
@@ -2711,6 +2730,7 @@ interface AdminRouteChildren {
   AdminSafetyRoute: typeof AdminSafetyRoute
   AdminSafetyStopRoute: typeof AdminSafetyStopRoute
   AdminScreeningRoute: typeof AdminScreeningRoute
+  AdminSearchRoute: typeof AdminSearchRoute
   AdminTranslationsRoute: typeof AdminTranslationsRoute
   AdminUsersRoute: typeof AdminUsersRoute
   AdminIndexRoute: typeof AdminIndexRoute
@@ -2760,6 +2780,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminSafetyRoute: AdminSafetyRoute,
   AdminSafetyStopRoute: AdminSafetyStopRoute,
   AdminScreeningRoute: AdminScreeningRoute,
+  AdminSearchRoute: AdminSearchRoute,
   AdminTranslationsRoute: AdminTranslationsRoute,
   AdminUsersRoute: AdminUsersRoute,
   AdminIndexRoute: AdminIndexRoute,
