@@ -626,6 +626,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/admin-tables.test.ts"), "utf8")).toContain(
       "admin-guides-allowlist.txt",
     );
+    // desk-writer.test.ts CF-DWR-1…4 (cursor-stage3-x4, contract 10) is discovered by test:unit's
+    // scripts/**/*.test.ts; its censuses are desk-writer.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/desk-writer.test.ts"), "utf8")).toContain(
+      "CF-DWR-4",
+    );
     // locale-imports.test.ts CF-LOC-1 CFLI-1…4 (turn P-1c (d), roadmap line 7's fold) is discovered
     // by test:unit's scripts/**/*.test.ts; its census is locale-imports.ts.
     expect(

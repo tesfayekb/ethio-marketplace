@@ -1,0 +1,91 @@
+import { describe, expect, it } from "vitest";
+
+import { shippedCatalogues } from "../../src/i18n/compiled-catalog";
+import { GUIDE_PAGES_ALLOWED } from "../../src/server/desk/writer-sources";
+import {
+  barFindings,
+  bodiesOf,
+  doorsOf,
+  guideFindings,
+  memberReaders,
+  sourceFiles,
+  sourceFindings,
+  WRITER_FILE,
+} from "./desk-writer";
+import { TREE_SCAN_MS } from "./kit";
+
+/** Cursor stage 3 x4 (contract 10) — the desk writer's guards, each with its planted bypass. */
+const root = process.cwd();
+
+describe("CF-DWR — the desk writer's guards", () => {
+  it(
+    "CF-DWR-1 the two page lists cover every page of the Guide and no refused page reaches a source; a planted admin key and a page on neither list are found",
+    async () => {
+      const { en } = await shippedCatalogues();
+      expect(guideFindings(en)).toEqual([]);
+      const planted = { "admin.x.guide.what": "Staff only.", "brandNew.guide.what": "New." };
+      expect(guideFindings(planted)).toEqual(["brandNew: on neither list"]);
+      expect(guideFindings(planted, [...GUIDE_PAGES_ALLOWED, "admin"], [])).toEqual([
+        "admin: allowed",
+        "brandNew: on neither list",
+      ]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-DWR-2 no function a member or a visitor may execute reads the drafts, the notes or the proposals; a planted one is found through what it calls",
+    () => {
+      const doors = doorsOf(root);
+      expect(doors.length).toBeGreaterThan(200);
+      expect(memberReaders(doors, bodiesOf(root))).toEqual([]);
+      const bodies = new Map([
+        ["my_planted", { body: "SELECT public.helper_planted();" }],
+        ["helper_planted", { body: "SELECT body FROM public.desk_drafts;" }],
+        ["staff_planted", { body: "SELECT body FROM public.desk_notes;" }],
+      ]);
+      expect(
+        memberReaders(
+          [
+            { name: "my_planted", class: "owner", roles: ["authenticated"] },
+            { name: "staff_planted", class: "staff-reader", roles: ["authenticated"] },
+          ],
+          bodies,
+        ),
+      ).toEqual(["my_planted > helper_planted"]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-DWR-3 the bar's three numbers stand in its one function and no other function over the drafts holds one; a planted second reader is found",
+    () => {
+      const bodies = bodiesOf(root);
+      expect(barFindings(bodies)).toEqual([]);
+      const planted = new Map(bodies);
+      planted.set("second_bar", {
+        body: "SELECT count(*) >= 200 FROM public.desk_drafts WHERE mark IS NOT NULL;",
+      });
+      expect(barFindings(planted)).toEqual(["second_bar: holds 200"]);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-DWR-4 the writer's calls are made by the writer alone, with the sources writerSources built; a planted second caller and a hand-made list are found",
+    () => {
+      const files = sourceFiles(root);
+      expect(files.has(WRITER_FILE)).toBe(true);
+      expect(sourceFindings(files)).toEqual([]);
+      const planted = new Map([
+        ["src/server/planted.ts", 'await aiCall("desk_write", { sources: mine }, o);'],
+        [WRITER_FILE, 'const mine = []; await aiCall("desk_write", { sources: mine }, o);'],
+      ]);
+      expect(sourceFindings(planted)).toEqual([
+        "src/server/planted.ts: calls desk_write",
+        `${WRITER_FILE}: desk_write's sources are not writerSources'`,
+      ]);
+    },
+    TREE_SCAN_MS,
+  );
+});
