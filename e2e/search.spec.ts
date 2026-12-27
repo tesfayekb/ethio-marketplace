@@ -171,6 +171,8 @@ test.describe("SEARCH ROUTE", () => {
   async function typeWords(page: Page, words: string) {
     const phone = (page.viewportSize()?.width ?? 0) < 768;
     if (phone && !(await boxOf(page).isVisible())) await page.getByTestId("search-toggle").click();
+    // Emptied first: words the box already holds are no typing.
+    await boxOf(page).fill("");
     await boxOf(page).fill(words);
   }
   /** The form of the header's box on this screen. */
@@ -322,7 +324,7 @@ test.describe("SEARCH ROUTE", () => {
     await expect(matches().getByTestId("search-match-ad")).toContainText(wanted);
     expect(addressOf(page).searchParams.has("q")).toBe(false);
 
-    // Escape puts the list away and keeps the words (on a phone it closes the row)
+    // Escape puts the list away (on a phone it closes the row)
     await boxOf(page).press("Escape");
     await expect(page.getByTestId("search-matches")).toHaveCount(0);
 
@@ -332,6 +334,8 @@ test.describe("SEARCH ROUTE", () => {
     await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
     await expect(page.getByTestId("search-matches")).toHaveCount(0);
     await expect.poll(() => shown(page)).toEqual([id]);
+    // the category was opened without the words, so the box holds none
+    if ((page.viewportSize()?.width ?? 0) >= 768) await expect(boxOf(page)).toHaveValue("");
 
     // an ad row opens the ad
     await typeWords(page, wanted);

@@ -43,7 +43,6 @@ import { UnseenNoticesRead } from "@/features/notices/use-unseen-notices";
 /** Sage §1 (turn SAGE-S1) — the top bar's controls take the one control look (menu-row.ts,
  *  shared with the dialog's close button since turn S6-1). */
 const ICON_BUTTON = `inline-flex w-11 md:pointer-fine:w-9 shrink-0 items-center justify-center ${CONTROL_LOOK}`;
-/** L5B3 — the live matches under the box: loaded when a person first types, never with the page. */
 /** L5B3 — the matches under the box are fetched at the first typed character, once per visit. */
 const MATCHES = loadOnce(() => import("@/components/shell/search-matches"));
 
@@ -88,6 +87,8 @@ function useWordsBox(onPicked?: () => void) {
         typed={words}
         onPick={() => {
           setMatching(false);
+          // The box holds the words of the list on the screen: a picked page answers for its own.
+          setWords(held);
           onPicked?.();
         }}
       />
@@ -147,13 +148,16 @@ function WordsField({
   );
 }
 
-/** L5B3 — the box's own button: it sends the words, as Enter does. */
+/**
+ * L5B3 — the box's own button: it sends the words, as Enter does. It names no type, which in a form is
+ * a submit button by HTML's own default: this form stands on every page, and a page's one form is
+ * found by the submit button that says so (e2e/helpers/ui.ts, authFields).
+ */
 function SearchButton({ className }: { className: string }) {
   const { t } = useI18n();
   return (
     <Button
       bare
-      type="submit"
       aria-label={t("shell.searchButton")}
       data-testid="search-submit"
       className={cn(

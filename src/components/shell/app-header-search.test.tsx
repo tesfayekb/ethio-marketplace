@@ -152,10 +152,12 @@ describe("the search box shows matches while typing, and has a button (L5B3, DEC
     render(<Harness />);
     const wide = within(screen.getByTestId("search-inline")).getByTestId("search-submit");
     expect(wide).toHaveAccessibleName(en["shell.searchButton"]);
-    expect(wide).toHaveAttribute("type", "submit");
+    // a submit button by the form's own default, before the page's code has arrived too
+    expect(wide).toHaveProperty("type", "submit");
+    expect(wide).not.toHaveAttribute("type");
     fireEvent.click(screen.getByTestId("search-toggle"));
     const row = within(screen.getByTestId("search-row")).getByTestId("search-submit");
-    expect(row).toHaveAttribute("type", "submit");
+    expect(row).toHaveProperty("type", "submit");
     expect(row).toHaveAccessibleName(en["shell.searchButton"]);
   });
 
