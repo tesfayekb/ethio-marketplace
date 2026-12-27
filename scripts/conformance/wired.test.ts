@@ -546,8 +546,13 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     // DOORS-18 (cursor-bundle-2, DEC-423): the list rule's guard — `filter-off-helper`, judged by
     // check-doors.ts in both modes (the arguments' names come from the static declaration and from the
     // live definition), so a country or category argument is read through door_filter_countries /
-    // door_filter_categories or stands on a line of scripts/doors/check-doors-allowlist.txt.
+    // door_filter_categories or stands on a line of a file of scripts/doors/allowances/ (INC-1754,
+    // DOORS-29: one list over the folder).
     expect(doorsTests).toContain("DOORS-18");
+    expect(doorsTests).toContain("DOORS-29");
+    expect(readFileSync(join(ROOT, "scripts/doors/check-doors.ts"), "utf8")).toContain(
+      '"doors", "allowances"',
+    );
     expect(readFileSync(join(ROOT, "scripts/doors/judge.ts"), "utf8")).toContain(
       '"filter-off-helper"',
     );
@@ -626,6 +631,16 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/admin-tables.test.ts"), "utf8")).toContain(
       "admin-guides-allowlist.txt",
     );
+    // desk-writer.test.ts CF-DWR-1…4 (cursor-stage3-x4, contract 10) is discovered by test:unit's
+    // scripts/**/*.test.ts; its censuses are desk-writer.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/desk-writer.test.ts"), "utf8")).toContain(
+      "CF-DWR-4",
+    );
+    // address-requests.test.ts CF-ADDR-1…3 (cursor-stage3-x4, INC-1768) is discovered by test:unit's
+    // scripts/**/*.test.ts; its census is address-requests.ts.
+    expect(
+      readFileSync(join(ROOT, "scripts/conformance/address-requests.test.ts"), "utf8"),
+    ).toContain("CF-ADDR-3");
     // locale-imports.test.ts CF-LOC-1 CFLI-1…4 (turn P-1c (d), roadmap line 7's fold) is discovered
     // by test:unit's scripts/**/*.test.ts; its census is locale-imports.ts.
     expect(

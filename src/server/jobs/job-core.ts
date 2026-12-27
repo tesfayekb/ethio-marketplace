@@ -25,8 +25,8 @@ export const LEASE_SECONDS = 120;
 
 export type Admin = Awaited<ReturnType<RouteContext["service"]>>;
 
-/** Whether a run has time left to claim work whose model call is this task's. */
-export type MayClaim = (task: TaskId) => boolean;
+/** Whether a run has time left to claim work whose model calls are these tasks', one after another. */
+export type MayClaim = (...tasks: TaskId[]) => boolean;
 
 /** What a job's work is handed: the service client, its line writer, the clock and the figures. */
 export type JobRun = {

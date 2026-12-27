@@ -1499,8 +1499,9 @@ ceilingFor(Local)?(<size>); was <old>.`), agreeing with the js lines, above the 
   `user-facing-manifest.txt`), and so does the crawl's page table, `e2e/helpers/crawl-pages.ts`.
   A conformance allowlist keeps DEC-396's rule, removed lines only (a changed or added line only
   through the records list, DEC-515 (c)), and
-  `scripts/doors/check-doors-allowlist.txt` takes the same rule: a Lovable caller retires its
-  door's `grant-without-caller` line, which goes stale the moment the caller exists (INC-1403).
+  each file of `scripts/doors/allowances/` takes the same rule: a Lovable caller retires its
+  door's `grant-without-caller` line, which goes stale the moment the caller exists (INC-1403,
+  INC-1754).
   Everything else under `scripts/` stays refused (this script and `scripts/ci/**`,
   `scripts/brief/**`, the door manifest, the migration tools), and so does every other e2e
   helper. CF-LVB-25 pins it; CF-LVB-12 keeps the refusals that stand.
@@ -1587,7 +1588,7 @@ sha256 <64 hex>` and the head's content of the path hashes to the list's line fo
   turn that must change an allowance line (INC-1474's count line is the first) cannot under DEC-396,
   which passes removed lines only. The main loop's allowlist branch now asks the same list about an
   allowlist (`is_allowlist`: a `scripts/conformance/<name>-allowlist.txt` directly under that folder, and
-  `scripts/doors/check-doors-allowlist.txt`) whose `exception_refusal` gave a reason. When the path's
+  a file of `scripts/doors/allowances/`) whose `exception_refusal` gave a reason. When the path's
   head content hashes to the list's one line for it (`records_admits`, the reading above, unchanged:
   the body line is the same `RECORDS_LINE`, and the list names an allowlist as it names a ledger
   path), the reason is dropped, so a changed line, an added line and a new allowlist file the list

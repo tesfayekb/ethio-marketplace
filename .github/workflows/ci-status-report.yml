@@ -94,13 +94,30 @@ jobs:
             // Keep a copy outside the worktree so the push step can REGENERATE
             // the file after every fetch/reset (see below).
             fs.writeFileSync('/tmp/ci-status.md', lines.join('\n'));
-            // CF-JOBTIME-1 (cursor-stage3-x2): a green dev run's job times, in seconds.
-            if (run.head_branch === 'dev' && run.conclusion === 'success') {
-              const seconds = {};
-              for (const j of jobs.filter((one) => one.conclusion === 'success')) {
-                seconds[j.name] = Math.round((Date.parse(j.completed_at) - Date.parse(j.started_at)) / 1000);
+            // CF-JOBTIME-1 (INC-1769): dev's last five completed runs' job times, in seconds.
+            if (run.head_branch === 'dev') {
+              try {
+                const listed = await github.rest.actions.listWorkflowRuns({
+                  owner: context.repo.owner, repo: context.repo.repo, workflow_id: run.workflow_id,
+                  branch: 'dev', status: 'completed', per_page: 20,
+                });
+                const runs = [];
+                for (const one of listed.data.workflow_runs) {
+                  if (runs.length === 5) break;
+                  const its = one.id === run.id ? jobs : await github.paginate(
+                    github.rest.actions.listJobsForWorkflowRun,
+                    { owner: context.repo.owner, repo: context.repo.repo, run_id: one.id, per_page: 100 },
+                  );
+                  const seconds = {};
+                  for (const j of its.filter((j) => j.conclusion === 'success' || j.conclusion === 'failure')) {
+                    seconds[j.name] = Math.round((Date.parse(j.completed_at) - Date.parse(j.started_at)) / 1000);
+                  }
+                  if (seconds['Component tests'] !== undefined) runs.push({ run: one.id, seconds });
+                }
+                fs.writeFileSync('/tmp/job-times.json', JSON.stringify({ runs }, null, 2) + '\n');
+              } catch (error) {
+                core.warning(`job times not written: ${error.message}`);
               }
-              fs.writeFileSync('/tmp/job-times.json', JSON.stringify({ run: run.id, seconds }, null, 2) + '\n');
             }
 
             // ---------------------------------------------------------------

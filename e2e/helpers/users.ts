@@ -1,4 +1,4 @@
-import { randomBytes } from "node:crypto";
+import { randomBytes, randomInt } from "node:crypto";
 
 import { appendFileSync, mkdirSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -458,7 +458,7 @@ function permissionOf(row: unknown): { id: string; key: string } | null {
 }
 
 function scratchLetters(): string {
-  return Array.from(randomBytes(8), (byte) => String.fromCharCode(97 + (byte % 26))).join("");
+  return Array.from({ length: 8 }, () => String.fromCharCode(randomInt(97, 123))).join("");
 }
 
 /**

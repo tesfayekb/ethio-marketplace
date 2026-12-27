@@ -59,6 +59,65 @@ replaced by `[link]`. It never writes text of its own. The minute job
 (`src/server/jobs/case-minute.ts`) runs it on the feature `desk_assistant`, which has its own switch,
 deadline and day budget.
 
+## The Help answer writer (cursor-stage3-x4, DEC-738)
+
+The order for a person's help request is: an approved answer, then the writer, then a person. The
+writer (`src/server/desk/writer.ts`) drafts only for a signed-in person's `help` request that was
+sorted, that no approved answer met, that holds one letter of the person alone, and that was opened
+after the market's level last left `off`. A letter in a language the site does not have goes to a
+person with no model call. Every model call names the request's market, and the feature
+`desk_assistant` must be on for it. Staff may also ask trial questions of their own
+(`admin_desk_trials_add`), which the writer answers in the same way and sends to nobody.
+
+The minute job (`src/server/jobs/case-minute.ts`) runs the writer as its last step, after the
+assistant and the reply mails: at most two letters or trials a minute, letters first, and only as
+many as both of their calls fit in what is left of the run's lease.
+
+**What the writer is given** (`writerSources`, `writer-sources.ts`, the only builder of its sources):
+the person's letter and, as numbered sources, in this order:
+
+1. facts of the person's own ads (`desk_writer_facts`: at most ten, the newest first, within 60 days:
+   title, state, end day, and the reasons the seller's own page shows);
+2. the staff's notes and the approved answers for the person's market or every market;
+3. the Guide of the public and member pages, one item for each page;
+4. the legal documents in force (terms, privacy, publishing), the general one and the market's own.
+
+**What it is never given:** another person's anything, a score, a moderator, a report or reporter, a
+phone number or address of an ad, an admin or staff page's Guide, a request's internal notes, or the
+letters of other requests. Every link in the words is replaced by `[link]`. An account that is paused, suspended
+or closed gets no facts and its request goes to a person.
+
+**What an answer must pass** before it is kept: it names the sources it used; every number, e-mail
+address and phone number in it stands in those sources; it holds no link and no masked mark; and a
+second call (`desk_write_check`) finds it supported and not harmful. Otherwise the request goes to a
+person with the reason (`cannot`, `unsupported`, `harm`, `unusable`, `language`). A failed call is
+tried up to three times, then left.
+
+**The level** is set for every market, and a market may have its own (`admin_desk_writer_set`,
+`support:answers`, second sign-in, audited):
+
+- `off` (as shipped): the writer does nothing.
+- `draft`: staff see the draft on the request (`admin_case` answers `draft`) and send, edit or
+  ignore it. The person never sees a draft.
+- `alone`: a ready draft is sent at once, as the assistant's letter.
+
+**The bar** for `alone` (`desk_writer_bar`, DEC-497 (6)): 200 drafts or trials marked by staff, 97 in
+100 of them right, 14 days from the first mark to the last, and none harmful, all over the reviews of
+the task versions and model now in use. Its numbers are in that one function and no dial moves them.
+A new task version or model runs `alone` as `draft` until the bar is met again. A `harmful` mark, or a
+share under 97 in 100 over the last 200 marks, sets every `alone` back to `draft` at once. Staff mark
+with `admin_desk_draft_mark` under `support:work`; one mark for each draft, by the first person, never
+on their own request.
+
+**To switch it on:** turn the feature `desk_assistant` on for the market; set the level to `draft`;
+add trial questions and mark drafts until `admin_desk_writer` answers `met`; then set `alone`.
+
+**What a person answered** becomes a proposal once a day (the job `desk-learn`, `learn.ts`): at most
+forty help requests a staff member answered are read, and a general question and answer with nothing
+about the person is proposed, or counted on a question already there. Staff take or drop a proposal
+(`admin_desk_proposals`, `admin_desk_proposal_close`); only `admin_desk_answer_set` and
+`admin_desk_note_set` publish words.
+
 ## The under-18 check
 
 A report of reason `minor`, the word check or the person's own later words open a case. The word

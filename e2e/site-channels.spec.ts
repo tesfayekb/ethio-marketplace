@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
@@ -57,7 +57,7 @@ test.describe("CHANNELS — the staff doors and the posts (stage 3, x3)", () => 
   }
 
   const channelName = () =>
-    `e2e_ch_${Array.from(randomBytes(8), (b) => String.fromCharCode(97 + (b % 26))).join("")}`;
+    `e2e_ch_${Array.from({ length: 8 }, () => String.fromCharCode(randomInt(97, 123))).join("")}`;
 
   const check = (request: APIRequestContext, token: string, id: string) =>
     request.post("/api/admin/site-channels/check", {

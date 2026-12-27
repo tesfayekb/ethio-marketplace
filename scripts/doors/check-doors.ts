@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -53,12 +53,14 @@ import { declaredStepUps, stepUpsOf } from "./step-ups";
  * and a clean planted pair must fire nothing — and judges nothing until it has.
  * A guard that cannot prove itself gates nothing and fails loudly.
  *
- * Allowlist: scripts/doors/check-doors-allowlist.txt, kit grammar
- * `<kind> <key> | reason | until`; stale or expired lines fail (kit).
+ * Allowances: the folder scripts/doors/allowances/, one file for each task, read as one list
+ * (INC-1754): kit grammar `<kind> <key> | reason | until`; stale or expired lines fail (kit), a
+ * key on two files fails, and so does a line in the one file the folder replaced.
  */
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
-const ALLOWLIST = join(ROOT, "scripts", "doors", "check-doors-allowlist.txt");
+const ALLOWANCES = join(ROOT, "scripts", "doors", "allowances");
+const RETIRED = join(ROOT, "scripts", "doors", "check-doors-allowlist.txt");
 const MANIFEST = join(ROOT, "scripts", "doors", "manifest.txt");
 const OPEN_RULES = join("scripts", "doors", "open-rules.txt");
 const STAFF_RULES = join("scripts", "doors", "staff-rules.txt");
@@ -647,6 +649,15 @@ export function selfTest(): string[] {
 
 const REGISTER_KIND_SET: ReadonlySet<string> = new Set(REGISTER_KINDS);
 
+/** A folder's `.txt` files in name order; a path to one file is itself. */
+function allowanceFiles(path: string): string[] {
+  if (!statSync(path).isDirectory()) return [path];
+  return readdirSync(path)
+    .filter((name) => name.endsWith(".txt"))
+    .sort()
+    .map((name) => join(path, name));
+}
+
 /**
  * The findings of a judgement less its allowances (kit: stale or expired lines throw). The live mode
  * does not judge the permission register (see liveFindings), so the register kinds' lines are not
@@ -654,14 +665,24 @@ const REGISTER_KIND_SET: ReadonlySet<string> = new Set(REGISTER_KINDS);
  */
 export function allow(
   findings: Finding[],
-  allowlistPath = ALLOWLIST,
+  allowancePath = ALLOWANCES,
   mode: "static" | "live" = "static",
+  retiredPath = RETIRED,
 ): Finding[] {
+  if (existsSync(retiredPath) && allowanceLines(retiredPath, { expired: "keep" }).length > 0)
+    throw new Error(`${retiredPath} is replaced by the folder ${ALLOWANCES}: move its lines there`);
+  const files = allowanceFiles(allowancePath);
   const keys = findings.map((finding) => `${finding.kind} ${finding.key}`);
   if (mode === "live")
-    for (const line of allowanceLines(allowlistPath, { expired: "keep" }))
-      if (REGISTER_KIND_SET.has(line.key.split(" ")[0] ?? "")) keys.push(line.key);
-  const allowances = readAllowlist(allowlistPath, keys);
+    for (const file of files)
+      for (const line of allowanceLines(file, { expired: "keep" }))
+        if (REGISTER_KIND_SET.has(line.key.split(" ")[0] ?? "")) keys.push(line.key);
+  const allowances = new Set<string>();
+  for (const file of files)
+    for (const [key, row] of readAllowlist(file, keys)) {
+      if (allowances.has(key)) throw new Error(`${file}:${row.line} duplicate key: ${key}`);
+      allowances.add(key);
+    }
   // A role rule on a public table is allowed by no line (staff-rules.ts): its finding stays.
   return findings.filter(
     (finding) =>
@@ -791,7 +812,7 @@ if (process.argv[1] !== undefined && fileURLToPath(import.meta.url) === process.
         readFileSync(grantsPath, "utf8"),
         readFileSync(staffRulesPath, "utf8"),
       ),
-      ALLOWLIST,
+      ALLOWANCES,
       "live",
     );
     if (findings.length > 0) {

@@ -187,5 +187,15 @@ src/routes/admin.settings.tsx
 src/routes/admin.settings.test.tsx
 # lovable-lx4 [intentional-delete]: DEC-736, Help is the person's requests with a New request button; its two tabs go
 src/features/contact/help-tabs.tsx
+# cursor-stage3-x4 [intentional-delete]: INC-1754, the doors allowances are a folder, one file for each task
+scripts/doors/check-doors-allowlist.txt
 # lovable-l5h [intentional-delete]: the lane's own database file, never on dev and applied nowhere, takes a new name: another open lane's files hold its stamp and its mark
 supabase/migrations/20261227110000_7d3f0a52-84c6-4b1e-9f27-3e6a51c8d094.sql
+# cursor-stage3-x4 [intentional-delete]: the lane's six database files take new names after dev's newest file, their bytes unchanged
+supabase/migrations/20261227111500_0fd4fb15-6e96-4f71-b11b-4abc95abec58.sql
+supabase/migrations/20261227111600_31251cfa-f53c-46d2-80bc-9c733924abc8.sql
+supabase/migrations/20261227111700_fd137776-e8ed-4673-9c1a-16c69e0559d2.sql
+supabase/migrations/20261227111800_3d9ac726-b6f6-42e7-994e-3c4f1bee1747.sql
+supabase/migrations/20261227111900_f798135f-e070-404d-9a0f-2ffbad7a1f34.sql
+supabase/migrations/20261227112000_393474e9-8113-46ad-ae54-625b7f868025.sql
+

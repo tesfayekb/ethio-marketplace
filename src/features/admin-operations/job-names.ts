@@ -14,6 +14,7 @@ export const JOB_NAME_KEY: Readonly<Partial<Record<string, MessageKey>>> = {
   "catalog-find-sweep": "admin.operations.jobs.name.catalog_find_sweep",
   "channel-posts": "admin.operations.jobs.name.channel_posts",
   "conversations-erase": "admin.operations.jobs.name.conversations_erase",
+  "desk-learn": "admin.operations.jobs.name.desk_learn",
   "error-reports-prune": "admin.operations.jobs.name.error_reports_prune",
   "facet-sizes": "admin.operations.jobs.name.facet_sizes",
   "feed-index-check": "admin.operations.jobs.name.feed_index_check",

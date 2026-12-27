@@ -1875,6 +1875,238 @@ export type Database = {
           },
         ]
       }
+      desk_drafts: {
+        Row: {
+          auto_sent_at: string | null
+          body: string | null
+          case_id: string | null
+          case_seq: number | null
+          claim: string | null
+          created_at: string
+          home_country_code: string | null
+          id: string
+          language: string | null
+          lease: string | null
+          letter_seq: number | null
+          mark: string | null
+          marked_at: string | null
+          marked_by: string | null
+          note: string | null
+          question: string | null
+          sources: Json
+          stamp: string | null
+          state: string
+          tries: number
+          updated_at: string
+          used: string | null
+          why: string | null
+        }
+        Insert: {
+          auto_sent_at?: string | null
+          body?: string | null
+          case_id?: string | null
+          case_seq?: number | null
+          claim?: string | null
+          created_at?: string
+          home_country_code?: string | null
+          id?: string
+          language?: string | null
+          lease?: string | null
+          letter_seq?: number | null
+          mark?: string | null
+          marked_at?: string | null
+          marked_by?: string | null
+          note?: string | null
+          question?: string | null
+          sources?: Json
+          stamp?: string | null
+          state?: string
+          tries?: number
+          updated_at?: string
+          used?: string | null
+          why?: string | null
+        }
+        Update: {
+          auto_sent_at?: string | null
+          body?: string | null
+          case_id?: string | null
+          case_seq?: number | null
+          claim?: string | null
+          created_at?: string
+          home_country_code?: string | null
+          id?: string
+          language?: string | null
+          lease?: string | null
+          letter_seq?: number | null
+          mark?: string | null
+          marked_at?: string | null
+          marked_by?: string | null
+          note?: string | null
+          question?: string | null
+          sources?: Json
+          stamp?: string | null
+          state?: string
+          tries?: number
+          updated_at?: string
+          used?: string | null
+          why?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desk_drafts_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "staff_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "desk_drafts_marked_by_fkey"
+            columns: ["marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      desk_notes: {
+        Row: {
+          body: string
+          country_codes: string[]
+          created_at: string
+          is_on: boolean
+          key: string
+          set_at: string
+          set_by: string | null
+          updated_at: string
+        }
+        Insert: {
+          body: string
+          country_codes?: string[]
+          created_at?: string
+          is_on: boolean
+          key: string
+          set_at?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Update: {
+          body?: string
+          country_codes?: string[]
+          created_at?: string
+          is_on?: boolean
+          key?: string
+          set_at?: string
+          set_by?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desk_notes_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      desk_proposals: {
+        Row: {
+          answer: string
+          country_code: string | null
+          created_at: string
+          first_asked_at: string
+          id: string
+          key: string | null
+          last_asked_at: string
+          question: string
+          state: string
+          times: number
+          updated_at: string
+        }
+        Insert: {
+          answer: string
+          country_code?: string | null
+          created_at?: string
+          first_asked_at?: string
+          id?: string
+          key?: string | null
+          last_asked_at?: string
+          question: string
+          state?: string
+          times?: number
+          updated_at?: string
+        }
+        Update: {
+          answer?: string
+          country_code?: string | null
+          created_at?: string
+          first_asked_at?: string
+          id?: string
+          key?: string | null
+          last_asked_at?: string
+          question?: string
+          state?: string
+          times?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desk_proposals_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+        ]
+      }
+      desk_writer_levels: {
+        Row: {
+          country_code: string | null
+          created_at: string
+          id: string
+          level: string | null
+          on_since: string | null
+          set_by: string | null
+          stamp: string | null
+          updated_at: string
+        }
+        Insert: {
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          level?: string | null
+          on_since?: string | null
+          set_by?: string | null
+          stamp?: string | null
+          updated_at?: string
+        }
+        Update: {
+          country_code?: string | null
+          created_at?: string
+          id?: string
+          level?: string | null
+          on_since?: string | null
+          set_by?: string | null
+          stamp?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "desk_writer_levels_country_code_fkey"
+            columns: ["country_code"]
+            isOneToOne: true
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+          {
+            foreignKeyName: "desk_writer_levels_set_by_fkey"
+            columns: ["set_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       door_refusals: {
         Row: {
           code: string
@@ -8001,6 +8233,8 @@ export type Database = {
           language: string | null
           last_letter_at: string
           last_seq: number
+          learn_tries: number
+          learned_at: string | null
           message_id: string | null
           note: string | null
           outcome: string | null
@@ -8041,6 +8275,8 @@ export type Database = {
           language?: string | null
           last_letter_at?: string
           last_seq?: number
+          learn_tries?: number
+          learned_at?: string | null
           message_id?: string | null
           note?: string | null
           outcome?: string | null
@@ -8081,6 +8317,8 @@ export type Database = {
           language?: string | null
           last_letter_at?: string
           last_seq?: number
+          learn_tries?: number
+          learned_at?: string | null
           message_id?: string | null
           note?: string | null
           outcome?: string | null
@@ -9338,7 +9576,51 @@ export type Database = {
         Returns: Json
       }
       admin_desk_answers: { Args: never; Returns: Json }
+      admin_desk_draft_mark: {
+        Args: { p_draft: string; p_mark: string; p_note: string }
+        Returns: Json
+      }
+      admin_desk_drafts: {
+        Args: {
+          p_before?: string
+          p_before_id?: string
+          p_limit?: number
+          p_mark?: string
+          p_trial?: boolean
+        }
+        Returns: Json
+      }
+      admin_desk_note_delete: { Args: { p_key: string }; Returns: Json }
+      admin_desk_note_set: {
+        Args: {
+          p_countries: string[]
+          p_key: string
+          p_on: boolean
+          p_text: string
+        }
+        Returns: Json
+      }
+      admin_desk_notes: { Args: never; Returns: Json }
+      admin_desk_proposal_close: {
+        Args: { p_key?: string; p_outcome: string; p_proposal: string }
+        Returns: Json
+      }
+      admin_desk_proposals: {
+        Args: {
+          p_before?: string
+          p_before_id?: string
+          p_limit?: number
+          p_state?: string
+        }
+        Returns: Json
+      }
       admin_desk_staff: { Args: { p_desk: string }; Returns: Json }
+      admin_desk_trials_add: { Args: { p_questions: Json }; Returns: Json }
+      admin_desk_writer: { Args: never; Returns: Json }
+      admin_desk_writer_set: {
+        Args: { p_country: string; p_level: string }
+        Returns: Json
+      }
       admin_discard_legal_draft: {
         Args: { p_version_id: string }
         Returns: Json
@@ -11381,6 +11663,85 @@ export type Database = {
         }
         Returns: string
       }
+      desk_learn_claim: {
+        Args: { p_limit: number }
+        Returns: {
+          country: string
+          id: string
+          letter: string
+          reply: string
+          subject: string
+        }[]
+      }
+      desk_learn_claim_core: {
+        Args: { p_limit: number; p_only?: string[] }
+        Returns: {
+          country: string
+          id: string
+          letter: string
+          reply: string
+          subject: string
+        }[]
+      }
+      desk_learn_record: {
+        Args: {
+          p_answer?: string
+          p_case: string
+          p_proposal?: string
+          p_question?: string
+        }
+        Returns: string
+      }
+      desk_write_claim: {
+        Args: { p_limit: number; p_stamp: string }
+        Returns: {
+          claim: string
+          country: string
+          id: string
+          language: string
+          letter: string
+          person: string
+          request: string
+          subject: string
+          trial: boolean
+        }[]
+      }
+      desk_write_claim_core: {
+        Args: { p_limit: number; p_only?: string[] }
+        Returns: {
+          claim: string
+          country: string
+          id: string
+          language: string
+          letter: string
+          person: string
+          request: string
+          subject: string
+          trial: boolean
+        }[]
+      }
+      desk_write_record: {
+        Args: {
+          p_claim: string
+          p_draft: string
+          p_outcome: string
+          p_sources?: Json
+          p_stamp?: string
+          p_text?: string
+          p_why?: string
+        }
+        Returns: string
+      }
+      desk_writer_bar: { Args: { p_stamp: string }; Returns: Json }
+      desk_writer_closed: { Args: { p_person: string }; Returns: boolean }
+      desk_writer_facts: { Args: { p_person: string }; Returns: Json }
+      desk_writer_fall_back: { Args: { p_cause: string }; Returns: number }
+      desk_writer_level: { Args: { p_country: string }; Returns: string }
+      desk_writer_runs: {
+        Args: { p_country: string; p_stamp: string }
+        Returns: string
+      }
+      desk_writer_since: { Args: { p_country: string }; Returns: string }
       dial_in_market: {
         Args: { p_country: string; p_dial: string }
         Returns: number
@@ -11940,6 +12301,7 @@ export type Database = {
       listing_contact_refusals: { Args: { p_pref: Json }; Returns: Json }
       listing_contact_refusals_read: { Args: { p_pref: Json }; Returns: Json }
       listing_counts: { Args: { p_listing_id: string }; Returns: Json }
+      listing_decision_told: { Args: { p_listing: string }; Returns: Json }
       listing_effective_reach: {
         Args: { p_country?: string; p_listing: string }
         Returns: string

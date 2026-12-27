@@ -848,6 +848,7 @@ export const enAdmin = {
   "admin.operations.jobs.name.case_close": "Quiet request closing",
   "admin.operations.jobs.name.channel_posts": "Channel posts",
   "admin.operations.jobs.name.conversations_erase": "Old conversation erasure",
+  "admin.operations.jobs.name.desk_learn": "Help answer proposals",
   "admin.operations.jobs.name.minor_close": "Under-18 account closing",
   "admin.operations.jobs.name.telegram_send": "Telegram notice sending",
   "admin.screening.search": "Search",

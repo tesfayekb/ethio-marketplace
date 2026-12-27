@@ -16,10 +16,14 @@ const state = vi.hoisted(() => ({
   late: new Set<number>(),
   requests: [] as string[],
   spends: [] as string[],
+  markets: [] as (string | null)[],
 }));
 vi.mock("@/server/ai/meter", async (original) => ({
   ...(await original<typeof import("@/server/ai/meter")>()),
-  aiGate: async () => state.gate,
+  aiGate: async (_feature: string, _log: unknown, country: string | null) => {
+    state.markets.push(country);
+    return state.gate;
+  },
   recordAiSpend: async (feature: string) => {
     state.spends.push(feature);
   },
@@ -330,5 +334,13 @@ describe("DSA — the desk assistant", () => {
       expect(handed(at)).toContain("[link]");
       expect(handed(at)).not.toMatch(/scratch-shop|evil\.example|ethio\.com/);
     }
+  });
+
+  it("DSA-10 both calls name the case's market, so the market's own switch speaks", async () => {
+    const fake = adminOf([caseRow()], APPROVED);
+    state.markets = [];
+    state.answers = [sorted(), named("none")];
+    await deskAssistWork(fake.admin);
+    expect(state.markets).toEqual(["XZ", "XZ"]);
   });
 });

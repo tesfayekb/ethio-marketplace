@@ -38,8 +38,8 @@
 # DEC-529 (the operator, 2026-11-29) opens the checks and lists to a Lovable branch: every file under
 # scripts/conformance/** may be added, changed or removed (a census, its test, a manifest), and so may
 # the crawl's page table, e2e/helpers/crawl-pages.ts (a new page's row). An allowlist directly under
-# scripts/conformance/ keeps DEC-396's rule (removed lines only), and scripts/doors/check-doors-allowlist.txt
-# takes it too: a Lovable caller retires its door's `grant-without-caller` line (INC-1403). Everything
+# scripts/conformance/ keeps DEC-396's rule (removed lines only), and each file of scripts/doors/allowances/
+# takes it too: a Lovable caller retires its door's `grant-without-caller` line (INC-1403, INC-1754). Everything
 # else under scripts/ stays closed: this script and scripts/ci/**, scripts/brief/**, the door manifest,
 # the migration and database tools, and every other e2e helper.
 #
@@ -191,7 +191,7 @@ readonly RECORDS_ENTRY='^([0-9a-f]{64})  ([A-Za-z0-9._/-]+)$'
 is_allowlist() {
   case "$1" in
     scripts/conformance/*-allowlist.txt) [[ "${1#scripts/conformance/}" != */* ]] ;;
-    scripts/doors/check-doors-allowlist.txt) return 0 ;;
+    scripts/doors/allowances/*-allowlist.txt) [[ "${1#scripts/doors/allowances/}" != */* ]] ;;
     *) return 1 ;;
   esac
 }

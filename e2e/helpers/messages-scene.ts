@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
@@ -257,7 +257,7 @@ export async function msgJudgeHide(item: string, code: string, what: string): Pr
  * come back changed or refused by chance. Letters alone are read as neither.
  */
 export function msgNonce(length = 8): string {
-  return Array.from(randomBytes(length), (byte) => String.fromCharCode(97 + (byte % 26))).join("");
+  return Array.from({ length }, () => String.fromCharCode(randomInt(97, 123))).join("");
 }
 
 /** The verdicts a message holds (its decision and its codes), oldest first. */
