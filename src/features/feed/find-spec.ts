@@ -29,6 +29,7 @@ export type FindSpec = {
   sort: FindSort;
   here: boolean;
   photos: boolean;
+  /** The ads priced in one currency, and an amount in it when one is asked (DEC-944). */
   price?: { min?: number; max?: number; currency: string; period?: string };
   filters: readonly FindFilter[];
 };
@@ -112,9 +113,9 @@ export function parseFind(search: Record<string, unknown>): { spec: FindSpec; dr
   const curText = read("cur")?.toUpperCase() ?? null;
   const perText = read("per");
   let price: FindSpec["price"];
-  // A price is an amount in a currency: an amount with no currency, a currency with no amount and
-  // a period with no price say nothing, and are dropped by name.
-  if (curText !== null && CURRENCY_CODE.test(curText) && (min !== undefined || max !== undefined)) {
+  // DEC-944: a currency asks for the ads priced in it, with an amount or alone; an amount and a
+  // period with no currency say nothing here, and are dropped by name.
+  if (curText !== null && CURRENCY_CODE.test(curText)) {
     const period = perText !== null && FIND_PERIODS.includes(perText) ? perText : undefined;
     if (perText !== null && period === undefined) dropped.push("per");
     price = {
@@ -163,13 +164,11 @@ export function findSearch(spec: FindSpec): Record<string, string> {
     const min = price.min === undefined ? null : amountText(price.min);
     const max = price.max === undefined ? null : amountText(price.max);
     const ordered = price.min === undefined || price.max === undefined || price.min <= price.max;
-    if (ordered && (min !== null || max !== null)) {
-      if (min !== null) out["pmin"] = min;
-      if (max !== null) out["pmax"] = max;
-      out["cur"] = currency;
-      if (price.period !== undefined && FIND_PERIODS.includes(price.period))
-        out["per"] = price.period;
-    }
+    if (ordered && min !== null) out["pmin"] = min;
+    if (ordered && max !== null) out["pmax"] = max;
+    out["cur"] = currency;
+    if (price.period !== undefined && FIND_PERIODS.includes(price.period))
+      out["per"] = price.period;
   }
   const f = formatFilterParam([...spec.filters].sort(byKey));
   if (f !== "" && f.length <= FIND_F_MAX) out["f"] = f;

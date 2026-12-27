@@ -5,8 +5,7 @@
 # rows the rule binds adds their range here in the same change. Read by user-facing.ts, judged by CF-UF-6.
 # <first row>..<last row> | <what the rows are> | <the decision>
 # shown <row> | <what it shows> | <the decision>
-S1.23..S1.30 | the find bar of a list of ads, its two sheets and its states (Stage 5) | DEC-948
-S1.33..S1.42 | the find bar, as above; S1.31 and S1.32 join with the currency list (lane L5H, FND-13) | DEC-948
+S1.23..S1.42 | the find bar of a list of ads, its two sheets and its states (Stage 5) | DEC-948
 S1.43..S1.53 | a search with its words: the header's box, its button and its matches while typing, the list's heading and lines, nothing found (Stage 5) | DEC-948
 S2.33..S2.36 | the approximate price on an ad's page (Stage 5) | DEC-948
 A25.13..A25.21 | the exchange rates of Admin › Monetisation (Stage 5) | DEC-948

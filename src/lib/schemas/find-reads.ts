@@ -38,13 +38,17 @@ export const findFilterAnswer = z.looseObject({
   when: z.unknown().optional(),
 });
 
-/** The filters' route: the filters, the category's price rule and the answer's version. */
+/**
+ * The filters' route: the filters, the category's price rule and the answer's version. The price's
+ * `currencies` are the codes a buyer may choose, in the curated order (DEC-944).
+ */
 export const findFiltersAnswer = z.object({
   filters: z.array(findFilterAnswer),
   price: z.object({
     enabled: z.boolean(),
     period: word,
     periodLocked: z.boolean().optional(),
+    currencies: z.array(z.string().min(1)).optional(),
   }),
   version: z.string().min(1),
 });
