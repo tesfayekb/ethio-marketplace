@@ -9,7 +9,8 @@ import { ageCheckWork } from "@/server/age/age-run";
 /**
  * Cursor stage 3 x2 (contracts 5, 7 and 11) — THE CASES' AND THE AGE RULE'S MINUTE WORK, run after the
  * messages' minute work under the same lease, in this order: the under-18 rule (the word check,
- * `minor_check`, `minor_appeal`), the desk assistant, the staff replies mailed to signed-out people.
+ * `minor_check`, `minor_appeal`), the desk assistant, the staff replies mailed to signed-out people,
+ * the Help answer writer (cursor-stage3-x4).
  * A step that fails throws and fails the run; the work repeats next minute. The line is counts only.
  * Nothing is claimed once what is left of the run's lease is shorter than one call's deadline: a
  * claimed item whose call outlives the lease would be asked twice.

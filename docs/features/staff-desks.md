@@ -69,6 +69,10 @@ person with no model call. Every model call names the request's market, and the 
 `desk_assistant` must be on for it. Staff may also ask trial questions of their own
 (`admin_desk_trials_add`), which the writer answers in the same way and sends to nobody.
 
+The minute job (`src/server/jobs/case-minute.ts`) runs the writer as its last step, after the
+assistant and the reply mails: at most two letters or trials a minute, letters first, and only as
+many as both of their calls fit in what is left of the run's lease.
+
 **What the writer is given** (`writerSources`, `writer-sources.ts`, the only builder of its sources):
 the person's letter and, as numbered sources, in this order:
 
