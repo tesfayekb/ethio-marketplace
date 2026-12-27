@@ -784,4 +784,6 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.section.noticeControl.body": "እያንዳንዱን ማሳወቂያና መንገድ ለመላው ድረ-ገጽ ያብሩ ወይም ያጥፉ።",
   "shell.panelUnseen": "{panel}፦ {count} ያልተነበቡ",
   "shell.panelUnseenFailed": "{panel}፦ ማሳወቂያዎችን ማረጋገጥ አልተቻለም",
+  "admin.section.inboxDrafts.title": "ረቂቅ መልሶች",
+  "admin.section.inboxDrafts.body": "AI ያዘጋጃቸው ረቂቅ መልሶች፤ ብቻውን እንዲመልስ ከመፈቀዱ በፊት በሠራተኞች ይገመገማሉ።",
 };

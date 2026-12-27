@@ -862,4 +862,7 @@ export const enBase = {
   "admin.section.siteChannels.body": "Keep our channels, check them and read their posts.",
   "admin.section.inboxHolds.title": "Holds",
   "admin.section.inboxHolds.body": "Records kept from erasure, and the reasons they were released.",
+  "admin.section.inboxDrafts.title": "Drafted answers",
+  "admin.section.inboxDrafts.body":
+    "The AI's drafted answers, checked by staff before it may answer alone.",
 } as const;
