@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52042752933
-- Commit: `282421fdc5fe22505254e64205f4ce170cd9bf3e`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52052602903
+- Commit: `031447035a35d73e67c7298ebd5da6d393dfde48`
 - Attempt: 1
-- Written (UTC): 2026-12-27T02:35:46.098Z
+- Written (UTC): 2026-12-27T03:47:38.067Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -37,16 +37,16 @@ Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sum
 context download: 0 context files found.
   glob: shard-contexts/**/error-context.md
   searched: shard-contexts (unreadable or absent)
-Wrote docs/tracking/e2e-last-failure.md (20/20 source(s) with usable results, 0 context file(s) found).
+Wrote docs/tracking/e2e-last-failure.md (0/19 source(s) with usable results, 0 context file(s) found).
 Verdict class: TESTS (e2e-verdict-class.txt).
 publish-evidence: published docs/tracking/branches/cursor/stage3-x3/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/cursor/stage3-x3/lane-weights.json to ci-evidence.
-##[group]Run echo "lanes=failure"
-[36;1mecho "lanes=failure"[0m
-[36;1mif [ "failure" = "skipped" ] && [ "$DOCS_ONLY" = "true" ]; then[0m
+##[group]Run echo "lanes=skipped"
+[36;1mecho "lanes=skipped"[0m
+[36;1mif [ "skipped" = "skipped" ] && [ "$DOCS_ONLY" = "true" ]; then[0m
 [36;1m  echo "Lanes: ${LANES_LINE}"[0m
 [36;1m  exit 0[0m
 [36;1mfi[0m
-[36;1mif [ "failure" != "success" ]; then[0m
+[36;1mif [ "skipped" != "success" ]; then[0m
 [36;1m  class=$(head -n 1 e2e-verdict-class.txt 2>/dev/null || echo TESTS)[0m
 [36;1m  case "$class" in[0m
 [36;1m    "INFRA "*)[0m
@@ -64,17 +64,17 @@ publish-evidence: published docs/tracking/branches/cursor/stage3-x3/e2e-last-fai
 [36;1mecho "Every temporary-backend lane passed (the email lane included)."[0m
 shell: /usr/bin/bash -e {0}
 env:
-  DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-e2cef82cee5c… (0 read)
+  DOCS_ONLY: 
+  LANES_LINE: 
   EVIDENCE_REF: cursor/stage3-x3
 ##[endgroup]
-lanes=failure
+lanes=skipped
 ##[error]E2E failed — see docs/tracking/branches/cursor/stage3-x3/e2e-last-failure.md
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/dc5baf60-81be-4911-85c2-291b4369104c' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/94edfcbb-6f49-498f-8e3b-f28108f53610' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
