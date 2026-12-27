@@ -223,6 +223,80 @@ export const HOLD_REFUSALS = {
   also: { P0009: "raise"; reasonLength: "parser" };
 }>;
 
+/**
+ * lovable-lx7 — the drafted answers' list and a staff member's mark: one mark for each draft, by
+ * the first person, never on the answer to one's own request (`permissionDenied:own`, worded by
+ * the act it stands beside).
+ */
+export const DRAFT_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    unknownKey: "failure.gone",
+    notReady: "admin.inbox.draft.error.notReady",
+    nothingChanged: "admin.inbox.draft.error.marked",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_desk_drafts" | "admin_desk_draft_mark";
+  also: { P0009: "raise"; reasonLength: "parser" };
+}>;
+
+/** lovable-lx7 — the levels, the progress and the practice questions. */
+export const WRITER_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    nothingChanged: "admin.inbox.error.nothingChanged",
+    barNotMet: "admin.inbox.drafts.bar.other",
+    badValue: "admin.inbox.error.badValue",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_desk_writer" | "admin_desk_writer_set" | "admin_desk_trials_add";
+  also: { P0009: "raise" };
+}>;
+
+/** lovable-lx7 — the notes the AI alone reads. */
+export const NOTE_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    unknownKey: "failure.gone",
+    nothingChanged: "admin.inbox.error.nothingChanged",
+    linkNotAllowed: "messages.refused.linkNotAllowed",
+    badValue: "admin.inbox.error.badValue",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_desk_notes" | "admin_desk_note_set" | "admin_desk_note_delete";
+  also: { P0009: "raise" };
+}>;
+
+/**
+ * lovable-lx7 — the suggested answers: one already used or dropped says so; `unknownKey` is a
+ * suggestion that is gone, or an answer or a note that is switched off.
+ */
+export const PROPOSAL_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    unknownKey: "admin.inbox.suggested.error.off",
+    nothingChanged: "admin.inbox.suggested.error.closed",
+    badValue: "admin.inbox.error.badValue",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_desk_proposals" | "admin_desk_proposal_close";
+  also: { P0009: "raise" };
+}>;
+
 /** A code's words by its detail (`<code>:<detail>`): what a person can mend or must know. */
 const DETAILS: Readonly<Record<string, MessageKey>> = {
   "permissionDenied:staff": "admin.inbox.error.staffDenied",
@@ -249,6 +323,9 @@ export const INBOX_LIMITS = {
   order: { min: 0, max: 10000 },
   step: 200,
   button: 60,
+  /** lovable-lx7: a practice box's lines in one call and a line's length (`admin_desk_trials_add`). */
+  practice: { lines: 100, length: 1000 },
+  noteText: 2000,
 } as const;
 
 export type InboxRefusal = Readonly<{

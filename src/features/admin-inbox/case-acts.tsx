@@ -15,7 +15,9 @@ import { AudienceChoice } from "@/features/messages/audience-choice";
 import { useI18n } from "@/i18n";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
+import { AskOnce } from "./ask-once";
 import { INBOX_KEY } from "./case-counts";
+import type { DraftActs } from "./draft-card";
 import { CASE_REFUSALS, INBOX_LIMITS, inboxRefusal } from "./inbox-refusals";
 import {
   DESK_STAFF_KEY,
@@ -43,6 +45,12 @@ type Audience = "answer" | "note";
  * its client id, so a retry or a double tap never writes twice; changed words, or a note in place
  * of an answer, are another letter with an id of its own (INC-1747), or the door would take them
  * for the first one and drop them.
+ *
+ * lovable-lx7 (item 1) — THE DRAFTED ANSWER GOES THROUGH THIS BOX: "Send this answer" is the
+ * box's own send with the draft's text unchanged and a client id of its own kept for a retry;
+ * the typed words stay. "Edit first" puts the text in the box, as an answer, with the focus; it
+ * asks before it replaces words already typed. Neither is handed out for an address not
+ * confirmed.
  */
 export function CaseActs({
   found,
@@ -51,8 +59,11 @@ export function CaseActs({
 }: {
   found: CaseDetail;
   guard: GuardFn;
-  /** Places the two parts: the box to write in, and the acts on the request itself. */
-  children: (box: ReactNode, acts: ReactNode) => ReactNode;
+  /**
+   * Places the parts: the box to write in, the acts on the request itself, and what the box does
+   * with a drafted answer (null where it may not answer the person).
+   */
+  children: (box: ReactNode, acts: ReactNode, draft: DraftActs | null) => ReactNode;
 }) {
   const { t, tv, language } = useI18n();
   const client = useQueryClient();
@@ -66,6 +77,11 @@ export function CaseActs({
   const [giveTo, setGiveTo] = useState("");
   const [audience, setAudience] = useState<Audience>("answer");
   const [words, setWords] = useState("");
+  /** A refused send of the drafted answer, said on its card. */
+  const [draftProblem, setDraftProblem] = useState<string | null>(null);
+  /** The drafted text waiting for a yes before it replaces the typed words. */
+  const [replacing, setReplacing] = useState<string | null>(null);
+  const wordsBox = useRef<HTMLTextAreaElement>(null);
   const attempt = useRef<{ client: string; words: string; sends: Audience } | null>(null);
   const sending = useRef(false);
   const staff = useQuery({
@@ -108,31 +124,45 @@ export function CaseActs({
     }
   };
 
-  const send = async () => {
-    if (sending.current || words.trim() === "" || tooLong) return;
+  /** The box's one send: the words as an answer or a note; answers whether they went. */
+  const sendWords = async (text: string, as: Audience, say: (words: string | null) => void) => {
+    if (sending.current || text.trim() === "" || text.length > INBOX_LIMITS.letter) return false;
     sending.current = true;
     const kept = attempt.current;
     const letter =
-      kept !== null && kept.words === words && kept.sends === sends
+      kept !== null && kept.words === text && kept.sends === as
         ? kept
-        : { client: crypto.randomUUID(), words, sends };
+        : { client: crypto.randomUUID(), words: text, sends: as };
     attempt.current = letter;
     const went = await run(
-      () =>
-        writeCaseLetter({
-          id: found.id,
-          text: words,
-          client: letter.client,
-          internal: sends === "note",
-        }),
-      setProblem,
+      () => writeCaseLetter({ id: found.id, text, client: letter.client, internal: as === "note" }),
+      say,
     );
-    if (went) {
-      setWords("");
-      attempt.current = null;
-    }
+    if (went) attempt.current = null;
     sending.current = false;
+    return went;
   };
+  const send = async () => {
+    if (await sendWords(words, sends, setProblem)) setWords("");
+  };
+  /** The drafted text becomes the box's words, as an answer, with the focus. */
+  const fill = (text: string) => {
+    setWords(text);
+    setAudience("answer");
+    setReplacing(null);
+    wordsBox.current?.focus();
+  };
+  const draft: DraftActs | null = mayAnswer
+    ? {
+        busy,
+        problem: draftProblem,
+        send: (text) => void sendWords(text, "answer", setDraftProblem),
+        edit: (text) => {
+          if (words.trim() === "" || words === text) fill(text);
+          else setReplacing(text);
+        },
+      }
+    : null;
 
   const acts = (
     <div data-testid="inbox-case-acts" className="min-w-0 space-y-3">
@@ -321,6 +351,7 @@ export function CaseActs({
         {(control) => (
           <Textarea
             {...control}
+            ref={wordsBox}
             data-testid="inbox-case-words"
             rows={4}
             value={words}
@@ -339,9 +370,21 @@ export function CaseActs({
       >
         {t(sends === "note" ? "admin.inbox.case.sendNote" : "admin.inbox.case.sendAnswer")}
       </Button>
+      {replacing === null ? null : (
+        <AskOnce
+          testid="inbox-draft-replace"
+          title={t("admin.inbox.draft.replace.title")}
+          body={<p>{t("admin.inbox.draft.replace.body")}</p>}
+          action={t("admin.inbox.draft.replace.go")}
+          busy={false}
+          refusal={null}
+          onCancel={() => setReplacing(null)}
+          onConfirm={() => fill(replacing)}
+        />
+      )}
     </div>
   );
-  return children(box, acts);
+  return children(box, acts, draft);
 }
 
 export default CaseActs;

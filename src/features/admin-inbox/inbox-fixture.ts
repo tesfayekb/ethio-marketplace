@@ -28,6 +28,8 @@ export const HELD = {
   panel: only({ door: "admin_case_counts" }),
   holdsView: only({ door: "admin_holds" }),
   holdsWork: only({ door: "admin_hold_set" }),
+  draftsMark: only({ door: "admin_desk_draft_mark" }),
+  ai: only({ door: "admin_ai_features" }),
 } as const;
 
 /**
@@ -340,5 +342,81 @@ export const holdRow = (over: Row = {}): Row => ({
   set_at: "2026-12-20T08:00:00+00:00",
   released_at: null,
   release_reason: null,
+  ...over,
+});
+
+/**
+ * lovable-lx7 — the drafted answers' doors, key by key as each builds its answer (COMPOSED from
+ * migrations 20261227130100 (notes), 20261227130200 (the levels and the progress), 20261227130500
+ * (a request's draft and the list) and 20261227130600 (the suggested answers)).
+ */
+export const DRAFT_ID = "aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa";
+
+/** `admin_case`'s `draft`. */
+export const caseDraft = (over: Row = {}): Row => ({
+  id: DRAFT_ID,
+  state: "ready",
+  why: null,
+  text: "Scratch drafted answer",
+  sources: [
+    { kind: "answer", key: "scratch_answer" },
+    { kind: "fact", key: "ad:1" },
+  ],
+  mark: null,
+  ...over,
+});
+
+/** One row of `admin_desk_drafts`. */
+export const draftRow = (over: Row = {}): Row => ({
+  id: DRAFT_ID,
+  case: IDS.case,
+  trial: false,
+  question: "Scratch question",
+  language: "en",
+  country: "ZZ",
+  state: "ready",
+  why: null,
+  text: "Scratch drafted answer",
+  sources: [{ kind: "note", key: "note_scratch" }],
+  used: null,
+  mark: null,
+  note: null,
+  at: AT,
+  ...over,
+});
+
+/** `admin_desk_writer`. */
+export const writerState = (over: Row = {}): Row => ({
+  levels: [{ country: null, level: "off", runs: "off" }],
+  reviewed: 0,
+  right: 0,
+  harmful: 0,
+  since: null,
+  needs: { reviews: 200, right_percent: 97, days: 14 },
+  met: false,
+  ...over,
+});
+
+/** One row of `admin_desk_notes`. */
+export const noteRow = (over: Row = {}): Row => ({
+  key: "note_scratch",
+  text: "Scratch note",
+  countries: [],
+  on: true,
+  set_at: AT,
+  ...over,
+});
+
+/** One row of `admin_desk_proposals`. */
+export const proposalRow = (over: Row = {}): Row => ({
+  id: "bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",
+  question: "Scratch suggested question",
+  answer: "Scratch suggested answer",
+  times: 3,
+  country: null,
+  state: "open",
+  first_at: PAST,
+  last_at: AT,
+  key: null,
   ...over,
 });
