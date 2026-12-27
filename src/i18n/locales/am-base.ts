@@ -454,6 +454,9 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.section.categories.body": "ሰዎች የሚያስሱበት እና የሚለጥፉበት ዛፍ፦ ዋና ምድቦች እና ንዑስ ምድቦቻቸው።",
   "admin.section.attributes.title": "ባህርያት",
   "admin.section.attributes.body": "የጋራ የባህሪ ቤተ-መዝገብ፦ ትርጓሜዎች፣ ምድቦቻቸው እና በዝርዝር ካርድ ላይ የሚታየው።",
+  "admin.section.search.title": "ፍለጋ",
+  "admin.section.search.body":
+    "ፍለጋ የሚያነብባቸው ቋንቋዎች፣ የአንድ ነገር የተለያዩ ስሞች፣ እንደ አንድ የሚነበቡ ፊደላት እና የፍለጋ ቁጥሮች።",
   "admin.section.images.title": "ምስሎች",
   "admin.section.images.body": "እዚህ ገና ምንም የለም። የምድብ ምስሎች የሚሠሩት በምድቦች ገጽ ላይ ነው።",
   "common.dismiss": "ዝጋ",

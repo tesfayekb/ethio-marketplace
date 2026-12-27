@@ -489,6 +489,9 @@ export const enBase = {
   "admin.section.attributes.title": "Attributes",
   "admin.section.attributes.body":
     "The shared attribute library: definitions, their categories, and what a listing card shows.",
+  "admin.section.search.title": "Search",
+  "admin.section.search.body":
+    "The languages a search reads, the names of one thing, the letters read as one, and its numbers.",
   "admin.section.images.title": "Images",
   "admin.section.images.body":
     "Nothing here yet. Category pictures are made on the Categories page.",
