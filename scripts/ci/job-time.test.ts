@@ -25,13 +25,13 @@ describe("a job's time against its ceiling (cursor-stage3-x2)", () => {
     if (times === null) return;
     const jobs = fixedJobs(ci);
     // never vacuous: the slowest fixed job is read with its time
-    expect(jobs.find((job) => job.name === "Component tests")?.minutes).toBe(20);
+    expect(jobs.find((job) => job.name === "Component tests")?.minutes).toBe(30);
     expect(times.seconds["Component tests"]).toBeGreaterThan(0);
     expect(jobs.some((job) => job.name.includes("Lane"))).toBe(false);
     expect(overdue(jobs, times)).toEqual([]);
     // planted: a job at 95 in 100
-    expect(overdue(jobs, { run: 1, seconds: { "Component tests": 0.95 * 20 * 60 } })).toEqual([
-      "Component tests took 1140 s of its 1200 s ceiling (run 1)",
+    expect(overdue(jobs, { run: 1, seconds: { "Component tests": 0.95 * 30 * 60 } })).toEqual([
+      "Component tests took 1710 s of its 1800 s ceiling (run 1)",
     ]);
   });
 
