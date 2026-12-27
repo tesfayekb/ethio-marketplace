@@ -164,6 +164,12 @@ export const DIALS = {
     limit: { fallback: 600, env: "RATE_LIMIT_FIND_COUNT_PER_HOUR" },
     windowSeconds: 3600,
   },
+  /** Stage 5 (C5C) — src/routes/api/feed.cards.ts: the cards of ads a device remembers, hashed address. */
+  findCardsAddress: {
+    action: "find-cards:address",
+    limit: { fallback: 120, env: "RATE_LIMIT_FIND_CARDS_PER_HOUR" },
+    windowSeconds: 3600,
+  },
   /** Stage 5 (C5B) — src/routes/api/search.ts: one search or one more page of it, hashed address. */
   searchAddress: {
     action: "search:address",

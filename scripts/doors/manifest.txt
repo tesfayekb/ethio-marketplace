@@ -347,7 +347,8 @@ my_panel_notices(text,text,integer,uuid) | signed-in-reader | authenticated | - 
 my_panel_seen(text) | owner | authenticated | - | - | notice_seen | - | - | account | badValue,notSignedIn | -
 my_permission_answer(text,text) | helper | authenticated | - | - | - | - | - | - | - | none: caller src/server/route.ts (callerHasPermission, the route mechanism's one staff question)
 my_recent_categories() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
-my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badSize,badValue,notSignedIn | -
+my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badShape,badSize,badValue,notSignedIn | -
+my_saved_searches() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 my_seller_line() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_seller_place() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_seller_profile() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
@@ -369,11 +370,17 @@ report_listing(text,text,text) | owner | authenticated | - | - | report | - | - 
 resume_listing(uuid) | owner | authenticated | - | - | revise | - | - | guarded | badValue,enforcementOnly,illegalTransition,listingNotFound,notPaused,notYourListing,ownListing,ownerDeleted,ownerOnly,reviewerOnly,serviceOnly,severeRemove,severeRestore | -
 reveal_listing_contact(text) | owner | authenticated | - | - | contact_reveal | - | - | checks | acceptanceRequired,contactHeld,listingNotAvailable,paused,unknownDial | -
 revoke_role(uuid,text) | staff | authenticated | roles:assign | row | staff_config | role.revoke | global | staff | badValue,roleReserved,unknownRole | census F1-1: no country argument or country-bearing target row read by name; global is the stricter reading (ruling 1 §4)
-save_listing(text) | owner | authenticated | - | - | save | - | - | signal | listingNotAvailable,ownListing | -
+save_listing(text) | owner | authenticated | - | - | save | - | - | signal | listingNotAvailable,ownListing,savedLimit | -
+save_listing_note(text,text) | owner | authenticated | - | - | save | - | - | account | notSaved,tooLong | -
 save_posting_identity(text,text,text,text,text,jsonb,character) | owner | authenticated | - | - | identity | - | - | guarded | - | -
+save_search(text,uuid,uuid,jsonb,boolean) | owner | authenticated | - | - | saved_search | - | - | account | badFilterValue,badFind,nameRequired,nothingAsked,searchLimit,tooLong,tooManyFilters,unknownCategory,unknownCurrency,unknownFilter,unknownPlace | -
 save_seller_place(uuid) | owner | authenticated | - | - | draft | - | - | account | notYourListing | -
 saved_reply_delete(uuid) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,nothingChanged,notSignedIn | -
 saved_reply_set(uuid,text) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,linkNotAllowed,notSignedIn,savedReplyLimit,unknownDial | -
+saved_search_delete(uuid) | owner | authenticated | - | - | saved_search | - | - | account | notYours | -
+saved_search_opened(uuid) | owner | authenticated | - | - | saved_search | - | - | account | notYours | -
+saved_search_set(uuid,text,boolean) | owner | authenticated | - | - | saved_search | - | - | account | alertLimit,nameRequired,notYours,tooLong | -
+saved_state(text[]) | signed-in-reader | authenticated | - | - | - | - | - | - | badSize | -
 screening_reasons() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 seller_away_set(timestamp with time zone,text,boolean) | owner | authenticated | - | - | seller_tools | - | - | checks | acceptanceRequired,badValue,linkNotAllowed,notSignedIn,nothingChanged,unknownDial | -
 seller_feed_page(text,jsonb,integer) | public-reader | anon,authenticated | - | - | - | - | - | - | badCursor,badShape,badSize,unknownSeller | -

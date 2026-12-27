@@ -87,7 +87,7 @@ const PLANTED = [
   '  generic: "common.error",',
   "} as const satisfies DoorFamily<{",
   '  doors: "save_listing" | "unsave_listing";',
-  '  unreachable: { ownListing: "handled elsewhere" };',
+  '  unreachable: { ownListing: "handled elsewhere"; savedLimit: "handled elsewhere" };',
   '  generic: { listingNotAvailable: "met only when the ad went away while its page was open" };',
   "}>;",
   "",

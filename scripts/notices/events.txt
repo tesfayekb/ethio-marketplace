@@ -3,6 +3,7 @@
 # audience: member (told to one person, permission "-") or staff (told to the holders of the permission).
 # Judged by scripts/conformance/notice-events.test.ts (CF-NTC-1, CF-NTC-4) and, against the table, by NTC-10.
 ads.saved_gone | member | -
+ads.saved_news | member | -
 appeal.result | member | -
 cases.answered | member | -
 listing.held | member | -

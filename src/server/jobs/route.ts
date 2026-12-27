@@ -4,6 +4,7 @@ import { splitRefusal } from "@/lib/refusal";
 import { clientError, ok, upstreamUnavailable } from "@/server/answer";
 import type { RouteContext } from "@/server/route";
 import { runAdTranslationJob } from "@/server/jobs/ad-translation-run";
+import { runFxFetch } from "@/server/jobs/fx-fetch";
 import { runNameCheckCatchup, type RunResult } from "@/server/jobs/name-check-catchup";
 import { runNoticeSendJob } from "@/server/jobs/notice-send";
 import { runScreeningJob } from "@/server/jobs/screening-run";
@@ -46,6 +47,7 @@ type Core = (
 ) => Promise<RunResult>;
 export const JOBS: Readonly<Record<JobName, Core>> = {
   "ad-translation-run": (admin, run) => runAdTranslationJob(admin, run),
+  "fx-fetch": (admin, run) => runFxFetch(admin, run),
   "name-check-catchup": (admin, run) => runNameCheckCatchup(admin, run),
   "notice-send": (admin, run, origin) => runNoticeSendJob(admin, run, origin),
   "screening-run": (admin, run) => runScreeningJob(admin, run),

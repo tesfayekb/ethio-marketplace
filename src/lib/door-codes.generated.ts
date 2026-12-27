@@ -1082,7 +1082,8 @@ export type DoorCodeMap = {
   readonly my_panel_seen: "badValue" | "notSignedIn";
   readonly my_permission_answer: never;
   readonly my_recent_categories: "notSignedIn";
-  readonly my_saved_listings: "badSize" | "badValue" | "notSignedIn";
+  readonly my_saved_listings: "badShape" | "badSize" | "badValue" | "notSignedIn";
+  readonly my_saved_searches: never;
   readonly my_seller_line: "notSignedIn";
   readonly my_seller_place: "notSignedIn";
   readonly my_seller_profile: "notSignedIn";
@@ -1135,8 +1136,21 @@ export type DoorCodeMap = {
     | "paused"
     | "unknownDial";
   readonly revoke_role: "badValue" | "roleReserved" | "unknownRole";
-  readonly save_listing: "listingNotAvailable" | "ownListing";
+  readonly save_listing: "listingNotAvailable" | "ownListing" | "savedLimit";
+  readonly save_listing_note: "notSaved" | "tooLong";
   readonly save_posting_identity: never;
+  readonly save_search:
+    | "badFilterValue"
+    | "badFind"
+    | "nameRequired"
+    | "nothingAsked"
+    | "searchLimit"
+    | "tooLong"
+    | "tooManyFilters"
+    | "unknownCategory"
+    | "unknownCurrency"
+    | "unknownFilter"
+    | "unknownPlace";
   readonly save_seller_place: "notYourListing";
   readonly saved_reply_delete: "badValue" | "notSignedIn" | "nothingChanged";
   readonly saved_reply_set:
@@ -1145,6 +1159,10 @@ export type DoorCodeMap = {
     | "notSignedIn"
     | "savedReplyLimit"
     | "unknownDial";
+  readonly saved_search_delete: "notYours";
+  readonly saved_search_opened: "notYours";
+  readonly saved_search_set: "alertLimit" | "nameRequired" | "notYours" | "tooLong";
+  readonly saved_state: "badSize";
   readonly screening_reasons: never;
   readonly seller_away_set:
     | "acceptanceRequired"

@@ -1082,6 +1082,11 @@ export const enMember = {
   "notices.kind.savedGone": "Saved ads",
   "notices.tells.savedGone": "An ad you saved is no longer available.",
   "notices.event.savedGone": "An ad you saved was sold or removed.",
+  "notices.kind.savedNews": "New for you",
+  "notices.tells.savedNews":
+    "New ads for your saved searches, and lower prices on ads you saved. Once a day, only when there is something new.",
+  "notices.event.savedNews": "There is something new in your saved searches and saved ads.",
+  "notices.link.saved": "See what is new",
   "notices.kind.questionToAnswer": "Questions on your ads",
   "notices.tells.questionToAnswer": "Someone asked a question under your ad.",
   "notices.event.questionToAnswer":

@@ -3495,7 +3495,7 @@ test("password visibility stays inside the full-width field", async ({ page }) =
   await toggle.click();
   await expect(toggle).toHaveAttribute("aria-pressed", "false");
   await expect(page.locator("#auth-password")).toHaveAttribute("type", "password");
-  await expect(page.locator('form button[type="submit"]')).toHaveCount(1);
+  await expect(page.locator('main form button[type="submit"]')).toHaveCount(1);
 });
 
 test.describe("top band law (bundle 21 turn 2)", () => {

@@ -1015,6 +1015,11 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "notices.kind.savedGone": "ያስቀመጧቸው ማስታወቂያዎች",
   "notices.tells.savedGone": "ያስቀመጡት ማስታወቂያ ከእንግዲህ አይገኝም።",
   "notices.event.savedGone": "ያስቀመጡት ማስታወቂያ ተሽጧል ወይም ተወግዷል።",
+  "notices.kind.savedNews": "አዲስ ለእርስዎ",
+  "notices.tells.savedNews":
+    "ላስቀመጧቸው ፍለጋዎች አዳዲስ ማስታወቂያዎች፣ እና ባስቀመጧቸው ማስታወቂያዎች ላይ የቀነሱ ዋጋዎች። በቀን አንድ ጊዜ፣ አዲስ ነገር ሲኖር ብቻ።",
+  "notices.event.savedNews": "ባስቀመጧቸው ፍለጋዎችና ማስታወቂያዎች ውስጥ አዲስ ነገር አለ።",
+  "notices.link.saved": "አዲሱን ይመልከቱ",
   "notices.kind.questionToAnswer": "በማስታወቂያዎ ላይ የቀረቡ ጥያቄዎች",
   "notices.tells.questionToAnswer": "አንድ ሰው ከማስታወቂያዎ ስር ጥያቄ ጠይቋል።",
   "notices.event.questionToAnswer": "አንድ ሰው ስለ ማስታወቂያዎ ጥያቄ ጠይቋል። ከማስታወቂያው ስር እንዲታይ ይመልሱት።",

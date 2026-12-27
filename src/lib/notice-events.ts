@@ -1,6 +1,7 @@
 /** The notice events, one per row of scripts/notices/events.txt (CF-NTC-4 holds the two equal). */
 export const NOTICE_EVENTS = [
   "ads.saved_gone",
+  "ads.saved_news",
   "appeal.result",
   "cases.answered",
   "listing.held",

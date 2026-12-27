@@ -19,6 +19,7 @@ import { callableBy, type Catalogue } from "../doors/catalogue";
 export const EVENT_READS: Readonly<Record<NoticeEvent, string | null>> = {
   // the saver has nothing to do: the ad is gone
   "ads.saved_gone": null,
+  "ads.saved_news": null,
   "appeal.result": "my_listing_result",
   "cases.answered": "my_case",
   "listing.held": "my_listing_result",

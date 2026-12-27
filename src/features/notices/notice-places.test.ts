@@ -29,6 +29,11 @@ type Row =
 const ACCOUNT = { to: "/account" } as const;
 const TABLE: Readonly<Record<string, Row>> = {
   "ads.saved_gone": { none: "the saved ad was sold or removed: no page of it is left to open" },
+  "ads.saved_news": {
+    facts: { count: "3", ads: "2", drops: "1" },
+    place: { to: "/account/saved" },
+    label: "See what is new",
+  },
   "appeal.result": { facts: { listing: AD, state: "upheld" }, ad: true },
   "cases.answered": {
     facts: { case: CASE },

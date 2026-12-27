@@ -46,6 +46,7 @@ record_holds.home_country_code | residency | the country of the held conversatio
 reveal_flags.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 saved_listings.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 saved_replies.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
+saved_searches.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 screening_appeals.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 screening_dials.country_code | market | a setting of one market, NULL where the column allows it for the global row (cursor stage 2 A1, Part A)
 screening_policy.country_code | market | a setting of one market, NULL where the column allows it for the global row (cursor stage 2 A1, Part A)

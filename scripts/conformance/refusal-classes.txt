@@ -156,6 +156,11 @@ passMarkUnsealed | a step the caller takes first, then retries (accept, set a pl
 postingHeld | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 contactHeld | a rule between the standing of the person who asks for the contact (a live strike on the messaging track, DEC-710) and the action: the caller waits for the strike to end (cursor-stage3-x1)
 savedReplyLimit | a rule between the caller's own rows and the action (the saved texts at their limit): the caller deletes one first (cursor-stage3-x1)
+savedLimit | a rule between the caller's own rows and the action (the saved ads at their limit): the caller removes one first (cursor-s5-d)
+searchLimit | a rule between the caller's own rows and the action (the saved searches at their limit): the caller deletes one first (cursor-s5-d)
+alertLimit | a rule between the caller's own rows and the action (the searches that tell at their limit): the caller quiets one first (cursor-s5-d)
+notSaved | an ad the caller has not saved, or no longer: the caller saves it before a note is kept (cursor-s5-d)
+nothingAsked | the caller's input asks nothing (no category, place, word or filter): the caller adds one (cursor-s5-d)
 blocked | a rule between the caller and the other party (a block, either way) and the action: the caller asks another seller (cursor-stage3-x1)
 conversationEnded | a rule over the conversation the caller named (a party ended it): the caller writes no more in it (cursor-stage3-x1)
 frozen | a rule between the caller's own account (frozen by staff) and the action: the caller asks staff (cursor-stage3-x1)

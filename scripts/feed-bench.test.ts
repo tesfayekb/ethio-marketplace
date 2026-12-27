@@ -22,6 +22,7 @@ import {
   baselineLevel,
   benchTier,
   findVerdict,
+  insertHalving,
   isStatementTimeout,
   levelMix,
   main,
@@ -33,6 +34,7 @@ import {
   summarise,
   verdict,
   type ShapeResult,
+  type SlowestBatch,
 } from "./feed-bench";
 import {
   SELLERS,
@@ -118,6 +120,40 @@ describe("feed-bench", () => {
     expect(isStatementTimeout("canceling statement due to statement timeout")).toBe(true);
     expect(isStatementTimeout("duplicate key value")).toBe(false);
     expect(BATCH).toBe(250);
+  });
+
+  it("FB-19 a batch that meets the time limit is cut in two and every ad lands once, in order (INC-2002)", async () => {
+    const landed: number[] = [];
+    const sizes: number[] = [];
+    let slowest: SlowestBatch = { ads: 0, ms: 0 };
+    const rows = Array.from({ length: BATCH }, (_, n) => n);
+    const limit = (most: number) => async (part: readonly number[]) => {
+      sizes.push(part.length);
+      if (part.length > most) return "canceling statement due to statement timeout";
+      landed.push(...part);
+      return null;
+    };
+    const keep = (batch: SlowestBatch) => {
+      if (batch.ads >= slowest.ads) slowest = batch;
+    };
+    expect(await insertHalving(rows, limit(BATCH), keep, 0)).toBe(BATCH);
+    expect(slowest.ads).toBe(BATCH);
+    landed.length = 0;
+    sizes.length = 0;
+    expect(await insertHalving(rows, limit(70), keep, 0)).toBe(63);
+    expect(landed).toEqual(rows);
+    expect(sizes).toEqual([250, 125, 63, 62, 125, 63, 62]);
+    // no smaller than the floor, and any other refusal is a failure at once
+    await expect(insertHalving(rows, limit(1), keep, 0)).rejects.toThrow("statement timeout");
+    sizes.length = 0;
+    const refused = async (part: readonly number[]) => {
+      sizes.push(part.length);
+      return "badValue:country";
+    };
+    await expect(insertHalving(rows, refused, keep, 0)).rejects.toThrow(
+      "insert listings: badValue",
+    );
+    expect(sizes).toEqual([BATCH]);
   });
 
   it("FB-6 a skipped or yielded run names its reason (DEC-168)", () => {

@@ -23,6 +23,9 @@ export const enMail = {
   "mail.case.reply.body": "This is our answer to your message.",
   "mail.ads.saved_gone.subject": "An ad you saved is gone",
   "mail.ads.saved_gone.body": "An ad you saved was sold or removed. Open your saved ads to see it.",
+  "mail.ads.saved_news.subject": "New in your saved searches and ads: {count}",
+  "mail.ads.saved_news.body":
+    "New ads for your saved searches: {ads}. Saved ads with a lower price: {drops}.",
   "mail.appeal.result.subject": "Your appeal has an answer",
   "mail.appeal.result.body": "We read your appeal and decided. Open ethio.com to read the answer.",
   "mail.cases.answered.subject": "ethio.com Support answered you",

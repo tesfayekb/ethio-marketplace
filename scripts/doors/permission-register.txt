@@ -60,6 +60,7 @@ feed_reindex_runs | none | job heartbeat
 find_refresh_queue | none | derived queue
 fx_applied | none | the applied rates, written by the job fx-apply
 fx_hand_rates | packages | staff's hand rate for a currency
+fx_held_rates | none | a rate the daily job holds back until the next day confirms it
 fx_rates | none | the rate service's daily rates, written by a job
 help_topics | support | the Help page's topics, set with support:answers
 impersonation_sessions | impersonation |
@@ -89,6 +90,7 @@ listing_photo_reviews | listings |
 listing_photo_warnings | none | written by screening
 listing_photos | listings |
 listing_policy | listings |
+listing_price_moves | none | derived: a price lowered since the saved searches were last read (saved_price_moved)
 listing_questions | none | the questions under an ad and the seller's answers, written only by listing_question_ask, listing_question_answer and screening_apply (the judge)
 listing_reports | none | a member's own reports
 listing_revisions | listings |
@@ -139,6 +141,9 @@ role_permissions | roles | which permissions a role holds
 roles | roles |
 saved_listings | none | a member's own rows
 saved_replies | none | a person's saved texts, written only by saved_reply_set and saved_reply_delete
+saved_search_hits | none | the ads found for a member's own searches (saved_search_match)
+saved_search_mark | none | up to when the ads were read for the saved searches: one row
+saved_searches | none | a member's own rows, written only by the five saved-search doors
 scheduled_jobs | none | the job runner
 screening_appeals | screening | a seller's own appeals: opened by the seller's doors, closed by one core, decided by a person who holds screening:decide
 screening_dials | screening | the screening dials: the pass marks, the retry ceiling and the switch for automatic decisions

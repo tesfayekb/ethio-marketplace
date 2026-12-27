@@ -74,6 +74,7 @@ describe("a notice's words have one home (Stage 2, DEC-490)", () => {
           );
     expect(WORDED_EVENTS).toEqual([
       "ads.saved_gone",
+      "ads.saved_news",
       "appeal.result",
       "cases.answered",
       "listing.held",

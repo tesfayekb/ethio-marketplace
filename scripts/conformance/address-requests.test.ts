@@ -15,6 +15,7 @@ describe("CF-ADDR — browser tests bring their own address", () => {
     "CF-ADDR-1 the address-dialled routes are read from defineRoute's rate, by method",
     () => {
       expect([...addressRoutes(routeFiles())].sort()).toEqual([
+        "GET /api/feed/cards",
         "GET /api/feed/count",
         "GET /api/search",
         "POST /api/error-reports",
