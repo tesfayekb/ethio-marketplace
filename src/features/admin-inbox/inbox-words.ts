@@ -137,3 +137,10 @@ export const TOPIC_KIND_WORDS = {
   privacy: "admin.inbox.topics.kind.privacy",
   place: "admin.inbox.topics.kind.place",
 } as const satisfies Record<string, MessageKey>;
+
+/** lovable-lx6 (item 7) — what a hold keeps (`record_holds.kind`). */
+export const HOLD_KIND_WORDS = {
+  conversation: "admin.inbox.holds.kind.conversation",
+  case: "admin.inbox.holds.kind.case",
+  person: "admin.inbox.holds.kind.person",
+} as const satisfies Record<string, MessageKey>;

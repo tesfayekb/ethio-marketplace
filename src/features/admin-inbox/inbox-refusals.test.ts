@@ -13,6 +13,8 @@ import {
   REPORT_REFUSALS,
   TOPIC_REFUSALS,
   inboxRefusal,
+  HOLD_SET_REFUSALS,
+  HOLD_REFUSALS,
 } from "./inbox-refusals";
 import { done } from "./inbox-service";
 
@@ -139,5 +141,15 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
     expect(inboxRefusal(returned("nothingChanged"), TOPIC_REFUSALS, t, "en").words).toBe(
       "Someone did this already. What you see is up to date now.",
     );
+  });
+
+  it("IRF-8 a record already on hold, a hold that is gone and one already released each have their own words, and every word of the two families stands in the catalog (lovable-lx6 item 7)", () => {
+    const keys = [...Object.values(HOLD_SET_REFUSALS.words), ...Object.values(HOLD_REFUSALS.words)];
+    expect(keys.filter((key) => ownValue(en, key) === undefined)).toEqual([]);
+    expect(ownValue(en, HOLD_SET_REFUSALS.words.nothingChanged)).toBe(
+      "This record is already on hold.",
+    );
+    expect(ownValue(en, HOLD_REFUSALS.words.holdNotFound)).toBe("This hold is no longer here.");
+    expect(ownValue(en, HOLD_REFUSALS.words.nothingChanged)).toBe("This hold has already changed.");
   });
 });

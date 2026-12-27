@@ -185,6 +185,44 @@ export const TOPIC_REFUSALS = {
   also: { P0009: "raise" };
 }>;
 
+/** lovable-lx6 (item 7) — putting a record on hold: one already held says so. */
+export const HOLD_SET_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    nothingChanged: "admin.inbox.holds.already",
+    caseNotFound: "failure.gone",
+    conversationNotFound: "failure.gone",
+    unknownUser: "failure.gone",
+    reasonRequired: "admin.inbox.error.reasonRequired",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_hold_set";
+  also: { P0009: "raise"; reasonLength: "parser" };
+}>;
+
+/** lovable-lx6 (item 7) — the holds' list and a hold's release. */
+export const HOLD_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    ...GATE,
+    holdNotFound: "admin.inbox.holds.error.gone",
+    nothingChanged: "admin.inbox.holds.error.unchanged",
+    reasonRequired: "admin.inbox.error.reasonRequired",
+    badValue: "admin.inbox.error.badValue",
+    reasonLength: "admin.safety.confirm.reasonLength",
+  },
+  sentences: SENTENCES,
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_holds" | "admin_hold_release";
+  also: { P0009: "raise"; reasonLength: "parser" };
+}>;
+
 /** A code's words by its detail (`<code>:<detail>`): what a person can mend or must know. */
 const DETAILS: Readonly<Record<string, MessageKey>> = {
   "permissionDenied:staff": "admin.inbox.error.staffDenied",

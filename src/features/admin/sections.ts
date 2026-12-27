@@ -172,6 +172,17 @@ export const ADMIN_SECTIONS = [
     group: "reports",
   },
   {
+    // lovable-lx6 (item 7) — the records staff keep from erasure. Its door is the list's read
+    // (legal_requests:view); setting and releasing a hold ask legal_requests:work.
+    id: "inboxHolds",
+    path: "/admin/inbox/holds",
+    door: "admin_holds",
+    titleKey: "admin.section.inboxHolds.title",
+    bodyKey: "admin.section.inboxHolds.body",
+    searchKey: "holds, records, retention",
+    group: "reports",
+  },
+  {
     // Stage 2 screens, part A — AI and safety: automatic screening's overview, dials, policy and
     // emergency. Its door is the overview's read (screening:view).
     id: "safety",
@@ -301,6 +312,17 @@ export const ADMIN_SECTIONS = [
     titleKey: "admin.section.ai.title",
     bodyKey: "admin.section.ai.body",
     searchKey: "AI, providers, features",
+    group: "services",
+  },
+  {
+    // lovable-lx6 (item 6) — the site's own channels, where ads are posted. Its door is the
+    // list's read (services:view); each write asks services:manage inside its door.
+    id: "siteChannels",
+    path: "/admin/channels",
+    door: "admin_site_channels",
+    titleKey: "admin.section.siteChannels.title",
+    bodyKey: "admin.section.siteChannels.body",
+    searchKey: "channels, Telegram, posts",
     group: "services",
   },
   {

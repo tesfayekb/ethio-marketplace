@@ -17,6 +17,7 @@ import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
+import { HoldAction } from "./hold-action";
 import { BackToList, CodeWord } from "./inbox-bits";
 import { CONVERSATION_REFUSALS, INBOX_LIMITS, inboxRefusal } from "./inbox-refusals";
 import {
@@ -111,6 +112,8 @@ export function ConversationView({
   return (
     <div data-testid="inbox-conversation" className="min-w-0 space-y-4">
       <BackToList testid="inbox-conversation-back" onBack={onBack} />
+      {/* lovable-lx6 (item 7): the conversation may be kept from erasure; no word of it is read for that. */}
+      <HoldAction kind="conversation" id={id} guard={guard} />
       {!mayOpen ? (
         <p data-testid="inbox-conversation-no-read" className="text-sm text-muted-foreground">
           {t("admin.inbox.conversations.noRead")}

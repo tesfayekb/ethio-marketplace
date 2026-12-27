@@ -9,7 +9,7 @@ import { InboxTabs, type InboxTabId } from "./inbox-tabs";
 
 type InboxSection = Extract<
   AdminSectionId,
-  "inbox" | "inboxReports" | "inboxDecisions" | "inboxConversations" | "inboxAnswers"
+  "inbox" | "inboxReports" | "inboxDecisions" | "inboxConversations" | "inboxAnswers" | "inboxHolds"
 >;
 
 /**

@@ -35,6 +35,11 @@ vi.mock("@/i18n", async (original) => ({
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
   useNavigate: () => vi.fn(),
+  Link: ({ to, children, ...rest }: { to: string; children: ReactNode }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 vi.mock("@/lib/route-client", async (original) => ({
   ...(await original<typeof import("@/lib/route-client")>()),
@@ -119,8 +124,13 @@ it("UFA-74 feature search, Columns choices, next and previous pages and page siz
   draw();
   const table = await screen.findByRole("table");
   expect(within(table).getByText("feature-1")).toBeVisible();
-  // AIP-5's other half: a viewer who may open only this page of the area gets no tabs.
-  expect(screen.queryByTestId("safety-tabs")).toBeNull();
+  // AIP-5's other half (lovable-lx6 item 6): this page's own right also opens Our channels, so
+  // its holder meets exactly those two pages of the area.
+  expect(
+    within(screen.getByTestId("safety-tabs"))
+      .getAllByRole("link")
+      .map((tab) => tab.getAttribute("data-testid")),
+  ).toEqual(["safety-tab-features", "safety-tab-channels"]);
   expect(within(table).queryByText("feature-26")).toBeNull();
   fireEvent.click(screen.getByTestId("ai-pagination-next"));
   expect(within(table).getByText("feature-26")).toBeVisible();

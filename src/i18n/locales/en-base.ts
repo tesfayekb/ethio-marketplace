@@ -858,4 +858,8 @@ export const enBase = {
     "Who writes to whom. Reading one asks for a reason and is written down.",
   "admin.section.inboxAnswers.title": "Help answers",
   "admin.section.inboxAnswers.body": "Help answers and topics, in every language of the site.",
+  "admin.section.siteChannels.title": "Our channels",
+  "admin.section.siteChannels.body": "Keep our channels, check them and read their posts.",
+  "admin.section.inboxHolds.title": "Holds",
+  "admin.section.inboxHolds.body": "Records kept from erasure, and the reasons they were released.",
 } as const;

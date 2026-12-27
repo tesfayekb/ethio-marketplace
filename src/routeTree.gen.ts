@@ -36,6 +36,7 @@ import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminAttributesRouteImport } from './routes/admin.attributes'
 import { Route as AdminAuditRouteImport } from './routes/admin.audit'
 import { Route as AdminCategoriesRouteImport } from './routes/admin.categories'
+import { Route as AdminChannelsRouteImport } from './routes/admin.channels'
 import { Route as AdminCountriesRouteImport } from './routes/admin.countries'
 import { Route as AdminCoverageRouteImport } from './routes/admin.coverage'
 import { Route as AdminErrorsRouteImport } from './routes/admin.errors'
@@ -89,6 +90,7 @@ import { Route as AdminImpersonationSessionIdRouteImport } from './routes/admin.
 import { Route as AdminInboxAnswersRouteImport } from './routes/admin.inbox_.answers'
 import { Route as AdminInboxConversationsRouteImport } from './routes/admin.inbox_.conversations'
 import { Route as AdminInboxDecisionsRouteImport } from './routes/admin.inbox_.decisions'
+import { Route as AdminInboxHoldsRouteImport } from './routes/admin.inbox_.holds'
 import { Route as AdminInboxReportsRouteImport } from './routes/admin.inbox_.reports'
 import { Route as AdminLegalVersionIdRouteImport } from './routes/admin.legal_.$versionId'
 import { Route as AdminLegalEditRouteImport } from './routes/admin.legal_.edit'
@@ -283,6 +285,11 @@ const AdminAuditRoute = AdminAuditRouteImport.update({
 const AdminCategoriesRoute = AdminCategoriesRouteImport.update({
   id: '/categories',
   path: '/categories',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminChannelsRoute = AdminChannelsRouteImport.update({
+  id: '/channels',
+  path: '/channels',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminCountriesRoute = AdminCountriesRouteImport.update({
@@ -549,6 +556,11 @@ const AdminInboxConversationsRoute = AdminInboxConversationsRouteImport.update({
 const AdminInboxDecisionsRoute = AdminInboxDecisionsRouteImport.update({
   id: '/inbox_/decisions',
   path: '/inbox/decisions',
+  getParentRoute: () => AdminRoute,
+} as any)
+const AdminInboxHoldsRoute = AdminInboxHoldsRouteImport.update({
+  id: '/inbox_/holds',
+  path: '/inbox/holds',
   getParentRoute: () => AdminRoute,
 } as any)
 const AdminInboxReportsRoute = AdminInboxReportsRouteImport.update({
@@ -888,6 +900,7 @@ export interface FileRoutesByFullPath {
   '/admin/attributes': typeof AdminAttributesRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/channels': typeof AdminChannelsRoute
   '/admin/countries': typeof AdminCountriesRoute
   '/admin/coverage': typeof AdminCoverageRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -942,6 +955,7 @@ export interface FileRoutesByFullPath {
   '/admin/inbox/answers': typeof AdminInboxAnswersRoute
   '/admin/inbox/conversations': typeof AdminInboxConversationsRoute
   '/admin/inbox/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox/holds': typeof AdminInboxHoldsRoute
   '/admin/inbox/reports': typeof AdminInboxReportsRoute
   '/admin/legal/$versionId': typeof AdminLegalVersionIdRoute
   '/admin/legal/edit': typeof AdminLegalEditRoute
@@ -1029,6 +1043,7 @@ export interface FileRoutesByTo {
   '/admin/attributes': typeof AdminAttributesRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/channels': typeof AdminChannelsRoute
   '/admin/countries': typeof AdminCountriesRoute
   '/admin/coverage': typeof AdminCoverageRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -1083,6 +1098,7 @@ export interface FileRoutesByTo {
   '/admin/inbox/answers': typeof AdminInboxAnswersRoute
   '/admin/inbox/conversations': typeof AdminInboxConversationsRoute
   '/admin/inbox/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox/holds': typeof AdminInboxHoldsRoute
   '/admin/inbox/reports': typeof AdminInboxReportsRoute
   '/admin/legal/$versionId': typeof AdminLegalVersionIdRoute
   '/admin/legal/edit': typeof AdminLegalEditRoute
@@ -1172,6 +1188,7 @@ export interface FileRoutesById {
   '/admin/attributes': typeof AdminAttributesRoute
   '/admin/audit': typeof AdminAuditRoute
   '/admin/categories': typeof AdminCategoriesRoute
+  '/admin/channels': typeof AdminChannelsRoute
   '/admin/countries': typeof AdminCountriesRoute
   '/admin/coverage': typeof AdminCoverageRoute
   '/admin/errors': typeof AdminErrorsRoute
@@ -1226,6 +1243,7 @@ export interface FileRoutesById {
   '/admin/inbox_/answers': typeof AdminInboxAnswersRoute
   '/admin/inbox_/conversations': typeof AdminInboxConversationsRoute
   '/admin/inbox_/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox_/holds': typeof AdminInboxHoldsRoute
   '/admin/inbox_/reports': typeof AdminInboxReportsRoute
   '/admin/legal_/$versionId': typeof AdminLegalVersionIdRoute
   '/admin/legal_/edit': typeof AdminLegalEditRoute
@@ -1316,6 +1334,7 @@ export interface FileRouteTypes {
     | '/admin/attributes'
     | '/admin/audit'
     | '/admin/categories'
+    | '/admin/channels'
     | '/admin/countries'
     | '/admin/coverage'
     | '/admin/errors'
@@ -1370,6 +1389,7 @@ export interface FileRouteTypes {
     | '/admin/inbox/answers'
     | '/admin/inbox/conversations'
     | '/admin/inbox/decisions'
+    | '/admin/inbox/holds'
     | '/admin/inbox/reports'
     | '/admin/legal/$versionId'
     | '/admin/legal/edit'
@@ -1457,6 +1477,7 @@ export interface FileRouteTypes {
     | '/admin/attributes'
     | '/admin/audit'
     | '/admin/categories'
+    | '/admin/channels'
     | '/admin/countries'
     | '/admin/coverage'
     | '/admin/errors'
@@ -1511,6 +1532,7 @@ export interface FileRouteTypes {
     | '/admin/inbox/answers'
     | '/admin/inbox/conversations'
     | '/admin/inbox/decisions'
+    | '/admin/inbox/holds'
     | '/admin/inbox/reports'
     | '/admin/legal/$versionId'
     | '/admin/legal/edit'
@@ -1599,6 +1621,7 @@ export interface FileRouteTypes {
     | '/admin/attributes'
     | '/admin/audit'
     | '/admin/categories'
+    | '/admin/channels'
     | '/admin/countries'
     | '/admin/coverage'
     | '/admin/errors'
@@ -1653,6 +1676,7 @@ export interface FileRouteTypes {
     | '/admin/inbox_/answers'
     | '/admin/inbox_/conversations'
     | '/admin/inbox_/decisions'
+    | '/admin/inbox_/holds'
     | '/admin/inbox_/reports'
     | '/admin/legal_/$versionId'
     | '/admin/legal_/edit'
@@ -1993,6 +2017,13 @@ declare module '@tanstack/react-router' {
       path: '/categories'
       fullPath: '/admin/categories'
       preLoaderRoute: typeof AdminCategoriesRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/channels': {
+      id: '/admin/channels'
+      path: '/channels'
+      fullPath: '/admin/channels'
+      preLoaderRoute: typeof AdminChannelsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/countries': {
@@ -2364,6 +2395,13 @@ declare module '@tanstack/react-router' {
       path: '/inbox/decisions'
       fullPath: '/admin/inbox/decisions'
       preLoaderRoute: typeof AdminInboxDecisionsRouteImport
+      parentRoute: typeof AdminRoute
+    }
+    '/admin/inbox_/holds': {
+      id: '/admin/inbox_/holds'
+      path: '/inbox/holds'
+      fullPath: '/admin/inbox/holds'
+      preLoaderRoute: typeof AdminInboxHoldsRouteImport
       parentRoute: typeof AdminRoute
     }
     '/admin/inbox_/reports': {
@@ -2794,6 +2832,7 @@ interface AdminRouteChildren {
   AdminAttributesRoute: typeof AdminAttributesRoute
   AdminAuditRoute: typeof AdminAuditRoute
   AdminCategoriesRoute: typeof AdminCategoriesRoute
+  AdminChannelsRoute: typeof AdminChannelsRoute
   AdminCountriesRoute: typeof AdminCountriesRoute
   AdminCoverageRoute: typeof AdminCoverageRoute
   AdminErrorsRoute: typeof AdminErrorsRoute
@@ -2820,6 +2859,7 @@ interface AdminRouteChildren {
   AdminInboxAnswersRoute: typeof AdminInboxAnswersRoute
   AdminInboxConversationsRoute: typeof AdminInboxConversationsRoute
   AdminInboxDecisionsRoute: typeof AdminInboxDecisionsRoute
+  AdminInboxHoldsRoute: typeof AdminInboxHoldsRoute
   AdminInboxReportsRoute: typeof AdminInboxReportsRoute
   AdminLegalVersionIdRoute: typeof AdminLegalVersionIdRoute
   AdminLegalEditRoute: typeof AdminLegalEditRoute
@@ -2844,6 +2884,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminAttributesRoute: AdminAttributesRoute,
   AdminAuditRoute: AdminAuditRoute,
   AdminCategoriesRoute: AdminCategoriesRoute,
+  AdminChannelsRoute: AdminChannelsRoute,
   AdminCountriesRoute: AdminCountriesRoute,
   AdminCoverageRoute: AdminCoverageRoute,
   AdminErrorsRoute: AdminErrorsRoute,
@@ -2870,6 +2911,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminInboxAnswersRoute: AdminInboxAnswersRoute,
   AdminInboxConversationsRoute: AdminInboxConversationsRoute,
   AdminInboxDecisionsRoute: AdminInboxDecisionsRoute,
+  AdminInboxHoldsRoute: AdminInboxHoldsRoute,
   AdminInboxReportsRoute: AdminInboxReportsRoute,
   AdminLegalVersionIdRoute: AdminLegalVersionIdRoute,
   AdminLegalEditRoute: AdminLegalEditRoute,

@@ -13,6 +13,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
 import { ImpersonationStarter } from "@/features/admin/impersonation/impersonation-starter";
+import { ChannelObjection } from "@/features/admin-channels/channel-objection";
+import { HoldAction } from "@/features/admin-inbox/hold-action";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useShell } from "@/components/shell-context";
@@ -194,6 +196,18 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
               homeCountryCode={user.homeCountryCode}
               guard={guard}
             />
+          ) : null}
+
+          {/* lovable-lx6 (items 6, 7) — THIS PERSON'S RECORDS: keeping their ads out of our
+              channels (privacy_requests:work) and holding the person from erasure
+              (legal_requests:work). Each act is drawn for a caller its door admits, and the card
+              only when one is; no state is claimed here, the doors answer (law F3). */}
+          {mayCall({ door: "admin_channel_objection_set" }) ||
+          mayCall({ door: "admin_hold_set" }) ? (
+            <PageCard className="space-y-3" testid="user-records-card">
+              <ChannelObjection person={userId} guard={guard} />
+              <HoldAction kind="person" id={userId} guard={guard} />
+            </PageCard>
           ) : null}
 
           {/* U3 / DEC-016 — VIEW AS. Super-admin only, step-up gated, never on

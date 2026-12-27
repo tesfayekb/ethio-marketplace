@@ -990,3 +990,64 @@ export async function placeDeskAnswer(input: AnswerPlaceInput): Promise<void> {
   if (error) throw readFailed(error);
   done(data, door);
 }
+
+// ---------------------------------------------------------------- Records on hold
+
+export const HOLDS_KEY = [...INBOX_KEY, "holds"] as const;
+export const holdsKey = (released: boolean) => [...HOLDS_KEY, released] as const;
+
+/** One hold: the record it keeps from erasure, why, who set it and when, and its release. */
+export type HoldRow = Readonly<{
+  id: string;
+  /** conversation, case or person; a kind the screens do not know is kept as it came. */
+  kind: string;
+  /** The held record's id. */
+  item: string;
+  reason: string;
+  setByName: string | null;
+  setAt: string;
+  releasedAt: string | null;
+  releaseReason: string | null;
+}>;
+
+/** A page of the holds, newest first: the standing ones, or (`released`) those that were released. */
+export async function fetchHolds(
+  released: boolean,
+  mark: string | null,
+): Promise<ListPage<HoldRow>> {
+  const door = "admin_holds";
+  const { data, error } = await rpc(door, { p_open: !released, ...before(mark) });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({
+      id: str(row["id"], door),
+      kind: str(row["kind"], door),
+      item: str(row["item"], door),
+      reason: str(row["reason"], door),
+      setByName: nstr(row["set_by_name"], door),
+      setAt: str(row["set_at"], door),
+      releasedAt: nstr(row["released_at"], door),
+      releaseReason: nstr(row["release_reason"], door),
+    }),
+    (last) => `${last.setAt}|${last.id}`,
+  );
+}
+
+/** The records a hold may keep (`admin_hold_set`'s kinds). */
+export type HoldKind = "conversation" | "case" | "person";
+
+export async function setHold(kind: HoldKind, id: string, reason: string): Promise<void> {
+  const door = "admin_hold_set";
+  const { data, error } = await rpc(door, { p_kind: kind, p_id: id, p_reason: reason });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function releaseHold(hold: string, reason: string): Promise<void> {
+  const door = "admin_hold_release";
+  const { data, error } = await rpc(door, { p_hold: hold, p_reason: reason });
+  if (error) throw readFailed(error);
+  done(data, door);
+}

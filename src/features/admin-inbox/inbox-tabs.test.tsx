@@ -58,6 +58,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
       ["inboxReports", "/admin/inbox/reports", "admin_standing_cases"],
       ["inboxDecisions", "/admin/inbox/decisions", "admin_account_decisions"],
       ["inboxConversations", "/admin/inbox/conversations", "admin_conversations"],
+      ["inboxHolds", "/admin/inbox/holds", "admin_holds"],
     ]);
     expect(ownValue(en, ADMIN_GROUPS.inbox.titleKey)).toBe("Help");
     expect(ownValue(en, ADMIN_GROUPS.reports.titleKey)).toBe("Reports");
@@ -69,6 +70,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
       "Reports",
       "AI decisions",
       "Conversations",
+      "Holds",
     ]);
     expect([...help, ...reports].map((section) => ownValue(en, section.bodyKey))).toEqual([
       "Help requests from people. Take one, answer it, close it.",
@@ -76,6 +78,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
       "Reports and repeated breaches that need a person's decision.",
       "What the AI decided by itself. Check it, and undo what is wrong.",
       "Who writes to whom. Reading one asks for a reason and is written down.",
+      ownValue(en, "admin.section.inboxHolds.body"),
     ]);
     // Right after the Listings group, Help and then Reports, before AI and safety.
     const ids = ADMIN_SECTIONS.map((section) => section.id);
@@ -84,7 +87,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     );
   });
 
-  it("IBT-2 a row draws every page of its group a person may open, the open one current, and Notifications last, a link to the page that stays where it is uf:A43.1", () => {
+  it("IBT-2 a row draws every page of its group a person may open, the open one current, and Notifications last, a link to the page that stays where it is uf:A43.1 uf:A50.1", () => {
     const first = render(<InboxTabs active="reports" />);
     const row = screen.getByRole("navigation", { name: "Reports pages" });
     const links = within(row).getAllByRole("link");
@@ -92,6 +95,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
       ["Reports", "/admin/inbox/reports"],
       ["AI decisions", "/admin/inbox/decisions"],
       ["Conversations", "/admin/inbox/conversations"],
+      ["Holds", "/admin/inbox/holds"],
       ["Notifications", "/admin/safety/notices"],
     ]);
     const open = within(row).getByRole("link", { name: "Reports" });

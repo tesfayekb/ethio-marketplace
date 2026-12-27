@@ -107,3 +107,10 @@ export function answersSearch(search: Record<string, unknown>): AnswersSearch {
     ...(topic === undefined ? {} : { topic }),
   };
 }
+
+/** lovable-lx6 (item 7) — Holds: the released ones instead of the standing. */
+export type HoldsSearch = { state?: "released" };
+
+export function holdsSearch(search: Record<string, unknown>): HoldsSearch {
+  return search["state"] === "released" ? { state: "released" } : {};
+}

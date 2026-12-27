@@ -4,6 +4,7 @@ import {
   answersSearch,
   conversationsSearch,
   decisionsSearch,
+  holdsSearch,
   reportsSearch,
   supportSearch,
 } from "./inbox-search";
@@ -73,5 +74,12 @@ describe("the staff Inbox's addresses check shape alone (lovable-lx2 part 2a, de
     });
     expect(answersSearch({ view: "answers", topic: "Scratch", x: 1 })).toEqual({});
     expect(answersSearch({ view: ["topics"], topic: "a" })).toEqual({});
+  });
+
+  it("IBS-6 Holds keeps the released choice alone; anything else is the standing holds (lovable-lx6 item 7)", () => {
+    expect(holdsSearch({ state: "released", other: 1 })).toEqual({ state: "released" });
+    expect(holdsSearch({ state: "standing" })).toEqual({});
+    expect(holdsSearch({ state: 1 })).toEqual({});
+    expect(holdsSearch({})).toEqual({});
   });
 });

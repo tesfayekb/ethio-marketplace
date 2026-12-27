@@ -182,6 +182,22 @@ their conversations (`?person=`).
 - Refusals: `TOPIC_REFUSALS` and `ANSWER_REFUSALS` (inbox-refusals.ts); a bad value's detail says what to mend (`names`, `sort`, `step`, `buttons`).
 - Tests: support-page.test.tsx (SUP-18, SUP-19), answers-page.test.tsx (LXQ-1 to LXQ-3, LXP-4), topics-table.test.tsx (LXT-1, LXT-6 to LXT-9), topic-editor.test.tsx (LXT-2 to LXT-5), answer-place-editor.test.tsx (LXP-1 to LXP-3), inbox-service.test.ts (LXD-1 to LXD-5), inbox-refusals.test.ts (IRF-7).
 
+### Records on hold (lovable-lx6 item 7)
+
+`/admin/inbox/holds` (section `inboxHolds`, the fourth page of Reports) is
+`src/features/admin-inbox/holds-page.tsx`, a keyset list of `admin_holds`.
+
+- Standing is chosen at first; Released is kept in the address (`?state=released`) and adds when
+  and why each hold ended.
+- A row says what is held (a conversation, a help request, a person) as a link to where it is read,
+  for a reader that page's door admits, with the reason, who set it and when. A hold's reason is
+  drawn on this page alone.
+- Release (`admin_hold_release`) asks a reason through the second sign-in. A hold that is gone or
+  already released says so and the list reads again.
+- A hold is SET where its record is read: `hold-action.tsx` ("Hold this record", `admin_hold_set`)
+  stands on the conversation, on the request and on the person's page in Users. No read tells it
+  whether the record is held; one already held says "This record is already on hold."
+
 ## A person's side: Help, My requests, the paused account (lovable-lx2 part 2b; lovable-lx6)
 
 `src/features/contact/contact-service.ts` is the one place that calls a person's own doors of the desks (`help_page`, `case_open`, `my_cases`, `my_case`, `case_reply`, `case_seen`, `minor_appeal_open`) and the contact route with its confirm page. The addresses' shapes are `src/lib/contact-search.ts` (`contactSearch`, `confirmSearch`, `requestsSearch`), which rides in the entry and imports the uuid's shape alone.

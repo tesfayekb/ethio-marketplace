@@ -8,7 +8,7 @@ vi.mock("@/lib/supabase-door", () => ({
   rpc: (name: string, args?: unknown) => state.rpc(name, args),
 }));
 
-import { caseDetail, caseRow, deskAnswer, refused, topicRow } from "./inbox-fixture";
+import { caseDetail, caseRow, deskAnswer, refused, topicRow, holdRow } from "./inbox-fixture";
 import {
   caseOf,
   fetchCases,
@@ -17,6 +17,9 @@ import {
   placeDeskAnswer,
   setHelpTopic,
   topicName,
+  fetchHolds,
+  setHold,
+  releaseHold,
 } from "./inbox-service";
 
 const ok = (data: unknown) => ({ data, error: null });
@@ -175,5 +178,50 @@ describe("the staff desk's service: topics, closing days and places (lovable-lx6
     });
     state.rpc.mockResolvedValue(ok([deskAnswer({ countries: null })]));
     expect(await malformed(fetchDeskAnswers)).toBe("malformed");
+  });
+
+  it("LXD-6 the holds are read standing or released, key by key, the next page from the last row's instant and id; a hold is set by its kind, id and reason and released by its id and reason; a refusal carries its code (lovable-lx6 item 7)", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { rows: [holdRow()], more: true }, error: null });
+    const page = await fetchHolds(false, null);
+    expect(page.items).toEqual([
+      {
+        id: "9c2a4b66-8f3d-4e5c-9b6a-3d9e0f1a2c33",
+        kind: "conversation",
+        item: "1d3b5c77-9a4e-4f6d-8c7b-4e0f1a2b3d44",
+        reason: "A court asked us to keep this.",
+        setByName: "Scratch Staff",
+        setAt: "2026-12-20T08:00:00+00:00",
+        releasedAt: null,
+        releaseReason: null,
+      },
+    ]);
+    expect(page.next).toBe("2026-12-20T08:00:00+00:00|9c2a4b66-8f3d-4e5c-9b6a-3d9e0f1a2c33");
+    state.rpc.mockResolvedValueOnce({ data: { rows: [], more: false }, error: null });
+    expect((await fetchHolds(true, page.next)).next).toBeNull();
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, id: "h" }, error: null });
+    await setHold("person", "person-1", "A court asked us to keep this.");
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, id: "h" }, error: null });
+    await releaseHold("h", "The request was withdrawn.");
+    expect(state.rpc.mock.calls.slice(-4)).toEqual([
+      ["admin_holds", { p_open: true }],
+      [
+        "admin_holds",
+        {
+          p_open: false,
+          p_before: "2026-12-20T08:00:00+00:00",
+          p_before_id: "9c2a4b66-8f3d-4e5c-9b6a-3d9e0f1a2c33",
+        },
+      ],
+      [
+        "admin_hold_set",
+        { p_kind: "person", p_id: "person-1", p_reason: "A court asked us to keep this." },
+      ],
+      ["admin_hold_release", { p_hold: "h", p_reason: "The request was withdrawn." }],
+    ]);
+    state.rpc.mockResolvedValueOnce({ data: refused("holdNotFound"), error: null });
+    await expect(releaseHold("h", "The request was withdrawn.")).rejects.toThrow("holdNotFound");
+    const { reason: _gone, ...lacking } = holdRow();
+    state.rpc.mockResolvedValueOnce({ data: { rows: [lacking], more: false }, error: null });
+    await expect(fetchHolds(false, null)).rejects.toThrow();
   });
 });

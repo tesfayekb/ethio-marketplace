@@ -3,7 +3,7 @@ import { AreaTabs, type AreaTab } from "@/features/admin/area-tabs";
 /**
  * lovable-lx2 part 2a; lovable-lx6 (item 0) — THE PAGES OF HELP AND OF REPORTS, in the shared area
  * row: each link drawn for a person its page's door admits. Help's row holds the help requests and
- * the Help answers; Reports' row holds the reports, the AI's own decisions and the conversations.
+ * the Help answers; Reports' row holds the reports, the AI's own decisions, the conversations and (item 7) the records on hold.
  * Each row ends with Notifications, a link to the page that stays where it is (the Admin panel's
  * own notices). The ids, addresses, doors and purposes are the ones the area always had.
  */
@@ -55,12 +55,19 @@ export const REPORTS_TABS = [
     key: "admin.section.inboxConversations.title",
     purpose: "admin.section.inboxConversations.body",
   },
+  {
+    id: "holds",
+    to: "/admin/inbox/holds",
+    door: "admin_holds",
+    key: "admin.section.inboxHolds.title",
+    purpose: "admin.section.inboxHolds.body",
+  },
   NOTIFICATIONS,
 ] as const satisfies readonly AreaTab[];
 
 export type InboxTabId = (typeof HELP_TABS)[number]["id"] | (typeof REPORTS_TABS)[number]["id"];
 
-/** The row a page stands in: Reports' for its three pages, Help's for every other. */
+/** The row a page stands in: Reports' for its four pages, Help's for every other. */
 export function InboxTabs({ active }: { active: InboxTabId }) {
   const reports = REPORTS_TABS.some((tab) => tab.id === active && tab.id !== "notifications");
   return (

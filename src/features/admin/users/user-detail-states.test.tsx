@@ -261,6 +261,28 @@ describe("one person's page (UF-2)", () => {
     expect(screen.queryByTestId("user-conversations-link")).toBeNull();
   });
 
+  it("UFA-95 this person's records: Ads in our channels and Hold this record each show with their own door, for this person, and the card with neither is not drawn; no state of the person is claimed uf:A4.17", async () => {
+    mocks.user.mockResolvedValue(person({ accountStatus: "active" }));
+    draw();
+    const card = await screen.findByTestId("user-records-card");
+    expect(card).toHaveTextContent(/^Ads in our channelsHold this record$/);
+    cleanup();
+    mocks.denied = new Set(["admin_hold_set"]);
+    draw();
+    expect(await screen.findByTestId("user-records-card")).toHaveTextContent(
+      /^Ads in our channels$/,
+    );
+    cleanup();
+    mocks.denied = new Set(["admin_channel_objection_set"]);
+    draw();
+    expect(await screen.findByTestId("user-records-card")).toHaveTextContent(/^Hold this record$/);
+    cleanup();
+    mocks.denied = new Set(["admin_channel_objection_set", "admin_hold_set"]);
+    draw();
+    await screen.findByTestId("edit-save");
+    expect(screen.queryByTestId("user-records-card")).toBeNull();
+  });
+
   it("UFA-13 the page's words are the Amharic catalogue's, none English uf:A4.15", async () => {
     mocks.language = "am";
     mocks.user.mockResolvedValue(person({ accountStatus: "active" }));

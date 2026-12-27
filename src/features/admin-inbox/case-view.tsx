@@ -13,6 +13,7 @@ import { ownValue } from "@/lib/own-key";
 import { formatCountryName } from "@/lib/reader-locale";
 
 import { CaseActs } from "./case-acts";
+import { HoldAction } from "./hold-action";
 import { BackToList, CodeWord, DueTime, Fact, PersonLink } from "./inbox-bits";
 import {
   CASE_KEY,
@@ -175,6 +176,8 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
           <div className="mt-3 min-w-0 space-y-4">
             {facts}
             {acts}
+            {/* lovable-lx6 (item 7): a request, open or closed, may be kept from erasure. */}
+            <HoldAction kind="case" id={found.id} guard={guard} />
           </div>
         </Section>
       }

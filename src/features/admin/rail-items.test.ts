@@ -52,7 +52,12 @@ it("AMR-1 the menu follows the flow of the work: Notifications first, eleven gro
     undefined,
     ["/admin/listings", "/admin/screening"],
     ["/admin/inbox", "/admin/inbox/answers"],
-    ["/admin/inbox/reports", "/admin/inbox/decisions", "/admin/inbox/conversations"],
+    [
+      "/admin/inbox/reports",
+      "/admin/inbox/decisions",
+      "/admin/inbox/conversations",
+      "/admin/inbox/holds",
+    ],
     [
       "/admin/safety",
       "/admin/safety/exceptions",
@@ -65,6 +70,7 @@ it("AMR-1 the menu follows the flow of the work: Notifications first, eleven gro
       "/admin/safety/quality",
       "/admin/safety-stop",
       "/admin/ai",
+      "/admin/channels",
     ],
     ["/admin/users", "/admin/roles"],
     ["/admin/categories", "/admin/attributes", "/admin/images", "/admin/search"],
