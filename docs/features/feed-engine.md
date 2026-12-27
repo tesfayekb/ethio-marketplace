@@ -127,8 +127,8 @@ and answer a server error without it (FD-5, SLR-5). The feed's order is the door
 What a buyer asks for is read in one place and judged in one place:
 
 - `find_normalise(category, description)` reads the description (sort, here, photos, price, filters) into one shape
-  and refuses anything else (`badFind`, `unknownFilter`, `badFilterValue`, `tooManyFilters`, `unknownCurrency`,
-  `noRate`); `find_passes(listing, description)` answers whether one ad matches.
+  and refuses anything else (`badFind`, `unknownFilter`, `badFilterValue`, `tooManyFilters`,
+  `unknownCurrency`); `find_passes(listing, description)` answers whether one ad matches.
 - The filter test is written once, in `find_passing(listings, description)` (`service_role` only), which answers the
   ones of a set that match; `find_passes` asks it for one.
 - `find_ids` picks the matching ads: a list filter held by fewer ads than one walk reads answers from its exact set
@@ -147,6 +147,14 @@ What a buyer asks for is read in one place and judged in one place:
 - The answers table `listing_facets` and `feed_index.cmp_price` are written by `listing_find_refresh` from the feed
   triggers, the photo triggers and a row trigger on price and attribute edits; the job `find-refresh` drains
   `find_refresh_queue`, `facet-sizes` recounts, and `feed_index_check_sweep` repairs any ad whose rows differ.
+- A currency is a filter of its own (DEC-944). Every ad with a fixed price has a `$currency` answer and an `$amount`
+  answer, the amount as its seller typed it. A price with a currency (`cur`) keeps the ads priced in it, and `min` and
+  `max` beside it are read in it: no rate is needed. A price with no currency is every currency: its amounts are the
+  reference currency's and compare with `$price` at the applied rates. `find_filters` answers `price.currencies`: the
+  currencies a shown ad is priced in and the open markets' own, in the curated order (`currencies.display_order`).
+- On the page the price starts from every currency, the viewing market's own is the first to choose, and the amounts
+  are asked once a currency is chosen (`filter-price.tsx`, `find-rows.ts`). An amount over every currency waits for
+  the first day's rates.
 - Prices compare across currencies through `fx_rate` (the service's daily rate, staff's hand rate wins), applied by
   the job `fx-apply`; `fx_table()` publishes the rates, and the staff doors `admin_fx_rates`,
   `admin_fx_hand_set` and `admin_fx_hand_clear` read and set them.

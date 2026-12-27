@@ -185,7 +185,7 @@ describe("the find engine's readers (L5A2)", () => {
   });
 
   it("FCNT-5 the rates are read once and held an hour; a failed read is not held", async () => {
-    const { readRates, RATES_HELD_MS, rateOf, ratedCurrencies } = await reads();
+    const { readRates, RATES_HELD_MS, rateOf } = await reads();
     expect(RATES_HELD_MS).toBe(3_600_000);
     const table = { day: "2026-12-22", rates: { XXA: 0.5, XTS: 160 } };
     callRoute.mockResolvedValue(answered(table));
@@ -197,7 +197,6 @@ describe("the find engine's readers (L5A2)", () => {
     expect(callRoute).toHaveBeenCalledWith("/api/rates", { auth: "none" });
     await readRates(at + RATES_HELD_MS);
     expect(callRoute).toHaveBeenCalledTimes(2);
-    expect(ratedCurrencies(first)).toEqual(["XTS", "XXA"]);
     expect(rateOf(first, "XTS")).toBe(160);
     expect(rateOf(first, "XBA")).toBeNull();
     expect(rateOf(first, "constructor")).toBeNull();

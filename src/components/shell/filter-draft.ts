@@ -3,7 +3,7 @@ import { useState } from "react";
 import { ownValue } from "@/lib/own-key";
 
 import {
-  emptyPrice,
+  EMPTY_PRICE,
   type TableFilter,
   type TablePriceValue,
   type TableRangeValue,
@@ -24,14 +24,14 @@ const isPrice = (value: FilterDraftValue | undefined): value is TablePriceValue 
 const isRange = (value: FilterDraftValue | undefined): value is TableRangeValue =>
   typeof value === "object" && !Array.isArray(value) && "min" in value && !("currency" in value);
 
-/** The value of a filter with nothing chosen; a price keeps its currency (ruling 1, decision 5). */
+/** The value of a filter with nothing chosen; a price's is every currency (DEC-944). */
 export function emptyFilterValue(filter: TableFilter): FilterDraftValue | null {
   if (filter.kind === "select") return [];
   if (filter.kind === "switch") return false;
   if (filter.kind === "text") return "";
   if (filter.kind === "dates") return { from: "", to: "" };
   if (filter.kind === "range") return { min: "", max: "" };
-  if (filter.kind === "price") return emptyPrice(filter.value);
+  if (filter.kind === "price") return EMPTY_PRICE;
   // A kind no branch names has no empty value; filter-kinds.test.ts fails on it by name.
   filter satisfies never;
   return null;
@@ -101,7 +101,7 @@ export function draftFilter(
   if (filter.kind === "price") {
     const value = isPrice(held) ? held : filter.value;
     const set = (next: TablePriceValue) => write(filter.id, next);
-    return { ...filter, value, onChange: set, clear: () => set(emptyPrice(value)), changed };
+    return { ...filter, value, onChange: set, clear: () => set(EMPTY_PRICE), changed };
   }
   // A kind no branch names has no draft; filter-kinds.test.ts fails on it by name.
   filter satisfies never;

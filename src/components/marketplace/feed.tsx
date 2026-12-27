@@ -255,8 +255,6 @@ export function Feed() {
         <LoadingState shape="spinner" label={t("feed.loading")} />
       </div>
     );
-  } else if (error && asked && find.price !== undefined && goneCode === "noRate") {
-    body = null;
   } else if (error) {
     body = <FeedError testid="feed-error" retryTestid="feed-retry" error={error} onRetry={retry} />;
   } else if (shownCards.length === 0 && asked) {

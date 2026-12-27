@@ -21,6 +21,10 @@ The permission `search` has two actions: `view` and `manage`. The page is lane L
 - `admin_search_number_set(key, value)` (manage): a number inside its own bounds; the likeness a search is corrected from is never below a candidate's least (`numbersCross`).
 - `admin_search_prepare(language)` (manage): queues up to 2,000 shown ads a call for translation into a language, newest first, and says whether more wait. The queue's worker asks the feature's switch and budget before it spends anything.
 
+### The page (lane L5B2): `/admin/search`, Admin › Catalog › Search
+
+Four blocks, each with its Guide, Columns and pages (`src/features/admin-search/`): **Languages** (Prepare ads), **Other names** (add, remove, a box to find a pair), **Letters read as one** (add, change, remove, a box) and **Numbers** (change). Letters, names and numbers arrive in one read; the languages count every ad, so they are a read, and a failure, of their own. A letter's script is read from the letter itself (`letter-script.ts`). A number shows its words from `number-names.ts`, or its row's own note until the words arrive; ASN-1 fails on a key a migration inserts that has none. Every write passes the second sign-in and says in one line what was done. Tests: ASV, ASL, ASN and ASW beside the code, ASP-1 to ASP-3 in `e2e/search-rules.spec.ts`.
+
 ## How a typed word is read (`search_query`)
 
 1. As typed, with its stem and its other names.

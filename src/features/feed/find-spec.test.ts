@@ -60,7 +60,8 @@ function makeFind(next: () => number): FindSpec {
   }
   if (maybe()) {
     spec.price = {
-      ...pair(),
+      // A currency alone is a price of its own (DEC-944).
+      ...(maybe() ? pair() : {}),
       currency: pick(["ETB", "USD", "EUR", "ERN"]),
       ...(maybe() ? { period: pick(FIND_PERIODS) } : {}),
     };
@@ -128,25 +129,28 @@ describe("a find and its address (L5A1)", () => {
     expect(parseFind({ q: 2012 }).spec.q).toBe("2012");
   });
 
-  it("FSPEC-4 a bad price or flag is dropped by name: an amount that is no number, a lowest above the highest, an amount with no currency, a currency or a period with no price, a flag that is not 1", () => {
+  it("FSPEC-4 a bad price or flag is dropped by name: an amount that is no number, a lowest above the highest, an amount or a period with no currency, a flag that is not 1", () => {
     expect(parseFind({ pmin: "abc", pmax: "500", cur: "ETB" })).toEqual({
       spec: { ...EMPTY_FIND, price: { max: 500, currency: "ETB" } },
       dropped: ["pmin"],
     });
     expect(parseFind({ pmin: 900, pmax: 100, cur: "ETB" })).toEqual({
-      spec: EMPTY_FIND,
-      dropped: ["pmin", "pmax", "cur"],
+      spec: { ...EMPTY_FIND, price: { currency: "ETB" } },
+      dropped: ["pmin", "pmax"],
     });
     expect(parseFind({ pmin: "5" })).toEqual({ spec: EMPTY_FIND, dropped: ["pmin"] });
-    expect(parseFind({ cur: "USD", per: "month" })).toEqual({
+    expect(parseFind({ pmax: "5", per: "month" })).toEqual({
       spec: EMPTY_FIND,
-      dropped: ["cur", "per"],
+      dropped: ["pmax", "per"],
     });
     expect(parseFind({ pmin: "5", cur: "U$D" })).toEqual({
       spec: EMPTY_FIND,
       dropped: ["pmin", "cur"],
     });
-    expect(parseFind({ pmin: "-5", cur: "USD" }).dropped).toEqual(["pmin", "cur"]);
+    expect(parseFind({ pmin: "-5", cur: "USD" })).toEqual({
+      spec: { ...EMPTY_FIND, price: { currency: "USD" } },
+      dropped: ["pmin"],
+    });
     expect(parseFind({ pmax: "5", cur: "USD", per: "Per Month" })).toEqual({
       spec: { ...EMPTY_FIND, price: { max: 5, currency: "USD" } },
       dropped: ["per"],
@@ -163,9 +167,18 @@ describe("a find and its address (L5A1)", () => {
     // What has no address form is left out, never written wrong.
     expect(
       findSearch({ ...EMPTY_FIND, price: { min: 9, max: 1, currency: "ETB", period: "month" } }),
-    ).toEqual({});
-    expect(findSearch({ ...EMPTY_FIND, price: { currency: "ETB" } })).toEqual({});
+    ).toEqual({ cur: "ETB", per: "month" });
     expect(findSearch({ ...EMPTY_FIND, price: { min: 1, currency: "U$D" } })).toEqual({});
+  });
+
+  it("FSPEC-11 a currency alone asks for the ads priced in it, with a period or without; it is written, read back and no longer plain (DEC-944)", () => {
+    const alone: FindSpec = { ...EMPTY_FIND, price: { currency: "XTS" } };
+    expect(findSearch(alone)).toEqual({ cur: "XTS" });
+    expect(parseFind({ cur: "xts" })).toEqual({ spec: alone, dropped: [] });
+    expect(isPlain(alone)).toBe(false);
+    const monthly: FindSpec = { ...EMPTY_FIND, price: { currency: "XTS", period: "month" } };
+    expect(findSearch(monthly)).toEqual({ cur: "XTS", per: "month" });
+    expect(parseFind(findSearch(monthly))).toEqual({ spec: monthly, dropped: [] });
   });
 
   it("FSPEC-5 the address is canonical: its filters are sorted by key and its defaults are left out", () => {
@@ -281,7 +294,9 @@ describe("a find and its address (L5A1)", () => {
       const taken = FIND_PARAMS.pmin.safeParse(text).success;
       expect(parseFind({ pmin: text, cur: "USD" }).dropped.includes("pmin"), text).toBe(!taken);
     }
-    expect(findSearch({ ...EMPTY_FIND, price: { min: 7.255, currency: "USD" } })).toEqual({});
+    expect(findSearch({ ...EMPTY_FIND, price: { min: 7.255, currency: "USD" } })).toEqual({
+      cur: "USD",
+    });
     expect(findSearch({ ...EMPTY_FIND, price: { min: 7.25, max: 1e12, currency: "USD" } })).toEqual(
       {
         pmin: "7.25",

@@ -23,7 +23,8 @@ import { FIND_PERIODS, type FindFilter, type FindSpec } from "./find-spec";
  * sheet's draft becomes a find here; the page writes its address (`findSearch`).
  *
  * Nothing here names a language, a currency, a unit or a market: names and labels are the
- * answer's own (`findWord`), currencies arrive as an argument, a unit is the answer's text.
+ * answer's own (`findWord`), currencies are the answer's codes named by the page's reader, a unit
+ * is the answer's text.
  */
 
 /**
@@ -55,7 +56,7 @@ export interface FindRows {
   /** "Only in <place>": the panel's first row; absent while no place is chosen. */
   here?: TableSwitchFilter;
   rows: FindRow[];
-  /** Absent when the category has no price or no currency is offered. */
+  /** Absent when the category has no price or no currency is offered (the answer is not in yet). */
   price?: PriceRow;
   photos: TableSwitchFilter;
   /** The answer the rows were drawn from: what a draft is settled against (find-dependence.ts). */
@@ -73,12 +74,18 @@ export interface FindRowsInput {
    */
   draft?: FindSpec;
   language: string;
-  /** The currencies offered, the default first: data, from the page. */
-  currencies: readonly string[];
+  /** The viewing market's own currency, offered first; null when no market is known (DEC-944). */
+  marketCurrency: string | null;
   /** The page's labels: the three fixed rows' names and a period's name. */
   labels: {
     price: string;
     currency: string;
+    /** "All currencies": the currency list's first choice, and what it says while none is chosen. */
+    allCurrencies: string;
+    /** What stands in the amounts' place until a currency is chosen. */
+    chooseCurrency: string;
+    /** A currency as its list names it. */
+    currencyText: (code: string) => string;
     period: string;
     photos: string;
     /** "Only in <place>", the chosen place already in it; null while no place is chosen. */
@@ -121,14 +128,17 @@ function rangeFilter(key: string, value: TableRangeValue): FindFilter | null {
   };
 }
 
-/** A price row's boxes as the find's price, or undefined when they are empty or do not read. */
+/**
+ * A price row's value as the find's price: the chosen currency with the amounts that read, or
+ * undefined for every currency, which asks nothing (DEC-944).
+ */
 function priceOf(value: TablePriceValue, periods: boolean): FindSpec["price"] {
-  const read = readRange(value);
-  if (read.fault !== "none" || (read.min === undefined && read.max === undefined)) return undefined;
   if (value.currency === "") return undefined;
+  const read = readRange(value);
+  const amounts: { min?: number; max?: number } = read.fault === "none" ? read : {};
   return {
-    ...(read.min === undefined ? {} : { min: read.min }),
-    ...(read.max === undefined ? {} : { max: read.max }),
+    ...(amounts.min === undefined ? {} : { min: amounts.min }),
+    ...(amounts.max === undefined ? {} : { max: amounts.max }),
     currency: value.currency,
     ...(periods && value.period !== undefined && value.period !== ""
       ? { period: value.period }
@@ -210,6 +220,21 @@ function rowOf(
   return null;
 }
 
+/**
+ * The currencies a price row offers (DEC-944): the viewing market's own first, then the answer's in
+ * its curated order, each once. The address's own currency stays offered, so a shared find shows
+ * what it asks.
+ */
+function currenciesOf({ panel, find, marketCurrency }: FindRowsInput): string[] {
+  return [
+    ...new Set([
+      ...(marketCurrency === null ? [] : [marketCurrency]),
+      ...(panel.price.currencies ?? []),
+      ...(find.price === undefined ? [] : [find.price.currency]),
+    ]),
+  ];
+}
+
 /** The periods a price row offers: none unless the answer leaves the period open. */
 function periodsOpen(panel: FindFiltersAnswer): boolean {
   return panel.price.periodLocked === false;
@@ -222,7 +247,7 @@ function periodsOpen(panel: FindFiltersAnswer): boolean {
  * draws the price and photos alone.
  */
 export function findRows(input: FindRowsInput): FindRows {
-  const { panel, find, currencies, labels, onFind } = input;
+  const { panel, find, labels, onFind } = input;
   const changed = () => {};
   // A chip or a row that changes an answer takes with it the answers that hung under it.
   const settled = { ...input, onFind: (next: FindSpec) => onFind(settleFind(panel, next)) };
@@ -256,17 +281,13 @@ export function findRows(input: FindRowsInput): FindRows {
     clear: () => onFind({ ...find, photos: false }),
     changed,
   };
-  // The address's own currency stays offered, so a shared find shows what it asks.
-  const offered =
-    find.price === undefined || currencies.includes(find.price.currency)
-      ? currencies
-      : [...currencies, find.price.currency];
+  const offered = currenciesOf(input);
   if (!panel.price.enabled || offered.length === 0) return { ...area, rows, photos, panel };
   const periods = periodsOpen(panel);
   const value: TablePriceValue = {
     min: boxText(find.price?.min),
     max: boxText(find.price?.max),
-    currency: find.price?.currency ?? offered[0] ?? "",
+    currency: find.price?.currency ?? "",
     ...(periods && find.price?.period !== undefined ? { period: find.price.period } : {}),
   };
   const price: PriceRow = {
@@ -274,8 +295,10 @@ export function findRows(input: FindRowsInput): FindRows {
     chipKey: "price",
     name: labels.price,
     kind: "price",
-    currencies: offered.map((code) => ({ value: code, label: code })),
+    currencies: offered.map((code) => ({ value: code, label: labels.currencyText(code) })),
     currencyName: labels.currency,
+    allCurrencies: labels.allCurrencies,
+    chooseCurrency: labels.chooseCurrency,
     ...(periods
       ? {
           periods: FIND_PERIODS.map((period) => ({

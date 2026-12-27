@@ -1,11 +1,24 @@
 import { randomUUID } from "node:crypto";
 
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
+import { en } from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
 import { pageDoor } from "./helpers/door-callers";
+import { failRead } from "./helpers/failing-read";
+import { isCardTwin } from "./helpers/layout";
+import { whilePageLives } from "./helpers/route-guard";
 import { reapRoles } from "./helpers/screening-moves";
 import { signInStaff } from "./helpers/staff-factor";
+import { totpStep } from "./helpers/totp";
+import {
+  afterTotpStep,
+  awaitGuardedOutcome,
+  gotoReady,
+  signInJobSuperAdmin,
+  staleStepUpOnClient,
+  stepUpIfPrompted,
+} from "./helpers/ui";
 import { adminClient, grantScratchRole, leaseUser } from "./helpers/users";
 
 /**
@@ -149,5 +162,334 @@ test.describe("the search's rules (cursor-s5-c)", () => {
       "search.name.clear",
       "search.name.set",
     ]);
+  });
+});
+
+/**
+ * STAGE 5, LANE L5B2 (DEC-948) — ADMIN › CATALOG › SEARCH AS STAFF MEET IT (search-page.tsx). The
+ * names a test writes are its own words, removed in afterEach. A letter, a number and a language's
+ * preparation are every visitor's at once, so ASP-2 lets no such write leave the browser: the door's
+ * answer is stood in and what the page sends is read (the doors themselves are SRU-1 and SRU-2, and
+ * the migration's proof). Truth is the service client's.
+ */
+test.describe("ADMIN SEARCH", () => {
+  const roles: string[] = [];
+  let words: string[] = [];
+
+  test.afterEach(async () => {
+    if (words.length > 0) {
+      const gone = await adminClient().from("search_aliases").delete().in("term", words);
+      expect(gone.error, "ASP: the names' cleanup").toBeNull();
+    }
+    words = [];
+    await reapRoles(roles);
+  });
+
+  async function openConsole(page: Page) {
+    await gotoReady(page, "/admin/search");
+    await expect(page.getByTestId("search-numbers")).toBeVisible({ timeout: 20000 });
+  }
+
+  /** The twin of a block's table this width draws (it keeps cards through `lg`). */
+  function drawn(page: Page, block: string): Locator {
+    const section = page.getByTestId(`search-${block}`);
+    return isCardTwin(page, 1024)
+      ? section.getByTestId("data-table-cards")
+      : section.locator("table");
+  }
+
+  async function names(term: string) {
+    const { data, error } = await adminClient()
+      .from("search_aliases")
+      .select("id, term, alias")
+      .eq("term", term);
+    if (error) throw new Error(`[e2e:asp] the names of ${term}: ${error.message}`);
+    return data;
+  }
+
+  test("ASP-1 the page opens from the menu's Catalog group; two names are added after the second sign-in, once: a blank and a name of two words are refused in words, Cancel writes nothing, the same pair again is refused; the box finds the pair, Remove asks first and takes it away, and one another person removed says so uf:A48.1 uf:A48.5 uf:A48.6 uf:A48.7 uf:A48.8 uf:A48.17", async ({
+    page,
+  }) => {
+    const word = `asp${letters()}`;
+    words.push(word);
+    const { secret } = await signInJobSuperAdmin(page);
+    const spentStep = totpStep();
+    await openConsole(page);
+    await expect(page.getByTestId("search-header")).toContainText(en["admin.section.search.title"]);
+
+    const dialog = page.getByTestId("search-name-dialog");
+    const submit = dialog.getByTestId("search-name-dialog-submit");
+    const said = dialog.getByTestId("search-name-dialog-error");
+    await page.getByTestId("search-names-add").click();
+    await submit.click();
+    await expect(dialog.getByTestId("form-field-refusal")).toHaveText([
+      en["post.refusal.required"],
+      en["post.refusal.required"],
+    ]);
+    await dialog.getByTestId("search-name-dialog-term").fill(word);
+    await dialog.getByTestId("search-name-dialog-other").fill(`${word}b`);
+    await dialog.getByTestId("search-name-dialog-cancel").click();
+    await expect(dialog).toHaveCount(0);
+    expect(await names(word), "ASP-1: Cancel wrote the pair").toEqual([]);
+
+    await page.getByTestId("search-names-add").click();
+    await dialog.getByTestId("search-name-dialog-term").fill(word);
+    await dialog.getByTestId("search-name-dialog-other").fill("two words");
+    await staleStepUpOnClient(page);
+    await submit.click();
+    await expect(page.getByTestId("step-up-modal")).toBeVisible({ timeout: 20000 });
+    expect(await names(word), "ASP-1: written before the second sign-in").toEqual([]);
+    await afterTotpStep(spentStep);
+    await stepUpIfPrompted(page, secret, { typed: true });
+    await expect(said).toHaveText(en["admin.search.names.error.oneWord"]);
+    await dialog.getByTestId("search-name-dialog-other").fill(`${word}b`);
+    await submit.click();
+    await awaitGuardedOutcome(page, secret, {
+      poll: async () => (await names(word)).length === 1,
+      describe: "the two names written",
+    });
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId("search-notice")).toHaveText(en["admin.search.names.saved"]);
+    const [row] = await names(word);
+    expect(row).toMatchObject({ term: word, alias: `${word}b` });
+
+    await page.getByTestId("search-names-add").click();
+    await dialog.getByTestId("search-name-dialog-term").fill(`${word}b`);
+    await dialog.getByTestId("search-name-dialog-other").fill(word);
+    await submit.click();
+    await awaitGuardedOutcome(page, secret, said);
+    await expect(said).toHaveText(en["admin.search.names.error.pairExists"]);
+    await dialog.getByTestId("search-name-dialog-cancel").click();
+
+    await page.getByTestId("search-names-find").fill(`${word}b`);
+    const list = drawn(page, "names");
+    // a row's own id on the table; its card's ends in -card (data-table.tsx)
+    const mine = `search-name-${row?.id}${isCardTwin(page, 1024) ? "-card" : ""}`;
+    await expect(list.getByTestId(mine)).toHaveCount(1);
+    await page.getByTestId("search-names-find").fill(`${word}zz`);
+    await expect(page.getByTestId("search-names-empty").filter({ visible: true })).toHaveText(
+      en["admin.search.noneFound"],
+    );
+    await page.getByTestId("search-names-find").fill(word);
+
+    const remove = page.getByTestId("search-name-remove");
+    const removing = list.getByTestId(`search-name-actions-${row?.id}-delete`);
+    await removing.click();
+    await expect(remove).toContainText(`${word}b`);
+    await remove.getByTestId("search-name-remove-cancel").click();
+    await expect(remove).toHaveCount(0);
+    expect(await names(word), "ASP-1: Cancel removed the pair").toHaveLength(1);
+    await removing.click();
+    // another person takes the pair away while the question stands
+    const gone = await adminClient().from("search_aliases").delete().eq("term", word);
+    expect(gone.error).toBeNull();
+    await remove.getByTestId("search-name-remove-submit").click();
+    const refusal = remove.getByTestId("search-name-remove-error");
+    await awaitGuardedOutcome(page, secret, refusal);
+    await expect(refusal).toHaveText(en["admin.search.names.error.gone"]);
+    await expect(removing).toHaveCount(0);
+
+    const again = await adminClient()
+      .from("search_aliases")
+      .insert({ term: word, alias: `${word}c`, term_norm: word, alias_norm: `${word}c` })
+      .select("id")
+      .single();
+    expect(again.error, "ASP-1: the second pair").toBeNull();
+    await openConsole(page);
+    await page.getByTestId("search-names-find").fill(word);
+    await list.getByTestId(`search-name-actions-${again.data?.id}-delete`).click();
+    await remove.getByTestId("search-name-remove-submit").click();
+    await awaitGuardedOutcome(page, secret, {
+      poll: async () => (await names(word)).length === 0,
+      describe: "the two names removed",
+    });
+    await expect(remove).toHaveCount(0);
+    await expect(page.getByTestId("search-notice")).toHaveText(en["admin.search.names.removed"]);
+  });
+
+  test("ASP-2 a letter, a number and a language's ads: each dialog refuses what cannot be sent, Cancel sends nothing, a good answer is sent once in the door's own shape, a refusal is said in words and the dialog stays uf:A48.3 uf:A48.4 uf:A48.9 uf:A48.10 uf:A48.11 uf:A48.12 uf:A48.14 uf:A48.15", async ({
+    page,
+  }) => {
+    const { secret } = await signInJobSuperAdmin(page);
+    // what each door was sent, and the refusal it gives until the test takes it away
+    const sent: Array<[string, unknown]> = [];
+    const refuse = new Map<string, string>();
+    await page.route(
+      (url) => /\/rpc\/admin_search_(fold_set|fold_clear|number_set|prepare)$/.test(url.pathname),
+      whilePageLives(async (route) => {
+        const door = new URL(route.request().url()).pathname.split("/").pop() ?? "";
+        sent.push([door, route.request().postDataJSON()]);
+        const code = refuse.get(door);
+        await route.fulfill(
+          code === undefined
+            ? { json: { ok: true, queued: 2, more: false } }
+            : { status: 400, json: { code: "P0D01", message: code, details: null, hint: null } },
+        );
+      }),
+    );
+    // a language of this test's own, that may be prepared whatever this database holds
+    const scratch = {
+      code: "qz",
+      nameEn: "Scratch",
+      nameNative: "Scratch",
+      public: true,
+      mayPrepare: true,
+      held: 0,
+      ready: 0,
+      waiting: 0,
+    };
+    await page.route(
+      (url) => url.pathname.endsWith("/rpc/admin_search_languages"),
+      whilePageLives(async (route) => {
+        const response = await route.fetch();
+        const real = (await response.json()) as { ads: number; languages: unknown[] };
+        await route.fulfill({
+          response,
+          json: { ...real, languages: [scratch, ...real.languages] },
+        });
+      }),
+    );
+    await openConsole(page);
+    const say = async (dialog: string, door: string, code: string, words: string) => {
+      refuse.set(door, code);
+      await page.getByTestId(`${dialog}-submit`).click();
+      const line = page.getByTestId(`${dialog}-error`);
+      await awaitGuardedOutcome(page, secret, line);
+      await expect(line).toHaveText(words);
+      await expect(page.getByTestId(dialog)).toBeVisible();
+      refuse.delete(door);
+      sent.length = 0;
+    };
+    const go = async (dialog: string, done: string) => {
+      await page.getByTestId(`${dialog}-submit`).click();
+      await awaitGuardedOutcome(page, secret, {
+        poll: async () => (await page.getByTestId(dialog).count()) === 0,
+        describe: `${dialog} closed`,
+      });
+      await expect(page.getByTestId("search-notice")).toHaveText(done);
+      return sent.splice(0);
+    };
+
+    // a letter: Tifinagh, whose rows no migration writes
+    const letter = "search-letter-dialog";
+    await page.getByTestId("search-letters-add").click();
+    await page.getByTestId(`${letter}-from`).fill("ⴰⴱ");
+    await page.getByTestId(`${letter}-to`).fill("ⴱ");
+    await page.getByTestId(`${letter}-submit`).click();
+    await expect(page.getByTestId(`${letter}-error`)).toHaveText(
+      en["admin.search.letters.error.badValue"].replace("{max}", "200"),
+    );
+    await page.getByTestId(`${letter}-cancel`).click();
+    expect(sent, "ASP-2: a letter sent before a good answer").toEqual([]);
+    await page.getByTestId("search-letters-add").click();
+    await page.getByTestId(`${letter}-from`).fill("ⴰ");
+    await page.getByTestId(`${letter}-to`).fill("ⴱ");
+    await say(letter, "admin_search_fold_set", "foldChain", en["admin.search.letters.error.chain"]);
+    expect(await go(letter, en["admin.search.letters.saved"])).toEqual([
+      ["admin_search_fold_set", { p_from: "ⴰ", p_to: "ⴱ", p_script: "tifinagh", p_note: "" }],
+    ]);
+
+    // the box finds a stored letter by itself; its row asks before it takes it away
+    const { data: stored, error } = await adminClient()
+      .from("search_folds")
+      .select("from_char, to_char")
+      .order("from_char")
+      .limit(1)
+      .single();
+    expect(error, "ASP-2: the stored letters").toBeNull();
+    const from = stored?.from_char ?? "";
+    await page.getByTestId("search-letters-find").fill(from);
+    const code = (from.codePointAt(0) ?? 0).toString(16);
+    await drawn(page, "letters").getByTestId(`search-letter-actions-${code}-delete`).click();
+    await expect(page.getByTestId("search-letter-remove")).toContainText(from);
+    expect(await go("search-letter-remove", en["admin.search.letters.removed"])).toEqual([
+      ["admin_search_fold_clear", { p_from: from }],
+    ]);
+
+    // a number, inside the bounds its row holds
+    const number = "search-number-dialog";
+    const change = drawn(page, "numbers").getByTestId(
+      "search-number-actions-fuzzy_candidates-edit",
+    );
+    await change.click();
+    await page.getByTestId(`${number}-value`).fill("11");
+    await page.getByTestId(`${number}-submit`).click();
+    await expect(page.getByTestId(`${number}-error`)).toContainText("10");
+    expect(sent, "ASP-2: a number sent past its bounds").toEqual([]);
+    await page.getByTestId(`${number}-value`).fill("4");
+    await say(
+      number,
+      "admin_search_number_set",
+      "nothingChanged",
+      en["admin.search.numbers.error.nothingChanged"],
+    );
+    expect(await go(number, en["admin.search.numbers.saved"])).toEqual([
+      ["admin_search_number_set", { p_key: "fuzzy_candidates", p_value: 4 }],
+    ]);
+
+    // the ads of a language
+    const prepare = "search-language-prepare";
+    const actions = drawn(page, "languages").getByTestId("search-language-actions-qz-more");
+    await actions.click();
+    await page.getByTestId("search-language-actions-qz-more-prepare").click();
+    await expect(page.getByTestId(prepare)).toContainText("Scratch");
+    await page.getByTestId(`${prepare}-cancel`).click();
+    expect(sent, "ASP-2: Cancel prepared").toEqual([]);
+    await actions.click();
+    await page.getByTestId("search-language-actions-qz-more-prepare").click();
+    await say(
+      prepare,
+      "admin_search_prepare",
+      "nothingChanged",
+      en["admin.search.languages.error.nothingLeft"],
+    );
+    expect(
+      await go(
+        prepare,
+        en["admin.search.languages.prepared"]
+          .replace("{language}", "Scratch")
+          .replace("{count}", "2"),
+      ),
+    ).toEqual([["admin_search_prepare", { p_language: "qz" }]]);
+  });
+
+  test("ASP-3 staff who may only look see the four tables and no verb; a failed read is its own block's, the languages stand, and Retry reads; staff without the permission are not shown the page uf:A48.1 uf:A48.16", async ({
+    page,
+  }) => {
+    const viewer = await leaseUser();
+    await grantScratchRole(
+      viewer.id,
+      [
+        ["admin_panel", "access"],
+        ["search", "view"],
+      ],
+      roles,
+    );
+    await signInStaff(page, viewer);
+    const read = await failRead(page, "/rest/v1/rpc/admin_search_rules");
+    await gotoReady(page, "/admin/search");
+    // the page's reader asks again by itself before it says so
+    await expect(page.getByTestId("search-error")).toBeVisible({ timeout: 30000 });
+    await expect(page.getByTestId("search-languages-ads")).toBeVisible();
+    read.on = false;
+    await page.getByTestId("search-error-retry").click();
+    for (const block of ["languages", "names", "letters", "numbers"])
+      await expect(drawn(page, block), block).toBeVisible({ timeout: 20000 });
+    await expect(page.locator('[data-testid^="search-"][data-testid*="-actions-"]')).toHaveCount(0);
+    await expect(page.getByTestId("search-names-add")).toHaveCount(0);
+    await expect(page.getByTestId("search-letters-add")).toHaveCount(0);
+
+    const other = await leaseUser();
+    await grantScratchRole(
+      other.id,
+      [
+        ["admin_panel", "access"],
+        ["listings", "view"],
+      ],
+      roles,
+    );
+    await signInStaff(page, other);
+    await gotoReady(page, "/admin/search");
+    await expect(page.getByTestId("admin-section-search")).toHaveCount(0);
   });
 });

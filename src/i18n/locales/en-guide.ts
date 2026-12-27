@@ -218,6 +218,41 @@ export const enGuide = {
   "admin.rates.guide.how":
     "Set by hand gives a currency a rate of your own, with a note for the audit log; use it when the service has no rate for a currency or its rate is wrong. Remove takes the hand rate away, and the service's rate is used again. Both ask for your second factor.",
   "admin.rates.guide.next": "Check Operations to see when the exchange rate update last ran.",
+  "admin.search.languages.guide.what":
+    "The languages of the site, and how many ads a search can find in each.",
+  "admin.search.languages.guide.col.language": "The language, by its own name.",
+  "admin.search.languages.guide.col.public": "Whether visitors can choose the language.",
+  "admin.search.languages.guide.col.held":
+    "Ads a search in this language finds by their own words or a translation.",
+  "admin.search.languages.guide.col.ready": "Ads with a checked translation into the language.",
+  "admin.search.languages.guide.col.waiting":
+    "Ads queued for translation, or being translated now.",
+  "admin.search.languages.guide.how":
+    "Prepare ads, on a row's menu, queues the ads that have no translation yet, the newest first and a part at a time. Use it after a language goes public. It asks for your second factor, and the translation feature's switch and budget decide what is spent.",
+  "admin.search.languages.guide.next": "Add the other names people use for one thing.",
+  "admin.search.names.guide.what": "Pairs of words that name one thing, in one language or two.",
+  "admin.search.names.guide.col.term": "One name of the thing.",
+  "admin.search.names.guide.col.other": "Its other name. A search for either finds the other.",
+  "admin.search.names.guide.how":
+    "Add two names saves a pair; each name is one word. To change a pair, use Remove on its row's menu and add the right one. Both ask for your second factor and are kept in the audit log.",
+  "admin.search.names.guide.next": "Check the letters a search reads as one.",
+  "admin.search.letters.guide.what":
+    "Letters that people write in place of one another, so a search reads them as one.",
+  "admin.search.letters.guide.col.from": "The letter as people type it.",
+  "admin.search.letters.guide.col.to": "The letter a search reads in its place.",
+  "admin.search.letters.guide.col.script": "The writing system the letter belongs to.",
+  "admin.search.letters.guide.col.note": "Why the letter is here.",
+  "admin.search.letters.guide.how":
+    "Add a letter saves a new row; Change and Remove are on each row's menu. Every change makes the site read each ad's words again in the background, so change several letters one after another. Each change asks for your second factor and is kept in the audit log.",
+  "admin.search.letters.guide.next": "Look at the numbers a search works by.",
+  "admin.search.numbers.guide.what":
+    "The numbers a search, its counts and people’s saved lists work by.",
+  "admin.search.numbers.guide.col.name": "What the number decides, in plain words.",
+  "admin.search.numbers.guide.col.value": "The value used now.",
+  "admin.search.numbers.guide.col.range": "The least and the most the number may be.",
+  "admin.search.numbers.guide.how":
+    "Change, on a row's menu, sets a new value; it is used at once. Change one number at a time and look at a few searches before the next. Each change asks for your second factor and is kept in the audit log.",
+  "admin.search.numbers.guide.next": "See who changed what in Audit and Security.",
   // P-1c turn (b) (D315) — the pages people use, in reading order of the site.
   "adPage.guide.what":
     "This is one ad. The photos, price, details and place are the seller's own words; ethio.com checks ads but cannot see the item for you.",

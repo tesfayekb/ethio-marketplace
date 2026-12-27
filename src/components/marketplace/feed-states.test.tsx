@@ -259,7 +259,7 @@ describe("L5A2 the feed reads the address's find", () => {
     expect(screen.queryByTestId("find-none")).toBeNull();
   });
 
-  it("FWIR-31 a narrowed list that fails keeps the feed's one notice with Retry, in its own words for too many requests, with Clear filters above it; a currency with no rate is said by the bar's part alone uf:S1.29 uf:S1.30 uf:S1.31", async () => {
+  it("FWIR-31 a narrowed list that fails keeps the feed's one notice with Retry, in its own words for too many requests, with Clear filters above it uf:S1.29 uf:S1.30", async () => {
     const find = {
       sort: "best",
       here: false,
@@ -271,7 +271,7 @@ describe("L5A2 the feed reads the address's find", () => {
     const retry = vi.fn();
     const limited = await routeFailure(answered(429, "rateLimited"));
     feed.value = { ...IDLE, error: limited, retry };
-    const view = render(<Feed />);
+    render(<Feed />);
     const notice = await screen.findByTestId("feed-error");
     expect(await failureReasonOf(notice)).toBe("rateLimited");
     expect(notice).toHaveTextContent(await noticeWords(limited));
@@ -287,13 +287,6 @@ describe("L5A2 the feed reads the address's find", () => {
       photos: false,
       filters: [],
     });
-    view.unmount();
-    feed.value = { ...IDLE, error: await routeFailure(answered(409, "noRate")) };
-    render(<Feed />);
-    expect(await screen.findByTestId("find-no-rate")).toHaveTextContent(
-      "Prices in XXA cannot be compared just now",
-    );
-    expect(screen.queryByTestId("feed-error")).toBeNull();
   });
 });
 

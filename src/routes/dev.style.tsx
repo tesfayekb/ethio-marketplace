@@ -1194,12 +1194,14 @@ function FindSpecimens() {
     name: t("find.price"),
     currencies: FIND_CURRENCIES,
     currencyName: t("find.currency"),
+    allCurrencies: t("find.currency.all"),
+    chooseCurrency: t("find.price.choose"),
     periods: FIND_PERIODS,
     periodName: t("find.period"),
     kept: false,
     value: price,
     onChange: setPrice,
-    clear: () => setPrice({ min: "", max: "", currency: price.currency }),
+    clear: () => setPrice({ min: "", max: "", currency: "" }),
     changed,
   };
   const photosFilter: Extract<TableFilter, { kind: "switch" }> = {
