@@ -4,7 +4,7 @@ import { doorAnswer } from "./helpers/door-answer";
 import { asPerson, type RestCaller } from "./helpers/door-callers";
 import { findFixtures, type FindScene } from "./helpers/find-scene";
 import { updateListingRow } from "./helpers/listing-seed";
-import { adminClient, leaseUser, type TestUser } from "./helpers/users";
+import { adminClient, createUser, leaseUser, type TestUser } from "./helpers/users";
 
 /**
  * STAGE 5, LANE C5C — SAVED ADS, SAVED SEARCHES AND THE DAILY NOTICE, asked through the doors a
@@ -186,7 +186,9 @@ test.describe("saved ads and saved searches (cursor-s5-d)", () => {
 
   test("SVN-3 one notice a day says how many, with its e-mail, and says nothing twice", async () => {
     const seed = await scene();
-    const person: TestUser = await leaseUser();
+    // a new account, not a leased one: a pooled account keeps its notices (pool-reset-map), and
+    // one notice a day would leave a second run of this test reading the first run's notice
+    const person: TestUser = await createUser({ confirmed: true });
     const buyer = await asPerson(person);
     const kept = await shown(seed, 90, 80);
     await answer(buyer, "save_listing", { p_public_id: kept.publicId });
@@ -221,9 +223,27 @@ test.describe("saved ads and saved searches (cursor-s5-d)", () => {
       if (error) throw new Error(error.message);
       return data;
     };
+    // Its e-mail: the event has the line, and the outbox row follows the channel's own switch.
+    // A channel that is off gets no row, and e-mail ships off (NCT-5); no real switch is touched.
+    const line = await db
+      .from("notice_event_channels")
+      .select("channel, enabled, may_mute")
+      .eq("event", "ads.saved_news");
+    expect(line.data, "SVN-3 the event's channels").toEqual([
+      { channel: "email", enabled: true, may_mute: true },
+    ]);
+    const email = await db
+      .from("notice_channels")
+      .select("enabled")
+      .eq("channel", "email")
+      .single();
+    expect(email.error, "SVN-3 the e-mail switch").toBeNull();
     const first = await told();
     expect(first, "SVN-3 the notice").toEqual([
-      { facts: { count: "2", ads: "1", drops: "1" }, notice_outbox: [{ channel: "email" }] },
+      {
+        facts: { count: "2", ads: "1", drops: "1" },
+        notice_outbox: email.data?.enabled ? [{ channel: "email" }] : [],
+      },
     ]);
     expect((await hits(id)).every((hit) => hit.told_at !== null)).toBe(true);
     expect((await hits(quiet)).every((hit) => hit.told_at === null)).toBe(true);
