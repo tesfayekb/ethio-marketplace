@@ -18,6 +18,7 @@ import { stepUpAbortKey } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
+import { offered } from "@/i18n/read-with-values";
 import { formatNumber } from "@/lib/format";
 import { formatCountryName } from "@/lib/reader-locale";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
@@ -82,7 +83,7 @@ export function WriterLevels({ guard }: { guard: GuardFn }) {
         if (refusal.code === "barNotMet") {
           // Which number is missing, from the read in hand.
           const missing = barMissing(state, Date.now());
-          setProblem(tv(missing.key, missing.values));
+          setProblem(tv(missing.key, offered(missing.values)));
         } else setProblem(refusal.words);
         if (refusal.code === "nothingChanged" || refusal.code === "barNotMet")
           await refreshAfterWrite(client, { queryKey: WRITER_KEY });
