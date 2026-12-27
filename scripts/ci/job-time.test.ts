@@ -59,7 +59,10 @@ describe("a job's time against its ceiling (cursor-stage3-x2)", () => {
 
   it("CF-JOBTIME-2 the reporter publishes dev's times and the component job reads them", () => {
     const reporter = readFileSync(".github/workflows/ci-status-report.yml", "utf8");
-    expect(reporter).toContain("run.head_branch === 'dev' && run.conclusion === 'success'");
+    expect(reporter).toContain("run.head_branch === 'dev'");
+    expect(reporter).toContain("status: 'completed'");
+    expect(reporter).toContain("j.conclusion === 'success' || j.conclusion === 'failure'");
+    expect(reporter).toContain("core.warning(`job times not written: ");
     expect(reporter).toContain(JOB_TIMES_EVIDENCE);
     expect(ci).toContain(`git show FETCH_HEAD:${JOB_TIMES_EVIDENCE}`);
     const job = (at: string, seconds: number) => ({

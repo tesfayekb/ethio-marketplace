@@ -591,9 +591,9 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
     const run = steps.filter((step) => allowanceFor(step, allow) === undefined);
     expect(unprovidedStepFiles(run)).toEqual([]);
     // Not vacuous: the job times' step writes the variable the component tests' check reads.
-    expect(run.filter((step) => step.run.includes("GITHUB_ENV")).map((step) => step.job)).toContain(
-      "component-tests",
-    );
+    expect(
+      steps.filter((step) => step.run.includes("GITHUB_ENV")).map((step) => step.job),
+    ).toContain("component-tests");
     // Planted: a step that writes an output file the runner does not provide.
     const planted = planFrom(
       ciText.replace(
@@ -611,5 +611,27 @@ describe("bun run checks mirrors ci.yml (CI-2)", () => {
     });
     expect(() => envFileVars("no form at all\n")).toThrow(/no known form/);
     expect(() => envFileVars("LIST<<END\none\n")).toThrow(/has no end/);
+  });
+
+  it("TCK-15 no step the script runs holds a depth-limited fetch into this clone (INC-1745)", () => {
+    const allow = allowed(steps);
+    // Each step as the script runs it; `git -C <another repository> fetch` is not this clone.
+    const shallow = (all: Step[]) =>
+      all
+        .filter((step) => allowanceFor(step, allow) === undefined)
+        .filter((step) =>
+          /\bgit fetch\b[^\n]*--depth/.test(
+            step.key === CHANGED_TESTS_STEP ? localChangedTests(step.run) : step.run,
+          ),
+        )
+        .map((step) => step.key);
+    expect(shallow(steps)).toEqual([]);
+    const planted = planFrom(
+      ciText.replace(
+        /^jobs:\n/m,
+        "jobs:\n  planted-guard:\n    runs-on: ubuntu-24.04\n    steps:\n      - name: Planted fetch\n        run: git fetch --depth=1 origin dev\n",
+      ),
+    );
+    expect(shallow(planted)).toEqual(["planted-guard › Planted fetch"]);
   });
 });

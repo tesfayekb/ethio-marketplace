@@ -24,6 +24,9 @@ vi.mock("@/server/age/age-run", () => ({
 vi.mock("@/server/desk/assistant", () => ({
   deskAssistWork: step("desk", { sorted: 5, answered: 6, failed: 7 }),
 }));
+vi.mock("@/server/desk/writer", () => ({
+  deskWriteWork: step("write", { written: 10, handed: 11, failed: 12 }),
+}));
 vi.mock("@/server/desk/case-mail", () => ({
   caseReplyMailWork: step("mail", { sent: 8, unsent: 9 }),
 }));
@@ -43,9 +46,9 @@ beforeEach(() => {
 describe("CMW — the cases' minute work", () => {
   it("CMW-1 runs the age rule, the desk assistant and the reply mails in order, and logs counts only", async () => {
     await caseMinuteWork(run);
-    expect(state.steps).toEqual(["age", "desk", "mail"]);
+    expect(state.steps).toEqual(["age", "desk", "mail", "write"]);
     expect(state.lines).toEqual([
-      "[case-minute] words read 1 found 2 checks 3 appeals 4; cases sorted 5 answered 6 failed 7; replies sent 8 unsent 9",
+      "[case-minute] words read 1 found 2 checks 3 appeals 4; cases sorted 5 answered 6 failed 7; replies sent 8 unsent 9; drafts written 10 handed 11 failed 12",
     ]);
   });
 

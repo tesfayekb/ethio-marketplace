@@ -1,6 +1,7 @@
 import { taskDeadlineMs } from "@/server/ai/gateway";
 import { caseReplyMailWork } from "@/server/desk/case-mail";
 import { deskAssistWork } from "@/server/desk/assistant";
+import { deskWriteWork } from "@/server/desk/writer";
 import type { JobRun, MayClaim } from "@/server/jobs/job-core";
 import { log } from "@/server/log";
 import { ageCheckWork } from "@/server/age/age-run";
@@ -22,7 +23,8 @@ export async function caseMinuteWork(
   const age = await ageCheckWork(run.admin, mayClaim);
   const desk = await deskAssistWork(run.admin, mayClaim);
   const mails = await caseReplyMailWork(run.admin);
+  const drafts = await deskWriteWork(run.admin, mayClaim);
   log.info(
-    `[case-minute] words read ${age.read} found ${age.found} checks ${age.checks} appeals ${age.appeals}; cases sorted ${desk.sorted} answered ${desk.answered} failed ${desk.failed}; replies sent ${mails.sent} unsent ${mails.unsent}`,
+    `[case-minute] words read ${age.read} found ${age.found} checks ${age.checks} appeals ${age.appeals}; cases sorted ${desk.sorted} answered ${desk.answered} failed ${desk.failed}; replies sent ${mails.sent} unsent ${mails.unsent}; drafts written ${drafts.written} handed ${drafts.handed} failed ${drafts.failed}`,
   );
 }

@@ -61,7 +61,11 @@ function adminOf() {
           ],
           error: null,
         };
-      if (name === "minor_appeal_claim" || name === "desk_assist_claim")
+      if (
+        name === "minor_appeal_claim" ||
+        name === "desk_assist_claim" ||
+        name === "desk_write_claim"
+      )
         return { data: [], error: null };
       return { data: name === "age_words_next" ? [] : "recorded", error: null };
     },
@@ -81,6 +85,7 @@ describe("HLE — the minute run and its lease", () => {
       "minor_check_claim",
       "minor_appeal_claim",
       "desk_assist_claim",
+      "desk_write_claim",
     ]);
 
     state.takes = lease - taskDeadlineMs("desk_sort") + 1;
