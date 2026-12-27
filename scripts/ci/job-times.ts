@@ -1,9 +1,9 @@
 /**
  * cursor-stage3-x2 (contract 14, INC-1713) — A JOB'S TIME AGAINST ITS CEILING. The CI status
- * reporter publishes each green dev run's job times on ci-evidence (JOB_TIMES_EVIDENCE); ci.yml's
- * component-tests job reads them into JOB_TIMES_FILE's env override, and the committed copy is the
- * fallback. job-time.test.ts (CF-JOBTIME-1) judges every ci.yml job that has a fixed name (a
- * matrix or called lane is judged by its own test budget).
+ * reporter publishes dev's job times on ci-evidence (JOB_TIMES_EVIDENCE); ci.yml's component-tests
+ * job reads them into JOB_TIMES_FILE's env override, and the committed copy is the fallback.
+ * job-time.test.ts (CF-JOBTIME-1) judges every ci.yml job that has a fixed name (a matrix or called
+ * lane is judged by its own test budget) by the middle of the last runs' times (INC-1769).
  *
  * The committed copy is written from GitHub's own record of a run:
  *   gh run view <run> --json databaseId,jobs > run.json && bun scripts/ci/job-times.ts run.json
@@ -40,6 +40,53 @@ export function parseJobTimes(text: string): JobTimes | null {
     seconds[name] = time;
   }
   return { run: value["run"], seconds };
+}
+
+/** Fewer runs than this say too little: the committed copy is judged instead (INC-1769). */
+export const MIN_RUNS = 3;
+
+/** The runs a times file holds: `{ runs: [...] }`, or the one run of the older shape; else null. */
+export function parseRuns(text: string): JobTimes[] | null {
+  let value: unknown;
+  try {
+    value = JSON.parse(text);
+  } catch {
+    return null;
+  }
+  if (!isObject(value) || !Array.isArray(value["runs"])) {
+    const one = parseJobTimes(text);
+    return one === null ? null : [one];
+  }
+  const runs: JobTimes[] = [];
+  for (const entry of value["runs"]) {
+    const run = parseJobTimes(JSON.stringify(entry));
+    if (run === null) return null;
+    runs.push(run);
+  }
+  return runs;
+}
+
+/** Each job's middle time over the runs that hold it (of an even number, the slower middle one). */
+function middleTimes(runs: readonly JobTimes[]): JobTimes {
+  const seconds: Record<string, number> = {};
+  for (const name of new Set(runs.flatMap((run) => Object.keys(run.seconds)))) {
+    const times = runs
+      .flatMap((run) => (Object.hasOwn(run.seconds, name) ? [run.seconds[name] ?? 0] : []))
+      .sort((a, b) => a - b);
+    seconds[name] = times[Math.floor(times.length / 2)] ?? 0;
+  }
+  return { run: runs[0]?.run ?? 0, seconds };
+}
+
+/**
+ * The times CF-JOBTIME-1 judges: the middle of dev's last runs (newest first), or the committed
+ * copy when the published file is absent, unread or holds fewer than MIN_RUNS.
+ */
+export function judgedTimes(published: string | null, committed: string): JobTimes | null {
+  const runs = published === null ? null : parseRuns(published);
+  if (runs !== null && runs.length >= MIN_RUNS) return middleTimes(runs);
+  const own = parseRuns(committed);
+  return own === null || own.length === 0 ? null : middleTimes(own);
 }
 
 /** The workflow's jobs whose name is one fixed text and whose ceiling is their own. */
