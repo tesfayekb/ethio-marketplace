@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `8c097e6a2afd9149f801c64780151d80e53f719f`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52027489836
+- Commit: `c4801c111ebcad10073b2256789be03b31964438`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52038853071
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 566 | 80 | applied 773/773 | 67 | 0 | 0 | 21 | 88 |
-| email | 224 | 90 | applied 773/773 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 1186 | 163 | applied 773/773 | 90 | 0 | 0 | 24 | 114 |
-| 1 | 766 | 89 | applied 773/773 | 281 | 0 | 0 | 74 | 355 |
-| 2 | 829 | 110 | applied 773/773 | 153 | 0 | 0 | 11 | 164 |
-| 3 | 1074 | 115 | applied 773/773 | 180 | 0 | 0 | 60 | 240 |
-| 4 | 804 | 142 | applied 773/773 | 102 | 0 | 0 | 24 | 126 |
-| 5 | 947 | 106 | applied 773/773 | 256 | 0 | 0 | 38 | 294 |
-| 6 | 880 | 93 | applied 773/773 | 164 | 0 | 0 | 16 | 180 |
-| 7 | 719 | 72 | applied 773/773 | 225 | 0 | 0 | 5 | 230 |
-| 8 | 906 | 98 | applied 773/773 | 190 | 0 | 0 | 4 | 194 |
-| 9 | 825 | 99 | applied 773/773 | 157 | 0 | 0 | 37 | 194 |
-| 10 | 957 | 113 | applied 773/773 | 159 | 0 | 0 | 23 | 182 |
-| 11 | 844 | 92 | applied 773/773 | 218 | 0 | 0 | 18 | 236 |
-| 12 | 821 | 90 | applied 773/773 | 261 | 0 | 0 | 9 | 270 |
-| 13 | 712 | 89 | applied 773/773 | 181 | 0 | 0 | 11 | 192 |
-| 14 | 952 | 113 | applied 773/773 | 172 | 0 | 0 | 2 | 174 |
-| 15 | 825 | 92 | applied 773/773 | 246 | 0 | 0 | 22 | 268 |
-| 16 | 824 | 91 | applied 773/773 | 223 | 0 | 0 | 69 | 292 |
-| repeat | 556 | 78 | applied 773/773 | 360 | 0 | 0 | 0 | 360 |
-| TOTAL | — | — | — | 3691 | 0 | 0 | 468 | 4159 |
+| smoke | 669 | 120 | applied 773/773 | 67 | 0 | 0 | 21 | 88 |
+| email | 207 | 78 | applied 773/773 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 982 | 95 | applied 773/773 | 90 | 0 | 0 | 24 | 114 |
+| 1 | 869 | 113 | applied 773/773 | 142 | 0 | 0 | 54 | 196 |
+| 2 | 911 | 124 | applied 773/773 | 143 | 0 | 0 | 9 | 152 |
+| 3 | 1068 | 111 | applied 773/773 | 254 | 0 | 0 | 80 | 334 |
+| 4 | 784 | 89 | applied 773/773 | 135 | 0 | 0 | 21 | 156 |
+| 5 | 726 | 91 | applied 773/773 | 204 | 0 | 0 | 17 | 221 |
+| 6 | 887 | 119 | applied 773/773 | 154 | 0 | 0 | 16 | 170 |
+| 7 | 751 | 90 | applied 773/773 | 197 | 0 | 0 | 1 | 198 |
+| 8 | 966 | 121 | applied 773/773 | 235 | 0 | 0 | 3 | 238 |
+| 9 | 928 | 114 | applied 773/773 | 234 | 0 | 0 | 16 | 250 |
+| 10 | 734 | 89 | applied 773/773 | 165 | 0 | 0 | 13 | 178 |
+| 11 | 1003 | 112 | applied 773/773 | 193 | 0 | 0 | 79 | 272 |
+| 12 | 764 | 79 | applied 773/773 | 214 | 0 | 0 | 36 | 250 |
+| 13 | 724 | 90 | applied 773/773 | 226 | 0 | 0 | 18 | 244 |
+| 14 | 748 | 98 | applied 773/773 | 242 | 0 | 0 | 2 | 244 |
+| 15 | 920 | 125 | applied 773/773 | 263 | 0 | 0 | 47 | 310 |
+| 16 | 890 | 92 | applied 773/773 | 167 | 0 | 0 | 11 | 178 |
+| repeat | 753 | 106 | applied 773/773 | 358 | 2 | 0 | 0 | 360 |
+| TOTAL | — | — | — | 3689 | 2 | 0 | 468 | 4159 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: webkit 1186 s
-- Repeat lane (DEC-283): Repeat cost: weights from run 51996494612 (2026-12-26), docs/tracking/branches/lovable/next/lane-weights.json at evidence a15fde8f7 (run 51996494612; 0 of 67 files unread); mean 3.4 s a repeated test, 101.9 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 22 test-project measures at the weights' median 2.9 s (e2e/help-page.spec.ts, e2e/records-hold.spec.ts, e2e/site-channels.spec.ts, e2e/telegram-deny.spec.ts, e2e/telegram-link.spec.ts); Repeat: each 6 on both projects; 30 tests selected, 30 repeated; budget 1125 s at 3.4 s a test; directly changed: 7 of 7 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 6 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 10, email 12, webkit 27, 1 12, 2 16, 3 17, 4 23, 5 15, 6 13, 7 9, 8 14, 9 14, 10 16, 11 13, 12 12, 13 12, 14 17, 15 12, 16 12, repeat 10
-- Lane plan (DEC-375 b): 16 lanes over 170 files, weights from run 51996494612 (2026-12-26), docs/tracking/branches/lovable/next/lane-weights.json at evidence a15fde8f7 (run 51996494612; 0 of 67 files unread); mean 1124 s, largest 1125 s (+0 %); alone: none; unweighed (median 36 s): help-page.spec.ts, records-hold.spec.ts, site-channels.spec.ts, telegram-deny.spec.ts, telegram-link.spec.ts; repeat budget 1125 s; planned/test seconds: 1 1123/588, 2 1123/602, 3 1123/733, 4 1123/557, 5 1124/705, 6 1124/667, 7 1123/542, 8 1123/678, 9 1123/595, 10 1124/715, 11 1123/622, 12 1124/610, 13 1125/516, 14 1124/718, 15 1123/615, 16 1124/619
+- Slowest lane: 3 1068 s
+- Repeat lane (DEC-283): Repeat cost: weights from run 52027489836 (2026-12-26), docs/tracking/branches/cursor/stage3-x3/lane-weights.json at evidence e380dfdd3 (run 52027489836; 0 of 68 files unread); mean 2.6 s a repeated test, 77.1 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 2.7 s; Repeat: each 6 on both projects; 30 tests selected, 30 repeated; budget 1149 s at 2.6 s a test; directly changed: 7 of 7 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 6 on mobile-360 and desktop-1280 at one worker after the parallel pass
+- Database session samples during each start (INC-944): smoke 18, email 10, webkit 13, 1 16, 2 19, 3 16, 4 12, 5 12, 6 18, 7 12, 8 18, 9 17, 10 12, 11 17, 12 10, 13 12, 14 13, 15 19, 16 12, repeat 15
+- Lane plan (DEC-375 b): 16 lanes over 170 files, weights from run 52027489836 (2026-12-26), docs/tracking/branches/cursor/stage3-x3/lane-weights.json at evidence e380dfdd3 (run 52027489836; 0 of 68 files unread); mean 1148 s, largest 1149 s (+0 %); alone: none; unweighed (median 36 s): none; repeat budget 1149 s; planned/test seconds: 1 1148/628, 2 1148/667, 3 1149/840, 4 1148/586, 5 1148/541, 6 1149/633, 7 1149/557, 8 1149/714, 9 1148/695, 10 1148/530, 11 1148/770, 12 1148/579, 13 1148/529, 14 1147/553, 15 1148/678, 16 1148/671
 - Teardown:
-  - smoke: [e2e:teardown] deleted 8 user(s) owned by process 52027489836-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 52027489836-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 52027489836-local-webkit
-  - 1: [e2e:teardown] deleted 47 user(s) owned by process 52027489836-local-1
-  - 2: [e2e:teardown] deleted 77 user(s) owned by process 52027489836-local-2
-  - 3: [e2e:teardown] deleted 47 user(s) owned by process 52027489836-local-3
-  - 4: [e2e:teardown] deleted 19 user(s) owned by process 52027489836-local-4
-  - 5: [e2e:teardown] deleted 81 user(s) owned by process 52027489836-local-5
-  - 6: [e2e:teardown] deleted 3 user(s) owned by process 52027489836-local-6
-  - 7: [e2e:teardown] deleted 89 user(s) owned by process 52027489836-local-7
-  - 8: [e2e:teardown] deleted 31 user(s) owned by process 52027489836-local-8
-  - 9: [e2e:teardown] deleted 41 user(s) owned by process 52027489836-local-9
-  - 10: [e2e:teardown] deleted 37 user(s) owned by process 52027489836-local-10
-  - 11: [e2e:teardown] deleted 25 user(s) owned by process 52027489836-local-11
-  - 12: [e2e:teardown] deleted 51 user(s) owned by process 52027489836-local-12
-  - 13: [e2e:teardown] deleted 25 user(s) owned by process 52027489836-local-13
-  - 14: [e2e:teardown] deleted 13 user(s) owned by process 52027489836-local-14
-  - 15: [e2e:teardown] deleted 107 user(s) owned by process 52027489836-local-15
-  - 16: [e2e:teardown] deleted 23 user(s) owned by process 52027489836-local-16
-  - repeat: [e2e:teardown] deleted 746 user(s) owned by process 52027489836-local-repeat
+  - smoke: [e2e:teardown] deleted 8 user(s) owned by process 52038853071-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 52038853071-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 52038853071-local-webkit
+  - 1: [e2e:teardown] deleted 73 user(s) owned by process 52038853071-local-1
+  - 2: [e2e:teardown] deleted 3 user(s) owned by process 52038853071-local-2
+  - 3: [e2e:teardown] deleted 81 user(s) owned by process 52038853071-local-3
+  - 4: [e2e:teardown] deleted 11 user(s) owned by process 52038853071-local-4
+  - 5: [e2e:teardown] deleted 63 user(s) owned by process 52038853071-local-5
+  - 6: [e2e:teardown] deleted 49 user(s) owned by process 52038853071-local-6
+  - 7: [e2e:teardown] deleted 7 user(s) owned by process 52038853071-local-7
+  - 8: [e2e:teardown] deleted 15 user(s) owned by process 52038853071-local-8
+  - 9: [e2e:teardown] deleted 57 user(s) owned by process 52038853071-local-9
+  - 10: [e2e:teardown] deleted 15 user(s) owned by process 52038853071-local-10
+  - 11: [e2e:teardown] deleted 15 user(s) owned by process 52038853071-local-11
+  - 12: [e2e:teardown] deleted 83 user(s) owned by process 52038853071-local-12
+  - 13: [e2e:teardown] deleted 99 user(s) owned by process 52038853071-local-13
+  - 14: [e2e:teardown] deleted 7 user(s) owned by process 52038853071-local-14
+  - 15: [e2e:teardown] deleted 77 user(s) owned by process 52038853071-local-15
+  - 16: [e2e:teardown] deleted 61 user(s) owned by process 52038853071-local-16
+  - repeat: [e2e:teardown] deleted 746 user(s) owned by process 52038853071-local-repeat
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -78,5 +78,12 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 lane seed: screening-gates.sql applied
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
+
+## Lane repeat
+- Step failure:
+Step smoke: outcome failure
+  repeat-cap: failed
+- staff-inbox.spec.ts / STAFF — the desks' cases and the under-18 rule (stage 3, x2) / SIB-3 a signed-out Contact case is unanswerable until its address confirms / desktop-1280 — Error: SIB-3: the link
+- staff-inbox.spec.ts / STAFF — the desks' cases and the under-18 rule (stage 3, x2) / SIB-3 a signed-out Contact case is unanswerable until its address confirms / desktop-1280 — Error: SIB-3: the link
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
