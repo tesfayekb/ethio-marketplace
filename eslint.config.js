@@ -98,6 +98,90 @@ export const RESTRICTED_SYNTAX = {
   ],
 };
 
+/**
+ * INC-1766 (cursor-stage3-x4) — NO REMAINDER OF A CRYPTOGRAPHIC DRAW: a byte's remainder by 26 is
+ * uneven, so a test's letters are drawn with randomInt. The rule follows the draw through member
+ * reads, calls on it, a variable, a buffer it filled and a callback's parameter.
+ */
+const DRAWS = /^(randomBytes|pseudoRandomBytes|randomFillSync|getRandomValues)$/;
+const nameOfCall = (call) => call.callee.name ?? call.callee.property?.name ?? "";
+const isDraw = (node) => node?.type === "CallExpression" && DRAWS.test(nameOfCall(node));
+
+export const noRandomRemainder = {
+  meta: {
+    type: "problem",
+    schema: [],
+    messages: {
+      remainder:
+        "INC-1766: a remainder of a cryptographic random draw is uneven; draw with randomInt (node:crypto).",
+    },
+  },
+  create(context) {
+    const variableOf = (id) => {
+      for (let scope = context.sourceCode.getScope(id); scope; scope = scope.upper) {
+        const found = scope.set.get(id.name);
+        if (found) return found;
+      }
+      return null;
+    };
+    const fromDraw = (node, seen = new Set()) => {
+      if (!node || seen.has(node)) return false;
+      seen.add(node);
+      const on = (next) => fromDraw(next, seen);
+      if (isDraw(node)) return true;
+      switch (node.type) {
+        case "CallExpression":
+          return on(node.callee.object) || node.arguments.some(on);
+        case "MemberExpression":
+          return on(node.object);
+        case "SpreadElement":
+        case "UnaryExpression":
+        case "AwaitExpression":
+          return on(node.argument);
+        case "TSNonNullExpression":
+        case "TSAsExpression":
+          return on(node.expression);
+        case "ArrayExpression":
+          return node.elements.some(on);
+        case "NewExpression":
+          return node.arguments.some(on);
+        case "BinaryExpression":
+        case "LogicalExpression":
+          return on(node.left) || on(node.right);
+        case "ConditionalExpression":
+          return on(node.consequent) || on(node.alternate);
+        case "Identifier": {
+          const variable = variableOf(node);
+          if (!variable) return false;
+          if (
+            variable.references.some(
+              ({ identifier }) =>
+                isDraw(identifier.parent) && identifier.parent.arguments.includes(identifier),
+            )
+          )
+            return true;
+          return variable.defs.some((def) => {
+            if (def.type === "Variable") return on(def.node.init);
+            const host = def.type === "Parameter" ? def.name.parent?.parent : null;
+            return (
+              host?.type === "CallExpression" && (on(host.callee.object) || on(host.arguments[0]))
+            );
+          });
+        }
+        default:
+          return false;
+      }
+    };
+    const judge = (node) => {
+      if (fromDraw(node.left)) context.report({ node, messageId: "remainder" });
+    };
+    return {
+      "BinaryExpression[operator='%']": judge,
+      "AssignmentExpression[operator='%=']": judge,
+    };
+  },
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -220,6 +304,12 @@ export default tseslint.config(
     rules: {
       "no-restricted-syntax": ["error", ...RESTRICTED_SYNTAX.specLint],
     },
+  },
+  {
+    // INC-1766 — the browser tests and the tools draw without a remainder.
+    files: ["e2e/**/*.{ts,js,mjs}", "scripts/**/*.{ts,js,mjs}"],
+    plugins: { local: { rules: { "no-random-remainder": noRandomRemainder } } },
+    rules: { "local/no-random-remainder": "error" },
   },
   eslintPluginPrettier,
 );

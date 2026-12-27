@@ -188,4 +188,33 @@ describe("lint rules reach every file they owe (INC-891)", () => {
     },
     TREE_SCAN_MS,
   );
+
+  it(
+    "CF-LINT-7 a remainder of a cryptographic draw is refused under e2e/ and scripts/, however it is reached; randomInt and another remainder are not (INC-1766)",
+    async () => {
+      const planted = [
+        'import { randomBytes, randomInt } from "node:crypto";',
+        "const bytes = randomBytes(8);",
+        "const filled = new Uint8Array(8);",
+        "crypto.getRandomValues(filled);",
+        "export const a = Array.from(randomBytes(8), (b) => b % 26);",
+        "export const b = [...bytes].map((byte) => byte % 26);",
+        "export const c = (bytes[0] ?? 0) % 26;",
+        "export const d = randomBytes(4).readUInt32BE(0) % 100;",
+        "export const e = (filled[0] ?? 0) % 26;",
+        "export const fine = [randomInt(97, 123), [1, 2, 3].map((n) => n % 2), bytes.length];",
+        "",
+      ].join("\n");
+      const eslint = new ESLint({ cwd: ROOT });
+      const refused = async (path: string) => {
+        const [result] = await eslint.lintText(planted, { filePath: join(ROOT, path) });
+        return result?.messages
+          .filter((m) => m.ruleId === "local/no-random-remainder")
+          .map((m) => m.line);
+      };
+      expect(await refused("e2e/planted-lint.ts")).toEqual([5, 6, 7, 8, 9]);
+      expect(await refused("scripts/planted-lint.ts")).toEqual([5, 6, 7, 8, 9]);
+    },
+    TREE_SCAN_MS,
+  );
 });

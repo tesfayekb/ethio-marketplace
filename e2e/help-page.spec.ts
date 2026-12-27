@@ -1,4 +1,4 @@
-import { randomBytes, randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 
 import { expect, test } from "./fixtures";
 import { doorAnswer } from "./helpers/door-answer";
@@ -56,7 +56,7 @@ test.describe("HELP — the page's topics, requests and links (stage 3, x3)", ()
   }
 
   function topicKey(): string {
-    const letters = Array.from(randomBytes(8), (b) => String.fromCharCode(97 + (b % 26)));
+    const letters = Array.from({ length: 8 }, () => String.fromCharCode(randomInt(97, 123)));
     const key = `e2e_help_${letters.join("")}`;
     keys.push(key);
     return key;
