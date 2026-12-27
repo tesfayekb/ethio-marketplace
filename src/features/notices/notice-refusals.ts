@@ -25,3 +25,19 @@ export const NOTICE_REFUSALS = {
     badValue: "the service sends a fixed limit, one of the three panels, a next id the door answered, and an event and channel the settings door answered; admin_screening_notices is named only as the staff section's permission door (PL1, src/features/admin/sections.ts) and no screen calls it";
   };
 }>;
+
+/**
+ * lovable-lx6 (item 5) — the Telegram link's doors. `notOpen`: Telegram notices are not open on
+ * the site (or no bot is set). The link's dial (`rateLimited`) says the shared sentence, with when
+ * to try again once the door names the instant; any other failure is the family's generic line.
+ */
+export const TELEGRAM_REFUSALS = {
+  words: { notOpen: "telegram.notOpen", rateLimited: "failure.rateLimitedSoon" },
+  when: { rateLimited: "failure.rateLimited" },
+  generic: "telegram.failed",
+} as const satisfies DoorFamily<{
+  doors: "my_telegram" | "telegram_link_start" | "telegram_unlink";
+  unreachable: {
+    unknownDial: "met only when the link's dial row is missing from the dials list, a configuration fault the generic line words";
+  };
+}>;

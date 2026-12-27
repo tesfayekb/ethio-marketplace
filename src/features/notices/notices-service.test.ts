@@ -16,8 +16,11 @@ import {
   readAdminNotices,
   readNoticePrefs,
   readPanelNotices,
+  readTelegram,
   readUnseen,
   setNoticePref,
+  startTelegramLink,
+  unlinkTelegram,
 } from "./notices-service";
 
 const ok = (data: unknown) => ({ data, error: null });
@@ -248,5 +251,78 @@ describe("the notices' service (Stage 3, LS3A: the panel doors)", () => {
     );
     expect(error).toBeInstanceOf(ReaderError);
     expect(refusalCode(error)).toBe("notEditable");
+  });
+
+  it("NSV-9 readTelegram asks my_telegram and reads the link key by key; a site with no Telegram channel row is not open; an answer out of shape is malformed", async () => {
+    state.rpc.mockResolvedValue(
+      ok({ linked: true, since: "2026-12-20T08:00:00+00:00", bot: "scratch_bot", open: true }),
+    );
+    expect(await readTelegram()).toEqual({
+      linked: true,
+      since: "2026-12-20T08:00:00+00:00",
+      bot: "scratch_bot",
+      open: true,
+    });
+    expect(state.rpc).toHaveBeenLastCalledWith("my_telegram", undefined);
+    state.rpc.mockResolvedValue(ok({ linked: false, since: null, bot: null, open: null }));
+    expect(await readTelegram()).toEqual({ linked: false, since: null, bot: null, open: false });
+    for (const data of [null, [], { linked: "yes", since: null, bot: null, open: true }]) {
+      state.rpc.mockResolvedValue(ok(data));
+      const error = await readTelegram().catch((caught: unknown) => caught);
+      expect((error as ReaderError).failure.class).toBe("malformed");
+    }
+    state.rpc.mockResolvedValue(refused("notSignedIn"));
+    expect(refusalCode(await readTelegram().catch((caught: unknown) => caught))).toBe(
+      "notSignedIn",
+    );
+  });
+
+  it("NSV-10 startTelegramLink answers the address and when it stops working; an address of another host is malformed; a returned refusal is the door's own", async () => {
+    state.rpc.mockResolvedValue(
+      ok({
+        ok: true,
+        url: "https://t.me/scratch_bot?start=scratch-code",
+        ends_at: "2026-12-27T12:30:00+00:00",
+      }),
+    );
+    expect(await startTelegramLink()).toEqual({
+      url: "https://t.me/scratch_bot?start=scratch-code",
+      endsAt: "2026-12-27T12:30:00+00:00",
+    });
+    expect(state.rpc).toHaveBeenLastCalledWith("telegram_link_start", undefined);
+    for (const url of [
+      "https://t.me.example.test/scratch_bot?start=x",
+      "http://t.me/scratch_bot?start=x",
+      "javascript:alert(1)",
+      "//t.me/scratch_bot",
+    ]) {
+      state.rpc.mockResolvedValue(ok({ ok: true, url, ends_at: "2026-12-27T12:30:00+00:00" }));
+      const error = await startTelegramLink().catch((caught: unknown) => caught);
+      expect((error as ReaderError).failure.class, url).toBe("malformed");
+    }
+    // A returned refusal, key by key as `door_refused` builds it.
+    state.rpc.mockResolvedValue(
+      ok({
+        ok: false,
+        code: "P0D01",
+        message: "notOpen",
+        details: null,
+        hint: null,
+        refusals: [{ reason: "notOpen" }],
+      }),
+    );
+    expect(refusalCode(await startTelegramLink().catch((caught: unknown) => caught))).toBe(
+      "notOpen",
+    );
+  });
+
+  it("NSV-11 unlinkTelegram asks telegram_unlink and is done whether or not a link stood; a failed call is a ReaderError", async () => {
+    for (const was of [true, false]) {
+      state.rpc.mockResolvedValue(ok({ ok: true, was_linked: was }));
+      await expect(unlinkTelegram()).resolves.toBeUndefined();
+    }
+    expect(state.rpc).toHaveBeenLastCalledWith("telegram_unlink", undefined);
+    state.rpc.mockResolvedValue({ data: null, error: { message: "Failed to fetch" } });
+    await expect(unlinkTelegram()).rejects.toBeInstanceOf(ReaderError);
   });
 });

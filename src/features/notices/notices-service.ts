@@ -6,7 +6,8 @@ import { rpc } from "@/lib/supabase-door";
  * Stage 3 (LS3A, DEC-659, DEC-664) — THE NOTICES' ONE SERVICE: the panel doors of Cursor's a1, each a
  * typed read or write. A panel's notices (`my_panel_notices`), the one count for each panel
  * (`my_unseen`), a panel's seen mark (`my_panel_seen`), and a person's notice settings
- * (`my_notice_prefs`, `my_notice_pref_set`). Every failure is a ReaderError made at the call
+ * (`my_notice_prefs`, `my_notice_pref_set`), and a person's Telegram link (`my_telegram`,
+ * `telegram_link_start`, `telegram_unlink`; lovable-lx6 item 5). Every failure is a ReaderError made at the call
  * (readFailed), and an answer out of shape is one too, so a screen never draws a half-read row.
  * Screens read notices only through here.
  */
@@ -18,6 +19,7 @@ export {
   NOTICES_KEY,
   SELLING_NOTICES_KEY,
   STAFF_NOTICES_KEY,
+  TELEGRAM_KEY,
   UNSEEN_NOTICES_KEY,
 } from "./notice-keys";
 
@@ -259,4 +261,61 @@ export async function setNoticePref(event: string, channel: string, on: boolean)
   const answer = record(data, door);
   if (answer["ok"] === false) throw readFailed(answer);
   flag(answer["on"], door);
+}
+
+/**
+ * lovable-lx6 (item 5) — A PERSON'S TELEGRAM LINK (`my_telegram`): whether one stands and since
+ * when, the bot's public name, and whether Telegram notices are open on the site. The door answers
+ * no chat id and no code, and this module keeps none.
+ */
+export type TelegramLink = Readonly<{
+  linked: boolean;
+  since: string | null;
+  bot: string | null;
+  open: boolean;
+}>;
+
+export async function readTelegram(): Promise<TelegramLink> {
+  const door = "my_telegram";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  const since = answer["since"];
+  const bot = answer["bot"];
+  return {
+    linked: flag(answer["linked"], door),
+    since: since === null || since === undefined ? null : text(since, door),
+    bot: bot === null || bot === undefined ? null : text(bot, door),
+    // A site with no Telegram channel row answers no value: that is not open.
+    open: answer["open"] === true,
+  };
+}
+
+/** The one host a link's address may name. */
+const TELEGRAM_ORIGIN = "https://t.me";
+
+/**
+ * Asks for a link's address (`telegram_link_start`): the address to open ONCE and the instant it
+ * stops working. The address carries the link's code: the caller opens it and keeps nothing of it;
+ * it is no part of a key, a log or a drawn text. An address of any other host is out of shape.
+ */
+export async function startTelegramLink(): Promise<Readonly<{ url: string; endsAt: string }>> {
+  const door = "telegram_link_start";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  const url = text(answer["url"], door);
+  if (!url.startsWith(`${TELEGRAM_ORIGIN}/`)) throw malformed(door);
+  return { url, endsAt: text(answer["ends_at"], door) };
+}
+
+/** Ends the person's Telegram link (`telegram_unlink`); with none standing the door still answers done. */
+export async function unlinkTelegram(): Promise<void> {
+  const door = "telegram_unlink";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] === false) throw readFailed(answer);
+  flag(answer["was_linked"], door);
 }
