@@ -188,6 +188,37 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.rates.guide.how":
     "«በእጅ አስቀምጥ» ለአንድ ገንዘብ የራስዎን ተመን ከኦዲት መዝገብ ማስታወሻ ጋር ይሰጣል፤ አገልግሎቱ ለአንድ ገንዘብ ተመን ከሌለው ወይም ተመኑ የተሳሳተ ከሆነ ይጠቀሙበት። «አስወግድ» በእጅ የተቀመጠውን ተመን ያነሳል፣ ከዚያም የአገልግሎቱ ተመን እንደገና ጥቅም ላይ ይውላል። ሁለቱም የማረጋገጫ ኮድዎን ይጠይቃሉ።",
   "admin.rates.guide.next": "የምንዛሪ ተመን ማዘመን ለመጨረሻ ጊዜ መቼ እንደሠራ ለማየት «የጣቢያ አሠራር»ን ይመልከቱ።",
+  "admin.search.languages.guide.what": "የጣቢያው ቋንቋዎች፣ እና ፍለጋ በእያንዳንዱ ሊያገኛቸው የሚችላቸው ማስታወቂያዎች ብዛት።",
+  "admin.search.languages.guide.col.language": "ቋንቋው፣ በራሱ ስም።",
+  "admin.search.languages.guide.col.public": "ጎብኚዎች ቋንቋውን መምረጥ ይችሉ እንደሆነ።",
+  "admin.search.languages.guide.col.held":
+    "በዚህ ቋንቋ የሚደረግ ፍለጋ በራሳቸው ቃላት ወይም በትርጉም የሚያገኛቸው ማስታወቂያዎች።",
+  "admin.search.languages.guide.col.ready": "ወደ ቋንቋው የተረጋገጠ ትርጉም ያላቸው ማስታወቂያዎች።",
+  "admin.search.languages.guide.col.waiting": "ለትርጉም የተሰለፉ ወይም አሁን በመተርጎም ላይ ያሉ ማስታወቂያዎች።",
+  "admin.search.languages.guide.how":
+    "በረድፉ ምናሌ ያለው «ማስታወቂያዎችን አዘጋጅ» ገና ትርጉም የሌላቸውን ማስታወቂያዎች፣ አዲሶቹን በቅድሚያና በየተራ በከፊል ያሰልፋል። ቋንቋ ለሕዝብ ከተከፈተ በኋላ ይጠቀሙበት። ሁለተኛ ማረጋገጫዎን ይጠይቃል፤ የሚወጣውን ወጪ የትርጉም አገልግሎቱ ማብሪያና በጀት ይወስናሉ።",
+  "admin.search.languages.guide.next": "ሰዎች ለአንድ ነገር የሚጠቀሙባቸውን ሌሎች ስሞች ይጨምሩ።",
+  "admin.search.names.guide.what": "አንድን ነገር የሚሰይሙ ጥንድ ቃላት፣ በአንድ ወይም በሁለት ቋንቋ።",
+  "admin.search.names.guide.col.term": "የነገሩ አንድ ስም።",
+  "admin.search.names.guide.col.other": "ሌላው ስሙ። አንዱን የሚፈልግ ሌላውንም ያገኛል።",
+  "admin.search.names.guide.how":
+    "«ሁለት ስሞችን ጨምር» ጥንዱን ያስቀምጣል፤ እያንዳንዱ ስም አንድ ቃል ነው። ጥንድን ለመለወጥ በረድፉ ምናሌ «አስወግድ»ን ይጠቀሙና ትክክለኛውን ይጨምሩ። ሁለቱም ሁለተኛ ማረጋገጫዎን ይጠይቃሉ፤ በኦዲት መዝገብም ይቀመጣሉ።",
+  "admin.search.names.guide.next": "ፍለጋ እንደ አንድ የሚያነባቸውን ፊደላት ይመልከቱ።",
+  "admin.search.letters.guide.what": "ሰዎች አንዱን በሌላው ምትክ የሚጽፏቸው ፊደላት፤ ስለዚህ ፍለጋ እንደ አንድ ያነባቸዋል።",
+  "admin.search.letters.guide.col.from": "ሰዎች እንደሚጽፉት ፊደሉ።",
+  "admin.search.letters.guide.col.to": "ፍለጋ በእሱ ምትክ የሚያነበው ፊደል።",
+  "admin.search.letters.guide.col.script": "ፊደሉ የሚገኝበት የአጻጻፍ ዓይነት።",
+  "admin.search.letters.guide.col.note": "ፊደሉ እዚህ የገባበት ምክንያት።",
+  "admin.search.letters.guide.how":
+    "«ፊደል ጨምር» አዲስ ረድፍ ያስቀምጣል፤ «ለውጥ» እና «አስወግድ» በእያንዳንዱ ረድፍ ምናሌ ላይ አሉ። እያንዳንዱ ለውጥ ጣቢያው የእያንዳንዱን ማስታወቂያ ቃላት ከበስተጀርባ እንደገና እንዲያነብ ያደርጋል፤ ስለዚህ ብዙ ፊደላትን በተከታታይ ይለውጡ። እያንዳንዱ ለውጥ ሁለተኛ ማረጋገጫዎን ይጠይቃል፤ በኦዲት መዝገብም ይቀመጣል።",
+  "admin.search.letters.guide.next": "ፍለጋ የሚሠራባቸውን ቁጥሮች ይመልከቱ።",
+  "admin.search.numbers.guide.what": "ፍለጋ፣ ቆጠራዎቹ እና የሰዎች የተቀመጡ ዝርዝሮች የሚሠሩባቸው ቁጥሮች።",
+  "admin.search.numbers.guide.col.name": "ቁጥሩ የሚወስነው ነገር፣ በቀላል ቃላት።",
+  "admin.search.numbers.guide.col.value": "አሁን በሥራ ላይ ያለው ዋጋ።",
+  "admin.search.numbers.guide.col.range": "ቁጥሩ ሊሆን የሚችለው ዝቅተኛና ከፍተኛ።",
+  "admin.search.numbers.guide.how":
+    "በረድፉ ምናሌ ያለው «ለውጥ» አዲስ ዋጋ ያስቀምጣል፤ ወዲያውኑም ይሠራበታል። አንድ ቁጥር በአንድ ጊዜ ይለውጡ፤ ከሚቀጥለው በፊት ጥቂት ፍለጋዎችን ይመልከቱ። እያንዳንዱ ለውጥ ሁለተኛ ማረጋገጫዎን ይጠይቃል፤ በኦዲት መዝገብም ይቀመጣል።",
+  "admin.search.numbers.guide.next": "ማን ምን እንደለወጠ በ«ኦዲት እና ደህንነት» ይመልከቱ።",
   // P-1c turn (b) (D315) — the pages people use, in reading order of the site.
   "adPage.guide.what":
     "ይህ አንድ ማስታወቂያ ነው። ፎቶዎቹ፣ ዋጋው፣ ዝርዝሮቹ እና ቦታው የሻጩ የራሱ ቃላት ናቸው፤ ethio.com ማስታወቂያዎችን ይፈትሻል ነገር ግን ዕቃውን ለእርስዎ ማየት አይችልም።",

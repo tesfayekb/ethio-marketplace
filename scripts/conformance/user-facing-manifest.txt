@@ -28,17 +28,17 @@ S1.19 | - | Next page fails: FeedError `feed-more-error` with Retry; feed.tsx:28
 S1.20 | FS-11 | Signed out / signed in
 S1.21 | - | Sign-in ending mid-way
 S1.22 | - | Amharic page
-S1.23 | FWIR-22,FWIR-25,FBAR-1,FBAR-2 | Find bar `feed-find` between the heading and the list: Filters button `find-filters` (`prim.table.filters`) with its badge counted from the address, Sort button `find-sort` (`find.sort.button`), both in the first paint (find-buttons.tsx); a plain list reads and counts nothing, the first approach reads the filters and the rates; none on an unknown category
-S1.24 | FWIR-10,FADR-4,FSHT-4,FWIR-50,FND-11 | Filter sheet Show (`find.show.*`): the draft becomes the find and is written to the address as a new history entry; the rows are the filters' answer's, the viewing market's currency first; feed-find.tsx, find-address.ts
+S1.23 | FWIR-22,FWIR-25,FBAR-1,FBAR-2 | Find bar `feed-find` between the heading and the list: Filters button `find-filters` (`prim.table.filters`) with its badge counted from the address, Sort button `find-sort` (`find.sort.button`), both in the first paint (find-buttons.tsx); a plain list reads and counts nothing, the first approach reads the filters; none on an unknown category
+S1.24 | FWIR-10,FADR-4,FSHT-4,FWIR-50,FND-11 | Filter sheet Show (`find.show.*`): the draft becomes the find and is written to the address as a new history entry; the rows are the filters' answer's; feed-find.tsx, find-address.ts
 S1.25 | FWIR-24,FBAR-3,FBAR-4,FBAR-11 | Chips `find-chips-chip-<key>` with remove (`prim.table.removeFilter`), Clear all (`prim.table.clearAll`) and the sort sheet's choice: each writes the address once; Clear all keeps the order and the area; find-parts.tsx
 S1.26 | FWIR-11,FWIR-19 | A filter in the link that no longer parses: the address is replaced once and `find-dropped` says `find.dropped` once; every parameter that is not a find's survives
 S1.27 | FWIR-13,FBAR-9,FBAR-12 | Results line `find-count`, beside the buttons: `find.countIn.one` / `.other` / `.over` with a place, `find.count.*` with none; no line for a count with no number; find-parts.tsx
 S1.28 | FWIR-14,FWIR-30 | Nothing matches `find-none`, alone above the wider areas' rows if any, with no invitation card: `find.none` / `find.none.everywhere`; actions `find-remove-last` (`find.none.fewer`), `find-clear-all` (`prim.table.clearAll`), `find-change-area` (`find.none.changeArea`, with a place only)
 S1.29 | FWIR-15,FWIR-31 | A filtered list fails: `find-clear` (`find.clear`) writes the find without its filters, above the feed's notice with Retry
 S1.30 | FWIR-16,FWIR-31 | Too many requests on a filtered list: the one failure notice's own words (`failure.rateLimited*`), with `find-clear`
-S1.31 | FWIR-17,FWIR-31 | Refusal 409 `noRate` (api/-find-query.ts): `find-no-rate` says `find.price.noRate` and the feed draws no notice of its own; `find-use-market` (`find.price.useMarket`) writes the price in the viewing market's currency; `find-clear`
-S1.32 | FWIR-18 | Rates older than seven days or none, under a find with a price: note `find-own-only` (`find.price.ownOnly`)
-S1.33 | FWIR-23 | The filters' or the rates' read fails: the one failure notice `find-read-failed` with Retry; the bar still works
+S1.31 | FWIR-17,FPRC-1,FND-13 | The panel's Currency list `find-price-currency` (`find.currency`): `find.currency.all` first and chosen at the start, then the viewing market's currency, then the filters' answer's; until one is chosen `find-price-choose` (`find.price.choose`) stands where the amounts will; filter-price.tsx, find-rows.ts
+S1.32 | FWIR-18,FPRC-2,FND-13 | A currency chosen: `cur` in the address keeps the ads priced in it, with an amount or alone; its chip `find-chips-chip-price` goes back to every currency; find-rows.ts, find-spec.ts
+S1.33 | FWIR-23 | The filters' read fails: the one failure notice `find-read-failed` with Retry; the bar still works
 S1.34 | FARE-1,FARE-2,FARE-4,FWIR-33 | Area line `find-area-line`, a sentence with no control, inside the find bar's on-demand part and only for an address that holds a find: `find.area.nearby` / `find.area.only`; none with no place, none on a plain address before or after a button is first touched; area-line.tsx
 S1.35 | FARE-3,FARE-5 | Only here, the Filters panel's first row: switch `find-area-here` named `find.area.onlyHereRow` with the chosen place; drawn only when a place is chosen; Show writes `here=1` to the address; filter-sheet.tsx, find-rows.ts
 S1.36 | FWIR-8 | A category with no curated filter: the panel shows the price and With photos only alone
@@ -1127,3 +1127,22 @@ S29.6 | - | Activity kinds, departed people and unknown kinds; Show more
 S29.7 | - | Managers and agents see no owner actions; messages link and confirmed Leave
 S29.8 | - | Shop family exact refusal words and Settings for two-step requirement
 S29.9 | - | Role change and removal with confirmation; cancellation sends nothing
+
+screen A48 | /admin/search | Screen A48 — Search (lane L5B2): `src/routes/admin.search.tsx`, `src/features/admin-search/`
+A48.1 | ASW-1,ASW-2,ASP-1,ASP-3 | Menu row Search in the group Catalog, after Images, gated by `admin_search_rules` (sections.ts); the title, four blocks with Columns, page size, pages and Guide; loading; a failed or malformed read is its own block's failure with Retry and the other read's blocks stand; empty lists say so
+A48.2 | ASW-1 | Languages block: `search-languages-ads` (`admin.search.languages.ads`) and one row `search-language-<code>` for each language: its own name, on the site or not, ads with its words, translated ads, ads waiting
+A48.3 | ASW-3,ASP-2 | Prepare ads `search-language-actions-<code>-more-prepare`, only where `mayPrepare`: the dialog `search-language-prepare` names the language and the ads left; Cancel sends nothing; the press sends `admin_search_prepare` once and `search-notice` says how many were queued and whether more are left
+A48.4 | ASW-8,ASP-2 | `admin_search_prepare` refusals `languageNotReady` and `nothingChanged` in their own words; the dialog stays
+A48.5 | ASW-4,ASP-1 | Other names block: one row `search-name-<id>` a pair; the box `search-names-find` keeps the pairs that hold what is typed in either name, and `admin.search.noneFound` when none does
+A48.6 | ASW-5,ASP-1 | Add two names `search-names-add`: dialog `search-name-dialog`; a blank name and one longer than 60 characters are refused before any call; Cancel writes nothing; Save passes the second sign-in, sends `admin_search_name_set`, closes, says `admin.search.names.saved` and the list is read again
+A48.7 | ASW-8,ASP-1 | `admin_search_name_set` refusals `oneWord`, `sameWord`, `pairExists` and `admin_search_name_clear` refusal `nothingChanged` in their own words, the gate's codes and the generic line; the dialog stays
+A48.8 | ASW-5,ASP-1 | Remove `search-name-actions-<id>-delete`: the question `search-name-remove` names both; Cancel keeps the pair; the press sends `admin_search_name_clear` and the row goes
+A48.9 | ASW-6,ASP-2 | Letters read as one block: one row `search-letter-<code point>` a rule (the letter, what it is read as, its script, its note); the box `search-letters-find` finds by either letter or by the script
+A48.10 | ASW-6,ASP-2 | Add a letter `search-letters-add` and Change `search-letter-actions-<code point>-edit`: dialog `search-letter-dialog`; two characters, no letter or one letter twice are refused before any call; the script is read from the letter; a changed row keeps its letter; Save sends `admin_search_fold_set`
+A48.11 | ASW-8,ASP-2 | `admin_search_fold_set` refusals `foldChain` and `nothingChanged` in their own words; the dialog stays
+A48.12 | ASW-6,ASP-2 | Remove `search-letter-actions-<code point>-delete`: the question `search-letter-remove` names both letters; the press sends `admin_search_fold_clear`
+A48.13 | ASW-7 | Numbers block: one row `search-number-<key>`: what it decides in words (the row's own note when this build has none), its value and what is allowed
+A48.14 | ASW-7,ASP-2 | Change `search-number-actions-<key>-edit`: dialog `search-number-dialog`; a number outside its row's bounds, or a part of a whole one, is refused before any call; Save sends `admin_search_number_set`
+A48.15 | ASW-8,ASP-2 | `admin_search_number_set` refusals `numbersCross` and `nothingChanged` in their own words; the dialog stays
+A48.16 | ASW-10,ASP-3 | Staff with `search:view` alone see the four tables and no Add, Change, Remove or Prepare; staff without it are not shown the page
+A48.17 | ASW-9,ASP-1 | Each write passes the second sign-in: given up, nothing is sent and nothing is said; with none set up the shared hint shows

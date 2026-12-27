@@ -1,17 +1,22 @@
+import { useId } from "react";
+
 import { FilterRange } from "./filter-range";
+import { FilterRow } from "./filter-row";
 import { FilterSelect } from "./filter-select";
 import {
-  priceCurrency,
+  EMPTY_PRICE,
   type TableFilterWords,
   type TablePriceFilter,
   type TablePriceValue,
 } from "./table-filters";
 
 /**
- * L5A1 — a list filter's PRICE: the range row with the chosen currency as its unit, the currency's
- * select (the options are data; the first is the default) and, when the list offers periods, the
- * period's select. One value each; the lists open in the panel's flow, one at a time, as every
- * filter row's does (`openSelect` is the panel body's).
+ * L5A1, DEC-944 — a list filter's PRICE. The currency comes first and is a filter of its own: none
+ * chosen is every currency, which hides nothing and is what the row starts from; one chosen keeps
+ * the ads priced in it. The amounts are read in the chosen currency, so until one is chosen a line
+ * stands in their place; the chosen currency's code is their unit. When the list offers periods,
+ * the period's select follows the amounts. One value each; the lists open in the panel's flow, one
+ * at a time, as every filter row's does (`openSelect` is the panel body's).
  */
 export function FilterPrice({
   filter,
@@ -22,7 +27,16 @@ export function FilterPrice({
 }: {
   filter: Pick<
     TablePriceFilter,
-    "id" | "name" | "value" | "onChange" | "currencies" | "currencyName" | "periods" | "periodName"
+    | "id"
+    | "name"
+    | "value"
+    | "onChange"
+    | "currencies"
+    | "currencyName"
+    | "allCurrencies"
+    | "chooseCurrency"
+    | "periods"
+    | "periodName"
   >;
   words: TableFilterWords;
   openSelect: string | null;
@@ -30,8 +44,9 @@ export function FilterPrice({
   /** L5A2 (ruling 5) — each row's name shown whole, wrapped. */
   wrapNames?: boolean;
 }) {
+  const labelId = useId();
   const { id, value, onChange } = filter;
-  const currency = priceCurrency(filter);
+  const { currency } = value;
   const currencyId = `${id}-currency`;
   const periodId = `${id}-period`;
   const withPeriod = (period: string | undefined): TablePriceValue => ({
@@ -40,20 +55,12 @@ export function FilterPrice({
     currency,
     ...(period === undefined ? {} : { period }),
   });
-  const list = { placeholder: words.all, searchLabel: words.search, noneLabel: words.none };
+  const list = { searchLabel: words.search, noneLabel: words.none, multiple: false };
   return (
     <div data-filter-price={id} className="flex min-w-0 flex-col gap-3">
-      <FilterRange
-        id={id}
-        testId={id}
-        name={filter.name}
-        wrapName={wrapNames}
-        value={{ min: value.min, max: value.max }}
-        onChange={(next) => onChange({ ...value, ...next, currency })}
-        unit={filter.currencies.find((option) => option.value === currency)?.label ?? currency}
-      />
       <FilterSelect
         {...list}
+        placeholder={filter.allCurrencies}
         id={currencyId}
         testId={currencyId}
         rowLabel={filter.currencyName}
@@ -62,15 +69,34 @@ export function FilterPrice({
         onOpenChange={(open) => onOpenSelect(open ? currencyId : null)}
         options={filter.currencies}
         value={currency === "" ? [] : [currency]}
-        // The list's "All" is no currency: the row goes back to the first one, the default.
-        onChange={(next) =>
-          onChange({ ...value, currency: next[0] ?? filter.currencies[0]?.value ?? currency })
+        // Another currency keeps the amounts typed; every currency asks for no amount.
+        onChange={([next]) =>
+          onChange(next === undefined ? EMPTY_PRICE : { ...value, currency: next })
         }
-        multiple={false}
       />
-      {filter.periods === undefined ? null : (
+      {currency === "" ? (
+        <FilterRow label={filter.name} labelId={labelId} wrapName={wrapNames}>
+          <div role="group" aria-labelledby={labelId}>
+            <p data-testid={`${id}-choose`} className="min-w-0 text-sm text-muted-foreground">
+              {filter.chooseCurrency}
+            </p>
+          </div>
+        </FilterRow>
+      ) : (
+        <FilterRange
+          id={id}
+          testId={id}
+          name={filter.name}
+          wrapName={wrapNames}
+          value={{ min: value.min, max: value.max }}
+          onChange={(next) => onChange({ ...value, ...next })}
+          unit={currency}
+        />
+      )}
+      {filter.periods === undefined || currency === "" ? null : (
         <FilterSelect
           {...list}
+          placeholder={words.all}
           id={periodId}
           testId={periodId}
           rowLabel={filter.periodName ?? ""}
@@ -80,7 +106,6 @@ export function FilterPrice({
           options={filter.periods}
           value={value.period === undefined ? [] : [value.period]}
           onChange={(next) => onChange(withPeriod(next[0]))}
-          multiple={false}
         />
       )}
     </div>

@@ -23,7 +23,6 @@ const layer = vi.hoisted(() => ({ state: "ready", asked: [] as string[] }));
 const part = vi.hoisted(() => ({ asked: 0 }));
 const reads = vi.hoisted(() => ({
   filters: vi.fn(),
-  rates: vi.fn(),
   counted: [] as boolean[],
 }));
 
@@ -54,7 +53,6 @@ vi.mock("@/components/shell/strings-layer-gate", () => ({
 vi.mock("@/features/feed/find-reads", async (original) => ({
   ...(await original<typeof import("@/features/feed/find-reads")>()),
   readFindFilters: reads.filters,
-  readRates: reads.rates,
   useFindCount: (input: { asked: boolean }) => {
     reads.counted.push(input.asked);
     return { count: { state: "loading" }, retry: () => {} };
@@ -133,7 +131,6 @@ beforeEach(() => {
   layer.state = "ready";
   layer.asked.length = 0;
   reads.filters.mockReset().mockResolvedValue(PANEL);
-  reads.rates.mockReset().mockResolvedValue({ day: null, rates: {} });
   reads.counted.length = 0;
 });
 
@@ -152,7 +149,6 @@ describe("the find bar's first paint (L5A2, ruling 3)", () => {
     expect(screen.queryByTestId("find-area")).toBeNull();
     expect(screen.queryByTestId("find-rest-area")).toBeNull();
     expect(reads.filters).not.toHaveBeenCalled();
-    expect(reads.rates).not.toHaveBeenCalled();
     expect(reads.counted).toEqual([]);
   });
 
@@ -174,13 +170,12 @@ describe("the find bar's first paint (L5A2, ruling 3)", () => {
     await waitFor(() => expect(part.asked).toBe(1));
     expect(screen.getByTestId("layer-gate")).toHaveAttribute("data-layers", "member");
     await waitFor(() => expect(reads.filters).toHaveBeenCalledTimes(1));
-    // An approach reads the filters and the rates, once; a plain list is not counted.
+    // An approach reads the filters, once; a plain list is not counted.
     await settle();
     fireEvent.pointerEnter(sort);
     fireEvent.focus(sort);
     await settle();
     expect(reads.filters).toHaveBeenCalledTimes(1);
-    expect(reads.rates).toHaveBeenCalledTimes(1);
     expect(reads.counted.every((asked) => !asked)).toBe(true);
     expect(part.asked).toBe(1);
     // The buttons are the ones a person reached for: none was drawn again.

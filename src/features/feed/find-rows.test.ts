@@ -44,12 +44,15 @@ const PANEL: FindFiltersAnswer = {
     },
     { key: "furnished", type: "boolean", name_en: "Furnished", unit: null, options: null },
   ],
-  price: { enabled: true, period: "once", periodLocked: true },
+  price: { enabled: true, period: "once", periodLocked: true, currencies: ["XTS", "XXA"] },
   version: "v1",
 };
 const WORDS: FindRowsInput["labels"] = {
   price: "Price",
   currency: "Currency",
+  allCurrencies: "All currencies",
+  chooseCurrency: "Choose a currency to filter by price.",
+  currencyText: (code) => `${code} named`,
   period: "Price period",
   photos: "With photos only",
   here: null,
@@ -62,7 +65,7 @@ function rowsOf(over: Partial<FindRowsInput> = {}) {
     panel: PANEL,
     find: EMPTY_FIND,
     language: "en",
-    currencies: ["XTS", "XXA"],
+    marketCurrency: null,
     labels: WORDS,
     onFind,
     ...over,
@@ -217,7 +220,7 @@ describe("the panel's rows and its draft (L5A2)", () => {
         [mileage.id]: { min: "", max: "" },
         [fuel.id]: [],
         [furnished.id]: false,
-        [parts.price.id]: { min: "", max: "", currency: "XXA" },
+        [parts.price.id]: { min: "", max: "", currency: "" },
         [parts.photos.id]: false,
       },
       again,
@@ -237,6 +240,8 @@ describe("the panel's rows and its draft (L5A2)", () => {
     ).toEqual({
       ...base,
       photos: true,
+      // The currency stands without its amounts (DEC-944).
+      price: { currency: "XTS" },
       filters: [
         { key: "fuel", kind: "is", value: "diesel" },
         { key: "furnished", kind: "is", value: "yes" },
@@ -281,7 +286,7 @@ describe("the panel's rows and its draft (L5A2)", () => {
     expect(findOfDraft({ [row.id]: false }, none, { ...EMPTY_FIND, here: true }).here).toBe(true);
   });
 
-  it("FWIR-8 a category with no curated filter draws the price and photos alone; no price when the answer has none or no currency is offered", () => {
+  it("FWIR-8 a category with no curated filter draws the price and photos alone; every currency is the start; no price when the answer has none or no currency is offered", () => {
     const bare = rowsOf({ panel: { ...PANEL, filters: [] } }).parts;
     expect(bare.rows).toEqual([]);
     expect(bare.price).toMatchObject({
@@ -289,40 +294,60 @@ describe("the panel's rows and its draft (L5A2)", () => {
       name: "Price",
       currencyName: "Currency",
       currencies: [
-        { value: "XTS", label: "XTS" },
-        { value: "XXA", label: "XXA" },
+        { value: "XTS", label: "XTS named" },
+        { value: "XXA", label: "XXA named" },
       ],
-      // The first currency offered is the default.
-      value: { min: "", max: "", currency: "XTS" },
+      allCurrencies: "All currencies",
+      chooseCurrency: "Choose a currency to filter by price.",
+      // None chosen is every currency (DEC-944).
+      value: { min: "", max: "", currency: "" },
     });
     expect(bare.photos.kind).toBe("switch");
     const off = rowsOf({ panel: { ...PANEL, price: { enabled: false } } }).parts;
     expect(off.price).toBeUndefined();
     expect(off.rows).toHaveLength(3);
-    expect(rowsOf({ currencies: [] }).parts.price).toBeUndefined();
-    // A shared find's own currency stays offered, after the page's.
-    const shared = rowsOf({
-      currencies: ["XTS"],
-      find: { ...EMPTY_FIND, price: { min: 5, currency: "XXA" } },
-    }).parts.price;
-    expect(shared?.currencies.map((option) => option.value)).toEqual(["XTS", "XXA"]);
-    expect(shared?.value).toEqual({ min: "5", max: "", currency: "XXA" });
-    const none = rowsOf({
-      currencies: [],
-      find: { ...EMPTY_FIND, price: { min: 5, currency: "XXA" } },
-    });
-    expect(none.parts.price?.currencies).toEqual([{ value: "XXA", label: "XXA" }]);
-    none.parts.price?.clear();
-    expect(none.onFind).toHaveBeenLastCalledWith(EMPTY_FIND);
+    const unread = { ...PANEL, price: { enabled: true } };
+    expect(rowsOf({ panel: unread }).parts.price).toBeUndefined();
+  });
+
+  it("FWIR-51 the currencies offered are the viewing market's own first, then the answer's in its order, each once, then the address's own; with no market the answer's alone (DEC-944)", () => {
+    const codes = (over: Partial<FindRowsInput>, currencies?: string[]) =>
+      rowsOf({
+        panel: { ...PANEL, price: { enabled: true, ...(currencies && { currencies }) } },
+        ...over,
+      }).parts.price?.currencies.map((option) => option.value);
+    expect(codes({ marketCurrency: "XXA" }, ["XTS", "XXA", "XBA"])).toEqual(["XXA", "XTS", "XBA"]);
+    expect(codes({ marketCurrency: null }, ["XTS", "XXA"])).toEqual(["XTS", "XXA"]);
+    // The market's own is offered before the answer is in, and where the answer counts none of it.
+    expect(codes({ marketCurrency: "XBA" }, ["XTS"])).toEqual(["XBA", "XTS"]);
+    expect(codes({ marketCurrency: "XBA" })).toEqual(["XBA"]);
+    // A shared find's own currency stays offered, last, and is the one chosen.
+    const find: FindSpec = { ...EMPTY_FIND, price: { min: 5, currency: "XBB" } };
+    expect(codes({ marketCurrency: "XBA", find }, ["XTS"])).toEqual(["XBA", "XTS", "XBB"]);
+    const shared = rowsOf({ find });
+    expect(shared.parts.price?.value).toEqual({ min: "5", max: "", currency: "XBB" });
+    shared.parts.price?.clear();
+    expect(shared.onFind).toHaveBeenLastCalledWith(EMPTY_FIND);
+  });
+
+  it("FWIR-52 a currency chosen alone is a find of its own, amounts that do not read leave it standing, and every currency asks nothing (DEC-944)", () => {
+    const { parts, onFind } = rowsOf();
+    parts.price?.onChange({ min: "", max: "", currency: "XTS" });
+    expect(onFind).toHaveBeenLastCalledWith({ ...EMPTY_FIND, price: { currency: "XTS" } });
+    parts.price?.onChange({ min: "9", max: "1", currency: "XTS" });
+    expect(onFind).toHaveBeenLastCalledWith({ ...EMPTY_FIND, price: { currency: "XTS" } });
+    parts.price?.onChange({ min: "5", max: "9", currency: "" });
+    expect(onFind).toHaveBeenLastCalledWith(EMPTY_FIND);
   });
 
   it("FWIR-9 the period select is offered only when the answer leaves the period open, and only then is a period the find's", () => {
     for (const price of [
-      { enabled: true, period: "month", periodLocked: true },
-      { enabled: true, period: "month" },
-      { enabled: true },
+      { enabled: true, currencies: ["XTS"], period: "month", periodLocked: true },
+      { enabled: true, currencies: ["XTS"], period: "month" },
+      { enabled: true, currencies: ["XTS"] },
     ]) {
       const locked = rowsOf({ panel: { ...PANEL, price } }).parts.price;
+      expect(locked?.kind).toBe("price");
       expect(locked?.periods, JSON.stringify(price)).toBeUndefined();
       expect(locked?.periodName).toBeUndefined();
     }

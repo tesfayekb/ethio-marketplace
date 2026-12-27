@@ -187,3 +187,5 @@ src/routes/admin.settings.tsx
 src/routes/admin.settings.test.tsx
 # lovable-lx4 [intentional-delete]: DEC-736, Help is the person's requests with a New request button; its two tabs go
 src/features/contact/help-tabs.tsx
+# lovable-l5h [intentional-delete]: the lane's own database file, never on dev and applied nowhere, takes a new name: another open lane's files hold its stamp and its mark
+supabase/migrations/20261227110000_7d3f0a52-84c6-4b1e-9f27-3e6a51c8d094.sql

@@ -86,10 +86,12 @@ function findTestFilters(
         { value: "USD", label: "USD" },
       ],
       currencyName: "Currency",
+      allCurrencies: "All currencies",
+      chooseCurrency: "Choose a currency to filter by price.",
       kept: false,
       value: values.price,
       onChange: writes.price,
-      clear: () => writes.price({ min: "", max: "", currency: values.price.currency }),
+      clear: () => writes.price({ min: "", max: "", currency: "" }),
       changed,
     },
     photos: {
@@ -115,7 +117,7 @@ const START: FindTestValues = {
 const EMPTY: FindTestValues = {
   fuel: [],
   area: { min: "", max: "" },
-  price: { min: "", max: "", currency: "ETB" },
+  price: { min: "", max: "", currency: "" },
   photos: false,
 };
 

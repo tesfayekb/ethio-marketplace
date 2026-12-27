@@ -28,8 +28,8 @@ vi.mock("@/i18n", async () => {
 
 const words: TableFilterWords = { all: "All", search: "Search", none: "None", max: (n) => `${n}` };
 const CURRENCIES = [
-  { value: "ETB", label: "ETB" },
-  { value: "USD", label: "USD" },
+  { value: "ETB", label: "ETB — Birr" },
+  { value: "USD", label: "USD — Dollar" },
 ];
 const PERIODS = [
   { value: "month", label: "A month" },
@@ -51,10 +51,12 @@ function Harness({
     name: "Price",
     currencies: CURRENCIES,
     currencyName: "Currency",
+    allCurrencies: "All currencies",
+    chooseCurrency: "Choose a currency to filter by price.",
     kept: false,
     value,
     onChange: setValue,
-    clear: () => setValue({ min: "", max: "", currency: value.currency }),
+    clear: () => setValue({ min: "", max: "", currency: "" }),
     changed: () => {},
     ...(periods === undefined ? {} : { periods, periodName: "Price period" }),
   };
@@ -67,6 +69,7 @@ function Harness({
   );
 }
 const lowest = () => screen.getByRole("textbox", { name: "Price: lowest" });
+const boxes = () => screen.queryAllByRole("textbox", { name: /^Price/ });
 const highest = () => screen.getByRole("textbox", { name: "Price: highest" });
 const type = (box: HTMLElement, text: string) => fireEvent.change(box, { target: { value: text } });
 
@@ -76,27 +79,44 @@ describe("FilterPrice (L5A1)", () => {
     await loadSelectList();
   });
 
-  it("FPRC-1 with no currency chosen the first offered is the default: the row's unit, the select's value and the value handed on", () => {
-    render(<Harness />);
-    expect(screen.getByTestId("price-unit")).toHaveTextContent("ETB");
-    expect(screen.getByTestId("price-currency")).toHaveAccessibleName(/^Currency/);
-    expect(screen.getByTestId("price-currency")).toHaveTextContent("ETB");
-    type(lowest(), "1000");
-    expect(screen.getByTestId("value")).toHaveTextContent(
-      '{"min":"1000","max":"","currency":"ETB"}',
+  it("FPRC-1 it starts from every currency: the list says so, a sentence stands where the amounts will, and neither boxes nor a period are drawn", () => {
+    render(<Harness periods={PERIODS} />);
+    const currency = screen.getByTestId("price-currency");
+    expect(currency).toHaveAccessibleName(/^Currency/);
+    expect(currency).toHaveTextContent("All currencies");
+    expect(screen.getByRole("group", { name: "Price" })).toHaveTextContent(
+      "Choose a currency to filter by price.",
     );
+    expect(boxes()).toEqual([]);
+    expect(screen.queryByTestId("price-period")).toBeNull();
+    // The list's own order: every currency, then the ones offered.
+    fireEvent.click(currency);
+    expect(screen.getAllByRole("option").map((option) => option.textContent)).toEqual([
+      "All currencies",
+      "ETB — Birr",
+      "USD — Dollar",
+    ]);
   });
 
-  it("FPRC-2 a currency chosen becomes the row's unit and keeps the amounts; the list's All goes back to the default", () => {
-    render(<Harness start={{ min: "5", max: "9", currency: "" }} />);
-    fireEvent.click(screen.getByTestId("price-currency"));
-    fireEvent.click(screen.getByTestId("price-currency-USD"));
+  it("FPRC-2 a currency chosen brings the amounts in it; another currency keeps them; the list's first choice goes back to every currency and empties them", () => {
+    render(<Harness />);
+    const choose = (key: string) => {
+      fireEvent.click(screen.getByTestId("price-currency"));
+      fireEvent.click(screen.getByTestId(`price-currency-${key}`));
+    };
+    choose("ETB");
     expect(screen.queryByTestId("price-currency-list")).toBeNull();
+    expect(screen.queryByTestId("price-choose")).toBeNull();
+    expect(screen.getByTestId("price-unit")).toHaveTextContent("ETB");
+    expect(screen.getByTestId("value")).toHaveTextContent('{"min":"","max":"","currency":"ETB"}');
+    type(lowest(), "5");
+    type(highest(), "9");
+    choose("USD");
     expect(screen.getByTestId("price-unit")).toHaveTextContent("USD");
     expect(screen.getByTestId("value")).toHaveTextContent('{"min":"5","max":"9","currency":"USD"}');
-    fireEvent.click(screen.getByTestId("price-currency"));
-    fireEvent.click(screen.getByTestId("price-currency-all"));
-    expect(screen.getByTestId("price-unit")).toHaveTextContent("ETB");
+    choose("all");
+    expect(screen.getByTestId("value")).toHaveTextContent('{"min":"","max":"","currency":""}');
+    expect(screen.getByTestId("price-choose")).toBeInTheDocument();
   });
 
   it("FPRC-3 a period chosen is carried with the price, and taken off again by the list's All", () => {
@@ -117,7 +137,7 @@ describe("FilterPrice (L5A1)", () => {
   });
 
   it("FPRC-4 a list that offers no period draws no period select", () => {
-    render(<Harness />);
+    render(<Harness start={{ min: "", max: "", currency: "USD" }} />);
     expect(screen.queryByTestId("price-period")).toBeNull();
     expect(screen.getByTestId("price-currency")).toBeInTheDocument();
   });

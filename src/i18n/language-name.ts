@@ -1,5 +1,5 @@
 import { useI18n, type MessageKey } from "@/i18n";
-import { formatLanguageName } from "@/lib/language-names";
+import { formatCurrencyName, formatLanguageName } from "@/lib/language-names";
 import { ownValue } from "@/lib/own-key";
 
 const LANGUAGE_WORDS = {
@@ -20,4 +20,10 @@ export function useLanguageName() {
           formatLanguageName(code, language))
       : (rows.find((row) => row.code === code)?.name_en ?? formatLanguageName(code, language));
   };
+}
+
+/** DEC-944 — a currency's code and name for a list. Beside the languages', so both stay one download. */
+export function useCurrencyName() {
+  const { language } = useI18n();
+  return (code: string): string => formatCurrencyName(code, language);
 }

@@ -21,8 +21,8 @@ import { adminClient } from "./helpers/users";
  * Cursor stage 5 (C5A, contract 11) — THE FIND ENGINE THROUGH ITS ROUTES (FND-1..FND-10), signed
  * out, on scratch ads in a scratch category with scratch filterable properties. Each test's finds
  * meter on its own address (`x-e2e-catalog-find-key`); afterEach removes that address's counter and
- * the test's rows. FND-11 and FND-12 open the Filters panel and the Sort sheet on the category's
- * own page (L5G, INC-1936, INC-1938): what a buyer presses, not what a route answers.
+ * the test's rows. FND-11 to FND-13 open the Filters panel and the Sort sheet on the category's
+ * own page (L5G, INC-1936, INC-1938; L5H, DEC-944): what a buyer presses, not what a route answers.
  */
 
 type Card = { id: string; categoryId: string };
@@ -222,19 +222,26 @@ test.describe("FIND ROUTES", () => {
     expect(r.body.find?.f).toContainEqual({ k: size, min: 10 });
   });
 
-  test("FND-3 a price range in another currency finds a USD ad inside it at the applied rate", async ({
+  test("FND-3 a currency keeps the ads priced in it, alone or with an amount read in it; an amount with no currency compares every ad at the applied rate", async ({
     request,
   }) => {
     const seed = await scene();
     const code = await scratchRate(100);
     const inside = await ad(seed, { amount: 50 });
-    await ad(seed, { amount: 500 });
+    await ad(seed, { amount: 5000 });
     const priced = await ad(seed, { amount: 5000, currency: code });
-    await ad(seed, { amount: 20000, currency: code });
-    // 4000 to 6000 of the scratch currency is 40 to 60 of the reference currency
-    const r = await ask(request, seed, "/api/feed", { pmin: "4000", pmax: "6000", cur: code });
-    expect(r.status).toBe(200);
-    expect(idsOf(r.body).sort()).toEqual([inside, priced].sort());
+    const dear = await ad(seed, { amount: 20000, currency: code });
+    for (const [params, expected] of [
+      [{ cur: code }, [priced, dear]],
+      // the USD ad of 5000 has the amount and not the currency
+      [{ pmin: "4000", pmax: "6000", cur: code }, [priced]],
+      // 5000 of the scratch currency is 50 of the reference currency
+      [{ pmin: "40", pmax: "60" }, [inside, priced]],
+    ] as const) {
+      const r = await ask(request, seed, "/api/feed", params);
+      expect(r.status, JSON.stringify(params)).toBe(200);
+      expect(idsOf(r.body).sort(), JSON.stringify(params)).toEqual([...expected].sort());
+    }
   });
 
   test("FND-4 price_asc across two currencies reads to the end with no repeat and no boost", async ({
@@ -498,5 +505,43 @@ test.describe("FIND ROUTES", () => {
     await expect(page.getByTestId("find-filter-sheet-panel")).toHaveCount(0);
     expect(new URL(page.url()).searchParams.has("f")).toBe(false);
     await expect.poll(() => shown(page)).toEqual([dear, cheap]);
+  });
+
+  test("FND-13 on the page the price starts from every currency; a currency chosen keeps the ads priced in it, an amount narrows them, a reload keeps both, and the chip goes back to every currency uf:S1.31 uf:S1.32", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const low = await ad(seed, { amount: 20 });
+    const high = await ad(seed, { amount: 90 });
+    const other = await ad(seed, { amount: 20, currency: "ETB" });
+    const all = [low, high, other].sort();
+    await openList(page, seed);
+    await expect.poll(async () => (await shown(page)).sort()).toEqual(all);
+
+    await page.getByTestId("find-filters").click();
+    const panel = page.getByTestId("find-filter-sheet-panel");
+    // every currency is chosen at the start: no amount is asked until one is picked
+    await expect(panel.getByTestId("find-price-choose")).toBeVisible();
+    await expect(panel.getByTestId("find-price-max")).toHaveCount(0);
+    await openSelectList(page, "find-price-currency");
+    await expect(page.getByTestId("find-price-currency-all")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await chooseInList(page, "find-price-currency", "USD");
+    await page.getByTestId("find-filter-sheet-show").click();
+    await expect(panel).toHaveCount(0);
+    await expect.poll(async () => (await shown(page)).sort()).toEqual([low, high].sort());
+    expect(new URL(page.url()).searchParams.get("cur")).toBe("USD");
+
+    await page.getByTestId("find-filters").click();
+    await panel.getByTestId("find-price-max").fill("50");
+    await page.getByTestId("find-filter-sheet-show").click();
+    await expect.poll(() => shown(page)).toEqual([low]);
+    await page.reload();
+    await expect.poll(() => shown(page)).toEqual([low]);
+    await page.getByTestId("find-chips-chip-price-remove").click();
+    await expect.poll(async () => (await shown(page)).sort()).toEqual(all);
+    expect(new URL(page.url()).searchParams.has("cur")).toBe(false);
   });
 });
