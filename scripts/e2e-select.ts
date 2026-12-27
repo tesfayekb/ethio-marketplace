@@ -195,6 +195,7 @@ export const AREAS: Area[] = [
       "e2e/shops-deny.spec.ts",
       "e2e/shops.spec.ts",
       "e2e/staff-inbox.spec.ts",
+      "e2e/desk-writer.spec.ts",
       "e2e/staff-read-conversations.spec.ts",
       "e2e/help-page.spec.ts",
       "e2e/records-hold.spec.ts",

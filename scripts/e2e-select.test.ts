@@ -175,7 +175,9 @@ describe("the mail sender's area (cursor stage 3 a2)", () => {
 describe("the conversations store's area (cursor stage 3 b1)", () => {
   it("SEL-9 a change to the messages' rules, the send route or a migration of the messages area selects the conversations specs, and a change to a spec selects itself", () => {
     // cursor-stage3-x3 added the Help page, holds, our channels and the Telegram link.
+    // cursor-stage3-x4 added the desk writer.
     const specs = [
+      "e2e/desk-writer.spec.ts",
       "e2e/help-page.spec.ts",
       "e2e/messages-deny.spec.ts",
       "e2e/messages-judge.spec.ts",
