@@ -229,6 +229,7 @@ test.describe("saved ads and saved searches (cursor-s5-d)", () => {
       .from("notice_event_channels")
       .select("channel, enabled, may_mute")
       .eq("event", "ads.saved_news");
+    expect(line.error, "SVN-3 the event's channels' read").toBeNull();
     expect(line.data, "SVN-3 the event's channels").toEqual([
       { channel: "email", enabled: true, may_mute: true },
     ]);
