@@ -307,7 +307,8 @@ jobs:
   component-tests:
     name: Component tests
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    # DEC-741, 20 until dev's run 52042246643 took 993 s on a slow runner.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         timeout-minutes: 5

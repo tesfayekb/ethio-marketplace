@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { UNTRUSTED_RULE, untrustedText, withUntrustedRule } from "@/lib/untrusted-text";
 import type { Admin } from "@/server/jobs/job-core";
-import { INSTRUCTION_MINOR_CHECK } from "@/server/age/age-tasks";
+import { INSTRUCTION_MINOR_CHECK, minorCheckOk } from "@/server/age/age-tasks";
 import { UpstreamTimeout } from "@/server/upstream";
 
 /**
@@ -20,10 +20,14 @@ const state = vi.hoisted(() => ({
   late: false,
   requests: [] as string[],
   spends: [] as string[],
+  markets: [] as Array<string | null>,
 }));
 vi.mock("@/server/ai/meter", async (original) => ({
   ...(await original<typeof import("@/server/ai/meter")>()),
-  aiGate: async () => state.gate,
+  aiGate: async (_feature: string, _log: unknown, country: string | null) => {
+    state.markets.push(country);
+    return state.gate;
+  },
   recordAiSpend: async (feature: string) => {
     state.spends.push(feature);
   },
@@ -100,6 +104,7 @@ beforeEach(() => {
   state.late = false;
   state.requests = [];
   state.spends = [];
+  state.markets = [];
   vi.stubEnv("GEMINI_API_KEY", randomBytes(16).toString("hex"));
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   vi.stubGlobal("fetch", async (_url: string, init: RequestInit) => {
@@ -325,5 +330,25 @@ describe("MPA — the under-18 checks and appeals", () => {
     state.answers = [checked("pause", "ownAge", "I am 15"), judged("grant", "confirmed")];
     await ageCheckWork(fake.admin);
     expect(state.spends).toEqual(["age_check", "age_check"]);
+  });
+
+  it("ACQ-1 the quote is compared with the words as the model was given them: spaces, lines and invisible characters of the person's text do not refuse it, and words that are not theirs still do", () => {
+    const own = "Hello.  I   am\u200b 15\r\nyears old";
+    const paused = (quote: string) =>
+      minorCheckOk({ outcome: "pause", quote, reason: "ownAge", note: "Read." }, { own });
+    expect(paused("I am 15 years old")).toBe(true);
+    expect(paused("I am  15\nyears")).toBe(true);
+    expect(paused("I am 16")).toBe(false);
+    expect(paused(" ")).toBe(false);
+  });
+
+  it("MPA-21 a check and an appeal are asked of the gate for their own market, so a market's row alone switches the judge on there", async () => {
+    state.answers = [checked("clear", "notStated"), judged("keep", "notStated")];
+    const fake = adminOf({
+      checks: [{ ...check("I am 15"), country: "XZ" }],
+      appeals: [{ ...appeal("I am 30"), country: "XY" }],
+    });
+    await ageCheckWork(fake.admin);
+    expect(state.markets).toEqual(["XZ", "XY"]);
   });
 });

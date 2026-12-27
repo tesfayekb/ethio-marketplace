@@ -38,6 +38,7 @@ export const REPORT_REFUSALS = {
 } as const satisfies DoorFamily<{
   doors: "report_listing";
   unreachable: {
+    linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
     badReason: "the dialog sends only a reason from REPORT_REASONS";
     ownListing: "handled elsewhere: the report dialog reads it by name, and the page then stops offering Report";
   };

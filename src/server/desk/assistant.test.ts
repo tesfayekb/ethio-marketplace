@@ -57,18 +57,39 @@ const sorted = (kind = "help") =>
   JSON.stringify({ kind, language: LANGUAGE, urgency: "normal", summary: "Wants to renew." });
 const named = (answer: string) => JSON.stringify({ answer });
 
-function adminOf(rows: Row[], approved: Array<{ key: string; question: string }>) {
+type Place = { key: string; topic: string | null; markets: string[] };
+
+/** The places each approved answer stands at: under a topic, for every market. */
+const everywhere = (approved: Array<{ key: string }>): Place[] =>
+  approved.map((entry) => ({ key: entry.key, topic: "e2e_topic", markets: [] }));
+
+function adminOf(
+  rows: Row[],
+  approved: Array<{ key: string; question: string }>,
+  places: Place[] = everywhere(approved),
+  market: string | null = "XZ",
+) {
   const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
   const reads: Array<[string, string, unknown]> = [];
   const query = (table: string) => {
+    let withTopic = false;
     const chain = {
       select: () => chain,
       eq: (column: string, value: unknown) => {
-        reads.push([table, column, value]);
+        if (table !== "staff_cases") reads.push([table, column, value]);
+        return chain;
+      },
+      not: (column: string) => {
+        withTopic = column === "topic";
         return chain;
       },
       order: () => chain,
-      limit: async () => ({ data: approved, error: null }),
+      gt: () => chain,
+      limit: async () =>
+        table === "desk_answer_places"
+          ? { data: places.filter((place) => !withTopic || place.topic !== null), error: null }
+          : { data: approved, error: null },
+      maybeSingle: async () => ({ data: { home_country_code: market }, error: null }),
     };
     return chain;
   };
@@ -227,5 +248,87 @@ describe("DSA — the desk assistant", () => {
     const fake = adminOf([caseRow()], APPROVED);
     expect(await deskAssistWork(fake.admin)).toEqual({ sorted: 0, answered: 0, failed: 1 });
     expect(fake.of("desk_assist_record")).toEqual([]);
+  });
+
+  const handed = (at: number): string => {
+    const sent = JSON.parse(state.requests[at] ?? "{}") as {
+      contents?: Array<{ parts: Array<{ text: string }> }>;
+    };
+    return sent.contents?.[0]?.parts[0]?.text ?? "";
+  };
+
+  it("DSA-7 the model is handed the answers of the case's own market and of every market alone: one of another market and one with no topic never travel, and their keys are refused", async () => {
+    const approved = ["e2e_here", "e2e_all", "e2e_there", "e2e_staff"].map((key) => ({
+      key,
+      question: `Question of ${key}?`,
+    }));
+    const places: Place[] = [
+      { key: "e2e_here", topic: "e2e_topic", markets: ["XZ"] },
+      { key: "e2e_all", topic: "e2e_topic", markets: [] },
+      { key: "e2e_there", topic: "e2e_topic", markets: ["XY"] },
+      { key: "e2e_staff", topic: null, markets: [] },
+    ];
+    state.answers = [sorted(), named("e2e_here")];
+    expect(await deskAssistWork(adminOf([caseRow()], approved, places).admin)).toMatchObject({
+      answered: 1,
+    });
+    expect(handed(1)).toContain("e2e_here");
+    expect(handed(1)).toContain("e2e_all");
+    expect(handed(1)).not.toMatch(/e2e_there|e2e_staff/);
+    for (const invented of ["e2e_there", "e2e_staff"]) {
+      state.requests = [];
+      state.answers = [sorted(), named(invented)];
+      const fake = adminOf([caseRow()], approved, places);
+      expect(await deskAssistWork(fake.admin)).toEqual({ sorted: 0, answered: 0, failed: 1 });
+      expect(fake.of("desk_assist_record")).toEqual([]);
+    }
+    state.requests = [];
+    state.answers = [sorted(), named("none")];
+    await deskAssistWork(adminOf([caseRow()], approved, places, null).admin);
+    expect(handed(1)).toContain("e2e_all");
+    expect(handed(1)).not.toContain("e2e_here");
+  });
+
+  it("DSA-8 more than forty answers all travel; past two hundred the run sorts its cases, answers none and says so once", async () => {
+    const many = (count: number) =>
+      Array.from({ length: count }, (_, at) => ({
+        key: `e2e_${String(at).padStart(3, "0")}`,
+        question: "Which?",
+      }));
+    const fortyOne = many(41);
+    state.answers = [sorted(), named("e2e_040")];
+    expect(await deskAssistWork(adminOf([caseRow()], fortyOne).admin)).toMatchObject({
+      answered: 1,
+    });
+    expect(handed(1)).toContain("e2e_040");
+
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    state.requests = [];
+    state.answers = [sorted(), sorted()];
+    const fake = adminOf([caseRow(), caseRow()], many(201));
+    expect(await deskAssistWork(fake.admin)).toEqual({ sorted: 2, answered: 0, failed: 0 });
+    expect(state.requests).toHaveLength(2);
+    expect(warned.mock.calls.filter((call) => String(call).includes("201 answers"))).toHaveLength(
+      1,
+    );
+  });
+
+  it("DSA-9 the model reads each link of the letter and the subject, ours too, as its mark and no host", async () => {
+    const fake = adminOf(
+      [
+        caseRow({
+          subject: "See scratch-shop.com",
+          body: "Look at https://evil.example/x and https://ethio.com/l/abcdefghjk please",
+        }),
+      ],
+      APPROVED,
+    );
+    state.answers = [sorted(), named("none")];
+    await deskAssistWork(fake.admin);
+    expect(state.requests).toHaveLength(2);
+    for (const at of [0, 1]) {
+      expect(handed(at)).toContain("[link]");
+      expect(handed(at)).not.toMatch(/scratch-shop|evil\.example|ethio\.com/);
+    }
   });
 });

@@ -1,4 +1,5 @@
 import { ReaderError } from "@/lib/reader-failure";
+import type { TaskId } from "@/server/ai/tasks";
 import type { RunCounts, RunOutcome, RunResult } from "@/server/jobs/name-check-catchup";
 import type { RouteContext } from "@/server/route";
 import { logRouteError } from "@/server/supabase/user-client";
@@ -23,6 +24,9 @@ import { logRouteError } from "@/server/supabase/user-client";
 export const LEASE_SECONDS = 120;
 
 export type Admin = Awaited<ReturnType<RouteContext["service"]>>;
+
+/** Whether a run has time left to claim work whose model call is this task's. */
+export type MayClaim = (task: TaskId) => boolean;
 
 /** What a job's work is handed: the service client, its line writer, the clock and the figures. */
 export type JobRun = {

@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { TREE_SCAN_MS } from "./kit";
 import {
+  claimProblems,
   configProblems,
   doorProblems,
   gateCodeProblems,
@@ -62,10 +63,11 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
     "CF-PAUSE-1 the tree: every switch has its check, the hook is closed to the browser and on locally",
     () => {
       expect(pauseFindings(process.cwd())).toEqual([]);
-      // The census is not blind: four switches, seven governed doors (C2b, Part G: edit_my_listing joins;
+      // The census is not blind: five switches, eight governed doors (C2b, Part G: edit_my_listing joins;
       // cursor-stage3-b1: the message store governs the messages switch through message_gate;
-      // cursor-stage3-x1: the two question doors join it).
+      // cursor-stage3-x1: the two question doors join it; cursor-stage3-x3: the channel posts' claim).
       expect(Object.values(GOVERNED).flat().sort()).toEqual([
+        "channel_posts_claim",
         "edit_my_listing",
         "listing_question_answer",
         "listing_question_ask",
@@ -142,6 +144,27 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
         "CREATE TABLE public.pause_switches (\n  switch text NOT NULL PRIMARY KEY CHECK (switch IN ('signups', 'posting', 'reveals', 'planted')),\n  paused boolean\n);",
       ),
     ).toEqual(["signups", "posting", "reveals", "planted"]);
+  });
+
+  it("CF-PAUSE-12 a job's claim answers nothing first while its switch is on (cursor-stage3-x3)", () => {
+    const paused =
+      "  IF (public.pause_state() ->> 'channel_posts')::boolean THEN RETURN; END IF;\n";
+    const work = "  UPDATE public.channel_posts p SET state = 'skipped';\n";
+    const claim = (...parts: string[]) =>
+      `#variable_conflict use_column\nBEGIN\n${parts.join("")}END`;
+    expect(claimProblems("claim", claim(paused, work), "channel_posts")).toEqual([]);
+    const said = ["claim: does not answer nothing first while channel_posts is paused"];
+    expect(claimProblems("claim", claim(work, paused), "channel_posts")).toEqual(said);
+    expect(claimProblems("claim", claim(work), "channel_posts")).toEqual(said);
+    expect(claimProblems("claim", claim(`  --${paused}`, work), "channel_posts")).toEqual(said);
+    expect(claimProblems("claim", claim(paused, work), "messages")).toHaveLength(1);
+    // a name of two words is read from the CHECK whole
+    expect(
+      lastSwitchNames(
+        "ALTER TABLE public.pause_switches ADD CONSTRAINT pause_switches_switch_check CHECK (switch IN ('signups', 'channel_posts'));",
+        [],
+      ),
+    ).toEqual(["signups", "channel_posts"]);
   });
 
   it("CF-PAUSE-6 a body that writes 'screening' into a listing's status and asks no switch is named; a comparison is no writer", () => {

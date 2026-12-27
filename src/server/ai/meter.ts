@@ -5,8 +5,9 @@
  * provider has answered, tells `recordAiSpend` what it used. Both go through
  * the service role to two service-only doors (no browser role can call them):
  *
- *   ai_feature_gate(feature)        — on, or off with its reason ('staff' |
- *                                      'budget'); a feature switched off by
+ *   ai_feature_gate(feature, country) — on, or off with its reason ('staff' |
+ *                                      'budget'); a market's own row speaks for
+ *                                      its market (age_check); a feature switched off by
  *                                      last month's budget reads as on again
  *   ai_record_spend(feature, units) — adds one call and its units to today's
  *                                      row, at the feature's unit price; at 80 %
@@ -65,11 +66,21 @@ async function admin() {
   return supabaseAdmin;
 }
 
-/** Is this AI feature switched on? Off when the gate cannot be read (fails closed). */
-export async function aiGate(feature: AiFeature, log: Log): Promise<AiGate> {
+/**
+ * Is this AI feature switched on, for the market named when there is one? Off when the gate cannot
+ * be read (fails closed).
+ */
+export async function aiGate(
+  feature: AiFeature,
+  log: Log,
+  country: string | null = null,
+): Promise<AiGate> {
   try {
     const client = await admin();
-    const { data, error } = await client.rpc("ai_feature_gate", { p_feature: feature });
+    const { data, error } = await client.rpc("ai_feature_gate", {
+      p_feature: feature,
+      ...(country === null ? {} : { p_country: country }),
+    });
     if (error) {
       log(`ai gate ${feature}: ${error.message}`);
       return { on: false, reason: "unavailable" };

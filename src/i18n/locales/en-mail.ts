@@ -2,9 +2,11 @@
  * lovable-lx2 part 2b (decision D) — THE MAIL LAYER: the words of every mail the site sends, read
  * by the server alone (src/server/mail/mail-words.ts, through `shippedCatalogues`): a subject and
  * a body for every notice event of src/lib/notice-events.ts and for the two letters of the Contact
- * road (`case.confirm`, `case.reply`), and the three frame words. NO page shows a key of this file
- * and no route or gate declares the layer, so no page downloads it
- * (scripts/conformance/strings-layers.ts; src/i18n/mail-words.census.test.ts).
+ * road (`case.confirm`, `case.reply`), and the three frame words; then the words the server sends
+ * outside the site in other forms: the Telegram bot's answers (`mail.bot.…`) and a channel post's
+ * words (`mail.channel.…`). NO page shows a key of this file and no route or gate declares the
+ * layer, so no page downloads it (scripts/conformance/strings-layers.ts;
+ * src/i18n/mail-words.census.test.ts).
  *
  * A subject holds at most 60 characters. A body is one or two sentences that say what happened and
  * never quote a person's words, an amount, a phone number or a rule's inner name. A word names no
@@ -97,4 +99,15 @@ export const enMail = {
   "mail.standing.strike.subject": "Something you posted broke the rules",
   "mail.standing.strike.body":
     "Something you posted broke our rules. Open your account to see what happened.",
+  "mail.bot.linked":
+    "Linked. When something waits for you on ethio.com, we tell you here. To stop, send /stop",
+  "mail.bot.start":
+    "To get your notices here, open your notification settings on ethio.com and link Telegram there.",
+  "mail.bot.dead_code":
+    "This link no longer works. Open your notification settings on ethio.com and link Telegram again.",
+  "mail.bot.stopped": "Stopped. We no longer write to you here.",
+  "mail.bot.other": "Nobody reads messages sent here. Write to us on ethio.com/contact",
+  "mail.channel.see": "See the ad",
+  "mail.channel.sold": "Sold",
+  "mail.channel.gone": "No longer available",
 } as const;

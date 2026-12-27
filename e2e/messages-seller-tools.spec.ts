@@ -591,6 +591,46 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     expect((await publicRead(publicId, 10, null)).rows, "MQS-2: still not public").toEqual([]);
   });
 
+  test("LQN-1 the asker's public name stands beside a published question on the ad's page", async ({
+    page,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const ad = await shownAd(scene);
+    const published = new Date().toISOString();
+    const row = await adminClient()
+      .from("listing_questions")
+      .insert({
+        listing_id: await listingIdOf(scene.ads[0]),
+        asker_id: scene.buyer.id,
+        body: `Is the box included? ${msgNonce()}`,
+        state: "passed",
+        judged_at: published,
+        answer: "Yes, it is.",
+        answer_state: "passed",
+        answer_public: true,
+        answered_at: published,
+        answer_judged_at: published,
+        published_at: published,
+        country_code: scene.market.code,
+      })
+      .select("id")
+      .single();
+    expect(row.error, "LQN-1: planting the pair").toBeNull();
+    reap.questions.push(String(row.data?.id));
+    const asker = await adminClient()
+      .from("profiles")
+      .select("seller_alias")
+      .eq("user_id", scene.buyer.id)
+      .single();
+    expect(asker.error, "LQN-1: reading the asker's public name").toBeNull();
+
+    await gotoReady(page, listingPath(ad.title, ad.publicId));
+    await page.getByTestId("listing-questions-anchor").scrollIntoViewIfNeeded();
+    await expect(page.getByTestId("listing-question-asker"), "LQN-1: beside it").toHaveText(
+      String(asker.data?.seller_alias),
+    );
+  });
+
   test("MQS-3 the public read pages two questions with one time without a gap or a repeat", async () => {
     const scene = await msgScene(reap, 1);
     const listing = await listingIdOf(scene.ads[0]);

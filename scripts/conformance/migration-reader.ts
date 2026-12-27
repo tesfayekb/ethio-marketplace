@@ -265,7 +265,7 @@ export function markFindings(
 
 const MARKS_TABLE = /\bmigration_marks\b/i;
 const MARK_ORDER =
-  /\bversion"?\s*(?:<(?!>)|>)=?|(?:<|(?<!<)>)=?\s*(?:\w+\.)?"?version\b|\b(?:max|min)\s*\(\s*(?:\w+\.)?"?version\b|\bORDER\s+BY\s+(?:\w+\.)?"?version\b/i;
+  /\bversion"?\s*(?:<(?!>)|>)=?|(?:<|(?<!<)>)=?\s*(?:\w+\.)?"?version\b|\b(?:max|min)\s*\(\s*(?:\w+\.)?"?version\b|\bORDER\s+BY\s+(?:\w+\.)?"?version\b|\bversion"?\s+(?:NOT\s+)?BETWEEN\b/i;
 
 /**
  * Every statement of a `DO` block (a pre-check or a proof) that reads `migration_marks` by ORDER

@@ -1169,7 +1169,7 @@ export const AI_TASKS = [
   }),
   defineTask({
     id: "desk_answer",
-    version: 1,
+    version: 2,
     feature: "desk_assistant",
     judgesPerson: false,
     provider: "gemini-text",
@@ -1180,7 +1180,7 @@ export const AI_TASKS = [
     fields: [
       { key: "subject", label: "Subject", max: 120 },
       { key: "letter", label: "Letter", kind: "lines", max: 4000 },
-      { key: "answers", label: "Answers", kind: "list", max: 280, maxItems: 40 },
+      { key: "answers", label: "Answers", kind: "list", max: 280, maxItems: 200 },
     ],
     output: deskAnswerOutput,
     validate: deskAnswerOk,

@@ -373,6 +373,34 @@ switched on; each state is proven by a component test with fixtures.
   `MESSAGE_BODY_LIMIT`; `lib/message-limits.ts`), counted as `[...text.trim()].length`, for the
   composer, saved replies and Away's answer; `SEND_TEXT_HARD_MAX` stays the route schema's ceiling.
 
+## Keeping, holding and links (cursor-stage3-x3)
+
+**Erasure** (DEC-689). The job `conversations-erase` (daily) erases a conversation whose last
+message is older than `legal_settings.message_keep_months` and that is not held: the conversation,
+its messages, its people's marks and its reports' notes, oldest first, at most 500 a run, each batch
+its own transaction, with a run row (looked at, erased, held). A block between two people, a strike,
+the log of a staff member's reading and an opened case's own letters stay, and name no word of the
+conversation. A published question and its answer is ad content and follows its ad. One row that
+fails keeps nothing, is counted, and the next is still done (CF-JOB-ROWS-1).
+
+**The hold.** `record_holds` holds a conversation, a case or a person; `admin_holds`,
+`admin_hold_set` and `admin_hold_release` under `legal_requests`. `record_held` answers whether a
+conversation is held: a standing hold on it or on either of its people, or a case of it that is open
+or closed less than `case_keep_years` ago. Every eraser asks it (CF-HOLD-1, CF-HOLD-2).
+
+**The end of an under-18 pause** (INC-1723). The job `minor-close` closes the account
+`minor_close_days` after the last word on a `minor` pause; a `person` row of the erasure queue waits
+for the "Your data" lane.
+
+**A link off the site** (DEC-739). `foreignLinks` of `src/lib/links.ts` and SQL
+`text_has_foreign_link` give the same answer on one shared table of samples; the send route, the
+contact route and the doors a browser calls itself refuse `linkNotAllowed` before they write. The
+text a model reads has each link replaced by `[link]`, and no AI task gives a model a tool or an
+address to read (CF-AIT-1).
+
+A published question names its asker (`asker_name`, INC-1740); a shop's log says that staff acted,
+never who, and a shop's conversation says whether it is the caller's (INC-1753).
+
 ## Not here
 
 The staff desks that work cases and reports and lift blocks, and shops, are in

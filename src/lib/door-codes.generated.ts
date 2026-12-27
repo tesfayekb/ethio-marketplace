@@ -104,6 +104,11 @@ export type DoorCodeMap = {
     | "nothingChanged"
     | "unknownDial";
   readonly admin_cases: "badValue";
+  readonly admin_channel_objection_set:
+    | "badValue"
+    | "nothingChanged"
+    | "reasonRequired"
+    | "unknownUser";
   readonly admin_clear_level_override: "badValue" | "overrideNotFound";
   readonly admin_commit_attribute_import:
     | "badValue"
@@ -218,6 +223,7 @@ export type DoorCodeMap = {
     | "slugMismatch";
   readonly admin_delete_role: "hasDependents" | "systemRole" | "unknownRole";
   readonly admin_desk_answer_delete: "unknownKey";
+  readonly admin_desk_answer_place: "badValue" | "nothingChanged" | "unknownKey";
   readonly admin_desk_answer_set: "badValue" | "nothingChanged";
   readonly admin_desk_answers: never;
   readonly admin_desk_staff: "badValue";
@@ -258,6 +264,7 @@ export type DoorCodeMap = {
     | "priceEnded"
     | "priceNotFound";
   readonly admin_entity_translation_stats: never;
+  readonly admin_erasure_queue: never;
   readonly admin_error_groups: "badValue";
   readonly admin_error_occurrences: "badValue";
   readonly admin_error_stats: "badValue";
@@ -273,6 +280,17 @@ export type DoorCodeMap = {
   readonly admin_get_role: never;
   readonly admin_get_translator_scope: never;
   readonly admin_get_user: never;
+  readonly admin_help_topic_set: "badValue" | "nothingChanged";
+  readonly admin_help_topics: never;
+  readonly admin_hold_release: "holdNotFound" | "nothingChanged" | "reasonRequired";
+  readonly admin_hold_set:
+    | "badValue"
+    | "caseNotFound"
+    | "conversationNotFound"
+    | "nothingChanged"
+    | "reasonRequired"
+    | "unknownUser";
+  readonly admin_holds: "badValue";
   readonly admin_import_translation_terms:
     | "badLanguage"
     | "badValue"
@@ -683,6 +701,14 @@ export type DoorCodeMap = {
     | "tooManyRows"
     | "unknownTerm";
   readonly admin_set_translator_languages: "badLanguage" | "unknownUser";
+  readonly admin_site_channel_posts: "badValue" | "channelNotFound";
+  readonly admin_site_channel_set:
+    | "badName"
+    | "badValue"
+    | "channelNotChecked"
+    | "channelNotFound"
+    | "nothingChanged";
+  readonly admin_site_channels: never;
   readonly admin_standing_case: "caseNotFound" | "unknownDial";
   readonly admin_standing_cases: "badValue";
   readonly admin_standing_decide:
@@ -847,11 +873,12 @@ export type DoorCodeMap = {
   readonly admin_user_activity: never;
   readonly admin_user_legal_history: "unknownUser";
   readonly admin_warned_listings: "badSize";
-  readonly appeal_listing: "badValue" | "notYourListing" | "unknownDial";
+  readonly appeal_listing: "badValue" | "linkNotAllowed" | "notYourListing" | "unknownDial";
   readonly appeal_strike:
     | "alreadyAppealed"
     | "appealWindowClosed"
     | "badValue"
+    | "linkNotAllowed"
     | "notRefused"
     | "notSignedIn"
     | "personDecided"
@@ -871,8 +898,13 @@ export type DoorCodeMap = {
     | "impersonateSuperAdmin"
     | "sessionActive"
     | "unknownUser";
-  readonly case_open: "badValue" | "notSignedIn" | "unknownDial";
-  readonly case_reply: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
+  readonly case_open: "badValue" | "linkNotAllowed" | "notSignedIn" | "unknownDial";
+  readonly case_reply:
+    | "badValue"
+    | "caseNotFound"
+    | "linkNotAllowed"
+    | "notSignedIn"
+    | "unknownDial";
   readonly case_seen: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
   readonly change_home_country: never;
   readonly check_seller_alias: never;
@@ -905,6 +937,7 @@ export type DoorCodeMap = {
   readonly conversation_report:
     | "badValue"
     | "conversationNotFound"
+    | "linkNotAllowed"
     | "notSignedIn"
     | "nothingChanged"
     | "reasonUnavailable"
@@ -953,6 +986,7 @@ export type DoorCodeMap = {
   readonly has_password: never;
   readonly has_permission: never;
   readonly help_answers: "badValue";
+  readonly help_page: "badValue";
   readonly impersonated_get_profile: "noActiveSession";
   readonly impersonated_list_listings: "noActiveSession";
   readonly join_code_make: "acceptanceRequired" | "noPublicName" | "notSignedIn" | "unknownDial";
@@ -971,6 +1005,7 @@ export type DoorCodeMap = {
     | "blocked"
     | "conversationEnded"
     | "frozen"
+    | "linkNotAllowed"
     | "listingNotAvailable"
     | "messagingClosed"
     | "messagingLimited"
@@ -988,6 +1023,7 @@ export type DoorCodeMap = {
     | "blocked"
     | "conversationEnded"
     | "frozen"
+    | "linkNotAllowed"
     | "listingNotAvailable"
     | "messagingClosed"
     | "messagingLimited"
@@ -1004,6 +1040,7 @@ export type DoorCodeMap = {
     | "alreadyAppealed"
     | "appealWindowClosed"
     | "badValue"
+    | "linkNotAllowed"
     | "notRefused"
     | "notSignedIn"
     | "unknownDial";
@@ -1037,6 +1074,7 @@ export type DoorCodeMap = {
   readonly my_seller_tools: "notSignedIn";
   readonly my_shops: "notSignedIn" | "unknownDial";
   readonly my_standing: "notSignedIn" | "unknownDial";
+  readonly my_telegram: "notSignedIn";
   readonly my_unseen: "notSignedIn";
   readonly my_viewing_location: "notSignedIn";
   readonly pause_state: never;
@@ -1057,6 +1095,7 @@ export type DoorCodeMap = {
   readonly report_listing:
     | "alreadyReported"
     | "badReason"
+    | "linkNotAllowed"
     | "listingNotAvailable"
     | "noteTooLong"
     | "ownListing";
@@ -1085,11 +1124,17 @@ export type DoorCodeMap = {
   readonly save_posting_identity: never;
   readonly save_seller_place: "notYourListing";
   readonly saved_reply_delete: "badValue" | "notSignedIn" | "nothingChanged";
-  readonly saved_reply_set: "badValue" | "notSignedIn" | "savedReplyLimit" | "unknownDial";
+  readonly saved_reply_set:
+    | "badValue"
+    | "linkNotAllowed"
+    | "notSignedIn"
+    | "savedReplyLimit"
+    | "unknownDial";
   readonly screening_reasons: never;
   readonly seller_away_set:
     | "acceptanceRequired"
     | "badValue"
+    | "linkNotAllowed"
     | "notSignedIn"
     | "nothingChanged"
     | "unknownDial";
@@ -1235,6 +1280,8 @@ export type DoorCodeMap = {
     | "postingHeld"
     | "unknownDial";
   readonly suggest_seller_aliases: never;
+  readonly telegram_link_start: "notOpen" | "notSignedIn" | "unknownDial";
+  readonly telegram_unlink: "notSignedIn";
   readonly transition_listing:
     | "badValue"
     | "enforcementOnly"

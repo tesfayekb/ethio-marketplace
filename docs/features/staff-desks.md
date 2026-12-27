@@ -22,13 +22,30 @@ readers (`my_cases`, `my_case`) never answer an internal note (CF-CASE-2). Membe
 `admin_case_assign`, `admin_case_reply`, `admin_case_note` and `admin_case_state`, each under its
 desk's permission.
 
+## A closed request stays closed (cursor-stage3-x3, DEC-737)
+
+A letter to a closed request starts a new one of the same kind, subject and topic; nothing moves a
+closed request back. The job `case-close` (daily) closes a desk request with letters that is
+`answered` or `waiting` and whose last letter is older than the dial `case_close_days`, with no
+person as its closer and no notice. `my_case` and `admin_case` answer `closes_at`.
+
+## The help page and a letter's topic (cursor-stage3-x3, DEC-735)
+
+`help_topics` and each approved answer's place on them feed the public reader `help_page`; staff
+edit through `admin_help_topics`, `admin_help_topic_set` and `admin_desk_answer_place` under
+`support:answers`. A letter may carry its `topic` and `question` (`case_open`, the contact route);
+`admin_cases` filters by topic.
+
 ## The contact route
 
 `POST /api/public/contact` (`src/routes/api/public/contact.ts`) takes a letter, signed in or not.
 The body has a byte ceiling; the dials `contact:network` and `contact:address` are spent after it
-parses. A signed-in letter opens a `contact` case for the caller. A signed-out one is stored with
-its address unconfirmed, and one confirmation e-mail goes to that address with a one-time link to
-`/api/public/contact/confirm`, which answers every token the same. Staff replies to such a case are
+parses, and a link off the site is refused `linkNotAllowed` before the address dial. A signed-in
+letter opens a `contact` case for the caller. A signed-out one is stored with its address
+unconfirmed, and one confirmation e-mail goes to that address with a one-time link to the page
+`/contact/confirm`. The page confirms by POST to `/api/public/contact/confirm` under the dial
+`contactConfirm`, which answers every token the same; a GET of the route only leads to the page.
+Staff replies to such a case are
 mailed by `src/server/desk/case-mail.ts`. The mail's words are catalogue keys (`mail.*`); while they
 are not in the catalogue the confirmation is not sent, and the staff replies wait unclaimed (a claim
 counts as a try, and the third try ends a reply).
@@ -36,7 +53,9 @@ counts as a try, and the third try ends a reply).
 ## The desk assistant
 
 `src/server/desk/assistant.ts` sorts a new case (`desk_sort`) and, for a signed-in person's `help`
-case, picks one approved answer (`desk_answer`). It never writes text of its own. The minute job
+case, picks one approved answer (`desk_answer`) out of the answers that have a place on the help
+page and are for the case's market or every market, at most 200. The words it reads have each link
+replaced by `[link]`. It never writes text of its own. The minute job
 (`src/server/jobs/case-minute.ts`) runs it on the feature `desk_assistant`, which has its own switch,
 deadline and day budget.
 
@@ -153,7 +172,7 @@ their conversations (`?person=`).
 
 **The confirm page** (`/contact/confirm`, not indexed). Opening it changes nothing: the token is read once, kept in the page's state and taken out of the address bar, and only Confirm POSTs it. The answer is the same sentence for every token. The route behind the mail's link and the sitemap's line for `/contact` are the server's (INC-1734).
 
-**My requests** (`/account/requests`, a row of the Account panel after Notifications; `?r=` opens one, as Messages opens `?c=`). The list is newest letter first with the state in the person's words and a mark for unread letters. A request shows its letters under "You", "ethio.com Support" and, for the assistant, "ethio.com Support, automatic answer"; seen is marked once drawn; the one box writes again. A closed request says that writing opens it again; a letter to one closed long ago opens a new request, and the page goes to it and says so. The view is keyed by its id (`opened-in-place.census.test.ts`).
+**My requests** (`/account/requests`, a row of the Account panel after Notifications; `?r=` opens one, as Messages opens `?c=`). The list is newest letter first with the state in the person's words and a mark for unread letters. A request shows its letters under "You", "ethio.com Support" and, for the assistant, "ethio.com Support, automatic answer"; seen is marked once drawn; the one box writes again. A closed request says that writing opens it again; a letter to a closed request opens a new request (DEC-737), and the page goes to it and says so. The view is keyed by its id (`opened-in-place.census.test.ts`).
 
 **The paused account** (DEC-724, DEC-725). `my_standing`'s `minor` (read by `messages-service.ts`) draws "Your account is paused" first on Account (`src/features/account/paused-section.tsx`) and nowhere else: the rule with no number, the person's own quoted words, who decided, what still works, and the one appeal of 10 to 500 characters with its last day (`minor_appeal_open`). After it: the automatic check reads it, a person reads it, or the pause stays; past the last day with no appeal, Contact us. A refusal that means the standing changed reads it again. While the pause stands the standing card says no freeze. A refused send elsewhere keeps its own words and its link to Notifications (decision F).
 

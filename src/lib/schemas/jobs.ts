@@ -8,11 +8,13 @@ import { z } from "zod";
  */
 export const JOB_NAMES = [
   "ad-translation-run",
+  "channel-posts",
   "name-check-catchup",
   "notice-send",
   "screening-run",
   "screening-test-run",
   "storage-purge",
+  "telegram-send",
 ] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 

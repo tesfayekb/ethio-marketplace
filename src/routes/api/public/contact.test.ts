@@ -188,11 +188,10 @@ describe("CTI — the contact intake", () => {
     expect(mail["to"]).toBe(EMAIL);
     expect(all).not.toContain(SUBJECT);
     expect(all).not.toContain(TEXT);
-    const token = /\/api\/public\/contact\/confirm\?token=([A-Za-z0-9_-]+)/.exec(
-      String(mail["text"]),
-    )?.[1];
+    const token = /\/contact\/confirm\?token=([A-Za-z0-9_-]+)/.exec(String(mail["text"]))?.[1];
     expect(token).toBeDefined();
-    expect(String(mail["text"])).toContain(`${SITE}/api/public/contact/confirm`);
+    expect(String(mail["text"])).toContain(`${SITE}/contact/confirm?token=`);
+    expect(String(mail["text"])).not.toContain("/api/");
     expect(opened()[0]?.args).toMatchObject({
       p_person: null,
       p_email: EMAIL,
@@ -207,18 +206,19 @@ describe("CTI — the contact intake", () => {
     });
   });
 
+  const confirmAt = (method: "GET" | "POST", query: string) =>
+    link[method]({
+      request: new Request(`${SITE}/api/public/contact/confirm${query}`, { method }),
+      params: {},
+    });
+
   it("CTI-5 a good, a used, an ended and a shapeless token are answered with the same words", async () => {
-    const open = (query: string) =>
-      link.GET({
-        request: new Request(`${SITE}/api/public/contact/confirm${query}`),
-        params: {},
-      });
-    const good = await open("?token=good-token");
+    const good = await confirmAt("POST", "?token=good-token");
     expect(good.status).toBe(200);
     const words = await good.text();
     state.confirmed = false;
     for (const query of ["?token=good-token", "?token=ended-token", "", "?token=a&b=1"]) {
-      const answer = await open(query);
+      const answer = await confirmAt("POST", query);
       expect(answer.status).toBe(200);
       expect(await answer.text()).toBe(words);
     }
@@ -226,13 +226,65 @@ describe("CTI — the contact intake", () => {
     expect(state.rpc[0]?.args).toEqual({
       p_token_hash: createHash("sha256").update("good-token").digest("hex"),
     });
-    const posted = await link.POST({
-      request: new Request(`${SITE}/api/public/contact/confirm?token=x`, {
-        method: "POST",
-      }),
-      params: {},
+  });
+
+  it("CCN-1 opening the link confirms nothing: GET answers 303 to the page with the token, and to the page alone when there is none", async () => {
+    const opened = await confirmAt("GET", "?token=good-token");
+    expect(opened.status).toBe(303);
+    expect(opened.headers.get("Location")).toBe("/contact/confirm?token=good-token");
+    for (const query of ["", "?token=a&b=1"]) {
+      const answer = await confirmAt("GET", query);
+      expect(answer.status).toBe(303);
+      expect(answer.headers.get("Location")).toBe("/contact/confirm");
+    }
+    expect(state.rpc).toEqual([]);
+    expect(state.dials).toEqual([]);
+  });
+
+  it("CCN-2 POST confirms under the contact:confirm dial for one address; a spent dial confirms nothing", async () => {
+    expect((await confirmAt("POST", "?token=good-token")).status).toBe(200);
+    expect(state.dials).toEqual([{ action: "contact:confirm", key: "hashed:203.0.113.9" }]);
+    expect(state.rpc.map((call) => call.name)).toEqual(["case_address_confirm"]);
+    state.spentOut.add("contact:confirm");
+    expect((await confirmAt("POST", "?token=good-token")).status).toBe(429);
+    expect(state.rpc).toHaveLength(1);
+  });
+
+  it("LNK-1 a link off the site in the subject or the text is refused linkNotAllowed: nothing is written and no address dial spent; a page of ours passes", async () => {
+    const links = [
+      "see https://example.org/offer",
+      "see www.example.org",
+      "see example[.]com",
+      "javascript:alert",
+      "192.0.2.7/x",
+    ];
+    for (const bad of links) {
+      for (const over of [{ subject: bad }, { text: bad }]) {
+        const answer = await send(over);
+        expect(answer.status).toBe(422);
+        expect(await answer.json()).toEqual({ error: "linkNotAllowed" });
+      }
+    }
+    expect(state.rpc).toEqual([]);
+    expect(state.dials.map((dial) => dial.action)).not.toContain("contact:address");
+    expect((await send({ text: "my ad at https://ethio.com/l/abcdefghjk" })).status).toBe(200);
+    expect(opened()).toHaveLength(1);
+  });
+
+  it("CTI-10 the Help page's topic and question travel with the letter; one the page does not show is badValue and nothing is mailed", async () => {
+    await send({ topic: "e2e_topic", question: "e2e_question" });
+    expect(opened()[0]?.args).toMatchObject({
+      p_topic: "e2e_topic",
+      p_question: "e2e_question",
     });
-    expect(await posted.text()).toBe(words);
+    for (const bad of ["topic", "question"] as const) {
+      state.open = { bad };
+      state.mails = [];
+      const answer = await send({ [bad]: "e2e_gone" });
+      expect(answer.status).toBe(400);
+      expect(await answer.json()).toEqual({ error: `badValue:${bad}` });
+      expect(state.mails).toEqual([]);
+    }
   });
 
   it("CTI-6 a second confirmation mail is not sent while a link lives, and the answer is the same", async () => {

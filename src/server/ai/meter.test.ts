@@ -39,6 +39,11 @@ describe("the AI meter (D158)", () => {
     next.answer = async () => ({ data: { on: true, off_reason: null }, error: null });
     expect(await aiGate("writing_helper", log)).toEqual({ on: true });
     expect(calls).toEqual([{ fn: "ai_feature_gate", args: { p_feature: "writing_helper" } }]);
+    calls.length = 0;
+    await aiGate("age_check", log, "XZ");
+    expect(calls).toEqual([
+      { fn: "ai_feature_gate", args: { p_feature: "age_check", p_country: "XZ" } },
+    ]);
 
     next.answer = async () => ({ data: { on: false, off_reason: "budget" }, error: null });
     expect(await aiGate("name_check", log)).toEqual({ on: false, reason: "budget" });

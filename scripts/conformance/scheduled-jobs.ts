@@ -176,3 +176,67 @@ export function readTree(root: string): Tree {
     listed: listedTables(files),
   };
 }
+
+/**
+ * Cursor stage 3 x3 (INC-1760, CF-JOB-ROWS-1) — A JOB'S ROWS FAIL ALONE. Over each function's newest
+ * body, the core of a `sql` job (the registry's function and every `…_core` it hands its work to) that
+ * writes inside its outermost loop holds each such write in a block of that loop with its own exception
+ * part, and answers its count of failed rows: one bad row keeps nothing and the next is still done. An
+ * inner loop belongs to its row. A write is an INSERT, UPDATE, DELETE or a `PERFORM public.…()`.
+ */
+export function unguardedRowCores(
+  bodies: ReadonlyMap<string, string>,
+  cores: Iterable<string>,
+): string[] {
+  const seen = new Set<string>();
+  const next = [...cores];
+  for (let name = next.pop(); name !== undefined; name = next.pop()) {
+    if (seen.has(name) || !bodies.has(name)) continue;
+    seen.add(name);
+    // the work handed over is called outside every loop; a call inside one is a row's own helper
+    let outside = bodies.get(name) ?? "";
+    for (let before = ""; before !== outside; ) {
+      before = outside;
+      outside = outside.replace(/\bLOOP\b(?:(?!\bLOOP\b)[\s\S])*?\bEND\s+LOOP\b/gi, " ");
+    }
+    for (const call of outside.matchAll(/\bpublic\.([a-z0-9_]+_core)\s*\(/gi))
+      next.push(call[1] ?? "");
+  }
+
+  type Frame = { kind: "loop" | "begin" | "case"; handled: boolean };
+  const tokens =
+    /\bEND\s+(LOOP|IF|CASE)\b|\bRAISE\s+EXCEPTION\b|\b(BEGIN|EXCEPTION|END|LOOP|CASE)\b|(\bINSERT\s+INTO\b|\bDELETE\s+FROM\b|\bUPDATE\s+(?:ONLY\s+)?(?:public\.)?[a-z0-9_]+(?:\s+(?:AS\s+)?(?!SET\b)[a-z0-9_]+)?\s+SET\b|\bPERFORM\s+public\.[a-z0-9_]+\s*\()/gi;
+  const found: string[] = [];
+  for (const name of [...seen].sort()) {
+    const body = bodies.get(name) ?? "";
+    const stack: Frame[] = [];
+    // each write inside a loop, with the blocks of the outermost loop that stand around it
+    const writes: Frame[][] = [];
+    for (const match of body.replace(/'(?:[^']|'')*'/g, "''").matchAll(tokens)) {
+      const [, ending, word, write] = match;
+      if (ending !== undefined) {
+        if (ending.toUpperCase() !== "IF") stack.pop();
+      } else if (write !== undefined) {
+        const outer = stack.findIndex((frame) => frame.kind === "loop");
+        if (outer < 0) continue;
+        const inner = stack.findIndex((frame, at) => at > outer && frame.kind === "loop");
+        const own = stack.slice(outer + 1, inner < 0 ? stack.length : inner);
+        writes.push(own.filter((frame) => frame.kind === "begin" && !frame.handled));
+      } else if (word !== undefined) {
+        const upper = word.toUpperCase();
+        if (upper === "BEGIN") stack.push({ kind: "begin", handled: false });
+        else if (upper === "LOOP") stack.push({ kind: "loop", handled: false });
+        else if (upper === "CASE") stack.push({ kind: "case", handled: false });
+        else if (upper === "END") stack.pop();
+        else {
+          const block = stack.at(-1);
+          if (block !== undefined) block.handled = true;
+        }
+      }
+    }
+    if (writes.length === 0) continue;
+    const held = writes.every((blocks) => blocks.some((block) => block.handled));
+    if (!held || !/'failed'/.test(body)) found.push(name);
+  }
+  return found;
+}

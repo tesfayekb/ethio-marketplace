@@ -174,15 +174,21 @@ describe("the mail sender's area (cursor stage 3 a2)", () => {
 
 describe("the conversations store's area (cursor stage 3 b1)", () => {
   it("SEL-9 a change to the messages' rules, the send route or a migration of the messages area selects the conversations specs, and a change to a spec selects itself", () => {
+    // cursor-stage3-x3 added the Help page, holds, our channels and the Telegram link.
     const specs = [
+      "e2e/help-page.spec.ts",
       "e2e/messages-deny.spec.ts",
       "e2e/messages-judge.spec.ts",
       "e2e/messages-safety.spec.ts",
       "e2e/messages-seller-tools.spec.ts",
+      "e2e/records-hold.spec.ts",
       "e2e/shops-deny.spec.ts",
       "e2e/shops.spec.ts",
+      "e2e/site-channels.spec.ts",
       "e2e/staff-inbox.spec.ts",
       "e2e/staff-read-conversations.spec.ts",
+      "e2e/telegram-deny.spec.ts",
+      "e2e/telegram-link.spec.ts",
     ];
     expect(selectSpecs(["src/server/messages/rules.ts"])).toEqual(specs);
     // A route file is also in the `routes` area (src/routes/**), which selects its own two specs.

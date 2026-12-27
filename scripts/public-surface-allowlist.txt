@@ -2,6 +2,19 @@
 # that grants SELECT or EXECUTE to anon, authenticated or PUBLIC fails the
 # migration guard unless the object is named here with a one-line reason.
 # Format: <object name, unqualified> | <roles: anon,authenticated,public> | <reason>
+admin_channel_objection_set | authenticated | cursor-stage3-x3: door_context(staff, privacy_requests:work, staff_moderation) in the person's country; the right to object.
+admin_desk_answer_place | authenticated | cursor-stage3-x3: door_context(staff, support:answers, staff_config); where an approved answer stands on the Help page.
+admin_erasure_queue | authenticated | cursor-stage3-x3: door_context(staff-reader, operations:view); how many people wait to be erased and since when, nobody named.
+admin_help_topic_set | authenticated | cursor-stage3-x3: door_context(staff, support:answers, staff_config); a topic of the Help page.
+admin_help_topics | authenticated | cursor-stage3-x3: door_context(staff-reader, support:answers); every topic of the Help page, on or off, for its console.
+admin_hold_release | authenticated | cursor-stage3-x3: door_context(staff, legal_requests:work, staff_moderation) in the hold's country; a hold let go.
+admin_hold_set | authenticated | cursor-stage3-x3: door_context(staff, legal_requests:work, staff_moderation) in the item's country; a hold.
+admin_holds | authenticated | cursor-stage3-x3: door_context(staff-reader, legal_requests:view), rows of the caller's countries; what may not be erased.
+admin_site_channel_posts | authenticated | cursor-stage3-x3: door_context(staff-reader, services:view); a channel's posts, by page.
+admin_site_channel_set | authenticated | cursor-stage3-x3: door_context(staff, services:manage, staff_config); a channel of ours.
+admin_site_channels | authenticated | cursor-stage3-x3: door_context(staff-reader, services:view); our channels and their week's counts.
+help_page | anon,authenticated | class: bounded 1000; cursor-stage3-x3: the topics and answers staff wrote; public read; the Help page of a market in a language, its topics and approved answers; nobody's data.
+my_telegram | authenticated | cursor-stage3-x3: door_context(reader) on auth.uid(); whether the caller linked the bot, its name and whether the channel is on; never the chat.
 publish_listing | authenticated | the seller's publish door; gates on auth.uid() ownership inside (M1b)
 my_listing_private | authenticated | owner-only read; raises "not your listing" for any other caller (M1b)
 my_last_listing_private | authenticated | owner-only read keyed by auth.uid() (M1b)
@@ -18,6 +31,8 @@ my_seller_place | authenticated | caller-only read keyed by auth.uid() (M5)
 submit_listing | authenticated | restated grant (not a new surface); seller draft door, ownership and rate gate inside (M10)
 get_posting_schema | authenticated | the posting form's schema read, restated by M5; rate-gated schema_read
 get_attribute_options | authenticated | restated grant (not a new surface); posting option read, rate-gated options_read (M10)
+telegram_link_start | authenticated | cursor-stage3-x3: door_context(owner, telegram_link) on auth.uid(); a one-time code for the caller as the bot's address.
+telegram_unlink | authenticated | cursor-stage3-x3: door_context(owner, notice_pref) on auth.uid(); the caller's link ends.
 transition_listing | authenticated | the status door, restated by M5; owner checks only, the service role passing; reviewers decide through admin_review_listing and enforcers move through admin_move_listing (DEC-402)
 renew_listing | authenticated | the seller's renew door, restated by M5; ownership inside
 set_listing_pin | authenticated | the seller's pin door, restated by M5 with its comments; ownership inside
@@ -147,7 +162,7 @@ admin_name_check_clear | authenticated | Foundations turn N1b-3 M2 (INC-977): st
 admin_job_health | authenticated | Foundations turn N1b-3 M3 (INC-977): a scheduled job's last run, unanswered dispatch and pause for staff; services:view checked inside before any read; counts and codes only, no name
 admin_jobs_health | authenticated | Cursor bundle C2a Part B: every scheduled job's health (last run, unanswered dispatch, pause, overdue) for staff; services:view checked inside before any read; counts and codes only, no name
 admin_set_pause | authenticated | Cursor bundle C2a Part C: staff pause or resume sign-ups, posting or contact reveals; services:manage then step-up inside before the write; audited pause.set with old and new
-pause_state | anon,authenticated | class: bounded 1; Cursor bundle C2a Part C: which incident pauses are on — four booleans (signups, posting, reveals, messages), no actor and no time — so a screen says closed for now without a refusal first
+pause_state | anon,authenticated | class: bounded 1; Cursor bundle C2a Part C: which incident pauses are on — five booleans (signups, posting, reveals, messages, channel_posts), no actor and no time — so a screen says closed for now without a refusal first
 admin_job_resume | authenticated | Foundations turn N1b-3 M3 (INC-977): staff resume a paused job; services:manage then step-up inside before the capture; no pause writes nothing; audits job.resumed
 get_ui_bundle_parts | anon,authenticated | class: bounded 1; turn D1 (INC-1023): the marketplace is public; returns only approved rows of a public or base language, split into written and copied, as get_ui_bundle does
 get_category_tree_version | anon,authenticated | class: bounded 1; Read-only hash of category timestamps/counts and pointer ordering; no catalogue rows returned. (DEC-310 legacy surface)
@@ -363,7 +378,7 @@ admin_standing_case | authenticated | cursor-stage3-x2: door_context(staff-reade
 admin_standing_cases | authenticated | cursor-stage3-x2: door_context(staff-reader, standing:view); the cases about people in the caller's countries, newest first, by state and by what they are about.
 admin_standing_decide | authenticated | cursor-stage3-x2: door_context(staff, standing:decide); a person's decision on a case about a person: ban, suspend or clear; confirm or clear; pause, release or clear. A reason always, and for a pause the person's own words.
 case_open | authenticated | cursor-stage3-x2: door_context(owner, case_open) on auth.uid(); a signed-in person's case with a desk: help, privacy or a place request.
-case_reply | authenticated | cursor-stage3-x2: door_context(owner, case_reply) on auth.uid(); the person writes again on their own case; a closed one reopens within case_reopen_days, else the letter opens a new case.
+case_reply | authenticated | cursor-stage3-x2: door_context(owner, case_reply) on auth.uid(); the person writes again on their own case; a letter to a closed one opens a new case (cursor-stage3-x3).
 case_seen | authenticated | cursor-stage3-x2: door_context(owner, conversation_mark) on auth.uid(); the person has read their case up to this letter, in the form of conversation_seen: a reader moves no mark.
 conversation_assign | authenticated | cursor-stage3-x2: door_context(owner, conversation_mark) on auth.uid(); hands a shop's conversation to a member who answers for it, or with none puts it back to nobody.
 help_answers | anon,authenticated | class: bounded 100; cursor-stage3-x2: public read; the approved answers that are on, for the Contact page's common questions.

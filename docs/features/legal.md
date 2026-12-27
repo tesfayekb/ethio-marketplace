@@ -292,4 +292,7 @@ The publishing statement is for signed-in people only. The doors are the authori
 - **The fact.** `legal_settings.message_keep_months` (default 12, 12 to 120; one value for every country, never below 12) joins the facts card after `technical_keep_months` (25 facts). The Terms and the Privacy Policy quote it as `{{message_keep_months}}`; each published version freezes it with the other facts. Stage 3's erasing job reads the same column, so the texts and the job cannot differ.
 - **The door.** `admin_set_legal_settings` takes the key at its four places (the two key lists, the range check, the assignment) and refuses `badValue:message_keep_months` below 12 or above 120; nothing else of the door changes. The readers of the row as jsonb (`admin_legal_settings`, the publish door's snapshot, `legal_text_fact_problem`) carry the new fact with no change.
 - **How it landed.** The first database file through Lovable (DEC-698, DEC-699): the supervisor's exact text, copied by the ruling's script and admitted by the branch check's migrations exception against the records list.
+- **The job** (cursor-stage3-x3). `conversations-erase` reads the column; a preservation order is
+  a hold (`admin_hold_set` under `legal_requests`), and no eraser deletes what a hold names
+  (`docs/features/conversations.md`).
 - **Tests.** The bounds row for the new fact (11 and 121 refused, 12 and 120 accepted), the 25 facts in order, and the facts card's fixtures. LGA-1's own list in `e2e/legal-admin.spec.ts` still names 24 facts; the 25th joins it in Cursor's next tests turn.

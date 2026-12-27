@@ -12,7 +12,7 @@ door#accept_legal(uuid[],text,boolean,boolean) | no-content | stores an acceptan
 door#appeal_listing(uuid,text) | own-path | the seller's sentence of a first appeal is judged by the second AI through its own appeal job, made by screening_enqueue under the ad's lock (cursor-stage2-b3, DEC-563)
 door#appeal_strike(uuid,text) | own-path | the person's sentence of a first appeal of a message's or a question's strike, judged by the appeal judge through its own appeal job, made by screening_enqueue; never for a severe code (DEC-447, cursor-stage3-x1 ruling 1)
 door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
-door#case_open(text,text,text,uuid,jsonb) | no-content | stores a person's letter to a staff desk, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
+door#case_open(text,text,text,uuid,jsonb,text,text) | no-content | stores a person's letter to a staff desk, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
 door#case_reply(uuid,text,uuid) | no-content | stores a person's letter in their own case, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
 door#case_seen(uuid,bigint) | no-content | marks the caller's own read position in a case; it stores a number and no text of a person (cursor-stage3-x2)
 door#change_home_country(character) | no-content | stores a country code
@@ -68,6 +68,8 @@ door#shop_open() | no-content | opens the caller's shop, named by the business n
 door#shop_state_set(uuid,boolean) | no-content | opens or closes a shop; it stores a state (cursor-stage3-x2)
 door#submit_listing(uuid,smallint,uuid,text,text,text,jsonb,text,numeric,character,text,timestamp with time zone,uuid[],jsonb,integer,boolean) | at-publish | saves a draft; a draft is judged when it is published
 door#suggest_seller_aliases(text,text,text,uuid) | no-content | answers suggestions; stores nothing a person reads
+door#telegram_link_start() | no-content | makes a one-time code for the caller's own notice channel; it stores no text of a person (cursor-stage3-x3)
+door#telegram_unlink() | no-content | ends the caller's own link to the bot; it stores no text of a person (cursor-stage3-x3)
 door#transition_listing(uuid,text) | no-content | the owner's own state moves (close, sold, reopen, delete); it sends no ad to review (DEC-402)
 door#unsave_listing(text) | no-content | a saved-ad mark
 door#user_set_preferred_language(text) | no-content | a language code
@@ -90,6 +92,7 @@ route#src/routes/api/public/contact.confirm.ts | no-content | confirms a typed a
 route#src/routes/api/public/contact.ts | no-content | a letter to the support desk goes to staff only
 route#src/routes/api/public/jobs.$job.ts | no-content | the scheduled jobs' signed route; no person calls it
 route#src/routes/api/public/mail-events.ts | no-content | the mail provider's signed delivery reports; no person calls it, and it stores no text or file of a person
+route#src/routes/api/public/telegram.ts | no-content | the bot's webhook under the provider's secret: it links or ends a person's chat by a one-time code; it stores no word or file a person sent
 route#src/routes/api/public/unsubscribe.ts | no-content | switches one event's mail off by the link's own token; it stores no text or file of a person
 route#src/routes/api/translate-test.ts | no-content | runs a language's test over the catalogue's own texts for a manager and answers codes and counts
 route#src/routes/api/translate.ts | no-content | answers a translation to the person who asked

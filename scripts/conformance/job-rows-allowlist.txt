@@ -1,0 +1,6 @@
+# CF-JOB-ROWS-1 (ruling 1 of cursor-stage3-x3, INC-1760): function | why | until
+case_close_core | the row it moves is locked and open, so the one error of case_move cannot arise there | INC-1760
+designation_sweep_core | writes for each row with no block of its own and counts no failed row; its repair is its own task | INC-1760
+feed_index_check_sweep | writes for each row with no block of its own and counts no failed row; its repair is its own task | INC-1760
+find_refresh_run | writes for each row with no block of its own and counts no failed row; its repair is its own task | INC-1760
+fx_apply | writes for each row with no block of its own and counts no failed row; its repair is its own task | INC-1760

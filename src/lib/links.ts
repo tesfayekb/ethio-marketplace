@@ -1,8 +1,7 @@
 /**
  * DEC-739 — THE LINK RULE of a person's words, as the screens read it: every box a person writes to
- * another person or to the staff in refuses with it before Send. It is the rule of
- * src/server/messages/links.ts (DEC-681), which the server refuses with; LBX-4
- * (src/test/link-boxes.census.test.ts) holds the two equal until the server reads this file.
+ * another person or to the staff in refuses with it before Send, and the server refuses with the
+ * same file (DEC-681; its server callers read it as src/server/messages/links.ts).
  *
  * A message may point at a page of this site and at nothing else: a link to anywhere else is how a
  * buyer is led off the site to be cheated. Two questions live here and nowhere else:

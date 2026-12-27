@@ -8,8 +8,12 @@ import { siteHref } from "@/lib/safe-href";
  * plain libraries, no page's code) and writes the address from the same answer, so a mail and the
  * notice row can never lead to two places.
  *
- * An event whose facts name no page (the builder answers no link) opens the panel's own
- * notifications page: the seller's for a member, the safety page for staff.
+ * An event whose facts name no page (the builder answers no link and no place) opens the panel's
+ * own notifications page: the seller's for a member, the safety page for staff.
+ *
+ * cursor-stage3-x3 (contract 13) — a line with no `link` leads to its `place` (a question, a
+ * conversation, a request, Account), with the place's own search kept, so the mail's button and a
+ * Telegram message's button lead where the notice row does.
  */
 const MEMBER_FALLBACK = "/my-listings/notifications";
 const STAFF_FALLBACK = "/admin/safety";
@@ -26,9 +30,15 @@ export function openPath(
   facts: Readonly<Record<string, string>>,
   audience: "member" | "staff",
 ): string {
-  const link = noticeLine({ event, facts }).link;
-  if (link === undefined) return audience === "staff" ? STAFF_FALLBACK : MEMBER_FALLBACK;
-  return "params" in link ? link.to.replace("$listingId", link.params.listingId) : link.to;
+  const { link, place } = noticeLine({ event, facts });
+  if (link !== undefined) {
+    return "params" in link ? link.to.replace("$listingId", link.params.listingId) : link.to;
+  }
+  if (place === undefined) return audience === "staff" ? STAFF_FALLBACK : MEMBER_FALLBACK;
+  if ("params" in place) return place.to.replace("$slug", place.params.slug);
+  const search = "search" in place ? new URLSearchParams(stringFacts(place.search)) : null;
+  const query = search?.toString() ?? "";
+  return query === "" ? place.to : `${place.to}?${query}`;
 }
 
 /** The absolute address on the site's own origin, or null when the origin is not a web origin. */

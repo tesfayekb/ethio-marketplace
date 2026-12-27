@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { uuid } from "@/lib/schemas/primitives";
 import { aiCall, taskStamp } from "@/server/ai/gateway";
-import type { Admin } from "@/server/jobs/job-core";
+import type { Admin, MayClaim } from "@/server/jobs/job-core";
 import { statesOwnAge } from "@/server/age/age-words";
 
 /**
@@ -35,6 +35,7 @@ const CheckRow = z.object({
   own: z.string().nullable(),
   before: z.string().nullable(),
   min_age: z.number().int(),
+  country: z.string().nullish(),
 });
 const AppealRow = z.object({
   id: uuid,
@@ -43,6 +44,7 @@ const AppealRow = z.object({
   before: z.string().nullable(),
   statement: z.string(),
   min_age: z.number().int(),
+  country: z.string().nullish(),
 });
 
 function rowsOf<T>(name: string, data: unknown, row: z.ZodType<T>): T[] {
@@ -81,7 +83,8 @@ async function checkFailed(admin: Admin, check: string, claim: string, final: bo
   if (error) throw new Error(`minor_check_failed: ${error.message}`);
 }
 
-async function judgeChecks(admin: Admin, counts: AgeCounts): Promise<void> {
+async function judgeChecks(admin: Admin, counts: AgeCounts, mayClaim: MayClaim): Promise<void> {
+  if (!mayClaim("minor_check")) return;
   const { data, error } = await admin.rpc("minor_check_claim", { p_limit: CHECK_BATCH });
   if (error) throw new Error(`minor_check_claim: ${error.message}`);
   for (const row of rowsOf("minor_check_claim", data, CheckRow)) {
@@ -94,7 +97,7 @@ async function judgeChecks(admin: Admin, counts: AgeCounts): Promise<void> {
     const answer = await aiCall(
       "minor_check",
       { own: row.own, before: row.before ?? "", age: String(row.min_age) },
-      { actorId: null, path: PATH },
+      { actorId: null, path: PATH, country: row.country ?? null },
     );
     if (!answer.ok) {
       await checkFailed(admin, row.id, row.claim, isFinal(answer.reason));
@@ -124,7 +127,8 @@ async function appealFailed(admin: Admin, appeal: string, claim: string, final: 
   if (error) throw new Error(`minor_appeal_failed: ${error.message}`);
 }
 
-async function judgeAppeals(admin: Admin, counts: AgeCounts): Promise<void> {
+async function judgeAppeals(admin: Admin, counts: AgeCounts, mayClaim: MayClaim): Promise<void> {
+  if (!mayClaim("minor_appeal")) return;
   const { data, error } = await admin.rpc("minor_appeal_claim", { p_limit: CHECK_BATCH });
   if (error) throw new Error(`minor_appeal_claim: ${error.message}`);
   for (const row of rowsOf("minor_appeal_claim", data, AppealRow)) {
@@ -137,7 +141,7 @@ async function judgeAppeals(admin: Admin, counts: AgeCounts): Promise<void> {
         statement: row.statement,
         age: String(row.min_age),
       },
-      { actorId: null, path: PATH },
+      { actorId: null, path: PATH, country: row.country ?? null },
     );
     if (!answer.ok) {
       await appealFailed(admin, row.id, row.claim, isFinal(answer.reason));
@@ -157,10 +161,13 @@ async function judgeAppeals(admin: Admin, counts: AgeCounts): Promise<void> {
   }
 }
 
-export async function ageCheckWork(admin: Admin): Promise<AgeCounts> {
+export async function ageCheckWork(
+  admin: Admin,
+  mayClaim: MayClaim = () => true,
+): Promise<AgeCounts> {
   const counts: AgeCounts = { read: 0, found: 0, checks: 0, appeals: 0 };
   await readWords(admin, counts);
-  await judgeChecks(admin, counts);
-  await judgeAppeals(admin, counts);
+  await judgeChecks(admin, counts, mayClaim);
+  await judgeAppeals(admin, counts, mayClaim);
   return counts;
 }

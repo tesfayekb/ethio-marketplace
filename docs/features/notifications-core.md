@@ -402,6 +402,40 @@ jobs the mark points at above its jobs table (`admin-operations-jobs-marked`). T
 both base catalogues, when another file names a mark's key, or when a mark is built without its
 reason.
 
+## The Telegram channel (cursor-stage3-x3, DEC-673, DEC-694)
+
+**A person's link.** `my_telegram()`, `telegram_link_start()` (a `https://t.me/<bot>?start=<code>`
+address with a one-time code, stored as its hash, ending after `telegram_code_minutes`, dial
+`telegram_link`) and `telegram_unlink()`. One link per person and one person per chat. A link is
+never a way to sign in (CF-TG-2).
+
+**The webhook**, `POST /api/public/telegram`: 64 KB ceiling; the header
+`X-Telegram-Bot-Api-Secret-Token` is compared in constant time with `TELEGRAM_WEBHOOK_SECRET`
+before the body is parsed (the route reads the bounded body first), and a wrong, missing or unset
+secret is one 401. It reads a private chat's text message and the bot's own membership change;
+everything else answers 200 and does nothing. `/start <code>` links, `/stop` and a blocked bot end
+the link, other text gets one fixed sentence. Dial `telegram_chat` per chat.
+
+**Sending.** Six events carry the channel, each one a person may mute. The notice writer writes a
+`telegram` row only for a linked person, and the claim answers the chat under the bot's name. The
+job `telegram-send` (every minute) sends one fixed sentence for the event and one button to the
+notice's place: no person's words, no name, no ad title (CF-TG-1). The adapter
+`src/server/telegram/bot.ts` is the one reader of `TELEGRAM_BOT_TOKEN` and of the provider's host,
+with the mail adapter's stand-in form (CF-TG-3).
+
+**The webhook's one call.** `bun scripts/notices/telegram-webhook.ts <https origin>` reads both
+secrets from the environment, registers the address and prints one line with neither.
+
+Tests: TGA (adapter and words), TGW (webhook), TGN (send job), CF-TG-1 to CF-TG-3; browser TGL-1 to
+TGL-3 and TGD-1, TGD-2.
+
+### What the operator sets for Telegram
+
+The bot made at the provider and its name; `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` in the
+secret store; the webhook's one call above; the bot's public name as the sender name of the stream
+`telegram` (`admin_mail_stream_set`, no address); the channel switched on in the control page. Until
+then nothing is sent.
+
 ## Retention
 
 `notices_prune()` (job `notices-prune`, daily at 04:53 UTC through `job_run`) deletes every notice

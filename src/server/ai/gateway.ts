@@ -66,6 +66,11 @@ export function taskStamp(taskId: TaskId): { task: string; version: number; mode
   return { task: task.id, version: task.version, model: modelOf(task) };
 }
 
+/** The deadline of one call of a task, which a run reads before it claims more work. */
+export function taskDeadlineMs(taskId: TaskId): number {
+  return taskOf(taskId).timeoutMs;
+}
+
 /** The exact rendered user text used by the registered task's provider call. */
 export function renderTask<T extends TaskId>(taskId: T, material: AiMaterial): string {
   return render(taskOf(taskId), material).user;
@@ -179,6 +184,8 @@ export async function aiCall<T extends TaskId>(
      * passes it answers `timeout` like any other.
      */
     timeoutMs?: number;
+    /** The market the call is about, for a feature whose switch is read by market (contract 11). */
+    country?: string | null;
   },
   images?: AiImages,
 ): Promise<AiAnswer<OutputOf<T>>> {
@@ -205,7 +212,7 @@ export async function aiCall<T extends TaskId>(
     // the gate's mark (ruling R2), never a call.
     let gate: AiGate;
     try {
-      gate = await aiGate(task.feature, log);
+      gate = await aiGate(task.feature, log, ctx.country ?? null);
     } catch (error) {
       log(`gate unreadable: ${errorText(error)}`);
       gate = { on: false, reason: "unavailable" };

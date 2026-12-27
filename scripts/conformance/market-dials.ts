@@ -10,7 +10,8 @@ import { sqlCodeOf } from "./migration-reader";
  * cursor-stage3-x2 (CF-MKD-1, INC-1728) — A LIMIT IS READ WITH ITS MARKET'S ROW. Judged: the newest
  * body of every function. Refused: a read of `public.screening_dials` outside the dials' own
  * functions (it reads the site row where a market has its own), and a call of
- * `public.screening_dial` with one argument or a NULL country.
+ * `public.screening_dial`, or of the lookup under it `public.dial_in_market` (cursor-stage3-x3), with
+ * one argument or a NULL country.
  *
  * It MISSES: a body patched by `replace()` on its source, a country held in a variable that is null
  * at run time, and dynamic SQL built from parts. Allowance lines are `function | reason | until`.
@@ -19,6 +20,7 @@ import { sqlCodeOf } from "./migration-reader";
 export const MARKET_DIALS_ALLOWLIST = "scripts/conformance/market-dials-allowlist.txt";
 
 export const DIALS_OWN = new Set([
+  "dial_in_market",
   "screening_dial",
   "screening_dials_limits",
   "screening_test_marks_sealed",
@@ -31,7 +33,7 @@ export const DIALS_OWN = new Set([
 ]);
 
 const TABLE_READ = flaggedPattern("i")`\\b(?:FROM|JOIN)\\s+(?:public\\.)?screening_dials\\b`;
-const CALL = flaggedPattern("gi")`\\b(?:public\\.)?screening_dial\\s*\\(`;
+const CALL = flaggedPattern("gi")`\\b(?:public\\.)?(?:screening_dial|dial_in_market)\\s*\\(`;
 
 /** The arguments of the call whose `(` ends at `from`: split at top-level commas. */
 function argumentsAt(code: string, from: number): string[] {
@@ -66,7 +68,10 @@ export function dialFindings(migrations: Array<{ file: string; sql: string }>): 
     for (const call of code.matchAll(CALL)) {
       const args = argumentsAt(code, call.index + call[0].length);
       if (args.length < 2 || /^NULL(?:\s*::\s*\w+)?$/i.test(args[1] ?? ""))
-        findings.push({ ...at, what: "calls screening_dial with no country" });
+        findings.push({
+          ...at,
+          what: `calls ${/dial_in_market/i.test(call[0]) ? "dial_in_market" : "screening_dial"} with no country`,
+        });
     }
   }
   return findings;

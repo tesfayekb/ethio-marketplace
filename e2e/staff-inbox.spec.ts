@@ -2,6 +2,7 @@ import { createHash, randomBytes, randomUUID } from "node:crypto";
 
 import type { APIRequestContext } from "@playwright/test";
 
+import { minorAppealStandIn, minorCheckStandIn } from "../src/server/age/age-tasks";
 import { statesOwnAge, type AgePhrase } from "../src/server/age/age-words";
 import { expect, test } from "./fixtures";
 import { doorAnswer } from "./helpers/door-answer";
@@ -44,6 +45,8 @@ test.describe("STAFF — the desks' cases and the under-18 rule (stage 3, x2)", 
   const conversations: string[] = [];
   const contactCases: string[] = [];
   const stated: string[] = [];
+  /** The scratch markets a test switched the under-18 AI on for. */
+  const switched: string[] = [];
 
   test.afterEach(async () => {
     const db = adminClient();
@@ -59,6 +62,13 @@ test.describe("STAFF — the desks' cases and the under-18 rule (stage 3, x2)", 
     if (contactCases.length > 0) {
       const gone = await db.from("staff_cases").delete().in("id", contactCases.splice(0));
       if (gone.error) throw new Error(`[e2e:sib] the contact cases: ${gone.error.message}`);
+    }
+    if (switched.length > 0) {
+      const off = await db
+        .from("ai_feature_markets")
+        .delete()
+        .in("country_code", switched.splice(0));
+      if (off.error) throw new Error(`[e2e:sib] the market's switch: ${off.error.message}`);
     }
     await reapOpenings(conversations.splice(0));
     await reapMessaging(reap);
@@ -209,7 +219,10 @@ test.describe("STAFF — the desks' cases and the under-18 rule (stage 3, x2)", 
     await refused(staffer.staff, "admin_case_reply", reply, "addressUnconfirmed");
     expect((await caseRow(id))?.last_seq, "SIB-3: no letter was written").toBe(1);
 
-    const confirmed = await request.get(`/api/public/contact/confirm?token=${token}`);
+    // The confirm dial counts by address and the repeat lane runs this often: each press has its own.
+    const confirmed = await request.post(`/api/public/contact/confirm?token=${token}`, {
+      headers: { "x-forwarded-for": `198.51.100.1-sib3-${randomBytes(6).toString("hex")}` },
+    });
     expect(confirmed.status(), "SIB-3: the link").toBe(200);
     doorAnswer(await staffer.staff.rpc("admin_case_reply", reply), "SIB-3: answering");
     expect(await caseRow(id), "SIB-3: answered").toMatchObject({ state: "answered", last_seq: 2 });
@@ -234,10 +247,10 @@ test.describe("STAFF — the desks' cases and the under-18 rule (stage 3, x2)", 
   }
 
   /**
-   * The person `sender` states an age in a delivered message, and the job's steps with `age_check` off
-   * put it before the standing desk. Answers the check's case.
+   * The person `sender` states an age in a delivered message, and the word check finds it: the
+   * message's check, waiting.
    */
-  async function statesAge(
+  async function statedCheck(
     request: APIRequestContext,
     scene: MsgScene,
     sender: TestUser,
@@ -270,11 +283,28 @@ test.describe("STAFF — the desks' cases and the under-18 rule (stage 3, x2)", 
     }
     const check = await db.from("age_checks").select("id").eq("item_id", message).single();
     expect(check.error, "the message has its check").toBeNull();
-    const moved = await db.rpc("minor_to_person", { p_check: msgText(check.data?.id, "check") });
+    return { words, message, check: msgText(check.data?.id, "check") };
+  }
+
+  /** As `statedCheck`, then the job's step with `age_check` off: the standing desk's case. */
+  async function statesAge(
+    request: APIRequestContext,
+    scene: MsgScene,
+    sender: TestUser,
+    conversation: string,
+    years: number,
+  ) {
+    const found = await statedCheck(request, scene, sender, conversation, years);
+    const db = adminClient();
+    const moved = await db.rpc("minor_to_person", { p_check: found.check });
     expect(moved.error, "to a person").toBeNull();
-    const read = await db.from("age_checks").select("case_id").eq("item_id", message).single();
+    const read = await db
+      .from("age_checks")
+      .select("case_id")
+      .eq("item_id", found.message)
+      .single();
     expect(read.error, "reading the check's case").toBeNull();
-    return { words, case: msgText(read.data?.case_id, "the check's case") };
+    return { words: found.words, case: msgText(read.data?.case_id, "the check's case") };
   }
 
   const standingDesk = () =>
@@ -441,5 +471,83 @@ test.describe("STAFF — the desks' cases and the under-18 rule (stage 3, x2)", 
     expect(strikes.error, "SIB-5: reading the strikes").toBeNull();
     expect(strikes.data, "SIB-5: no strike").toEqual([]);
     expect((await sendAs(request, seller, conversation)).status, "SIB-5: writing").toBe(200);
+  });
+
+  test("SIB-6 where a market's switch is on, the AI pauses on the person's own words, and a granted appeal lifts it", async ({
+    request,
+  }) => {
+    const { scene, conversation } = await talking(request);
+    const seller = scene.seller;
+    const db = adminClient();
+    const market = scene.market.code;
+    switched.push(market);
+    const on = await db
+      .from("ai_feature_markets")
+      .insert({ feature: "age_check", country_code: market, enabled: true });
+    expect(on.error, "SIB-6: the market's AI switch").toBeNull();
+    const own = await db.from("screening_dials").insert({
+      dial: "auto_decide.minor",
+      country_code: market,
+      value: 1,
+      floor: 0,
+      ceiling: 1,
+      is_switch: true,
+      sealed: true,
+    });
+    expect(own.error, "SIB-6: the market's own decisions").toBeNull();
+
+    const found = await statedCheck(request, scene, seller, conversation, 15);
+    const claimed = await db.rpc("minor_check_claim_core", { p_limit: 1, p_only: [found.check] });
+    expect(claimed.error, "SIB-6: the check is taken").toBeNull();
+    const taken = claimed.data?.[0];
+    expect(taken?.own, "SIB-6: their own words").toBe(found.words);
+    const read = minorCheckStandIn({ own: String(taken?.own) });
+    const recorded = await db.rpc("minor_check_record", {
+      p_check: found.check,
+      p_claim: String(taken?.claim),
+      p_outcome: read.outcome,
+      p_quote: read.quote,
+      p_reason: read.reason,
+      p_note: read.note,
+      p_version: "minor_check:1",
+      p_model: "stand-in",
+    });
+    expect(recorded.error, "SIB-6: the answer is recorded").toBeNull();
+    expect(recorded.data, "SIB-6: paused").toBe("paused");
+    expect(await sendAs(request, seller, conversation), "SIB-6: the paused send").toEqual({
+      status: 422,
+      body: { error: "frozen" },
+    });
+
+    const statement = "e2e-minor-grant: I am an adult; the number was a mistake.";
+    doorAnswer(
+      await (await asPerson(seller)).rpc("minor_appeal_open", { p_statement: statement }),
+      "SIB-6: the appeal",
+    );
+    const appealed = await db
+      .from("minor_appeals")
+      .select("id")
+      .eq("pause_id", msgText(await livePause(seller.id), "the pause"))
+      .single();
+    expect(appealed.error, "SIB-6: reading the appeal").toBeNull();
+    const appeals = await db.rpc("minor_appeal_claim_core", {
+      p_limit: 1,
+      p_only: [String(appealed.data?.id)],
+    });
+    expect(appeals.error, "SIB-6: the appeal is taken").toBeNull();
+    const answer = minorAppealStandIn({ statement: String(appeals.data?.[0]?.statement) });
+    const answered = await db.rpc("minor_appeal_record", {
+      p_appeal: String(appealed.data?.id),
+      p_claim: String(appeals.data?.[0]?.claim),
+      p_outcome: answer.outcome,
+      p_reason: answer.reason,
+      p_note: answer.note,
+      p_version: "minor_appeal:1",
+      p_model: "stand-in",
+    });
+    expect(answered.error, "SIB-6: the answer is recorded").toBeNull();
+    expect(answered.data, "SIB-6: granted").toBe("granted");
+    expect(await livePause(seller.id), "SIB-6: the pause ended").toBeNull();
+    expect((await sendAs(request, seller, conversation)).status, "SIB-6: writing again").toBe(200);
   });
 });

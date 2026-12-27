@@ -31,7 +31,9 @@ import { sqlCodeOf } from "./migration-reader";
  * - CF-MSG-15 (cursor-stage3-x2, contract 9): every conversation door, and the store and its gate,
  *   ask `conversation_side` or `acts_for`, and none compares the caller with the seller itself;
  * - CF-MSG-16 (cursor-stage3-x2, contract 12): the store moves a seen or archive mark only where
- *   the message's kind is not `auto`.
+ *   the message's kind is not `auto`;
+ * - CF-MSG-17 (cursor-stage3-x3, contract 7): one function erases, `conversations_erase_core`: no
+ *   other deletes from `conversations` or `messages`.
  *
  * The tables are the three of contract 2; `conversation_parties` is written by the two owner doors
  * (the caller's own seen mark and archive time) and is not one of the two tables CF-MSG-1 and
@@ -40,6 +42,8 @@ import { sqlCodeOf } from "./migration-reader";
 
 export const STORE_FUNCTION = "message_store";
 export const LIMIT_FUNCTION = "message_body_limit";
+/** The one function that erases a conversation with its messages and its people's marks (CF-MSG-17). */
+export const ERASE_FUNCTION = "conversations_erase_core";
 
 export type Finding = { file: string; line: number; what: string };
 
@@ -68,6 +72,24 @@ export function writesOf(body: string): string[] {
   return [...new Set(hits.map((hit) => (hit[1] ?? "").toLowerCase()))].sort();
 }
 
+/** CF-MSG-17 over a catalogue: every function but the eraser that deletes from one of the two tables. */
+export function eraserFindings(catalogue: Catalogue): Finding[] {
+  const findings: Finding[] = [];
+  for (const fn of catalogue.functions.values()) {
+    if (fn.name === ERASE_FUNCTION) continue;
+    const tables = new Set(
+      [...sqlCodeOf(fn.body).matchAll(DELETE_FROM)].map((hit) => (hit[1] ?? "").toLowerCase()),
+    );
+    for (const table of [...tables].sort())
+      findings.push({
+        file: fn.file,
+        line: fn.line,
+        what: `${fn.name} deletes from ${table}; only ${ERASE_FUNCTION} may`,
+      });
+  }
+  return findings;
+}
+
 /** Whether a body reads `messages` and, if it does, whether it filters by the caller's party row. */
 export function readsMessages(body: string): boolean {
   return READS_MESSAGES.test(body);
@@ -84,7 +106,9 @@ export const WORD_FUNCTIONS: readonly string[] = [
   "age_item",
   "age_words_next",
   "minor_check_claim",
+  "minor_check_claim_core",
   "minor_appeal_claim",
+  "minor_appeal_claim_core",
   "screening_material",
 ];
 const STAFF_GATE = /\bdoor_context\s*\(\s*'staff(?:-reader)?'/i;

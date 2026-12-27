@@ -7,7 +7,8 @@ import { langCode, uuid } from "./primitives";
  * measured as the database keeps them (trimmed; a subject holds no control character, a text may
  * hold lines), so a shape the route accepts is one `case_contact_open` accepts. `email` is read
  * for a signed-out person alone; `client` is the browser's own id of this send, so a retry never
- * opens a second case.
+ * opens a second case. `topic` and `question` name what of the Help page the letter is written
+ * from; the database judges whether the page shows them.
  */
 
 /** The route's byte ceiling: 4,000 characters of any script, escaped, fit in 32 KiB. */
@@ -26,6 +27,8 @@ export const ContactBody = z
     // the shape a case keeps its language in
     language: langCode.regex(/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/),
     client: uuid,
+    topic: z.string().min(1).max(64).optional(),
+    question: z.string().min(1).max(64).optional(),
   })
   .strict();
 
