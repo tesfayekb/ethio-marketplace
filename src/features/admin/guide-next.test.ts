@@ -11,6 +11,17 @@ const mayOpen =
 
 /** P-1c (D313) — a Guide's next step resolves through the section register, under its permission. */
 describe("resolveGuideNext (D313)", () => {
+  it("GN-4 an unregistered Search guide leads to the landing without asking permission", () => {
+    let asked = false;
+    expect(
+      resolveGuideNext({ section: "search", block: "search-names" }, () => {
+        asked = true;
+        return true;
+      }),
+    ).toEqual({ to: "/admin", hash: undefined, allowed: false });
+    expect(asked).toBe(false);
+  });
+
   it("GN-1 a section the caller may see resolves to its path, the block as the hash", () => {
     const monetisation = sectionById("monetisation");
     expect(
