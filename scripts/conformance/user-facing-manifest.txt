@@ -1129,20 +1129,20 @@ S29.8 | - | Shop family exact refusal words and Settings for two-step requiremen
 S29.9 | - | Role change and removal with confirmation; cancellation sends nothing
 
 screen A48 | /admin/search | Screen A48 — Search (lane L5B2): `src/routes/admin.search.tsx`, `src/features/admin-search/`
-A48.1 | ASW-1,ASW-2 | Menu row Search in the group Catalog, after Images, gated by `admin_search_rules` (sections.ts); the title, four blocks with Columns, page size, pages and Guide; loading; a failed or malformed read is its own block's failure with Retry and the other read's blocks stand; empty lists say so
+A48.1 | ASW-1,ASW-2,ASP-1,ASP-3 | Menu row Search in the group Catalog, after Images, gated by `admin_search_rules` (sections.ts); the title, four blocks with Columns, page size, pages and Guide; loading; a failed or malformed read is its own block's failure with Retry and the other read's blocks stand; empty lists say so
 A48.2 | ASW-1 | Languages block: `search-languages-ads` (`admin.search.languages.ads`) and one row `search-language-<code>` for each language: its own name, on the site or not, ads with its words, translated ads, ads waiting
-A48.3 | ASW-3 | Prepare ads `search-language-actions-<code>-more-prepare`, only where `mayPrepare`: the dialog `search-language-prepare` names the language and the ads left; Cancel sends nothing; the press sends `admin_search_prepare` once and `search-notice` says how many were queued and whether more are left
-A48.4 | ASW-8 | `admin_search_prepare` refusals `languageNotReady` and `nothingChanged` in their own words; the dialog stays
-A48.5 | ASW-4 | Other names block: one row `search-name-<id>` a pair; the box `search-names-find` keeps the pairs that hold what is typed in either name, and `admin.search.noneFound` when none does
-A48.6 | ASW-5 | Add two names `search-names-add`: dialog `search-name-dialog`; a blank name and one longer than 60 characters are refused before any call; Cancel writes nothing; Save passes the second sign-in, sends `admin_search_name_set`, closes, says `admin.search.names.saved` and the list is read again
-A48.7 | ASW-8 | `admin_search_name_set` refusals `oneWord`, `sameWord`, `pairExists` and `admin_search_name_clear` refusal `nothingChanged` in their own words, the gate's codes and the generic line; the dialog stays
-A48.8 | ASW-5 | Remove `search-name-actions-<id>-delete`: the question `search-name-remove` names both; Cancel keeps the pair; the press sends `admin_search_name_clear` and the row goes
-A48.9 | ASW-6 | Letters read as one block: one row `search-letter-<code point>` a rule (the letter, what it is read as, its script, its note); the box `search-letters-find` finds by either letter or by the script
-A48.10 | ASW-6 | Add a letter `search-letters-add` and Change `search-letter-actions-<code point>-edit`: dialog `search-letter-dialog`; two characters, no letter or one letter twice are refused before any call; the script is read from the letter; a changed row keeps its letter; Save sends `admin_search_fold_set`
-A48.11 | ASW-8 | `admin_search_fold_set` refusals `foldChain` and `nothingChanged` in their own words; the dialog stays
-A48.12 | ASW-6 | Remove `search-letter-actions-<code point>-delete`: the question `search-letter-remove` names both letters; the press sends `admin_search_fold_clear`
+A48.3 | ASW-3,ASP-2 | Prepare ads `search-language-actions-<code>-more-prepare`, only where `mayPrepare`: the dialog `search-language-prepare` names the language and the ads left; Cancel sends nothing; the press sends `admin_search_prepare` once and `search-notice` says how many were queued and whether more are left
+A48.4 | ASW-8,ASP-2 | `admin_search_prepare` refusals `languageNotReady` and `nothingChanged` in their own words; the dialog stays
+A48.5 | ASW-4,ASP-1 | Other names block: one row `search-name-<id>` a pair; the box `search-names-find` keeps the pairs that hold what is typed in either name, and `admin.search.noneFound` when none does
+A48.6 | ASW-5,ASP-1 | Add two names `search-names-add`: dialog `search-name-dialog`; a blank name and one longer than 60 characters are refused before any call; Cancel writes nothing; Save passes the second sign-in, sends `admin_search_name_set`, closes, says `admin.search.names.saved` and the list is read again
+A48.7 | ASW-8,ASP-1 | `admin_search_name_set` refusals `oneWord`, `sameWord`, `pairExists` and `admin_search_name_clear` refusal `nothingChanged` in their own words, the gate's codes and the generic line; the dialog stays
+A48.8 | ASW-5,ASP-1 | Remove `search-name-actions-<id>-delete`: the question `search-name-remove` names both; Cancel keeps the pair; the press sends `admin_search_name_clear` and the row goes
+A48.9 | ASW-6,ASP-2 | Letters read as one block: one row `search-letter-<code point>` a rule (the letter, what it is read as, its script, its note); the box `search-letters-find` finds by either letter or by the script
+A48.10 | ASW-6,ASP-2 | Add a letter `search-letters-add` and Change `search-letter-actions-<code point>-edit`: dialog `search-letter-dialog`; two characters, no letter or one letter twice are refused before any call; the script is read from the letter; a changed row keeps its letter; Save sends `admin_search_fold_set`
+A48.11 | ASW-8,ASP-2 | `admin_search_fold_set` refusals `foldChain` and `nothingChanged` in their own words; the dialog stays
+A48.12 | ASW-6,ASP-2 | Remove `search-letter-actions-<code point>-delete`: the question `search-letter-remove` names both letters; the press sends `admin_search_fold_clear`
 A48.13 | ASW-7 | Numbers block: one row `search-number-<key>`: what it decides in words (the row's own note when this build has none), its value and what is allowed
-A48.14 | ASW-7 | Change `search-number-actions-<key>-edit`: dialog `search-number-dialog`; a number outside its row's bounds, or a part of a whole one, is refused before any call; Save sends `admin_search_number_set`
-A48.15 | ASW-8 | `admin_search_number_set` refusals `numbersCross` and `nothingChanged` in their own words; the dialog stays
-A48.16 | ASW-10 | Staff with `search:view` alone see the four tables and no Add, Change, Remove or Prepare; staff without it are not shown the page
-A48.17 | ASW-9 | Each write passes the second sign-in: given up, nothing is sent and nothing is said; with none set up the shared hint shows
+A48.14 | ASW-7,ASP-2 | Change `search-number-actions-<key>-edit`: dialog `search-number-dialog`; a number outside its row's bounds, or a part of a whole one, is refused before any call; Save sends `admin_search_number_set`
+A48.15 | ASW-8,ASP-2 | `admin_search_number_set` refusals `numbersCross` and `nothingChanged` in their own words; the dialog stays
+A48.16 | ASW-10,ASP-3 | Staff with `search:view` alone see the four tables and no Add, Change, Remove or Prepare; staff without it are not shown the page
+A48.17 | ASW-9,ASP-1 | Each write passes the second sign-in: given up, nothing is sent and nothing is said; with none set up the shared hint shows
