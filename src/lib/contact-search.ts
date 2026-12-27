@@ -47,7 +47,9 @@ export function requestsSearch(search: Record<string, unknown>): { r?: string } 
  * lovable-lx6 (item 0) — AN OLD ADDRESS OF HELP MOVES WHOLE: /contact is /help and
  * /contact/confirm is /help/confirm, with the query and the mark after # exactly as they came
  * (a link in an old mail keeps its token). The page is our own, written here; what follows it is
- * kept only as a query and a mark, and a text holding a control character is dropped.
+ * kept only as a query and a mark, and a text holding a control character, a backslash or a
+ * scheme's `://` written out (never a query's own escaped value) is dropped, so the address
+ * passes the one judge of a navigation target (`safeReturnPath`) as it is.
  */
 export function movedAddress(
   to: "/help" | "/help/confirm",
@@ -57,6 +59,7 @@ export function movedAddress(
   const query = searchStr.startsWith("?") && searchStr.length > 1 ? searchStr : "";
   const mark = hash === "" || hash === "#" ? "" : `#${hash.replace(/^#/, "")}`;
   const rest = `${query}${mark}`;
+  if (rest.includes("://") || rest.includes("\\")) return to;
   for (let i = 0; i < rest.length; i += 1) {
     const code = rest.charCodeAt(i);
     if (code < 0x20 || code === 0x7f) return to;

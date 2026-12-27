@@ -32,9 +32,7 @@ import { HELP_TABS, InboxTabs, REPORTS_TABS } from "./inbox-tabs";
 /** Every page of both rows (Notifications, which closes each row, is the Admin panel's own). */
 const PAGES = [...HELP_TABS, ...REPORTS_TABS].filter((tab) => tab.id !== "notifications");
 /** Every permission any page of the two rows asks. */
-const EVERY = [
-  ...new Set([...HELP_TABS, ...REPORTS_TABS].flatMap((tab) => doorAsks(tab.door))),
-];
+const EVERY = [...new Set([...HELP_TABS, ...REPORTS_TABS].flatMap((tab) => doorAsks(tab.door)))];
 /** The row a page stands in. */
 const rowOf = (id: string) =>
   REPORTS_TABS.some((tab) => tab.id === id && tab.id !== "notifications")

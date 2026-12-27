@@ -32,11 +32,12 @@ export function HelpSearchResults({
     <ul data-testid="help-search-results" className="divide-y divide-border">
       {found.map((one) => (
         <li key={one.answer.key}>
-          <button
+          <Button
             type="button"
+            variant="ghost"
             data-testid={`help-found-${one.answer.key}`}
             onClick={() => onOpen(one.topic, one.answer.key)}
-            className="flex min-h-11 w-full flex-col items-start justify-center gap-0.5 rounded py-2 text-start text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+            className="flex h-auto min-h-11 w-full flex-col items-start justify-center gap-0.5 px-0 py-2 text-start text-sm font-normal whitespace-normal"
           >
             <span
               className="min-w-0 break-words font-medium text-foreground"
@@ -45,7 +46,7 @@ export function HelpSearchResults({
               {one.answer.question}
             </span>
             <span className="min-w-0 break-words text-muted-foreground">{one.topicName}</span>
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

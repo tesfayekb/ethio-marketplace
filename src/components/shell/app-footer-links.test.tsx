@@ -44,9 +44,7 @@ describe("UF-1 the footer", () => {
     // lovable-lx6 (item 0) — Help answers stands first under Help; Safety took its place under Company.
     const columns = screen.getAllByTestId("footer-column");
     expect(
-      columns.map((column) =>
-        [...column.querySelectorAll("li")].map((item) => item.textContent),
-      ),
+      columns.map((column) => [...column.querySelectorAll("li")].map((item) => item.textContent)),
     ).toEqual([
       [en["footer.about"], en["footer.safety"]],
       ["Help answers", en["footer.whyRefused"]],

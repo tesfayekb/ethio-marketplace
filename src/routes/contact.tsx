@@ -1,6 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { movedAddress } from "@/lib/contact-search";
+import { safeReturnPath } from "@/lib/return-path";
 
 /**
  * lovable-lx6 (item 0) — Help's old address: it moves (301) to /help with its whole query and
@@ -9,7 +10,7 @@ import { movedAddress } from "@/lib/contact-search";
 export const Route = createFileRoute("/contact")({
   beforeLoad: ({ location }) => {
     throw redirect({
-      href: movedAddress("/help", location.searchStr, location.hash),
+      href: safeReturnPath(movedAddress("/help", location.searchStr, location.hash)),
       statusCode: 301,
     });
   },

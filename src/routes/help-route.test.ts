@@ -46,5 +46,7 @@ it("HLR-3 the moved address is always a page of our own: what follows is kept on
   );
   expect(movedAddress("/help", "?a=1", "#top")).toBe("/help?a=1#top");
   expect(movedAddress("/help", "?a=1\r\nSet-Cookie: x=1", "")).toBe("/help");
+  expect(movedAddress("/help", "?next=https://evil.example", "")).toBe("/help");
+  expect(movedAddress("/help", "?a=1", "x\\y")).toBe("/help");
   expect(movedAddress("/help/confirm", "", "x\u007f")).toBe("/help/confirm");
 });

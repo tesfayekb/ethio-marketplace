@@ -1,6 +1,7 @@
 import type { ListPage } from "@/features/notices/use-notice-pages";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
+import { errorText } from "@/lib/error-text";
 import { splitRefusal } from "@/lib/refusal-split";
 import { callRoute, routeFailure } from "@/lib/route-client";
 import { withResetInstant } from "@/features/messages/reset-instant";
@@ -138,8 +139,9 @@ async function withoutStaleReference<T>(
     return await send(reference);
   } catch (failure) {
     if (reference.topic === null && reference.question === null) throw failure;
-    const said = failure instanceof Error ? splitRefusal(failure.message.trim()) : null;
-    if (said?.key !== "badValue" || (said.tail !== "topic" && said.tail !== "question"))
+    // The refusal's own `code:detail`, read from an error or a door's plain { message } (INC-815).
+    const said = splitRefusal(errorText(failure).trim());
+    if (said.key !== "badValue" || (said.tail !== "topic" && said.tail !== "question"))
       throw failure;
     return send({ topic: null, question: null });
   }
