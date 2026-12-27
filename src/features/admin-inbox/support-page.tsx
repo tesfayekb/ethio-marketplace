@@ -33,6 +33,7 @@ import {
 import { CASE_KIND_WORDS, CASE_STATE_WORDS, DESK_WORDS } from "./inbox-words";
 import { ListScope } from "./list-scope";
 import { useInboxPages } from "./use-inbox-pages";
+import { TopicsUnread } from "./topics-unread";
 
 /** The columns that always show: the row's name and what it is. */
 const LOCKED = ["subject", "owner", "due"];
@@ -318,67 +319,70 @@ function SupportList({
     },
   ];
   return (
-    <DataTable<CaseRow>
-      caption={t("admin.section.inbox.title")}
-      columns={visibleColumns(columns, hidden, LOCKED)}
-      guide={{ prefix: "admin.inbox.support", next: { section: "inboxReports" } }}
-      serverPage={list.serverPage}
-      keyset={list.keyset}
-      rowKey={(row) => row.id}
-      rowTestId={(row) => `inbox-case-row-${row.id}`}
-      rowHref={(row) => ({ to: "/admin/inbox", search: { ...search, case: row.id } })}
-      cardUntil="lg"
-      loading={list.loading}
-      loadingState={<LoadingState testid="inbox-cases-loading" label={t("common.loading")} />}
-      error={list.error}
-      errorState={t("admin.inbox.support.read")}
-      retry={list.onRetry}
-      emptyState={
-        <p data-testid="inbox-cases-empty" className="text-sm text-muted-foreground">
-          {t(closed ? "admin.inbox.support.emptyClosed" : "admin.inbox.support.empty")}
-        </p>
-      }
-      toolbar={
-        <TableToolbar
-          testid="inbox-cases-toolbar"
-          scope={
-            <ListScope
-              testid="inbox-cases-scope"
-              label={t("admin.inbox.support.filter.state")}
-              value={closed ? "closed" : "open"}
-              options={[
-                {
-                  value: "open",
-                  label: tv("admin.inbox.desk.count", {
-                    desk: t("admin.inbox.support.filter.open"),
-                    count: desks.find((one) => one.desk === desk)?.open ?? 0,
-                  }),
-                },
-                { value: "closed", label: t("admin.inbox.state.closed") },
-              ]}
-              onChange={(next) => {
-                const { state: _old, ...rest } = search;
-                onSearch(next === "closed" ? { ...rest, state: "closed" } : rest);
-              }}
-            />
-          }
-          columns={
-            <ColumnsButton
-              testid="inbox-cases-columns"
-              columns={columns.map((column) => ({
-                key: column.key,
-                label: String(column.header),
-                locked: LOCKED.includes(column.key),
-              }))}
-              hidden={hidden}
-              onToggle={toggleColumn}
-            />
-          }
-          filters={<FiltersButton testid="inbox-cases-filters" filters={filters} />}
-          chips={<FilterChips testid="inbox-cases-chips" filters={filters} />}
-        />
-      }
-    />
+    <>
+      <TopicsUnread topics={topics} />
+      <DataTable<CaseRow>
+        caption={t("admin.section.inbox.title")}
+        columns={visibleColumns(columns, hidden, LOCKED)}
+        guide={{ prefix: "admin.inbox.support", next: { section: "inboxReports" } }}
+        serverPage={list.serverPage}
+        keyset={list.keyset}
+        rowKey={(row) => row.id}
+        rowTestId={(row) => `inbox-case-row-${row.id}`}
+        rowHref={(row) => ({ to: "/admin/inbox", search: { ...search, case: row.id } })}
+        cardUntil="lg"
+        loading={list.loading}
+        loadingState={<LoadingState testid="inbox-cases-loading" label={t("common.loading")} />}
+        error={list.error}
+        errorState={t("admin.inbox.support.read")}
+        retry={list.onRetry}
+        emptyState={
+          <p data-testid="inbox-cases-empty" className="text-sm text-muted-foreground">
+            {t(closed ? "admin.inbox.support.emptyClosed" : "admin.inbox.support.empty")}
+          </p>
+        }
+        toolbar={
+          <TableToolbar
+            testid="inbox-cases-toolbar"
+            scope={
+              <ListScope
+                testid="inbox-cases-scope"
+                label={t("admin.inbox.support.filter.state")}
+                value={closed ? "closed" : "open"}
+                options={[
+                  {
+                    value: "open",
+                    label: tv("admin.inbox.desk.count", {
+                      desk: t("admin.inbox.support.filter.open"),
+                      count: desks.find((one) => one.desk === desk)?.open ?? 0,
+                    }),
+                  },
+                  { value: "closed", label: t("admin.inbox.state.closed") },
+                ]}
+                onChange={(next) => {
+                  const { state: _old, ...rest } = search;
+                  onSearch(next === "closed" ? { ...rest, state: "closed" } : rest);
+                }}
+              />
+            }
+            columns={
+              <ColumnsButton
+                testid="inbox-cases-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+            filters={<FiltersButton testid="inbox-cases-filters" filters={filters} />}
+            chips={<FilterChips testid="inbox-cases-chips" filters={filters} />}
+          />
+        }
+      />
+    </>
   );
 }
 

@@ -31,6 +31,7 @@ import {
   LETTER_AUTHOR_WORDS,
   MAIL_WORDS,
 } from "./inbox-words";
+import { TopicsUnread } from "./topics-unread";
 
 /**
  * lovable-lx2 part 2a — ONE CASE of a letter desk, opened in place: its facts, its letters in
@@ -209,6 +210,7 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
           )}
         </p>
       )}
+      <TopicsUnread topics={topics} />
       {found.closesAt === null ? null : (
         <p data-testid="inbox-case-closes" className="text-sm text-muted-foreground">
           {tv("admin.inbox.case.closesAt", { date: formatDate("day", found.closesAt, language) })}

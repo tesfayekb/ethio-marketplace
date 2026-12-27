@@ -453,7 +453,7 @@ describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
     expect(bare).toContain("Every market");
   });
 
-  it("LXQ-2 the filter Topic is kept in the address and shows that topic's answers alone; a topic the read lacks is no filter, and a failed topics read leaves the keys and no filter uf:A47.1", async () => {
+  it("LXQ-2 the filter Topic is kept in the address and shows that topic's answers alone; a topic the read lacks is no filter, and a failed topics read is said with Retry, the keys standing meanwhile uf:A47.1", async () => {
     doors["admin_help_topics"] = () => [topicRow()];
     doors["admin_desk_answers"] = () => [
       deskAnswer({ topic: "scratch_topic" }),
@@ -476,6 +476,12 @@ describe("Help answers (lovable-lx2 part 2a; lovable-lx6)", () => {
     expect(await rowText("am")).toContain("Staff only");
     // The toolbar keeps its Filters (TBF-1); with no topic read, the address's topic narrows nothing.
     expect(screen.getByTestId("inbox-answers-filters")).toBeInTheDocument();
+    const unread = screen.getByTestId("inbox-topics-unread");
+    expect(unread).toHaveTextContent("The Help topics could not be read.");
+    doors["admin_help_topics"] = () => [topicRow()];
+    fireEvent.click(within(unread).getByRole("button", { name: "Retry" }));
+    await waitFor(() => expect(screen.queryByTestId("inbox-topics-unread")).toBeNull());
+    await waitFor(async () => expect(await rowText()).toContain("Scratch topic"));
   });
 
   it("LXQ-3 Answers and Topics are two views in the address: Answers is current at first with New answer, Topics with Add topic and the topics' list uf:A47.5", async () => {

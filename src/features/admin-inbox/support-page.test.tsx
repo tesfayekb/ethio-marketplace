@@ -683,6 +683,24 @@ describe("Help requests: the requests of the three desks (lovable-lx2 part 2a; l
     expect(screen.queryByTestId("inbox-case-topic")).toBeNull();
     expect(screen.queryByTestId("inbox-case-closes")).toBeNull();
   });
+
+  it("SUP-20 a failed read of the Help topics is said above the list and under a request's topic, with Retry; the key stands meanwhile uf:A43.4 uf:A43.5", async () => {
+    state.permissions = [...VIEW, ...WORK, HELD.topics];
+    doors["admin_cases"] = () => ({ rows: [caseRow({ topic: "scratch_topic" })], more: false });
+    doors["admin_case"] = () => caseDetail({ topic: "scratch_topic" });
+    for (const search of [{}, { case: IDS.case }]) {
+      doors["admin_help_topics"] = () => new Error("Failed to fetch");
+      draw(search);
+      const unread = await screen.findByTestId("inbox-topics-unread");
+      expect(unread).toHaveTextContent("The Help topics could not be read.");
+      await waitFor(() => expect(document.body).toHaveTextContent("scratch_topic"));
+      doors["admin_help_topics"] = () => [topicRow()];
+      fireEvent.click(within(unread).getByRole("button", { name: "Retry" }));
+      await waitFor(() => expect(screen.queryByTestId("inbox-topics-unread")).toBeNull());
+      await waitFor(() => expect(document.body).toHaveTextContent("Scratch topic"));
+      cleanup();
+    }
+  });
 });
 
 const AT_CONFIRMED = "2026-12-19T08:00:00+00:00";

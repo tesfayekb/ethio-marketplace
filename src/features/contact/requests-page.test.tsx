@@ -385,12 +385,20 @@ describe("My requests (lovable-lx2 part 2b)", () => {
     expect(plain).not.toHaveTextContent("scratch_gone");
     second.unmount();
 
-    // A failed Help read hides the topic alone: the request is drawn whole.
+    // A failed Help read is said in the topic's place with Retry, and the request is drawn whole.
     service.readHelpPage.mockRejectedValue(readFailed("route 503", 503));
     service.readMyCase.mockResolvedValue(detail({ topic: "scratch_topic" }));
     draw(CASE);
     const whole = await screen.findByTestId("request-view");
     expect(within(whole).getByTestId("request-subject")).toHaveTextContent("Scratch subject 01");
     expect(within(whole).queryByTestId("request-topic")).toBeNull();
+    const failed = await within(whole).findByTestId("request-topic-failed");
+    expect(failed).toHaveTextContent("The Help answers could not be loaded.");
+    service.readHelpPage.mockResolvedValue([
+      { key: "scratch_topic", kind: "help", name: "Scratch topic", answers: [] },
+    ]);
+    fireEvent.click(within(failed).getByRole("button", { name: "Retry" }));
+    expect(await within(whole).findByTestId("request-topic")).toHaveTextContent("Scratch topic");
+    expect(within(whole).queryByTestId("request-topic-failed")).toBeNull();
   });
 });

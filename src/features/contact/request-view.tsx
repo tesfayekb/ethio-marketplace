@@ -47,8 +47,8 @@ type Attempt = Readonly<{ client: string; words: string }>;
  * "ethio.com, automatic answer". Then the one box to write again (`case_reply`).
  *
  * lovable-lx6 (item 2) — THE TOPIC the person wrote from stands under the subject, by its name in
- * Help's one read; a topic that read does not hold (switched off, unknown, or the read failed)
- * draws nothing. While the request is set to close by itself (`closes_at`, DEC-737) one line says
+ * Help's one read; a topic that read does not hold (switched off or unknown) draws nothing, and a
+ * failed read says so in its place with Retry. While the request is set to close by itself (`closes_at`, DEC-737) one line says
  * the day.
  *
  * SEEN is marked once the letters are drawn (`case_seen`, up to the last letter), and the list
@@ -161,6 +161,15 @@ export function RequestView({
           <p data-testid="request-topic" className="min-w-0 break-words text-sm text-foreground">
             {topic}
           </p>
+        )}
+        {data.topic === null || !help.isError ? null : (
+          <FailureNotice
+            error={help.error}
+            size="line"
+            testid="request-topic-failed"
+            subject={t("contact.questions.failed")}
+            onRetry={() => void help.refetch()}
+          />
         )}
         <p className="flex min-w-0 flex-wrap gap-x-2 text-sm text-muted-foreground">
           <span data-testid="request-state">{state === null ? data.state : t(state)}</span>

@@ -50,6 +50,7 @@ import {
 } from "./inbox-service";
 import { MarketNames } from "./market-names";
 import { TopicsTable, type TopicAsk } from "./topics-table";
+import { TopicsUnread } from "./topics-unread";
 
 /** The columns that always show: the row's name and what it is. */
 const LOCKED = ["question", "language"];
@@ -201,7 +202,7 @@ function AnswersBody({
   const mayDelete = mayCall({ door: "admin_desk_answer_delete" });
   const mayPlace = mayCall({ door: "admin_desk_answer_place" });
   const query = useQuery({ queryKey: ANSWERS_KEY, queryFn: fetchDeskAnswers, retry: false });
-  // The topics name each answer's place and feed the filter; their failed read leaves the keys.
+  // The topics name each answer's place and feed the filter; their failed read is said above the list.
   const topicsQuery = useQuery({
     queryKey: HELP_TOPICS_KEY,
     queryFn: fetchHelpTopics,
@@ -418,6 +419,7 @@ function AnswersBody({
   return (
     <>
       <ActionMessage testid="inbox-answers-notice" tone="done" text={notice} />
+      <TopicsUnread topics={topicsQuery} />
       <DataTable<DeskAnswer>
         caption={t("admin.section.inboxAnswers.title")}
         columns={visibleColumns(columns, hidden, LOCKED)}
