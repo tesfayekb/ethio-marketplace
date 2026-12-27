@@ -1,1 +1,5 @@
-
+desk_writer_facts | the minute job's writer step calls it with the case's own person (cursor-stage3-x4 STEP 5, contract 6) | 2027-02-28
+desk_write_claim | the minute job's writer step calls it (cursor-stage3-x4 STEP 5, contract 4) | 2027-02-28
+desk_write_record | the minute job's writer step calls it (cursor-stage3-x4 STEP 5, contract 4) | 2027-02-28
+desk_learn_claim | the daily job desk-learn calls it (cursor-stage3-x4 STEP 5, contract 7) | 2027-02-28
+desk_learn_record | the daily job desk-learn calls it (cursor-stage3-x4 STEP 5, contract 7) | 2027-02-28
