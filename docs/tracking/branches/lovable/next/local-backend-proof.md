@@ -1,58 +1,58 @@
 # Local backend proof (non-gating)
 
-- Commit: `ba4ce37e2ffd7f9e62f4c0c0a1ba7b75a80844ff`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52036274498
+- Commit: `82901083188ade066fde3db2c356999748c4b8c9`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52036910986
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | not run | 83 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| email | 238 | 94 | applied 758/758 | 6 | 0 | 0 | 0 | 6 |
-| webkit | not run | 88 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 1 | not run | 91 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 2 | not run | 111 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 3 | not run | 88 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 4 | not run | 69 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 5 | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
-| 6 | not run | 98 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 7 | not run | 97 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 8 | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
-| 9 | not run | 106 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 10 | not run | 86 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 11 | not run | 115 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 12 | not run | 77 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 13 | not run | 109 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 14 | not run | 110 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 15 | not run | 87 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| 16 | not run | 104 | applied 758/758 | 0 | 0 | 0 | 0 | 0 |
-| repeat | not run | not run | not confirmed; backend cancelled | 0 | 0 | 0 | 0 | 0 |
-| TOTAL | — | — | — | 6 | 0 | 0 | 0 | 6 |
+| smoke | 579 | 99 | applied 758/758 | 67 | 0 | 0 | 21 | 88 |
+| email | 245 | 96 | applied 758/758 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 839 | 89 | applied 758/758 | 90 | 0 | 0 | 24 | 114 |
+| 1 | 746 | 88 | applied 758/758 | 148 | 0 | 0 | 54 | 202 |
+| 2 | 888 | 124 | applied 758/758 | 139 | 0 | 0 | 9 | 148 |
+| 3 | 1062 | 113 | applied 758/758 | 255 | 0 | 0 | 83 | 338 |
+| 4 | 1111 | 112 | applied 758/758 | 144 | 0 | 0 | 20 | 164 |
+| 5 | 727 | 74 | applied 758/758 | 185 | 0 | 1 | 17 | 203 |
+| 6 | 700 | 86 | applied 758/758 | 153 | 0 | 0 | 13 | 166 |
+| 7 | 883 | 92 | applied 758/758 | 196 | 0 | 0 | 2 | 198 |
+| 8 | 793 | 91 | applied 758/758 | 239 | 0 | 0 | 3 | 242 |
+| 9 | 660 | 69 | applied 758/758 | 206 | 0 | 0 | 16 | 222 |
+| 10 | 752 | 104 | applied 758/758 | 167 | 0 | 0 | 13 | 180 |
+| 11 | 764 | 82 | applied 758/758 | 195 | 0 | 0 | 79 | 274 |
+| 12 | 989 | 114 | applied 758/758 | 208 | 0 | 0 | 36 | 244 |
+| 13 | 797 | 94 | applied 758/758 | 228 | 0 | 0 | 18 | 246 |
+| 14 | 888 | 101 | applied 758/758 | 242 | 0 | 0 | 2 | 244 |
+| 15 | 901 | 122 | applied 758/758 | 274 | 0 | 0 | 46 | 320 |
+| 16 | 761 | 72 | applied 758/758 | 166 | 0 | 0 | 12 | 178 |
+| repeat | 586 | 112 | applied 758/758 | 204 | 0 | 0 | 0 | 204 |
+| TOTAL | — | — | — | 3512 | 0 | 1 | 468 | 3981 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: email 238 s
-- Repeat lane (DEC-283): Repeat cost: weights from run 52027489836 (2026-12-26), docs/tracking/branches/cursor/stage3-x3/lane-weights.json at evidence ae41588b8 (run 52027489836; 0 of 68 files unread); mean 3.8 s a repeated test, 64.4 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 2.7 s; Repeat: each 6 on both projects; 17 tests selected, 17 repeated; budget 1148 s at 3.8 s a test; directly changed: 1 of 1 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 6 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 11, email 13, webkit 11, 1 12, 2 16, 3 11, 4 8, 5 not run, 6 13, 7 14, 8 not run, 9 15, 10 11, 11 17, 12 10, 13 16, 14 16, 15 11, 16 15, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 165 files, weights from run 52027489836 (2026-12-26), docs/tracking/branches/cursor/stage3-x3/lane-weights.json at evidence ae41588b8 (run 52027489836; 0 of 68 files unread); mean 1147 s, largest 1148 s (+0 %); alone: none; unweighed (median 36 s): none; repeat budget 1148 s; planned/test seconds: 1 1147/not run, 2 1147/not run, 3 1148/not run, 4 1147/not run, 5 ?/not run, 6 1147/not run, 7 1147/not run, 8 ?/not run, 9 1146/not run, 10 1147/not run, 11 1147/not run, 12 1146/not run, 13 1147/not run, 14 1146/not run, 15 1146/not run, 16 1146/not run
+- Slowest lane: 4 1111 s
+- Repeat lane (DEC-283): Repeat cost: weights from run 52027489836 (2026-12-26), docs/tracking/branches/cursor/stage3-x3/lane-weights.json at evidence bc9a3ba8c (run 52027489836; 0 of 68 files unread); mean 3.8 s a repeated test, 64.4 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 2.7 s; Repeat: each 6 on both projects; 17 tests selected, 17 repeated; budget 1148 s at 3.8 s a test; directly changed: 1 of 1 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 0 of the repeated tests, @global-state, each 6 on mobile-360 and desktop-1280 at one worker after the parallel pass
+- Database session samples during each start (INC-944): smoke 14, email 13, webkit 11, 1 11, 2 19, 3 16, 4 16, 5 9, 6 11, 7 12, 8 12, 9 8, 10 14, 11 11, 12 17, 13 13, 14 14, 15 18, 16 9, repeat 16
+- Lane plan (DEC-375 b): 16 lanes over 165 files, weights from run 52027489836 (2026-12-26), docs/tracking/branches/cursor/stage3-x3/lane-weights.json at evidence bc9a3ba8c (run 52027489836; 0 of 68 files unread); mean 1147 s, largest 1148 s (+0 %); alone: none; unweighed (median 36 s): none; repeat budget 1148 s; planned/test seconds: 1 1147/556, 2 1147/641, 3 1148/829, 4 1147/707, 5 1147/544, 6 1147/513, 7 1147/668, 8 1148/590, 9 1146/494, 10 1147/536, 11 1147/581, 12 1146/743, 13 1147/586, 14 1146/662, 15 1146/663, 16 1146/594
 - Teardown:
-  - smoke: not found
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 52036274498-local-email
-  - webkit: not found
-  - 1: not found
-  - 2: not found
-  - 3: not found
-  - 4: not found
-  - 5: not found
-  - 6: not found
-  - 7: not found
-  - 8: not found
-  - 9: not found
-  - 10: not found
-  - 11: not found
-  - 12: not found
-  - 13: not found
-  - 14: not found
-  - 15: not found
-  - 16: not found
-  - repeat: not found
+  - smoke: [e2e:teardown] deleted 8 user(s) owned by process 52036910986-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 52036910986-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 52036910986-local-webkit
+  - 1: [e2e:teardown] deleted 73 user(s) owned by process 52036910986-local-1
+  - 2: [e2e:teardown] deleted 3 user(s) owned by process 52036910986-local-2
+  - 3: [e2e:teardown] deleted 79 user(s) owned by process 52036910986-local-3
+  - 4: [e2e:teardown] deleted 11 user(s) owned by process 52036910986-local-4
+  - 5: [e2e:teardown] deleted 71 user(s) owned by process 52036910986-local-5
+  - 6: [e2e:teardown] deleted 41 user(s) owned by process 52036910986-local-6
+  - 7: [e2e:teardown] deleted 9 user(s) owned by process 52036910986-local-7
+  - 8: [e2e:teardown] deleted 7 user(s) owned by process 52036910986-local-8
+  - 9: [e2e:teardown] deleted 53 user(s) owned by process 52036910986-local-9
+  - 10: [e2e:teardown] deleted 15 user(s) owned by process 52036910986-local-10
+  - 11: [e2e:teardown] deleted 43 user(s) owned by process 52036910986-local-11
+  - 12: [e2e:teardown] deleted 83 user(s) owned by process 52036910986-local-12
+  - 13: [e2e:teardown] deleted 63 user(s) owned by process 52036910986-local-13
+  - 14: [e2e:teardown] deleted 9 user(s) owned by process 52036910986-local-14
+  - 15: [e2e:teardown] deleted 47 user(s) owned by process 52036910986-local-15
+  - 16: [e2e:teardown] deleted 59 user(s) owned by process 52036910986-local-16
+  - repeat: [e2e:teardown] deleted 2 user(s) owned by process 52036910986-local-repeat
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
 - patched 20260830091427 (10d1e2493220 -> ec49d56298cd): the service_role proof checks each table by oid
@@ -79,192 +79,7 @@ Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 lane seed: screening-gates.sql applied
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
 
-## Lane smoke
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane webkit
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 1
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 2
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 3
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 4
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
 ## Lane 5
-- Step failure:
-Step backend: outcome cancelled
-  ::add-mask::[masked]
-  ::add-mask::[masked]
-- No JSON results; smoke skipped
-
-## Lane 5
-## Migration/start failure
-Last migration line: Applying migration 20261223135121_996b2473-a007-481d-92f7-664952196044.sql...
-Cause:
-```text
-no ERROR/SQLSTATE line in the log
-```
-Server record (DEC-340): not captured (the apply did not begin)
-Statement:
-```text
-no statement echo in the log
-```
-Last 20 lines:
-```text
-Applying migration 20261221062100_3876c0e2-0737-4a4f-809a-cb5a55b1a7b6.sql...
-Applying migration 20261221234510_fb9ead33-c105-47df-834b-99dc3726d5b1.sql...
-Applying migration 20261221234520_ac3e313e-ac81-4e1e-b0e5-20b554ca62bb.sql...
-Applying migration 20261221234530_3afac905-aac4-4d87-b679-16272ac7f191.sql...
-Applying migration 20261221234540_9cad2290-cdce-453a-957a-9f8c73a7363a.sql...
-Applying migration 20261221234550_83c110d5-8337-458a-ba92-8cddc1e86977.sql...
-Applying migration 20261222150000_4b901512-1a5b-410e-8958-65d9b49b950c.sql...
-Applying migration 20261222150100_b742f8cc-c8a0-48c1-b129-0a63371499fd.sql...
-Applying migration 20261222150200_078759d5-b2db-4388-8307-ae75c4784f54.sql...
-Applying migration 20261222150300_25f6ddfc-7bac-42ca-85cf-4a9187265a56.sql...
-Applying migration 20261222150400_f2b5a340-3419-4073-a098-41bcd3743380.sql...
-Applying migration 20261222150500_815d953a-cc40-4fdc-b724-b8b570b6b211.sql...
-Applying migration 20261222150600_9e6d9d4e-06f6-4011-8159-5ac798b162bd.sql...
-Applying migration 20261222150700_1fc57625-f196-468d-b12b-5fffcbb610d2.sql...
-Applying migration 20261222150800_7cea8c0d-f1f7-41db-8631-f855bf24365e.sql...
-Applying migration 20261222150900_0443d16a-eeb0-4bba-b9ea-7da1da92c805.sql...
-Applying migration 20261222151000_634ae7cc-1110-4f41-8b02-e2053a12b5d4.sql...
-Applying migration 20261222205000_5b0c7f2e-9a41-4d8e-b3f6-2c1d8a7e4f90.sql...
-Applying migration 20261223050400_d81d8e25-abd6-4152-a22e-3ee275a9fa84.sql...
-Applying migration 20261223135121_996b2473-a007-481d-92f7-664952196044.sql...
-```
-
-## Lane 6
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 7
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 8
-- Step failure:
-Step load-backend-images: outcome cancelled
-  
-- No JSON results; smoke skipped
-
-## Lane 9
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 10
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 11
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 12
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 13
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 14
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 15
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane 16
-- Step failure:
-Step smoke: outcome cancelled
-  
-- No JSON results; smoke cancelled
-
-## Lane repeat
-- Step failure:
-Step backend: outcome cancelled
-  ::add-mask::[masked]
-  ::add-mask::[masked]
-- No JSON results; smoke skipped
-
-## Lane repeat
-## Migration/start failure
-Last migration line: Applying migration 20260913054138_b1a4891a-99cc-4c2b-a003-f992b41fec01.sql...
-Cause:
-```text
-no ERROR/SQLSTATE line in the log
-```
-Server record (DEC-340): not captured (the apply did not begin)
-Statement:
-```text
-no statement echo in the log
-```
-Last 20 lines:
-```text
-Applying migration 20260909035515_4a5ec49d-e5d2-4d0c-af95-6af4eaff26bb.sql...
-Applying migration 20260909035656_64151ae2-b02c-475f-ad9b-3102af54053e.sql...
-Applying migration 20260909045217_8ea76870-65d2-4cdc-bdc5-03b163bd62b5.sql...
-Applying migration 20260909054432_c9699f59-7f36-4fbc-a49c-2511eb4bc369.sql...
-Applying migration 20260909054514_45bd1869-d8bd-42a1-8807-ae67db2573c5.sql...
-Applying migration 20260909140408_c8656a8a-8a87-4218-9141-f8518195f117.sql...
-Applying migration 20260909142634_65d13ced-81bf-4878-b79c-6d330613df93.sql...
-Applying migration 20260910042749_afcb289a-e8f9-4c0d-ace7-31fa55cc243c.sql...
-Applying migration 20260910045047_1dce2042-10f1-4647-a09b-10c723a4beda.sql...
-Applying migration 20260910053535_40e4ab7d-9e88-48f7-8042-3ec0916413ac.sql...
-Applying migration 20260910064921_d0a7a0af-4449-48ce-9381-d885436eb956.sql...
-Applying migration 20260911100932_5c1e174e-1e59-45dc-9473-552e7072e7f1.sql...
-Applying migration 20260911193208_d42d6246-d70e-43af-a175-bd359b96f353.sql...
-Applying migration 20260911223202_ee224de0-47c7-47de-9a97-bdec0b70f360.sql...
-Applying migration 20260911223744_9d74f733-aae8-4b72-aba8-d7af77f74515.sql...
-Applying migration 20260911224612_17074bc4-ca5d-4318-b0b1-9cf163743e7f.sql...
-Applying migration 20260912002709_49399e15-5197-4741-a960-44e5eed52bbf.sql...
-Applying migration 20260912061005_2bfcc0e7-b33b-4333-aafa-c504188a4d67.sql...
-Applying migration 20260913053747_8909c981-0cff-401e-b835-58ef412f87b4.sql...
-Applying migration 20260913054138_b1a4891a-99cc-4c2b-a003-f992b41fec01.sql...
-```
+- my-listings-screening.spec.ts / MY LISTINGS — the seller's screening result, the appeal and the reasons page (stage 2, part C) / SSD-5 /why-refused for a visitor draws its title, the rules then the fixes, each answered code with its two lines and no severe code, at 360, 768 and 1280 in English and Amharic / mobile-360 — Error: SSD-5 en 360: e2e_rule_fjjr1k
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
