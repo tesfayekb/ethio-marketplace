@@ -269,7 +269,11 @@ NEAR line, `/admin/inbox_/reports 343.6 / 344 KiB`, grown +0.0 since the base.
 
 - `origin/dev` is at `b9ebf34df` (Lovable's #272 to #274). Both sides changed
   `docs/tracking/intentional-deletions.txt` (both append at its end), `en-admin.ts` and `am-admin.ts`.
-  I merged nothing. If GitHub then finds the pull request conflicting, the re-land is yours to rule.
+  After the push of this report GitHub answered `CONFLICTING` for the pull request, and the `CI`
+  workflow did not start on `522a9c62b` (`gh run list`: only the skipped Lovable guard; the CodeQL
+  analyses ran). No browser lane can run until this is resolved, so please rule the re-land (rule 00,
+  Git) with your answer. In a re-land these three files must take this branch's own lines onto
+  `dev`'s version: a whole-file copy would drop Lovable's lines and keys. I merged nothing.
 - This clone was already shallow at some `ci-evidence` commits (`.git/shallow`, 22 lines): the effect
   contract 11 (a) ends.
 - Scratch under `/tmp/ethio-scratch/cursor-stage3-x4/` is yours to remove.
