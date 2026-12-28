@@ -3,9 +3,9 @@
 Base: dev 7a2af4538 · Final commit: a9ce0cc · Brief: docs/governance/briefs/cursor-wider-market-core.md (sha256 f7c28a41550fa7800dc316fafe5c2e82664b0acce06cb6fb4b5928a8a845fa9b)
 Review: READY · 0 BLOCKER · 1 MAJOR · 4 MINOR · on a9ce0cc · tree b4b579ad26c9e032653a52c6bba227aafaddd1da
 
-The MAJOR: CMS-1 to CMS-5 and the owed whole run of `e2e/posting-routes-catalog.spec.ts` have not
-executed anywhere yet (section 12). The MINORs: departures 2 and 9, the sibling of section 6, and the
-first item of section 13.
+The MAJOR, as judged before the push: CMS-1 to CMS-5 and the owed whole run had not executed. Both
+were done after the push (sections 5 and 11). The MINORs: departures 2 and 9, the sibling of section
+6, and the first item of section 13.
 
 ## 1. Done / not done, by part and step
 
@@ -16,11 +16,11 @@ first item of section 13.
   lists done.
 - STEP 4 (the client types patch): done.
 - STEP 5 (the guard CF-SCOPE-1 and CF-SCOPE-2): done.
-- STEP 6 (tree and options routes with a market, TREE-5 to TREE-7, ATO-9, ATO-10, CMS-1 to CMS-5): written.
-  The unit tests pass; the browser tests have not run (section 12).
+- STEP 6 (tree and options routes with a market, TREE-5 to TREE-7, ATO-9, ATO-10, CMS-1 to CMS-5): done.
 - STEP 7 (gate, check-go, feature documents, self-review): done.
 - Not built, by ruling 1 item 5: the examples route, CEX-1 to CEX-4, CMS-6.
-- Owed run (`e2e/posting-routes-catalog.spec.ts`, both projects, retries 0): not done (section 12).
+- Owed run (`e2e/posting-routes-catalog.spec.ts` whole, both projects, retries 0): done on
+  ethio-staging after the sixth file was applied there.
 
 ## 2. Files changed
 
@@ -138,7 +138,15 @@ Doors (no screen passes a market; with none, each answers as before):
   credentials, the browser lanes or the promote token; the linux-only pinned binaries; the dependency
   installs; the SARIF upload. The last spec commit (a9ce0cc) landed while it ran; after it, prettier and
   eslint on the file, typecheck and the laws were run again.
-- E2E: no count line and no `[ssr-error]` count: no browser test ran.
+- Owed run, local, on ethio-staging
+  (`E2E_RETRIES=0 bun run e2e:local -- e2e/posting-routes-catalog.spec.ts`): `28 passed (2.9m)`,
+  transport retries 0. Only the last 60 lines of its output were kept, so its `[ssr-error]` lines were
+  not counted.
+- CI (run 52284200928): lane 7 `expected 188, skipped 10, unexpected 0, flaky 0`, with CMS-1 to CMS-5
+  passed on `mobile-360` and `desktop-1280`; the repeat lane `168 passed (4.9m)`, 14 of 14 tests of the
+  changed spec.
+- CI server errors (DEC-083, all lanes): `83 line(s), 32 message(s): 5 off the allowlist, 27
+  allowlisted`. None names the tree route, the options route or the schema door.
 - J-audit (the new CMS tests): scratch categories, questions, markets and places only; a leased seller;
   cleanup in `afterEach`, markets last; no `waitForTimeout`, `.first()` or `test.only`.
 - First download: `0 NEAR`; no ceiling moved.
@@ -181,7 +189,7 @@ None.
 | `20261229130200_685fc9da…` | `1a5bb7b55e8540f059f2e7d054f2e9fce888ce7a2f0bfc300e0c77076029eaae` | 20261229140200 | applied on staging |
 | `20261229130300_fb4ff0f1…` | `9fad1755511416b2c19d93af9f3f9c4660db092b814c466b46ef92258c979b7e` | 20261229140300 | applied on staging |
 | `20261229130400_8ab7ceaf…` | `0473bc57c633befdeb269fe666a7f00b070780c93bf8b5eb7d6808646f522c6f` | 20261229140400 | applied on staging |
-| `20261229130500_47cf155b…` | `3d2163e1dd12a8d98d3bd297af4491d0ba7b5d588ecf2e2d94704a06050779fe` | 20261229140500 | **to apply** |
+| `20261229130500_47cf155b…` | `3d2163e1dd12a8d98d3bd297af4491d0ba7b5d588ecf2e2d94704a06050779fe` | 20261229140500 | on staging (preflight of run 52284200928 passes) |
 
 ```
 apply 47cf155b → expect mark 20261229140500
@@ -207,8 +215,9 @@ apply 47cf155b → expect mark 20261229140500
    `INTO`, so an ad's own `attributes` column is not a table. `catalog_search` names none of the six
    tables and takes no allowlist line. The guard is a census file and its test file.
 7. CMS-4 and CMS-5 post into scratch markets, per the brief's EVERY MARKET rule.
-8. While editing the tree test, one attempt to pass a script to an interpreter on standard input was
-   refused by the shell hook (rule 50). Nothing ran; the edit was made with the editor.
+8. The shell hook refused two commands under rule 50: a script passed to an interpreter on standard
+   input (the edit was then made with the editor), and a command ending in a `git -C` fetch (the fetch
+   was not needed and was not retried; the log was searched with the search tool). Neither ran.
 9. Commit 59e67a0b9 is red (CF-NN-1, two non-null assertions in a new test); 32d649f37 fixes it. History
    is not rewritten.
 
@@ -228,13 +237,27 @@ Base (`7a2af4538`), as stop 1 read it:
 `dev` has since moved to `529c0a3` (SUCCESS, run 52264690621); it shares no file with this lane.
 Stop 1's lane run 52263325057 failed the staging preflight only (the apply pending).
 
-This pull request's run on the last code commit: to be completed.
+This pull request's run: 52284200928 on `26fd17d84` (the code of a9ce0cc and the report),
+**SUCCESS**, completed 2026-12-28T11:44:37Z. Every check passed; `Lovable branch guard (DEC-413)` and
+`Promote to main` were skipped. The lanes ran (no proven code tree existed), 0 flaky.
+
+```
+- Commit: `26fd17d84401e81215d83b8db39b6faa61e2fc74` (short `26fd17d`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-28T11:44:37Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52284200928
+```
+
+No red of class (e). Run 52284188580 was started on the old head `a21760e84` by marking the pull
+request ready, and was cancelled by the push that followed (class d). Nothing was re-run.
+
+Pull request 282 was merged into `dev` at 2026-12-28T11:45:30Z (`7d819786d`), before this report was
+completed. This completed report is on `cursor/wider-market-core` only.
 
 ## 12. Limits
 
-- No browser test of this task has run. The local run was refused by the preflight:
-  `STAGING BEHIND: apply 20261229130500_47cf155b-9afd-4bcf-a49e-3994081be646.sql to ethio-staging before E2E can pass`.
-  CI on the pull request is the first run of CMS-1 to CMS-5 and of the owed whole spec.
+- The completed report is not on `dev` (section 11).
+- Nothing was read from or checked on ethio-prod.
 - From the brief's LIMITS TO STATE: no screen passes a market and no scope is entered until lanes CWM2
   and LWM, so nothing a person sees changes at this task's merge; the price page's questions are asked in
   every market (a market chooses their answers, not whether they are asked); the category finder and the
@@ -257,6 +280,10 @@ This pull request's run on the last code commit: to be completed.
   `e2e/posting-routes-catalog.spec.ts` is cleaned when next changed. This task changed it and did not do
   that cleanup (existing code, outside the brief).
 - Stop 1's four findings are filed with the next database task (ruling 1 item 6); none changed here.
+- Run 52284200928, shard 13, one server error off the allowlist, from code this task does not change:
+  `/api/admin/attributes/import catalog_find_refresh: insert or update on table "find_refresh_queue"
+  violates foreign key constraint "find_refresh_queue_listing_id_fkey"`. Whether `dev` logged it before
+  was not established.
 
 ## 14. Records
 
@@ -274,3 +301,4 @@ my_recent_categories(text) | signed-in-reader | authenticated | - | - | - | - | 
 ```
 
 - limits — section 12's list from the brief's LIMITS TO STATE.
+- slip — two commands were refused by the shell hook under rule 50 (code on standard input; `git -C`); neither ran.
