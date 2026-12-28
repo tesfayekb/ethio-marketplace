@@ -4,13 +4,20 @@ import { SlidersHorizontal } from "lucide-react";
 import { useState } from "react";
 
 import { Section } from "@/components/layout/section";
-import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
+import {
+  DataTable,
+  DataTablePagination,
+  type DataTableColumn,
+} from "@/components/shell/data-table";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { noteFailure } from "@/components/shell/failure-reason";
 import { useOpenMarkets } from "@/components/shell/location-data";
 import { RowActions } from "@/components/shell/row-actions";
 import { TableActionButton, TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
+import { useKeptPage } from "@/components/shell/use-kept-page";
 import { ActionMessage } from "@/components/ui/action-message";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Progress } from "@/components/ui/progress";
@@ -37,6 +44,8 @@ import { LevelEditor } from "./level-editor";
 import { barMissing, progressOf } from "./writer-progress";
 
 const LINK = "inline-flex min-h-11 items-center text-primary underline";
+/** The columns that always show: the market and the level set for it. */
+const LOCKED = ["market", "level"];
 const rowId = (row: WriterLevel) => row.country ?? "every";
 
 /**
@@ -94,6 +103,9 @@ export function WriterLevels({ guard }: { guard: GuardFn }) {
   };
 
   const state = query.data;
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-writer");
+  const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage("inbox-writer");
+  const levels = state?.levels ?? [];
   const columns: DataTableColumn<WriterLevel>[] = [
     {
       key: "market",
@@ -176,13 +188,44 @@ export function WriterLevels({ guard }: { guard: GuardFn }) {
             <ActionMessage testid="inbox-writer-notice" tone="done" text={notice} />
             <DataTable<WriterLevel>
               caption={t("admin.inbox.drafts.levels.caption")}
-              columns={columns}
+              columns={visibleColumns(columns, hidden, LOCKED)}
               guide={{ prefix: "admin.inbox.drafts.levels", next: { section: "inboxDrafts" } }}
-              rows={[...state.levels]}
+              rows={[...levels]}
+              page={page}
+              pageSize={pageSize}
+              pagination={
+                <DataTablePagination
+                  testid="inbox-writer-pagination"
+                  offset={page * pageSize}
+                  pageSize={pageSize}
+                  total={levels.length}
+                  onPrevious={() => setPage((value) => Math.max(0, value - 1))}
+                  onNext={() => setPage((value) => value + 1)}
+                  onPage={setPage}
+                  pageSizeOptions={pageSizeOptions}
+                  onPageSize={setPageSize}
+                />
+              }
               rowKey={rowId}
               rowTestId={(row) => `inbox-writer-level-${rowId(row)}`}
               emptyState={null}
-              toolbar={<TableToolbar testid="inbox-writer-toolbar" />}
+              toolbar={
+                <TableToolbar
+                  testid="inbox-writer-toolbar"
+                  columns={
+                    <ColumnsButton
+                      testid="inbox-writer-columns"
+                      columns={columns.map((column) => ({
+                        key: column.key,
+                        label: String(column.header),
+                        locked: LOCKED.includes(column.key),
+                      }))}
+                      hidden={hidden}
+                      onToggle={toggleColumn}
+                    />
+                  }
+                />
+              }
               actionsWidth="w-32"
               rowActions={(row) =>
                 maySet ? (
@@ -207,6 +250,7 @@ export function WriterLevels({ guard }: { guard: GuardFn }) {
                             {
                               key: "remove",
                               label: t("admin.inbox.drafts.level.remove"),
+                              tone: "danger",
                               disabled: busy,
                               onSelect: () => void run(state, row.country, null),
                             },
@@ -226,7 +270,10 @@ export function WriterLevels({ guard }: { guard: GuardFn }) {
                 markets={markets.map((market) => market.code)}
                 busy={busy}
                 refusal={problem}
-                onCancel={() => setEditing(undefined)}
+                onCancel={() => {
+                  setProblem(null);
+                  setEditing(undefined);
+                }}
                 onSave={(country, level) => void run(state, country, level)}
               />
             )}

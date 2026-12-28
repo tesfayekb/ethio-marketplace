@@ -3708,8 +3708,10 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.inbox.drafts.practice.box": "ጥያቄዎች",
   "admin.inbox.drafts.practice.count": "ከ{max} ጥያቄዎች {count}",
   "admin.inbox.drafts.practice.language": "ቋንቋ",
+  "admin.inbox.drafts.practice.pickMarket": "ገበያ ይምረጡ",
   "admin.inbox.drafts.practice.go": "ጥያቄዎችን ይጨምሩ",
   "admin.inbox.drafts.practice.error.none": "ጥያቄ ይጻፉ።",
+  "admin.inbox.drafts.practice.error.market": "መጀመሪያ ገበያ ይምረጡ።",
   "admin.inbox.drafts.practice.error.tooMany": "በአንድ ጊዜ ቢበዛ {max} ጥያቄዎች ይጻፉ።",
   "admin.inbox.drafts.practice.error.tooLong": "መስመር {line} ከ{max} ፊደላት ይበልጣል።",
   "admin.inbox.drafts.practice.done.one":

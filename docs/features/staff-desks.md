@@ -297,7 +297,7 @@ a link the text made; a source is said by its kind alone.
 - Every read of these screens says its failure with Retry: the drafts' list, the progress and the
   levels (one read, said once), the suggestions, the notes, and the answers' keys and the topics
   the suggestions' acts need.
-- Tests: support-page.test.tsx (SUP-21 to SUP-23), drafts-page.test.tsx (DRF-0 to DRF-5),
+- Tests: support-page.test.tsx (SUP-21 to SUP-23), drafts-page.test.tsx (DRW-0 to DRW-5),
   answers-page.test.tsx (LXS-1 to LXS-3), inbox-search.test.ts (IBS-7, IBS-8).
 
 ## A person's side: Help, My requests, the paused account (lovable-lx2 part 2b; lovable-lx6)

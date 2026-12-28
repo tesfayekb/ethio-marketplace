@@ -248,7 +248,7 @@ describe("the staff desk's service: topics, closing days and places (lovable-lx6
     state.rpc.mockResolvedValueOnce({ data: { rows: [lacking], more: false }, error: null });
     await expect(fetchHolds(false, null)).rejects.toThrow();
   });
-  it("LXW-1 a request carries its drafted answer key by key, or none; the drafts' list asks a mark and a kind only when one is named and pages from the last row's instant and id; a mark sends Right without a note; a draft out of shape is malformed (lovable-lx7)", async () => {
+  it("LXV-1 a request carries its drafted answer key by key, or none; the drafts' list asks a mark and a kind only when one is named and pages from the last row's instant and id; a mark sends Right without a note; a draft out of shape is malformed (lovable-lx7)", async () => {
     expect(caseOf(caseDetail()).draft).toBeNull();
     expect(caseOf(caseDetail({ draft: null })).draft).toBeNull();
     expect(caseOf(caseDetail({ draft: caseDraft() })).draft).toEqual({
@@ -300,7 +300,7 @@ describe("the staff desk's service: topics, closing days and places (lovable-lx6
     expect(refusalCode(own)).toBe("permissionDenied");
   });
 
-  it("LXW-2 the levels and the progress are the door's own numbers; a level is set for every market or one, or a market's own taken away; practice questions answer how many were added (lovable-lx7)", async () => {
+  it("LXV-2 the levels and the progress are the door's own numbers; a level is set for every market or one, or a market's own taken away; practice questions answer how many were added (lovable-lx7)", async () => {
     state.rpc.mockResolvedValueOnce(
       ok(
         writerState({
@@ -352,7 +352,7 @@ describe("the staff desk's service: topics, closing days and places (lovable-lx6
     expect(await malformed(() => addPractice(questions))).toBe("malformed");
   });
 
-  it("LXW-3 the notes and the suggested answers are read key by key; a note is set and deleted by its key; a suggestion is closed as used with a key, or dropped without one, and its pages go from the last row's last day and id (lovable-lx7)", async () => {
+  it("LXV-3 the notes and the suggested answers are read key by key; a note is set and deleted by its key; a suggestion is closed as used with a key, or dropped without one, and its pages go from the last row's last day and id (lovable-lx7)", async () => {
     state.rpc.mockResolvedValueOnce(ok([noteRow({ countries: ["KE"], on: false })]));
     expect(await fetchNotes()).toEqual([
       { key: "note_scratch", text: "Scratch note", countries: ["KE"], on: false, setAt: AT },

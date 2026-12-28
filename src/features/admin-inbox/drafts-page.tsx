@@ -2,6 +2,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { Plus } from "lucide-react";
 import { useCallback, useState } from "react";
 
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
 import { TableActionButton, TableActions } from "@/components/shell/table-actions";
@@ -34,6 +36,9 @@ type Props = {
   search: DraftsSearch;
   onSearch: (next: DraftsSearch) => void;
 };
+
+/** The columns that always show: the question and its answer. */
+const LOCKED = ["question", "answer"];
 
 /** A draft a person can still mark. */
 const toCheck = (row: DraftRow) => row.state === "ready" && row.mark === null;
@@ -115,6 +120,7 @@ function DraftsList({ search, onSearch, guard }: Props & { guard: GuardFn }) {
   const { mayCall } = useMayCall();
   const mayMark = mayCall({ door: "admin_desk_draft_mark" });
   const mayOpenRequest = mayCall({ door: "admin_cases" });
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-drafts");
   const list = search.list ?? "check";
   const mark = list === "check" ? "none" : list === "checked" ? (search.mark ?? "right") : null;
   const trial = search.from === "practice" ? true : search.from === "real" ? false : null;
@@ -248,7 +254,7 @@ function DraftsList({ search, onSearch, guard }: Props & { guard: GuardFn }) {
   return (
     <DataTable<DraftRow>
       caption={t("admin.section.inboxDrafts.title")}
-      columns={columns}
+      columns={visibleColumns(columns, hidden, LOCKED)}
       guide={{ prefix: "admin.inbox.drafts", next: { section: "inbox" } }}
       serverPage={pages.serverPage}
       keyset={pages.keyset}
@@ -293,6 +299,18 @@ function DraftsList({ search, onSearch, guard }: Props & { guard: GuardFn }) {
             />
           }
           filters={<FiltersButton testid="inbox-drafts-filters" filters={filters} />}
+          columns={
+            <ColumnsButton
+              testid="inbox-drafts-columns"
+              columns={columns.map((column) => ({
+                key: column.key,
+                label: String(column.header),
+                locked: LOCKED.includes(column.key),
+              }))}
+              hidden={hidden}
+              onToggle={toggleColumn}
+            />
+          }
           chips={<FilterChips testid="inbox-drafts-chips" filters={filters} />}
         />
       }

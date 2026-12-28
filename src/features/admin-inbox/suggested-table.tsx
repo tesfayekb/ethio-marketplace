@@ -1,7 +1,10 @@
 import { useCallback, type ReactNode } from "react";
 
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import { DataTable, type DataTableColumn } from "@/components/shell/data-table";
 import { RowActions } from "@/components/shell/row-actions";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { CutText } from "@/components/ui/cut-text";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -15,6 +18,9 @@ import { PROPOSALS_KEY, fetchProposals, type Proposal } from "./inbox-service";
 import { ListScope } from "./list-scope";
 import { useSuggestionActs } from "./suggestion-acts";
 import { useInboxPages } from "./use-inbox-pages";
+
+/** The columns that always show: the question and the suggested answer. */
+const LOCKED = ["question", "answer"];
 
 /**
  * lovable-lx7 (item 3) — SUGGESTED, the third view of Help answers (`admin_desk_proposals`,
@@ -40,6 +46,7 @@ export function SuggestedTable({
 }) {
   const { t, language } = useI18n();
   const state = search.state ?? "open";
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-suggested");
   const read = useCallback((mark: string | null) => fetchProposals(state, mark), [state]);
   const list = useInboxPages([...PROPOSALS_KEY, state], read);
   const acts = useSuggestionActs(guard, markets);
@@ -103,9 +110,14 @@ export function SuggestedTable({
   return (
     <>
       {acts.above}
+      <TableActions
+        level="h2"
+        testid="inbox-suggested-header"
+        title={t("admin.inbox.suggested.view")}
+      />
       <DataTable<Proposal>
         caption={t("admin.inbox.suggested.view")}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{ prefix: "admin.inbox.suggested", next: { section: "inboxAnswers" } }}
         serverPage={list.serverPage}
         keyset={list.keyset}
@@ -125,6 +137,18 @@ export function SuggestedTable({
         toolbar={
           <TableToolbar
             testid="inbox-suggested-toolbar"
+            columns={
+              <ColumnsButton
+                testid="inbox-suggested-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
             scope={
               <div className="min-w-0 space-y-2">
                 {scope}

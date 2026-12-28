@@ -3948,8 +3948,10 @@ export const enAdmin = {
   "admin.inbox.drafts.practice.box": "Questions",
   "admin.inbox.drafts.practice.count": "{count} of {max} questions",
   "admin.inbox.drafts.practice.language": "Language",
+  "admin.inbox.drafts.practice.pickMarket": "Choose a market",
   "admin.inbox.drafts.practice.go": "Add questions",
   "admin.inbox.drafts.practice.error.none": "Write a question.",
+  "admin.inbox.drafts.practice.error.market": "Choose a market first.",
   "admin.inbox.drafts.practice.error.tooMany": "Write at most {max} questions at once.",
   "admin.inbox.drafts.practice.error.tooLong": "Line {line} is longer than {max} characters.",
   "admin.inbox.drafts.practice.done.one":

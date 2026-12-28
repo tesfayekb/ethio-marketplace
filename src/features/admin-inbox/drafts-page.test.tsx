@@ -157,7 +157,7 @@ afterEach(() => {
 });
 
 describe("Drafted answers (lovable-lx7 item 2)", () => {
-  it("DRF-0 the progress is the read's own numbers: the share is rounded down, the days are whole and at most the days needed, and the missing number is the first that is short", async () => {
+  it("DRW-0 the progress is the read's own numbers: the share is rounded down, the days are whole and at most the days needed, and the missing number is the first that is short", async () => {
     state.rpc.mockResolvedValueOnce({
       data: writerState({
         reviewed: 1000,
@@ -205,7 +205,7 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     });
   });
 
-  it("DRF-1 May it answer alone? says the four numbers from the read at zero, part way and met, with a bar named in words; a failed read is said once with Retry; a reader without the levels' door meets no part and no call uf:A51.1", async () => {
+  it("DRW-1 May it answer alone? says the four numbers from the read at zero, part way and met, with a bar named in words; a failed read is said once with Retry; a reader without the levels' door meets no part and no call uf:A51.1", async () => {
     draw();
     const part = await screen.findByTestId("inbox-writer");
     expect(
@@ -277,7 +277,7 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     expect(callsOf("admin_desk_writer")).toEqual([]);
   });
 
-  it("DRF-2 the levels: Every market first, the level set and what holds now; Change level sets a market's level through the second sign-in; the bar's refusal names the missing number; an unchanged level says so; Use every market's takes a market's own away; the AI features line has its link for a reader who may open it; a reader who may not set meets no act uf:A51.2", async () => {
+  it("DRW-2 the levels: Every market first, the level set and what holds now; Change level sets a market's level through the second sign-in; the bar's refusal names the missing number; an unchanged level says so; Use every market's takes a market's own away; the AI features line has its link for a reader who may open it; a reader who may not set meets no act uf:A51.2", async () => {
     doors["admin_desk_writer"] = () =>
       writerState({
         reviewed: 150,
@@ -405,6 +405,10 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
       await waitFor(() =>
         expect(screen.getByTestId("inbox-writer-problem")).toHaveTextContent(words),
       );
+      // Cancel takes the refusal with it: nothing of it stays on the page (INC-1773).
+      fireEvent.click(within(open).getByRole("button", { name: "Cancel" }));
+      await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+      expect(screen.queryByText(words)).toBeNull();
       cleanup();
     }
 
@@ -416,7 +420,7 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     expect(screen.queryByTestId("inbox-writer-change")).toBeNull();
   });
 
-  it("DRF-3 the list opens on To check; Checked always names one mark, Right at first; All asks every draft and says in words what one without a ready answer is; the filter Questions and the lists are kept in the address; the door's pages one at a time; each list's empty words; a failed read with Retry uf:A51.3", async () => {
+  it("DRW-3 the list opens on To check; Checked always names one mark, Right at first; All asks every draft and says in words what one without a ready answer is; the filter Questions and the lists are kept in the address; the door's pages one at a time; each list's empty words; a failed read with Retry uf:A51.3", async () => {
     draw();
     const first = await rowText();
     expect(first).toContain("Scratch question");
@@ -490,7 +494,12 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
         : { rows: [draftRow({ id: SECOND })], more: false };
     draw();
     await rowText();
-    fireEvent.click(screen.getAllByRole("button", { name: "Next" })[0] as HTMLElement);
+    // The levels' short table has its own footer, whose Next is closed.
+    fireEvent.click(
+      screen
+        .getAllByRole("button", { name: "Next" })
+        .find((button) => !button.hasAttribute("disabled")) as HTMLElement,
+    );
     await rowText(SECOND);
     expect(callsOf("admin_desk_drafts")).toEqual([
       { p_mark: "none" },
@@ -531,7 +540,7 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     expect(callsOf("admin_desk_drafts")).toEqual([]);
   });
 
-  it("DRF-4 a row opens in place with the whole question and answer, where its words came from, a Wrong mark's note and the link to its request (a practice question has none); after a mark the next row still to check opens by itself, and after the last one the first of the list read again uf:A51.4", async () => {
+  it("DRW-4 a row opens in place with the whole question and answer, where its words came from, a Wrong mark's note and the link to its request (a practice question has none); after a mark the next row still to check opens by itself, and after the last one the first of the list read again uf:A51.4", async () => {
     let marked: string[] = [];
     const all = [
       draftRow({ question: "Scratch first question\nits second line" }),
@@ -599,7 +608,7 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     expect(one(`inbox-draft-request-${THIRD}`)).toBeInTheDocument();
   });
 
-  it("DRF-5 Add practice questions: an empty box, too many lines and a line too long are said before any call, the long line by its number; the market starts empty and is needed; one line and many are sent with the one language and market, an empty line left out; a refusal stands in the box and the questions stay; then the sentence, and the page goes to All with Practice questions uf:A51.5", async () => {
+  it("DRW-5 Add practice questions: an empty box, too many lines and a line too long are said before any call, the long line by its number; the market starts empty and is needed; one line and many are sent with the one language and market, an empty line left out; a refusal stands in the box and the questions stay; then the sentence, and the page goes to All with Practice questions uf:A51.5", async () => {
     expect(practiceLines(" one \n\n two ")).toEqual({ questions: ["one", "two"], problem: null });
     expect(practiceLines("\n \n").problem).toEqual({ reason: "none", line: 0 });
     expect(practiceLines(`short\n\n${"x".repeat(1001)}`).problem).toEqual({
@@ -623,11 +632,13 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     expect(market).toHaveValue("");
     expect(within(dialog).getByTestId("inbox-practice-language")).toHaveValue("en");
     expect(screen.getByTestId("inbox-practice-count").textContent).toBe("0 of 100 questions");
-    // No market yet: nothing is sent.
-    expect(go).toBeDisabled();
-    fireEvent.change(market, { target: { value: "KE" } });
+    // No market yet: Add questions says what is missing, and nothing is sent.
+    expect(within(market).getByRole("option", { name: "Choose a market" })).toBeInTheDocument();
     fireEvent.click(go);
-    expect(await within(dialog).findByText("Write a question.")).toBeInTheDocument();
+    expect(await within(dialog).findByText("Choose a market first.")).toBeInTheDocument();
+    expect(within(dialog).getByText("Write a question.")).toBeInTheDocument();
+    fireEvent.change(market, { target: { value: "KE" } });
+    expect(within(dialog).queryByText("Choose a market first.")).toBeNull();
     type(box, "q\n".repeat(101));
     expect(screen.getByTestId("inbox-practice-count").textContent).toBe("101 of 100 questions");
     fireEvent.click(go);

@@ -29,8 +29,8 @@ import { practiceLines } from "./practice-lines";
  * lovable-lx7 (item 2c) — ADD PRACTICE QUESTIONS (`admin_desk_trials_add`, through the second
  * sign-in): one box, a question on each line, at most 1,000 characters each and 100 lines in one
  * call (the door's own limits), with the count under it; one language and one market for all of
- * them, the market chosen by the person (it starts empty). An empty line is left out; a line too
- * long is named by its number, before any call. No answer is sent to anybody. The door's refusal
+ * them, the market chosen by the person (none at first; Add questions without one says so). An empty
+ * line is left out; a line too long is named by its number, before any call. No answer is sent to anybody. The door's refusal
  * stands above the buttons and the typed questions stay.
  */
 export function PracticeAdd({
@@ -164,7 +164,9 @@ export function PracticeAdd({
               field="market"
               label={t("admin.inbox.drafts.col.market")}
               required
-              refusal={null}
+              refusal={tried && country === "" ? { field: "market", reason: "none" } : null}
+              family={{ words: { none: "admin.inbox.drafts.practice.error.market" } }}
+              refusalTestId="inbox-practice-market-refusal"
             >
               {(control) => (
                 <NativeSelect
@@ -175,7 +177,7 @@ export function PracticeAdd({
                   disabled={busy}
                   onChange={(event) => setCountry(event.target.value)}
                 >
-                  <option value="" />
+                  <option value="">{t("admin.inbox.drafts.practice.pickMarket")}</option>
                   {markets.map((market) => (
                     <option key={market.code} value={market.code}>
                       {formatCountryName(market.code, language)}
@@ -195,7 +197,7 @@ export function PracticeAdd({
             type="button"
             className="min-h-11"
             data-testid="inbox-practice-go"
-            disabled={busy || country === "" || spoken === ""}
+            disabled={busy || spoken === ""}
             onClick={() => void add()}
           >
             {t("admin.inbox.drafts.practice.go")}

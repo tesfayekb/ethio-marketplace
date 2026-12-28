@@ -1,6 +1,8 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 
+import { ColumnsButton } from "@/components/shell/columns-button";
+import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
   DataTable,
   DataTablePagination,
@@ -8,6 +10,7 @@ import {
 } from "@/components/shell/data-table";
 import { noteFailure } from "@/components/shell/failure-reason";
 import { RowActions } from "@/components/shell/row-actions";
+import { TableActions } from "@/components/shell/table-actions";
 import { TableToolbar } from "@/components/shell/table-toolbar";
 import { useKeptPage } from "@/components/shell/use-kept-page";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -25,6 +28,9 @@ import { NOTE_REFUSALS, inboxRefusal } from "./inbox-refusals";
 import { NOTES_KEY, deleteNote, fetchNotes, setNote, type DeskNote } from "./inbox-service";
 import { MarketNames } from "./market-names";
 import { NoteEditor, type NoteAsk } from "./note-editor";
+
+/** The columns that always show: the note and whether it is on. */
+const LOCKED = ["text", "on"];
 
 /**
  * lovable-lx7 (item 4) — NOTES, the fourth view of Help answers (`admin_desk_notes`,
@@ -59,6 +65,7 @@ export function NotesTable({
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const { page, setPage, pageSize, setPageSize, pageSizeOptions } = useKeptPage("inbox-notes");
+  const [hidden, toggleColumn] = useHiddenColumns("inbox-notes");
   const notes = query.data ?? [];
 
   /** Runs one write; a refusal stands in the open dialog, and a row that is gone reads the list again. */
@@ -127,13 +134,14 @@ export function NotesTable({
 
   return (
     <>
+      <TableActions level="h2" testid="inbox-notes-header" title={t("admin.inbox.notes.view")} />
       <p data-testid="inbox-notes-intro" className="text-sm text-muted-foreground">
         {t("admin.inbox.notes.intro")}
       </p>
       <ActionMessage testid="inbox-notes-notice" tone="done" text={notice} />
       <DataTable<DeskNote>
         caption={t("admin.inbox.notes.view")}
-        columns={columns}
+        columns={visibleColumns(columns, hidden, LOCKED)}
         guide={{ prefix: "admin.inbox.notes", next: { section: "inboxDrafts" } }}
         rows={notes}
         page={page}
@@ -164,7 +172,24 @@ export function NotesTable({
             {t("admin.inbox.notes.empty")}
           </p>
         }
-        toolbar={<TableToolbar testid="inbox-notes-toolbar" scope={scope} />}
+        toolbar={
+          <TableToolbar
+            testid="inbox-notes-toolbar"
+            scope={scope}
+            columns={
+              <ColumnsButton
+                testid="inbox-notes-columns"
+                columns={columns.map((column) => ({
+                  key: column.key,
+                  label: String(column.header),
+                  locked: LOCKED.includes(column.key),
+                }))}
+                hidden={hidden}
+                onToggle={toggleColumn}
+              />
+            }
+          />
+        }
         actionsWidth="w-44"
         // Each act is gated by its own door; a person with neither meets no menu.
         rowActions={(row) => (
@@ -220,7 +245,10 @@ export function NotesTable({
           markets={markets}
           busy={busy}
           refusal={problem}
-          onCancel={() => setAsk(null)}
+          onCancel={() => {
+            setProblem(null);
+            setAsk(null);
+          }}
           onSave={(input) =>
             void run(
               () => setNote(input),
@@ -243,7 +271,10 @@ export function NotesTable({
           action={t("admin.inbox.notes.delete")}
           busy={busy}
           refusal={problem}
-          onCancel={() => setRemoving(null)}
+          onCancel={() => {
+            setProblem(null);
+            setRemoving(null);
+          }}
           onConfirm={() =>
             void run(
               () => deleteNote(removing.key),

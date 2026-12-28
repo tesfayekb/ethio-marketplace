@@ -465,7 +465,10 @@ function ChannelsBody({
           languages={publicLanguages.map((row) => row.code)}
           busy={busy}
           refusal={problem}
-          onCancel={() => setAsk(null)}
+          onCancel={() => {
+            setProblem(null);
+            setAsk(null);
+          }}
           onSave={(next) => save(next, () => setAsk(null))}
         />
       )}

@@ -542,7 +542,10 @@ function AnswersBody({
           taken={answers.map((row) => row.key)}
           busy={busy}
           refusal={problem}
-          onCancel={() => setAsk(null)}
+          onCancel={() => {
+            setProblem(null);
+            setAsk(null);
+          }}
           onSave={save}
         />
       )}
@@ -554,7 +557,10 @@ function AnswersBody({
           markets={markets}
           busy={busy}
           refusal={problem}
-          onCancel={() => setPlacing(null)}
+          onCancel={() => {
+            setProblem(null);
+            setPlacing(null);
+          }}
           onSave={(input) =>
             void run(
               () => placeDeskAnswer(input),
@@ -568,7 +574,10 @@ function AnswersBody({
           question={removing.question}
           busy={busy}
           refusal={problem}
-          onCancel={() => setRemoving(null)}
+          onCancel={() => {
+            setProblem(null);
+            setRemoving(null);
+          }}
           onConfirm={() =>
             void run(
               () => deleteDeskAnswer(removing.key),

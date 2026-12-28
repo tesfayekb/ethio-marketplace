@@ -194,6 +194,12 @@ export function useSuggestionActs(guard: GuardFn, markets: readonly string[]) {
     setBusy(false);
   };
 
+  /** Cancel closes the piece and takes its refusal with it. */
+  const cancel = () => {
+    setProblem(null);
+    setOpen(null);
+  };
+
   const ask = (kind: "answer" | "note" | "drop", of: Proposal) => () => {
     setProblem(null);
     setNotice(null);
@@ -287,7 +293,7 @@ export function useSuggestionActs(guard: GuardFn, markets: readonly string[]) {
           taken={(answers.data ?? []).map((row) => row.key)}
           busy={busy}
           refusal={problem}
-          onCancel={() => setOpen(null)}
+          onCancel={cancel}
           onSave={(input) => saveAnswer(open.of, input)}
         />
       ) : open?.kind === "note" ? (
@@ -303,7 +309,7 @@ export function useSuggestionActs(guard: GuardFn, markets: readonly string[]) {
           markets={markets}
           busy={busy}
           refusal={problem}
-          onCancel={() => setOpen(null)}
+          onCancel={cancel}
           onSave={(input) => void make(open.of, "note", input.key, () => setNote(input))}
         />
       ) : open?.kind === "drop" ? (
@@ -320,7 +326,7 @@ export function useSuggestionActs(guard: GuardFn, markets: readonly string[]) {
           action={t("admin.inbox.suggested.drop")}
           busy={busy}
           refusal={problem}
-          onCancel={() => setOpen(null)}
+          onCancel={cancel}
           onConfirm={() => void drop(open.of)}
         />
       ) : open?.kind === "place" ? (
@@ -331,7 +337,7 @@ export function useSuggestionActs(guard: GuardFn, markets: readonly string[]) {
           markets={markets}
           busy={busy}
           refusal={problem}
-          onCancel={() => setOpen(null)}
+          onCancel={cancel}
           onSave={(input) => void place(input)}
         />
       ) : null}
