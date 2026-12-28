@@ -1430,7 +1430,7 @@ export const enMember = {
   "contact.suggest.title": "These may answer it",
   "contact.signIn.title": "Sign in to contact us",
   "contact.answerIn": "We answer you in My requests.",
-  "contact.cannotSignIn": "I cannot sign in",
+  "contact.cannotSignIn": "Can't sign in?",
   "contact.cannotSignIn.line": "Tell us what happens. We answer at the e-mail address you give.",
   "head.helpContact.title": "Contact us · ethio.com",
   "head.helpContact.description": "Contact ethio.com about a question or a problem.",

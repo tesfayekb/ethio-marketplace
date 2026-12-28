@@ -201,26 +201,33 @@ test.describe("breadcrumbs — the seller's and the account's pages (D198)", () 
     await expect(page).toHaveURL(/\/account$/, { timeout: 15000 });
   });
 
-  test("BR-4 Help: Home › Help on the person's requests, its New request, then Home › Help › New request, whose Help leads back (DEC-736)", async ({
+  test("BR-4 Help: Home › Help › My requests on the person's requests, whose New request opens Help (Home › Help); Contact us is Home › Help › Contact us, whose Help leads back (DEC-747)", async ({
     page,
   }) => {
     const seller = await scratchSeller();
     await signInViaSession(page, seller.email, seller.password);
     await gotoReady(page, "/account/requests");
     const trail = page.getByTestId("breadcrumbs");
-    await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.help"]);
+    const owner = trail.getByTestId("breadcrumb-owner");
+    await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.myRequests"]);
+    await expect(owner).toHaveText(en["nav.help"]);
 
     await page.getByTestId("new-request").click();
     await expect(page).toHaveURL(/\/help$/, { timeout: 15000 });
-    await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.newRequest"]);
-    await expect(page.getByTestId("contact-write")).toBeVisible();
-    const owner = trail.getByTestId("breadcrumb-owner");
+    await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.help"]);
+    await expect(owner).toHaveCount(0);
+    await expect(page.getByTestId("help-my-requests")).toBeVisible();
+
+    // Contact us stands after the answers and is its own step.
+    await page.getByTestId("contact-write-open").click();
+    await expect(page).toHaveURL(/\/help\/contact(\?|$)/, { timeout: 15000 });
+    await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.contact"]);
     await expect(owner).toHaveText(en["nav.help"]);
 
     // The Help segment leads back.
     await owner.click();
-    await expect(page).toHaveURL(/\/account\/requests$/, { timeout: 15000 });
-    await expect(page.getByTestId("new-request")).toBeVisible();
+    await expect(page).toHaveURL(/\/help$/, { timeout: 15000 });
+    await expect(page.getByTestId("contact-write-open")).toBeVisible();
   });
 
   test("BR-3 the admin's listing Edit: … › All listings › <title> › Edit", async ({ page }) => {

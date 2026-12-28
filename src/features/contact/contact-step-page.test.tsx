@@ -154,8 +154,7 @@ const message = () => screen.getByRole("textbox", { name: "Your message" });
 const address = () => screen.getByRole("textbox", { name: "Your e-mail address" });
 const send = () => fireEvent.click(screen.getByRole("button", { name: "Send" }));
 /** A visitor's way to the form. */
-const cannotSignIn = () =>
-  fireEvent.click(screen.getByRole("button", { name: "I cannot sign in" }));
+const cannotSignIn = () => fireEvent.click(screen.getByRole("button", { name: "Can't sign in?" }));
 /** Fills the boxes every road asks for. */
 function write(text = "Scratch message") {
   type(subject(), "Scratch subject");
@@ -372,7 +371,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     );
   });
 
-  it("HCS-8 signed out: no form at first; one card says Sign in to contact us and We answer you in My requests., with Sign in, the one Sign in link that returns here, and I cannot sign in uf:S30.4", async () => {
+  it("HCS-8 signed out: no form at first; one card says Sign in to contact us and We answer you in My requests., with Sign in, the one Sign in link that returns here, and Can't sign in? uf:S30.4", async () => {
     shell.user = null;
     draw({ topic: "posting" });
     const card = await screen.findByTestId("contact-sign-in-card");
@@ -381,7 +380,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     const signIn = within(card).getByRole("link", { name: "Sign in" });
     expect(signIn).toHaveAttribute("data-testid", "contact-sign-in");
     expect(signIn).toHaveAttribute("href", "/auth?return=here");
-    expect(within(card).getByRole("button", { name: "I cannot sign in" })).toBeEnabled();
+    expect(within(card).getByRole("button", { name: "Can't sign in?" })).toBeEnabled();
     expect(screen.queryByTestId("contact-form")).toBeNull();
     expect(screen.queryByTestId("message-composer")).toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
@@ -392,7 +391,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     expect(service.sendContact).not.toHaveBeenCalled();
   });
 
-  it("HCS-9 I cannot sign in opens the signed-out form in place, under its line, with the card's Sign in still above it; the suggestions stand there too uf:S30.5", async () => {
+  it("HCS-9 Can't sign in? opens the signed-out form in place, under its line, with the card's Sign in still above it; the suggestions stand there too uf:S30.5", async () => {
     shell.user = null;
     draw({ topic: "places", s: "report" });
     await screen.findByTestId("contact-sign-in-card");
@@ -405,7 +404,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     );
     expect(line.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("link", { name: "Sign in" })).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "I cannot sign in" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Can't sign in?" })).toBeNull();
     // A visitor's request names its topic and asks no kind and no place; no line about My requests.
     expect(screen.getByTestId("contact-topic")).toHaveTextContent("A missing place");
     expect(screen.queryByTestId("contact-about")).toBeNull();
@@ -490,7 +489,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     const english = await screen.findByTestId("contact-sign-in-card");
     expect(english).toHaveTextContent("Sign in to contact us");
     expect(english).toHaveTextContent("We answer you in My requests.");
-    expect(within(english).getByRole("button", { name: "I cannot sign in" })).toBeEnabled();
+    expect(within(english).getByRole("button", { name: "Can't sign in?" })).toBeEnabled();
   });
 
   it("HCS-13 on a phone and on a wide screen the step holds the same parts in the same order: Back to Help, the topic, the subject, the message, Send, the line under it uf:S30.2", async () => {
@@ -610,7 +609,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     expect(screen.queryByTestId("message-composer")).toBeNull();
   });
 
-  it("CTP-7 signed out, after I cannot sign in: the subject, the message and the address go to the contact route in the page's language, and `sent` says a link went to the address uf:S30.5", async () => {
+  it("CTP-7 signed out, after Can't sign in?: the subject, the message and the address go to the contact route in the page's language, and `sent` says a link went to the address uf:S30.5", async () => {
     shell.user = null;
     draw();
     await screen.findByTestId("contact-sign-in-card");

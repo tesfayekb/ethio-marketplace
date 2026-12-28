@@ -19,8 +19,8 @@ import { HelpSearchResults } from "./help-search-results";
 import { HelpTopics } from "./help-topics";
 import { useHelpAnswers } from "./use-help-answers";
 
-/** The page's Guide: the search, the topics, then Contact us; texts under `helpPage.guide.*`. */
-const GUIDE: BlockGuideSpec = { prefix: "helpPage", next: { to: "/" } };
+/** The page's Guide: the search, the topics, then Contact us; texts under `contact.guide.*`. */
+const GUIDE: BlockGuideSpec = { prefix: "contact", next: { to: "/" } };
 const GUIDE_PARTS: readonly GuidePart[] = [
   { key: "search" },
   { key: "topics" },

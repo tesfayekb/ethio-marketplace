@@ -17,8 +17,8 @@ import { ContactForm } from "./contact-form";
 import { ContactSuggestions } from "./contact-suggestions";
 import { useHelpAnswers } from "./use-help-answers";
 
-/** The page's Guide: the topic, the form, the answers that may fit; texts under `helpContact.guide.*`. */
-const GUIDE: BlockGuideSpec = { prefix: "helpContact", next: { to: "/help" } };
+/** The page's Guide: the topic, the form, the answers that may fit; texts under `contact.ask.guide.*`. */
+const GUIDE: BlockGuideSpec = { prefix: "contact.ask", next: { to: "/help" } };
 const GUIDE_PARTS: readonly GuidePart[] = [
   { key: "topic" },
   { key: "form" },
@@ -42,7 +42,7 @@ const BACK_LINK =
  * otherwise. Under Send: "We answer you in My requests.".
  *
  * SIGNED OUT: no form at first. One card says to sign in (the one Sign in link, so sign-in returns
- * to this address with its query) and that the answer comes in My requests; "I cannot sign in"
+ * to this address with its query) and that the answer comes in My requests; "Can't sign in?"
  * opens the signed-out form in place, answered at the e-mail address the person gives, with the
  * same suggestions.
  *
@@ -68,7 +68,7 @@ export function ContactStepPage({
   const page = useHelpAnswers();
   /** The answer opened last in "These may answer it". */
   const [opened, setOpened] = useState<string | null>(null);
-  /** "I cannot sign in" was pressed; open at once when the visitor's own words wait. */
+  /** "Can't sign in?" was pressed; open at once when the visitor's own words wait. */
   const [byMail, setByMail] = useState(() => hasDraft(null));
 
   const topics = page.data ?? [];

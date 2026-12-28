@@ -1347,7 +1347,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "contact.suggest.title": "እነዚህ መልስ ሊሆኑልዎ ይችላሉ",
   "contact.signIn.title": "እኛን ለማግኘት ይግቡ",
   "contact.answerIn": "በ«ጥያቄዎቼ» ውስጥ እንመልስልዎታለን።",
-  "contact.cannotSignIn": "መግባት አልቻልኩም",
+  "contact.cannotSignIn": "መግባት አልቻሉም?",
   "contact.cannotSignIn.line": "ምን እንደተፈጠረ ይንገሩን። በሚሰጡን የኢሜይል አድራሻ እንመልስልዎታለን።",
   "head.helpContact.title": "ያግኙን · ethio.com",
   "head.helpContact.description": "ስለ ጥያቄ ወይም ችግር ethio.comን ያግኙ።",
