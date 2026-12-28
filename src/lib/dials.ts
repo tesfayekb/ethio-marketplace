@@ -148,7 +148,7 @@ export const DIALS = {
       counts it under its own action and window (consume_catalog_find_rate, 1 hour). */
   catalogFind: {
     action: "catalog_find",
-    limit: { fallback: 120 },
+    limit: { fallback: 300 },
     windowSeconds: 3600,
     countedBy: "door",
   },
@@ -173,7 +173,18 @@ export const DIALS = {
   /** Stage 5 (C5B) — src/routes/api/search.ts: one search or one more page of it, hashed address. */
   searchAddress: {
     action: "search:address",
-    limit: { fallback: 240, env: "RATE_LIMIT_SEARCH_PER_HOUR" },
+    limit: { fallback: 600, env: "RATE_LIMIT_SEARCH_PER_HOUR" },
+    windowSeconds: 3600,
+  },
+  /**
+   * Stage 5 (C5W, INC-2010) — the matches read while a buyer types: src/routes/api/search.ts with
+   * `for=typing`, hashed address, and the category finder's own count under a key of its own
+   * (src/server/catalog-find.server.ts). Many buyers share one carrier's address, and typing never
+   * spends the search's own dial.
+   */
+  suggestAddress: {
+    action: "suggest:address",
+    limit: { fallback: 1200, env: "RATE_LIMIT_SUGGEST_PER_HOUR" },
     windowSeconds: 3600,
   },
   /** The staff file doors (src/server/imports/route.ts): budgetModes per family, user id. */

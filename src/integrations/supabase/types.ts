@@ -853,6 +853,7 @@ export type Database = {
           category_id: string
           kind: string
           lang: string
+          market: string | null
           option_value: string | null
           term: string
           term_norm: string
@@ -864,6 +865,7 @@ export type Database = {
           category_id: string
           kind: string
           lang: string
+          market?: string | null
           option_value?: string | null
           term: string
           term_norm: string
@@ -875,6 +877,7 @@ export type Database = {
           category_id?: string
           kind?: string
           lang?: string
+          market?: string | null
           option_value?: string | null
           term?: string
           term_norm?: string
@@ -937,12 +940,15 @@ export type Database = {
       }
       catalog_find_terms: {
         Row: {
+          term_key: string
           term_norm: string
         }
         Insert: {
+          term_key?: string
           term_norm: string
         }
         Update: {
+          term_key?: string
           term_norm?: string
         }
         Relationships: []
@@ -1285,6 +1291,73 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
+          },
+        ]
+      }
+      category_words: {
+        Row: {
+          category_id: string
+          created_at: string
+          fit: string
+          id: string
+          lang: string
+          market: string | null
+          note: string | null
+          source: string
+          updated_at: string
+          word: string
+          word_key: string
+          word_norm: string
+        }
+        Insert: {
+          category_id: string
+          created_at?: string
+          fit: string
+          id?: string
+          lang: string
+          market?: string | null
+          note?: string | null
+          source: string
+          updated_at?: string
+          word: string
+          word_key: string
+          word_norm: string
+        }
+        Update: {
+          category_id?: string
+          created_at?: string
+          fit?: string
+          id?: string
+          lang?: string
+          market?: string | null
+          note?: string | null
+          source?: string
+          updated_at?: string
+          word?: string
+          word_key?: string
+          word_norm?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "category_words_category_id_fkey"
+            columns: ["category_id"]
+            isOneToOne: false
+            referencedRelation: "categories"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "category_words_lang_fkey"
+            columns: ["lang"]
+            isOneToOne: false
+            referencedRelation: "languages"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "category_words_market_fkey"
+            columns: ["market"]
+            isOneToOne: false
+            referencedRelation: "countries"
+            referencedColumns: ["code"]
           },
         ]
       }
@@ -9658,6 +9731,20 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_category_word_clear: { Args: { p_id: string }; Returns: Json }
+      admin_category_words: {
+        Args: {
+          p_after?: Json
+          p_category?: string[]
+          p_size?: number
+          p_word?: string
+        }
+        Returns: Json
+      }
+      admin_category_words_set: {
+        Args: { p_apply: boolean; p_rows: Json }
+        Returns: Json
+      }
       admin_channel_objection_set: {
         Args: { p_on: boolean; p_person: string; p_reason: string }
         Returns: Json
@@ -11677,7 +11764,7 @@ export type Database = {
       cat_text: { Args: { p_text: string }; Returns: string }
       cat_ts: { Args: { p_text: string }; Returns: string }
       catalog_find: {
-        Args: { lang: string; lim?: number; q: string }
+        Args: { lang: string; lim?: number; p_market?: string; q: string }
         Returns: {
           icon: string
           leaf_id: string
@@ -11704,6 +11791,7 @@ export type Database = {
         Args: {
           lang: string
           lim: number
+          p_market?: string
           p_rate_key: string
           p_rate_limit?: number
           q: string
@@ -13519,6 +13607,8 @@ export type Database = {
       }
       screening_word_ok: { Args: { p_word: string }; Returns: boolean }
       screening_wordlist: { Args: { p_country: string }; Returns: Json }
+      search_category_of: { Args: { p_words: string }; Returns: string }
+      search_count: { Args: { p_tsq: string }; Returns: number }
       search_ids: {
         Args: {
           p_after: Json
@@ -13535,6 +13625,7 @@ export type Database = {
           tier_rank: number
         }[]
       }
+      search_key: { Args: { p: string }; Returns: string }
       search_norm: { Args: { p: string }; Returns: string }
       search_number: { Args: { p_key: string }; Returns: number }
       search_page: {

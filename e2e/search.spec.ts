@@ -124,7 +124,11 @@ test.describe("SEARCH ROUTE", () => {
   }
 
   /** The scene's address past its hourly searches: the next one from it is refused `rateLimited`. */
-  async function spendSearches(seed: Scene, test: string) {
+  async function spendSearches(
+    seed: Scene,
+    test: string,
+    action: "search:address" | "suggest:address" = "search:address",
+  ) {
     await inOneWindow(3600, 20_000, test);
     const hour = 3_600_000;
     const counter = await adminClient()
@@ -132,7 +136,7 @@ test.describe("SEARCH ROUTE", () => {
       .upsert(
         {
           key: addressKeyOf(seed.tag),
-          action: "search:address",
+          action,
           window_start: new Date(Math.floor(Date.now() / hour) * hour).toISOString(),
           // far past any configured limit; only this test's own address
           count: 1_000_000,
@@ -513,6 +517,71 @@ test.describe("SEARCH ROUTE", () => {
     expect(some.body).toMatchObject({ relaxed: true, usedQuery: known });
     const none = await ask(request, seed, "qqxvwz");
     expect([none.status, idsOf(none.body)]).toEqual([200, []]);
+  });
+
+  test("SRCH-7 an ad is found by its place's names beside its own word; an everyday word and a phrase of its category answer it, and once an ad of the category writes the word that ad alone does", async ({
+    request,
+  }) => {
+    const seed = await scene();
+    const [own, place, everyday, first, second] = ["zel", "plc", "wrk", "fix", "pip"].map(word) as [
+      string,
+      string,
+      string,
+      string,
+      string,
+    ];
+    const db = adminClient();
+    const named = await db
+      .from("locations")
+      .update({ aliases: [place] })
+      .eq("id", seed.place);
+    expect(named.error).toBeNull();
+    const id = await ad(seed, own);
+    expect(idsOf((await ask(request, seed, `${own} ${place}`)).body)).toEqual([id]);
+
+    const put = await db.from("category_words").insert([
+      { category_id: seed.leaf, lang: "en", word: everyday, fit: "main", source: "curator" },
+      {
+        category_id: seed.leaf,
+        lang: "en",
+        word: `${first} ${second}`,
+        fit: "main",
+        source: "curator",
+      },
+    ]);
+    expect(put.error).toBeNull();
+    const one = await ask(request, seed, `${everyday}s ${place}`);
+    expect(idsOf(one.body)).toEqual([id]);
+    expect(one.body).toMatchObject({
+      words: [{ kind: "category" }, { typed: place, kind: "exact" }],
+      corrected: null,
+      relaxed: false,
+    });
+    expect(idsOf((await ask(request, seed, `${first} ${second}`)).body)).toEqual([id]);
+
+    const says = await ad(seed, everyday);
+    const now = await ask(request, seed, everyday);
+    expect(idsOf(now.body)).toEqual([says]);
+    expect(now.body.words).toEqual([{ typed: everyday, kind: "exact" }]);
+  });
+
+  test("SRCH-8 the matches read while a buyer types spend a dial of their own: with it spent the search still answers, and the category finder answers a typed read", async ({
+    request,
+  }) => {
+    const seed = await scene();
+    const wanted = word("zel");
+    const id = await ad(seed, wanted);
+    await spendSearches(seed, "SRCH-8", "suggest:address");
+    expect((await ask(request, seed, wanted, { for: "typing" })).status).toBe(429);
+    const found = await ask(request, seed, wanted);
+    expect([found.status, idsOf(found.body)]).toEqual([200, [id]]);
+    // the category finder, asked while a person types and after, through its real counter (INC-2016)
+    for (const how of ["", "&for=typing"]) {
+      const finder = await request.get(`/api/catalog/find?q=${wanted}&lang=en${how}`, {
+        headers: { "x-e2e-catalog-find-key": `srch-8-${seed.leaf}` },
+      });
+      expect([finder.status(), (await finder.json()).ok], how).toEqual([200, true]);
+    }
   });
 
   test("SRH-1 a text written as a query, a statement or a pattern is read as plain words: no answer but an empty page, and a ninth word is not asked", async ({

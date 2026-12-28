@@ -429,3 +429,6 @@ my_saved_searches | authenticated | cursor-s5-d: door_context(reader); the calle
 saved_search_set | authenticated | cursor-s5-d: door_context(owner, saved_search); the name and the telling of one of the caller's own searches
 saved_search_opened | authenticated | cursor-s5-d: door_context(owner, saved_search); one of the caller's own searches, opened now
 saved_search_delete | authenticated | cursor-s5-d: door_context(owner, saved_search); deletes one of the caller's own searches
+admin_category_words | authenticated | cursor-s5-e: door_context(staff-reader, search:view); the everyday words of the categories, a page at a time; no personal data
+admin_category_words_set | authenticated | cursor-s5-e: door_context(staff, search:manage, staff_config); judges a file's rows and writes them, none while one is refused
+admin_category_word_clear | authenticated | cursor-s5-e: door_context(staff, search:manage, staff_config); takes one such word away

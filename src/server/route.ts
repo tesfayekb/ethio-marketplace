@@ -67,6 +67,12 @@ export type RateSpec = {
   /** afterParse (the default) or beforeParse — the denial-of-service choice. */
   when?: "afterParse" | "beforeParse";
   /**
+   * Stage 5 (C5W, INC-2010) — the requests this dial counts, by the parsed query: a route whose
+   * shortcut reads (the matches under a search box) must not spend its main reads' dial declares one
+   * entry for each. After the parse alone: before it there is no query.
+   */
+  only?: (query: Record<string, unknown>) => boolean;
+  /**
    * Foundations turn 3 — a spent dial answers the posting verdict at 200
    * (`{field, reason: reason ?? "rateLimited", detail: resetsAt}`) instead of
    * the 429 clientError.
@@ -379,7 +385,10 @@ export function defineRoute<B = unknown, P = unknown, Q = unknown>(
 
       // (6) the afterParse dials — the default.
       for (const entry of spec.rate ?? []) {
-        if ((entry.when ?? "afterParse") === "afterParse") {
+        if (
+          (entry.when ?? "afterParse") === "afterParse" &&
+          (entry.only === undefined || entry.only((query ?? {}) as Record<string, unknown>))
+        ) {
           const refused = await spend(entry);
           if (refused !== null) return refused;
         }

@@ -6,6 +6,7 @@ import { z } from "zod";
 
 import { TREE_SCAN_MS, typedProgram, walkFiles } from "../../scripts/conformance/kit";
 
+import { DIALS } from "@/lib/dials";
 import { uuid } from "@/lib/schemas/primitives";
 import type { RouteContext } from "@/server/route";
 
@@ -722,6 +723,36 @@ describe("defineRoute — the one boundary (B4)", () => {
     });
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ q: "hello" });
+  });
+
+  it("RT-40 a dial that names its requests counts those alone, after the parse", async () => {
+    const [main, typed] = [DIALS.searchAddress, DIALS.suggestAddress];
+    const route = makeRoute({
+      auth: "none",
+      body: undefined,
+      query: z.object({ for: z.string().optional() }),
+      rate: [
+        {
+          dial: main,
+          key: "address",
+          only: (query: Record<string, unknown>) => query["for"] === undefined,
+        },
+        {
+          dial: typed,
+          key: "address",
+          only: (query: Record<string, unknown>) => query["for"] === "typing",
+        },
+      ],
+      handler: async (ctx: RouteContext) => ok(ctx.query),
+    });
+    const spent = async (query: string) => {
+      state.rates = [];
+      await route({ request: new Request(`http://local/api/test${query}`), params: {} });
+      return state.rates.map((rate) => rate.action);
+    };
+    expect(await spent("")).toEqual([main.action]);
+    expect(await spent("?for=typing")).toEqual([typed.action]);
+    expect(await spent("?for=other")).toEqual([]);
   });
 
   it("a body issue and malformed JSON call the custom badShape without exposing messages", async () => {

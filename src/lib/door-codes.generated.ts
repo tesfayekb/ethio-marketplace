@@ -104,6 +104,9 @@ export type DoorCodeMap = {
     | "nothingChanged"
     | "unknownDial";
   readonly admin_cases: "badValue";
+  readonly admin_category_word_clear: "nothingChanged";
+  readonly admin_category_words: "badCursor" | "badShape" | "badValue";
+  readonly admin_category_words_set: "badValue";
   readonly admin_channel_objection_set:
     | "badValue"
     | "nothingChanged"

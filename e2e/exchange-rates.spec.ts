@@ -25,7 +25,7 @@ import {
 import { adminClient, grantScratchRole, leaseUser } from "./helpers/users";
 
 /**
- * Stage 5 (C5T, DEC-948) — THE EXCHANGE RATES AS PEOPLE MEET THEM. APW-1 and APW-2: the approximate
+ * Stage 5 (C5T, DEC-948) — THE EXCHANGE RATES AS PEOPLE MEET THEM. APW-1 to APW-3: the approximate
  * price on an ad's page (approx-price.tsx). FXB-1 and FXB-2: the rates table of Admin › Monetisation
  * with its two dialogs (rates-section.tsx). Each test's currency is a scratch one
  * (helpers/currencies.ts) used by an ad of its own; no real currency's rate is read as an
@@ -181,6 +181,31 @@ test.describe("EXCHANGE RATES", () => {
     await page.getByTestId("approx-price-failed-retry").click();
     await expect(page.getByTestId("approx-price-amount")).toContainText(market);
     await expect(failed).toHaveCount(0);
+  });
+
+  test("APW-3 an ad priced in the currency the rates are counted in draws its price in the viewing market's: the route itself answers that currency's rate, which this test never adds uf:S2.33", async ({
+    page,
+    baseURL,
+  }) => {
+    const seller = await scratchSeller({ served: true });
+    const market = await marketCurrency();
+    const table = await adminClient().rpc("fx_table");
+    const reference = (table.data as { reference?: string } | null)?.reference;
+    if (table.error || reference === undefined)
+      throw new Error(`[e2e:apw] no reference currency: ${table.error?.message}`);
+    expect(reference, "APW-3: the market's currency is not the reference").not.toBe(market);
+    const ad = await pricedAd(seller, 200, reference);
+    await chooseCity(page, seller, baseURL);
+    const served = await serveRates(page, market);
+    // this test stores no rate, and a database that holds none answers no day, which reads as too old
+    served.day = new Date().toISOString().slice(0, 10);
+    await gotoReady(page, ad.path);
+    await button(page).click();
+    const amount = page.getByTestId("approx-price-amount");
+    await expect(amount).toBeVisible();
+    const rates = served.body?.rates ?? {};
+    expect(rates[reference], "APW-3: the reference's rate in the route's answer").toBe(1);
+    await expect(amount).toContainText(moneyText(200 * (rates[market] ?? 0), market, "en"));
   });
 
   /* ------------------------------ the staff's table ------------------------------ */

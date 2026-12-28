@@ -87,11 +87,12 @@ describe("the find engine's readers (cursor-s5-a contract 11)", () => {
     expect(panel.headers.get("ETag")).toBe('"v1"');
     const unchanged = await filtersGet(request("/api/feed/filters", { "If-None-Match": '"v1"' }));
     expect(unchanged.status).toBe(304);
-    state.data = { day: "2026-12-22", rates: { ETB: 160 } };
+    // the currency the rates are counted in stands beside them, and the answer holds it at 1 (INC-2029)
+    state.data = { day: "2026-12-22", reference: "XTS", rates: { ETB: 160 } };
     const rates = await ratesGet(request("/api/rates"));
     expect(rates.status).toBe(200);
     expect(rates.headers.get("Cache-Control")).toBe("public, max-age=3600");
-    expect(await rates.json()).toEqual({ day: "2026-12-22", rates: { ETB: 160 } });
+    expect(await rates.json()).toEqual({ day: "2026-12-22", rates: { ETB: 160, XTS: 1 } });
     expect(state.calls.map(({ client, fn }) => `${client} ${fn}`)).toEqual([
       "anon find_filters",
       "anon find_filters",

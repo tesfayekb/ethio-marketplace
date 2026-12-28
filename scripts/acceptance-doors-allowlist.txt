@@ -20,6 +20,8 @@ admin_case_note(uuid,text,uuid) | staff | a note among staff: it tells nobody an
 admin_case_reply(uuid,text,uuid) | staff | a staff reply: the person is told by a notice, or a signed-out person's confirmed address is mailed by the minute job; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
 admin_case_state(uuid,text,text) | staff | the case waits on its person, or closes with a note; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
 admin_case_take(uuid) | staff | the caller becomes the case's owner; rejects callers lacking legal_requests / privacy_requests / support:work before its mutations
+admin_category_word_clear(uuid) | staff | Deletes one category_words row, audit_log; rejects callers lacking search:manage before its mutations
+admin_category_words_set(jsonb,boolean) | staff | Writes category_words rows, audit_log; rejects callers lacking search:manage before its mutations
 admin_channel_objection_set(uuid,boolean,text) | staff | a person's objection to their ads in our channels, set or taken back; rejects callers lacking privacy_requests:work before its mutations
 admin_commit_attribute_import(jsonb,jsonb,text,text) | staff | Writes attributes, attribute_import_revisions, category_attribute_links, entity_translations; rejects callers lacking categories:import before its mutations
 admin_commit_category_import(jsonb,text,text) | staff | Writes categories, category_import_revisions, entity_translations; rejects callers lacking categories:import before its mutations

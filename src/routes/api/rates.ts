@@ -11,7 +11,8 @@ import { defineRoute, type RouteContext } from "@/server/route";
  *   GET /api/rates → { day, rates }
  *
  * The applied exchange rates (`fx_table`), read with the anon client and held an hour: they change
- * once a day.
+ * once a day. The currency every rate is counted in is one of them here, at 1: the table keeps no
+ * row for it, and a reader that asks for its rate must find it (INC-2029).
  */
 
 const PATH = "/api/rates";
@@ -25,17 +26,18 @@ async function handler(ctx: RouteContext): Promise<Response> {
   if (took > 5000) log.warn("[slow-rpc]", "fx_table", took);
 
   if (error) return readFailure(PATH, "rates read", readFailed(error, status));
-  const table = data as { day?: unknown; rates?: unknown } | null;
+  const table = data as { day?: unknown; reference?: unknown; rates?: unknown } | null;
   if (
     table === null ||
     typeof table !== "object" ||
+    typeof table.reference !== "string" ||
     typeof table.rates !== "object" ||
     table.rates === null
   ) {
     return serverError(PATH, new Error("fx_table returned no table"));
   }
   return ok(
-    { day: table.day ?? null, rates: table.rates },
+    { day: table.day ?? null, rates: { ...table.rates, [table.reference]: 1 } },
     { cache: "public, max-age=3600", headers: { Vary: "Accept-Encoding" } },
   );
 }

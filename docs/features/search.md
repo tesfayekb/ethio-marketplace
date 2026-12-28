@@ -5,10 +5,18 @@ Lane C5B (Stage 5; DEC-945, DEC-918). The screens are lane L5B's.
 ## What it is
 
 - **The words of a search are one filter more** of the find engine (docs/features/feed-engine.md). `find_normalise` takes them as `q` and writes `{"k": "$words", "v": <query>, "n": <ads of the rarest word>}` into the description, so the list, the count, every sort, the ladder of places and any later reader of a description answer for words as they do for a price or a brand.
-- **One record an ad** — `listing_search` holds an ad's words in every language at once: the title and its checked translations (weight A), the names of its category, the parents and its answers in every public language with their other names (B), the description (C). Each word stands beside its light stem. Its one writer is `listing_search_refresh`, the third step of `listing_find_refresh`; an edited title, an edited answer and a translation refresh it in their own transaction, so an ad is found the moment it is posted or changed.
+- **One record an ad** — `listing_search` holds an ad's words in every language at once: the title and its checked translations (weight A), the names of its category, the parents and its answers in every public language with their other names (B), the description (C), and the names of its place and of the places above it, in every language and by their other names (D, no rank of its own), so "apartment bole" finds an apartment in Bole that does not write the word. Beside them stand marks no typed word can equal (they hold a hyphen, which the normaliser never leaves in a word): the categories the ad is shown in and its country. Each word stands beside its light stem. Its one writer is `listing_search_refresh`, the third step of `listing_find_refresh`; an edited title, an edited answer and a translation refresh it in their own transaction, so an ad is found the moment it is posted or changed.
 - **One word list** — `search_terms`, every word of the records with the ads that hold it and its Latin reading (job `search-terms`, every 30 minutes). A word the list lacks is asked of the records.
 - **The rules are rows, never code** — `search_folds` (letters read as one), `search_roman` (a letter's Latin reading), `search_affixes` (light beginnings and endings by script), `search_aliases` (two names of one thing), `search_settings` (the numbers). A new script or language is rows. A changed rule raises the version in `search_fold_map`; the catalogue finder is rebuilt at its next sweep (five minutes) and queues every ad whose words change.
 - **One normaliser** — `search_norm`: case, Latin accents, the marks written over a letter, letters of one sound, and everything that is no letter or digit read as a space. The category finder (`catalog_find_norm`) is a call of it.
+
+## The everyday words of a category (lane C5W)
+
+People ask for a dentist, a couch or a phone repair; the catalogue says Health Services, Furniture and Electronics Repair. `category_words` holds such words as rows: the category, the language, the word or phrase (four words at most), how well it fits (`main`: the category it means; `also`: one of the places it may mean), and a country when the word has that meaning in that country only. A row with no country holds in every market. The words come from a curator's file; none is in the code.
+
+- **The category finder** reads both kinds, for the category and every category below it, at its next sweep. A whole word outranks a word that only begins alike ("nurse" and Nursery Furniture), a phrase that is a word of a category outranks its words met one by one ("baby clothes"), a whole word of a category's own name outranks another category's answer, and a word of the country looked at outranks every country's ("bike" in Kenya); a word and its plural are one word (ላፕቶፕ finds ላፕቶፖች). `GET /api/catalog/find` takes `market`, the country looked at.
+- **A search** reads `main` words at once. When an ad of the category holds the typed word, the word is read as typed; when none does, the category's ads answer beside the ads that write it, after them in the order. Its entry in `words` says `kind: "category"`.
+- **Staff** (`search:view`, `search:manage`): `admin_category_words(category, word, after, size)` reads a page; `admin_category_words_set(rows, apply)` judges up to 500 rows of a file (`category_slug`, `language`, `word`, `fit`, `market`, `note`), answers `add`, `change`, `same`, `known` (of those added, the ones the category's own names or answers hold already) and each refused row's reason, and writes nothing while one row is refused; `admin_category_word_clear(id)` takes one away.
 
 ## In staff's hands (lane C5C)
 
@@ -27,7 +35,7 @@ Four blocks, each with its Guide, Columns and pages (`src/features/admin-search/
 
 ## How a typed word is read (`search_query`)
 
-1. As typed, with its stem and its other names.
+1. As typed, with its stem and its other names. A word or a phrase that is an everyday word of a category, when no ad of that category writes it, is answered by that category's ads too (`category`). When that category has no ad either, the word is read on by the rules below, as if no category named it.
 2. Else by its reading or its spelling: a word in Latin letters against the Latin readings of Ethiopic words (by consonants, so a vowel written another way does not matter), and any word against words spelled nearly the same. From `fuzzy_sure` on, the answer names what was used (`corrected`).
 3. Else as the beginning of a word (three characters or more).
 4. Else no ad holds it.
@@ -40,7 +48,7 @@ At most 80 characters and eight words. When no ad holds every word, `search_page
 
 ## The route
 
-`GET /api/search?q=&category=&place=&size=&after=` and the feed's find parameters; public, metered by address (`searchAddress`). The answer is the feed's page with `find`, and `words`, `corrected`, `usedQuery`, `relaxed`. `GET /api/feed/count` takes `q` too. The words of a search are never written to a log line.
+`GET /api/search?q=&category=&place=&size=&after=&for=typing` and the feed's find parameters; public, metered by address (`searchAddress`). A read with `for=typing`, the matches under the box, is counted by `suggestAddress` alone, and the category finder counts its own under a key apart (INC-2010), so typing never spends the search. The answer is the feed's page with `find`, and `words`, `corrected`, `usedQuery`, `relaxed`. `GET /api/feed/count` takes `q` too. The words of a search are never written to a log line.
 
 ## Its quality
 
@@ -48,4 +56,4 @@ At most 80 characters and eight words. When no ad holds every word, `search_page
 
 ## Tests
 
-SRQ-1 to SRQ-5 (the route), SQT-1 to SQT-5 (the judge), SRCH-1 to SRCH-6 and SDN-1 to SDN-3 (e2e/search.spec.ts), FRD-5 (the record's readers), and the proofs of the three migration files.
+SRQ-1 to SRQ-6 (the route), RT-40 (a dial that names its requests), CFR-6 (the finder's market and mark), SQT-1 to SQT-5 (the judge), SRCH-1 to SRCH-8, SRU-3 and SDN-1 to SDN-3 (e2e/search.spec.ts), FRD-5 (the record's readers), and the proofs of the three migration files.
