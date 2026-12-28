@@ -171,13 +171,12 @@ test.afterEach(async () => {
     const supabase = adminClient();
 
     // Seed the dependents the cascade must take with it.
-    // C2b: the exclusion's country is keyed to `markets`; ET is a market the migrations seed (a
+    // C2b: a scope's country is keyed to `markets`; ET is a market the migrations seed (a
     // real country, only named by a scratch row that the category's delete takes with it).
-    const excluded = await supabase.from("category_country_exclusions").insert({
-      category_id: id,
-      country_code: "ET",
-      created_by: "00000000-0000-0000-0000-000000000000",
-    });
+    const excluded = await supabase
+      .from("categories")
+      .update({ market_scope: { except: ["ET"] } })
+      .eq("id", id);
     expect(excluded.error, "CT-13 the exclusion seed").toBeNull();
     await supabase.from("entity_translations").insert({
       entity_type: "category",
@@ -216,11 +215,6 @@ test.afterEach(async () => {
     await expect.poll(async () => await readCategory(slug), { timeout: 20000 }).toBeNull();
     await expect(categoryRow(page, slug)).toHaveCount(0);
     expect((await readPointers(id)).length).toBe(0);
-    const { data: excl } = await supabase
-      .from("category_country_exclusions")
-      .select("country_code")
-      .eq("category_id", id);
-    expect(excl ?? []).toEqual([]);
     const { data: translations } = await supabase
       .from("entity_translations")
       .select("field")
@@ -762,7 +756,7 @@ test.afterEach(async () => {
       await expect(page.getByTestId("category-editor-image")).toBeVisible({ timeout: 20000 });
     });
 
-    // DB truth: the row, the chained exclusion, and the edge BETWEEN the
+    // DB truth: the row, the chained except list, and the edge BETWEEN the
     // two siblings it was placed before (a < new < b).
     const created = await readCategory(slug);
     expect(created?.price_enabled).toBe(false);
@@ -772,14 +766,15 @@ test.afterEach(async () => {
       .poll(
         async () => {
           const { data } = await supabase
-            .from("category_country_exclusions")
-            .select("country_code")
-            .eq("category_id", created!.id);
-          return (data ?? []).map((row) => row.country_code);
+            .from("categories")
+            .select("market_scope")
+            .eq("id", created!.id)
+            .single();
+          return data?.market_scope;
         },
         { timeout: 20000 },
       )
-      .toEqual(["ET"]);
+      .toEqual({ except: ["ET"] });
     const [orderA, orderNew, orderB] = [
       await orderOf(parentId, aId),
       await orderOf(parentId, created!.id),

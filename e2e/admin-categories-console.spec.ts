@@ -331,7 +331,9 @@ test.describe("C2 categories console", () => {
     await expect(line.getByText(en["admin.categories.badge.active"])).toHaveCount(0);
   });
 
-  test("CT-5 exclusions: saving a country set writes the exclusion rows", async ({ page }) => {
+  test("CT-5 exclusions: saving a country set writes the category's except list", async ({
+    page,
+  }) => {
     bandOnly(page, "any");
     const { secret } = await signInJobSuperAdmin(page);
     let slug = "";
@@ -352,15 +354,16 @@ test.describe("C2 categories console", () => {
       .poll(
         async () => {
           const { data, error } = await adminClient()
-            .from("category_country_exclusions")
-            .select("country_code")
-            .eq("category_id", id!);
-          if (error) throw new Error(`CT-5 the exclusions read failed: ${error.message}`);
-          return (data ?? []).map((row) => row.country_code);
+            .from("categories")
+            .select("market_scope")
+            .eq("id", id!)
+            .single();
+          if (error) throw new Error(`CT-5 the scope read failed: ${error.message}`);
+          return data.market_scope;
         },
         { timeout: 20000 },
       )
-      .toEqual(["ET"]);
+      .toEqual({ except: ["ET"] });
   });
 
   test("CT-6 retirement: a retired category leaves the active tree and keeps its listings home", async ({

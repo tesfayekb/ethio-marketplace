@@ -330,11 +330,6 @@ export async function destroyCategory(slug: string) {
     .delete()
     .or(`child_id.eq.${row.id},parent_id.eq.${row.id}`);
   fail("pointers", pointers.error);
-  const exclusions = await supabase
-    .from("category_country_exclusions")
-    .delete()
-    .eq("category_id", row.id);
-  fail("exclusions", exclusions.error);
   const translations = await supabase
     .from("entity_translations")
     .delete()

@@ -10,5 +10,4 @@ callee-code-missing admin_set_card_attributes(uuid,uuid[]) badValue | the door n
 callee-code-missing admin_set_category_images(uuid,text,text,text,text) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
 callee-code-missing admin_set_fact_attributes(uuid,uuid[]) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
 callee-code-missing admin_unlink_attribute(uuid) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
-callee-code-missing admin_update_attribute_link(uuid,boolean,boolean,text[],jsonb,jsonb,text[]) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
 callee-code-missing admin_update_category(uuid,text,text,integer,boolean,boolean,integer) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31

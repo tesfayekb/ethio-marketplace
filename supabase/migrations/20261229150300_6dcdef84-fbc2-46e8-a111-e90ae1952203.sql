@@ -214,9 +214,9 @@ BEGIN
       END IF;
       v_got := CASE WHEN (v_ans ->> 'ok')::boolean THEN 'ok' ELSE v_ans ->> 'message' END;
       IF v_got IS DISTINCT FROM v_case ->> 'want'
-         OR (SELECT public.catalog_scope_text(c.market_scope) FROM public.categories c WHERE c.id = v_c)
+         OR (SELECT public.catalog_scope_text(c.market_scope) FROM public.categories c WHERE c.id = v_c AND c.slug LIKE 'e2e-mig-%')
             IS DISTINCT FROM v_case ->> 'text'
-         OR (SELECT c.market_scope IS NULL FROM public.categories c WHERE c.id = v_c)
+         OR (SELECT c.market_scope IS NULL FROM public.categories c WHERE c.id = v_c AND c.slug LIKE 'e2e-mig-%')
             IS DISTINCT FROM (v_case ->> 'text' = '') THEN
         RAISE EXCEPTION 'wider-files file 4 proof (b): % answered %', v_case, v_ans;
       END IF;

@@ -24,10 +24,10 @@ catalog_find_index | none | derived index (the scheduled rebuild)
 catalog_find_marks | none | derived marks (catalog_find_refresh)
 catalog_find_sweep_runs | none | job heartbeat
 catalog_find_terms | none | derived index (the scheduled rebuild)
+catalogue_market_answers | none | the held answers of category_market_view and category_examples_view, written only by them
 categories | categories |
 category_attribute_links | categories | which attributes a category's form carries
 category_attributes | categories | the legacy links table (emptied by deletes only)
-category_country_exclusions | categories |
 category_import_revisions | categories | the category import's undo record
 category_tree_pointers | categories |
 category_words | search | the everyday words of a category, set by admin_category_words_set and admin_category_word_clear with search:manage

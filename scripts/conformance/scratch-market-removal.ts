@@ -42,7 +42,8 @@ export function keysOf(state: SchemaState, sources: Array<{ sql: string }>): Hol
     for (const column of key.columns)
       if (!replaced.has(`${key.table}.${column}`))
         rows.push({ table: key.table, column, target: key.target, onDelete: key.onDelete });
-  for (const key of built) rows.push(key);
+  // a key a DO block built on a table a later file drops holds nothing
+  for (const key of built) if (state.tables.has(key.table)) rows.push(key);
   return rows;
 }
 

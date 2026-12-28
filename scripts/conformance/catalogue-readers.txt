@@ -10,9 +10,9 @@
 # market
 catalog_find | market | the category finder offers categories to a person who is choosing
 category_example_question | market | the question whose answers are a category's examples
-category_examples_view | market | each offered category's line of examples
+category_examples_view_build | market | each offered category's line of examples
 category_in_market | market | the one rule for a category offered in a market
-category_market_view | market | the category tree's view of one market
+category_market_view_build | market | the category tree's view of one market
 effective_category_links_for | market | a category's questions as a market is asked them
 find_filters | market | the filter panel offers questions and answers
 get_attribute_options | market | a question's answers, offered on the posting form
@@ -87,7 +87,6 @@ admin_set_category_images | staff | console door: a category's pictures
 admin_set_category_scope_core | staff | console core: a category's scope
 admin_set_category_window_core | staff | console core: a category's window
 admin_set_country_exclusions | staff | console door: a category's except list
-admin_set_country_exclusions_core | staff | console core: a country's hidden categories
 admin_set_country_root_order | staff | console door: a country's order of roots
 admin_set_fact_attributes | staff | console door: the fact questions
 admin_set_primary_pointer | staff | console door: a category's home pointer
@@ -124,6 +123,7 @@ loc_import_plan | staff | location import: the plan
 merge_attributes_impl | staff | the merge of two questions
 
 # internal
+catalogue_answer_version | internal | the version of the held answers: row versions of the three tables, no list
 assert_parent_not_catchall | internal | trigger: no child under a catch-all
 cat_descendants | internal | helper: a category's descendants
 cat_pointer_default_home | internal | trigger: a pointer's home default

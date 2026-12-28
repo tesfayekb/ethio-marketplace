@@ -6,7 +6,7 @@ Model: canonical nodes + pointer tree (REQ-017). One canonical node may appear o
 
 Taxonomy of record: /docs/spec/category-era/c1-target-taxonomy.md (113 nodes = 14 roots + 85 leaves + 14 catch-alls), ratified 2026-09-02, produced from the live WordPress export (DEC-003 item, closed) diffed against the apex donor and current prod seed; full per-row fates in c1-dispositions.csv and c1-current-prod-dispositions.csv beside it. The tree is admin-dynamic; counts are advisory.
 
-Visibility: nodes carry is_active, optional visible_from/visible_until window, and per-country exclusion rows; browse paths require full-path visibility; posting is server-gated on visibility; listing detail pages are never gated. Catch-alls ("Other <Root>", is_catchall) sort last, hide from browse while empty, and always show to posters.
+Visibility: nodes carry is_active, optional visible_from/visible_until window, and a per-market scope; browse paths require full-path visibility; posting is server-gated on visibility; listing detail pages are never gated. Catch-alls ("Other <Root>", is_catchall) sort last, hide from browse while empty, and always show to posters.
 
 Names: entity_translations is the sole runtime source for category names (D3); name_am columns retire at era gate. Transaction type (sale/rent/lease/hire) is the offer_type attribute, never a category (L1). Brand/make is an attribute, never an entity.
 
@@ -26,7 +26,7 @@ Images: every node carries thumbnail / card 512 / large 1200×630; the card imag
   create-side icon is still suggested silently and only names itself behind Change.
 - **Edit** — `admin_update_category` (name, icon, display order, listing expiry, accepts-listings, price field).
 - **Visibility window** — `admin_set_category_window`; an empty date removes that bound. Times are UTC.
-- **Country exclusions** — `admin_set_country_exclusions`. The table stays client-unreadable; C2b instead returns `excluded_country_codes` on the roster RPC, so the dialog PRE-TICKS the current set and still submits a full replacement.
+- **Country exclusions** — `admin_set_country_exclusions` writes the category's `except` list and refuses a category whose scope is an `only` list. The roster RPC returns `excluded_country_codes`, so the dialog PRE-TICKS the current set and still submits a full replacement.
 - **Restructure** — `admin_reorder_categories` (move up/down within siblings) and the **Browse paths** dialog: `admin_list_category_pointers` lists every pointer whose child is this category (parent name/slug, pointer id, order) and `admin_add_category_pointer` / `admin_move_category_pointer` / `admin_remove_category_pointer` write through step-up.
 - **Retire** — `admin_retire_category` with a required reassignment target; catch-alls and already-retired nodes are refused.
 
@@ -78,8 +78,8 @@ The category filter is a subtree picker: every category in depth-first roster or
 - **Delete.** `admin_delete_category(p_id, p_confirm_slug)` is the console's one
   destructive verb: `categories:restructure` + step-up, refused unless the row
   is retired, the typed slug matches exactly, and no listing references it (the
-  refusal carries the count). It removes pointers (both directions), country
-  exclusions, attributes and entity translations before the row, and audits the
+  refusal carries the count). It removes pointers (both directions),
+  attributes and entity translations before the row, and audits the
   full old row. The console shows it on retired rows only, behind a typed-slug
   dialog (CT-13).
 - **Cards until xl.** The roster runs at `cardUntil="xl"`: below a wide desktop
@@ -617,7 +617,7 @@ In run 38261739605 (turn C12) AT-6 failed on both attempts, and AT-59, CT-41, CI
 
 ## The catalogue by market (cursor wider-market core)
 
-A category, a question, a category's link to a question and one option each carry one scope (`market_scope` on the three tables, the cell `markets` on an option): `{"only": […], "also": […]}` or `{"except": […]}`; no scope is every market. `catalog_scope_ok` is its one shape and `catalog_scope_rank(scope, market)` its one resolver: nothing for a market it leaves out, 0 for the market's own, 1 for "also listed". The write trigger `catalog_scope_write` refuses (`badValue`) a bad shape, a code no market row holds, and a scope on a price-page question or its link. While a category's column is empty, its `category_country_exclusions` rows read as `except` (`category_scope`). A category is offered in a market when its own scope ranks and it is a root or a chain of parents in the market reaches a root (`category_in_market`).
+A category, a question, a category's link to a question and one option each carry one scope (`market_scope` on the three tables, the cell `markets` on an option): `{"only": […], "also": […]}` or `{"except": […]}`; no scope is every market. `catalog_scope_ok` is its one shape and `catalog_scope_rank(scope, market)` its one resolver: nothing for a market it leaves out, 0 for the market's own, 1 for "also listed". The write trigger `catalog_scope_write` refuses (`badValue`) a bad shape, a code no market row holds, and a scope on a price-page question or its link. A category's scope is its column alone (`category_scope`); the staff door `admin_set_category_markets` sets it from the one text form (`only=…&also=…` or `except=…`), and the category file carries it in its `markets` column. The older door `admin_set_country_exclusions` writes an `except` list. A category is offered in a market when its own scope ranks and it is a root or a chain of parents in the market reaches a root (`category_in_market`).
 
 The tree route (`/api/categories/tree?market=`) asks `category_market_view` (hidden ids, also-listed ids, the market's root order) and serves that market's list: hidden categories and every pointer naming one are left out; the root order comes first and an "also" category after the market's own under the same parent. `buildTree` places a surfaced child after every child at home under that host, so an "also" child at home still comes before a surfaced one. With no market the body is every market's.
 

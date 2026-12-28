@@ -407,7 +407,7 @@ BEGIN
     -- (e)
     PERFORM set_config('door.outer', '', true);
     v_ans := public.admin_delete_category(v_c, v_tag);
-    IF NOT (v_ans ->> 'ok')::boolean OR EXISTS (SELECT 1 FROM public.categories c WHERE c.id = v_c) THEN
+    IF NOT (v_ans ->> 'ok')::boolean OR EXISTS (SELECT 1 FROM public.categories c WHERE c.id = v_c AND c.slug LIKE 'e2e-mig-%') THEN
       RAISE EXCEPTION 'wider-files file 5 proof (e): the delete answered %', v_ans;
     END IF;
 

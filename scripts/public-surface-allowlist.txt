@@ -434,4 +434,4 @@ admin_category_words | authenticated | cursor-s5-e: door_context(staff-reader, s
 admin_category_words_set | authenticated | cursor-s5-e: door_context(staff, search:manage, staff_config); judges a file's rows and writes them, none while one is refused
 admin_category_word_clear | authenticated | cursor-s5-e: door_context(staff, search:manage, staff_config); takes one such word away
 category_market_view | anon,authenticated | class: bounded 1; cursor-wider-market-core: public read of the category tree's market view (hidden, also and root order ids of one market); catalogue data, no personal data
-category_examples_view | anon,authenticated | RETIRED (INC-1962, cursor-wider-market-core ruling 1): browser EXECUTE revoked until its answer is held; the line stays because the migration guard still reads file 4's grant
+category_examples_view | anon,authenticated | class: bounded 1; cursor-wider-market-files: public read of one market's example labels, answered from a held copy (INC-1962); catalogue data, no personal data

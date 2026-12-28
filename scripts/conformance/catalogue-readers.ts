@@ -18,7 +18,7 @@ import { codeOf, visitTs, walkFiles } from "./kit";
 
 /** The catalogue's six tables. */
 export const CATALOGUE_TABLES =
-  /categories|category_tree_pointers|category_attribute_links|attributes|category_country_exclusions|country_root_order/;
+  /categories|category_tree_pointers|category_attribute_links|attributes|country_root_order/;
 
 export const CLASSES = ["market", "ad", "staff", "internal"] as const;
 export type ReaderClass = (typeof CLASSES)[number];
@@ -33,7 +33,13 @@ const UNDO_DOORS = ["admin_undo_attribute_import", "admin_undo_category_import"]
  * In them the column may be assigned, named in an insert's column list and held
  * whole in a revision; a comparison of it still fails.
  */
-const WRITERS = ["admin_set_category_scope_core"];
+const WRITERS = [
+  "admin_set_category_scope_core",
+  "admin_commit_attribute_import",
+  "admin_undo_attribute_import",
+  "admin_upsert_attribute",
+  "admin_update_attribute_link",
+];
 /** The client types are generated from the database: they name every column. */
 export const GENERATED_TYPES = "src/integrations/supabase/types.ts";
 
@@ -123,6 +129,9 @@ const WRITER_WRITES = [
   /\bELSE\s+(?:[\w.]+\.)?market_scope(?=\s+END\b)/g,
 ];
 
+// A computed insertion carries its text as one-line literals joined by chr(10).
+const CARRIED = /'\s*\|\|\s*chr\(10\)\s*\|\|\s*'/g;
+
 /**
  * CF-SCOPE-2 over the functions: `fn: cell` for each read that goes round the
  * resolver. An option's `markets` cell is judged in the functions that name the
@@ -133,7 +142,7 @@ export function bareScopeReads(texts: ReadonlyMap<string, string>): string[] {
   for (const [fn, text] of texts) {
     if (OWN_READERS.includes(fn)) continue;
     const undo = UNDO_DOORS.includes(fn);
-    let rest = text.replace(HANDED_OVER, " ");
+    let rest = text.replace(CARRIED, "\n").replace(HANDED_OVER, " ");
     if (undo) for (const write of UNDO_WRITES) rest = rest.replace(write, " ");
     if (WRITERS.includes(fn)) for (const write of WRITER_WRITES) rest = rest.replace(write, " ");
     if (COLUMN.test(rest) || (!undo && COLUMN_KEY.test(rest))) found.push(`${fn}: market_scope`);
