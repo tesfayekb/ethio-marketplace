@@ -104,6 +104,7 @@ describe("Account's standing card (LX1 part 3)", () => {
         "No restrictions on your account.",
       );
       expect(screen.queryByTestId("account-standing-strikes")).toBeNull();
+      expect(screen.queryByTestId("account-standing-help")).toBeNull();
     });
 
   it("STND-2 each strike's row says its track, its policy's name or the general line for a code with no name, and its date; never the raw code uf:S11.10", async () => {
@@ -131,6 +132,9 @@ describe("Account's standing card (LX1 part 3)", () => {
     const limit = await screen.findByTestId("account-standing-limit");
     expect(limit).toHaveAttribute("data-track", "messaging");
     expect(limit).toHaveTextContent(`You can't send messages until ${day}.`);
+    const help = screen.getByTestId("account-standing-help");
+    expect(help).toHaveTextContent("Why an account is limited, and what to do");
+    expect(help.getAttribute("href")).toMatch(/^\/help/);
     expect(screen.queryByTestId("account-standing-frozen")).toBeNull();
     first.unmount();
 

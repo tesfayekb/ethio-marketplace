@@ -4,6 +4,7 @@ import { Suspense, useState } from "react";
 
 import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { HelpLink } from "@/components/shell/help-link";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { STANDING_KEY } from "@/features/messages/message-keys";
@@ -106,6 +107,11 @@ export function StandingCard() {
                 {tv(LIMIT_WORDS[track], offered({ date: formatDate("day", ends, language) }))}
               </p>
             ))}
+            {frozen || limits.length > 0 ? (
+              <HelpLink place="limited" testid="account-standing-help" className="px-0">
+                {t("help.place.limited")}
+              </HelpLink>
+            ) : null}
             {data.list.length === 0 ? null : (
               <ul data-testid="account-standing-strikes" className="flex min-w-0 flex-col gap-3">
                 {data.list.map((strike) => {

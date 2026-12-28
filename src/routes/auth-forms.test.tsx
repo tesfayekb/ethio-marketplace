@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ComponentType, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { HELP_PLACES } from "@/lib/help-places";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
@@ -28,8 +29,17 @@ vi.mock("@tanstack/react-router", () => ({
     useSearch: () => search.value,
   }),
   useNavigate: () => vi.fn(),
-  Link: ({ children, to, ...rest }: { children: ReactNode; to?: string }) => (
-    <a href={to} {...rest}>
+  Link: ({
+    children,
+    to,
+    search: asked,
+    ...rest
+  }: {
+    children: ReactNode;
+    to?: string;
+    search?: { question?: string };
+  }) => (
+    <a href={asked?.question === undefined ? to : `${to}?question=${asked.question}`} {...rest}>
       {children}
     </a>
   ),
@@ -260,7 +270,7 @@ describe("L11 — the auth forms on the one Field and gate", () => {
     );
   });
 
-  it("ATH-1 the sign-in, create-account and forgot-password views each end with one line, Trouble signing in?, and the link Help, which opens Help (lovable-lx8) uf:S15.20", () => {
+  it("ATH-1 the sign-in, create-account and forgot-password views each end with one line, Trouble signing in?, and the link Help, which opens the answer for a person who cannot sign in; the check-your-e-mail page asks after the mail and opens that answer (lovable-lx8, lovable-lx9) uf:S15.20", () => {
     for (const view of [undefined, "sign-up", "forgot"]) {
       search.value = view === undefined ? {} : { view };
       const drawn = draw(componentOf(AuthRoute));
@@ -268,17 +278,21 @@ describe("L11 — the auth forms on the one Field and gate", () => {
       expect(lines, String(view)).toHaveLength(1);
       expect(lines[0]).toHaveTextContent("auth.trouble");
       const help = screen.getByRole("link", { name: "nav.help" });
-      expect(help).toHaveAttribute("href", "/help");
+      expect(help).toHaveAttribute("href", `/help?question=${HELP_PLACES.signIn}`);
       // The line is the screen's last.
       const main = lines[0]?.closest("main") ?? document.body;
       const all = [...main.querySelectorAll("button, a, input, p")];
       expect(all[all.length - 1]).toBe(help.closest("p")?.querySelector("a"));
       drawn.unmount();
     }
-    // The page that says a link was sent asks for nothing: it has no such line.
+    // The page that says a link was sent: its own line, and the answer about a mail not arrived.
     search.value = { view: "check-email" };
     draw(componentOf(AuthRoute));
-    expect(screen.queryByTestId("auth-trouble")).toBeNull();
+    expect(screen.getByTestId("auth-trouble")).toHaveTextContent("auth.mailTrouble");
+    expect(screen.getByRole("link", { name: "nav.help" })).toHaveAttribute(
+      "href",
+      `/help?question=${HELP_PLACES.mail}`,
+    );
   });
 
   it("ATH-2 the reset page ends with the same line under its form uf:S17.11", async () => {
@@ -286,7 +300,10 @@ describe("L11 — the auth forms on the one Field and gate", () => {
     await waitFor(() => expect(screen.queryByText("auth.checking")).toBeNull());
     expect(byId("reset-password")).toBeInTheDocument();
     expect(screen.getAllByTestId("auth-trouble")).toHaveLength(1);
-    expect(screen.getByRole("link", { name: "nav.help" })).toHaveAttribute("href", "/help");
+    expect(screen.getByRole("link", { name: "nav.help" })).toHaveAttribute(
+      "href",
+      `/help?question=${HELP_PLACES.signIn}`,
+    );
     form.unmount();
   });
 });

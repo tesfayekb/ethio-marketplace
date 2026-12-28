@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { HelpLink } from "@/components/shell/help-link";
 import { LoadingState } from "@/components/ui/loading-state";
 import { isEditBox } from "@/features/posting/edit-box-search";
 import { GENERAL_REASON, sellerWords } from "@/features/screening/seller-words";
@@ -82,6 +83,11 @@ export function ResultPanel({ listingId }: { listingId: string }) {
       >
         {t("myListings.result.whyRefused")}
       </Link>
+      {result.decision === "refuse" ? (
+        <HelpLink place="adRefused" testid="my-listing-result-help" className="px-0">
+          {t("help.place.adRefused")}
+        </HelpLink>
+      ) : null}
       {result.decision === "refuse" ? <AppealBox listingId={listingId} result={result} /> : null}
     </div>
   );

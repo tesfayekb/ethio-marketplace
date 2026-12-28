@@ -79,6 +79,7 @@ export const enBase = {
     "Something went wrong on our end. You can try refreshing or head back home.",
   "auth.signIn": "Sign in",
   "auth.trouble": "Trouble signing in?",
+  "auth.mailTrouble": "The e-mail did not arrive?",
   "auth.deactivated":
     "Your account is deactivated and you have been signed out. Contact us if you think this is a mistake.",
   "auth.createAccount": "Create account",

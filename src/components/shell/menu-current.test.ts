@@ -68,14 +68,6 @@ describe("among one menu's rows the longest matching path is the current one (IN
     expect(of("/settings", "security")).toEqual([{ path: "/settings", hash: "security" }]);
     expect(of("/account/saved")).toEqual([{ path: "/account" }]);
   });
-  it("MCU-5 a row that owns a page at its own address is the current one there, never the row above it (INC-1756)", () => {
-    const rows = [{ path: "/account" }, { path: "/help", owns: "/account/requests" }];
-    const of = (pathname: string) =>
-      rows.filter((row) => isCurrentAmong(row, rows, at(pathname))).map((row) => row.path);
-    expect(of("/account/requests")).toEqual(["/help"]);
-    expect(of("/help")).toEqual(["/help"]);
-    expect(of("/account")).toEqual(["/account"]);
-  });
   it("MCU-4 two rows of one path and no anchor both answer yes: the fault is the list's, and the census names it", () => {
     const twice = [{ path: "/my-listings" }, { path: "/my-listings" }];
     expect(twice.filter((row) => isCurrentAmong(row, twice, at("/my-listings")))).toHaveLength(2);
@@ -151,13 +143,13 @@ describe("panelOf — the one section rule (turn C fix 1, INC-359)", () => {
     }
     // A page whose name only starts like Help's is not beneath it.
     expect(panelOf("/helpers", true)).toBeNull();
-    // The Account's Help row is the current one on each of them and on the requests it owns.
-    const rows = [{ path: "/account" }, { path: "/help", owns: "/account/requests" }];
-    for (const pathname of ["/help", "/help/contact", "/help/confirm", "/account/requests"])
-      expect(
-        rows.filter((row) => isCurrentAmong(row, rows, { pathname, hash: "" })),
-        pathname,
-      ).toEqual([{ path: "/help", owns: "/account/requests" }]);
+    // The Account's Help row is the current one on each of them, and My requests on its own page.
+    const rows = [{ path: "/account" }, { path: "/account/requests" }, { path: "/help" }];
+    const of = (pathname: string) =>
+      rows.filter((row) => isCurrentAmong(row, rows, { pathname, hash: "" }));
+    for (const pathname of ["/help", "/help/contact", "/help/confirm"])
+      expect(of(pathname), pathname).toEqual([{ path: "/help" }]);
+    expect(of("/account/requests")).toEqual([{ path: "/account/requests" }]);
   });
 
   it("PO-U3: panelAt — a path's own section wins; where no route owns one, the choice", () => {

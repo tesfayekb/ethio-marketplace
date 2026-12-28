@@ -201,7 +201,7 @@ test.describe("breadcrumbs — the seller's and the account's pages (D198)", () 
     await expect(page).toHaveURL(/\/account$/, { timeout: 15000 });
   });
 
-  test("BR-4 Help: Home › Help › My requests on the person's requests, whose New request opens Help (Home › Help); Contact us is Home › Help › Contact us, whose Help leads back (DEC-747)", async ({
+  test("BR-4 Help: Home › Account › My requests on the person's requests (INC-1780), whose New request opens Help (Home › Help); Contact us is Home › Help › Contact us, whose Help leads back (DEC-747)", async ({
     page,
   }) => {
     const seller = await scratchSeller();
@@ -210,7 +210,8 @@ test.describe("breadcrumbs — the seller's and the account's pages (D198)", () 
     const trail = page.getByTestId("breadcrumbs");
     const owner = trail.getByTestId("breadcrumb-owner");
     await expect(trail.getByTestId("breadcrumb-page")).toHaveText(en["nav.myRequests"]);
-    await expect(owner).toHaveText(en["nav.help"]);
+    await expect(trail.getByTestId("breadcrumb-panel")).toHaveText(en["panel.account"]);
+    await expect(owner).toHaveCount(0);
 
     await page.getByTestId("new-request").click();
     await expect(page).toHaveURL(/\/help$/, { timeout: 15000 });

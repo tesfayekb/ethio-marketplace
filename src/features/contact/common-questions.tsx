@@ -15,23 +15,33 @@ import type { HelpAnswer } from "./contact-service";
  * drawn as plain text. An answer with a step has its one button: a page of our own site is a
  * link, and a step to the form is a link to "Contact us" (help-step.ts).
  *
- * lovable-lx8 (DEC-747) — ON HELP (`from`) every opened answer ends with "Didn't find your
- * answer?" and Contact us, told the topic and this answer. INSIDE THE FORM ("These may answer it",
+ * lovable-lx8 (DEC-747); lovable-lx9 — ON HELP (`from`) every opened answer ends with "Ask
+ * about this", told the topic and this answer. INSIDE THE FORM ("These may answer it",
  * no `from`) an answer leads to no form: the person is writing in it.
  */
+const MARKED = "rounded-md border border-primary bg-accent px-3";
+
+/** A row a link or a search result led to is brought into view as it is drawn. */
+function intoView(row: HTMLLIElement | null): void {
+  row?.scrollIntoView?.({ block: "center" });
+}
+
 export function CommonQuestions({
   answers,
   open,
   onOpened,
   from,
+  marked = false,
   testid = "contact-question",
 }: {
   answers: readonly HelpAnswer[];
   /** The answer a search result opened, or null. */
   open: string | null;
-  onOpened: (answer: string) => void;
+  onOpened?: (answer: string) => void;
   /** Help's open topic and its search box's words; none inside the form. */
   from?: Readonly<{ topic: string | null; words: string }>;
+  /** The open answer is marked and brought into view: a link or a search result led to it. */
+  marked?: boolean;
   testid?: string;
 }) {
   return (
@@ -39,12 +49,18 @@ export function CommonQuestions({
       {answers.map((row) => {
         const step = row.button === null ? null : helpStep(row.step);
         return (
-          <li key={row.key} data-testid={testid}>
+          <li
+            key={row.key}
+            ref={marked && row.key === open ? intoView : undefined}
+            data-testid={testid}
+            data-marked={marked && row.key === open ? "true" : undefined}
+            className={marked && row.key === open ? MARKED : undefined}
+          >
             <details
               className="group"
               open={row.key === open ? true : undefined}
               onToggle={(event) => {
-                if (event.currentTarget.open) onOpened(row.key);
+                if (event.currentTarget.open) onOpened?.(row.key);
               }}
             >
               <summary className="flex min-h-11 cursor-pointer list-none items-center gap-3 py-2 text-sm font-medium text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -90,6 +106,7 @@ export function CommonQuestions({
                   <ContactAsk
                     from={{ topic: from.topic, question: row.key, words: from.words }}
                     testid="contact-answer-ask"
+                    about={true}
                   />
                 )}
               </div>

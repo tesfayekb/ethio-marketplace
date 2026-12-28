@@ -6,6 +6,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 import type { ContactAbout } from "@/lib/contact-search";
+import { HELP_PLACES } from "@/lib/help-places";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -305,8 +306,8 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     ).toEqual(["The refund of a ticket", "A thing 1", "A thing 2"]);
   });
 
-  it("HCS-6 pressing a suggested question opens its answer in place, inside the box, with its own button, and every typed word stays; it stays there while the person writes on; opened in the request's topic it is the request's answer, opened from another topic it is not uf:S30.3", async () => {
-    const inTopic = draw({ topic: "posting", question: "how_to_post" });
+  it("HCS-6 pressing a suggested question opens its answer in place, inside the box, with its own button, and every typed word stays; it stays there while the person writes on; for a request that names no question it is the request's answer when it is of its topic, and it never takes the place of the question the form names uf:S30.3", async () => {
+    const inTopic = draw({ topic: "posting" });
     await screen.findByTestId("contact-form");
     type(subject(), "Is posting free");
     type(message(), "Scratch message");
@@ -332,7 +333,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     );
     inTopic.unmount();
 
-    // An answer of another topic, with its own button to a page of ours: the address's answer stays.
+    // An answer of another topic, with its own button to a page of ours: the question the form names stays.
     service.openCase.mockClear();
     draw({ topic: "safety", question: "report_ad" });
     await screen.findByTestId("contact-form");
@@ -351,6 +352,105 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     expect(service.openCase).toHaveBeenCalledWith(
       expect.objectContaining({ reference: { topic: "safety", question: "report_ad" } }),
     );
+  });
+
+  it("HCS-15 a request about one question names it under the topic and starts the subject with it: the person reads the question they came from, may change the subject, and the same question is sent; the suggestions do not name it again uf:S30.8", async () => {
+    const asked = draw({ topic: "posting", question: "how_to_post", s: "searched words" });
+    await screen.findByTestId("contact-form");
+    const block = screen.getByTestId("contact-asked");
+    expect(block).toHaveTextContent("About this question");
+    expect(within(block).getByText("How do I post?")).toBeVisible();
+    expect(
+      screen.getByTestId("contact-topic").compareDocumentPosition(block) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    // They have just read its answer: it is one press away, not open, and leads to no other form.
+    expect(block.querySelector("details")?.open).toBe(false);
+    expect(within(block).queryByTestId("contact-answer-ask")).toBeNull();
+    expect(subject()).toHaveValue("How do I post?");
+    // Nothing was typed yet, so nothing is suggested; then what is typed is, but not this question.
+    expect(screen.queryByTestId("contact-suggestions")).toBeNull();
+    type(subject(), "How do I post it free?");
+    const box = await screen.findByTestId("contact-suggestions");
+    expect(within(box).getByText("Is it free?")).toBeInTheDocument();
+    expect(within(box).queryByText("How do I post?")).toBeNull();
+    type(subject(), "How do I post a car?");
+    type(message(), "Scratch message");
+    send();
+    await screen.findByTestId("contact-sent");
+    expect(service.openCase).toHaveBeenCalledWith(
+      expect.objectContaining({
+        subject: "How do I post a car?",
+        reference: { topic: "posting", question: "how_to_post" },
+      }),
+    );
+    asked.unmount();
+
+    // An address with the question alone finds its topic; a long question is cut at the limit.
+    service.readHelpPage.mockResolvedValue([
+      { ...TOPICS[0], answers: [{ ...HOW, question: "x".repeat(200) }] },
+    ]);
+    draw({ question: "how_to_post" });
+    await screen.findByTestId("contact-form");
+    expect(screen.getByTestId("contact-topic")).toHaveTextContent("Posting an ad");
+    expect(subject()).toHaveValue("x".repeat(120));
+  });
+
+  it("HCS-16 Can't sign in? is itself what the request is about: for a visitor who came with nothing else the form names the answer I can't sign in, open, and the subject and the request carry it; a visitor who came from a question, a topic or a search keeps theirs uf:S30.5", async () => {
+    const CANT = {
+      ...FREE,
+      key: HELP_PLACES.signIn,
+      question: "I can't sign in",
+      answer: "Scratch help.",
+    };
+    service.readHelpPage.mockResolvedValue([
+      ...TOPICS,
+      { key: "account", kind: "help", name: "Account", answers: [CANT] },
+    ]);
+    shell.user = null;
+    const plain = draw();
+    await screen.findByTestId("contact-sign-in-card");
+    cannotSignIn();
+    await screen.findByTestId("contact-form");
+    expect(screen.getByTestId("contact-topic")).toHaveTextContent("Account");
+    const block = screen.getByTestId("contact-asked");
+    expect(block.querySelector("details")?.open).toBe(true);
+    expect(within(block).getByTestId("contact-answer")).toHaveTextContent("Scratch help.");
+    expect(subject()).toHaveValue("I can't sign in");
+    type(message(), "Scratch message");
+    type(address(), "scratch@example.test");
+    send();
+    await screen.findByTestId("contact-mail-sent");
+    expect(service.sendContact).toHaveBeenCalledWith(
+      expect.objectContaining({
+        subject: "I can't sign in",
+        reference: { topic: "account", question: HELP_PLACES.signIn },
+      }),
+    );
+    plain.unmount();
+
+    for (const came of [
+      { topic: "posting", question: "is_it_free" },
+      { topic: "posting" },
+      { s: "zebra" },
+    ]) {
+      const { unmount } = draw(came);
+      await screen.findByTestId("contact-sign-in-card");
+      cannotSignIn();
+      await screen.findByTestId("contact-form");
+      expect(screen.queryByText("I can't sign in")).toBeNull();
+      expect(subject()).not.toHaveValue("I can't sign in");
+      unmount();
+    }
+
+    // The answer is not this market's: the form opens as it did, with no question named.
+    service.readHelpPage.mockResolvedValue(TOPICS);
+    draw();
+    await screen.findByTestId("contact-sign-in-card");
+    cannotSignIn();
+    await screen.findByTestId("contact-form");
+    expect(screen.queryByTestId("contact-asked")).toBeNull();
+    expect(subject()).toHaveValue("");
   });
 
   it("HCS-7 a failed read of the Help answers is said under the form with Retry, and the form stands whole: every box, the choice of what it is about and Send, with no topic named and no suggestions box; the request is sent uf:S30.3", async () => {

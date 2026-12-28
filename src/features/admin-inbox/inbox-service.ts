@@ -139,6 +139,8 @@ export type CaseDetail = CaseRow &
   Readonly<{
     /** A place request's country and place, as typed; null for every other kind. */
     facts: Readonly<{ country: string | null; place: string | null }> | null;
+    /** The Help answer the person wrote from, by its key (INC-1778); null when they named none. */
+    question: string | null;
     /** DEC-737: the instant the request closes by itself if nobody writes; null while none is set. */
     closesAt: string | null;
     closedAt: string | null;
@@ -249,6 +251,7 @@ export function caseOf(raw: unknown): CaseDetail {
       facts === null
         ? null
         : { country: nstr(facts["country"], door), place: nstr(facts["place"], door) },
+    question: nstr(answer["question"], door),
     closesAt: nstr(answer["closes_at"], door),
     closedAt: nstr(answer["closed_at"], door),
     closedNote: nstr(answer["closed_note"], door),

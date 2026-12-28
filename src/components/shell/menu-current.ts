@@ -9,8 +9,7 @@
  * current on a page that a deeper row of the same menu owns, so /my-listings/notifications marks
  * Notifications alone, never My listings above it. Guard: menu-current.census.test.ts (MCR-1).
  */
-/** `owns`: one more page of this row, at its own address (Help owns My requests). */
-export type MenuTarget = { path?: string; hash?: string; owns?: string };
+export type MenuTarget = { path?: string; hash?: string };
 export type MenuAt = { pathname: string; hash: string };
 
 export function isCurrentAt(target: MenuTarget, at: MenuAt, anchored = false): boolean {
@@ -34,7 +33,6 @@ export function isCurrentAmong(
 ): boolean {
   /** The length of the address by which this row claims the place; 0 when it does not. */
   const claim = (row: MenuTarget): number => {
-    if (row.owns !== undefined && isCurrentAt({ path: row.owns }, at)) return row.owns.length;
     const anchored = targets.some((other) => other.path === row.path && other.hash !== undefined);
     return isCurrentAt(row, at, anchored) ? (row.path?.length ?? 0) : 0;
   };

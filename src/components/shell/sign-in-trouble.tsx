@@ -1,15 +1,23 @@
-import { Link } from "@tanstack/react-router";
-
 import { useI18n } from "@/i18n";
 import { cn } from "@/lib/utils";
 
+import { HelpLink } from "./help-link";
+
 /**
- * lovable-lx8 (DEC-747) — THE LAST LINE OF EVERY SIGN-IN SCREEN: "Trouble signing in?" and the link
- * Help, which opens /help, where Contact us can be reached without an account. The sign-in,
- * create-account and forgot-password views and the reset page draw it; its words are in the base
- * layer, since those pages declare no other.
+ * lovable-lx8 (DEC-747); lovable-lx9 — THE LAST LINE OF EVERY SIGN-IN SCREEN: its question and the
+ * link Help, which opens the Help answer that fits (help-link.tsx): "I can't sign in", or, on the
+ * screen that waits for the confirmation mail (`waiting`), the one about a mail that did not
+ * arrive. Contact us stands under each answer and needs no account. The sign-in, create-account,
+ * forgot-password and check-your-e-mail views and the reset page draw it; its words are in the
+ * base layer, since those pages declare no other.
  */
-export function SignInTrouble({ className }: { className?: string }) {
+export function SignInTrouble({
+  className,
+  waiting = false,
+}: {
+  className?: string;
+  waiting?: boolean;
+}) {
   const { t } = useI18n();
   return (
     <p
@@ -19,14 +27,10 @@ export function SignInTrouble({ className }: { className?: string }) {
         className,
       )}
     >
-      <span>{t("auth.trouble")}</span>
-      <Link
-        to="/help"
-        data-testid="auth-trouble-help"
-        className="inline-flex min-h-11 items-center rounded-md px-2 font-medium text-primary underline underline-offset-4"
-      >
+      <span>{t(waiting ? "auth.mailTrouble" : "auth.trouble")}</span>
+      <HelpLink place={waiting ? "mail" : "signIn"} testid="auth-trouble-help" className="px-2">
         {t("nav.help")}
-      </Link>
+      </HelpLink>
     </p>
   );
 }

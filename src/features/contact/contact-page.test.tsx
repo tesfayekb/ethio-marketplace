@@ -94,16 +94,21 @@ const TOPICS = [
 const ASK = "Didn't find your answer?";
 
 /** The page at an address; the router's seam draws it again when the page asks for a topic. */
-function Host({ first }: { first: string | undefined }) {
-  const [topic, setTopic] = useState(first);
-  router.go = setTopic;
-  return <ContactPage {...(topic === undefined ? {} : { topic })} />;
+function Host({ first, answer }: { first: string | undefined; answer: string | undefined }) {
+  const [at, setAt] = useState({ topic: first, question: answer });
+  router.go = (topic) => setAt({ topic, question: undefined });
+  return (
+    <ContactPage
+      {...(at.topic === undefined ? {} : { topic: at.topic })}
+      {...(at.question === undefined ? {} : { question: at.question })}
+    />
+  );
 }
-function draw(topic?: string) {
+function draw(topic?: string, answer?: string) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <Host first={topic} />
+      <Host first={topic} answer={answer} />
     </QueryClientProvider>,
   );
 }
@@ -233,17 +238,13 @@ describe("the Help page (lovable-lx2 part 2b; lovable-lx6, item 1; lovable-lx8)"
     noForm();
   });
 
-  it("HLP-4 Contact us is told what the person did: the open topic and the answer opened last in it; an answer opened in another topic is not told uf:S26.9", async () => {
+  it("HLP-4 Contact us at the foot is for anything else: it carries the open topic, and no question of the answers opened in it uf:S26.9", async () => {
     draw("posting");
     await waitFor(() => expect(screen.getAllByTestId("contact-question")).toHaveLength(2));
     const foot = () => screen.getByTestId("contact-write-open").getAttribute("href");
     expect(foot()).toBe("/help/contact?topic=posting");
     for (const item of screen.getAllByTestId("contact-question")) open(item);
-    expect(foot()).toBe("/help/contact?topic=posting&question=is_it_free");
-    // Another topic: its own key, and no answer of the first.
-    go("safety");
-    await waitFor(() => expect(screen.getAllByTestId("contact-question")).toHaveLength(1));
-    expect(foot()).toBe("/help/contact?topic=safety");
+    expect(foot()).toBe("/help/contact?topic=posting");
     // All topics: nothing is told.
     go(undefined);
     expect(await screen.findByTestId("help-topics")).toBeInTheDocument();
@@ -265,11 +266,9 @@ describe("the Help page (lovable-lx2 part 2b; lovable-lx6, item 1; lovable-lx8)"
     expect(screen.getByRole("heading", { name: "Staying safe" })).toBeInTheDocument();
     expect(screen.getByTestId("contact-question").querySelector("details")?.open).toBe(true);
     expect(box).toHaveValue("");
-    // The answer the search opened is the one opened last.
-    expect(screen.getByTestId("contact-write-open")).toHaveAttribute(
-      "href",
-      "/help/contact?topic=safety&question=report_ad",
-    );
+    // It is marked, as a link's answer is, and its own Contact us names it.
+    expect(screen.getByTestId("contact-question")).toHaveAttribute("data-marked", "true");
+    expect(hrefs("contact-answer-ask")).toEqual(["/help/contact?topic=safety&question=report_ad"]);
     type(box, " nothing like this ");
     const none = await screen.findByTestId("help-search-none");
     expect(none).toHaveTextContent("No answer found.");
@@ -325,37 +324,68 @@ describe("the Help page (lovable-lx2 part 2b; lovable-lx6, item 1; lovable-lx8)"
     expect(await screen.findByRole("heading", { name: "Staying safe" })).toBeInTheDocument();
   });
 
-  it("HLP-9 in this order: the search box, then for a signed-in person the row My requests, which opens the requests, then the topics; a visitor has no such row, and nobody has it while the session is read uf:S26.11", async () => {
+  it("HLP-9 My requests is no row among the topics: for a signed-in person one line at the foot, after Contact us, leads to the requests; a visitor has none, and nobody has it while the session is read uf:S26.11", async () => {
     const member = draw();
     const topics = await screen.findByTestId("help-topics");
     const box = screen.getByRole("searchbox", { name: "Search Help answers" });
-    const row = screen.getByTestId("help-my-requests");
-    expect(row).toHaveTextContent("My requests");
-    expect(row).toHaveAttribute("href", "/account/requests");
     const after = (first: Element, second: Element) =>
       Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
-    expect(after(box, row)).toBe(true);
-    expect(after(row, topics)).toBe(true);
+    const line = () => screen.getByRole("link", { name: "See My requests" });
+    expect(line()).toHaveAttribute("href", "/account/requests");
+    expect(line().closest("p")).toHaveTextContent("Already wrote to us?");
+    expect(topics).not.toHaveTextContent("My requests");
+    expect(after(box, topics)).toBe(true);
     expect(after(topics, screen.getByTestId("contact-write-open"))).toBe(true);
+    expect(after(screen.getByTestId("contact-write-open"), line())).toBe(true);
     // It stays with an open topic, in the same place.
     go("posting");
     await waitFor(() => expect(screen.getAllByTestId("contact-question")).toHaveLength(2));
-    expect(after(box, screen.getByTestId("help-my-requests"))).toBe(true);
-    expect(
-      after(screen.getByTestId("help-my-requests"), screen.getByTestId("help-all-topics")),
-    ).toBe(true);
+    expect(after(screen.getByTestId("contact-write-open"), line())).toBe(true);
     member.unmount();
     shell.user = null;
     const visitor = draw();
     await screen.findByTestId("help-topics");
     expect(screen.queryByTestId("help-my-requests")).toBeNull();
     visitor.unmount();
-    // The session is still being read: the row waits, for a person who turns out signed in too.
+    // The session is still being read: the line waits, for a person who turns out signed in too.
     shell.user = { id: "u1" };
     shell.authLoading = true;
     draw();
     await screen.findByTestId("help-topics");
     expect(screen.queryByTestId("help-my-requests")).toBeNull();
+  });
+  it("HLP-12 a link to one answer (?question=) opens it in its topic, marked and brought into view, and no other; a topic pressed after it marks nothing; an answer the read does not hold draws the topics uf:S26.12", async () => {
+    const seen: Element[] = [];
+    const before = Element.prototype.scrollIntoView;
+    Element.prototype.scrollIntoView = function (this: Element) {
+      seen.push(this);
+    };
+    try {
+      const first = draw(undefined, "is_it_free");
+      await waitFor(() => expect(screen.getAllByTestId("contact-question")).toHaveLength(2));
+      expect(screen.getByRole("heading", { name: "Posting an ad" })).toBeInTheDocument();
+      const [how, free] = screen.getAllByTestId("contact-question") as [HTMLElement, HTMLElement];
+      expect(free).toHaveAttribute("data-marked", "true");
+      expect(free.querySelector("details")?.open).toBe(true);
+      expect(seen).toEqual([free]);
+      expect(how).not.toHaveAttribute("data-marked");
+      expect(how.querySelector("details")?.open).toBe(false);
+      first.unmount();
+
+      // The same topic by its own address: nothing is marked.
+      const plain = draw("posting");
+      await waitFor(() => expect(screen.getAllByTestId("contact-question")).toHaveLength(2));
+      for (const item of screen.getAllByTestId("contact-question"))
+        expect(item).not.toHaveAttribute("data-marked");
+      expect(seen).toHaveLength(1);
+      plain.unmount();
+
+      draw(undefined, "switched_off");
+      expect(await screen.findByTestId("help-topics")).toBeInTheDocument();
+      expect(screen.queryByTestId("contact-question")).toBeNull();
+    } finally {
+      Element.prototype.scrollIntoView = before;
+    }
   });
 
   it("HLP-10 Contact us stands in four places and each carries what the person did: at the foot of the topics, at the foot of an open topic, under every opened answer, and with No answer found.; the search box's words ride as the subject uf:S26.9", async () => {
@@ -381,7 +411,9 @@ describe("the Help page (lovable-lx2 part 2b; lovable-lx6, item 1; lovable-lx8)"
         within(item).getByTestId("contact-answer").compareDocumentPosition(ask) &
           Node.DOCUMENT_POSITION_FOLLOWING,
       ).toBeTruthy();
-      expect(ask.closest("div")).toHaveTextContent(ASK);
+      // It is a link about this question; the button with the line is the foot's alone.
+      expect(ask).toHaveTextContent("Ask about this");
+      expect(ask.closest("details")).not.toHaveTextContent(ASK);
     }
     // One letter is no search: it rides as the subject from each place of the open topic.
     const box = screen.getByRole("searchbox", { name: "Search Help answers" });

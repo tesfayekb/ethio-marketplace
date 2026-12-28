@@ -12,23 +12,30 @@ import type { HelpTopic } from "./contact-service";
  * best first (`suggestHelp`, in the browser: no call for a key press, no AI). Pressing one opens
  * its answer in place, inside the box, with its own button, and the page is told which was opened;
  * the typed words stay. An answer the person opened stays in the box while they go on writing.
- * Nothing fits, or there is nothing to read: no box.
+ * The answer the request is about (`except`) is not named again (lovable-lx9). Nothing fits, or there is nothing to read: no box.
  */
 export function ContactSuggestions({
   topics,
   typed,
+  except = null,
   onOpened,
 }: {
   topics: readonly HelpTopic[];
   typed: string;
+  /** The answer the form already names: the person has read it. */
+  except?: string | null;
   onOpened: (answer: string) => void;
 }) {
   const { t } = useI18n();
   const id = useId();
   /** The answers the person opened here, oldest first. */
   const [kept, setKept] = useState<readonly string[]>([]);
-  const found = suggestHelp(topics, typed).map((one) => one.answer);
-  const all = topics.flatMap((topic) => topic.answers);
+  const others = topics.map((topic) => ({
+    ...topic,
+    answers: topic.answers.filter((answer) => answer.key !== except),
+  }));
+  const found = suggestHelp(others, typed).map((one) => one.answer);
+  const all = others.flatMap((topic) => topic.answers);
   const opened = kept.flatMap((key) => {
     if (found.some((one) => one.key === key)) return [];
     const answer = all.find((one) => one.key === key);

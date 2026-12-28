@@ -75,38 +75,28 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(en["nav.messages"]).toBe("Messages");
   });
 
-  it("PNL-6 Help is one row of the Account panel, to Help's one page, and owns the person's requests, a page with its own name and no row (DEC-747; lovable-lx8) uf:S26.7", () => {
+  it("PNL-6 My requests and Help are two rows of the Account panel, side by side: the person's own page and the public one, each the one row to its page (DEC-747, INC-1780) uf:S26.7", () => {
     const account = PANELS.account.items;
-    expect(en["nav.requests"]).toBe("My requests");
-    expect(account.find((item) => item.id === "ac-help")).toEqual(
+    expect(account.slice(-2)).toEqual([
       expect.objectContaining({
-        labelKey: "nav.help",
-        path: "/help",
-        owns: "/account/requests",
+        id: "ac-requests",
+        labelKey: "nav.myRequests",
+        path: "/account/requests",
       }),
-    );
-    // My requests has its name in the trail and is drawn by no menu.
-    expect(panelRowAt("/account/requests")).toEqual({
-      id: "ac-requests",
-      labelKey: "nav.myRequests",
-      path: "/account/requests",
-    });
-    // The trail's name and the page's own are the same words, in both languages.
+      expect.objectContaining({ id: "ac-help", labelKey: "nav.help", path: "/help" }),
+    ]);
+    expect(account.at(-2)?.icon).toBeDefined();
+    expect(panelRowAt("/account/requests")?.id).toBe("ac-requests");
+    // The row's name and the page's own are the same words, in both languages.
+    expect(en["nav.requests"]).toBe("My requests");
     expect(en["nav.myRequests"]).toBe(en["nav.requests"]);
     expect(am["nav.myRequests"]).toBe(am["nav.requests"]);
-    expect(account.some((item) => item.id === "ac-requests")).toBe(false);
-    // One Help row: no other row of any panel opens or owns Help's page or the requests.
-    expect(
+    const rowsTo = (path: string) =>
       Object.values(PANELS).flatMap((panel) =>
-        panel.items
-          .filter((item) =>
-            [item.path, item.owns].some(
-              (place) => place === "/help" || place === "/account/requests",
-            ),
-          )
-          .map((item) => item.id),
-      ),
-    ).toEqual(["ac-help"]);
+        panel.items.filter((item) => item.path === path).map((item) => item.id),
+      );
+    expect(rowsTo("/account/requests")).toEqual(["ac-requests"]);
+    expect(rowsTo("/help")).toEqual(["ac-help"]);
     // Contact us, the step after Help's answers, is a public page with its own name.
     expect(PUBLIC_PAGES["/help/contact"]).toBe("nav.contact");
     expect(en["nav.contact"]).toBe("Contact us");

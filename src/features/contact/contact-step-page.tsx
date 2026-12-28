@@ -11,8 +11,10 @@ import { SignInLink } from "@/components/shell/sign-in-link";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n } from "@/i18n";
-import type { ContactAbout } from "@/lib/contact-search";
+import { SUBJECT_MAX, type ContactAbout } from "@/lib/contact-search";
+import { HELP_PLACES } from "@/lib/help-places";
 
+import { CommonQuestions } from "./common-questions";
 import { hasDraft } from "./contact-draft";
 import { ContactForm } from "./contact-form";
 import { ContactSuggestions } from "./contact-suggestions";
@@ -37,10 +39,15 @@ const BACK_LINK =
  * Above the form: Back to Help, then the topic's name with Change, which opens the topics; what
  * the person typed waits in the page's memory for the way back (contact-draft.ts).
  *
+ * THE QUESTION THE REQUEST IS ABOUT (lovable-lx9, INC-1778): "Ask about this" under an
+ * answer names it in the address; the form shows it under the topic, its answer one press away, and
+ * the subject starts with it. It is the request's `question`, so the person and our team read the
+ * same words. "Can't sign in?" names the answer "I can't sign in" (help-places.ts) the same way,
+ * open, for a visitor who came with no topic, question or words of their own.
+ *
  * SIGNED IN: the one form (contact-form.tsx). Under its subject box "These may answer it" names
  * the Help answers that fit the words typed so far (contact-suggestions.tsx); an answer opened
- * there is the request's `question` when it belongs to the request's topic, and the address's own
- * otherwise. Under Send: "We answer you in My requests.".
+ * there is the request's `question` when the request names none and it belongs to its topic. Under Send: "We answer you in My requests.".
  *
  * SIGNED OUT: no form at first. One card says to sign in (the one Sign in link, so sign-in returns
  * to this address with its query) and that the answer comes in My requests; "Can't sign in?"
@@ -72,13 +79,22 @@ export function ContactStepPage({
   const [opened, setOpened] = useState<string | null>(null);
   /** "Can't sign in?" was pressed; open at once when the visitor's own words wait. */
   const [byMail, setByMail] = useState(() => hasDraft(null));
+  /** It was pressed here, by a visitor who came with nothing else to ask about. */
+  const [trouble, setTrouble] = useState(false);
 
   const topics = page.data ?? [];
-  const chosen = topic === undefined ? null : (topics.find((one) => one.key === topic) ?? null);
+  const askedKey = trouble ? HELP_PLACES.signIn : question;
+  const chosen =
+    (topic === undefined
+      ? topics.find((one) => one.answers.some((answer) => answer.key === askedKey))
+      : topics.find((one) => one.key === topic)) ?? null;
   const inTopic = (key: string | null | undefined): key is string =>
     typeof key === "string" && chosen !== null && chosen.answers.some((one) => one.key === key);
-  const asked = inTopic(opened) ? opened : inTopic(question) ? question : null;
-  const waiting = authLoading || (topic !== undefined && page.isPending);
+  const named = chosen?.answers.find((one) => one.key === askedKey) ?? null;
+  const asked = named !== null ? named.key : inTopic(opened) ? opened : null;
+  const start = named === null ? s : [...named.question].slice(0, SUBJECT_MAX).join("");
+  const reading = (topic !== undefined || askedKey !== undefined) && page.isPending;
+  const waiting = authLoading || (reading && !trouble);
 
   const form = (viewer: "signedIn" | "signedOut", owner: string | null) => (
     <ContactForm
@@ -89,10 +105,28 @@ export function ContactStepPage({
       about={about}
       topic={chosen === null ? null : { key: chosen.key, name: chosen.name, kind: chosen.kind }}
       question={asked}
-      {...(s === undefined ? {} : { subject: s })}
+      {...(start === undefined ? {} : { subject: start })}
+      asked={
+        named === null ? null : (
+          <div data-testid="contact-asked" className="min-w-0 rounded-md bg-muted px-3 py-2">
+            <p className="text-xs text-muted-foreground">{t("contact.asked")}</p>
+            <CommonQuestions
+              answers={[named]}
+              open={trouble ? named.key : null}
+              testid="contact-asked-question"
+            />
+          </div>
+        )
+      }
       onChangeTopic={() => void navigate({ to: "/help" })}
       suggestions={(typed) => (
-        <ContactSuggestions topics={topics} typed={typed} onOpened={setOpened} />
+        <ContactSuggestions
+          topics={topics}
+          // The question the subject started with is ours, not words the person wrote.
+          typed={named !== null && start !== undefined ? typed.replace(start, "") : typed}
+          except={named?.key ?? null}
+          onOpened={setOpened}
+        />
       )}
     />
   );
@@ -131,7 +165,10 @@ export function ContactStepPage({
                   variant="link"
                   size="touch"
                   data-testid="contact-cannot-sign-in"
-                  onClick={() => setByMail(true)}
+                  onClick={() => {
+                    setByMail(true);
+                    setTrouble(topic === undefined && question === undefined && s === undefined);
+                  }}
                 >
                   {t("contact.cannotSignIn")}
                 </Button>
@@ -143,7 +180,11 @@ export function ContactStepPage({
               <p data-testid="contact-by-mail" className="mb-3 text-sm text-foreground">
                 {t("contact.cannotSignIn.line")}
               </p>
-              {form("signedOut", null)}
+              {reading ? (
+                <LoadingState label={t("common.loading")} testid="contact-form-loading" />
+              ) : (
+                form("signedOut", null)
+              )}
             </Section>
           ) : null}
         </>

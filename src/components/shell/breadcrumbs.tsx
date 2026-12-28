@@ -338,7 +338,7 @@ export function Breadcrumbs() {
    * the page, Home › the page for a public one.
    * lovable-lx8 (DEC-747) — Help is Home › Help for everyone. A public page beneath another of
    * another name comes after it (Home › Help › Contact us; the confirmation, which is Help by
-   * name, stays Home › Help), and so does the page a menu row owns (Home › Help › My requests).
+   * name, stays Home › Help). My requests is the person's own page: Home › Account › My requests (INC-1780).
    */
   const publicName = ownValue(PUBLIC_PAGES, place);
   if (publicName !== undefined) {
@@ -353,18 +353,13 @@ export function Breadcrumbs() {
       </Trail>
     );
   }
-  const owner = PANELS.account.items.find((item) => item.owns === place);
   const row = /^\/account\/./.test(place)
     ? (panelRowAt(place) ?? panelRowAt(place.slice(0, place.lastIndexOf("/"))))
     : null;
   if (row !== null) {
     return (
       <Trail>
-        {owner === undefined ? (
-          <Crumb id="panel" text={t("panel.account")} to="/account" />
-        ) : (
-          <Crumb id="owner" text={t(owner.labelKey)} to={owner.path} />
-        )}
+        <Crumb id="panel" text={t("panel.account")} to="/account" />
         <Crumb id="page" text={t(row.labelKey)} to={row.path === place ? undefined : row.path} />
       </Trail>
     );

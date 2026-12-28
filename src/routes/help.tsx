@@ -1,7 +1,7 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 
 import { ContactPage } from "@/features/contact/contact-page";
-import { contactSearch, movedAddress } from "@/lib/contact-search";
+import { helpSearch, movedAddress } from "@/lib/contact-search";
 import { pageHead } from "@/lib/page-head";
 import { safeReturnPath } from "@/lib/return-path";
 import { siteHref } from "@/lib/safe-href";
@@ -12,9 +12,9 @@ import { siteHref } from "@/lib/safe-href";
  * /contact moves here whole (src/routes/contact.tsx).
  */
 export const Route = createFileRoute("/help")({
-  // What the link asks about (`?about=`) and the open topic (`?topic=`): shape alone, in the
-  // entry (src/lib/contact-search.ts).
-  validateSearch: contactSearch,
+  // What the link asks about (`?about=`), the open topic (`?topic=`) and the one answer a link
+  // opens (`?question=`): shape alone, in the entry (src/lib/contact-search.ts).
+  validateSearch: helpSearch,
   // lovable-lx8 — a link that says what to write about (`?about=`, in mails already sent) asks for
   // the form: it moves (301) to the form's own page with its whole query and mark.
   beforeLoad: ({ search, location }) => {
@@ -50,6 +50,11 @@ export const Route = createFileRoute("/help")({
 });
 
 function HelpRoute() {
-  const { topic } = Route.useSearch();
-  return <ContactPage {...(topic === undefined ? {} : { topic })} />;
+  const { topic, question } = Route.useSearch();
+  return (
+    <ContactPage
+      {...(topic === undefined ? {} : { topic })}
+      {...(question === undefined ? {} : { question })}
+    />
+  );
 }

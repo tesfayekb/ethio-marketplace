@@ -3540,6 +3540,7 @@ export const enAdmin = {
   "admin.inbox.case.person": "Person",
   "admin.inbox.case.country": "Country",
   "admin.inbox.case.place": "Place asked for",
+  "admin.inbox.case.question": "Question: {question}",
   "admin.inbox.case.closesAt": "This request closes on {date} if nobody writes.",
   "admin.inbox.case.staffOnly": "Staff only",
   "admin.inbox.case.take": "Take it",

@@ -3312,6 +3312,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.inbox.case.person": "ሰው",
   "admin.inbox.case.country": "ሀገር",
   "admin.inbox.case.place": "የተጠየቀው ቦታ",
+  "admin.inbox.case.question": "ጥያቄ፦ {question}",
   "admin.inbox.case.closesAt": "ማንም ካልጻፈ ይህ ጥያቄ በ{date} ይዘጋል።",
   "admin.inbox.case.staffOnly": "ለሠራተኞች ብቻ",
   "admin.inbox.case.take": "ውሰደው",
