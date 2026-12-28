@@ -40,6 +40,7 @@ import {
   MAX_OPTION_LABEL,
   MAX_OPTION_VALUE,
   MAX_ROWS,
+  SCOPE_RE,
   SLUG_RE,
   type ColumnRule,
   type FamilySpec,
@@ -293,11 +294,11 @@ function optionsOf(raw: string): OptionCell[] | null {
 
 /**
  * DEC-050 L2b / DEC-057 L2 / D18 / D28 — THE OPTION RECORD'S SHAPE, at the gate.
- * Keys are exactly the TEN the platform writes; `active` is a boolean, `bounds`
- * and `allowed` objects, `aliases` an array and `swatch` a string. Nothing
- * SEMANTIC is judged here (co-linkage, parents, every range, every `allowed`
- * target, every `facts` entry and a swatch's own spelling belong to
- * `attr_option_shape`/the planner).
+ * Keys are exactly the ELEVEN the platform writes; `active` is a boolean,
+ * `bounds`, `allowed` and `markets` objects, `aliases` an array and `swatch` a
+ * string. Nothing SEMANTIC is judged here (co-linkage, parents, every range,
+ * every `allowed` target, every `facts` entry, a swatch's own spelling and a
+ * scope's shape and codes belong to `attr_option_shape`/the planner).
  *
  * INC-234 — `facts` was MISSING here while the database's own
  * `attr_option_shape` had allowed it since 20260917210006, so the console's own
@@ -309,7 +310,7 @@ function optionsOf(raw: string): OptionCell[] | null {
  * the landing report claimed the gate needed nothing: it did, because the gate
  * keeps its own copy of this list and refuses FIRST, so a definitions file whose
  * only change was a colour never reached the door that allows it. The two lists
- * are now the same ten keys — one authority, asked earlier (F3).
+ * are now the same eleven keys — one authority, asked earlier (F3).
  */
 const OPTION_KEYS = new Set([
   "value",
@@ -322,6 +323,7 @@ const OPTION_KEYS = new Set([
   "allowed",
   "facts",
   "swatch",
+  "markets",
 ]);
 
 interface OptionShapeFault {
@@ -425,6 +427,14 @@ export function optionShapeFault(raw: string): OptionShapeFault | null {
     if ("swatch" in record && typeof record["swatch"] !== "string") {
       return { reason: "optionShape", detail: `${value}|swatchNotString` };
     }
+    // A record for every market holds no `markets` key: a null is no scope.
+    const markets = record["markets"];
+    if (
+      "markets" in record &&
+      (markets === null || typeof markets !== "object" || Array.isArray(markets))
+    ) {
+      return { reason: "optionShape", detail: `${value}|marketsNotObject` };
+    }
 
     /**
      * DEC-057 L2 — `allowed` is a set of select-attribute keys, each carrying a
@@ -524,6 +534,8 @@ export function checkCell(rule: ColumnRule, value: string): string | null {
       return /^-?\d{1,3}(\.\d{1,8})?$/.test(value) ? null : "badNumber";
     case "preset":
       return presetShapeOk(value) ? null : "badPreset";
+    case "scope":
+      return SCOPE_RE.test(value.replace(/\s*([=|&])\s*/g, "$1")) ? null : "badValue";
     // INC-316 — CASE-SENSITIVE: the glyph map is, so "enum" (lower-cased) won't do.
     case "icon":
       return (CATEGORY_ICON_NAMES as readonly string[]).includes(value) ? null : "unknownIcon";

@@ -104,10 +104,11 @@ describe("toCsv", () => {
       "icon",
       "visible_from",
       "visible_until",
-      "excluded_country_codes",
+      "excluded_country_codes (read-only)",
       "secondary_parents",
       "listing_count (read-only)",
       "origin_scope (read-only)",
+      "markets",
     ]);
     expect(headers("attributes", "definitions")).toEqual([
       "attribute_key",
@@ -128,6 +129,7 @@ describe("toCsv", () => {
       "is_per_variant (read-only)",
       "direct_link_count (read-only)",
       "unit_am",
+      "markets",
     ]);
     expect(headers("attributes", "links")).toEqual([
       "category_path (read-only)",
@@ -143,6 +145,8 @@ describe("toCsv", () => {
       "display_order",
       "fact_rank",
       "filter_rank",
+      "markets",
+      "example_use",
     ]);
     for (const [family, id] of [
       ["locations", "countries"],

@@ -759,9 +759,9 @@ test.describe("C3 attributes console", () => {
     const mine = records.find((record) => record.startsWith(`${key},`));
     expect(mine, "AT-44 the export carries no row for this attribute").toBeTruthy();
     expect(mine!, "AT-44 the export lost the v2 cells").toContain("km,0,100,1,plain");
-    // Bundle 5 C3 — unit_am is the export's LAST column; this row has none.
-    expect(header.split(",").at(-1), "AT-44 unit_am is not the last column").toBe("unit_am");
-    expect(mine!.split(",").at(-1), "AT-44 the unit_am cell is not empty").toBe("");
+    // Bundle 5 C3 — unit_am, then the scope, close the export; this row has neither.
+    expect(header.split(",").slice(-2), "AT-44 the last columns").toEqual(["unit_am", "markets"]);
+    expect(mine!.split(",").slice(-2), "AT-44 the last cells are not empty").toEqual(["", ""]);
 
     const echo = await importPost(page, token, {
       mode: "preview",
@@ -794,7 +794,7 @@ test.describe("C3 attributes console", () => {
 
   /**
    * AT-72 (Bundle 5 C2/C3) — THE AMHARIC UNIT IS THE LAST, OPTIONAL COLUMN.
-   * (a) a file carrying `unit_am` last changes it, the export writes it last,
+   * (a) a file carrying `unit_am` last changes it, the export writes it before `markets`,
    * the editor shows it and the undo restores the previous cell; (b) the same
    * row in a file that stops before `unit_am` is unchanged and leaves the
    * stored Amharic unit alone.
@@ -842,9 +842,9 @@ test.describe("C3 attributes console", () => {
     expect(exported.status()).toBe(200);
     const text = await exported.text();
     const records = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).split("\r\n");
-    expect((records[0] ?? "").split(",").at(-1)).toBe("unit_am");
+    expect((records[0] ?? "").split(",").at(-2)).toBe("unit_am");
     const mine = records.find((record) => record.startsWith(`${key},`));
-    expect(mine?.split(",").at(-1), "AT-72 (a) the export's last cell").toBe("ሰዎች");
+    expect(mine?.split(",").at(-2), "AT-72 (a) the export's unit_am cell").toBe("ሰዎች");
 
     // The library was loaded before the import; reload it to read the stored row.
     await gotoReady(page, "/admin/attributes");

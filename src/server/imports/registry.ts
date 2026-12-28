@@ -52,6 +52,19 @@ export const MAX_HELP = 240;
 export const MAX_CONDITION = 480;
 
 /**
+ * A scope cell (`only=AA|BB&also=CC`, `except=AA|BB`): long enough for every
+ * two-letter code once, bounded so a paragraph is refused as a cell.
+ */
+export const MAX_SCOPE = 2048;
+
+const CODES = "[A-Za-z]{2}(?:\\|[A-Za-z]{2})*";
+/**
+ * The SHAPE of the one scope text (`catalog_scope_read`): spaces around the
+ * signs are ignored there and here. Which markets exist is the planner's verdict.
+ */
+export const SCOPE_RE = new RegExp(`^(?:only=${CODES}(?:&also=${CODES})?|except=${CODES})$`);
+
+/**
  * DEC-050 L2b — a bound cell is a numeric literal or a year token (`year`,
  * `year+N`, `year-N`, N 1–99). The SHAPE of `attr_bound_ok`; resolution and
  * every semantic rule remain the SQL's.
@@ -103,6 +116,8 @@ export interface ColumnRule {
     | "preset"
     /** A signed decimal degree — shape only; range is the planner's verdict. */
     | "decimal"
+    /** A market scope in its one text form — shape only. */
+    | "scope"
     /** INC-316 — a name on CATEGORY_ICON_NAMES, case-sensitive. */
     | "icon";
   required?: boolean;
@@ -236,6 +251,8 @@ export const FAMILIES: Record<string, FamilySpec> = {
            * imports: an absent cell is never a change.
            */
           { name: "unit_am", klass: "editable", type: "text", maxLength: MAX_UNIT },
+          // The markets that ask the question, LAST and optional, under `filter_rank`'s law: absent stands, blank clears, a good value sets.
+          { name: "markets", klass: "editable", type: "scope", maxLength: MAX_SCOPE },
           { name: "action", klass: "action", values: ACTION_ATTRIBUTE_DEFS },
         ],
       },
@@ -307,6 +324,9 @@ export const FAMILIES: Record<string, FamilySpec> = {
           { name: "fact_rank", klass: "editable", type: "int", formula: "allow" },
           // DEC-936 (L5G) — the property's place among the category's filters, LAST and optional: a file without the column changes nothing, a present blank cell clears it (no filter), 1–99 sets it; `attr_import_plan` judges it and the export echoes it.
           { name: "filter_rank", klass: "editable", type: "int", formula: "allow" },
+          // The markets that ask the question on this category, and the curator's word for the line of examples (blank, `lead` or `never`; `attr_import_plan` judges it), LAST and optional under the same law.
+          { name: "markets", klass: "editable", type: "scope", maxLength: MAX_SCOPE },
+          { name: "example_use", klass: "editable", type: "text", maxLength: MAX_LABEL },
           { name: "action", klass: "action", values: ACTION_ATTRIBUTE_LINKS },
         ],
       },
@@ -325,6 +345,8 @@ export const FAMILIES: Record<string, FamilySpec> = {
         // A slug named twice is the CATEGORY planner's verdict (`duplicateSlug`),
         // because the second row may be a lifecycle verb on the first.
         duplicateIdentity: "planner",
+        // A file may stop before `markets` (index 21), the trailing cell.
+        optionalFrom: 21,
         columns: [
           { name: "category_path", klass: "read-only", type: "text" },
           { name: "category_slug", klass: "identity", type: "slug", required: true },
@@ -353,10 +375,12 @@ export const FAMILIES: Record<string, FamilySpec> = {
           { name: "icon", klass: "editable", type: "icon" },
           { name: "visible_from", klass: "editable", type: "date" },
           { name: "visible_until", klass: "editable", type: "date" },
-          { name: "excluded_country_codes", klass: "editable", type: "pipe" },
+          // The codes of an `except` scope, shown and never read: `markets` is the whole scope.
+          { name: "excluded_country_codes", klass: "read-only", type: "pipe" },
           { name: "secondary_parents", klass: "editable", type: "pipe" },
           { name: "listing_count", klass: "read-only", type: "int", formula: "allow" },
           { name: "origin_scope", klass: "read-only", type: "text" },
+          { name: "markets", klass: "editable", type: "scope", maxLength: MAX_SCOPE },
           { name: "action", klass: "action", values: ACTION_CATEGORIES },
         ],
       },
