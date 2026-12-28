@@ -6,6 +6,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
+import { HELP_PLACES } from "@/lib/help-places";
 import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import type { ListingResult } from "./listing-result";
@@ -33,11 +34,11 @@ vi.mock("@tanstack/react-router", () => ({
   }: {
     to: string;
     params?: { listingId: string };
-    search?: { box: string };
+    search?: { box: string } | { question: string };
     children: ReactNode;
   }) => {
     const path = params === undefined ? to : to.replace("$listingId", params.listingId);
-    const href = search === undefined ? path : `${path}?box=${search.box}`;
+    const href = search === undefined ? path : `${path}?${new URLSearchParams(search)}`;
     return (
       <a href={href} {...rest}>
         {children}
@@ -150,6 +151,9 @@ describe("SRP seller's screening result", () => {
         expect(why).toHaveAttribute("href", "/why-refused");
         expect(why).toHaveTextContent(word("myListings.result.whyRefused"));
         if (width === 360) fireEvent.click(why);
+        const help = screen.getByTestId("my-listing-result-help");
+        expect(help).toHaveAttribute("href", `/help?question=${HELP_PLACES.adRefused}`);
+        expect(help).toHaveTextContent(word("help.place.adRefused"));
         const fixes = screen.getAllByRole("link", { name: word("myListings.result.fixIt") });
         expect(fixes).toHaveLength(1);
         expect(fixes[0]).toHaveAttribute("href", "/my-listings/ad-1/edit?box=description");

@@ -81,7 +81,8 @@ export type FormTopic = Readonly<{ key: string; name: string; kind: string }>;
  * `question`), and the topic is said above the boxes with Change, which opens the topics while
  * every typed word stays: the words wait in the page's memory (contact-draft.ts), by the person
  * who typed them, and the form starts from them; they are emptied when the request is taken. The
- * subject starts from the words the address carries (`subject`) when nothing was typed. Under the
+ * subject starts from the question the request is about, or from the words the address carries
+ * (`subject`), when nothing was typed; `asked` shows that question under the topic (lovable-lx9). Under the
  * subject box stands what the page gives for the words typed so far (`suggestions`). For a signed-in person the topic says what the request is about (its
  * kind), so the choice is not asked; with no topic it is asked as before. A visitor's form keeps
  * its one kind and asks neither the kind nor a place (ruling 1, point 3).
@@ -91,6 +92,7 @@ export function ContactForm({
   about,
   topic = null,
   question = null,
+  asked,
   onChangeTopic,
   owner = null,
   subject: firstSubject = "",
@@ -101,13 +103,15 @@ export function ContactForm({
   about?: ContactAbout | undefined;
   /** The open Help topic, or null when the person chose none. */
   topic?: FormTopic | null;
-  /** The answer the person opened last in that topic, or null. */
+  /** The answer the request is about: the one named above, or the last opened in that topic. */
   question?: string | null;
+  /** The question the request is about, as the page draws it under the topic. */
+  asked?: ReactNode;
   /** Opens the topics; the typed words wait in the page's memory. */
   onChangeTopic?: () => void;
   /** Whose words these are: the signed-in person's id, or null for a visitor. */
   owner?: string | null;
-  /** The subject the address carries; a typed one comes first. */
+  /** The subject the page starts with; a typed one comes first. */
   subject?: string;
   /** What stands under the subject box, for the subject's and the message's words together. */
   suggestions?: (typed: string) => ReactNode;
@@ -319,6 +323,7 @@ export function ContactForm({
                 )}
               </p>
             )}
+            {asked}
             {asksKind ? (
               <AudienceChoice
                 legend={t("contact.about")}

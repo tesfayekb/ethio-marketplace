@@ -4,9 +4,11 @@ import {
   confirmSearch,
   contactSearch,
   helpContactSearch,
+  helpSearch,
   requestsSearch,
   SUBJECT_MAX,
 } from "./contact-search";
+import { HELP_PLACES } from "./help-places";
 
 const ID = "5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01";
 
@@ -93,4 +95,18 @@ it("CTS-6 the subject in the address is at most the subject's own limit, and hol
     ["words"],
   ])
     expect(helpContactSearch({ s })).toEqual({});
+});
+
+it("CTS-9 Help's address names one answer by a key's shape, beside the topic and what it is about, and drops any other (lovable-lx9)", () => {
+  expect(helpSearch({ question: "is_it_free" })).toEqual({ question: "is_it_free" });
+  expect(helpSearch({ about: "privacy", topic: "my_data", question: "data_what", s: "x" })).toEqual(
+    { about: "privacy", topic: "my_data", question: "data_what" },
+  );
+  for (const question of ["", "How", "a b", "a-b", "x".repeat(65), "https://a.example", 7, null])
+    expect(helpSearch({ question })).toEqual({});
+});
+
+it("CTS-10 every screen's Help link names an answer the address lets through (lovable-lx9)", () => {
+  for (const question of Object.values(HELP_PLACES))
+    expect(helpSearch({ question })).toEqual({ question });
 });

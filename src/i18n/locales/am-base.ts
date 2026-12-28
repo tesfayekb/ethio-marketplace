@@ -73,6 +73,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "error.pageFailedBody": "በእኛ በኩል የሆነ ስህተት ተከስቷል። እንደገና ማደስ ወይም ወደ መነሻ መመለስ ይችላሉ።",
   "auth.signIn": "ይግቡ",
   "auth.trouble": "መግባት አስቸገረዎት?",
+  "auth.mailTrouble": "ኢሜይሉ አልደረሰዎትም?",
   "auth.deactivated": "መለያዎ ተቋርጧል፤ ከመለያዎም ወጥተዋል። ይህ ስህተት ነው ብለው ካሰቡ ያግኙን።",
   "auth.createAccount": "አካውንት ይክፈቱ",
   "auth.email": "ኢሜይል",

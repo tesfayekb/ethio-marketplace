@@ -6,6 +6,7 @@ import { SplitLayout } from "@/components/layout/split-layout";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { HELP_ANSWERS_KEY, readHelpPage } from "@/features/contact/contact-service";
 import { useMayCall } from "@/features/permissions/use-may-call";
 import { BASE_LANGUAGE, useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
@@ -41,7 +42,8 @@ import { TopicsUnread } from "./topics-unread";
  * may work its desk can do. Every letter and every typed address is drawn as plain text.
  *
  * lovable-lx6 (item 2) — under the subject: the Help topic the person wrote from (its name for a
- * reader who may read the topics, the key's plain form otherwise) and, while the request is set to
+ * reader who may read the topics, the key's plain form otherwise), the Help answer they wrote from
+ * (INC-1778: its question, or its key when Help no longer shows it) and, while the request is set to
  * close by itself (`closes_at`, DEC-737), the line that says the day.
  *
  * lovable-lx7 (item 1) — between the messages and the box: the AI's drafted answer of the
@@ -93,6 +95,16 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
     enabled: mayTopics && found.topic !== null,
   });
   const topic = mayTopics ? topics.data?.find((one) => one.key === found.topic) : undefined;
+  // The question's words come from Help's own public read, which every reader of a request may call.
+  const answered = useQuery({
+    queryKey: [...HELP_ANSWERS_KEY, language, found.country],
+    queryFn: () => readHelpPage(language, found.country),
+    retry: false,
+    enabled: found.question !== null,
+  });
+  const asked = answered.data
+    ?.flatMap((one) => one.answers)
+    .find((one) => one.key === found.question)?.question;
   const resource = ownValue(DESK_RESOURCE, found.desk);
   // The acts ask the desk's own work permission: the row's desk names the resource.
   const mayWork =
@@ -228,6 +240,22 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
         </p>
       )}
       <TopicsUnread topics={topics} />
+      {found.question === null ? null : (
+        <p data-testid="inbox-case-question" className="min-w-0 break-words text-sm">
+          {tv("admin.inbox.case.question", {
+            question: answered.isPending ? "…" : (asked ?? found.question),
+          })}
+        </p>
+      )}
+      {answered.isError ? (
+        <FailureNotice
+          error={answered.error}
+          size="line"
+          subject={t("admin.inbox.answers.read")}
+          testid="inbox-question-unread"
+          onRetry={() => void answered.refetch()}
+        />
+      ) : null}
       {found.closesAt === null ? null : (
         <p data-testid="inbox-case-closes" className="text-sm text-muted-foreground">
           {tv("admin.inbox.case.closesAt", { date: formatDate("day", found.closesAt, language) })}

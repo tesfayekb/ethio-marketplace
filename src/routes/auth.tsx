@@ -609,6 +609,7 @@ function AuthScreen() {
               {t("auth.backToSignIn")}
             </Button>
           )}
+          <SignInTrouble waiting className="mt-4" />
         </PageCard>
       </PageShell>
     );

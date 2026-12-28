@@ -118,6 +118,7 @@ export function letter(seq: number, over: Row = {}): Row {
 export function caseDetail(over: Row = {}): Row {
   return {
     ...caseRow(),
+    question: null,
     facts: null,
     closes_at: null,
     closed_at: null,

@@ -91,7 +91,7 @@ describe("UF-1 the breadcrumbs", () => {
       unmount();
     }
   });
-  it("BRC-7 every page of the account and every public page ends on its own name: Home › Help, Home › Help › Contact us, Home › Help › My requests, Home › Account › Messages, Home › Why ads are refused (INC-1756; DEC-747) uf:S6c.2", () => {
+  it("BRC-7 every page of the account and every public page ends on its own name: Home › Help, Home › Help › Contact us, Home › Account › My requests, Home › Account › Messages, Home › Why ads are refused (INC-1756; DEC-747) uf:S6c.2", () => {
     const trails: [string, (string | null)[][]][] = [
       [
         "/help",
@@ -119,7 +119,7 @@ describe("UF-1 the breadcrumbs", () => {
         "/account/requests",
         [
           ["Home", "/"],
-          ["Help", "/help"],
+          ["Account", "/account"],
           ["My requests", null],
         ],
       ],

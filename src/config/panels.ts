@@ -149,16 +149,17 @@ export const PANELS: Record<PanelId, Panel> = {
         hash: "security",
       },
       { id: "ac-settings", labelKey: "settings.navLabel", icon: Settings, path: "/settings" },
-      // DEC-747 (lovable-lx8, which replaces DEC-736) — Help is one page for everyone (/help), and
-      // the row is the current one on it, on the pages beneath it (Contact us, the confirmation)
-      // and on the person's own requests, the page it owns.
+      // INC-1780 (lovable-lx9) — the person's own requests to us: a private page of the Account with
+      // its own row, above Help, which is public.
       {
-        id: "ac-help",
-        labelKey: "nav.help",
-        icon: HelpCircle,
-        path: "/help",
-        owns: "/account/requests",
+        id: "ac-requests",
+        labelKey: "nav.myRequests",
+        icon: ClipboardList,
+        path: "/account/requests",
       },
+      // DEC-747 (lovable-lx8, which replaces DEC-736) — Help is one page for everyone (/help), and
+      // the row is the current one on it and on the pages beneath it (Contact us, the confirmation).
+      { id: "ac-help", labelKey: "nav.help", icon: HelpCircle, path: "/help" },
     ],
   },
   admin: {
@@ -186,10 +187,6 @@ export const PANELS: Record<PanelId, Panel> = {
 const OFF_MENU_PAGES: readonly NavItem[] = [
   { id: "ml-shop", labelKey: "nav.shop", path: "/my-listings/shop" },
   { id: "ac-legal", labelKey: "footer.sectionLegal", path: "/account/legal" },
-  // lovable-lx8 — My requests: Help's row owns it, and Help's own page leads there. The trail's
-  // name is the base layer's `nav.myRequests` (the trail is drawn on every page); it holds the
-  // same words as the page's own `nav.requests`.
-  { id: "ac-requests", labelKey: "nav.myRequests", path: "/account/requests" },
 ];
 
 /**

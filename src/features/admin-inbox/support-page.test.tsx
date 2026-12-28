@@ -686,6 +686,63 @@ describe("Help requests: the requests of the three desks (lovable-lx2 part 2a; l
     expect(screen.queryByTestId("inbox-case-closes")).toBeNull();
   });
 
+  it("SUP-24 a request says the Help answer the person wrote from, in the reader's language, for every reader of the desk; an answer Help no longer shows stands by its key; a failed read is said with Retry; none named draws no line (INC-1778) uf:A43.5", async () => {
+    const page = [
+      {
+        key: "scratch_topic",
+        kind: "help",
+        name: "Scratch topic",
+        answers: [
+          {
+            key: "scratch_question",
+            language: "en",
+            question: "I can't sign in",
+            answer: "Scratch.",
+            step: null,
+            button: null,
+          },
+        ],
+      },
+    ];
+    state.permissions = [...VIEW, ...WORK];
+    doors["help_page"] = () => page;
+    doors["admin_case"] = () => caseDetail({ question: "scratch_question" });
+    draw({ case: IDS.case });
+    await waitFor(async () =>
+      expect(await screen.findByTestId("inbox-case-question")).toHaveTextContent(
+        "Question: I can't sign in",
+      ),
+    );
+    expect(callsOf("help_page")).toEqual([
+      { p_language: "en", p_country: caseDetail()["country"] },
+    ]);
+    cleanup();
+
+    doors["admin_case"] = () => caseDetail({ question: "scratch_gone" });
+    draw({ case: IDS.case });
+    await waitFor(async () =>
+      expect(await screen.findByTestId("inbox-case-question")).toHaveTextContent(
+        "Question: scratch_gone",
+      ),
+    );
+    cleanup();
+
+    doors["help_page"] = () => {
+      throw new Error("scratch failure");
+    };
+    draw({ case: IDS.case });
+    expect(await screen.findByTestId("inbox-question-unread")).toBeInTheDocument();
+    expect(screen.getByTestId("inbox-case-question")).toHaveTextContent("scratch_gone");
+    cleanup();
+
+    state.rpc.mockClear();
+    doors["admin_case"] = () => caseDetail();
+    draw({ case: IDS.case });
+    await screen.findByTestId("inbox-case-subject");
+    expect(screen.queryByTestId("inbox-case-question")).toBeNull();
+    expect(callsOf("help_page")).toEqual([]);
+  });
+
   it("SUP-20 a failed read of the Help topics is said above the list and under a request's topic, with Retry; the key stands meanwhile uf:A43.4 uf:A43.5", async () => {
     state.permissions = [...VIEW, ...WORK, HELD.topics];
     doors["admin_cases"] = () => ({ rows: [caseRow({ topic: "scratch_topic" })], more: false });

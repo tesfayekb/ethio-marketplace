@@ -50,6 +50,22 @@ export function contactSearch(search: Record<string, unknown>): {
 }
 
 /**
+ * lovable-lx9 — Help's address with the one answer a link opens (`?question=`, an answer's key).
+ * A key alone names it: the page finds its topic in its own read.
+ */
+export function helpSearch(search: Record<string, unknown>): {
+  about?: ContactAbout;
+  topic?: string;
+  question?: string;
+} {
+  const question = search["question"];
+  return {
+    ...contactSearch(search),
+    ...(typeof question === "string" && TOPIC.test(question) ? { question } : {}),
+  };
+}
+
+/**
  * lovable-lx8 (DEC-747) — THE ADDRESS OF "CONTACT US" (/help/contact): what the request is about
  * (`about`), the Help topic the person came from (`topic`), the answer opened last (`question`, an
  * answer's key) and the words of Help's search box as the subject (`s`). Shape alone: a value of
@@ -62,11 +78,9 @@ export function helpContactSearch(search: Record<string, unknown>): {
   question?: string;
   s?: string;
 } {
-  const question = search["question"];
   const said = typeof search["s"] === "string" ? search["s"].trim() : "";
   return {
-    ...contactSearch(search),
-    ...(typeof question === "string" && TOPIC.test(question) ? { question } : {}),
+    ...helpSearch(search),
     ...(said !== "" && [...said].length <= SUBJECT_MAX && plain(said) ? { s: said } : {}),
   };
 }
