@@ -64,7 +64,6 @@ export const POOL_EXEMPT_TABLES = {
   ai_features: "updated_by is attribution on a global switch row (D158)",
   attribute_import_revisions: "created_by is attribution on import history",
   audit_log: "actor_id is append-only audit history",
-  category_country_exclusions: "created_by is attribution on a catalogue row",
   category_import_revisions: "created_by is attribution on import history",
   conversation_parties:
     "EXEMPT — user_id rows cascade with the account (ON DELETE CASCADE); a pooled account is never deleted, so its conversation rows stay, and the messaging tests use scratch accounts, never a pooled one (cursor-stage3-b1)",
