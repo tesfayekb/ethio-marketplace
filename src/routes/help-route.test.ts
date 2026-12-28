@@ -50,3 +50,55 @@ it("HLR-3 the moved address is always a page of our own: what follows is kept on
   expect(movedAddress("/help", "?a=1", "x\\y")).toBe("/help");
   expect(movedAddress("/help/confirm", "", "x\u007f")).toBe("/help/confirm");
 });
+
+type Asks = (ctx: {
+  search: Record<string, unknown>;
+  location: { searchStr: string; hash: string };
+}) => unknown;
+
+it("HLR-4 Help with what to write about (`?about=`, a link already sent) moves (301) to Contact us with its whole query and mark; Help without it stays (lovable-lx8) uf:S26.7", async () => {
+  const { Route } = (await import("./help")) as { Route: { options: unknown } };
+  const { beforeLoad, validateSearch } = Route.options as {
+    beforeLoad: Asks;
+    validateSearch: typeof contactSearch;
+  };
+  const ask = (searchStr: string, hash = "") =>
+    beforeLoad({
+      search: validateSearch(Object.fromEntries(new URLSearchParams(searchStr))),
+      location: { searchStr, hash },
+    });
+  const thrown = (() => {
+    try {
+      ask("?about=place&topic=places&utm_source=mail", "form");
+    } catch (error) {
+      return error as Moved;
+    }
+    throw new Error("Help did not move");
+  })();
+  expect(isRedirect(thrown)).toBe(true);
+  expect(thrown.options.href).toBe("/help/contact?about=place&topic=places&utm_source=mail#form");
+  expect(thrown.options.statusCode).toBe(301);
+  // No kind, or one Help does not know: Help itself.
+  expect(ask("")).toBeUndefined();
+  expect(ask("?topic=posting")).toBeUndefined();
+  expect(ask("?about=legal")).toBeUndefined();
+  expect(movedAddress("/help/contact", "?about=place&next=https://evil.example", "")).toBe(
+    "/help/contact",
+  );
+});
+
+it("HLR-5 Contact us is its own page: its address is checked by shape in the entry, it shows the member words and it is not indexed (lovable-lx8) uf:S30.7", async () => {
+  const { Route: Step } = (await import("./help_.contact")) as { Route: { options: unknown } };
+  const Route = {
+    options: Step.options as {
+      validateSearch: (search: Record<string, unknown>) => unknown;
+      staticData: unknown;
+      head: () => { meta: Record<string, string>[] };
+    },
+  };
+  expect(
+    Route.options.validateSearch({ topic: "posting", question: "is_it_free", s: " x ", r: 1 }),
+  ).toEqual({ topic: "posting", question: "is_it_free", s: "x" });
+  expect(Route.options.staticData).toEqual({ strings: ["member"] });
+  expect(Route.options.head().meta).toContainEqual({ name: "robots", content: "noindex" });
+});

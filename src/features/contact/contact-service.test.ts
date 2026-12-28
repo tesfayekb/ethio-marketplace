@@ -141,7 +141,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     );
   });
 
-  it("LXD-4 a request carries its topic and the last answer opened; refused as badValue:topic or badValue:question it is sent once more without both under the same client id, and a second refusal or any other refusal is the caller's uf:S26.5", async () => {
+  it("LXD-4 a request carries its topic and the last answer opened; refused as badValue:topic or badValue:question it is sent once more without both under the same client id, and a second refusal or any other refusal is the caller's uf:S30.6", async () => {
     const reference = { topic: "posting", question: "how_to_post" };
     const input = { kind: "help", subject: "S", text: "T", client: CLIENT, facts: null } as const;
     const base = { p_kind: "help", p_subject: "S", p_text: "T", p_client: CLIENT };
@@ -183,7 +183,7 @@ describe("Contact's one service (lovable-lx2 part 2b)", () => {
     expect(state.rpc).toHaveBeenCalledTimes(1);
   });
 
-  it("LXD-5 a visitor's request carries the same reference to the contact route, and a refused reference is sent once more without it, the same letter and client id uf:S26.5", async () => {
+  it("LXD-5 a visitor's request carries the same reference to the contact route, and a refused reference is sent once more without it, the same letter and client id uf:S30.6", async () => {
     const letter = {
       subject: "S",
       text: "T",

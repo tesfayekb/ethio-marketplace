@@ -127,7 +127,7 @@ beforeEach(() => {
 });
 
 describe("My requests (lovable-lx2 part 2b)", () => {
-  it("RQP-1 the page is Help with New request at its top, and no tabs; the list: each request's subject, its state in the person's words, the day and the unread mark said in words; a row is the link to its request uf:S28.1", async () => {
+  it("RQP-1 the page is My requests, by its own name, with New request at its top, which opens Help, and no tabs; the list: each request's subject, its state in the person's words, the day and the unread mark said in words; a row is the link to its request uf:S28.1", async () => {
     service.readMyCases.mockResolvedValue({
       items: [
         row(CASE, { state: "new", unread: 2 }),
@@ -140,7 +140,8 @@ describe("My requests (lovable-lx2 part 2b)", () => {
       next: null,
     });
     draw();
-    expect(screen.getByRole("heading", { level: 1, name: "Help" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "My requests" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { level: 1, name: "Help" })).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Help" })).toBeNull();
     expect(screen.getByRole("link", { name: "New request" })).toHaveAttribute("href", "/help");
     const rows = await screen.findAllByTestId("request-row");

@@ -3,7 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 
-/** DEC-736 — "New request": Help's one way to a new letter, through the Help answers (/help). */
+/** DEC-747 — "New request": My requests' way to a new letter, through the Help answers (/help). */
 export function NewRequestLink({ testid = "new-request" }: { testid?: string }) {
   const { t } = useI18n();
   return (

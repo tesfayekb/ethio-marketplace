@@ -19,8 +19,9 @@ const GUIDE: BlockGuideSpec = { prefix: "accountRequests", next: { to: "/help" }
 const GUIDE_PARTS: readonly GuidePart[] = [{ key: "row" }, { key: "request" }, { key: "write" }];
 
 /**
- * lovable-lx2 part 2b — HELP, in the Account panel (DEC-736): "New request" at the top at every
- * width, then the person's own requests to the staff,
+ * lovable-lx2 part 2b; lovable-lx8 (DEC-747) — MY REQUESTS, under its own name, a page of Help
+ * (Home › Help › My requests): "New request" at the top at every width, which opens Help, then
+ * the person's own requests to the staff,
  * newest letter first, and the one the address names (`?r=`), as Messages opens `?c=`. On a phone
  * the request takes the list's place, with "All requests" back to the page without `r`; from
  * 768 px the two sit side by side, and without `r` the request's place asks to choose one.
@@ -35,7 +36,7 @@ export function RequestsPage({ request }: { request: string | null }) {
   return (
     <PageShell as="main" width="wide" data-testid="account-requests-page">
       <PageHeader
-        title={t("nav.help")}
+        title={t("nav.requests")}
         guide={
           <>
             <NewRequestLink />

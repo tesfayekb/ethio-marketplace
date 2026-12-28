@@ -9,7 +9,7 @@
  * current on a page that a deeper row of the same menu owns, so /my-listings/notifications marks
  * Notifications alone, never My listings above it. Guard: menu-current.census.test.ts (MCR-1).
  */
-/** `owns`: one more page of this row, at its own address (Help owns New request). */
+/** `owns`: one more page of this row, at its own address (Help owns My requests). */
 export type MenuTarget = { path?: string; hash?: string; owns?: string };
 export type MenuAt = { pathname: string; hash: string };
 
@@ -94,8 +94,9 @@ export type PathPanel = "account" | "admin" | "my-listings";
 export function panelOf(pathname: string, signedIn = false): PathPanel | null {
   const under = (path: string) => isCurrentAt({ path }, { pathname, hash: "" });
   if (under("/settings") || under("/account")) return "account";
-  // INC-1756 — Help is public; for a signed-in person it is their Account's Help.
-  if (signedIn && pathname.replace(/\/$/, "") === "/help") return "account";
+  // INC-1756; lovable-lx8 — Help and the pages beneath it (Contact us, the confirmation) are
+  // public; for a signed-in person they are their Account's Help.
+  if (signedIn && under("/help")) return "account";
   if (under("/admin")) return "admin";
   if (under("/post") || under("/my-listings")) return "my-listings";
   return null;

@@ -1,10 +1,9 @@
 import { Link } from "@tanstack/react-router";
-import { useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { Field } from "@/components/forms/field";
 import { FieldSelect } from "@/components/forms/field-select";
 import { useOpenMarkets } from "@/components/shell/location-data";
-import { SignInLink } from "@/components/shell/sign-in-link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { AudienceChoice, type AudienceOption } from "@/features/messages/audience-choice";
@@ -23,6 +22,7 @@ import { formatNumber } from "@/lib/format";
 import { hasForeignLink } from "@/lib/links";
 import type { Refusal } from "@/lib/refusal";
 
+import { clearDraft, draftOf, draftOwner, keepDraft } from "./contact-draft";
 import { contactRefusal } from "./contact-refusals";
 import {
   CONTACT_LIMITS,
@@ -58,7 +58,8 @@ const kindOf = (kind: string): MemberKind => KINDS.find((one) => one === kind) ?
 export type FormTopic = Readonly<{ key: string; name: string; kind: string }>;
 
 /**
- * lovable-lx2 part 2b — "CONTACT US", the one form of the Help page, in the one box
+ * lovable-lx2 part 2b; lovable-lx8 — "CONTACT US", the one form, on its own page (/help/contact,
+ * contact-step-page.tsx), in the one box
  * (message-composer.tsx) with its other answers above it.
  *
  * Signed in: what it is about (a question or a problem, chosen at first; my personal data; a place
@@ -78,7 +79,10 @@ export type FormTopic = Readonly<{ key: string; name: string; kind: string }>;
  *
  * lovable-lx6 (item 1) — THE TOPIC AND THE LAST ANSWER OPENED travel with the request (`topic`,
  * `question`), and the topic is said above the boxes with Change, which opens the topics while
- * every typed word stays. For a signed-in person the topic says what the request is about (its
+ * every typed word stays: the words wait in the page's memory (contact-draft.ts), by the person
+ * who typed them, and the form starts from them; they are emptied when the request is taken. The
+ * subject starts from the words the address carries (`subject`) when nothing was typed. Under the
+ * subject box stands what the page gives for the words typed so far (`suggestions`). For a signed-in person the topic says what the request is about (its
  * kind), so the choice is not asked; with no topic it is asked as before. A visitor's form keeps
  * its one kind and asks neither the kind nor a place (ruling 1, point 3).
  */
@@ -88,6 +92,9 @@ export function ContactForm({
   topic = null,
   question = null,
   onChangeTopic,
+  owner = null,
+  subject: firstSubject = "",
+  suggestions,
 }: {
   viewer: "signedIn" | "signedOut";
   /** What the address asks about; a question or a problem when it names none. */
@@ -96,8 +103,14 @@ export function ContactForm({
   topic?: FormTopic | null;
   /** The answer the person opened last in that topic, or null. */
   question?: string | null;
-  /** Opens the topics; the form stays where it is. */
+  /** Opens the topics; the typed words wait in the page's memory. */
   onChangeTopic?: () => void;
+  /** Whose words these are: the signed-in person's id, or null for a visitor. */
+  owner?: string | null;
+  /** The subject the address carries; a typed one comes first. */
+  subject?: string;
+  /** What stands under the subject box, for the subject's and the message's words together. */
+  suggestions?: (typed: string) => ReactNode;
 }) {
   const { t, tv, language, entities } = useI18n();
   const id = useId();
@@ -109,11 +122,30 @@ export function ContactForm({
   // kind, and the choice is not asked; with none the choice is asked, starting on the address's.
   const kind: MemberKind = topic === null ? chosenKind : (about ?? kindOf(topic.kind));
   const asksKind = member && topic === null;
-  const [subject, setSubject] = useState("");
-  const [words, setWords] = useState("");
-  const [email, setEmail] = useState("");
+  // The words the same person typed before they looked at Help again; a key press keeps each.
+  const [subject, setSubjectState] = useState(() => draftOf(owner).subject || firstSubject);
+  const [words, setWordsState] = useState(() => draftOf(owner).text);
+  const [email, setEmailState] = useState(() => draftOf(owner).email);
   const [country, setCountry] = useState<string[]>([]);
-  const [place, setPlace] = useState("");
+  const [place, setPlaceState] = useState(() => draftOf(owner).place);
+  const setSubject = (value: string) => {
+    setSubjectState(value);
+    keepDraft(owner, { subject: value });
+  };
+  const setWords = (value: string) => {
+    setWordsState(value);
+    keepDraft(owner, { text: value });
+  };
+  const setEmail = (value: string) => {
+    setEmailState(value);
+    keepDraft(owner, { email: value });
+  };
+  const setPlace = (value: string) => {
+    setPlaceState(value);
+    keepDraft(owner, { place: value });
+  };
+  // Words typed by anyone else are emptied once this person is the reader.
+  useEffect(() => draftOwner(owner), [owner]);
   const [tried, setTried] = useState(false);
   const [sending, setSending] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
@@ -178,6 +210,7 @@ export function ContactForm({
           reference,
         });
         attempt.current = null;
+        clearDraft();
         setSent({ road: "member" });
         return true;
       }
@@ -193,6 +226,7 @@ export function ContactForm({
       // A link that did not leave: the letter stays in the box, and Try again sends it again.
       if (confirmation === "notSent") return false;
       attempt.current = null;
+      clearDraft();
       return true;
     } catch (error) {
       setFailure(error);
@@ -371,6 +405,7 @@ export function ContactForm({
                 />
               )}
             </Field>
+            {suggestions?.(`${subject}\n${words}`)}
             {member ? null : (
               <Field
                 id={`${id}-email`}
@@ -400,14 +435,11 @@ export function ContactForm({
           </>
         }
       />
-      {member ? null : (
-        <p data-testid="contact-have-account" className="text-sm text-muted-foreground">
-          {t("contact.haveAccount")}{" "}
-          <SignInLink data-testid="contact-sign-in" className={STEP_LINK}>
-            {t("auth.signIn")}
-          </SignInLink>
+      {member ? (
+        <p data-testid="contact-answer-in" className="text-sm text-muted-foreground">
+          {t("contact.answerIn")}
         </p>
-      )}
+      ) : null}
     </div>
   );
 }

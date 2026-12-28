@@ -222,7 +222,7 @@ describe("the sitemap routes (INC-848)", () => {
         "  <url><loc>https://ethio.com/terms</loc></url>\n" +
         "  <url><loc>https://ethio.com/privacy</loc></url>\n" +
         "  <url><loc>https://ethio.com/why-refused</loc></url>\n" +
-        "  <url><loc>https://ethio.com/contact</loc></url>\n" +
+        "  <url><loc>https://ethio.com/help</loc></url>\n" +
         "  <url><loc>https://ethio.com/c/vehicles</loc></url>\n" +
         "  <url><loc>https://ethio.com/c/it&apos;s%3Cx%3E</loc></url>\n" +
         "</urlset>\n",

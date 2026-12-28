@@ -142,12 +142,22 @@ describe("panelOf — the one section rule (turn C fix 1, INC-359)", () => {
     for (const p of ["/", "/c/cars", "/auth"]) expect(panelOf(p), p).toBeNull();
   });
 
-  it("PO-U4: Help's page is the Account's Help for a signed-in person and nobody's section for a visitor (INC-1756)", () => {
-    expect(panelOf("/help", true)).toBe("account");
-    expect(panelOf("/help")).toBeNull();
-    expect(panelOf("/help/confirm", true)).toBeNull();
-    expect(panelAt("/help", "marketplace", true)).toBe("account");
-    expect(panelAt("/help", "marketplace")).toBe("marketplace");
+  it("PO-U4: Help's page and the pages beneath it are the Account's Help for a signed-in person and nobody's section for a visitor (INC-1756; DEC-747)", () => {
+    for (const page of ["/help", "/help/", "/help/contact", "/help/confirm"]) {
+      expect(panelOf(page, true), page).toBe("account");
+      expect(panelOf(page), page).toBeNull();
+      expect(panelAt(page, "marketplace", true), page).toBe("account");
+      expect(panelAt(page, "marketplace"), page).toBe("marketplace");
+    }
+    // A page whose name only starts like Help's is not beneath it.
+    expect(panelOf("/helpers", true)).toBeNull();
+    // The Account's Help row is the current one on each of them and on the requests it owns.
+    const rows = [{ path: "/account" }, { path: "/help", owns: "/account/requests" }];
+    for (const pathname of ["/help", "/help/contact", "/help/confirm", "/account/requests"])
+      expect(
+        rows.filter((row) => isCurrentAmong(row, rows, { pathname, hash: "" })),
+        pathname,
+      ).toEqual([{ path: "/help", owns: "/account/requests" }]);
   });
 
   it("PO-U3: panelAt — a path's own section wins; where no route owns one, the choice", () => {

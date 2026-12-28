@@ -3,6 +3,7 @@ import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { errorText } from "@/lib/error-text";
 import { splitRefusal } from "@/lib/refusal-split";
+import { SUBJECT_MAX } from "@/lib/contact-search";
 import { callRoute, routeFailure } from "@/lib/route-client";
 import { withResetInstant } from "@/features/messages/reset-instant";
 import { rpc } from "@/lib/supabase-door";
@@ -54,7 +55,7 @@ function written(data: unknown, door: string): Raw {
 
 /** The limits the doors and the route hold, said before any call. */
 export const CONTACT_LIMITS = {
-  subject: 120,
+  subject: SUBJECT_MAX,
   text: 4000,
   place: 120,
   email: 254,

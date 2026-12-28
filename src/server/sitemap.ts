@@ -15,13 +15,7 @@ import { siteHref } from "@/lib/safe-href";
 const NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9";
 
 /** The pages every visitor may be sent to, whatever the catalogue holds. */
-export const FIXED_PAGES: readonly string[] = [
-  "/",
-  "/terms",
-  "/privacy",
-  "/why-refused",
-  "/contact",
-];
+export const FIXED_PAGES: readonly string[] = ["/", "/terms", "/privacy", "/why-refused", "/help"];
 
 /** The pages file the index names (one row of the index per file). */
 export const SITEMAP_FILES: readonly string[] = ["/sitemap-pages.xml"];

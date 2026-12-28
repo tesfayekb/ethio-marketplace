@@ -889,13 +889,21 @@ export const enGuide = {
   "admin.inbox.holds.guide.col.at": "When it was set.",
   "admin.inbox.holds.guide.col.released": "When it was released, if released.",
   "admin.inbox.holds.guide.col.releaseReason": "Why the hold ended.",
-  "contact.guide.what": "Help answers by topic, and a form to contact us.",
-  "contact.guide.part.questions":
-    "Choose a topic, then open an answer. Search finds words in the answers.",
-  "contact.guide.part.form":
-    "Didn't find your answer? Press Contact us and send your help request.",
-  "contact.guide.how": "With an account our answer comes in My requests; without one, by e-mail.",
+  "contact.guide.what": "Help answers by topic, and the way to contact us.",
+  "contact.guide.part.search": "Search finds words in the Help answers.",
+  "contact.guide.part.topics": "Choose a topic, then open an answer.",
+  "contact.guide.part.contact": "Didn't find your answer? Press Contact us.",
+  "contact.guide.how": "Signed in, your requests and our answers are in My requests.",
   "contact.guide.next": "Browse all listings",
+  "contact.ask.guide.what": "Contact us about a question or a problem.",
+  "contact.ask.guide.part.topic":
+    "The Help topic you came from. Change opens Help, and what you typed stays.",
+  "contact.ask.guide.part.form": "Write a subject and your message, then press Send.",
+  "contact.ask.guide.part.suggestions":
+    "Help answers that may fit what you write. Open one to read it.",
+  "contact.ask.guide.how":
+    "With an account our answer comes in My requests; without one, by e-mail.",
+  "contact.ask.guide.next": "Open Help",
   "accountRequests.guide.what": "What you wrote to us, and what we answered.",
   "accountRequests.guide.part.row": "A request, its state, and a number when an answer is unread.",
   "accountRequests.guide.part.request": "Your messages and our answers, in order.",

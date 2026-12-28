@@ -149,13 +149,15 @@ export const PANELS: Record<PanelId, Panel> = {
         hash: "security",
       },
       { id: "ac-settings", labelKey: "settings.navLabel", icon: Settings, path: "/settings" },
-      // DEC-736 — Help is the person's requests with "New request", whose page is Help (/help).
+      // DEC-747 (lovable-lx8, which replaces DEC-736) — Help is one page for everyone (/help), and
+      // the row is the current one on it, on the pages beneath it (Contact us, the confirmation)
+      // and on the person's own requests, the page it owns.
       {
         id: "ac-help",
         labelKey: "nav.help",
         icon: HelpCircle,
-        path: "/account/requests",
-        owns: "/help",
+        path: "/help",
+        owns: "/account/requests",
       },
     ],
   },
@@ -184,15 +186,21 @@ export const PANELS: Record<PanelId, Panel> = {
 const OFF_MENU_PAGES: readonly NavItem[] = [
   { id: "ml-shop", labelKey: "nav.shop", path: "/my-listings/shop" },
   { id: "ac-legal", labelKey: "footer.sectionLegal", path: "/account/legal" },
+  // lovable-lx8 — My requests: Help's row owns it, and Help's own page leads there. The trail's
+  // name is the base layer's `nav.myRequests` (the trail is drawn on every page); it holds the
+  // same words as the page's own `nav.requests`.
+  { id: "ac-requests", labelKey: "nav.myRequests", path: "/account/requests" },
 ];
 
 /**
- * INC-1756 — THE PUBLIC PAGES' NAMES IN THE TRAIL: a page of no panel is Home › its own name. A
- * fixed route with no name here and no panel row fails PRW-3 (breadcrumbs-fixed-pages.census.test.ts).
+ * INC-1756 — THE PUBLIC PAGES' NAMES IN THE TRAIL: a page of no panel is Home › its own name, and
+ * one beneath another public page of another name comes after that page (Home › Help › Contact
+ * us, lovable-lx8). A fixed route with no name here and no panel row fails PRW-3 (breadcrumbs-fixed-pages.census.test.ts).
  */
 export const PUBLIC_PAGES: Readonly<Record<string, MessageKey>> = {
   "/help": "nav.help",
   "/help/confirm": "nav.help",
+  "/help/contact": "nav.contact",
   "/why-refused": "footer.whyRefused",
   "/terms": "footer.terms",
   "/privacy": "footer.privacy",

@@ -335,30 +335,36 @@ export function Breadcrumbs() {
   const fixedRow = pathname.startsWith("/my-listings/") ? panelRowAt(place) : null;
   /**
    * INC-1756 — THE ACCOUNT'S OTHER PAGES AND THE PUBLIC ONES carry their own name: Home › Account ›
-   * the page, Home › the page for a public one; Help is Home › Help for everyone, and its New
-   * request, the page the row owns, Home › Help › New request (DEC-736).
+   * the page, Home › the page for a public one.
+   * lovable-lx8 (DEC-747) — Help is Home › Help for everyone. A public page beneath another of
+   * another name comes after it (Home › Help › Contact us; the confirmation, which is Help by
+   * name, stays Home › Help), and so does the page a menu row owns (Home › Help › My requests).
    */
   const publicName = ownValue(PUBLIC_PAGES, place);
-  const owner =
-    activePanel === "account"
-      ? PANELS.account.items.find((item) => item.owns === place)
-      : undefined;
-  if (publicName !== undefined)
+  if (publicName !== undefined) {
+    const above = place.slice(0, place.lastIndexOf("/"));
+    const aboveName = ownValue(PUBLIC_PAGES, above);
     return (
       <Trail>
-        {owner === undefined ? null : <Crumb id="owner" text={t(owner.labelKey)} to={owner.path} />}
-        <Crumb id="page" text={t(owner === undefined ? publicName : "nav.newRequest")} />
+        {aboveName === undefined || aboveName === publicName ? null : (
+          <Crumb id="owner" text={t(aboveName)} to={above} />
+        )}
+        <Crumb id="page" text={t(publicName)} />
       </Trail>
     );
+  }
+  const owner = PANELS.account.items.find((item) => item.owns === place);
   const row = /^\/account\/./.test(place)
     ? (panelRowAt(place) ?? panelRowAt(place.slice(0, place.lastIndexOf("/"))))
     : null;
   if (row !== null) {
     return (
       <Trail>
-        {row.owns === undefined ? (
+        {owner === undefined ? (
           <Crumb id="panel" text={t("panel.account")} to="/account" />
-        ) : null}
+        ) : (
+          <Crumb id="owner" text={t(owner.labelKey)} to={owner.path} />
+        )}
         <Crumb id="page" text={t(row.labelKey)} to={row.path === place ? undefined : row.path} />
       </Trail>
     );

@@ -28,7 +28,11 @@ vi.mock("@tanstack/react-router", () => ({
     useSearch: () => search.value,
   }),
   useNavigate: () => vi.fn(),
-  Link: ({ children }: { children: ReactNode }) => <a>{children}</a>,
+  Link: ({ children, to, ...rest }: { children: ReactNode; to?: string }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
 }));
 
 vi.mock("@/i18n", () => ({
@@ -254,5 +258,35 @@ describe("L11 — the auth forms on the one Field and gate", () => {
     expect(screen.getByTestId("auth-reset-others-still-signed-in")).toHaveTextContent(
       "auth.resetOthersStillSignedIn",
     );
+  });
+
+  it("ATH-1 the sign-in, create-account and forgot-password views each end with one line, Trouble signing in?, and the link Help, which opens Help (lovable-lx8) uf:S15.20", () => {
+    for (const view of [undefined, "sign-up", "forgot"]) {
+      search.value = view === undefined ? {} : { view };
+      const drawn = draw(componentOf(AuthRoute));
+      const lines = screen.getAllByTestId("auth-trouble");
+      expect(lines, String(view)).toHaveLength(1);
+      expect(lines[0]).toHaveTextContent("auth.trouble");
+      const help = screen.getByRole("link", { name: "nav.help" });
+      expect(help).toHaveAttribute("href", "/help");
+      // The line is the screen's last.
+      const main = lines[0]?.closest("main") ?? document.body;
+      const all = [...main.querySelectorAll("button, a, input, p")];
+      expect(all[all.length - 1]).toBe(help.closest("p")?.querySelector("a"));
+      drawn.unmount();
+    }
+    // The page that says a link was sent asks for nothing: it has no such line.
+    search.value = { view: "check-email" };
+    draw(componentOf(AuthRoute));
+    expect(screen.queryByTestId("auth-trouble")).toBeNull();
+  });
+
+  it("ATH-2 the reset page ends with the same line under its form uf:S17.11", async () => {
+    const form = draw(componentOf(ResetRoute));
+    await waitFor(() => expect(screen.queryByText("auth.checking")).toBeNull());
+    expect(byId("reset-password")).toBeInTheDocument();
+    expect(screen.getAllByTestId("auth-trouble")).toHaveLength(1);
+    expect(screen.getByRole("link", { name: "nav.help" })).toHaveAttribute("href", "/help");
+    form.unmount();
   });
 });
