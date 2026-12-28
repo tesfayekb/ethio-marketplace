@@ -1587,3 +1587,11 @@ Under the channels the Contact step draws "Best way to reach you" (`step-who-pre
 `sameChannels` compares the choice too (`preferredOf`: an absent key, `messages` and any word that is no channel are the same choice), so a preference changed alone is saved in the wizard, in the owner's edit and in the staff edit. `checkContactPref` mirrors `listing_contact_refusals`: a word that is not one of the five is `badShape`, a channel that is not shown `preferredNotShown` ("Choose a contact that buyers can see."), both on `contact_pref.preferred`, which both step maps (`field-refusals.ts`, the review's own) place on step 7. The review adds "Best way to reach you: {channel}" only for a channel buyers see.
 
 Tests: `step-who-preferred.test.tsx` BWR-1 to BWR-4; `step-who.test.tsx` BWR-5; `step-review.test.tsx` RVPC-1; `same-channels.test.ts` SCH-5; `validate.test.ts` VCP-1; `edit-step-changes.test.ts` ES-5b; `admin-listings/edit-listing.test.ts` LE-10b. Rows S7s7.14, S7s8.12, S10.11, A7.7.
+
+## The catalogue by market at posting (cursor wider-market core)
+
+The schema door takes a market: `get_posting_schema(category, market)` refuses `categoryNotInMarket` for a category that market does not offer and asks only that market's questions and options ([categories.md](categories.md), "The catalogue by market"). `my_recent_categories(market)` leaves out categories the market does not offer. No screen passes a market yet.
+
+The draft check judges an ad by the markets of its PLACES, never one a browser names: the countries of the coverage sent, else of the ad's stored places; with no place no scope applies yet. A choice passes when at least one of those markets offers it. Refusals: `categoryNotInMarket` on `category_id` (detail: the markets), `questionNotInMarket` and `optionNotInMarket` on the question's key. A posted ad keeps its category and the answers it holds through any later scope; a changed category or a new answer is judged as new. The three reasons read as the family's generic words until the screens' lane words them.
+
+Tests: `e2e/posting-routes-catalog.spec.ts` CMS-1 to CMS-5.
