@@ -1484,6 +1484,7 @@ export const enMember = {
   "requests.author.support": "ethio.com",
   "requests.author.assistant": "ethio.com, automatic answer",
   "nav.requests": "My requests",
+  "nav.newRequest": "New request",
   "requests.closed": "This request is closed. For anything else, write a new request.",
   "requests.closesAt": "This request closes on {date} if nobody writes.",
   "requests.opened": "Your old request was closed, so we opened a new one.",

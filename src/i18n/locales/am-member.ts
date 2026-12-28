@@ -1400,6 +1400,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "requests.author.support": "ethio.com",
   "requests.author.assistant": "ethio.com፣ ራስ-ሰር መልስ",
   "nav.requests": "ጥያቄዎቼ",
+  "nav.newRequest": "አዲስ ጥያቄ",
   "requests.closed": "ይህ ጥያቄ ተዘግቷል። ሌላ ነገር ካለዎት አዲስ ጥያቄ ይጻፉ።",
   "requests.closesAt": "ማንም ካልጻፈ ይህ ጥያቄ በ{date} ይዘጋል።",
   "requests.opened": "የቀድሞ ጥያቄዎ ስለተዘጋ አዲስ ከፍተናል።",

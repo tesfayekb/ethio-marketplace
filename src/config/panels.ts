@@ -186,8 +186,10 @@ export const PANELS: Record<PanelId, Panel> = {
 const OFF_MENU_PAGES: readonly NavItem[] = [
   { id: "ml-shop", labelKey: "nav.shop", path: "/my-listings/shop" },
   { id: "ac-legal", labelKey: "footer.sectionLegal", path: "/account/legal" },
-  // lovable-lx8 — My requests: Help's row owns it, and Help's own page leads there.
-  { id: "ac-requests", labelKey: "nav.requests", path: "/account/requests" },
+  // lovable-lx8 — My requests: Help's row owns it, and Help's own page leads there. The trail's
+  // name is the base layer's `nav.myRequests` (the trail is drawn on every page); it holds the
+  // same words as the page's own `nav.requests`.
+  { id: "ac-requests", labelKey: "nav.myRequests", path: "/account/requests" },
 ];
 
 /**

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { noticePanelOf, panelOfNotices } from "@/features/notices/notice-panels";
+import { am } from "@/i18n/locales/am";
 import { en } from "@/i18n/locales/en";
 
 import { PANELS, PUBLIC_PAGES, panelRowAt } from "./panels";
@@ -87,9 +88,12 @@ describe("the panels' Notifications rows (LS3A)", () => {
     // My requests has its name in the trail and is drawn by no menu.
     expect(panelRowAt("/account/requests")).toEqual({
       id: "ac-requests",
-      labelKey: "nav.requests",
+      labelKey: "nav.myRequests",
       path: "/account/requests",
     });
+    // The trail's name and the page's own are the same words, in both languages.
+    expect(en["nav.myRequests"]).toBe(en["nav.requests"]);
+    expect(am["nav.myRequests"]).toBe(am["nav.requests"]);
     expect(account.some((item) => item.id === "ac-requests")).toBe(false);
     // One Help row: no other row of any panel opens or owns Help's page or the requests.
     expect(
