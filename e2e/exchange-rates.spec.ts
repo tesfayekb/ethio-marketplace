@@ -197,6 +197,8 @@ test.describe("EXCHANGE RATES", () => {
     const ad = await pricedAd(seller, 200, reference);
     await chooseCity(page, seller, baseURL);
     const served = await serveRates(page, market);
+    // this test stores no rate, and a database that holds none answers no day, which reads as too old
+    served.day = new Date().toISOString().slice(0, 10);
     await gotoReady(page, ad.path);
     await button(page).click();
     const amount = page.getByTestId("approx-price-amount");
