@@ -834,7 +834,7 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
     const changed = await adminClient()
       .from("attributes")
       .update({
-        options: [{ ...option(scoped!), markets: { only: [there] } }, option(open!)],
+        options: [{ ...option(scoped), markets: { only: [there] } }, option(open)],
       })
       .eq("id", specs.select.id);
     expect(changed.error).toBeNull();
