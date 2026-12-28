@@ -8,7 +8,6 @@ import { destroyLocation, seedScratchChain, seedSingleOptionMarket } from "./hel
 import { destroyCountry, scratchCountryCode, seedCountry } from "./helpers/countries";
 import { doorAnswer } from "./helpers/door-answer";
 import {
-  activeCityOf,
   bearerOf,
   completeDraft,
   destroyListingsOf,
@@ -866,13 +865,19 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
     expect((await ask(`?market=${here}`)).values).toEqual([open]);
   });
 
+  /** An open scratch market with one city, for a draft's place. */
+  async function placedMarket() {
+    const made = await seedSingleOptionMarket();
+    markets.push(made.code);
+    return made;
+  }
+
   test("CMS-4 a draft is judged by the markets of its places", async ({ page }) => {
     const { token } = await seller(page);
-    const other = await seedSingleOptionMarket();
-    markets.push(other.code);
+    const offered = await placedMarket();
+    const elsewhere = await placedMarket();
     const cat = await category();
-    await scopeCategory(cat.id, { only: [other.code] });
-    const home = await activeCityOf("ET");
+    await scopeCategory(cat.id, { only: [offered.code] });
     const draft = (cityId: string) =>
       completeDraft({
         categoryId: cat.id,
@@ -880,18 +885,18 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
         title: "e2e market draft",
         step: 7,
       });
-    const refused = await save(page, token, draft(home.id));
+    const refused = await save(page, token, draft(elsewhere.city.id));
     expect(refused["ok"], JSON.stringify(refused)).toBe(false);
     expect(refused["refusals"]).toEqual(
       expect.arrayContaining([
         expect.objectContaining({
           field: "category_id",
           reason: "categoryNotInMarket",
-          detail: "ET",
+          detail: elsewhere.code,
         }),
       ]),
     );
-    const passed = await save(page, token, draft(other.city.id));
+    const passed = await save(page, token, draft(offered.city.id));
     expect(passed["ok"], JSON.stringify(passed)).toBe(true);
   });
 
@@ -900,7 +905,7 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
   }) => {
     const there = await market();
     const { token, cat, specs } = await setup(page);
-    const home = await activeCityOf("ET");
+    const home = await placedMarket();
     const answers = {
       [specs.text.attrKey]: "held answer",
       [specs.number.attrKey]: 5,
@@ -908,7 +913,7 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
     const draft = {
       ...completeDraft({
         categoryId: cat.id,
-        cityId: home.id,
+        cityId: home.city.id,
         title: "e2e posted before the scope",
         step: 7,
       }),
