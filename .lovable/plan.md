@@ -92,7 +92,7 @@ i. Two near-equal lines stand: "We answer you in My requests." (card) and "We an
 
 ## 8. K2
 
-- `src/routes/auth_.reset.tsx:146-208` and `auth.tsx` draw `<main>` by hand, not `PageShell`; untouched.
+- `src/routes/auth_.reset.tsx:146-208` draws `<main>` by hand, where `auth.tsx` uses `PageShell`; untouched.
 - `help-search-results.tsx`, `common-questions.tsx` hold their own link classes beside `STEP_LINK`/`BACK_LINK`; untouched.
 - `src/features/admin-inbox` step samples and `stepOk` accept `/help?about=`; staff may still write the old address, which now moves. Not in scope.
 - `src/server/desk/case-mail.ts:23` still writes `/contact/confirm` in mails (closed; Cursor's).
