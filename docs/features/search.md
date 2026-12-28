@@ -35,7 +35,7 @@ Four blocks, each with its Guide, Columns and pages (`src/features/admin-search/
 
 ## How a typed word is read (`search_query`)
 
-1. As typed, with its stem and its other names. A word or a phrase that is an everyday word of a category, when no ad of that category writes it, is answered by that category's ads too (`category`).
+1. As typed, with its stem and its other names. A word or a phrase that is an everyday word of a category, when no ad of that category writes it, is answered by that category's ads too (`category`). When that category has no ad either, the word is read on by the rules below, as if no category named it.
 2. Else by its reading or its spelling: a word in Latin letters against the Latin readings of Ethiopic words (by consonants, so a vowel written another way does not matter), and any word against words spelled nearly the same. From `fuzzy_sure` on, the answer names what was used (`corrected`).
 3. Else as the beginning of a word (three characters or more).
 4. Else no ad holds it.

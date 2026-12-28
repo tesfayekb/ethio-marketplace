@@ -167,7 +167,7 @@ DECLARE
   s_min numeric; s_sure numeric; s_n integer;
   v_words text[]; w text; v_used text[]; v_kind text; v_best numeric; v_scores numeric[]; v_groups text[] := '{}'; v_out jsonb := '[]'; v_corr text[] := '{}';
   v_changed boolean := false; v_n bigint; v_rarest bigint; v_none boolean := false; v_new boolean; v_top text;
-  v_cat text; v_all text; v_held text[] := '{}';
+  v_cat text; v_all text; v_held text[] := '{}'; v_sizes bigint[] := '{}';
 BEGIN
   SELECT max(value) FILTER (WHERE key = 'fuzzy_min'), max(value) FILTER (WHERE key = 'fuzzy_sure'), max(value) FILTER (WHERE key = 'fuzzy_candidates')
     INTO s_min, s_sure, s_n FROM public.search_settings;
@@ -175,24 +175,27 @@ BEGIN
     FROM (SELECT t, min(n) AS n FROM regexp_split_to_table(public.search_norm(left(p_q, 80)), ' ') WITH ORDINALITY y(t, n)
            WHERE char_length(t) > 1 OR t ~ '^\d$' GROUP BY t ORDER BY 2 LIMIT 8) x;
   -- Stage 5 (C5W): a phrase that is an everyday word of a category ("phone repair"), the longest first. When an ad of that
-  -- category holds its words they are read as typed; when none does, the category's ads answer beside the ads that hold them
-  FOR n IN REVERSE least(cardinality(v_words), 4) .. 2 LOOP
+  -- category holds its words they are read as typed; when none does, the category's ads answer beside the ads that hold them.
+  -- When neither has an ad, the words are read one by one, as if no category named them
+  FOR n IN REVERSE least(coalesce(cardinality(v_words), 0), 4) .. 2 LOOP
     FOR i IN 1 .. cardinality(v_words) - n + 1 LOOP
       CONTINUE WHEN v_words[i : i + n - 1] && v_held;
       v_cat := public.search_category_of(array_to_string(v_words[i : i + n - 1], ' '));
       CONTINUE WHEN v_cat IS NULL;
       SELECT '(' || string_agg('(' || quote_literal(u) || '|' || quote_literal(public.search_stem(u)) || ')', ' & ') || ')' INTO v_all FROM unnest(v_words[i : i + n - 1]) u;
       CONTINUE WHEN public.search_count(v_all || ' & (' || v_cat || ')') > 0;
-      v_held := v_held || v_words[i : i + n - 1];
-      v_groups := v_groups || ('(' || v_all || ' | ' || v_cat || ')');
       v_n := public.search_count(v_all || ' | ' || v_cat);
+      CONTINUE WHEN v_n = 0;
+      v_held := v_held || v_words[i : i + n - 1];
+      v_sizes := v_sizes || array_fill(v_n, ARRAY[n]);
+      v_groups := v_groups || ('(' || v_all || ' | ' || v_cat || ')');
       v_rarest := least(v_rarest, v_n);
     END LOOP;
   END LOOP;
   FOREACH w IN ARRAY coalesce(v_words, '{}') LOOP
     IF w = ANY (v_held) THEN
       v_corr := v_corr || w;
-      v_out := v_out || jsonb_build_object('typed', w, 'kind', 'category', 'used', to_jsonb(ARRAY[w]), 'n', v_n);
+      v_out := v_out || jsonb_build_object('typed', w, 'kind', 'category', 'used', to_jsonb(ARRAY[w]), 'n', v_sizes[array_position(v_held, w)]);
       CONTINUE;
     END IF;
     v_kind := 'exact'; v_best := NULL; v_top := NULL; v_new := false;
@@ -208,18 +211,20 @@ BEGIN
        WHERE EXISTS (SELECT 1 FROM public.listing_search s WHERE s.tsv @@ quote_literal(f.x)::tsquery);
       v_new := v_used IS NOT NULL;
     END IF;
-    -- Stage 5 (C5W): one everyday word of a category ("dentist"), by the same rule
+    -- Stage 5 (C5W): one everyday word of a category ("dentist"), by the same rule; a category with no ad leaves the word as it is
     v_cat := public.search_category_of(w);
     IF v_cat IS NOT NULL THEN
       v_all := (SELECT string_agg(quote_literal(u), '|') FROM unnest(v_used) u);
       IF v_all IS NULL OR public.search_count('(' || v_all || ') & (' || v_cat || ')') = 0 THEN
         v_cat := concat_ws(' | ', v_all, v_cat);
         v_n := public.search_count(v_cat);
-        v_groups := v_groups || ('(' || v_cat || ')');
-        v_rarest := least(v_rarest, v_n);
-        v_corr := v_corr || w;
-        v_out := v_out || jsonb_build_object('typed', w, 'kind', 'category', 'used', to_jsonb(ARRAY[w]), 'n', v_n);
-        CONTINUE;
+        IF v_n > 0 THEN
+          v_groups := v_groups || ('(' || v_cat || ')');
+          v_rarest := least(v_rarest, v_n);
+          v_corr := v_corr || w;
+          v_out := v_out || jsonb_build_object('typed', w, 'kind', 'category', 'used', to_jsonb(ARRAY[w]), 'n', v_n);
+          CONTINUE;
+        END IF;
       END IF;
     END IF;
     IF v_used IS NULL AND char_length(w) >= 2 AND w !~ '\d' THEN
@@ -295,7 +300,8 @@ SELECT public.search_terms_rebuild();
 -- >>> BEGIN PROOF cursor-s5-e-file-2
 -- (a) the bodies and the grants; (b) an ad is found by its place's names and by the place above it, alone and with its own
 -- word; (c) an everyday word and a phrase no ad of the category writes are answered by the category's ads, a word of another
--- market asks for that market's ads, and one of the places a word may mean is no answer; (d) once an ad of the category writes the word, that ad alone answers; (e) the word list holds no mark;
+-- market asks for that market's ads, and one of the places a word may mean is no answer;
+-- a word or a phrase whose category has no ad is read as an unknown word, and a search with no word to ask is answered; (d) once an ad of the category writes the word, that ad alone answers; (e) the word list holds no mark;
 -- (f) a renamed place makes the record one to repair
 DO $proof$
 DECLARE
@@ -305,11 +311,12 @@ DECLARE
     ['public.find_search_off(uuid[])', 'b8d1d4ead7fa7db758046933182b33a7'],
     ['public.search_category_of(text)', 'df901b9652242f16cdc7a358066fbef0'],
     ['public.search_count(text)', 'a0d1e32e5bec07a05e1f18eb80ce4aa4'],
-    ['public.search_query(text)', '66e7ec6f33862e5fce0ca2f1bdf58685']];
+    ['public.search_query(text)', 'f19c7a478f692b99ff1bb8631100b7ba']];
   i        integer;
   v_hex    text := replace(gen_random_uuid()::text, '-', '');
   v_tag    text;
   v_w      text;
+  v_z      text;
   -- 'XZ', 'XY' and 'XTS': scratch codes (K4: a recorded proof exception)
   v_code   character(2) := 'XZ';
   v_other  character(2) := 'XY';
@@ -343,6 +350,8 @@ BEGIN
     v_tag := 'e2e-mig-s5w2-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijkmnopr');
     -- a stem no word of a real ad begins with
     v_w := 'qx' || translate(substr(v_hex, 11, 10), '0123456789', 'ghijkmnopr');
+    -- and one no scratch ad's word is like, for the word whose category has no ad
+    v_z := 'zj' || translate(substr(v_hex, 21, 10), '0123456789', 'ghijkmnopr');
     IF EXISTS (SELECT 1 FROM public.countries WHERE code IN (v_code, v_other)) OR EXISTS (SELECT 1 FROM public.currencies WHERE code = v_cur) THEN
       RAISE EXCEPTION 'cursor-s5-e file 2 proof: a scratch code already exists';
     END IF;
@@ -374,18 +383,23 @@ BEGIN
            (v_else, v_u, v_far, v_city, v_w || 'else', 'near the ' || v_w || 'work', v_code, 'active', now(), now(), now() + interval '10 days', 'fixed', 1000, v_cur);
     INSERT INTO public.category_words (category_id, lang, word, fit, market, source) VALUES
       (v_cat, 'en', v_w || 'work', 'main', NULL, 'curator'), (v_cat, 'en', v_w || 'fix ' || v_w || 'pipe', 'main', v_code, 'curator'),
-      (v_cat, 'en', v_w || 'away', 'main', v_other, 'curator'), (v_cat, 'en', v_w || 'may', 'also', NULL, 'curator');
+      (v_cat, 'en', v_z, 'main', v_other, 'curator'), (v_cat, 'en', v_z || 'a ' || v_z || 'b', 'main', v_other, 'curator'), (v_cat, 'en', v_w || 'may', 'also', NULL, 'curator');
     -- the scratch words alone (S1610); (e) reads the whole list as the rebuild above left it
     PERFORM public.search_terms_rebuild(ARRAY[v_w || 'cit', v_w || 'reg', v_w || 'old', v_w || 'one', v_w || 'work', v_w || 'else']);
     v_got := '';
     FOR c IN SELECT * FROM (VALUES (1, v_w || 'cit'), (2, v_w || 'REG'), (3, v_w || 'old ' || v_w || 'one'), (4, v_w || 'work'), (5, v_w || 'works ' || v_w || 'cit'),
-                                   (6, v_w || 'fix ' || v_w || 'pipe'), (7, v_w || 'away')) x(n, q) ORDER BY n LOOP
+                                   (6, v_w || 'fix ' || v_w || 'pipe'), (7, v_z), (8, v_z || 'a ' || v_z || 'b'), (9, v_w || 'one ' || v_z)) x(n, q) ORDER BY n LOOP
       v_q := public.search_query(c.q);
       v_got := v_got || (SELECT string_agg(left(e.value ->> 'kind', 1), '' ORDER BY e.n) FROM jsonb_array_elements(v_q -> 'words') WITH ORDINALITY e(value, n)) || ':'
                || coalesce((SELECT string_agg(CASE s.listing_id WHEN v_one THEN '1' WHEN v_two THEN '2' ELSE 'x' END, '' ORDER BY s.listing_id = v_else, s.listing_id = v_two)
                               FROM public.listing_search s WHERE s.tsv @@ (v_q ->> 'tsq')::tsquery AND s.listing_id IN (v_one, v_two, v_else)), '-') || ',';
     END LOOP;
     v_got := v_got || (public.search_query(v_w || 'may') #>> '{words,0,kind}' <> 'category')::text || ',';
+    -- a word whose category has no ad is dropped as an unknown word is, and the other word answers
+    v_q := public.search_page(v_w || 'one ' || v_z, v_cat, v_city, '{}'::jsonb, NULL, 10);
+    v_got := v_got || jsonb_array_length(v_q -> 'cards') || (v_q ->> 'relaxed') || ',';
+    -- a search with no word that can be asked is answered, never an error
+    v_got := v_got || (SELECT string_agg(jsonb_array_length(public.search_query(x.q) -> 'words')::text, '') FROM unnest(ARRAY['a', '!!!', 'a a', '-', '', 'ሀ']) x(q)) || ',';
     -- (d) an ad of the category that writes the word
     INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status,
                                  published_at, published_first_at, expires_at, price_mode, price_amount, price_currency)
@@ -393,7 +407,7 @@ BEGIN
     v_q := public.search_query(v_w || 'work');
     v_got := v_got || (v_q #>> '{words,0,kind}') || ':' || (SELECT count(*) FILTER (WHERE s.listing_id = v_one) || '/' || count(*) FILTER (WHERE s.listing_id = v_two)
                                                               FROM public.listing_search s WHERE s.tsv @@ (v_q ->> 'tsq')::tsquery);
-    IF v_got IS DISTINCT FROM 'e:1x,e:1x,ee:1,c:1x,ce:1x,cc:1,c:-,true,exact:0/1' THEN
+    IF v_got IS DISTINCT FROM 'e:1x,e:1x,ee:1,c:1x,ce:1x,cc:1,n:-,nn:-,en:-,true,1true,000000,exact:0/1' THEN
       RAISE EXCEPTION 'cursor-s5-e file 2 proof (b), (c), (d): %', v_got;
     END IF;
     -- (e), (f)
