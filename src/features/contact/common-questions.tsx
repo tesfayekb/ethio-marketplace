@@ -1,8 +1,11 @@
+import { Link } from "@tanstack/react-router";
 import { ChevronDown } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
-import { helpStep, type HelpStep } from "@/lib/help-step";
+import { helpStep } from "@/lib/help-step";
 
+import { contactAddress } from "./contact-address";
+import { ContactAsk } from "./contact-ask";
 import type { HelpAnswer } from "./contact-service";
 
 /**
@@ -10,26 +13,33 @@ import type { HelpAnswer } from "./contact-service";
  * with no words in it comes in the site's base language and says which it is in, by its `lang`).
  * Each opens in place, and the page is told which was opened last. A question and an answer are
  * drawn as plain text. An answer with a step has its one button: a page of our own site is a
- * link, and a step to the form opens the form in place (help-step.ts).
+ * link, and a step to the form is a link to "Contact us" (help-step.ts).
+ *
+ * lovable-lx8 (DEC-747) — ON HELP (`from`) every opened answer ends with "Didn't find your
+ * answer?" and Contact us, told the topic and this answer. INSIDE THE FORM ("These may answer it",
+ * no `from`) an answer leads to no form: the person is writing in it.
  */
 export function CommonQuestions({
   answers,
   open,
   onOpened,
-  onForm,
+  from,
+  testid = "contact-question",
 }: {
   answers: readonly HelpAnswer[];
   /** The answer a search result opened, or null. */
   open: string | null;
   onOpened: (answer: string) => void;
-  onForm: (step: Extract<HelpStep, { kind: "form" }>) => void;
+  /** Help's open topic and its search box's words; none inside the form. */
+  from?: Readonly<{ topic: string | null; words: string }>;
+  testid?: string;
 }) {
   return (
     <ul className="divide-y divide-border">
       {answers.map((row) => {
         const step = row.button === null ? null : helpStep(row.step);
         return (
-          <li key={row.key} data-testid="contact-question">
+          <li key={row.key} data-testid={testid}>
             <details
               className="group"
               open={row.key === open ? true : undefined}
@@ -60,20 +70,27 @@ export function CommonQuestions({
                       {row.button}
                     </a>
                   </Button>
-                ) : (
-                  <Button
-                    type="button"
-                    size="touch"
-                    variant="outline"
-                    data-testid="contact-answer-step"
-                    lang={row.language}
-                    onClick={() => {
-                      onOpened(row.key);
-                      onForm(step);
-                    }}
-                  >
-                    {row.button}
+                ) : from === undefined ? null : (
+                  <Button asChild size="touch" variant="outline">
+                    <Link
+                      to="/help/contact"
+                      search={contactAddress({
+                        about: step.about,
+                        topic: step.topic ?? from.topic,
+                        question: row.key,
+                      })}
+                      data-testid="contact-answer-step"
+                      lang={row.language}
+                    >
+                      {row.button}
+                    </Link>
                   </Button>
+                )}
+                {from === undefined ? null : (
+                  <ContactAsk
+                    from={{ topic: from.topic, question: row.key, words: from.words }}
+                    testid="contact-answer-ask"
+                  />
                 )}
               </div>
             </details>

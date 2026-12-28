@@ -889,13 +889,21 @@ export const enGuide = {
   "admin.inbox.holds.guide.col.at": "When it was set.",
   "admin.inbox.holds.guide.col.released": "When it was released, if released.",
   "admin.inbox.holds.guide.col.releaseReason": "Why the hold ended.",
-  "contact.guide.what": "Help answers by topic, and a form to contact us.",
-  "contact.guide.part.questions":
-    "Choose a topic, then open an answer. Search finds words in the answers.",
-  "contact.guide.part.form":
-    "Didn't find your answer? Press Contact us and send your help request.",
-  "contact.guide.how": "With an account our answer comes in My requests; without one, by e-mail.",
-  "contact.guide.next": "Browse all listings",
+  "helpPage.guide.what": "Help answers by topic, and the way to contact us.",
+  "helpPage.guide.part.search": "Search finds words in the Help answers.",
+  "helpPage.guide.part.topics": "Choose a topic, then open an answer.",
+  "helpPage.guide.part.contact": "Didn't find your answer? Press Contact us.",
+  "helpPage.guide.how": "Signed in, your requests and our answers are in My requests.",
+  "helpPage.guide.next": "Browse all listings",
+  "helpContact.guide.what": "Contact us about a question or a problem.",
+  "helpContact.guide.part.topic":
+    "The Help topic you came from. Change opens Help, and what you typed stays.",
+  "helpContact.guide.part.form": "Write a subject and your message, then press Send.",
+  "helpContact.guide.part.suggestions":
+    "Help answers that may fit what you write. Open one to read it.",
+  "helpContact.guide.how":
+    "With an account our answer comes in My requests; without one, by e-mail.",
+  "helpContact.guide.next": "Open Help",
   "accountRequests.guide.what": "What you wrote to us, and what we answered.",
   "accountRequests.guide.part.row": "A request, its state, and a number when an answer is unread.",
   "accountRequests.guide.part.request": "Your messages and our answers, in order.",

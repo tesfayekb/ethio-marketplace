@@ -1,4 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { en } from "@/i18n/locales/en";
@@ -8,6 +9,26 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => i18nStandIn((key: string) => ownValue(en, key), "en"),
+}));
+vi.mock("@tanstack/react-router", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-router")>()),
+  Link: ({
+    to,
+    search,
+    children,
+    ...rest
+  }: {
+    to: string;
+    search?: Record<string, string>;
+    children: ReactNode;
+  }) => {
+    const query = new URLSearchParams(search ?? {}).toString();
+    return (
+      <a href={query === "" ? to : `${to}?${query}`} {...rest}>
+        {children}
+      </a>
+    );
+  },
 }));
 
 import { HelpSearchResults } from "./help-search-results";
@@ -29,7 +50,7 @@ describe("what Help's search found (lovable-lx6, item 1)", () => {
           found("report", "How do I report an ad?", "safety", "Staying safe"),
         ]}
         onOpen={vi.fn()}
-        onContact={vi.fn()}
+        words="free"
       />,
     );
     const rows = within(screen.getByTestId("help-search-results")).getAllByRole("button");
@@ -47,20 +68,22 @@ describe("what Help's search found (lovable-lx6, item 1)", () => {
       <HelpSearchResults
         found={[found("report", "How do I report an ad?", "safety", "Staying safe")]}
         onOpen={onOpen}
-        onContact={vi.fn()}
+        words="report"
       />,
     );
     fireEvent.click(screen.getByTestId("help-found-report"));
     expect(onOpen.mock.calls).toEqual([["safety", "report"]]);
   });
 
-  it("HLS-3 nothing found says so and offers Contact us, which asks for the form uf:S26.6", () => {
-    const onContact = vi.fn();
-    render(<HelpSearchResults found={[]} onOpen={vi.fn()} onContact={onContact} />);
+  it("HLS-3 nothing found says so and offers Contact us, a link to the form's page that carries the words typed as the subject; the sentence stands without the line of the other places uf:S26.6", () => {
+    render(<HelpSearchResults found={[]} onOpen={vi.fn()} words="lost  parcel" />);
     const none = screen.getByRole("status");
     expect(none).toHaveTextContent("No answer found.");
-    fireEvent.click(within(none).getByRole("button", { name: "Contact us" }));
-    expect(onContact).toHaveBeenCalledTimes(1);
+    expect(none).not.toHaveTextContent("Didn't find your answer?");
+    expect(within(none).getByRole("link", { name: "Contact us" })).toHaveAttribute(
+      "href",
+      "/help/contact?s=lost++parcel",
+    );
     expect(screen.queryByTestId("help-search-results")).toBeNull();
   });
 });

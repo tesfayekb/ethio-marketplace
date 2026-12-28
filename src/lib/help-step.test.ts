@@ -40,3 +40,13 @@ it("HST-3 no step, another site, a script, a mark alone or a path with two slash
   ])
     expect(helpStep(step), String(step)).toBeNull();
 });
+
+it("HST-4 the form's own address, /help/contact, is a step to the form with what it says (lovable-lx8) uf:S26.2", () => {
+  expect(helpStep("/help/contact")).toEqual({ kind: "form", about: null, topic: null });
+  expect(helpStep("/help/contact/?about=place&topic=places")).toEqual({
+    kind: "form",
+    about: "place",
+    topic: "places",
+  });
+  expect(helpStep("/help/confirm")).toEqual({ kind: "link", href: "/help/confirm" });
+});

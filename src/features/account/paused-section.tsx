@@ -101,8 +101,8 @@ function PausedAccount({ minor }: { minor: MinorPause }) {
         ) : (
           <div data-testid="account-paused-over" className="space-y-1">
             <p>{t("paused.appeal.over")}</p>
-            <Link to="/help" data-testid="account-paused-contact" className={STEP_LINK}>
-              {t("contact.title")}
+            <Link to="/help/contact" data-testid="account-paused-contact" className={STEP_LINK}>
+              {t("nav.contact")}
             </Link>
           </div>
         )}

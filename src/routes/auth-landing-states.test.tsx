@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import type { ComponentType } from "react";
+import type { ComponentType, ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -22,6 +22,11 @@ const legal = vi.hoisted(() => ({ landAfterSignIn: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({
   createFileRoute: () => (options: Record<string, unknown>) => ({ options }),
   useNavigate: () => navigate,
+  Link: ({ children, to, ...rest }: { children: ReactNode; to?: string }) => (
+    <a href={to} {...rest}>
+      {children}
+    </a>
+  ),
   useLocation: ({ select }: { select: (location: { searchStr: string }) => unknown }) =>
     select({ searchStr: where.searchStr }),
 }));
@@ -136,7 +141,7 @@ describe("Cursor 8c-3c — the reset landing's states", () => {
     expect(document.getElementById("reset-password")).toBeNull();
   });
 
-  it("UFP-45 a spent reset link says so with no form, and its button asks for a new link uf:S17.10", async () => {
+  it("UFP-45 a spent reset link says so with no form, and its button asks for a new link; under it the page's last line is Trouble signing in? with Help uf:S17.10 uf:S17.11", async () => {
     session.read.mockResolvedValue("none");
     draw(componentOf(ResetRoute));
     expect(
@@ -144,6 +149,8 @@ describe("Cursor 8c-3c — the reset landing's states", () => {
     ).toBeInTheDocument();
     expect(session.read).toHaveBeenCalledTimes(2);
     expect(document.getElementById("reset-password")).toBeNull();
+    expect(screen.getByTestId("auth-trouble")).toHaveTextContent("Trouble signing in?");
+    expect(screen.getByRole("link", { name: "Help" })).toHaveAttribute("href", "/help");
     fireEvent.click(screen.getByRole("button", { name: en["auth.resetTitle"] }));
     expect(navigate).toHaveBeenCalledWith({ to: "/auth", search: { view: "forgot" } });
   });

@@ -12,6 +12,7 @@ import { useFormGate } from "@/components/forms/use-form-gate";
 import { LoadFailedHere } from "@/components/shell/on-demand-notice";
 import { completePasswordReset, sessionRehydration } from "@/features/auth/auth-service";
 import { landAfterSignIn } from "@/features/legal/use-legal-gate";
+import { SignInTrouble } from "@/components/shell/sign-in-trouble";
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n";
 import type { DoorFamily } from "@/lib/door-family";
@@ -201,6 +202,7 @@ function ResetScreen() {
         >
           {t("auth.resetTitle")}
         </Button>
+        <SignInTrouble className="mt-4" />
       </main>
     );
   }
@@ -275,6 +277,7 @@ function ResetScreen() {
           {busy ? t("auth.working") : t("auth.resetSubmit")}
         </Button>
       </form>
+      <SignInTrouble className="mt-4" />
     </main>
   );
 }

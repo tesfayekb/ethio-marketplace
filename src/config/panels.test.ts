@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { noticePanelOf, panelOfNotices } from "@/features/notices/notice-panels";
 import { en } from "@/i18n/locales/en";
 
-import { PANELS, panelRowAt } from "./panels";
+import { PANELS, PUBLIC_PAGES, panelRowAt } from "./panels";
 
 /** Stage 3 (LS3A, DEC-659) — each member panel's own Notifications row, with its panel's count. */
 describe("the panels' Notifications rows (LS3A)", () => {
@@ -74,25 +74,38 @@ describe("the panels' Notifications rows (LS3A)", () => {
     expect(en["nav.messages"]).toBe("Messages");
   });
 
-  it("PNL-6 Help is one row of the Account panel, to the person's requests, and owns Help's page, its New request (DEC-736; lovable-lx6) uf:S26.7", () => {
+  it("PNL-6 Help is one row of the Account panel, to Help's one page, and owns the person's requests, a page with its own name and no row (DEC-747; lovable-lx8) uf:S26.7", () => {
     const account = PANELS.account.items;
     expect(en["nav.requests"]).toBe("My requests");
-    expect(panelRowAt("/account/requests")?.id).toBe("ac-help");
     expect(account.find((item) => item.id === "ac-help")).toEqual(
       expect.objectContaining({
         labelKey: "nav.help",
-        path: "/account/requests",
-        owns: "/help",
+        path: "/help",
+        owns: "/account/requests",
       }),
     );
-    // Help (/help) is a public page: no panel has a row for it, and Account's Help alone owns it.
+    // My requests has its name in the trail and is drawn by no menu.
+    expect(panelRowAt("/account/requests")).toEqual({
+      id: "ac-requests",
+      labelKey: "nav.requests",
+      path: "/account/requests",
+    });
+    expect(account.some((item) => item.id === "ac-requests")).toBe(false);
+    // One Help row: no other row of any panel opens or owns Help's page or the requests.
     expect(
       Object.values(PANELS).flatMap((panel) =>
         panel.items
-          .filter((item) => item.path === "/help" || item.owns === "/help")
+          .filter((item) =>
+            [item.path, item.owns].some(
+              (place) => place === "/help" || place === "/account/requests",
+            ),
+          )
           .map((item) => item.id),
       ),
     ).toEqual(["ac-help"]);
+    // Contact us, the step after Help's answers, is a public page with its own name.
+    expect(PUBLIC_PAGES["/help/contact"]).toBe("nav.contact");
+    expect(en["nav.contact"]).toBe("Contact us");
   });
 
   it("PNL-7 the shop's page has a name in the trail and no row in any menu (lovable-lx2 part 3)", () => {

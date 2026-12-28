@@ -74,6 +74,7 @@ import { Route as DevPrimitivesRouteImport } from './routes/dev.primitives'
 import { Route as DevStyleRouteImport } from './routes/dev.style'
 import { Route as DevTallRouteImport } from './routes/dev.tall'
 import { Route as HelpConfirmRouteImport } from './routes/help_.confirm'
+import { Route as HelpContactRouteImport } from './routes/help_.contact'
 import { Route as LSlugRouteImport } from './routes/l.$slug'
 import { Route as LegalKindRouteImport } from './routes/legal.$kind'
 import { Route as LegalAcceptRouteImport } from './routes/legal.accept'
@@ -477,6 +478,11 @@ const DevTallRoute = DevTallRouteImport.update({
 const HelpConfirmRoute = HelpConfirmRouteImport.update({
   id: '/help_/confirm',
   path: '/help/confirm',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const HelpContactRoute = HelpContactRouteImport.update({
+  id: '/help_/contact',
+  path: '/help/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LSlugRoute = LSlugRouteImport.update({
@@ -950,6 +956,7 @@ export interface FileRoutesByFullPath {
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
   '/help/confirm': typeof HelpConfirmRoute
+  '/help/contact': typeof HelpContactRoute
   '/l/$slug': typeof LSlugRoute
   '/legal/$kind': typeof LegalKindRoute
   '/legal/accept': typeof LegalAcceptRoute
@@ -1095,6 +1102,7 @@ export interface FileRoutesByTo {
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
   '/help/confirm': typeof HelpConfirmRoute
+  '/help/contact': typeof HelpContactRoute
   '/l/$slug': typeof LSlugRoute
   '/legal/$kind': typeof LegalKindRoute
   '/legal/accept': typeof LegalAcceptRoute
@@ -1242,6 +1250,7 @@ export interface FileRoutesById {
   '/dev/style': typeof DevStyleRoute
   '/dev/tall': typeof DevTallRoute
   '/help_/confirm': typeof HelpConfirmRoute
+  '/help_/contact': typeof HelpContactRoute
   '/l/$slug': typeof LSlugRoute
   '/legal/$kind': typeof LegalKindRoute
   '/legal/accept': typeof LegalAcceptRoute
@@ -1390,6 +1399,7 @@ export interface FileRouteTypes {
     | '/dev/style'
     | '/dev/tall'
     | '/help/confirm'
+    | '/help/contact'
     | '/l/$slug'
     | '/legal/$kind'
     | '/legal/accept'
@@ -1535,6 +1545,7 @@ export interface FileRouteTypes {
     | '/dev/style'
     | '/dev/tall'
     | '/help/confirm'
+    | '/help/contact'
     | '/l/$slug'
     | '/legal/$kind'
     | '/legal/accept'
@@ -1681,6 +1692,7 @@ export interface FileRouteTypes {
     | '/dev/style'
     | '/dev/tall'
     | '/help_/confirm'
+    | '/help_/contact'
     | '/l/$slug'
     | '/legal/$kind'
     | '/legal/accept'
@@ -1803,6 +1815,7 @@ export interface RootRouteChildren {
   DevStyleRoute: typeof DevStyleRoute
   DevTallRoute: typeof DevTallRoute
   HelpConfirmRoute: typeof HelpConfirmRoute
+  HelpContactRoute: typeof HelpContactRoute
   LSlugRoute: typeof LSlugRoute
   LegalKindRoute: typeof LegalKindRoute
   LegalAcceptRoute: typeof LegalAcceptRoute
@@ -2307,6 +2320,13 @@ declare module '@tanstack/react-router' {
       path: '/help/confirm'
       fullPath: '/help/confirm'
       preLoaderRoute: typeof HelpConfirmRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/help_/contact': {
+      id: '/help_/contact'
+      path: '/help/contact'
+      fullPath: '/help/contact'
+      preLoaderRoute: typeof HelpContactRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/l/$slug': {
@@ -3066,6 +3086,7 @@ const rootRouteChildren: RootRouteChildren = {
   DevStyleRoute: DevStyleRoute,
   DevTallRoute: DevTallRoute,
   HelpConfirmRoute: HelpConfirmRoute,
+  HelpContactRoute: HelpContactRoute,
   LSlugRoute: LSlugRoute,
   LegalKindRoute: LegalKindRoute,
   LegalAcceptRoute: LegalAcceptRoute,

@@ -217,7 +217,10 @@ describe("the paused account's section (lovable-lx2 part 2b)", () => {
     draw();
     const over = await screen.findByTestId("account-paused-over");
     expect(over).toHaveTextContent("The time to appeal has passed.");
-    expect(within(over).getByRole("link", { name: "Contact us" })).toHaveAttribute("href", "/help");
+    expect(within(over).getByRole("link", { name: "Contact us" })).toHaveAttribute(
+      "href",
+      "/help/contact",
+    );
     expect(screen.queryByTestId("message-composer")).toBeNull();
   });
 

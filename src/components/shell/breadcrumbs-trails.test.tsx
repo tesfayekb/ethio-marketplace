@@ -91,21 +91,36 @@ describe("UF-1 the breadcrumbs", () => {
       unmount();
     }
   });
-  it("BRC-7 every page of the account and every public page ends on its own name: Home › Help › New request, Home › Account › Messages, Home › Why ads are refused (INC-1756) uf:S6c.2", () => {
+  it("BRC-7 every page of the account and every public page ends on its own name: Home › Help, Home › Help › Contact us, Home › Help › My requests, Home › Account › Messages, Home › Why ads are refused (INC-1756; DEC-747) uf:S6c.2", () => {
     const trails: [string, (string | null)[][]][] = [
       [
         "/help",
         [
           ["Home", "/"],
-          ["Help", "/account/requests"],
-          ["New request", null],
+          ["Help", null],
+        ],
+      ],
+      [
+        "/help/contact",
+        [
+          ["Home", "/"],
+          ["Help", "/help"],
+          ["Contact us", null],
+        ],
+      ],
+      [
+        "/help/confirm",
+        [
+          ["Home", "/"],
+          ["Help", null],
         ],
       ],
       [
         "/account/requests",
         [
           ["Home", "/"],
-          ["Help", null],
+          ["Help", "/help"],
+          ["My requests", null],
         ],
       ],
       [
@@ -150,12 +165,18 @@ describe("UF-1 the breadcrumbs", () => {
       ).toEqual(want);
       unmount();
     }
-    // DEC-736 — a visitor has no requests: Help's page is Home › Help.
+    // DEC-747 — one trail for every reader: a visitor's Help and Contact us read the same.
     state.member = false;
     state.pathname = "/help";
-    render(<Breadcrumbs />);
+    const help = render(<Breadcrumbs />);
     expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Help");
     expect(screen.queryByTestId("breadcrumb-owner")).toBeNull();
+    help.unmount();
+    state.pathname = "/help/contact";
+    render(<Breadcrumbs />);
+    expect(screen.getByTestId("breadcrumb-page")).toHaveTextContent("Contact us");
+    expect(screen.getByTestId("breadcrumb-owner")).toHaveTextContent("Help");
+    expect(screen.getByTestId("breadcrumb-owner")).toHaveAttribute("href", "/help");
   });
   it("BRC-6 Seller settings ends on its own name and reads no ad; My settings ends on its own name after a link to the account (LS3B, INC-1658, DEC-702) uf:S23.2", () => {
     state.pathname = "/my-listings/settings";

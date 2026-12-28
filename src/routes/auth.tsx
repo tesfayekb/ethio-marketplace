@@ -27,6 +27,7 @@ import { useShell } from "@/components/shell-context";
 import { PageShell } from "@/components/layout/page-shell";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { PageCard } from "@/components/shell/page-card";
+import { SignInTrouble } from "@/components/shell/sign-in-trouble";
 
 import { useI18n } from "@/i18n";
 import type { MessageKey } from "@/i18n";
@@ -507,6 +508,7 @@ function AuthScreen() {
           >
             {t("auth.backToSignIn")}
           </Button>
+          <SignInTrouble className="mt-4" />
         </PageCard>
       </PageShell>
     );
@@ -822,6 +824,7 @@ function AuthScreen() {
             </Button>
           </div>
         </section>
+        <SignInTrouble className="mt-6" />
       </PageCard>
     </PageShell>
   );

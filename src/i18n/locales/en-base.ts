@@ -78,6 +78,7 @@ export const enBase = {
   "error.pageFailedBody":
     "Something went wrong on our end. You can try refreshing or head back home.",
   "auth.signIn": "Sign in",
+  "auth.trouble": "Trouble signing in?",
   "auth.deactivated":
     "Your account is deactivated and you have been signed out. Contact us if you think this is a mistake.",
   "auth.createAccount": "Create account",
@@ -365,6 +366,7 @@ export const enBase = {
   "nav.profile": "Profile",
   "nav.signInSecurity": "Sign-in and security",
   "nav.help": "Help",
+  "nav.contact": "Contact us",
   "nav.allListings": "All listings",
   "shell.skipToContent": "Skip to content",
   "shell.offline": "You're offline. What you open will load when you're back online.",
