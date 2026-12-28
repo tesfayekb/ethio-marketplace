@@ -62,6 +62,7 @@ S1.53 | SBOX-5,SBOX-6,SMT-1,SMT-2,SMT-3,SMT-4,SMT-5,SRW-6 | While words are type
 S1.54 | SBOX-7,SBOX-8,SRW-8 | The box's × `search-clear` (`shell.searchClear`) while it holds words: the box empties and a searched list goes back to its category, or to every ad, without words or filters; the phone's row has the one ×, which closes an empty row
 S1.55 | SRLN-3,SRW-8 | Clear search `search-clear-all` (`shell.searchClear`) above a search's ads: the same way back
 S1.56 | FWIR-54 | A search with nothing in the chosen place and ads farther out: `find-none` says `search.none.closest`, and the ads follow by place, the last under `search.everywhere`
+S1.57 | HTB-1,HTB-2,HTB-3,HTB-5,HTB-6,HTB-7 | The heart on a card `listing-card-heart` (lane L5C): signed out it goes to sign-in and the ad is saved on return; signed in it fills at once and is taken back by a second press; the card's link never opens; heart-button.tsx
 screen S2 | /l/$slug | Screen 2 — the ad page: `src/routes/l.$slug.tsx` (363 lines)
 S2.1 | AP-11 | Gone page: `adPage.gone.title` "This ad is no longer available" / "ይህ ማስታወቂያ ከእንግዲህ አይገኝም" (en-base:260, am-base:241); link `adPage.gone.home` "Back to Home" / "ወደ መነሻ ተመለስ" (en:263, am:243); l.$slug.tsx:98-106
 S2.2 | AP-26,AP-40,AP-56,AP-9,PP-22 | Photo gallery: main photo, previous/next, thumbnails, viewer (photo-gallery.tsx:142-429)

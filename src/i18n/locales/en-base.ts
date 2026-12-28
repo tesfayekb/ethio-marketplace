@@ -309,6 +309,8 @@ export const enBase = {
   "adPage.map.label": "Map of the ad's location",
   "adPage.map.approx": "The ad's area, about 500 metres across.",
   "adPage.save.saved": "Saved",
+  "adPage.save.own": "You cannot save your own ad.",
+  "adPage.save.limit": "You have saved {count} ads. Remove one to save another.",
   "adPage.directions": "Directions",
 
   "adPage.seller.allAds": "All ads by this seller",

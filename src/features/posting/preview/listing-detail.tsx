@@ -301,9 +301,11 @@ export interface ListingDetailView {
     saved: boolean | null;
     count: number;
     busy: boolean;
-    refusal: "rateLimited" | "gone" | "failed" | null;
+    refusal: "rateLimited" | "gone" | "limit" | "failed" | null;
     /** L22c — the save dial's reset instant, when it named one. */
     until?: string;
+    /** L5C — how many ads may be saved, for the limit's words. */
+    most?: string;
     signInTo: { to: "/auth"; search: { return: string } };
     onToggle: () => void;
   };
@@ -940,7 +942,9 @@ export function ListingDetail(view: ListingDetailView) {
                     ? rateText("save", view.save.until, t, language)
                     : view.save.refusal === "gone"
                       ? t("failure.gone")
-                      : t("adPage.save.failed")}
+                      : view.save.refusal === "limit"
+                        ? tv("adPage.save.limit", { count: view.save.most ?? "" })
+                        : t("adPage.save.failed")}
                 </p>
               )}
               {highlighted.length > 0 && (

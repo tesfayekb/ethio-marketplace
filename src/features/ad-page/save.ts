@@ -3,15 +3,20 @@ import { seedLevelRows, type LevelRow } from "@/features/levels/levels-store";
 import { rpc } from "@/lib/supabase-door";
 import type { Json } from "@/integrations/supabase/types";
 import { rateUntilOf } from "@/lib/refusal";
-import { saveRefusal, type SaveRefusal } from "./ad-page-refusals";
+import { savedMostOf, saveRefusal, type SaveRefusal } from "./ad-page-refusals";
 import { readFailed } from "@/lib/reader-failure";
 
 export type SaveAnswer =
   | { ok: true; saved: boolean; count: number }
-  | { ok: false; reason: SaveRefusal; until?: string };
+  | { ok: false; reason: SaveRefusal; until?: string; most?: string };
 
 /** L22c — a refused answer; the reset instant rides along only when the dial named one. */
-function refusedAnswer(reason: SaveRefusal, until: string | undefined): SaveAnswer {
+function refusedAnswer(
+  reason: SaveRefusal,
+  until: string | undefined,
+  most: string | undefined,
+): SaveAnswer {
+  if (reason === "savedLimit" && most !== undefined) return { ok: false, reason, most };
   return reason === "rateLimited" && until !== undefined
     ? { ok: false, reason, until }
     : { ok: false, reason };
@@ -26,7 +31,7 @@ async function toggle(
     if (error) {
       console.error(`[save-error] ${door}`, error.message);
       // F1-5b — the shell's refusal is a code (`ownListing`, `rateLimited`, ...), read by the one reader.
-      return refusedAnswer(saveRefusal(error), rateUntilOf(error));
+      return refusedAnswer(saveRefusal(error), rateUntilOf(error), savedMostOf(error));
     }
     if (data !== null && typeof data === "object" && !Array.isArray(data)) {
       if (
@@ -86,9 +91,35 @@ export async function listingViewerState(publicId: string): Promise<ViewerState 
   }
 }
 
+/** L5C — what the saver keeps beside the ad: the price of the day it was saved, and a note. */
+export type SavedKeep = {
+  /** null: the ad was saved before the price was kept, or had none. */
+  savedPrice: { amount: number; currency: string } | null;
+  note: string | null;
+};
 export type SavedCard =
-  | (FeedListing & { savedAt: string; available: true })
+  | (FeedListing & SavedKeep & { savedAt: string; available: true })
   | { id: string; publicId: string | null; savedAt: string; available: false };
+
+/** The kept price and note, or null when the answer holds something else there. */
+function savedKeepOf(value: { savedPrice?: unknown; note?: unknown }): SavedKeep | null {
+  const { savedPrice = null, note = null } = value;
+  if (note !== null && typeof note !== "string") return null;
+  if (savedPrice === null) return { savedPrice: null, note };
+  if (typeof savedPrice !== "object") return null;
+  const { amount, currency } = savedPrice as Record<string, unknown>;
+  return typeof amount === "number" && typeof currency === "string"
+    ? { savedPrice: { amount, currency }, note }
+    : null;
+}
+
+/** L5C — the private note of a saved ad; "" takes it away. A refusal is thrown as it came. */
+export async function saveNote(publicId: string, note: string): Promise<void> {
+  const { data, error } = await rpc("save_listing_note", { p_public_id: publicId, p_note: note });
+  if (error) throw readFailed(error);
+  if (data === null || typeof data !== "object" || Array.isArray(data) || data["ok"] !== true)
+    throw new Error("save_listing_note: malformed answer");
+}
 
 /**
  * One saved card, or null on a mismatch: an available one by the feed's own card
@@ -104,7 +135,8 @@ function savedCardOf(value: unknown, levels: readonly LevelRow[]): SavedCard | n
     return { id, publicId, savedAt, available: false };
   }
   const card = parseCard(value, 1, levels);
-  return card === null ? null : { ...card, savedAt, available: true };
+  const keep = savedKeepOf(value);
+  return card === null || keep === null ? null : { ...card, ...keep, savedAt, available: true };
 }
 
 export async function mySaved(

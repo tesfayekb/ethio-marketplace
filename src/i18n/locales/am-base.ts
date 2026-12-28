@@ -284,6 +284,8 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "adPage.map.label": "የማስታወቂያው ቦታ ካርታ",
   "adPage.map.approx": "የማስታወቂያው አካባቢ፣ 500 ሜትር ገደማ ስፋት ያለው።",
   "adPage.save.saved": "ተቀምጧል",
+  "adPage.save.own": "የራስዎን ማስታወቂያ ማስቀመጥ አይችሉም።",
+  "adPage.save.limit": "{count} ማስታወቂያዎችን አስቀምጠዋል። ሌላ ለማስቀመጥ አንዱን ያስወግዱ።",
   "adPage.directions": "አቅጣጫ",
 
   "adPage.seller.allAds": "የዚህ ሻጭ ሁሉም ማስታወቂያዎች",

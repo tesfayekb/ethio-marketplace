@@ -14,17 +14,18 @@ export const SAVE_REFUSALS = {
     rateLimited: "adPage.save.rateLimited",
     // INC-1339 — an ad gone while its page was open is gone, never "try again".
     listingNotAvailable: "failure.gone",
+    // L5C — a person's saved ads at their limit (`savedLimit:500`): one goes before another comes.
+    savedLimit: "adPage.save.limit",
   },
   // L22c — the dial's words that say WHEN, for a reset instant still to come.
   when: { rateLimited: "adPage.save.rateLimitedWhen" },
   generic: "adPage.save.failed",
 } as const satisfies DoorFamily<{
-  doors: "save_listing" | "unsave_listing";
+  doors: "save_listing" | "unsave_listing" | "saved_state";
   unreachable: {
+    badSize: "the hearts ask for at most fifty ads at once (heart-act.ts), and a failed read draws no word";
     ownListing: "handled elsewhere: the ad page reads it by name and stops offering Save on the person's own ad";
   };
-  // Stage 5 (C5C) — one saved ad is removed first; the line comes with the hearts (lane L5C).
-  owed: { savedLimit: "INC-1307" };
 }>;
 
 export const REPORT_REFUSALS = {
@@ -77,13 +78,23 @@ function isRate(failure: unknown, family: RefusalFamily & { words: { rateLimited
   return readRefusal(failure, family).key === family.words.rateLimited;
 }
 
-export type SaveRefusal = "rateLimited" | "ownListing" | "listingNotAvailable" | "failed";
+export type SaveRefusal =
+  | "rateLimited"
+  | "ownListing"
+  | "listingNotAvailable"
+  | "savedLimit"
+  | "failed";
 
 /** A save or an unsave refused: the code the screen branches on, else the generic. */
 export function saveRefusal(failure: unknown): SaveRefusal {
   const code = refusalCode(failure);
-  if (code === "ownListing" || code === "listingNotAvailable") return code;
+  if (code === "ownListing" || code === "listingNotAvailable" || code === "savedLimit") return code;
   return isRate(failure, SAVE_REFUSALS) ? "rateLimited" : "failed";
+}
+
+/** L5C — how many ads may be saved, as the refusal says it (`savedLimit:500`). */
+export function savedMostOf(failure: unknown): string | undefined {
+  return readRefusal(failure, SAVE_REFUSALS).tail;
 }
 
 export type ReportRefusal =
