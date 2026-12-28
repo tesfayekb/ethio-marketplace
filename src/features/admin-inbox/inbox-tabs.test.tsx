@@ -53,6 +53,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     expect(help.map((section) => [section.id, section.path, section.door])).toEqual([
       ["inbox", "/admin/inbox", "admin_cases"],
       ["inboxAnswers", "/admin/inbox/answers", "admin_desk_answers"],
+      ["inboxDrafts", "/admin/inbox/drafts", "admin_desk_drafts"],
     ]);
     expect(reports.map((section) => [section.id, section.path, section.door])).toEqual([
       ["inboxReports", "/admin/inbox/reports", "admin_standing_cases"],
@@ -65,6 +66,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     expect(help.map((section) => ownValue(en, section.titleKey))).toEqual([
       "Help requests",
       "Help answers",
+      "Drafted answers",
     ]);
     expect(reports.map((section) => ownValue(en, section.titleKey))).toEqual([
       "Reports",
@@ -75,6 +77,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     expect([...help, ...reports].map((section) => ownValue(en, section.bodyKey))).toEqual([
       "Help requests from people. Take one, answer it, close it.",
       "Help answers and topics, in every language of the site.",
+      ownValue(en, "admin.section.inboxDrafts.body"),
       "Reports and repeated breaches that need a person's decision.",
       "What the AI decided by itself. Check it, and undo what is wrong.",
       "Who writes to whom. Reading one asks for a reason and is written down.",
@@ -121,6 +124,7 @@ describe("Help's and Reports' own navigation (lovable-lx2 part 2a; lovable-lx6, 
     ).toEqual([
       ["Help requests", "/admin/inbox"],
       ["Help answers", "/admin/inbox/answers"],
+      ["Drafted answers", "/admin/inbox/drafts"],
       ["Notifications", "/admin/safety/notices"],
     ]);
     expect(within(help).getByRole("link", { name: "Help answers" })).toHaveAttribute(

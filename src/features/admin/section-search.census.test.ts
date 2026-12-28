@@ -31,6 +31,7 @@ describe("the sections' search words (lovable-lx6, item 0)", () => {
     const words = (id: string) => ADMIN_SECTIONS.find((section) => section.id === id)?.searchKey;
     expect(words("inbox")).toBe("support, contact, ticket, question, inbox, help desk");
     expect(words("inboxAnswers")).toBe("FAQ, common questions, topics");
+    expect(words("inboxDrafts")).toBe("AI answers, assistant, writer, practice, trial");
   });
 
   it("LXK-2 a planted section with no words, with one word, with a word twice or with a mark is named", () => {

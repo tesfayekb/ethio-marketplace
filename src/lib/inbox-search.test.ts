@@ -4,6 +4,7 @@ import {
   answersSearch,
   conversationsSearch,
   decisionsSearch,
+  draftsSearch,
   holdsSearch,
   reportsSearch,
   supportSearch,
@@ -74,6 +75,31 @@ describe("the staff Inbox's addresses check shape alone (lovable-lx2 part 2a, de
     });
     expect(answersSearch({ view: "answers", topic: "Scratch", x: 1 })).toEqual({});
     expect(answersSearch({ view: ["topics"], topic: "a" })).toEqual({});
+  });
+
+  it("IBS-7 Help answers keeps the Suggested and Notes views and the suggested answers' state by their short lists (lovable-lx7 items 3 and 4)", () => {
+    expect(answersSearch({ view: "suggested", state: "taken" })).toEqual({
+      view: "suggested",
+      state: "taken",
+    });
+    expect(answersSearch({ view: "notes" })).toEqual({ view: "notes" });
+    expect(answersSearch({ view: "later", state: "open" })).toEqual({});
+    expect(answersSearch({ view: "suggested", state: "dropped", x: 1 })).toEqual({
+      view: "suggested",
+      state: "dropped",
+    });
+  });
+
+  it("IBS-8 Drafted answers keeps the list, the Checked list's mark and where the questions came from by their short lists; To check, Right and all questions are the address without them (lovable-lx7 item 2)", () => {
+    expect(draftsSearch({})).toEqual({});
+    expect(draftsSearch({ list: "checked", mark: "harmful", from: "practice" })).toEqual({
+      list: "checked",
+      mark: "harmful",
+      from: "practice",
+    });
+    expect(draftsSearch({ list: "all", from: "real" })).toEqual({ list: "all", from: "real" });
+    expect(draftsSearch({ list: "check", mark: "right", from: "all", d: "x" })).toEqual({});
+    expect(draftsSearch({ list: ["all"], mark: 1, from: null })).toEqual({});
   });
 
   it("IBS-6 Holds keeps the released choice alone; anything else is the standing holds (lovable-lx6 item 7)", () => {

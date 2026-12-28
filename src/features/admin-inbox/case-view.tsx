@@ -13,6 +13,8 @@ import { ownValue } from "@/lib/own-key";
 import { formatCountryName } from "@/lib/reader-locale";
 
 import { CaseActs } from "./case-acts";
+import { DraftCard, type DraftActs } from "./draft-card";
+import { DraftMark } from "./draft-mark";
 import { HoldAction } from "./hold-action";
 import { BackToList, CodeWord, DueTime, Fact, PersonLink } from "./inbox-bits";
 import {
@@ -41,6 +43,11 @@ import { TopicsUnread } from "./topics-unread";
  * lovable-lx6 (item 2) — under the subject: the Help topic the person wrote from (its name for a
  * reader who may read the topics, the key's plain form otherwise) and, while the request is set to
  * close by itself (`closes_at`, DEC-737), the line that says the day.
+ *
+ * lovable-lx7 (item 1) — between the messages and the box: the AI's drafted answer of the
+ * person's newest message (draft-card.tsx), for a request that has one. Send and Edit show only
+ * while the person's message is the newest that is not staff-only: once it is answered the card
+ * keeps the text, the sources and the marks.
  */
 export function CaseView({
   id,
@@ -94,6 +101,9 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
       resource === undefined ? { door: "admin_case_take" } : { door: "admin_case_take", resource },
     );
   const mayOpenPerson = !loading && mayCall({ door: "admin_get_user" });
+  const mayMark = !loading && mayCall({ door: "admin_desk_draft_mark" });
+  // The person waits for an answer while theirs is the newest message that is not staff-only.
+  const awaiting = found.letters.filter((one) => !one.internal).at(-1)?.author === "person";
   const closed = found.state === "closed";
   const facts = (
     <dl className="min-w-0 space-y-1" data-testid="inbox-case-facts">
@@ -164,11 +174,18 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
     </ol>
   );
   /** The request's one frame: the letters and the box beside the facts and the acts on them. */
-  const frame = (box: ReactNode, acts: ReactNode) => (
+  const frame = (box: ReactNode, acts: ReactNode, draft: DraftActs | null) => (
     <SplitLayout
       main={
         <div className="min-w-0 space-y-4">
           <Section title={t("admin.inbox.case.letters")}>{letters}</Section>
+          {found.draft === null ? null : (
+            <DraftCard
+              draft={found.draft}
+              acts={awaiting ? draft : null}
+              marks={<DraftMark draft={found.draft} guard={guard} mayMark={mayMark} />}
+            />
+          )}
           {box === null ? null : <Section>{box}</Section>}
         </div>
       }
@@ -217,13 +234,13 @@ function CaseBody({ found, guard }: { found: CaseDetail; guard: GuardFn }) {
         </p>
       )}
       {closed ? (
-        frame(null, ended)
+        frame(null, ended, null)
       ) : mayWork ? (
         <CaseActs found={found} guard={guard}>
           {frame}
         </CaseActs>
       ) : (
-        frame(null, null)
+        frame(null, null, null)
       )}
     </>
   );

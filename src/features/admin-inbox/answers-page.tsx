@@ -49,6 +49,9 @@ import {
   type DeskAnswer,
 } from "./inbox-service";
 import { MarketNames } from "./market-names";
+import type { NoteAsk } from "./note-editor";
+import { NotesTable } from "./notes-table";
+import { SuggestedTable } from "./suggested-table";
 import { TopicsTable, type TopicAsk } from "./topics-table";
 import { TopicsUnread } from "./topics-unread";
 
@@ -67,7 +70,17 @@ const OFF_AT_FIRST = ["order", "approved"];
  * Answers gains each answer's place on the Help page (its topic or "Staff only, not on the Help
  * page", its order and its markets), a filter by topic (`?topic=`) and "Change placement", which
  * sets the place once for all the languages of a question. Topics is topics-table.tsx.
+ *
+ * lovable-lx7 (items 3 and 4) — TWO MORE VIEWS: Suggested (`?view=suggested`,
+ * suggested-table.tsx) and Notes (`?view=notes`, notes-table.tsx, with Add note).
  */
+const VIEWS = [
+  ["answers", "admin.inbox.answers.view.answers"],
+  ["topics", "admin.inbox.answers.view.topics"],
+  ["suggested", "admin.inbox.suggested.view"],
+  ["notes", "admin.inbox.notes.view"],
+] as const;
+
 export function AnswersPage({
   search,
   onSearch,
@@ -79,10 +92,13 @@ export function AnswersPage({
   const mayRead = !permissions.loading && permissions.mayCall({ door: "admin_desk_answers" });
   const [ask, setAsk] = useState<AnswerAsk | null>(null);
   const [topicAsk, setTopicAsk] = useState<TopicAsk | null>(null);
+  const [noteAsk, setNoteAsk] = useState<NoteAsk | null>(null);
   const { t, publicLanguages } = useI18n();
   const maySet = mayRead && permissions.mayCall({ door: "admin_desk_answer_set" });
   const maySetTopic = mayRead && permissions.mayCall({ door: "admin_help_topic_set" });
-  const topicsView = search.view === "topics";
+  const maySetNote = mayRead && permissions.mayCall({ door: "admin_desk_note_set" });
+  const view = search.view ?? "answers";
+  const topicsView = view === "topics";
   const { markets } = useOpenMarkets();
   const marketCodes = markets.map((market) => market.code);
   const views = (
@@ -92,25 +108,21 @@ export function AnswersPage({
       className="min-w-0"
     >
       <ul className="flex min-w-0 flex-nowrap gap-2 overflow-x-auto">
-        {(["answers", "topics"] as const).map((one) => (
+        {VIEWS.map(([one, name]) => (
           <li key={one} className="shrink-0">
             <Link
               to="/admin/inbox/answers"
-              search={one === "topics" ? { view: "topics" } : {}}
+              search={one === "answers" ? {} : { view: one }}
               data-testid={`inbox-answers-view-${one}`}
-              aria-current={topicsView === (one === "topics") ? "page" : undefined}
+              aria-current={view === one ? "page" : undefined}
               className={cn(
                 "inline-flex min-h-11 items-center whitespace-nowrap rounded-md px-3 text-sm font-medium",
-                topicsView === (one === "topics")
+                view === one
                   ? BAND_SEGMENT_CURRENT
                   : "text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
-              {t(
-                one === "topics"
-                  ? "admin.inbox.answers.view.topics"
-                  : "admin.inbox.answers.view.answers",
-              )}
+              {t(name)}
             </Link>
           </li>
         ))}
@@ -136,7 +148,17 @@ export function AnswersPage({
                   onClick={() => setTopicAsk({ topic: null })}
                 />
               ) : null
-            ) : maySet ? (
+            ) : view === "notes" ? (
+              maySetNote ? (
+                <TableActionButton
+                  data-testid="inbox-notes-new"
+                  icon={<Plus />}
+                  label={t("admin.inbox.notes.new")}
+                  variant="default"
+                  onClick={() => setNoteAsk({ mode: "new" })}
+                />
+              ) : null
+            ) : view === "suggested" ? null : maySet ? (
               <TableActionButton
                 data-testid="inbox-answers-new"
                 icon={<Plus />}
@@ -156,6 +178,22 @@ export function AnswersPage({
               setAsk={setTopicAsk}
               scope={views}
               languages={publicLanguages.map((row) => row.code)}
+              markets={marketCodes}
+            />
+          ) : view === "suggested" ? (
+            <SuggestedTable
+              guard={guard}
+              scope={views}
+              search={search}
+              onSearch={onSearch}
+              markets={marketCodes}
+            />
+          ) : view === "notes" ? (
+            <NotesTable
+              guard={guard}
+              ask={noteAsk}
+              setAsk={setNoteAsk}
+              scope={views}
               markets={marketCodes}
             />
           ) : (
@@ -504,7 +542,10 @@ function AnswersBody({
           taken={answers.map((row) => row.key)}
           busy={busy}
           refusal={problem}
-          onCancel={() => setAsk(null)}
+          onCancel={() => {
+            setProblem(null);
+            setAsk(null);
+          }}
           onSave={save}
         />
       )}
@@ -516,7 +557,10 @@ function AnswersBody({
           markets={markets}
           busy={busy}
           refusal={problem}
-          onCancel={() => setPlacing(null)}
+          onCancel={() => {
+            setProblem(null);
+            setPlacing(null);
+          }}
           onSave={(input) =>
             void run(
               () => placeDeskAnswer(input),
@@ -530,7 +574,10 @@ function AnswersBody({
           question={removing.question}
           busy={busy}
           refusal={problem}
-          onCancel={() => setRemoving(null)}
+          onCancel={() => {
+            setProblem(null);
+            setRemoving(null);
+          }}
           onConfirm={() =>
             void run(
               () => deleteDeskAnswer(removing.key),

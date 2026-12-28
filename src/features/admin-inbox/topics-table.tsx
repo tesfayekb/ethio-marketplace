@@ -285,7 +285,10 @@ export function TopicsTable({
           markets={markets}
           busy={busy}
           refusal={problem}
-          onCancel={() => setAsk(null)}
+          onCancel={() => {
+            setProblem(null);
+            setAsk(null);
+          }}
           onSave={(input) => void save(input, () => setAsk(null))}
         />
       )}

@@ -145,6 +145,17 @@ export const ADMIN_SECTIONS = [
     group: "inbox",
   },
   {
+    // lovable-lx7 (item 2) — the AI's drafted answers, for staff to check. Its door is the list's
+    // read (support:view); the levels and the practice questions ask support:answers.
+    id: "inboxDrafts",
+    path: "/admin/inbox/drafts",
+    door: "admin_desk_drafts",
+    titleKey: "admin.section.inboxDrafts.title",
+    bodyKey: "admin.section.inboxDrafts.body",
+    searchKey: "AI answers, assistant, writer, practice, trial",
+    group: "inbox",
+  },
+  {
     id: "inboxReports",
     path: "/admin/inbox/reports",
     door: "admin_standing_cases",

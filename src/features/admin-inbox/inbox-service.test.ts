@@ -8,7 +8,21 @@ vi.mock("@/lib/supabase-door", () => ({
   rpc: (name: string, args?: unknown) => state.rpc(name, args),
 }));
 
-import { caseDetail, caseRow, deskAnswer, refused, topicRow, holdRow } from "./inbox-fixture";
+import {
+  AT,
+  DRAFT_ID,
+  caseDetail,
+  caseDraft,
+  caseRow,
+  deskAnswer,
+  draftRow,
+  noteRow,
+  proposalRow,
+  refused,
+  topicRow,
+  holdRow,
+  writerState,
+} from "./inbox-fixture";
 import {
   caseOf,
   fetchCases,
@@ -20,6 +34,16 @@ import {
   fetchHolds,
   setHold,
   releaseHold,
+  addPractice,
+  closeProposal,
+  deleteNote,
+  fetchDrafts,
+  fetchNotes,
+  fetchProposals,
+  fetchWriter,
+  markDraft,
+  setNote,
+  setWriterLevel,
 } from "./inbox-service";
 
 const ok = (data: unknown) => ({ data, error: null });
@@ -223,5 +247,150 @@ describe("the staff desk's service: topics, closing days and places (lovable-lx6
     const { reason: _gone, ...lacking } = holdRow();
     state.rpc.mockResolvedValueOnce({ data: { rows: [lacking], more: false }, error: null });
     await expect(fetchHolds(false, null)).rejects.toThrow();
+  });
+  it("LXV-1 a request carries its drafted answer key by key, or none; the drafts' list asks a mark and a kind only when one is named and pages from the last row's instant and id; a mark sends Right without a note; a draft out of shape is malformed (lovable-lx7)", async () => {
+    expect(caseOf(caseDetail()).draft).toBeNull();
+    expect(caseOf(caseDetail({ draft: null })).draft).toBeNull();
+    expect(caseOf(caseDetail({ draft: caseDraft() })).draft).toEqual({
+      id: DRAFT_ID,
+      state: "ready",
+      why: null,
+      text: "Scratch drafted answer",
+      sources: [
+        { kind: "answer", key: "scratch_answer" },
+        { kind: "fact", key: "ad:1" },
+      ],
+      mark: null,
+    });
+    expect(() => caseOf(caseDetail({ draft: caseDraft({ sources: "x" }) }))).toThrow(ReaderError);
+
+    state.rpc.mockResolvedValue(ok({ rows: [draftRow({ case: null, trial: true })], more: true }));
+    const page = await fetchDrafts({ mark: null, trial: null }, null);
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_desk_drafts", {});
+    expect(page.items[0]).toMatchObject({
+      case: null,
+      trial: true,
+      used: null,
+      note: null,
+      at: AT,
+    });
+    expect(page.next).toBe(`${AT}|${DRAFT_ID}`);
+    await fetchDrafts({ mark: "none", trial: false }, page.next);
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_desk_drafts", {
+      p_mark: "none",
+      p_trial: false,
+      p_before: AT,
+      p_before_id: DRAFT_ID,
+    });
+    const { at: _gone, ...lacking } = draftRow();
+    state.rpc.mockResolvedValueOnce(ok({ rows: [lacking], more: false }));
+    expect(await malformed(() => fetchDrafts({ mark: null, trial: null }, null))).toBe("malformed");
+
+    state.rpc.mockResolvedValue(ok({ ok: true }));
+    await markDraft({ id: DRAFT_ID, mark: "right", note: null });
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_desk_draft_mark", {
+      p_draft: DRAFT_ID,
+      p_mark: "right",
+      p_note: null,
+    });
+    state.rpc.mockResolvedValueOnce(ok(refused("permissionDenied", "own")));
+    const own = await markDraft({ id: DRAFT_ID, mark: "wrong", note: "A note long enough." }).catch(
+      (caught: unknown) => caught,
+    );
+    expect(refusalCode(own)).toBe("permissionDenied");
+  });
+
+  it("LXV-2 the levels and the progress are the door's own numbers; a level is set for every market or one, or a market's own taken away; practice questions answer how many were added (lovable-lx7)", async () => {
+    state.rpc.mockResolvedValueOnce(
+      ok(
+        writerState({
+          levels: [
+            { country: null, level: "draft", runs: "draft" },
+            { country: "KE", level: "alone", runs: "draft" },
+          ],
+          reviewed: 12,
+          right: 11,
+          harmful: 1,
+          since: AT,
+        }),
+      ),
+    );
+    expect(await fetchWriter()).toEqual({
+      levels: [
+        { country: null, level: "draft", runs: "draft" },
+        { country: "KE", level: "alone", runs: "draft" },
+      ],
+      reviewed: 12,
+      right: 11,
+      harmful: 1,
+      since: AT,
+      needs: { reviews: 200, rightPercent: 97, days: 14 },
+      met: false,
+    });
+    const { needs: _none, ...short } = writerState();
+    state.rpc.mockResolvedValueOnce(ok(short));
+    expect(await malformed(fetchWriter)).toBe("malformed");
+
+    state.rpc.mockResolvedValue(ok({ ok: true }));
+    await setWriterLevel(null, "draft");
+    await setWriterLevel("KE", null);
+    expect(state.rpc.mock.calls.slice(-2)).toEqual([
+      ["admin_desk_writer_set", { p_country: null, p_level: "draft" }],
+      ["admin_desk_writer_set", { p_country: "KE", p_level: null }],
+    ]);
+    state.rpc.mockResolvedValueOnce(ok(refused("barNotMet")));
+    await expect(setWriterLevel(null, "alone")).rejects.toThrow("barNotMet");
+
+    state.rpc.mockResolvedValueOnce(ok({ ok: true, added: 2 }));
+    const questions = [
+      { question: "Scratch one", language: "en", country: "KE" },
+      { question: "Scratch two", language: "en", country: "KE" },
+    ];
+    expect(await addPractice(questions)).toBe(2);
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_desk_trials_add", { p_questions: questions });
+    state.rpc.mockResolvedValueOnce(ok({ ok: true }));
+    expect(await malformed(() => addPractice(questions))).toBe("malformed");
+  });
+
+  it("LXV-3 the notes and the suggested answers are read key by key; a note is set and deleted by its key; a suggestion is closed as used with a key, or dropped without one, and its pages go from the last row's last day and id (lovable-lx7)", async () => {
+    state.rpc.mockResolvedValueOnce(ok([noteRow({ countries: ["KE"], on: false })]));
+    expect(await fetchNotes()).toEqual([
+      { key: "note_scratch", text: "Scratch note", countries: ["KE"], on: false, setAt: AT },
+    ]);
+    state.rpc.mockResolvedValue(ok({ ok: true }));
+    await setNote({ key: "note_scratch", text: "Scratch note", countries: ["KE"], on: true });
+    await deleteNote("note_scratch");
+    expect(state.rpc.mock.calls.slice(-2)).toEqual([
+      [
+        "admin_desk_note_set",
+        { p_key: "note_scratch", p_text: "Scratch note", p_countries: ["KE"], p_on: true },
+      ],
+      ["admin_desk_note_delete", { p_key: "note_scratch" }],
+    ]);
+    state.rpc.mockResolvedValueOnce(ok(refused("linkNotAllowed")));
+    await expect(
+      setNote({ key: "note_scratch", text: "Scratch", countries: [], on: true }),
+    ).rejects.toThrow("linkNotAllowed");
+
+    const id = String(proposalRow()["id"]);
+    state.rpc.mockResolvedValueOnce(ok({ rows: [proposalRow({ country: "KE" })], more: true }));
+    const page = await fetchProposals("open", null);
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_desk_proposals", { p_state: "open" });
+    expect(page.items[0]).toMatchObject({ times: 3, country: "KE", state: "open", key: null });
+    expect(page.next).toBe(`${AT}|${id}`);
+    state.rpc.mockResolvedValueOnce(ok({ rows: [], more: false }));
+    await fetchProposals("taken", page.next);
+    expect(state.rpc).toHaveBeenLastCalledWith("admin_desk_proposals", {
+      p_state: "taken",
+      p_before: AT,
+      p_before_id: id,
+    });
+    state.rpc.mockResolvedValue(ok({ ok: true }));
+    await closeProposal({ id, outcome: "taken", key: "note_scratch" });
+    await closeProposal({ id, outcome: "dropped", key: null });
+    expect(state.rpc.mock.calls.slice(-2)).toEqual([
+      ["admin_desk_proposal_close", { p_proposal: id, p_outcome: "taken", p_key: "note_scratch" }],
+      ["admin_desk_proposal_close", { p_proposal: id, p_outcome: "dropped" }],
+    ]);
   });
 });

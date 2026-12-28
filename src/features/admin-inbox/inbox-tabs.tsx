@@ -2,8 +2,8 @@ import { AreaTabs, type AreaTab } from "@/features/admin/area-tabs";
 
 /**
  * lovable-lx2 part 2a; lovable-lx6 (item 0) — THE PAGES OF HELP AND OF REPORTS, in the shared area
- * row: each link drawn for a person its page's door admits. Help's row holds the help requests and
- * the Help answers; Reports' row holds the reports, the AI's own decisions, the conversations and (item 7) the records on hold.
+ * row: each link drawn for a person its page's door admits. Help's row holds the help requests, the
+ * Help answers and (lovable-lx7) the AI's drafted answers; Reports' row holds the reports, the AI's own decisions, the conversations and (item 7) the records on hold.
  * Each row ends with Notifications, a link to the page that stays where it is (the Admin panel's
  * own notices). The ids, addresses, doors and purposes are the ones the area always had.
  */
@@ -29,6 +29,13 @@ export const HELP_TABS = [
     door: "admin_desk_answers",
     key: "admin.section.inboxAnswers.title",
     purpose: "admin.section.inboxAnswers.body",
+  },
+  {
+    id: "drafts",
+    to: "/admin/inbox/drafts",
+    door: "admin_desk_drafts",
+    key: "admin.section.inboxDrafts.title",
+    purpose: "admin.section.inboxDrafts.body",
   },
   NOTIFICATIONS,
 ] as const satisfies readonly AreaTab[];

@@ -149,7 +149,41 @@ export type CaseDetail = CaseRow &
     personName: string | null;
     address: Readonly<{ email: string; confirmedAt: string | null; vouched: boolean }> | null;
     letters: readonly CaseLetter[];
+    /** lovable-lx7: the AI's drafted answer of the person's newest message; null when there is none. */
+    draft: DraftBody | null;
   }>;
+
+/** Where a drafted answer's words came from: its kind and the source's own key, never words. */
+export type DraftSource = Readonly<{ kind: string; key: string }>;
+
+/**
+ * lovable-lx7 — a drafted answer as a request and the list both carry it: its state (waiting,
+ * claimed, ready, handed, left), why it was handed to a person, its text (a ready one alone), its
+ * sources and a staff member's mark (right, wrong, harmful). A code the screens do not know is
+ * kept as it came.
+ */
+export type DraftBody = Readonly<{
+  id: string;
+  state: string;
+  why: string | null;
+  text: string | null;
+  sources: readonly DraftSource[];
+  mark: string | null;
+}>;
+
+function draftBodyOf(row: Raw, door: string): DraftBody {
+  return {
+    id: str(row["id"], door),
+    state: str(row["state"], door),
+    why: nstr(row["why"], door),
+    text: nstr(row["text"], door),
+    sources: rows(row["sources"], door).map((source) => ({
+      kind: str(source["kind"], door),
+      key: str(source["key"], door),
+    })),
+    mark: nstr(row["mark"], door),
+  };
+}
 
 function caseRowOf(row: Raw, door: string): CaseRow {
   return {
@@ -238,6 +272,7 @@ export function caseOf(raw: unknown): CaseDetail {
       at: str(letter["at"], door),
       mail: nstr(letter["mail"], door),
     })),
+    draft: orNull(answer["draft"], (value) => draftBodyOf(rec(value, door), door)),
   };
 }
 
@@ -1048,6 +1083,246 @@ export async function setHold(kind: HoldKind, id: string, reason: string): Promi
 export async function releaseHold(hold: string, reason: string): Promise<void> {
   const door = "admin_hold_release";
   const { data, error } = await rpc(door, { p_hold: hold, p_reason: reason });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+// ---------------------------------------------------------------- The AI's drafted answers (lovable-lx7)
+
+export const DRAFTS_KEY = [...INBOX_KEY, "drafts"] as const;
+export const WRITER_KEY = [...INBOX_KEY, "writer"] as const;
+
+/** One drafted answer of the list: a help request's, or (`trial`) a practice question's. */
+export type DraftRow = DraftBody &
+  Readonly<{
+    /** The request it answers; null for a practice question. */
+    case: string | null;
+    trial: boolean;
+    question: string | null;
+    language: string | null;
+    country: string | null;
+    /** What staff did with it: sent, edited; null is neither. */
+    used: string | null;
+    /** The note of a Wrong or a Harmful mark. */
+    note: string | null;
+    at: string;
+  }>;
+
+/** `mark`: none (ready and not marked yet), right, wrong, harmful, or null for every draft. */
+export type DraftsInput = Readonly<{ mark: string | null; trial: boolean | null }>;
+
+export const draftsKey = (input: DraftsInput) => [...DRAFTS_KEY, input.mark, input.trial] as const;
+
+/** A page of the drafted answers, newest first, in the reader's markets (`admin_desk_drafts`). */
+export async function fetchDrafts(
+  input: DraftsInput,
+  mark: string | null,
+): Promise<ListPage<DraftRow>> {
+  const door = "admin_desk_drafts";
+  const { data, error } = await rpc(door, {
+    ...(input.mark === null ? {} : { p_mark: input.mark }),
+    ...(input.trial === null ? {} : { p_trial: input.trial }),
+    ...before(mark),
+  });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({
+      ...draftBodyOf(row, door),
+      case: nstr(row["case"], door),
+      trial: bool(row["trial"], door),
+      question: nstr(row["question"], door),
+      language: nstr(row["language"], door),
+      country: nstr(row["country"], door),
+      used: nstr(row["used"], door),
+      note: nstr(row["note"], door),
+      at: str(row["at"], door),
+    }),
+    (last) => `${last.at}|${last.id}`,
+  );
+}
+
+export type DraftMark = "right" | "wrong" | "harmful";
+
+/** A staff member's reading of a ready draft; Right carries no note, the others one of 10 to 280. */
+export async function markDraft(
+  input: Readonly<{ id: string; mark: DraftMark; note: string | null }>,
+): Promise<void> {
+  const door = "admin_desk_draft_mark";
+  const { data, error } = await rpc(door, {
+    p_draft: input.id,
+    p_mark: input.mark,
+    p_note: input.note,
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+/** A market's level (`country` null: every market's), and the level that holds now. */
+export type WriterLevel = Readonly<{ country: string | null; level: string; runs: string }>;
+
+/** The levels and the progress towards answering alone, every number the door's own. */
+export type WriterState = Readonly<{
+  levels: readonly WriterLevel[];
+  reviewed: number;
+  right: number;
+  harmful: number;
+  /** The first check's instant; null while nothing is checked. */
+  since: string | null;
+  needs: Readonly<{ reviews: number; rightPercent: number; days: number }>;
+  met: boolean;
+}>;
+
+export async function fetchWriter(): Promise<WriterState> {
+  const door = "admin_desk_writer";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  const answer = rec(data, door);
+  const needs = rec(answer["needs"], door);
+  return {
+    levels: (orNull(answer["levels"], (value) => rows(value, door)) ?? []).map((row) => ({
+      country: nstr(row["country"], door),
+      level: str(row["level"], door),
+      runs: str(row["runs"], door),
+    })),
+    reviewed: num(answer["reviewed"], door),
+    right: num(answer["right"], door),
+    harmful: num(answer["harmful"], door),
+    since: nstr(answer["since"], door),
+    needs: {
+      reviews: num(needs["reviews"], door),
+      rightPercent: num(needs["right_percent"], door),
+      days: num(needs["days"], door),
+    },
+    met: bool(answer["met"], door),
+  };
+}
+
+/** Sets a level for every market (`country` null) or one; `level` null takes a market's own away. */
+export async function setWriterLevel(country: string | null, level: string | null): Promise<void> {
+  const door = "admin_desk_writer_set";
+  const { data, error } = await rpc(door, { p_country: country, p_level: level });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export type PracticeQuestion = Readonly<{ question: string; language: string; country: string }>;
+
+/** Adds staff's own practice questions; answers how many were added. Nothing is sent to anybody. */
+export async function addPractice(questions: readonly PracticeQuestion[]): Promise<number> {
+  const door = "admin_desk_trials_add";
+  const { data, error } = await rpc(door, {
+    p_questions: questions.map((one) => ({ ...one })),
+  });
+  if (error) throw readFailed(error);
+  return num(done(data, door)["added"], door);
+}
+
+// ---------------------------------------------------------------- Notes for the AI and suggested answers
+
+export const NOTES_KEY = [...INBOX_KEY, "notes"] as const;
+export const PROPOSALS_KEY = [...INBOX_KEY, "proposals"] as const;
+
+/** A fact the AI alone reads when it writes an answer; `countries` empty is every market. */
+export type DeskNote = Readonly<{
+  key: string;
+  text: string;
+  countries: readonly string[];
+  on: boolean;
+  setAt: string;
+}>;
+
+export async function fetchNotes(): Promise<DeskNote[]> {
+  const door = "admin_desk_notes";
+  const { data, error } = await rpc(door);
+  if (error) throw readFailed(error);
+  return rows(data, door).map((row) => ({
+    key: str(row["key"], door),
+    text: str(row["text"], door),
+    countries: codes(row["countries"], door),
+    on: bool(row["on"], door),
+    setAt: str(row["set_at"], door),
+  }));
+}
+
+export type NoteInput = Readonly<{
+  key: string;
+  text: string;
+  countries: readonly string[];
+  on: boolean;
+}>;
+
+/** Adds a note or changes the one of this key (`admin_desk_note_set`). */
+export async function setNote(input: NoteInput): Promise<void> {
+  const door = "admin_desk_note_set";
+  const { data, error } = await rpc(door, {
+    p_key: input.key,
+    p_text: input.text,
+    p_countries: [...input.countries],
+    p_on: input.on,
+  });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+export async function deleteNote(key: string): Promise<void> {
+  const door = "admin_desk_note_delete";
+  const { data, error } = await rpc(door, { p_key: key });
+  if (error) throw readFailed(error);
+  done(data, door);
+}
+
+/** An answer suggested from what staff told people; `country` null is every market. */
+export type Proposal = Readonly<{
+  id: string;
+  question: string;
+  answer: string;
+  times: number;
+  country: string | null;
+  state: string;
+  firstAt: string;
+  lastAt: string;
+  /** The Help answer or the note it was used for. */
+  key: string | null;
+}>;
+
+/** A page of the suggested answers of one state (open, taken, dropped), the most asked first. */
+export async function fetchProposals(
+  state: string,
+  mark: string | null,
+): Promise<ListPage<Proposal>> {
+  const door = "admin_desk_proposals";
+  const { data, error } = await rpc(door, { p_state: state, ...before(mark) });
+  if (error) throw readFailed(error);
+  return pageOf(
+    data,
+    door,
+    (row) => ({
+      id: str(row["id"], door),
+      question: str(row["question"], door),
+      answer: str(row["answer"], door),
+      times: num(row["times"], door),
+      country: nstr(row["country"], door),
+      state: str(row["state"], door),
+      firstAt: str(row["first_at"], door),
+      lastAt: str(row["last_at"], door),
+      key: nstr(row["key"], door),
+    }),
+    (last) => `${last.lastAt}|${last.id}`,
+  );
+}
+
+/** Closes a suggested answer: `taken` with the key of the answer or note made of it, or `dropped`. */
+export async function closeProposal(
+  input: Readonly<{ id: string; outcome: "taken" | "dropped"; key: string | null }>,
+): Promise<void> {
+  const door = "admin_desk_proposal_close";
+  const { data, error } = await rpc(door, {
+    p_proposal: input.id,
+    p_outcome: input.outcome,
+    ...(input.key === null ? {} : { p_key: input.key }),
+  });
   if (error) throw readFailed(error);
   done(data, door);
 }

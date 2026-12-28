@@ -16,10 +16,12 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import {
   AHEAD,
+  DRAFT_ID,
   HELD,
   IDS,
   PAST,
   caseDetail,
+  caseDraft,
   caseRow,
   counts,
   letter,
@@ -700,6 +702,300 @@ describe("Help requests: the requests of the three desks (lovable-lx2 part 2a; l
       await waitFor(() => expect(document.body).toHaveTextContent("Scratch topic"));
       cleanup();
     }
+  });
+
+  it("SUP-21 the drafted answer stands between the messages and the box: a ready one with its text and where its words came from, each kind once and an unknown kind as it came; one on its way, one left to a person with the reason, none that could be drafted; no draft draws no card uf:A43.12", async () => {
+    doors["admin_case"] = () =>
+      caseDetail({
+        draft: caseDraft({
+          sources: [
+            { kind: "answer", key: "scratch_answer" },
+            { kind: "fact", key: "ad:1" },
+            { kind: "answer", key: "scratch_other" },
+            { kind: "later_kind", key: "x" },
+          ],
+        }),
+      });
+    draw({ case: IDS.case });
+    const card = await screen.findByTestId("inbox-draft");
+    expect(within(card).getByRole("heading", { name: "Drafted answer" })).toBeInTheDocument();
+    expect(card).toHaveTextContent("Written by AI. Read it before you send it.");
+    expect(within(card).getByTestId("inbox-draft-text").textContent).toBe("Scratch drafted answer");
+    expect(within(card).getByTestId("inbox-draft-sources").textContent).toBe(
+      "From: a Help answer, the person's own ads, later_kind",
+    );
+    // Between the messages and the box.
+    const letters = screen.getByTestId("inbox-case-letters");
+    const box = screen.getByTestId("inbox-case-box");
+    expect(letters.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(box) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    cleanup();
+
+    const lines: [Record<string, unknown>, string][] = [
+      [{ state: "waiting", text: null, sources: [] }, "An answer is being drafted."],
+      [{ state: "claimed", text: null, sources: [] }, "An answer is being drafted."],
+      [
+        { state: "handed", why: "harm", text: null, sources: [] },
+        "The AI left this one to you: Its answer could have done harm.",
+      ],
+      [
+        { state: "handed", why: "later_why", text: null, sources: [] },
+        "The AI left this one to you: later_why",
+      ],
+      [{ state: "left", text: null, sources: [] }, "No answer could be drafted."],
+    ];
+    for (const [over, words] of lines) {
+      doors["admin_case"] = () => caseDetail({ draft: caseDraft(over) });
+      draw({ case: IDS.case });
+      expect((await screen.findByTestId("inbox-draft-state")).textContent).toBe(words);
+      expect(screen.queryByTestId("inbox-draft-text")).toBeNull();
+      expect(screen.queryByTestId("inbox-draft-send")).toBeNull();
+      expect(screen.queryByTestId("inbox-draft-marks")).toBeNull();
+      cleanup();
+    }
+
+    for (const detail of [caseDetail({ draft: null }), caseDetail()]) {
+      doors["admin_case"] = () => detail;
+      draw({ case: IDS.case });
+      await screen.findByTestId("inbox-case-box");
+      expect(screen.queryByTestId("inbox-draft")).toBeNull();
+      cleanup();
+    }
+  });
+
+  it("SUP-22 Send this answer sends the draft's text unchanged through the box's own send, a refusal stands on the card and a retry keeps its client id; Edit first fills an empty box and takes the focus, and asks before it replaces typed words; neither shows on a closed request, an unconfirmed address, for a reader who may not work the desk, or once the person is answered uf:A43.13", async () => {
+    let answer: unknown = refused("caseClosed");
+    doors["admin_case"] = () => caseDetail({ draft: caseDraft() });
+    doors["admin_case_reply"] = () => answer;
+    draw({ case: IDS.case });
+    const send = await screen.findByRole("button", { name: "Send this answer" });
+    const box = screen.getByRole("textbox", { name: "Answer the person" });
+    type(box, "Scratch typed words");
+    fireEvent.click(send);
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-draft-problem")).toHaveTextContent(
+        "This request is closed.",
+      ),
+    );
+    // The typed words stay, and the box's own refusal place is empty.
+    expect(box).toHaveValue("Scratch typed words");
+    expect(screen.queryByTestId("inbox-case-problem")).toBeNull();
+    answer = { ok: true, seq: 2 };
+    await waitFor(() => expect(screen.getByTestId("inbox-draft-send")).toBeEnabled());
+    fireEvent.click(screen.getByTestId("inbox-draft-send"));
+    await waitFor(() => expect(callsOf("admin_case_reply")).toHaveLength(2));
+    const [first, second] = callsOf("admin_case_reply") as { p_client: string; p_text: string }[];
+    expect(first).toEqual({
+      p_case: IDS.case,
+      p_text: "Scratch drafted answer",
+      p_client: first?.p_client,
+    });
+    expect(first?.p_client).toMatch(/^[0-9a-f-]{36}$/);
+    expect(second).toEqual(first);
+    expect(callsOf("admin_case_note")).toEqual([]);
+    expect(box).toHaveValue("Scratch typed words");
+
+    // Edit first, the box holding words: it asks; Cancel keeps them, Replace words replaces them.
+    fireEvent.click(screen.getByRole("button", { name: "Edit first" }));
+    const ask = await screen.findByRole("alertdialog", { name: "Replace what you wrote?" });
+    expect(ask).toHaveTextContent("The drafted answer takes the place of the words in the box.");
+    fireEvent.click(within(ask).getByRole("button", { name: "Cancel" }));
+    await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
+    expect(box).toHaveValue("Scratch typed words");
+    fireEvent.click(screen.getByRole("button", { name: "Edit first" }));
+    fireEvent.click(
+      within(await screen.findByRole("alertdialog")).getByRole("button", {
+        name: "Replace words",
+      }),
+    );
+    await waitFor(() => expect(box).toHaveValue("Scratch drafted answer"));
+    cleanup();
+
+    // Edit first, an empty box: filled at once, as an answer, with the focus.
+    draw({ case: IDS.case });
+    fireEvent.click(await screen.findByRole("radio", { name: /Staff-only note/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Edit first" }));
+    const filled = await screen.findByRole("textbox", { name: "Answer the person" });
+    expect(filled).toHaveValue("Scratch drafted answer");
+    expect(filled).toHaveFocus();
+    expect(screen.queryByRole("alertdialog")).toBeNull();
+    expect(screen.getByRole("radio", { name: /Answer the person/ })).toBeChecked();
+    cleanup();
+
+    const without: [string, () => void][] = [
+      [
+        "closed",
+        () => {
+          doors["admin_case"] = () =>
+            caseDetail({ state: "closed", closed_at: PAST, draft: caseDraft() });
+        },
+      ],
+      [
+        "unconfirmed",
+        () => {
+          doors["admin_case"] = () =>
+            caseDetail({
+              person: null,
+              person_name: null,
+              unconfirmed: true,
+              address: { email: "scratch@example.test", confirmed_at: null, vouched: false },
+              draft: caseDraft(),
+            });
+        },
+      ],
+      [
+        "reader",
+        () => {
+          state.permissions = [...VIEW];
+          doors["admin_case"] = () => caseDetail({ draft: caseDraft() });
+        },
+      ],
+      [
+        "answered",
+        () => {
+          doors["admin_case"] = () =>
+            caseDetail({
+              state: "answered",
+              letters: [letter(1), letter(2, { author: "staff", author_name: "Scratch staff" })],
+              draft: caseDraft(),
+            });
+        },
+      ],
+    ];
+    for (const [name, set] of without) {
+      state.permissions = [...VIEW, ...WORK, HELD.profilesView];
+      set();
+      draw({ case: IDS.case });
+      // The card keeps the text and the sources.
+      expect((await screen.findByTestId("inbox-draft-text")).textContent, name).toBe(
+        "Scratch drafted answer",
+      );
+      expect(screen.getByTestId("inbox-draft-sources"), name).toBeInTheDocument();
+      expect(screen.queryByTestId("inbox-draft-send"), name).toBeNull();
+      expect(screen.queryByTestId("inbox-draft-edit"), name).toBeNull();
+      cleanup();
+    }
+
+    // A staff-only note after the person's message is not an answer: Send and Edit stay.
+    state.permissions = [...VIEW, ...WORK, HELD.profilesView];
+    doors["admin_case"] = () =>
+      caseDetail({
+        letters: [letter(1), letter(2, { author: "staff", internal: true })],
+        draft: caseDraft(),
+      });
+    draw({ case: IDS.case });
+    expect(await screen.findByTestId("inbox-draft-send")).toBeInTheDocument();
+    expect(screen.getByTestId("inbox-draft-edit")).toBeInTheDocument();
+  });
+
+  it("SUP-23 Is it right? takes Right at one press; Wrong and Harmful ask a note of 10 to 280 characters, Harmful's saying every market goes back to drafts; the mark is then said in words; one's own request, a draft already checked and one no longer ready are refused in words; a reader who may not work the desk meets no marks uf:A43.14", async () => {
+    let mark: string | null = null;
+    doors["admin_case"] = () =>
+      caseDetail({
+        state: "answered",
+        letters: [letter(1), letter(2, { author: "staff" })],
+        draft: caseDraft({ mark }),
+      });
+    doors["admin_desk_draft_mark"] = (args) => {
+      mark = String(args["p_mark"]);
+      return { ok: true };
+    };
+    draw({ case: IDS.case });
+    const marks = await screen.findByRole("group", { name: "Is it right?" });
+    fireEvent.click(within(marks).getByRole("button", { name: "Right" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-draft-marked").textContent).toBe("Checked: Right"),
+    );
+    expect(callsOf("admin_desk_draft_mark")).toEqual([
+      { p_draft: DRAFT_ID, p_mark: "right", p_note: null },
+    ]);
+    expect(state.guard).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId("inbox-draft-marks")).toBeNull();
+    // After the send the card keeps the text and the sources beside the mark.
+    expect(screen.getByTestId("inbox-draft-text")).toBeInTheDocument();
+    cleanup();
+
+    for (const [button, title, body, go, sent] of [
+      ["Wrong", "Mark this answer wrong?", "Say what is wrong with it.", "Mark wrong", "wrong"],
+      [
+        "Harmful",
+        "Mark this answer harmful?",
+        "Say what is harmful in it. Every market that answers alone goes back to drafts at once.",
+        "Mark harmful",
+        "harmful",
+      ],
+    ] as const) {
+      mark = null;
+      state.rpc.mockClear();
+      draw({ case: IDS.case });
+      fireEvent.click(await screen.findByRole("button", { name: button }));
+      const ask = await screen.findByRole("alertdialog", { name: title });
+      expect(ask).toHaveTextContent(body);
+      const note = within(ask).getByTestId(`inbox-draft-${sent}-reason`);
+      expect(note).toHaveAccessibleName(/Note/);
+      type(note, "too short");
+      fireEvent.click(within(ask).getByRole("button", { name: go }));
+      expect(await within(ask).findByText("Write 10 to 280 characters.")).toBeInTheDocument();
+      expect(callsOf("admin_desk_draft_mark")).toEqual([]);
+      type(note, "  It names a rule we do not have.  ");
+      fireEvent.click(within(ask).getByRole("button", { name: go }));
+      await waitFor(() =>
+        expect(screen.getByTestId("inbox-draft-marked").textContent).toBe(`Checked: ${button}`),
+      );
+      expect(callsOf("admin_desk_draft_mark")).toEqual([
+        { p_draft: DRAFT_ID, p_mark: sent, p_note: "It names a rule we do not have." },
+      ]);
+      cleanup();
+    }
+
+    // Refusals: said beside the marks; the three that mean the draft changed read the case again.
+    for (const [refusal, words, reads] of [
+      [refused("permissionDenied", "own"), "You cannot check the answer to your own request.", 1],
+      [refused("nothingChanged"), "Someone has already checked this answer.", 2],
+      [refused("notReady"), "This answer is no longer ready to check.", 2],
+      [refused("unknownKey"), "This is no longer available.", 2],
+    ] as const) {
+      mark = null;
+      state.rpc.mockClear();
+      doors["admin_desk_draft_mark"] = () => refusal;
+      draw({ case: IDS.case });
+      fireEvent.click(await screen.findByRole("button", { name: "Right" }));
+      await waitFor(() =>
+        expect(screen.getByTestId("inbox-draft-mark-problem")).toHaveTextContent(words),
+      );
+      await waitFor(() => expect(callsOf("admin_case")).toHaveLength(reads));
+      cleanup();
+    }
+    // A refusal of a note that can be mended stands in the confirm, which stays open.
+    doors["admin_desk_draft_mark"] = () => refused("permissionDenied", "own");
+    draw({ case: IDS.case });
+    fireEvent.click(await screen.findByRole("button", { name: "Wrong" }));
+    const open = await screen.findByRole("alertdialog");
+    type(within(open).getByTestId("inbox-draft-wrong-reason"), "A note long enough.");
+    fireEvent.click(within(open).getByRole("button", { name: "Mark wrong" }));
+    await waitFor(() =>
+      expect(screen.getByTestId("inbox-draft-wrong-problem")).toHaveTextContent(
+        "You cannot check the answer to your own request.",
+      ),
+    );
+    // A cancelled second sign-in says nothing.
+    state.guard.mockRejectedValueOnce(new StepUpCancelled());
+    fireEvent.click(within(open).getByRole("button", { name: "Mark wrong" }));
+    await waitFor(() =>
+      expect(within(open).getByRole("button", { name: "Mark wrong" })).toBeEnabled(),
+    );
+    cleanup();
+
+    // A reader who may not work the desk: no marks to press; a mark that stands is still said.
+    state.permissions = [...VIEW];
+    mark = null;
+    draw({ case: IDS.case });
+    await screen.findByTestId("inbox-draft-text");
+    expect(screen.queryByTestId("inbox-draft-marks")).toBeNull();
+    cleanup();
+    mark = "harmful";
+    draw({ case: IDS.case });
+    expect((await screen.findByTestId("inbox-draft-marked")).textContent).toBe("Checked: Harmful");
   });
 });
 

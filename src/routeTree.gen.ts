@@ -90,6 +90,7 @@ import { Route as AdminImpersonationSessionIdRouteImport } from './routes/admin.
 import { Route as AdminInboxAnswersRouteImport } from './routes/admin.inbox_.answers'
 import { Route as AdminInboxConversationsRouteImport } from './routes/admin.inbox_.conversations'
 import { Route as AdminInboxDecisionsRouteImport } from './routes/admin.inbox_.decisions'
+import { Route as AdminInboxDraftsRouteImport } from './routes/admin.inbox_.drafts'
 import { Route as AdminInboxHoldsRouteImport } from './routes/admin.inbox_.holds'
 import { Route as AdminInboxReportsRouteImport } from './routes/admin.inbox_.reports'
 import { Route as AdminLegalVersionIdRouteImport } from './routes/admin.legal_.$versionId'
@@ -559,6 +560,11 @@ const AdminInboxDecisionsRoute = AdminInboxDecisionsRouteImport.update({
   path: '/inbox/decisions',
   getParentRoute: () => AdminRoute,
 } as any)
+const AdminInboxDraftsRoute = AdminInboxDraftsRouteImport.update({
+  id: '/inbox_/drafts',
+  path: '/inbox/drafts',
+  getParentRoute: () => AdminRoute,
+} as any)
 const AdminInboxHoldsRoute = AdminInboxHoldsRouteImport.update({
   id: '/inbox_/holds',
   path: '/inbox/holds',
@@ -961,6 +967,7 @@ export interface FileRoutesByFullPath {
   '/admin/inbox/answers': typeof AdminInboxAnswersRoute
   '/admin/inbox/conversations': typeof AdminInboxConversationsRoute
   '/admin/inbox/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox/drafts': typeof AdminInboxDraftsRoute
   '/admin/inbox/holds': typeof AdminInboxHoldsRoute
   '/admin/inbox/reports': typeof AdminInboxReportsRoute
   '/admin/legal/$versionId': typeof AdminLegalVersionIdRoute
@@ -1105,6 +1112,7 @@ export interface FileRoutesByTo {
   '/admin/inbox/answers': typeof AdminInboxAnswersRoute
   '/admin/inbox/conversations': typeof AdminInboxConversationsRoute
   '/admin/inbox/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox/drafts': typeof AdminInboxDraftsRoute
   '/admin/inbox/holds': typeof AdminInboxHoldsRoute
   '/admin/inbox/reports': typeof AdminInboxReportsRoute
   '/admin/legal/$versionId': typeof AdminLegalVersionIdRoute
@@ -1251,6 +1259,7 @@ export interface FileRoutesById {
   '/admin/inbox_/answers': typeof AdminInboxAnswersRoute
   '/admin/inbox_/conversations': typeof AdminInboxConversationsRoute
   '/admin/inbox_/decisions': typeof AdminInboxDecisionsRoute
+  '/admin/inbox_/drafts': typeof AdminInboxDraftsRoute
   '/admin/inbox_/holds': typeof AdminInboxHoldsRoute
   '/admin/inbox_/reports': typeof AdminInboxReportsRoute
   '/admin/legal_/$versionId': typeof AdminLegalVersionIdRoute
@@ -1398,6 +1407,7 @@ export interface FileRouteTypes {
     | '/admin/inbox/answers'
     | '/admin/inbox/conversations'
     | '/admin/inbox/decisions'
+    | '/admin/inbox/drafts'
     | '/admin/inbox/holds'
     | '/admin/inbox/reports'
     | '/admin/legal/$versionId'
@@ -1542,6 +1552,7 @@ export interface FileRouteTypes {
     | '/admin/inbox/answers'
     | '/admin/inbox/conversations'
     | '/admin/inbox/decisions'
+    | '/admin/inbox/drafts'
     | '/admin/inbox/holds'
     | '/admin/inbox/reports'
     | '/admin/legal/$versionId'
@@ -1687,6 +1698,7 @@ export interface FileRouteTypes {
     | '/admin/inbox_/answers'
     | '/admin/inbox_/conversations'
     | '/admin/inbox_/decisions'
+    | '/admin/inbox_/drafts'
     | '/admin/inbox_/holds'
     | '/admin/inbox_/reports'
     | '/admin/legal_/$versionId'
@@ -2409,6 +2421,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminInboxDecisionsRouteImport
       parentRoute: typeof AdminRoute
     }
+    '/admin/inbox_/drafts': {
+      id: '/admin/inbox_/drafts'
+      path: '/inbox/drafts'
+      fullPath: '/admin/inbox/drafts'
+      preLoaderRoute: typeof AdminInboxDraftsRouteImport
+      parentRoute: typeof AdminRoute
+    }
     '/admin/inbox_/holds': {
       id: '/admin/inbox_/holds'
       path: '/inbox/holds'
@@ -2878,6 +2897,7 @@ interface AdminRouteChildren {
   AdminInboxAnswersRoute: typeof AdminInboxAnswersRoute
   AdminInboxConversationsRoute: typeof AdminInboxConversationsRoute
   AdminInboxDecisionsRoute: typeof AdminInboxDecisionsRoute
+  AdminInboxDraftsRoute: typeof AdminInboxDraftsRoute
   AdminInboxHoldsRoute: typeof AdminInboxHoldsRoute
   AdminInboxReportsRoute: typeof AdminInboxReportsRoute
   AdminLegalVersionIdRoute: typeof AdminLegalVersionIdRoute
@@ -2930,6 +2950,7 @@ const AdminRouteChildren: AdminRouteChildren = {
   AdminInboxAnswersRoute: AdminInboxAnswersRoute,
   AdminInboxConversationsRoute: AdminInboxConversationsRoute,
   AdminInboxDecisionsRoute: AdminInboxDecisionsRoute,
+  AdminInboxDraftsRoute: AdminInboxDraftsRoute,
   AdminInboxHoldsRoute: AdminInboxHoldsRoute,
   AdminInboxReportsRoute: AdminInboxReportsRoute,
   AdminLegalVersionIdRoute: AdminLegalVersionIdRoute,

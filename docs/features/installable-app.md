@@ -11,6 +11,8 @@ worker.
   proven by sha256; a new app icon replaces the four files and nothing else.
 - **Head:** `src/routes/__root.tsx` links the manifest and the apple-touch icon and sets
   `theme-color` (the same hex as `--primary`).
+- **Offline (INC-1774):** nobody asked for the worker, so on a device that is offline its download
+  waits for the network (`src/lib/when-online.ts`) and says nothing.
 - **Worker's browser test (INC-1416):** `e2e/app-worker.spec.ts`, tagged `@webkit` (AW-1 → AW-4): the
   registrar's chunk is held, released or refused by its address; a page left by a navigation or by
   a link while it is held reaches the next page with no notice and no error of its own; a worker

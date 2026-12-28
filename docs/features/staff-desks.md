@@ -257,6 +257,49 @@ their conversations (`?person=`).
   stands on the conversation, on the request and on the person's page in Users. No read tells it
   whether the record is held; one already held says "This record is already on hold."
 
+### The AI's drafted answers: the screens (lovable-lx7)
+
+Every call goes through `src/features/admin-inbox/inbox-service.ts`; the refusals' words are the
+families `DRAFT_REFUSALS`, `WRITER_REFUSALS`, `NOTE_REFUSALS` and `PROPOSAL_REFUSALS`
+(inbox-refusals.ts). A draft, a question and a source are drawn as plain text, never HTML and never
+a link the text made; a source is said by its kind alone.
+
+- **On a request** (`case-view.tsx`, `draft-card.tsx`): the draft of the person's newest message
+  (`admin_case`'s `draft`) stands between the messages and the box. A ready one shows its text and
+  where its words came from; one on its way, one the AI left to a person (with the reason) and one
+  that could not be drafted each say so in a line. "Send this answer" is the box's own send
+  (`case-acts.tsx`, `admin_case_reply`) with the text unchanged; "Edit first" puts the text in the
+  box and asks before it replaces typed words. Both show only while the person's message is the
+  newest that is not staff-only, on an open request with a confirmed address, to a reader who may
+  work the desk. "Is it right?" (`draft-mark.tsx`, `admin_desk_draft_mark`): Right at one press;
+  Wrong and Harmful ask a note of 10 to 280 characters.
+- **Drafted answers** (`/admin/inbox/drafts`, section `inboxDrafts`, `drafts-page.tsx`; its door is
+  `admin_desk_drafts`):
+  - "May it answer alone?" (`writer-levels.tsx`, `admin_desk_writer`): the progress, every number
+    from the read (`writer-progress.ts`: the share is rounded down, the days are whole days since
+    the first check and at most the days needed), and the levels with Change level
+    (`level-editor.tsx`, `admin_desk_writer_set`). `barNotMet` names the first number that is
+    short, or says plainly that not enough answers are checked when the read names none.
+  - The list: To check, Checked (always one mark) and All, and the filter Questions, kept in the
+    address (`draftsSearch`). A row opens in place (`draft-opened.tsx`); after a mark the next row
+    still to check opens by itself.
+  - "Add practice questions" (`practice-add.tsx`, `admin_desk_trials_add`): up to 100 lines of at
+    most 1,000 characters, one language and one market; then the page shows All with Practice
+    questions.
+- **Suggested** (`?view=suggested` of Help answers, `suggested-table.tsx`, `suggestion-acts.tsx`,
+  `admin_desk_proposals`): Open, Used and Dropped. "Add Help answer" saves a new answer (on), closes
+  the suggestion as `taken` with its key (`admin_desk_proposal_close`) and opens Change placement
+  with the suggestion's market; "Add note" saves a note and closes it the same way; "Drop
+  suggestion" asks once. A close that fails after the save is offered again alone.
+- **Notes** (`?view=notes`, `notes-table.tsx`, `note-editor.tsx`, `admin_desk_notes`): the facts
+  only the AI reads. A new note's key is `note_` and twelve characters of a new UUID
+  (`note-key.ts`), never shown and never made from its words.
+- Every read of these screens says its failure with Retry: the drafts' list, the progress and the
+  levels (one read, said once), the suggestions, the notes, and the answers' keys and the topics
+  the suggestions' acts need.
+- Tests: support-page.test.tsx (SUP-21 to SUP-23), drafts-page.test.tsx (DRW-0 to DRW-5),
+  answers-page.test.tsx (LXS-1 to LXS-3), inbox-search.test.ts (IBS-7, IBS-8).
+
 ## A person's side: Help, My requests, the paused account (lovable-lx2 part 2b; lovable-lx6)
 
 `src/features/contact/contact-service.ts` is the one place that calls a person's own doors of the desks (`help_page`, `case_open`, `my_cases`, `my_case`, `case_reply`, `case_seen`, `minor_appeal_open`) and the contact route with its confirm page. The addresses' shapes are `src/lib/contact-search.ts` (`contactSearch`, `confirmSearch`, `requestsSearch`), which rides in the entry and imports the uuid's shape alone.

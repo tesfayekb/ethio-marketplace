@@ -37,6 +37,7 @@ import { projectEnv } from "@/lib/supabase-door";
 import { Button } from "@/components/ui/button";
 import { firstReadLinks, type FirstReadLink } from "@/lib/first-reads";
 import { siteHref } from "@/lib/safe-href";
+import { whenOnline } from "@/lib/when-online";
 import type { FirstFeedPage } from "@/features/feed/feed-page";
 import { HeldFirstPage } from "@/features/feed/held-first-page";
 import {
@@ -491,14 +492,19 @@ function RootComponent() {
     const uninstallPress = installPress(document);
     // REQ-039 (Lovable L7) — the service worker and the install offer, after the first paint and
     // off its download (loadOnce); a failed download or registration is said (INC-911).
+    // Nobody asked for it, so on a device that is offline it waits for the network (INC-1774).
+    let cancelWait = () => {};
     const cancelWorker = afterFirstPaint(() => {
-      appWorker
-        .load()
-        .then((module) => module.startAppWorker(window))
-        .catch((error: unknown) => reportOnDemandFailure("app worker", error));
+      cancelWait = whenOnline(() => {
+        appWorker
+          .load()
+          .then((module) => module.startAppWorker(window))
+          .catch((error: unknown) => reportOnDemandFailure("app worker", error));
+      });
     });
     return () => {
       cancelWorker();
+      cancelWait();
       uninstallPress();
       uninstallModality();
       uninstallStaleChunk();

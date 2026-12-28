@@ -51,7 +51,7 @@ it("AMR-1 the menu follows the flow of the work: Notifications first, eleven gro
   expect(ADMIN_NAV_ITEMS.map((item) => item.children?.map((child) => child.path))).toEqual([
     undefined,
     ["/admin/listings", "/admin/screening"],
-    ["/admin/inbox", "/admin/inbox/answers"],
+    ["/admin/inbox", "/admin/inbox/answers", "/admin/inbox/drafts"],
     [
       "/admin/inbox/reports",
       "/admin/inbox/decisions",

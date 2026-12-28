@@ -144,3 +144,48 @@ export const HOLD_KIND_WORDS = {
   case: "admin.inbox.holds.kind.case",
   person: "admin.inbox.holds.kind.person",
 } as const satisfies Record<string, MessageKey>;
+
+/** lovable-lx7 — why the AI left a request to a person (`desk_drafts.why`). */
+export const DRAFT_WHY_WORDS = {
+  cannot: "admin.inbox.draft.why.cannot",
+  unsupported: "admin.inbox.draft.why.unsupported",
+  harm: "admin.inbox.draft.why.harm",
+  unusable: "admin.inbox.draft.why.unusable",
+  language: "admin.inbox.draft.why.language",
+} as const satisfies Record<string, MessageKey>;
+
+/** A staff member's mark on a drafted answer. */
+export const DRAFT_MARK_WORDS = {
+  right: "admin.inbox.draft.mark.right",
+  wrong: "admin.inbox.draft.mark.wrong",
+  harmful: "admin.inbox.draft.mark.harmful",
+} as const satisfies Record<string, MessageKey>;
+
+/** Where a drafted answer's words came from, by the source's kind. */
+export const DRAFT_SOURCE_WORDS = {
+  fact: "admin.inbox.draft.source.fact",
+  note: "admin.inbox.draft.source.note",
+  answer: "admin.inbox.draft.source.answer",
+  guide: "admin.inbox.draft.source.guide",
+  legal: "admin.inbox.draft.source.legal",
+} as const satisfies Record<string, MessageKey>;
+
+/** What staff did with a drafted answer (`desk_drafts.used`); null is neither. */
+export const DRAFT_USED_WORDS = {
+  sent: "admin.inbox.drafts.used.sent",
+  edited: "admin.inbox.drafts.used.edited",
+} as const satisfies Record<string, MessageKey>;
+
+/** What the AI may do with a help request (`desk_writer_levels.level`). */
+export const WRITER_LEVEL_WORDS = {
+  off: "admin.inbox.drafts.level.off",
+  draft: "admin.inbox.drafts.level.draft",
+  alone: "admin.inbox.drafts.level.alone",
+} as const satisfies Record<string, MessageKey>;
+
+/** A suggested answer's state (`desk_proposals.state`). */
+export const PROPOSAL_STATE_WORDS = {
+  open: "admin.inbox.suggested.state.open",
+  taken: "admin.inbox.suggested.state.taken",
+  dropped: "admin.inbox.suggested.state.dropped",
+} as const satisfies Record<string, MessageKey>;

@@ -383,7 +383,10 @@ function ConversationActs({
           )}
           busy={busy}
           refusal={problem}
-          onCancel={() => setAct(null)}
+          onCancel={() => {
+            setProblem(null);
+            setAct(null);
+          }}
           onConfirm={(reason) => void run(reason)}
         />
       )}

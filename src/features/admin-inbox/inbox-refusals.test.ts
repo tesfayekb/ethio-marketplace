@@ -15,6 +15,10 @@ import {
   inboxRefusal,
   HOLD_SET_REFUSALS,
   HOLD_REFUSALS,
+  DRAFT_REFUSALS,
+  NOTE_REFUSALS,
+  PROPOSAL_REFUSALS,
+  WRITER_REFUSALS,
 } from "./inbox-refusals";
 import { done } from "./inbox-service";
 
@@ -151,5 +155,44 @@ describe("the staff Inbox's refusals, read once (lovable-lx2 part 2a)", () => {
     );
     expect(ownValue(en, HOLD_REFUSALS.words.holdNotFound)).toBe("This hold is no longer here.");
     expect(ownValue(en, HOLD_REFUSALS.words.nothingChanged)).toBe("This hold has already changed.");
+  });
+  it("IRF-9 a mark's refusals: one's own request in the words of the act, a draft already checked, one no longer ready and one that is gone; the levels', the notes' and the suggestions' own codes (lovable-lx7) uf:A43.14 uf:A51.2 uf:A47.9 uf:A47.10", () => {
+    const own = inboxRefusal(
+      returned("permissionDenied", "own"),
+      DRAFT_REFUSALS,
+      t,
+      "en",
+      "admin.inbox.draft.error.own",
+    );
+    expect(own.code).toBe("permissionDenied");
+    expect(own.words).toBe("You cannot check the answer to your own request.");
+    const cases: [string, Parameters<typeof inboxRefusal>[1], string][] = [
+      ["nothingChanged", DRAFT_REFUSALS, "Someone has already checked this answer."],
+      ["notReady", DRAFT_REFUSALS, "This answer is no longer ready to check."],
+      ["unknownKey", DRAFT_REFUSALS, "This is no longer available."],
+      ["barNotMet", WRITER_REFUSALS, "Not enough answers are checked yet for Answers alone."],
+      [
+        "nothingChanged",
+        WRITER_REFUSALS,
+        "Someone did this already. What you see is up to date now.",
+      ],
+      [
+        "linkNotAllowed",
+        NOTE_REFUSALS,
+        "Links to other sites can't be sent. Take the link out and send again.",
+      ],
+      ["unknownKey", NOTE_REFUSALS, "This is no longer available."],
+      ["nothingChanged", PROPOSAL_REFUSALS, "This suggested answer was already used or dropped."],
+      [
+        "unknownKey",
+        PROPOSAL_REFUSALS,
+        "The suggested answer is gone, or what you made of it is switched off.",
+      ],
+    ];
+    for (const [code, family, words] of cases)
+      expect(inboxRefusal(returned(code), family, t, "en").words, code).toBe(words);
+    expect(inboxRefusal(raised("badValue:questions"), WRITER_REFUSALS, t, "en").words).toBe(
+      "That was not taken. Check what you entered.",
+    );
   });
 });
