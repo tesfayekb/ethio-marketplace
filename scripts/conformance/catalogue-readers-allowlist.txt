@@ -1,0 +1,4 @@
+# CF-SCOPE-1's allowlist: `function | reason | until`, the kit's grammar;
+# stale or expired lines fail. A market reader another lane owns.
+catalog_find | the Stage 5 thread's lanes take the market (plan line W7) | 2027-03-31
+find_filters | the Stage 5 thread's lanes take the market (plan line W7) | 2027-03-31
