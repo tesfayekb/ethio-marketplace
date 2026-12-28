@@ -424,6 +424,7 @@ export const enBase = {
   "footer.rights": "All rights reserved.",
   "feed.headingIn": "Listings in {location}",
   "search.heading": "Results for “{words}”",
+  "search.everywhere": "Everywhere",
   "feed.loading": "Loading listings…",
   "feed.emptyTitle": "Nothing here yet in your area",
   "feed.errorTitle": "We couldn't load listings",

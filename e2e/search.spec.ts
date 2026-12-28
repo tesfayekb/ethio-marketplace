@@ -306,59 +306,61 @@ test.describe("SEARCH ROUTE", () => {
     );
   });
 
-  test("SRW-6 while words are typed the box lists the categories and the ads that match; a row opens its category or its ad, the last row and the Search button search, and Escape puts the list away uf:S1.52 uf:S1.53", async ({
-    page,
-  }) => {
-    const seed = await scene();
-    const wanted = word("zel");
-    const id = await ad(seed, wanted);
-    await meter(page, seed);
-    await nameCategory(page, seed);
-    await gotoReady(page, "/");
-    const matches = () => formOf(page).getByTestId("search-matches");
+  test(
+    "SRW-6 while words are typed the box lists the categories and the ads that match; a row opens its category or its ad, the last row and the Search button search, and Escape puts the list away uf:S1.52 uf:S1.53",
+    { tag: "@webkit" },
+    async ({ page }) => {
+      const seed = await scene();
+      const wanted = word("zel");
+      const id = await ad(seed, wanted);
+      await meter(page, seed);
+      await nameCategory(page, seed);
+      await gotoReady(page, "/");
+      const matches = () => formOf(page).getByTestId("search-matches");
 
-    // nothing was sent: the address has no words, and the matches are there
-    await typeWords(page, wanted);
-    await expect(matches().getByTestId(`search-match-category-${seed.slug}`)).toBeVisible();
-    await expect(matches().getByTestId("search-match-ad")).toHaveCount(1);
-    await expect(matches().getByTestId("search-match-ad")).toContainText(wanted);
-    expect(addressOf(page).searchParams.has("q")).toBe(false);
+      // nothing was sent: the address has no words, and the matches are there
+      await typeWords(page, wanted);
+      await expect(matches().getByTestId(`search-match-category-${seed.slug}`)).toBeVisible();
+      await expect(matches().getByTestId("search-match-ad")).toHaveCount(1);
+      await expect(matches().getByTestId("search-match-ad")).toContainText(wanted);
+      expect(addressOf(page).searchParams.has("q")).toBe(false);
 
-    // Escape puts the list away (on a phone it closes the row)
-    await boxOf(page).press("Escape");
-    await expect(page.getByTestId("search-matches")).toHaveCount(0);
+      // Escape puts the list away (on a phone it closes the row)
+      await boxOf(page).press("Escape");
+      await expect(page.getByTestId("search-matches")).toHaveCount(0);
 
-    // a category row opens that category as it is
-    await typeWords(page, wanted);
-    await matches().getByTestId(`search-match-category-${seed.slug}`).click();
-    await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
-    await expect(page.getByTestId("search-matches")).toHaveCount(0);
-    await expect.poll(() => shown(page)).toEqual([id]);
-    // the category was opened without the words, so the box holds none
-    if ((page.viewportSize()?.width ?? 0) >= 768) await expect(boxOf(page)).toHaveValue("");
+      // a category row opens that category as it is
+      await typeWords(page, wanted);
+      await matches().getByTestId(`search-match-category-${seed.slug}`).click();
+      await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+      await expect(page.getByTestId("search-matches")).toHaveCount(0);
+      await expect.poll(() => shown(page)).toEqual([id]);
+      // the category was opened without the words, so the box holds none
+      if ((page.viewportSize()?.width ?? 0) >= 768) await expect(boxOf(page)).toHaveValue("");
 
-    // an ad row opens the ad
-    await typeWords(page, wanted);
-    await matches().getByTestId("search-match-ad").click();
-    await expect.poll(() => addressOf(page).pathname.startsWith("/l/")).toBe(true);
-    await expect(page.getByTestId("search-matches")).toHaveCount(0);
+      // an ad row opens the ad
+      await typeWords(page, wanted);
+      await matches().getByTestId("search-match-ad").click();
+      await expect.poll(() => addressOf(page).pathname.startsWith("/l/")).toBe(true);
+      await expect(page.getByTestId("search-matches")).toHaveCount(0);
 
-    // the last row searches every ad for the words
-    await typeWords(page, wanted);
-    await matches().getByTestId("search-match-all").click();
-    await expect.poll(() => addressOf(page).pathname).toBe("/");
-    await expect.poll(() => addressOf(page).searchParams.get("q")).toBe(wanted);
-    await expect.poll(() => shown(page)).toEqual([id]);
+      // the last row searches every ad for the words
+      await typeWords(page, wanted);
+      await matches().getByTestId("search-match-all").click();
+      await expect.poll(() => addressOf(page).pathname).toBe("/");
+      await expect.poll(() => addressOf(page).searchParams.get("q")).toBe(wanted);
+      await expect.poll(() => shown(page)).toEqual([id]);
 
-    // the Search button asks as Enter does
-    await gotoReady(page, `/c/${seed.slug}`);
-    await typeWords(page, wanted);
-    await formOf(page).getByTestId("search-submit").click();
-    await expect.poll(() => addressOf(page).searchParams.get("q")).toBe(wanted);
-    expect(addressOf(page).pathname).toBe(`/c/${seed.slug}`);
-    await expect(page.getByTestId("search-matches")).toHaveCount(0);
-    await expect.poll(() => shown(page)).toEqual([id]);
-  });
+      // the Search button asks as Enter does
+      await gotoReady(page, `/c/${seed.slug}`);
+      await typeWords(page, wanted);
+      await formOf(page).getByTestId("search-submit").click();
+      await expect.poll(() => addressOf(page).searchParams.get("q")).toBe(wanted);
+      expect(addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+      await expect(page.getByTestId("search-matches")).toHaveCount(0);
+      await expect.poll(() => shown(page)).toEqual([id]);
+    },
+  );
 
   test("SRW-7 a search no ad answers leads on by the categories its words name, each opened as it is; when the categories cannot be looked up the search still answers and nothing is said about it uf:S1.51 uf:S1.48", async ({
     page,
@@ -380,11 +382,50 @@ test.describe("SEARCH ROUTE", () => {
     await gotoReady(page, `/?q=${wanted}`);
     await expect.poll(() => shown(page)).toEqual([id]);
     await expect(page.getByTestId("search-categories-failed")).toHaveCount(0);
-    await expect(page.getByTestId(`search-category-${seed.slug}`)).toHaveCount(0);
+    // the ad found names its own category, with no look-up
+    await expect(page.getByTestId(`search-category-${seed.slug}`)).toHaveCount(1);
     await typeWords(page, wanted);
     await expect(formOf(page).getByTestId("search-match-ad")).toHaveCount(1);
     await expect(formOf(page).getByRole("alert")).toHaveCount(0);
     expect(finder.on).toBe(true);
+  });
+
+  test("SRW-8 the box's × takes the words and their results away and keeps the category; Clear search above the results does the same, from every category too uf:S1.54 uf:S1.55", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const wanted = word("zel");
+    const [found, other] = [await ad(seed, wanted), await ad(seed, word("oth"))];
+    await meter(page, seed);
+    const phone = (page.viewportSize()?.width ?? 0) < 768;
+    const results = async () => {
+      await gotoReady(page, `/c/${seed.slug}?q=${wanted}&cur=USD`);
+      await expect.poll(() => shown(page)).toEqual([found]);
+    };
+    const whole = async () => {
+      await expect.poll(() => addressOf(page).pathname).toBe(`/c/${seed.slug}`);
+      expect([...addressOf(page).searchParams.keys()]).toEqual([]);
+      await expect.poll(async () => (await shown(page)).sort()).toEqual([found, other].sort());
+      await expect(page.getByTestId("feed-heading")).not.toContainText(wanted);
+    };
+
+    await results();
+    if (phone) await page.getByTestId("search-toggle").click();
+    await expect(boxOf(page)).toHaveValue(wanted);
+    await formOf(page).getByTestId("search-clear").click();
+    await expect(boxOf(page)).toHaveValue("");
+    await expect(page.getByTestId("search-clear")).toHaveCount(0);
+    await whole();
+
+    await results();
+    await page.getByTestId("search-clear-all").click();
+    await whole();
+
+    await gotoReady(page, `/?q=${wanted}`);
+    await expect.poll(() => shown(page)).toEqual([found]);
+    await page.getByTestId("search-clear-all").click();
+    await expect.poll(() => addressOf(page).searchParams.has("q")).toBe(false);
+    expect(addressOf(page).pathname).toBe("/");
   });
 
   test("SRCH-1 an ad is found by a word of its title the moment it is posted, and by its new word alone once it is edited", async ({

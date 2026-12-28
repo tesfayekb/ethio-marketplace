@@ -106,6 +106,7 @@ function Bar({
       isLoading={false}
       noneHere={false}
       searched={null}
+      foundIn={[]}
     />
   );
 }

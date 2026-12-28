@@ -38,6 +38,8 @@ export interface FeedFindProps {
   noneHere: boolean;
   /** L5B — what the search did with the address's words, or null. */
   searched: SearchReading | null;
+  /** L5B4 — the categories of the ads on the list, in the list's own order, each once. */
+  foundIn: readonly string[];
   /** The sheet the bar's buttons opened, and its closing. */
   sheet: FindSheet;
   onSheet: (sheet: FindSheet) => void;
@@ -113,6 +115,7 @@ export function FeedFind({
   isLoading,
   noneHere,
   searched,
+  foundIn,
   sheet,
   onSheet,
   countSlot,
@@ -245,18 +248,23 @@ export function FeedFind({
           words={find.q}
           searched={searched}
           categoryId={categoryId}
-          none={noneHere && !isLoading}
+          foundIn={foundIn}
+          none={!isLoading && failure === null && foundIn.length === 0}
         />
       )}
       {/* Only for a find in the address: a plain list draws no area line, so nothing moves when a
           button is first touched (ruling 4). */}
-      {findQuery(find) === "" ? null : <AreaLine place={place} here={find.here} />}
+      {/* L5B4 — a search draws none: the place stands in the row above, and few words are enough. */}
+      {findQuery(find) === "" || find.q !== undefined ? null : (
+        <AreaLine place={place} here={find.here} />
+      )}
       <FindStates
         address={address}
         place={place}
         failure={failure}
         isLoading={isLoading}
         noneHere={noneHere}
+        wider={foundIn.length > 0}
       />
     </>
   );
@@ -269,7 +277,8 @@ export function FeedFind({
  *    all, Change area; the wider areas' rows the feed drew (if any) follow;
  *  - the list failed: Clear filters, above the feed's own notice with Retry (its words for too
  *    many requests are the one failure notice's).
- * L5B — a search that finds nothing names its words, and says what else to try.
+ * L5B — a search that finds nothing names its words, and says what else to try; L5B4: with ads in
+ * wider places it says instead that the closest follow.
  * For a list that asks nothing of the buyer's own (`asks`) it draws nothing.
  */
 export function FindStates({
@@ -278,7 +287,11 @@ export function FindStates({
   failure,
   isLoading,
   noneHere,
-}: Pick<FeedFindProps, "address" | "place" | "failure" | "isLoading" | "noneHere">) {
+  wider,
+}: Pick<FeedFindProps, "address" | "place" | "failure" | "isLoading" | "noneHere"> & {
+  /** L5B4 — wider places hold ads for the find: they follow, the closest first. */
+  wider: boolean;
+}) {
   const { t, tv } = useI18n();
   const { find, show } = address;
   if (!asks(find)) return null;
@@ -305,12 +318,14 @@ export function FindStates({
         {find.q !== undefined
           ? place === null
             ? tv("search.none.everywhere", { words: find.q })
-            : tv("search.none", { words: find.q, place })
+            : wider
+              ? tv("search.none.closest", { place })
+              : tv("search.none", { words: find.q, place })
           : place === null
             ? t("find.none.everywhere")
             : tv("find.none", { place })}
       </p>
-      {find.q === undefined ? null : (
+      {find.q === undefined || wider ? null : (
         <p data-testid="search-none-hint" className="min-w-0 text-sm text-muted-foreground">
           {t("search.none.hint")}
         </p>

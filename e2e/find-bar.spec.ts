@@ -119,10 +119,14 @@ test.describe("FIND BAR", () => {
       .toEqual(["find-chips-chip-here", `find-chips-chip-${pick}`]);
     await expect(page.getByTestId("find-chips-chip-here")).toContainText(subCity.name_en);
     await expect(page.getByTestId("find-filters-count")).toHaveText("2");
+    await expect(page.getByTestId("find-count")).toContainText(subCity.name_en);
 
     await page.getByTestId("find-chips-chip-here-remove").click();
     await expect.poll(() => shownSet(page)).toEqual(sorted([near, wider]));
     expect(addressOf(page).has("here")).toBe(false);
+    // INC-2012 — the list reaches past the chosen place, so its number is not said of that place
+    await expect(page.getByTestId("find-count")).toContainText("2");
+    await expect(page.getByTestId("find-count")).not.toContainText(subCity.name_en);
     expect(addressOf(page).get("f")).toBe(`${pick}:a`);
     await expect(page.getByTestId("find-filters-count")).toHaveText("1");
 

@@ -229,6 +229,8 @@ export function Feed() {
         );
   const hintId = useId();
   const firstStep = shownCards[0]?.step ?? 1;
+  // L5B4 — a search names the categories of what it found (search-lines.tsx), never an empty one.
+  const foundIn = [...new Set(shownCards.map((card) => card.categoryId))];
   // L5A2 (ruling 3) — while a find narrows the list the feed draws no invitation: what such a
   // list says when nothing matches, and for a currency with no rate, is the find bar's
   // on-demand part's (feed-find.tsx), which stands alone above this body.
@@ -282,7 +284,8 @@ export function Feed() {
         {spot === "lead" && invited !== null ? <InviteFirst invite={invited} at="lead" /> : null}
         {sections.map((section, sectionIndex) => {
           let label: string | null = null;
-          if (section.label?.kind === "all") label = t("nav.allListings");
+          if (section.label?.kind === "all")
+            label = t(find.q === undefined ? "nav.allListings" : "search.everywhere");
           else if (section.label?.kind === "place") {
             const id = section.label.placeId;
             const node = shownPath.find((n) => n.id === id);
@@ -450,6 +453,7 @@ export function Feed() {
           isLoading={isLoading && !showHeld}
           noneHere={shownCards.length === 0 || firstStep > 1}
           searched={reading}
+          foundIn={foundIn}
         />
       )}
       {placeCleared ? (
