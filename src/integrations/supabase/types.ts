@@ -735,6 +735,7 @@ export type Database = {
           help_text_am: string | null
           help_text_en: string | null
           id: string
+          market_scope: Json | null
           max_bound: string | null
           max_length: number | null
           min_bound: string | null
@@ -756,6 +757,7 @@ export type Database = {
           help_text_am?: string | null
           help_text_en?: string | null
           id?: string
+          market_scope?: Json | null
           max_bound?: string | null
           max_length?: number | null
           min_bound?: string | null
@@ -777,6 +779,7 @@ export type Database = {
           help_text_am?: string | null
           help_text_en?: string | null
           id?: string
+          market_scope?: Json | null
           max_bound?: string | null
           max_length?: number | null
           min_bound?: string | null
@@ -972,6 +975,7 @@ export type Database = {
           is_active: boolean
           is_catchall: boolean
           is_restricted: boolean
+          market_scope: Json | null
           name_am: string | null
           name_en: string
           og_image_url: string | null
@@ -1000,6 +1004,7 @@ export type Database = {
           is_active?: boolean
           is_catchall?: boolean
           is_restricted?: boolean
+          market_scope?: Json | null
           name_am?: string | null
           name_en: string
           og_image_url?: string | null
@@ -1028,6 +1033,7 @@ export type Database = {
           is_active?: boolean
           is_catchall?: boolean
           is_restricted?: boolean
+          market_scope?: Json | null
           name_am?: string | null
           name_en?: string
           og_image_url?: string | null
@@ -1049,12 +1055,14 @@ export type Database = {
           created_at: string
           default_value: Json | null
           display_order: number
+          example_use: string | null
           fact_rank: number | null
           filter_rank: number | null
           id: string
           is_filterable: boolean
           is_required: boolean
           is_searchable: boolean
+          market_scope: Json | null
           updated_at: string
           visible_when: Json | null
         }
@@ -1066,12 +1074,14 @@ export type Database = {
           created_at?: string
           default_value?: Json | null
           display_order?: number
+          example_use?: string | null
           fact_rank?: number | null
           filter_rank?: number | null
           id?: string
           is_filterable?: boolean
           is_required?: boolean
           is_searchable?: boolean
+          market_scope?: Json | null
           updated_at?: string
           visible_when?: Json | null
         }
@@ -1083,12 +1093,14 @@ export type Database = {
           created_at?: string
           default_value?: Json | null
           display_order?: number
+          example_use?: string | null
           fact_rank?: number | null
           filter_rank?: number | null
           id?: string
           is_filterable?: boolean
           is_required?: boolean
           is_searchable?: boolean
+          market_scope?: Json | null
           updated_at?: string
           visible_when?: Json | null
         }
@@ -11787,6 +11799,11 @@ export type Database = {
         Args: { p_category_ids: string[] }
         Returns: Json
       }
+      catalog_scope_ok: { Args: { p_scope: Json }; Returns: boolean }
+      catalog_scope_rank: {
+        Args: { p_market: string; p_scope: Json }
+        Returns: number
+      }
       catalog_search: {
         Args: {
           lang: string
@@ -11798,7 +11815,18 @@ export type Database = {
         }
         Returns: Json
       }
+      category_example_question: {
+        Args: { p_category_id: string; p_market: string }
+        Returns: string
+      }
+      category_examples_view: { Args: { p_market: string }; Returns: Json }
       category_group: { Args: { p_category: string }; Returns: string }
+      category_in_market: {
+        Args: { p_category_id: string; p_market: string }
+        Returns: boolean
+      }
+      category_market_view: { Args: { p_market: string }; Returns: Json }
+      category_scope: { Args: { p_category_id: string }; Returns: Json }
       category_slug_candidate: { Args: { p_name: string }; Returns: string }
       change_home_country: { Args: { p_country: string }; Returns: Json }
       channel_post_key: {
@@ -12135,6 +12163,22 @@ export type Database = {
           origin_id: string
         }[]
       }
+      effective_category_links_for: {
+        Args: { p_category_id: string; p_market: string }
+        Returns: {
+          attribute_id: string
+          card_rank: number
+          display_order: number
+          fact_rank: number
+          inherited: boolean
+          is_filterable: boolean
+          is_required: boolean
+          is_searchable: boolean
+          link_id: string
+          origin_id: string
+          scope_rank: number
+        }[]
+      }
       end_impersonation: { Args: { p_session: string }; Returns: Json }
       entity_source_value: {
         Args: { p_field: string; p_id: string; p_type: string }
@@ -12342,7 +12386,10 @@ export type Database = {
           target_name: string
         }[]
       }
-      get_attribute_options: { Args: { p_attribute_id: string }; Returns: Json }
+      get_attribute_options: {
+        Args: { p_attribute_id: string; p_market?: string }
+        Returns: Json
+      }
       get_attribute_options_version: {
         Args: { p_attribute_id: string }
         Returns: string
@@ -12351,7 +12398,10 @@ export type Database = {
         Args: { p_attribute_id: string }
         Returns: string
       }
-      get_category_tree_version: { Args: never; Returns: string }
+      get_category_tree_version: {
+        Args: { p_market?: string }
+        Returns: string
+      }
       get_entity_bundle: { Args: { p_lang: string }; Returns: Json }
       get_location_tree: {
         Args: { p_country_code: string }
@@ -12397,7 +12447,10 @@ export type Database = {
           unit_system: string
         }[]
       }
-      get_posting_schema: { Args: { p_category_id: string }; Returns: Json }
+      get_posting_schema: {
+        Args: { p_category_id: string; p_market?: string }
+        Returns: Json
+      }
       get_role_hierarchy: { Args: { p_role_id: string }; Returns: string[] }
       get_ui_bundle_parts: { Args: { p_lang: string }; Returns: Json }
       get_ui_bundle_version: { Args: { p_lang: string }; Returns: string }
@@ -13051,7 +13104,7 @@ export type Database = {
         Args: { p_action: string; p_resource: string }
         Returns: string
       }
-      my_recent_categories: { Args: never; Returns: Json }
+      my_recent_categories: { Args: { p_market?: string }; Returns: Json }
       my_saved_listings: {
         Args: { p_after?: Json; p_size?: number }
         Returns: Json
@@ -14033,6 +14086,17 @@ export type Database = {
           p_category_id: string
           p_defer_keys?: string[]
           p_prior?: Json
+        }
+        Returns: Json
+      }
+      validate_listing_attributes_for: {
+        Args: {
+          p_attrs: Json
+          p_category_id: string
+          p_defer_keys: string[]
+          p_kept: Json
+          p_markets: string[]
+          p_prior: Json
         }
         Returns: Json
       }
