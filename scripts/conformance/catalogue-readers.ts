@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
+import { parseManifest } from "../doors/manifest";
 import { flaggedPattern, pattern } from "../lib/pattern";
 import { codeOf, visitTs, walkFiles } from "./kit";
 
@@ -14,6 +15,9 @@ import { codeOf, visitTs, walkFiles } from "./kit";
  * CF-SCOPE-2 the scope's cells (`market_scope`, an option's `markets`) are read
  * only through the resolver or its shape check, and no file under `src/` names
  * them.
+ * CF-SCOPE-3 no function the manifest classes `public-reader` reaches one that
+ * answers for one category at a time, the held answer's builders aside: a
+ * reader every visitor calls must not walk the catalogue on each call.
  */
 
 /** The catalogue's six tables. */
@@ -101,6 +105,54 @@ export function classFindings(
     stale: [...classes.keys()].filter((fn) => !found.includes(fn)).sort(),
     unscoped: found.filter((fn) => classes.get(fn) === "market" && !reads(fn)),
   };
+}
+
+/** The functions that answer for one category at a time. */
+export const ONE_CATEGORY = [
+  "category_in_market",
+  "category_example_question",
+  "effective_category_links",
+  "effective_category_links_for",
+];
+/**
+ * The two builders of the held answer (contract S6): each walks the catalogue
+ * once for every visitor of a market until the catalogue changes.
+ */
+export const HELD_BUILDERS = ["category_market_view_build", "category_examples_view_build"];
+const CALLED = /\b([a-z_][a-z0-9_]*)\s*\(/g;
+
+/** The names of the functions a manifest text classes `public-reader`. */
+export function publicReaders(manifest: string): string[] {
+  return [...parseManifest(manifest).lines.values()]
+    .filter((line) => line.class === "public-reader")
+    .map((line) => line.key.slice(0, line.key.indexOf("(")))
+    .sort();
+}
+
+/**
+ * CF-SCOPE-3: the public readers that reach a one-category function, by their
+ * own newest body or by the functions that body calls; `reader: function`.
+ */
+export function categoryWalks(
+  texts: ReadonlyMap<string, string>,
+  readers: readonly string[],
+): string[] {
+  const found = new Set<string>();
+  for (const reader of readers) {
+    const seen = new Set([reader]);
+    const queue = [reader];
+    for (const fn of queue) {
+      for (const [, name] of (texts.get(fn) ?? "").matchAll(CALLED)) {
+        if (name === undefined || name === fn || HELD_BUILDERS.includes(name)) continue;
+        if (ONE_CATEGORY.includes(name)) found.add(`${reader}: ${name}`);
+        else if (texts.has(name) && !seen.has(name)) {
+          seen.add(name);
+          queue.push(name);
+        }
+      }
+    }
+  }
+  return [...found].sort();
 }
 
 // A cell handed whole to the resolver, its shape check, its text form or the
