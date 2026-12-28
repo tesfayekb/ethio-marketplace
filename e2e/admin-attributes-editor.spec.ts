@@ -917,7 +917,8 @@ test.describe("C3 attributes console", () => {
     // is the door that keeps them.
     const sent: { p_options: Record<string, unknown>[] }[] = [];
     page.on("request", (request) => {
-      if (new URL(request.url()).pathname.endsWith("/rpc/admin_upsert_attribute"))
+      const door = new URL(request.url()).pathname.endsWith("/rpc/admin_upsert_attribute");
+      if (door && request.method() === "POST")
         sent.push(request.postDataJSON() as (typeof sent)[number]);
     });
     await page.getByTestId("attribute-name").fill(`${key} renamed`);
