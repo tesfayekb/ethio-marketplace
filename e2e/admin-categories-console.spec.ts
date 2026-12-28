@@ -904,6 +904,7 @@ test.describe("C2 categories console", () => {
       return {
         op: items.find((item) => item.slug === slug)?.op,
         digest: preview.payload["digest"],
+        changes: (preview.payload["counts"] as Record<string, number>)["changes"],
       };
     };
     const commit = async (categories: string) => {
@@ -914,15 +915,19 @@ test.describe("C2 categories console", () => {
       return written.payload["batch_id"];
     };
     const scope = async () => {
-      const read = await supabase.from("categories").select("market_scope").eq("slug", slug);
+      const read = await supabase
+        .from("categories")
+        .select("market_scope")
+        .eq("slug", slug)
+        .single();
       expect(read.error).toBeNull();
-      return read.data?.[0]?.market_scope ?? null;
+      return read.data?.market_scope ?? null;
     };
 
     await commit(withMarkets(`only=${market.code}`));
     expect(await scope()).toEqual({ only: [market.code] });
     // A file without the column changes nothing.
-    expect((await planned(csv([others(header), others(row)]))).op).not.toBe("update");
+    expect((await planned(csv([others(header), others(row)]))).changes).toBe(0);
     const cleared = await commit(withMarkets(""));
     expect(await scope()).toBeNull();
     const undo = await post({ mode: "undo", batchId: cleared });
