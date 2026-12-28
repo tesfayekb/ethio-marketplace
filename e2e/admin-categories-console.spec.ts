@@ -1,5 +1,7 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "./fixtures";
+import { parseCsvGrid } from "../src/server/imports/gate";
+import { scratchMarket } from "./helpers/screening-paths";
 import { signInStaff } from "./helpers/staff-factor";
 import { inBrowserClient } from "./helpers/browser-client";
 import { chooseFilter, chooseInList } from "./helpers/filters";
@@ -106,6 +108,7 @@ async function secondaryParentNames(slug: string): Promise<string[]> {
 test.describe("C2 categories console", () => {
   const scratchCategories: string[] = [];
   const scratchListings: string[] = [];
+  const scratchMarkets: Awaited<ReturnType<typeof scratchMarket>>[] = [];
 
   test.afterEach(async () => {
     for (const listingId of scratchListings.splice(0)) {
@@ -114,6 +117,8 @@ test.describe("C2 categories console", () => {
     for (const slug of scratchCategories.splice(0)) {
       if (slug) await destroyCategory(slug);
     }
+    // Last: a scope names a scratch market only on rows now removed.
+    for (const market of scratchMarkets.splice(0)) await market.remove();
   });
 
   test("CT-1 gating: a plain user is refused; the section renders for an admin", async ({
@@ -832,6 +837,97 @@ test.describe("C2 categories console", () => {
       ).toBe(true);
     }
     expect(rendered.size, "CT-29 the roster rendered its rows").toBeGreaterThan(0);
+  });
+
+  test("IMK-6 the category file sets and clears a market scope, and the undo puts it back", async ({
+    page,
+  }) => {
+    test.setTimeout(240_000);
+    bandOnly(page, "any");
+    const supabase = adminClient();
+    await signInJobSuperAdmin(page);
+    const market = await scratchMarket();
+    scratchMarkets.push(market);
+    const slug = `e2e-cat-imk-${rand()}`;
+    scratchCategories.push(slug);
+    const made = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    expect(made.error).toBeNull();
+    if (!made.data) throw new Error("IMK-6: the seed answered no row");
+    const pointer = await supabase
+      .from("category_tree_pointers")
+      .insert({ parent_id: null, child_id: made.data.id, display_order: 2_000_911 });
+    expect(pointer.error).toBeNull();
+
+    await gotoReady(page, "/admin/categories");
+    const token = await inBrowserClient(page, async (client) => {
+      const { data, error } = await client.auth.getSession();
+      if (error) throw new Error(`IMK-6 the session read failed: ${error.message}`);
+      return data.session?.access_token ?? "";
+    });
+    const headers = { Authorization: `Bearer ${token}` };
+    const exported = await page.request.get(`/api/admin/categories/export?scope=${slug}`, {
+      headers,
+    });
+    expect(exported.status()).toBe(200);
+    const [header = [], ...rows] = parseCsvGrid(await exported.text());
+    const at = header.indexOf("markets");
+    const row = rows.find((cells) => cells[header.indexOf("category_slug")] === slug);
+    if (!row || at < 0) throw new Error(`IMK-6: the export holds no row or column: ${header}`);
+    const quoted = (value: string) =>
+      /["\n\r,]/.test(value) ? `"${value.split('"').join('""')}"` : value;
+    const csv = (lines: string[][]) =>
+      `\uFEFF${lines.map((cells) => cells.map(quoted).join(",")).join("\r\n")}\r\n`;
+    const withMarkets = (value: string) =>
+      csv([header, row.map((held, index) => (index === at ? value : held))]);
+    const others = (cells: string[]) => cells.filter((_, index) => index !== at);
+
+    const post = (body: Record<string, unknown>) =>
+      withinPreviewBudget(async () => {
+        const response = await page.request.post("/api/admin/categories/import", {
+          headers,
+          data: body,
+        });
+        return {
+          status: response.status(),
+          payload: (await response.json()) as Record<string, unknown>,
+        };
+      }, "IMK-6 category import");
+    const planned = async (categories: string) => {
+      const preview = await post({ mode: "preview", categories });
+      expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+      expect(preview.payload["refusals"], JSON.stringify(preview.payload)).toEqual([]);
+      const items = (preview.payload["items"] ?? []) as { slug: string; op: string }[];
+      return {
+        op: items.find((item) => item.slug === slug)?.op,
+        digest: preview.payload["digest"],
+      };
+    };
+    const commit = async (categories: string) => {
+      const plan = await planned(categories);
+      expect(plan.op).toBe("update");
+      const written = await post({ mode: "commit", categories, digest: plan.digest });
+      expect(written.status, JSON.stringify(written.payload)).toBe(200);
+      return written.payload["batch_id"];
+    };
+    const scope = async () => {
+      const read = await supabase.from("categories").select("market_scope").eq("slug", slug);
+      expect(read.error).toBeNull();
+      return read.data?.[0]?.market_scope ?? null;
+    };
+
+    await commit(withMarkets(`only=${market.code}`));
+    expect(await scope()).toEqual({ only: [market.code] });
+    // A file without the column changes nothing.
+    expect((await planned(csv([others(header), others(row)]))).op).not.toBe("update");
+    const cleared = await commit(withMarkets(""));
+    expect(await scope()).toBeNull();
+    const undo = await post({ mode: "undo", batchId: cleared });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await scope()).toEqual({ only: [market.code] });
   });
 
   /**

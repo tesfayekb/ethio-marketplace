@@ -954,4 +954,170 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
       expect.arrayContaining([expect.objectContaining({ reason: "categoryNotInMarket" })]),
     );
   });
+
+  type ScratchOption = {
+    value: string;
+    label_en: string;
+    parent?: string;
+    markets?: { only: string[] };
+  };
+  const option = (value: string, more: Partial<ScratchOption> = {}): ScratchOption => ({
+    value,
+    label_en: `${value} label`,
+    ...more,
+  });
+
+  /** A scratch single choice with its own options, linked to one category. */
+  async function question(
+    categoryId: string,
+    options: ScratchOption[],
+    link: { display_order: number; is_required?: boolean; example_use?: string },
+    dependsOn: string | null = null,
+  ) {
+    const key = `e2e_exm_${rand()}`;
+    definitions.push(key);
+    const made = await adminClient()
+      .from("attributes")
+      .insert({
+        attr_key: key,
+        name_en: key,
+        attr_type: "single_select",
+        options,
+        depends_on: dependsOn,
+      })
+      .select("id")
+      .single();
+    expect(made.error, `seeding ${key}`).toBeNull();
+    if (!made.data) throw new Error(`no row answered for ${key}`);
+    const id = String(made.data.id);
+    const linked = await adminClient()
+      .from("category_attribute_links")
+      .insert({ category_id: categoryId, attribute_id: id, ...link })
+      .select("id")
+      .single();
+    expect(linked.error, `linking ${key}`).toBeNull();
+    if (!linked.data) throw new Error(`no link answered for ${key}`);
+    return { id, key, linkId: String(linked.data.id) };
+  }
+
+  test("CMS-6 the examples route answers a market's lines from each leading question", async ({
+    page,
+  }) => {
+    const here = await market();
+    const there = await market();
+    const first = await category();
+    const led = await category();
+    const rest = await category();
+    const lone = await category();
+    const caught = await adminClient()
+      .from("categories")
+      .update({ is_catchall: true })
+      .eq("id", rest.id)
+      .select("id");
+    expect(caught.error).toBeNull();
+    expect(caught.data).toHaveLength(1);
+
+    const firstQuestion = await question(
+      first.id,
+      [option("a1"), option("a2", { markets: { only: [there] } }), option("a3")],
+      { display_order: 1 },
+    );
+    await question(first.id, [option("z1"), option("z2")], { display_order: 2 });
+    await question(led.id, [option("b1"), option("b2")], { display_order: 1 });
+    const leading = await question(led.id, [option("c1"), option("c2")], {
+      display_order: 2,
+      example_use: "lead",
+    });
+    const restQuestion = await question(rest.id, [option("d1"), option("d2")], {
+      display_order: 1,
+    });
+    const loneQuestion = await question(
+      lone.id,
+      [option("e1"), option("e2", { markets: { only: [there] } })],
+      { display_order: 1 },
+    );
+
+    // Five callers of a market with no held answer: each is answered the same.
+    const answers = await Promise.all(
+      Array.from({ length: 5 }, () => page.request.get(`/api/categories/examples?market=${here}`)),
+    );
+    const bodies = await Promise.all(answers.map((answer) => answer.text()));
+    expect(
+      answers.map((answer) => answer.status()),
+      bodies.join("\n").slice(0, 2000),
+    ).toEqual([200, 200, 200, 200, 200]);
+    expect(new Set(bodies).size).toBe(1);
+    const { lines } = JSON.parse(bodies[0] ?? "") as {
+      lines: Record<string, { label_en: string }[]>;
+    };
+    const labels = (id: string) => lines[id]?.map((entry) => entry.label_en);
+    expect(labels(first.id)).toEqual(["a1 label", "a3 label"]);
+    expect(labels(led.id)).toEqual(["c1 label", "c2 label"]);
+    expect(labels(rest.id)).toBeUndefined();
+    expect(labels(lone.id)).toBeUndefined();
+
+    // The rule for one category, asked by itself: a line stands exactly where it
+    // names a question with two answers to show (a catch-all has no line).
+    const shown = new Map([
+      [firstQuestion.linkId, 2],
+      [leading.linkId, 2],
+      [restQuestion.linkId, 2],
+      [loneQuestion.linkId, 1],
+    ]);
+    for (const [cat, expected, catchAll] of [
+      [first, firstQuestion, false],
+      [led, leading, false],
+      [rest, restQuestion, true],
+      [lone, loneQuestion, false],
+    ] as const) {
+      const rule = await adminClient().rpc("category_example_question", {
+        p_category_id: cat.id,
+        p_market: here,
+      });
+      expect(rule.error, cat.slug).toBeNull();
+      expect(rule.data, cat.slug).toBe(expected.linkId);
+      expect(cat.id in lines, cat.slug).toBe(!catchAll && (shown.get(expected.linkId) ?? 0) >= 2);
+    }
+  });
+
+  test("CMS-7 a required question whose parent is scoped away from a market is not asked there", async ({
+    page,
+  }) => {
+    const here = await placedMarket();
+    const elsewhere = await placedMarket();
+    const { token } = await seller(page);
+    const cat = await category();
+    const parent = await question(cat.id, [option("p1"), option("p2")], { display_order: 1 });
+    const child = await question(
+      cat.id,
+      [option("q1", { parent: "p1" }), option("q2", { parent: "p2" })],
+      { display_order: 2, is_required: true },
+      parent.id,
+    );
+    await scopeLink(cat.id, parent.id, { except: [here.code] });
+
+    const askedAt = async (p_market: string) => {
+      const answer = await rpc(page, "get_posting_schema", { p_category_id: cat.id, p_market });
+      expect(answer.error).toBeNull();
+      const schema = answer.data as { attributes: { attr_key: string }[] };
+      return schema.attributes.map((entry) => entry.attr_key).sort();
+    };
+    expect(await askedAt(here.code)).toEqual([]);
+    expect(await askedAt(elsewhere.code)).toEqual([parent.key, child.key].sort());
+
+    const draft = (cityId: string) =>
+      completeDraft({ categoryId: cat.id, cityId, title: "e2e child question draft", step: 7 });
+    // Where both are asked the child is required.
+    const refused = await save(page, token, {
+      ...draft(elsewhere.city.id),
+      attributes: { [parent.key]: "p1" },
+    });
+    expect(refused["refusals"], JSON.stringify(refused)).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ attr_key: child.key, reason: "required" }),
+      ]),
+    );
+    const saved = await save(page, token, draft(here.city.id));
+    expect(saved["ok"], JSON.stringify(saved)).toBe(true);
+  });
 });
