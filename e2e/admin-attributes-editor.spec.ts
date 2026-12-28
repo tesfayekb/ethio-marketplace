@@ -913,6 +913,13 @@ test.describe("C3 attributes console", () => {
     if (error) throw new Error(`IMK-7 seed failed: ${error.message}`);
 
     await openDefinitionEditor(page, key, "IMK-7");
+    // The control: what the screen sends names none of the three keys, so it
+    // is the door that keeps them.
+    const sent: { p_options: Record<string, unknown>[] }[] = [];
+    page.on("request", (request) => {
+      if (new URL(request.url()).pathname.endsWith("/rpc/admin_upsert_attribute"))
+        sent.push(request.postDataJSON() as (typeof sent)[number]);
+    });
     await page.getByTestId("attribute-name").fill(`${key} renamed`);
     await page.getByTestId("attribute-edit-submit").click();
     await stepUpIfPrompted(page, secret);
@@ -927,6 +934,13 @@ test.describe("C3 attributes console", () => {
     expect(
       answers.map(({ value, facts, swatch, markets }) => ({ value, facts, swatch, markets })),
     ).toEqual([{ value: "alpha", ...unseen }, { value: "beta" }]);
+
+    expect(sent.length, "IMK-7: the console sent no save").toBeGreaterThan(0);
+    const records = sent.flatMap((body) => body.p_options);
+    expect(records.length, "IMK-7: the save carried no answer").toBeGreaterThan(0);
+    expect(
+      records.flatMap((record) => Object.keys(record).filter((name) => name in unseen)),
+    ).toEqual([]);
   });
 
   /**
