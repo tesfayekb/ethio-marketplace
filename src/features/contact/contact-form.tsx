@@ -124,7 +124,7 @@ export function ContactForm({
   const asksKind = member && topic === null;
   // The words the same person typed before they looked at Help again; a key press keeps each.
   const [subject, setSubjectState] = useState(() => draftOf(owner).subject || firstSubject);
-  const [words, setWordsState] = useState(() => draftOf(owner).words);
+  const [words, setWordsState] = useState(() => draftOf(owner).text);
   const [email, setEmailState] = useState(() => draftOf(owner).email);
   const [country, setCountry] = useState<string[]>([]);
   const [place, setPlaceState] = useState(() => draftOf(owner).place);
@@ -134,7 +134,7 @@ export function ContactForm({
   };
   const setWords = (value: string) => {
     setWordsState(value);
-    keepDraft(owner, { words: value });
+    keepDraft(owner, { text: value });
   };
   const setEmail = (value: string) => {
     setEmailState(value);

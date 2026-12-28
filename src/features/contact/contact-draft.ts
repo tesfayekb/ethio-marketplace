@@ -11,12 +11,12 @@
  */
 export type ContactDraft = Readonly<{
   subject: string;
-  words: string;
+  text: string;
   email: string;
   place: string;
 }>;
 
-const EMPTY: ContactDraft = { subject: "", words: "", email: "", place: "" };
+const EMPTY: ContactDraft = { subject: "", text: "", email: "", place: "" };
 
 /** The words, and whose they are: a signed-in person's id, or null for a visitor. */
 let held: { owner: string | null; draft: ContactDraft } | null = null;
@@ -29,7 +29,7 @@ export function draftOf(owner: string | null): ContactDraft {
 /** True when `owner` has typed words that wait. */
 export function hasDraft(owner: string | null): boolean {
   const draft = draftOf(owner);
-  return draft.subject !== "" || draft.words !== "" || draft.email !== "" || draft.place !== "";
+  return draft.subject !== "" || draft.text !== "" || draft.email !== "" || draft.place !== "";
 }
 
 /** A key press: `part` joins what `owner` typed; another person's words go. */

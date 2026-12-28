@@ -57,10 +57,11 @@ type Asks = (ctx: {
 }) => unknown;
 
 it("HLR-4 Help with what to write about (`?about=`, a link already sent) moves (301) to Contact us with its whole query and mark; Help without it stays (lovable-lx8) uf:S26.7", async () => {
-  const { Route } = (await import("./help")) as unknown as {
-    Route: { options: { beforeLoad: Asks; validateSearch: typeof contactSearch } };
+  const { Route } = (await import("./help")) as { Route: { options: unknown } };
+  const { beforeLoad, validateSearch } = Route.options as {
+    beforeLoad: Asks;
+    validateSearch: typeof contactSearch;
   };
-  const { beforeLoad, validateSearch } = Route.options;
   const ask = (searchStr: string, hash = "") =>
     beforeLoad({
       search: validateSearch(Object.fromEntries(new URLSearchParams(searchStr))),
@@ -87,14 +88,13 @@ it("HLR-4 Help with what to write about (`?about=`, a link already sent) moves (
 });
 
 it("HLR-5 Contact us is its own page: its address is checked by shape in the entry, it shows the member words and it is not indexed (lovable-lx8) uf:S30.7", async () => {
-  const { Route } = (await import("./help_.contact")) as unknown as {
-    Route: {
-      options: {
-        validateSearch: (search: Record<string, unknown>) => unknown;
-        staticData: unknown;
-        head: () => { meta: Record<string, string>[] };
-      };
-    };
+  const { Route: Step } = (await import("./help_.contact")) as { Route: { options: unknown } };
+  const Route = {
+    options: Step.options as {
+      validateSearch: (search: Record<string, unknown>) => unknown;
+      staticData: unknown;
+      head: () => { meta: Record<string, string>[] };
+    },
   };
   expect(
     Route.options.validateSearch({ topic: "posting", question: "is_it_free", s: " x ", r: 1 }),
