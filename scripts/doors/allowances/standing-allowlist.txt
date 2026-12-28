@@ -36,7 +36,7 @@ filter-off-helper change_home_country(character) | the one subject the door acts
 filter-off-helper feed_page(uuid,uuid,jsonb,integer) | the public feed's own category and place, the page's address, not a list filter | 2027-05-31
 filter-off-helper get_location_tree(text) | the public place tree of one market, the page's address, not a list filter | 2027-05-31
 filter-off-helper get_location_tree_version(text) | the public place tree of one market, the page's address, not a list filter | 2027-05-31
-filter-off-helper get_posting_schema(uuid) | the one category a console or the posting form reads, the target and not a list filter | 2027-05-31
+filter-off-helper get_posting_schema(uuid,text) | the one category a console or the posting form reads, the target and not a list filter | 2027-05-31
 filter-off-helper legal_in_force(text,character) | one country's legal text in force, the page's address, not a list filter | 2027-05-31
 filter-off-helper legal_scheduled(text,character) | one country's scheduled legal text, the page's address, not a list filter | 2027-05-31
 filter-off-helper admin_set_market(text,jsonb) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31

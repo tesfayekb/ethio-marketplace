@@ -1,0 +1,17 @@
+# cursor-wider-market-core: `<kind> <key> | reason | until` — kit grammar; stale or expired lines fail.
+# The scope's write check (catalog_scope_write) refuses badValue: its triggers fire on an update only when a
+# market_scope (or a question's options) is named, and return at once on a row inserted with no scope.
+callee-code-missing admin_accept_category_image(uuid) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_create_category(text,text,text,uuid,boolean,boolean,integer,timestamp with time zone,timestamp with time zone) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_link_attribute(uuid,uuid,boolean,boolean,integer,text[],jsonb,jsonb) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_reactivate_category(uuid) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_set_attribute_link_order(uuid,uuid[]) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_set_card_attributes(uuid,uuid[]) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_set_category_images(uuid,text,text,text,text) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_set_fact_attributes(uuid,uuid[]) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_unlink_attribute(uuid) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_update_attribute_link(uuid,boolean,boolean,text[],jsonb,jsonb,text[]) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+callee-code-missing admin_update_category(uuid,text,text,integer,boolean,boolean,integer) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
+# The two public readers' routes land in this task's STEP 6, after the migration stop; STEP 6 takes these two out.
+grant-without-caller category_examples_view(text) | its caller, GET /api/categories/examples, lands in STEP 6 of cursor-wider-market-core | 2027-01-31
+grant-without-caller category_market_view(text) | its caller, the tree route with a market, lands in STEP 6 of cursor-wider-market-core | 2027-01-31

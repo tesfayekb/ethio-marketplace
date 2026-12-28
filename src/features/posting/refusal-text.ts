@@ -200,6 +200,7 @@ export const DRAFT_REFUSALS = {
     | "get_posting_schema"
     | "my_listing_private";
   generic: {
+    categoryNotInMarket: "met only when a form names a market whose list leaves the category out; its words come with lane LWM's screens (cursor wider-market core)";
     tooManyTries: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
   };

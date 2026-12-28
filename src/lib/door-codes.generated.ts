@@ -924,6 +924,8 @@ export type DoorCodeMap = {
     | "notSignedIn"
     | "unknownDial";
   readonly case_seen: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
+  readonly category_examples_view: never;
+  readonly category_market_view: never;
   readonly change_home_country: never;
   readonly check_seller_alias: never;
   readonly clear_seller_place: never;
@@ -998,7 +1000,11 @@ export type DoorCodeMap = {
   readonly get_my_permissions: never;
   readonly get_my_translator_languages: never;
   readonly get_open_countries: never;
-  readonly get_posting_schema: "categoryInactive" | "categoryNotFound" | "categoryNotPostable";
+  readonly get_posting_schema:
+    | "categoryInactive"
+    | "categoryNotFound"
+    | "categoryNotInMarket"
+    | "categoryNotPostable";
   readonly get_ui_bundle_parts: never;
   readonly get_ui_bundle_version: never;
   readonly has_password: never;

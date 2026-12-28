@@ -27,8 +27,8 @@ door#conversation_seen(uuid,bigint) | no-content | marks the caller's own read p
 door#copy_my_listing(uuid) | at-publish | copies an ad into a draft; a draft is judged when it is published
 door#edit_my_listing(uuid,jsonb,uuid[],text) | hook | an edit of typed text sends the ad to review
 door#end_impersonation(uuid) | no-content | ends a view-as session
-door#get_attribute_options(uuid) | no-content | a reader
-door#get_posting_schema(uuid) | no-content | a reader
+door#get_attribute_options(uuid,text) | no-content | a reader
+door#get_posting_schema(uuid,text) | no-content | a reader
 door#join_code_make() | no-content | makes the caller's own join code; the server writes it and no text of a person is stored (cursor-stage3-x2)
 door#listing_question_answer(uuid,text,boolean) | own-path | the seller's public answer, judged by the pipeline as the kind question through the question's job and public only once it passed (DEC-672); a private answer is a message message_store writes with its own job (DEC-707)
 door#listing_question_ask(text,text) | own-path | a question under an ad, judged by the pipeline as the kind question through its own job, shown only once it passed and the seller answered publicly; it is the asker's text, not the ad's, so the posting hold does not reach it (DEC-672)

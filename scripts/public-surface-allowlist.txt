@@ -432,3 +432,5 @@ saved_search_delete | authenticated | cursor-s5-d: door_context(owner, saved_sea
 admin_category_words | authenticated | cursor-s5-e: door_context(staff-reader, search:view); the everyday words of the categories, a page at a time; no personal data
 admin_category_words_set | authenticated | cursor-s5-e: door_context(staff, search:manage, staff_config); judges a file's rows and writes them, none while one is refused
 admin_category_word_clear | authenticated | cursor-s5-e: door_context(staff, search:manage, staff_config); takes one such word away
+category_market_view | anon,authenticated | class: bounded 1; cursor-wider-market-core: public read of the category tree's market view (hidden, also and root order ids of one market); catalogue data, no personal data
+category_examples_view | anon,authenticated | class: bounded 1; cursor-wider-market-core: public read of each offered category's line of example labels and its version; catalogue words, no personal data
