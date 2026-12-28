@@ -1,32 +1,54 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `a21760e8486e0d1d2bea923c62e3c1276152549a` (short `a21760e`)
-- Conclusion: **CANCELLED**
-- Completed (UTC): 2026-12-28T11:20:45Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52284188580
+- Commit: `26fd17d84401e81215d83b8db39b6faa61e2fc74` (short `26fd17d`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-28T11:44:37Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52284200928
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-f905417aca00… (0 read)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Scope (docs-only push, DEC-365) | cancelled |
-| Lovable branch guard ran (INC-1460) | cancelled |
-| i18n used-on map is fresh (U4i ②) | cancelled |
-| Red law: no third push after two reds (INC-1681) | cancelled |
-| Migration linter (with self-test) | cancelled |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | cancelled |
-| Listing-write seam guard (with self-test) | cancelled |
-| Semgrep (enforcing on ERROR) | cancelled |
-| Build, typecheck, lint | cancelled |
-| E2E preflight (migration parity, staging) | cancelled |
-| Changed test files, each alone | cancelled |
-| Import gate guard (with self-test) | cancelled |
-| Marketplace weight guard (no heavy deps on the first-paint path) | cancelled |
-| Dependency vulnerability audit (enforcing on high/critical) | cancelled |
-| Gitleaks secrets scan | cancelled |
-| Hardcoded string scan (enforcing) | cancelled |
-| Component tests | cancelled |
-| E2E (Playwright, ethio-staging) | failure |
-| First-paint bundle budget (gzipped ceiling) | cancelled |
-| E2E lanes | skipped |
-| Promote to main (fast-forward on green) | cancelled |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Import gate guard (with self-test) | success |
+| Lovable branch guard ran (INC-1460) | success |
+| Listing-write seam guard (with self-test) | success |
+| Scope (docs-only push, DEC-365) | success |
+| Build, typecheck, lint | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Changed test files, each alone | success |
+| Red law: no third push after two reds (INC-1681) | success |
+| Component tests | success |
+| Hardcoded string scan (enforcing) | success |
+| Migration linter (with self-test) | success |
+| Semgrep (enforcing on ERROR) | success |
+| Gitleaks secrets scan | success |
+| E2E preflight (migration parity, staging) | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| First-paint bundle budget (gzipped ceiling) | success |
+| E2E lanes / Backend images (DEC-309) | success |
+| E2E lanes / Lane 2 on temporary Supabase | success |
+| E2E lanes / Lane 8 on temporary Supabase | success |
+| E2E lanes / Lane 9 on temporary Supabase | success |
+| E2E lanes / Lane email on temporary Supabase | success |
+| E2E lanes / Lane 4 on temporary Supabase | success |
+| E2E lanes / Lane 3 on temporary Supabase | success |
+| E2E lanes / Lane 5 on temporary Supabase | success |
+| E2E lanes / Lane 10 on temporary Supabase | success |
+| E2E lanes / Lane webkit on temporary Supabase | success |
+| E2E lanes / Lane 12 on temporary Supabase | success |
+| E2E lanes / Lane 11 on temporary Supabase | success |
+| E2E lanes / Lane 14 on temporary Supabase | success |
+| E2E lanes / Lane 1 on temporary Supabase | success |
+| E2E lanes / Lane 6 on temporary Supabase | success |
+| E2E lanes / Lane repeat on temporary Supabase | success |
+| E2E lanes / Lane 13 on temporary Supabase | success |
+| E2E lanes / Lane 15 on temporary Supabase | success |
+| E2E lanes / Lane smoke on temporary Supabase | success |
+| E2E lanes / Lane 16 on temporary Supabase | success |
+| E2E lanes / Lane 7 on temporary Supabase | success |
+| E2E lanes / Summarize temporary backend lanes | success |
+| E2E (Playwright, ethio-staging) | success |
+| Promote to main (fast-forward on green) | skipped |
