@@ -380,9 +380,12 @@ from the slug) and the download's filename carries the slug.
 UTF-8-BOM, RFC-4180, formula-safe CSV whose columns are exactly:
 `category_path, category_slug, parent_slug, name_en, name_am, display_order,
 is_active, allow_listings, is_catchall, price_enabled, expiry_days, icon,
-visible_from, visible_until, excluded_country_codes (pipe),
+visible_from, visible_until, excluded_country_codes (read-only),
 secondary_parents (pipe of slugs), listing_count (informational),
-origin_scope`. An optional trailing `action` column is accepted on import
+origin_scope, markets`. `markets` is the category's scope in the one text form
+("The catalogue by market"); a file that stops before it changes no scope, a
+blank cell clears it, and `excluded_country_codes` only shows the codes of an
+`except` scope. An optional trailing `action` column is accepted on import
 only: `upsert` (default) · `create-root` · `retire` · `reactivate` ·
 `delete`. Deletion is never inferred from absence.
 
@@ -393,8 +396,8 @@ RPCs. The plan is keyed by `category_slug` (slugs are identity: a rename of
 the slug itself is refused), parents are planned before children, and every
 mutation travels through an existing lifecycle door — `admin_update_category`,
 the pointer/reorder RPCs, `admin_set_category_window`,
-`admin_set_country_exclusions`, `admin_retire_category`,
-`admin_reactivate_category`, `admin_delete_category` — so the cycle law, the
+`admin_retire_category`,
+`admin_reactivate_category`, the scope's writer `admin_set_category_scope_core`, `admin_delete_category` — so the cycle law, the
 catch-all-is-never-a-parent law, the typed-slug delete law and the blast
 radius all keep exactly one authority (F3). `name_am` rides the Data-scope
 entity-translation writer.
@@ -417,7 +420,8 @@ the batch through the same doors in reverse order.
 **Refusal vocabulary** (per row, rendered as a key): `missingSlug`,
 `duplicateSlug`, `badAction`, `missingName`, `unknownSlug`, `unknownParent`,
 `catchallParent`, `cycle`, `slugRename`, `hasChildren`, `hasListings`,
-`deleteActive`, `unknownCountry`, `badDate`, `outOfScope`, `formula`.
+`deleteActive`, `unknownCountry`, `badDate`, `badValue` (a `markets` cell the
+door refuses), `outOfScope`, `formula`.
 
 **Coverage.** CT-18 round-trip invariant through the dialog's file picker
 (Discard writes no capture row); CT-19 create + rename → DB truth → undo;
@@ -621,9 +625,11 @@ A category, a question, a category's link to a question and one option each carr
 
 The tree route (`/api/categories/tree?market=`) asks `category_market_view` (hidden ids, also-listed ids, the market's root order) and serves that market's list: hidden categories and every pointer naming one are left out; the root order comes first and an "also" category after the market's own under the same parent. `buildTree` places a surfaced child after every child at home under that host, so an "also" child at home still comes before a surfaced one. With no market the body is every market's.
 
-The line of examples under a category's name is read by `category_examples_view` (its question by `category_example_question`, steered by `category_attribute_links.example_use`: `lead`, `never` or empty). The reader is not open to a browser yet and no route serves it (INC-1962); it opens behind a held answer in a later turn.
+**The held answer.** `category_market_view` and `category_examples_view` answer from `catalogue_market_answers`: one row per kind and market, and one each for no market and for a code no market holds. `catalogue_answer_version` names the answer's form, the tree version and every row of categories, questions and links; an unchanged version answers the held row without walking the catalogue. After a change one caller rebuilds (`category_market_view_build`, `category_examples_view_build`) while the others get the last held answer, and a failed rebuild keeps it. The first caller after a change pays one rebuild for the market asked.
 
-No screen passes a market yet and no scope is entered yet. Guard: `scripts/conformance/catalogue-readers.test.ts` — every function reading a catalogue table is classed in `catalogue-readers.txt`, and a market reader that does not resolve a scope fails.
+**The line of examples** under a category's name: `GET /api/categories/examples?market=` answers `{version, lines}`, each category's line as its question's first two shown answers, or `null`. The question is the one `category_example_question` names (steered by `category_attribute_links.example_use`: `lead`, `never` or empty); a catch-all has no line. The examples builder resolves the whole catalogue in one pass and was proven equal to the walk of one category at a time (INC-1966). No screen draws the line yet.
+
+No screen passes a market or holds a scope control yet; a scope is entered by the three import files or the staff doors. Guards: `scripts/conformance/catalogue-readers.test.ts` — every function reading a catalogue table is classed in `catalogue-readers.txt`, a market reader that does not resolve a scope fails (CF-SCOPE-1, CF-SCOPE-2), and no public reader asks a one-category rule over the whole catalogue (CF-SCOPE-3).
 
 ## Parent first on a move (the tidy-up round, turn T7; DEC-144 rule 2)
 

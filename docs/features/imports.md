@@ -395,10 +395,31 @@ A planner reads the live catalog ONCE per plan (for categories: one `cat_export_
 - The deal key families and the `term_` prefix import as ordinary keys.
 - After a commit or an undo, each import route rebuilds the catalogue finder and the name-fold table, outside the transaction; a failed rebuild is logged `[ssr-error]` and never fails the import (INC-432).
 
+## The market scope cells (cursor wider-market files)
+
+A scope cell is text: `only=XX|YY`, `only=XX|YY&also=ZZ` or `except=XX|YY`,
+where `XX`, `YY` and `ZZ` stand for market codes. Spaces around `=`, `|` and
+`&` are ignored. The gate judges the shape alone (`SCOPE_RE`, at most
+`MAX_SCOPE` characters; anything else is `badValue`); whether a code is a market
+is the planner's verdict. A file that stops before the column changes nothing,
+a blank cell clears the scope, and the export writes it back.
+
+| File        | Column                      | Scopes                                        |
+| ----------- | --------------------------- | --------------------------------------------- |
+| categories  | `markets` (last)            | the category                                  |
+| definitions | `markets` (after `unit_am`) | the question                                  |
+| links       | `markets`, `example_use`    | the category's link, and its line of examples |
+
+One answer is scoped by its record in the `options` cell: `markets` is an
+object such as `{"only":["XX"]}`; any other value is `optionShape`. The cell
+replaces the whole list, so a record without `markets` clears that answer's
+scope, and the preview shows it.
+
 ## Bundle 5 — the attributes file's `unit_am` cell (2026-10-05)
 
-The definitions file's LAST declared column is `unit_am`, the Amharic unit, and
-it is optional (`optionalFrom` at its index): a file written before the column
+The definitions file's column `unit_am`, the Amharic unit (only `markets`
+follows it), is
+optional (`optionalFrom` at its index): a file written before the column
 existed stops early and imports unchanged, because an absent cell is never a
 change. A filled cell is held to the same 16-character ceiling as `unit`, carries
 Amharic script, and is refused on a non-number definition exactly as `unit` is
@@ -407,7 +428,7 @@ prints under Amharic. The export writes the column last, so a curator's file
 built on an export carries the header:
 
 ```text
-attribute_key,label_en,label_am,type,options,depends_on,unit,min,max,decimals,format,preset,max_length,help_text_en,help_text_am,is_per_variant (read-only),direct_link_count (read-only),unit_am
+attribute_key,label_en,label_am,type,options,depends_on,unit,min,max,decimals,format,preset,max_length,help_text_en,help_text_am,is_per_variant (read-only),direct_link_count (read-only),unit_am,markets
 ```
 
 - Bundle 6 (C2): the idle prune of rate buckets (`bucketFor`) never deletes a bucket that is in flight, however long it has been idle. (Retired in Foundations turn 12 with the process-local meter.)
