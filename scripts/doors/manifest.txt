@@ -277,7 +277,6 @@ begin_impersonation(uuid,text) | staff | authenticated | impersonation:use | row
 case_open(text,text,text,uuid,jsonb,text,text) | owner | authenticated | - | - | case_open | - | - | account | badValue,linkNotAllowed,notSignedIn,unknownDial | -
 case_reply(uuid,text,uuid) | owner | authenticated | - | - | case_reply | - | - | account | badValue,caseNotFound,linkNotAllowed,notSignedIn,unknownDial | -
 case_seen(uuid,bigint) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,caseNotFound,notSignedIn,unknownDial | -
-category_examples_view(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 category_market_view(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 change_home_country(character) | owner | authenticated | - | - | identity | user.home_country_changed | - | account | - | its field-level envelope answers (unknownCountry, countryTooSoon) are business answers at 200, not door_refuse codes (F1-1)
 check_seller_alias(text) | owner | authenticated | - | - | alias_check | - | - | helper | - | -

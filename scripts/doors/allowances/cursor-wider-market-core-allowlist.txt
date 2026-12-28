@@ -12,6 +12,5 @@ callee-code-missing admin_set_fact_attributes(uuid,uuid[]) badValue | the door n
 callee-code-missing admin_unlink_attribute(uuid) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
 callee-code-missing admin_update_attribute_link(uuid,boolean,boolean,text[],jsonb,jsonb,text[]) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
 callee-code-missing admin_update_category(uuid,text,text,integer,boolean,boolean,integer) badValue | the door names no market_scope and no options, so catalog_scope_write cannot refuse it | 2027-05-31
-# The two public readers' routes land in this task's STEP 6, after the migration stop; STEP 6 takes these two out.
-grant-without-caller category_examples_view(text) | its caller, GET /api/categories/examples, lands in STEP 6 of cursor-wider-market-core | 2027-01-31
+# The tree route's call of the view lands in this task's STEP 6, which takes this line out.
 grant-without-caller category_market_view(text) | its caller, the tree route with a market, lands in STEP 6 of cursor-wider-market-core | 2027-01-31
