@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52288158313,
+      "seconds": {
+        "Component tests": 628,
+        "Gitleaks secrets scan": 11,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 8,
+        "Build, typecheck, lint": 165,
+        "Hardcoded string scan (enforcing)": 9,
+        "Dependency vulnerability audit (enforcing on high/critical)": 11,
+        "Listing-write seam guard (with self-test)": 7,
+        "Changed test files, each alone": 26,
+        "Scope (docs-only push, DEC-365)": 10,
+        "Migration linter (with self-test)": 78,
+        "Import gate guard (with self-test)": 13,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 17,
+        "E2E preflight (migration parity, staging)": 19,
+        "i18n used-on map is fresh (U4i ②)": 19,
+        "Lovable branch guard ran (INC-1460)": 11,
+        "Semgrep (enforcing on ERROR)": 256,
+        "E2E (Playwright, ethio-staging)": 24,
+        "Promote to main (fast-forward on green)": 15
+      }
+    },
+    {
       "run": 52264690621,
       "seconds": {
         "Lovable branch guard ran (INC-1460)": 9,
@@ -90,29 +113,6 @@
         "Semgrep (enforcing on ERROR)": 211,
         "E2E (Playwright, ethio-staging)": 18,
         "Promote to main (fast-forward on green)": 13
-      }
-    },
-    {
-      "run": 52185422219,
-      "seconds": {
-        "Build, typecheck, lint": 187,
-        "Component tests": 656,
-        "Semgrep (enforcing on ERROR)": 196,
-        "Scope (docs-only push, DEC-365)": 13,
-        "Gitleaks secrets scan": 11,
-        "Import gate guard (with self-test)": 10,
-        "Migration linter (with self-test)": 91,
-        "Changed test files, each alone": 52,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 15,
-        "i18n used-on map is fresh (U4i ②)": 27,
-        "E2E preflight (migration parity, staging)": 12,
-        "Lovable branch guard ran (INC-1460)": 9,
-        "Dependency vulnerability audit (enforcing on high/critical)": 13,
-        "Hardcoded string scan (enforcing)": 9,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
-        "Listing-write seam guard (with self-test)": 8,
-        "E2E (Playwright, ethio-staging)": 22,
-        "Promote to main (fast-forward on green)": 9
       }
     }
   ]
