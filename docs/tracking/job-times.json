@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52328851645,
+      "seconds": {
+        "Scope (docs-only push, DEC-365)": 22,
+        "Component tests": 796,
+        "Listing-write seam guard (with self-test)": 7,
+        "Build, typecheck, lint": 146,
+        "Gitleaks secrets scan": 11,
+        "Migration linter (with self-test)": 80,
+        "Lovable branch guard ran (INC-1460)": 9,
+        "Hardcoded string scan (enforcing)": 7,
+        "Changed test files, each alone": 42,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 14,
+        "E2E preflight (migration parity, staging)": 11,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 16,
+        "Semgrep (enforcing on ERROR)": 278,
+        "Dependency vulnerability audit (enforcing on high/critical)": 16,
+        "i18n used-on map is fresh (U4i ②)": 23,
+        "Import gate guard (with self-test)": 12,
+        "E2E (Playwright, ethio-staging)": 19,
+        "Promote to main (fast-forward on green)": 14
+      }
+    },
+    {
       "run": 52288158313,
       "seconds": {
         "Component tests": 628,
@@ -90,29 +113,6 @@
         "Build, typecheck, lint": 238,
         "E2E (Playwright, ethio-staging)": 20,
         "Promote to main (fast-forward on green)": 11
-      }
-    },
-    {
-      "run": 52206155257,
-      "seconds": {
-        "Component tests": 1065,
-        "Import gate guard (with self-test)": 9,
-        "Listing-write seam guard (with self-test)": 7,
-        "Migration linter (with self-test)": 81,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
-        "Dependency vulnerability audit (enforcing on high/critical)": 12,
-        "Hardcoded string scan (enforcing)": 7,
-        "Changed test files, each alone": 43,
-        "Lovable branch guard ran (INC-1460)": 11,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 14,
-        "i18n used-on map is fresh (U4i ②)": 31,
-        "Scope (docs-only push, DEC-365)": 11,
-        "E2E preflight (migration parity, staging)": 17,
-        "Build, typecheck, lint": 170,
-        "Gitleaks secrets scan": 9,
-        "Semgrep (enforcing on ERROR)": 211,
-        "E2E (Playwright, ethio-staging)": 18,
-        "Promote to main (fast-forward on green)": 13
       }
     }
   ]
