@@ -197,6 +197,7 @@ export const DOOR_PERMISSIONS = {
   admin_set_attribute_link_order: { permission: "categories:update", stepUp: "row" },
   admin_set_card_attributes: { permission: "categories:update", stepUp: "row" },
   admin_set_category_images: { permission: "categories:assets", stepUp: "row" },
+  admin_set_category_markets: { permission: "categories:update", stepUp: "row" },
   admin_set_category_window: { permission: "categories:update", stepUp: "row" },
   admin_set_country_active: { permission: "countries:activate", stepUp: "row" },
   admin_set_country_exclusions: { permission: "categories:update", stepUp: "row" },

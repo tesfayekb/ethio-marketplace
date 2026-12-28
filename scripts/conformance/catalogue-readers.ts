@@ -28,6 +28,12 @@ const RESOLVER = "catalog_scope_rank";
 const OWN_READERS = ["category_scope", "catalog_scope_write"];
 /** The doors that put a link's scope back (contract E1): a write, no read. */
 const UNDO_DOORS = ["admin_undo_attribute_import", "admin_undo_category_import"];
+/**
+ * The functions that write a scope (cursor wider-market files): a closed list.
+ * In them the column may be assigned, named in an insert's column list and held
+ * whole in a revision; a comparison of it still fails.
+ */
+const WRITERS = ["admin_set_category_scope_core"];
 /** The client types are generated from the database: they name every column. */
 export const GENERATED_TYPES = "src/integrations/supabase/types.ts";
 
@@ -91,10 +97,10 @@ export function classFindings(
   };
 }
 
-// A cell handed whole to the resolver or to its shape check. A computed body
-// writes its quotes twice, inside a literal.
+// A cell handed whole to the resolver, its shape check, its text form or the
+// judge. A computed body writes its quotes twice, inside a literal.
 const HANDED_OVER =
-  /\bcatalog_scope_(?:rank|ok)\s*\(\s*(?:(?:[\w.]+\.)?market_scope|[\w.]+\s*->\s*'{1,2}markets'{1,2})\s*(?=[,)])/g;
+  /\bcatalog_scope_(?:rank|ok|text|fault)\s*\(\s*(?:(?:[\w.]+\.)?market_scope|[\w.]+\s*->\s*'{1,2}markets'{1,2})\s*(?=[,)])/g;
 // The column's name, unless it is a key written as a literal.
 const COLUMN = /(?<!')\bmarket_scope\b|\bmarket_scope\b(?!')/;
 // The column read out of a row or a revision held as json.
@@ -106,6 +112,15 @@ const UNDO_WRITES = [
   /\bcategory_attribute_links\.market_scope(?=\s+END\b)/g,
   /\bmarket_scope(?=\s*=\s*CASE\b)/g,
   /\bmarket_scope(?=\s*,\s*example_use\s*\))/g,
+];
+
+// The forms in which a writer names the column: an insert's column list, an
+// assignment in a SET list and the whole value held in a revision.
+const WRITER_WRITES = [
+  /\bINSERT INTO public\.(?:categories|attributes|category_attribute_links)\b[^()]*\([^()]*\)/g,
+  /(?<=\bSET\s+|,\s*)market_scope(?=\s*=)/g,
+  /'{1,2}market_scope'{1,2},\s*(?:[\w.]+\.)?market_scope\b/g,
+  /\bELSE\s+(?:[\w.]+\.)?market_scope(?=\s+END\b)/g,
 ];
 
 /**
@@ -120,6 +135,7 @@ export function bareScopeReads(texts: ReadonlyMap<string, string>): string[] {
     const undo = UNDO_DOORS.includes(fn);
     let rest = text.replace(HANDED_OVER, " ");
     if (undo) for (const write of UNDO_WRITES) rest = rest.replace(write, " ");
+    if (WRITERS.includes(fn)) for (const write of WRITER_WRITES) rest = rest.replace(write, " ");
     if (COLUMN.test(rest) || (!undo && COLUMN_KEY.test(rest))) found.push(`${fn}: market_scope`);
     if (/\boptions\b/.test(rest) && CELL.test(rest)) found.push(`${fn}: markets`);
   }

@@ -613,6 +613,7 @@ export type DoorCodeMap = {
   readonly admin_set_attribute_link_order: "orderMismatch";
   readonly admin_set_card_attributes: "cardLimit" | "rankInherited" | "unknownLink";
   readonly admin_set_category_images: "unknownCategory";
+  readonly admin_set_category_markets: "badValue" | "permissionDenied" | "unknownCategory";
   readonly admin_set_category_window: "badValue" | "permissionDenied" | "unknownCategory";
   readonly admin_set_country_active:
     | "badCoordinates"

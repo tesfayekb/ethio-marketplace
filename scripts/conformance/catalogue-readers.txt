@@ -84,7 +84,9 @@ admin_screening_queue | staff | console door: the screening queue
 admin_set_attribute_link_order | staff | console door: the order of links
 admin_set_card_attributes | staff | console door: the card's questions
 admin_set_category_images | staff | console door: a category's pictures
+admin_set_category_scope_core | staff | console core: a category's scope
 admin_set_category_window_core | staff | console core: a category's window
+admin_set_country_exclusions | staff | console door: a category's except list
 admin_set_country_exclusions_core | staff | console core: a country's hidden categories
 admin_set_country_root_order | staff | console door: a country's order of roots
 admin_set_fact_attributes | staff | console door: the fact questions

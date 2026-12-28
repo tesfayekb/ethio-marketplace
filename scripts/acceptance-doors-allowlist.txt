@@ -100,9 +100,10 @@ admin_set_ai_feature(text,boolean,integer,integer) | staff | Writes ai_features,
 admin_set_attribute_link_order(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_set_card_attributes(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_set_category_images(uuid,text,text,text,text) | staff | Writes categories; rejects callers lacking categories:assets before its mutations
+admin_set_category_markets(uuid,text) | staff | Writes categories; rejects callers lacking categories:update before its mutations
 admin_set_category_window(uuid,timestamp with time zone,timestamp with time zone) | staff | Writes categories; rejects callers lacking categories:update before its mutations
 admin_set_country_active(text,boolean,boolean) | staff | Writes countries, locations; rejects callers lacking countries:activate before its mutations
-admin_set_country_exclusions(uuid,text[]) | staff | Writes category_country_exclusions; rejects callers lacking categories:update before its mutations
+admin_set_country_exclusions(uuid,text[]) | staff | Writes categories, audit_log; rejects callers lacking categories:update before its mutations
 admin_set_country_root_order(text,uuid[]) | staff | Writes country_root_order; rejects callers lacking countries:update before its mutations
 admin_set_entity_translation_status(text,uuid,text,text,text) | staff | Writes entity_translations; rejects callers lacking translations:approve before its mutations
 admin_set_fact_attributes(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations

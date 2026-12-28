@@ -126,6 +126,28 @@ describe("the catalogue by market (cursor wider-market core)", () => {
           }),
         ),
       ).toEqual(["admin_undo_category_import: market_scope"]);
+      // A writer of the closed list assigns it, lists it in an insert, holds it
+      // in a revision and hands it to the text form; a comparison still fails.
+      const writes =
+        "INSERT INTO public.categories (id, market_scope) VALUES (p, q); " +
+        "UPDATE public.categories SET market_scope = q WHERE id = p; " +
+        "v := jsonb_build_object('market_scope', c.market_scope); " +
+        "t := public.catalog_scope_text(c.market_scope);";
+      expect(
+        bareScopeReads(
+          planted({
+            admin_set_category_scope_core: writes,
+            other_writer: writes,
+          }),
+        ),
+      ).toEqual(["other_writer: market_scope"]);
+      expect(
+        bareScopeReads(
+          planted({
+            admin_set_category_scope_core: `${writes} IF c.market_scope = q THEN x; END IF;`,
+          }),
+        ),
+      ).toEqual(["admin_set_category_scope_core: market_scope"]);
       // Planted sources: a route that selects the column, a reader of the
       // cell, an option type that declares it; a market list is no cell.
       const names = (text: string) => namesScope("planted.ts", text);
