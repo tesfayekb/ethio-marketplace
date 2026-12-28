@@ -161,3 +161,62 @@ it("ATO-8 F1-7d — a refusal is read by its code: a sentence that only names on
     logged.mockRestore();
   }
 });
+
+const marketReader = async () => {
+  const get = await reader();
+  return (query: string, id = ID) =>
+    get({
+      request: new Request(`https://example.test/api/attributes/${id}/options${query}`, {
+        headers: { Authorization: "Bearer test" },
+      }),
+      params: { id },
+    });
+};
+
+it("ATO-9 the market is passed to the door and two markets are held apart", async () => {
+  const ask = await marketReader();
+  state.rpc.mockImplementation(async (name: string, args: { p_market?: string }) => ({
+    data:
+      name === "get_attribute_options_version_read"
+        ? "v1"
+        : { options: [args.p_market ?? "every"], version: "v1" },
+    error: null,
+    status: 200,
+  }));
+  for (let round = 0; round < 2; round += 1) {
+    for (const [query, option, tag] of [
+      ["?market=XA", "XA", '"attr-options-2-XA-v1"'],
+      ["?market=XB", "XB", '"attr-options-2-XB-v1"'],
+      ["", "every", '"attr-options-2-v1"'],
+    ] as const) {
+      const response = await ask(query);
+      expect(response.headers.get("ETag")).toBe(tag);
+      expect(await response.json()).toEqual({
+        options: [option],
+        version: "v1",
+      });
+    }
+  }
+  expect(
+    state.rpc.mock.calls
+      .filter(([name]) => name === "get_attribute_options")
+      .map(([, args]) => args),
+  ).toEqual([
+    { p_attribute_id: ID, p_market: "XA" },
+    { p_attribute_id: ID, p_market: "XB" },
+    { p_attribute_id: ID },
+  ]);
+});
+
+it("ATO-10 a bad market is refused 400 and a bad id keeps its 404", async () => {
+  const ask = await marketReader();
+  for (const query of ["?market=xa", "?market=XAA", "?market="]) {
+    const refused = await ask(query);
+    expect(refused.status, query).toBe(400);
+    expect(await refused.json(), query).toEqual({ error: "badShape" });
+  }
+  const unknown = await ask("?market=XA", "bad-id");
+  expect(unknown.status).toBe(404);
+  expect(await unknown.json()).toEqual({ error: "unknownAttribute" });
+  expect(state.rpc).not.toHaveBeenCalled();
+});

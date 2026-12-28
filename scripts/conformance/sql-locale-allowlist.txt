@@ -7,6 +7,6 @@ catalog_find_refresh#'en' | the language tag of a term read from the schema's na
 catalog_find_refresh#'am' | the language tag of a term read from the schema's name_am / label_am columns; a third interface language is a new column and a new line here | permanent
 price_unit_labels#'en' | a JSON key over the schema's label_en column (the shape the screens read) | permanent
 price_unit_labels#'am' | a JSON key over the schema's label_am column (the shape the screens read) | permanent
-validate_listing_attributes#[A-Z]{2} | the shape of the last letters of a vehicle plate ('^[0-9]{1,2}-[0-9]{4,6}-[A-Z]{2}$'), not a country code | permanent
+validate_listing_attributes_for#[A-Z]{2} | the shape of the last letters of a vehicle plate ('^[0-9]{1,2}-[0-9]{4,6}-[A-Z]{2}$'), not a country code | permanent
 fx_reference#'USD' | the one constant that names the reference currency every rate is quoted against (K4's one SQL function) | permanent
 text_has_foreign_link#'om' | a top-level name of the internet in the closed list written from src/lib/links.ts, not a language code | permanent

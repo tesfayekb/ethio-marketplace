@@ -1,0 +1,151 @@
+# CF-SCOPE-1 (catalogue-readers.ts): every function whose newest body names a
+# catalogue table. Grammar: `function | class | reason`.
+#   market    it offers the catalogue to a person who is choosing: it reads
+#             through the resolver or through a function of class market
+#   ad        it shows, checks, indexes or exports what ads or the catalogue's
+#             own rows hold, and must not narrow by market
+#   staff     a staff console's door or its core
+#   internal  a trigger, a job, or a helper with no reader of its own
+
+# market
+catalog_find | market | the category finder offers categories to a person who is choosing
+category_example_question | market | the question whose answers are a category's examples
+category_examples_view | market | each offered category's line of examples
+category_in_market | market | the one rule for a category offered in a market
+category_market_view | market | the category tree's view of one market
+effective_category_links_for | market | a category's questions as a market is asked them
+find_filters | market | the filter panel offers questions and answers
+get_attribute_options | market | a question's answers, offered on the posting form
+get_posting_schema | market | the posting form's questions
+my_recent_categories | market | the categories the posting form offers again
+validate_listing_attributes_for | market | judges a new answer against the ad's markets
+validate_listing_draft | market | judges a new choice against the ad's markets
+
+# ad
+ad_translation_source | ad | the words of an ad's stored answers
+admin_seller_profile | ad | a seller's usual role, one preset for every market; no ad is judged by it
+deal_keys | ad | the price page's keys, asked in every market
+edit_my_listing | ad | an owner's edit of an ad; the draft check judges its new choices
+effective_category_links | ad | the links of what an ad holds, never narrowed
+entity_source_value | ad | the source text of a catalogue row for translation
+feed_page | ad | lists ads of a category; no ad is hidden by a scope
+level_perks_for | ad | a level's perks for the category an ad holds
+listing_cards | ad | builds an ad's card
+listing_facets_expected | ad | indexes the answers ads hold
+my_listing | ad | an owner's own ad
+my_listings | ad | an owner's own ads
+my_saved_listings | ad | a person's saved ads
+my_seller_profile | ad | a seller's usual role, one preset for every market; no ad is judged by it
+price_basis_conflict | ad | judges the price answers an ad holds
+price_basis_in_force | ad | the price page's questions, asked in every market
+price_basis_keys | ad | the price page's keys, asked in every market
+price_unit_labels | ad | the labels of the units ads hold
+product_price_for | ad | the price of a product for the category an ad holds
+public_listing_json | ad | the public page of an ad
+seller_role_links | ad | a seller's usual role, one preset for every market; no ad is judged by it
+set_usual_role | ad | a seller's usual role, one preset for every market; no ad is judged by it
+transition_listing_core | ad | an ad's state machine reads its category's days
+
+# staff
+admin_accept_category_image | staff | console door: a category's picture
+admin_add_category_pointer_core | staff | console core: add a tree pointer
+admin_attribute_option_coverage | staff | console door: which options ads use
+admin_category_words_set | staff | console door: a category's search words
+admin_commit_attribute_import | staff | console door: commit an attribute import
+admin_commit_category_import | staff | console door: commit a category import
+admin_commit_location_import | staff | console door: commit a location import
+admin_create_category_core | staff | console core: create a category
+admin_delete_attribute | staff | console door: delete a question
+admin_delete_category_core | staff | console core: delete a category
+admin_edit_package_price | staff | console door: a package's price
+admin_entity_translation_stats | staff | console door: translation counts
+admin_export_categories | staff | console door: export the categories
+admin_get_category_images | staff | console door: a category's pictures
+admin_link_attribute | staff | console door: link a question to a category
+admin_list_attribute_categories | staff | console door: where a question is linked
+admin_list_attributes | staff | console door: the questions
+admin_list_categories | staff | console door: the categories
+admin_list_category_attribute_links | staff | console door: a category's own links
+admin_list_category_pointers | staff | console door: the tree pointers
+admin_list_countries | staff | console door: the countries
+admin_list_effective_category_links | staff | console door: a category's effective links
+admin_list_entity_translations | staff | console door: translations of catalogue rows
+admin_list_listings | staff | console door: the ads
+admin_listing_detail | staff | console door: one ad
+admin_merge_attributes | staff | console door: merge two questions
+admin_move_category_pointer_core | staff | console core: move a tree pointer
+admin_reactivate_category_core | staff | console core: reactivate a category
+admin_remove_category_pointer_core | staff | console core: remove a tree pointer
+admin_reorder_categories_core | staff | console core: order the categories
+admin_retire_category_core | staff | console core: retire a category
+admin_save_level_override | staff | console door: a level's override for a category
+admin_save_package_price | staff | console door: a package's price
+admin_screening_queue | staff | console door: the screening queue
+admin_set_attribute_link_order | staff | console door: the order of links
+admin_set_card_attributes | staff | console door: the card's questions
+admin_set_category_images | staff | console door: a category's pictures
+admin_set_category_window_core | staff | console core: a category's window
+admin_set_country_exclusions_core | staff | console core: a country's hidden categories
+admin_set_country_root_order | staff | console door: a country's order of roots
+admin_set_fact_attributes | staff | console door: the fact questions
+admin_set_primary_pointer | staff | console door: a category's home pointer
+admin_site_channel_set | staff | console door: a site channel's category
+admin_undo_attribute_import | staff | console door: undo an attribute import
+admin_undo_category_import | staff | console door: undo a category import
+admin_undo_location_import | staff | console door: undo a location import
+admin_unlink_attribute | staff | console door: unlink a question
+admin_update_attribute_link | staff | console door: a link's settings
+admin_update_category_core | staff | console core: update a category
+admin_upsert_attribute | staff | console door: create or change a question
+attr_allowed_check | staff | attribute console: judges a link's allowed list
+attr_cats_expand | staff | attribute import: the categories a row names
+attr_cell_check | staff | attribute import: judges a cell
+attr_dep_cycle | staff | attribute console: a dependency cycle
+attr_export_payload | staff | attribute export
+attr_import_holders | staff | attribute import: where a question is held
+attr_import_plan | staff | attribute import: the plan
+attr_inherited_ranks | staff | attribute console: inherited ranks
+attr_link_cells_refusal | staff | attribute console: refuses a link's cells
+attr_link_origin | staff | attribute console: a link's origin
+attr_link_path | staff | attribute console: a link's path
+attr_option_values | staff | attribute console: a question's option values
+attr_postplan_cats | staff | attribute import: categories after the plan
+attribute_holders | staff | attribute console: who holds a question
+cat_export_row | staff | category export: one row
+cat_export_rows | staff | category export: the rows
+cat_import_plan | staff | category import: the plan
+cat_import_undo_order | staff | category import undo: the order of restores
+catalog_order_violations | staff | console check of the catalogue's order
+category_slug_candidate | staff | a new category's slug
+country_export_row | staff | country export: one row
+loc_import_plan | staff | location import: the plan
+merge_attributes_impl | staff | the merge of two questions
+
+# internal
+assert_parent_not_catchall | internal | trigger: no child under a catch-all
+cat_descendants | internal | helper: a category's descendants
+cat_pointer_default_home | internal | trigger: a pointer's home default
+cat_pointer_promote_home | internal | trigger: a new home pointer
+cat_primary_parent | internal | helper: a category's home parent
+cat_primary_pointer | internal | helper: a category's home pointer
+catalog_find_path | internal | helper of the finder: a category's path
+catalog_find_refresh | internal | job: rebuilds the finder's words
+catalog_find_version | internal | the finder's version text; answers no catalogue row
+catalog_order_guard | internal | trigger: the catalogue's order rule
+catalog_scope_write | internal | trigger: the scope's write check
+category_pointer_no_cycle | internal | trigger: no cycle in the tree
+category_scope | internal | helper: a category's scope
+feed_keys | internal | job: the keys an ad's feed rows take
+feed_reindex_enqueue_categories | internal | job: queues the ads of a moved category
+find_links | internal | helper of the search engine: a category's links
+find_normalise | internal | helper of the search engine: reads a filter's values
+find_scope | internal | helper of the search engine: the categories searched
+find_takes_periods | internal | helper of the search engine: whether prices have periods
+get_attribute_options_version | internal | a version text; answers no option
+get_category_tree_version | internal | a version text; answers no category
+name_brand_folds | internal | helper: brand names for the seller-name rule
+name_folds_rebuild | internal | job: rebuilds the folded names
+search_category_of | internal | helper: the category a search word names
+security_lints | internal | the security lints over the schema
+site_channel_scope_gone | internal | trigger: a site channel whose category is gone
+suggest_seller_aliases | internal | helper: suggested seller names from category words

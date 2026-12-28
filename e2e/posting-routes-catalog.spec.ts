@@ -3,8 +3,10 @@ import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "./fixtures";
 import { gotoReady, signInViaSession } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
-import { seedListingRow } from "./helpers/listing-seed";
-import { destroyLocation, seedScratchChain } from "./helpers/locations";
+import { seedListingRow, updateListingRow } from "./helpers/listing-seed";
+import { destroyLocation, seedScratchChain, seedSingleOptionMarket } from "./helpers/locations";
+import { destroyCountry, scratchCountryCode, seedCountry } from "./helpers/countries";
+import { doorAnswer } from "./helpers/door-answer";
 import {
   bearerOf,
   completeDraft,
@@ -25,6 +27,7 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
   const categories: string[] = [];
   const definitions: string[] = [];
   const places: string[] = [];
+  const markets: string[] = [];
   test.afterEach(async () => {
     const leased = sellers.splice(0);
     for (const id of leased) await destroyListingsOf(id);
@@ -36,6 +39,8 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
     for (const slug of places.splice(0)) await destroyLocation(slug);
     await destroySpecSet(definitions.splice(0));
     for (const slug of categories.splice(0)) await destroyPostableCategory(slug);
+    // Last: a scope above names a scratch market only on rows now removed.
+    for (const code of markets.splice(0)) await destroyCountry(code);
   });
 
   async function seller(page: Page) {
@@ -704,5 +709,249 @@ test.describe("POSTING ROUTES — catalogue changes", () => {
       },
     );
     expect((await anon.rpc("my_recent_categories")).error).not.toBeNull();
+  });
+
+  // cursor wider-market core: the catalogue by market, on scratch rows and
+  // scratch markets alone; a scope names only a scratch market.
+
+  /** A planned scratch market: enough for a scope to name it. */
+  async function market() {
+    const code = await scratchCountryCode();
+    markets.push(code);
+    await seedCountry(code);
+    return code;
+  }
+  type Scope = { only: string[] } | { except: string[] };
+  async function scopeCategory(id: string, market_scope: Scope) {
+    const answer = await adminClient()
+      .from("categories")
+      .update({ market_scope })
+      .eq("id", id)
+      .select("id");
+    expect(answer.error).toBeNull();
+    expect(answer.data).toHaveLength(1);
+  }
+  async function scopeLink(categoryId: string, attributeId: string, market_scope: Scope) {
+    const answer = await adminClient()
+      .from("category_attribute_links")
+      .update({ market_scope })
+      .eq("category_id", categoryId)
+      .eq("attribute_id", attributeId)
+      .select("id");
+    expect(answer.error).toBeNull();
+    expect(answer.data).toHaveLength(1);
+  }
+
+  test("CMS-1 the tree route leaves a market's hidden category out with its child", async ({
+    page,
+  }) => {
+    const [here, there] = [await market(), await market()];
+    const parent = await category();
+    const child = await category();
+    const pointer = await adminClient().from("category_tree_pointers").insert({
+      parent_id: parent.id,
+      child_id: child.id,
+      display_order: 1,
+      is_primary: true,
+    });
+    expect(pointer.error).toBeNull();
+    await scopeCategory(parent.id, { only: [there] });
+    const ids = [parent.id, child.id];
+    const served = async (query: string) => {
+      const response = await page.request.get(`/api/categories/tree${query}`);
+      expect(response.status(), query).toBe(200);
+      const tree = (await response.json()) as {
+        nodes: { id: string }[];
+        pointers: { child_id: string; parent_id: string | null }[];
+      };
+      return {
+        nodes: tree.nodes.map((node) => node.id).filter((id) => ids.includes(id)),
+        edges: tree.pointers.filter(
+          ({ child_id, parent_id }) => ids.includes(child_id) || ids.includes(parent_id ?? ""),
+        ).length,
+      };
+    };
+    expect(await served(`?market=${here}`)).toEqual({ nodes: [], edges: 0 });
+    for (const query of ["", `?market=${there}`]) {
+      const whole = await served(query);
+      expect(whole.nodes.sort(), query).toEqual([...ids].sort());
+      expect(whole.edges, query).toBeGreaterThanOrEqual(1);
+    }
+    const bad = await page.request.get(`/api/categories/tree?market=${here.toLowerCase()}`);
+    expect(bad.status()).toBe(400);
+  });
+
+  test("CMS-2 the schema door refuses a hidden category and leaves a scoped question out", async ({
+    page,
+  }) => {
+    const here = await market();
+    const there = await market();
+    const { cat, specs } = await setup(page);
+    const hidden = await category();
+    await scopeCategory(hidden.id, { only: [there] });
+    await scopeLink(cat.id, specs.number.id, { except: [here] });
+
+    const refused = await rpc(page, "get_posting_schema", {
+      p_category_id: hidden.id,
+      p_market: here,
+    });
+    expect(refused.error).toContain("categoryNotInMarket");
+
+    const keys = async (args: Record<string, unknown>) => {
+      const answer = await rpc(page, "get_posting_schema", {
+        p_category_id: cat.id,
+        ...args,
+      });
+      expect(answer.error).toBeNull();
+      const schema = answer.data as { attributes: { attr_key: string }[] };
+      return schema.attributes.map((entry) => entry.attr_key);
+    };
+    const every = await keys({});
+    expect(every).toContain(specs.number.attrKey);
+    expect(await keys({ p_market: there })).toEqual(every);
+    expect(await keys({ p_market: here })).toEqual(
+      every.filter((key) => key !== specs.number.attrKey),
+    );
+  });
+
+  test("CMS-3 the options route narrows by market and never serves one market's list to another", async ({
+    page,
+  }) => {
+    const here = await market();
+    const there = await market();
+    const { token, specs } = await setup(page);
+    const [scoped, open] = specs.optionValues;
+    if (scoped === undefined || open === undefined) {
+      throw new Error("the spec set holds two options");
+    }
+    const option = (value: string) => ({
+      value,
+      label_en: `${value} label`,
+      label_am: `${value} ምልክት`,
+      active: true,
+    });
+    const changed = await adminClient()
+      .from("attributes")
+      .update({
+        options: [{ ...option(scoped), markets: { only: [there] } }, option(open)],
+      })
+      .eq("id", specs.select.id);
+    expect(changed.error).toBeNull();
+
+    const ask = async (query: string, tag?: string) => {
+      const response = await page.request.get(
+        `/api/attributes/${specs.select.id}/options${query}`,
+        {
+          headers: {
+            Authorization: `Bearer ${token}`,
+            ...(tag === undefined ? {} : { "If-None-Match": tag }),
+          },
+        },
+      );
+      expect(response.status(), query).toBe(200);
+      const list = (await response.json()) as { options: { value: string }[] };
+      return {
+        values: list.options.map((entry) => entry.value),
+        tag: response.headers()["etag"] ?? "",
+      };
+    };
+    const narrow = await ask(`?market=${here}`);
+    expect(narrow.values).toEqual([open]);
+    // Another market's tag never answers 304 for this one.
+    const wide = await ask(`?market=${there}`, narrow.tag);
+    expect(wide.values).toEqual([scoped, open]);
+    expect(wide.tag).not.toBe(narrow.tag);
+    expect((await ask("")).values).toEqual([scoped, open]);
+    expect((await ask(`?market=${here}`)).values).toEqual([open]);
+  });
+
+  /** An open scratch market with one city, for a draft's place. */
+  async function placedMarket() {
+    const made = await seedSingleOptionMarket();
+    markets.push(made.code);
+    return made;
+  }
+
+  test("CMS-4 a draft is judged by the markets of its places", async ({ page }) => {
+    const { token } = await seller(page);
+    const offered = await placedMarket();
+    const elsewhere = await placedMarket();
+    const cat = await category();
+    await scopeCategory(cat.id, { only: [offered.code] });
+    const draft = (cityId: string) =>
+      completeDraft({
+        categoryId: cat.id,
+        cityId,
+        title: "e2e market draft",
+        step: 7,
+      });
+    const refused = await save(page, token, draft(elsewhere.city.id));
+    expect(refused["ok"], JSON.stringify(refused)).toBe(false);
+    expect(refused["refusals"]).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          field: "category_id",
+          reason: "categoryNotInMarket",
+          detail: elsewhere.code,
+        }),
+      ]),
+    );
+    const passed = await save(page, token, draft(offered.city.id));
+    expect(passed["ok"], JSON.stringify(passed)).toBe(true);
+  });
+
+  test("CMS-5 a posted ad keeps its category and answers through a title edit", async ({
+    page,
+  }) => {
+    const there = await market();
+    const { token, cat, specs } = await setup(page);
+    const home = await placedMarket();
+    const answers = {
+      [specs.text.attrKey]: "held answer",
+      [specs.number.attrKey]: 5,
+    };
+    const draft = {
+      ...completeDraft({
+        categoryId: cat.id,
+        cityId: home.city.id,
+        title: "e2e posted before the scope",
+        step: 7,
+      }),
+      attributes: answers,
+    };
+    const first = await save(page, token, draft);
+    expect(first["ok"], JSON.stringify(first)).toBe(true);
+    const id = String(first["listing_id"]);
+    const posted = await updateListingRow(
+      id,
+      { status: "active", published_first_at: new Date().toISOString() },
+      { tag: "cms" },
+    );
+    expect(posted).not.toBeNull();
+    // Both scoped away from the ad's market after it was posted.
+    await scopeCategory(cat.id, { only: [there] });
+    await scopeLink(cat.id, specs.number.id, { only: [there] });
+
+    const edited = await rpc(page, "edit_my_listing", {
+      p_listing_id: id,
+      p_changes: { title: "e2e posted ad retitled" },
+    });
+    doorAnswer(edited, "edit");
+    const row = await adminClient()
+      .from("listings")
+      .select("category_id, attributes, title")
+      .eq("id", id)
+      .single();
+    expect(row.error).toBeNull();
+    expect(row.data).toEqual({
+      category_id: cat.id,
+      attributes: answers,
+      title: "e2e posted ad retitled",
+    });
+    // The scope is in force: a new ad of the same choices is refused.
+    const fresh = await save(page, token, draft);
+    expect(fresh["refusals"], JSON.stringify(fresh)).toEqual(
+      expect.arrayContaining([expect.objectContaining({ reason: "categoryNotInMarket" })]),
+    );
   });
 });

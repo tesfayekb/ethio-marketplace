@@ -277,6 +277,7 @@ begin_impersonation(uuid,text) | staff | authenticated | impersonation:use | row
 case_open(text,text,text,uuid,jsonb,text,text) | owner | authenticated | - | - | case_open | - | - | account | badValue,linkNotAllowed,notSignedIn,unknownDial | -
 case_reply(uuid,text,uuid) | owner | authenticated | - | - | case_reply | - | - | account | badValue,caseNotFound,linkNotAllowed,notSignedIn,unknownDial | -
 case_seen(uuid,bigint) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,caseNotFound,notSignedIn,unknownDial | -
+category_market_view(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 change_home_country(character) | owner | authenticated | - | - | identity | user.home_country_changed | - | account | - | its field-level envelope answers (unknownCountry, countryTooSoon) are business answers at 200, not door_refuse codes (F1-1)
 check_seller_alias(text) | owner | authenticated | - | - | alias_check | - | - | helper | - | -
 clear_seller_place() | owner | authenticated | - | - | draft | - | - | account | - | -
@@ -295,15 +296,15 @@ find_filters(uuid) | public-reader | anon,authenticated | - | - | - | - | - | - 
 fx_table() | public-reader | anon,authenticated | - | - | - | - | - | - | - | -
 get_active_impersonation() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 get_attribute_options_version_read(uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
-get_attribute_options(uuid) | owner | authenticated | - | - | options_read | - | - | helper | attributeNotFound | a signed-in read that spends options_read: owner class for the dial it already spends (acceptance helper: it writes only the meter)
-get_category_tree_version() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+get_attribute_options(uuid,text) | owner | authenticated | - | - | options_read | - | - | helper | attributeNotFound | a signed-in read that spends options_read: owner class for the dial it already spends (acceptance helper: it writes only the meter)
+get_category_tree_version(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 get_entity_bundle(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 get_location_tree_version(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 get_location_tree(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 get_my_permissions() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 get_my_translator_languages() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 get_open_countries() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
-get_posting_schema(uuid) | owner | authenticated | - | - | schema_read | - | - | helper | categoryInactive,categoryNotFound,categoryNotPostable | -
+get_posting_schema(uuid,text) | owner | authenticated | - | - | schema_read | - | - | helper | categoryInactive,categoryNotFound,categoryNotInMarket,categoryNotPostable | -
 get_ui_bundle_parts(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 get_ui_bundle_version(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 has_password() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
@@ -349,7 +350,7 @@ my_notices_unseen() | signed-in-reader | authenticated | - | - | - | - | - | - |
 my_panel_notices(text,text,integer,uuid) | signed-in-reader | authenticated | - | - | - | - | - | - | badValue,notSignedIn | -
 my_panel_seen(text) | owner | authenticated | - | - | notice_seen | - | - | account | badValue,notSignedIn | -
 my_permission_answer(text,text) | helper | authenticated | - | - | - | - | - | - | - | none: caller src/server/route.ts (callerHasPermission, the route mechanism's one staff question)
-my_recent_categories() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+my_recent_categories(text) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
 my_saved_listings(jsonb,integer) | signed-in-reader | authenticated | - | - | - | - | - | - | badShape,badSize,badValue,notSignedIn | -
 my_saved_searches() | signed-in-reader | authenticated | - | - | - | - | - | - | - | -
 my_seller_line() | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -

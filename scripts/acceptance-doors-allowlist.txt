@@ -165,8 +165,8 @@ conversation_report(uuid,bigint,text,text) | signal | A safety report (DEC-682):
 conversation_seen(uuid,bigint) | account | Writes only the caller’s own conversation_parties.last_seen_seq (how far the caller has read); the row holds no person’s text and changes nothing the other person sees; a refused person marks their own reading while an acceptance is owed
 copy_my_listing(uuid) | draft | Inserts a new caller-owned draft with copied content and coverage plus a create revision; explicitly inserts status draft and does not publish the copy
 end_impersonation(uuid) | account | Ends only an impersonation_sessions row whose actor_id is auth.uid() and audits the end; caller’s own security-session exit stays open
-get_attribute_options(uuid) | helper | Writes only the options_read rate meter and returns attribute options/version; no catalogue content is changed
-get_posting_schema(uuid) | helper | Writes only the schema_read rate meter and returns posting schema and plan caps; no listing or schema content is changed
+get_attribute_options(uuid,text) | helper | Writes only the options_read rate meter and returns attribute options/version; no catalogue content is changed
+get_posting_schema(uuid,text) | helper | Writes only the schema_read rate meter and returns posting schema and plan caps; no listing or schema content is changed
 mark_sold(uuid) | takedown | Sets the caller’s posted listing to sold, clears kept-clock fields and inserts a state revision; taking down passes acceptance_guard — DEC-216, LG-29
 minor_appeal_open(text) | account | the caller's own typed appeal of their own live pause; no document, photo or date of birth is asked for or kept; it publishes nothing
 move_listing_photo(uuid,uuid,integer) | guarded | Reorders listing_photos and replaces cover_photo_id; photo row writes pass acceptance_guard — DEC-216, LG-28

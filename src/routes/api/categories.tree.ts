@@ -1,16 +1,23 @@
 import { compareCodes } from "@/lib/reader-locale";
 import { createFileRoute } from "@tanstack/react-router";
+import { z } from "zod";
 
 import { conditional, notModified, readFailure } from "@/server/answer";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { versionCache } from "@/server/version-cache";
 import { readAllPages } from "@/lib/read-all-pages";
 import { readFailed } from "@/lib/reader-failure";
+import { marketQuery } from "@/lib/schemas/primitives";
 
 /**
  * INC-263 — THE PUBLIC CATEGORY TREE, VERSION-KEYED.
  *
- *   GET /api/categories/tree → { version, nodes: [...], pointers: [...] }
+ *   GET /api/categories/tree[?market=] → { version, nodes, pointers }
+ *
+ * With a market (the wider-market plan, contract E2): the database's
+ * category_market_view names what that market hides, also lists and puts
+ * first; the route asks nothing else about a scope. With no market the body
+ * is every market's, as before.
  *
  * Foundations turn 6 (INC-862 T2): on `defineRoute` with `auth: "anon"` (the
  * anon publishable client, RLS as anon — DEC-013 §10: no bearer, no session),
@@ -26,8 +33,26 @@ import { readFailed } from "@/lib/reader-failure";
 const PATH = "/api/categories/tree";
 const CACHE = "public, max-age=60, stale-while-revalidate=300";
 
+/** Bodies held at once: above the count of country codes, and "no market". */
+const MARKETS_HELD = 256;
+
 /** The held value is the parsed body; conditional() serializes it. */
-const TREE = versionCache<"tree", { body: unknown }>({ ttlMs: 0, max: 1 });
+const TREE = versionCache<string, { body: unknown }>({
+  ttlMs: 0,
+  max: MARKETS_HELD,
+});
+
+/** What category_market_view answers: category ids and nothing else. */
+const MarketView = z
+  .object({
+    hidden: z.array(z.string()),
+    also: z.array(z.string()),
+    root_order: z.array(z.string()),
+  })
+  .strict();
+
+/** Above every stored display_order: the step behind, or ahead of, them all. */
+const ORDER_STEP = 1_000_000_000;
 
 /** The ten columns the two readers need — a translated name is never served. */
 const NODE_COLUMNS =
@@ -39,16 +64,76 @@ function pageFailed(error: unknown): never {
   throw readFailed(error, 500);
 }
 
-async function handler(ctx: RouteContext): Promise<Response> {
+type Client = NonNullable<RouteContext["supabase"]>;
+
+/** One market's view; an answer of another shape is a failed read. */
+async function marketView(supabase: Client, market: string) {
+  const { data, error, status } = await supabase.rpc("category_market_view", {
+    p_market: market,
+  });
+  if (error) throw readFailed(error, status);
+  return MarketView.parse(data);
+}
+
+interface Ordered {
+  display_order: number;
+}
+
+/**
+ * Contract E2: the rows as one market is served them. Its hidden categories
+ * and every pointer naming one are left out. Its order is written into the
+ * served display_order values and nowhere else (buildTree reads them as
+ * before): `root_order` first among the roots, and an `also` category behind
+ * the market's own entries under the same parent.
+ */
+function forMarket<
+  N extends Ordered & { id: string },
+  P extends Ordered & { child_id: string; parent_id: string | null },
+>(nodes: N[], pointers: P[], view: z.infer<typeof MarketView>) {
+  const hidden = new Set(view.hidden);
+  const also = new Set(view.also);
+  const first = new Map(view.root_order.map((id, at) => [id, at - ORDER_STEP] as const));
+  const placed = (id: string, order: number) => (also.has(id) ? order + ORDER_STEP : order);
+  return {
+    nodes: nodes
+      .filter((node) => !hidden.has(node.id))
+      .map((node) => ({
+        ...node,
+        display_order: first.get(node.id) ?? placed(node.id, node.display_order),
+      })),
+    pointers: pointers
+      .filter(
+        ({ child_id, parent_id }) =>
+          !hidden.has(child_id) && (parent_id === null || !hidden.has(parent_id)),
+      )
+      .map((pointer) => {
+        const { child_id, parent_id, display_order } = pointer;
+        const root = parent_id === null ? first.get(child_id) : undefined;
+        return {
+          ...pointer,
+          display_order: root ?? placed(child_id, display_order),
+        };
+      }),
+  };
+}
+
+async function handler(
+  ctx: RouteContext<unknown, unknown, z.infer<typeof marketQuery>>,
+): Promise<Response> {
   const supabase = ctx.supabase;
   if (supabase === null) throw new Error("anonymous client missing");
-  const etagOf = (version: string) => `"cat-tree-${version}"`;
+  const { market } = ctx.query;
+  const scope = market === undefined ? "" : `${market}-`;
+  const etagOf = (version: string) => `"cat-tree-${scope}${version}"`;
   let seen = "";
   try {
     const held = await TREE.get(
-      "tree",
+      market ?? "",
       async () => {
-        const { data, error, status } = await supabase.rpc("get_category_tree_version");
+        const { data, error, status } = await supabase.rpc(
+          "get_category_tree_version",
+          market === undefined ? undefined : { p_market: market },
+        );
         if (error) throw readFailed(error, status);
         const resolved = typeof data === "string" ? data : "";
         if (resolved === "") throw new Error("no category tree version");
@@ -59,7 +144,7 @@ async function handler(ctx: RouteContext): Promise<Response> {
         // A cold conditional hit: nothing is read and nothing is held.
         if (ctx.request.headers.get("If-None-Match") === etagOf(version)) return null;
         // INC-459 — both tables read page by page after the last id.
-        const [nodes, pointers] = await Promise.all([
+        const [allNodes, allPointers, view] = await Promise.all([
           readAllPages(
             (after, limit) => {
               const query = supabase
@@ -84,7 +169,12 @@ async function handler(ctx: RouteContext): Promise<Response> {
             },
             (row) => row.id,
           ).catch(pageFailed),
+          market === undefined ? null : marketView(supabase, market),
         ]);
+        const { nodes, pointers } =
+          view === null
+            ? { nodes: allNodes, pointers: allPointers }
+            : forMarket(allNodes, allPointers, view);
         return {
           body: {
             version,
@@ -121,7 +211,13 @@ async function handler(ctx: RouteContext): Promise<Response> {
 }
 
 /** D234 S5 — the GET handler, also asked in-process by the server's first page (src/server/first-screen.ts). */
-export const categoryTreeGet = defineRoute({ path: PATH, auth: "anon", handler });
+export const categoryTreeGet = defineRoute({
+  path: PATH,
+  auth: "anon",
+  query: marketQuery,
+  badShape: "clientError",
+  handler,
+});
 
 export const Route = createFileRoute("/api/categories/tree")({
   server: { handlers: { GET: categoryTreeGet } },

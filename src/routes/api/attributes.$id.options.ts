@@ -3,7 +3,7 @@ import { z } from "zod";
 
 import { readFailed } from "@/lib/reader-failure";
 import { splitRefusal } from "@/lib/refusal";
-import { uuid } from "@/lib/schemas/primitives";
+import { marketQuery, uuid } from "@/lib/schemas/primitives";
 import { clientError, conditional, readFailure } from "@/server/answer";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { versionCache } from "@/server/version-cache";
@@ -13,6 +13,8 @@ import { versionCache } from "@/server/version-cache";
  * The caller is checked before params and every cache hit. Both doors run as
  * the caller. A curator's commit moves the version and reaches an open form
  * after 15 seconds in process / 60 seconds in the browser (INC-243).
+ * `?market=` (the wider-market plan, contract E3) asks the door for that
+ * market's options; each market's list is held and tagged apart.
  */
 const PATH = "/api/attributes/$id/options";
 const Params = z.object({ id: uuid }).strict();
@@ -21,13 +23,17 @@ class OptionsRefusal extends Error {
   readonly code = "rateLimited";
 }
 
-async function handler(ctx: RouteContext<unknown, z.infer<typeof Params>>): Promise<Response> {
+async function handler(
+  ctx: RouteContext<unknown, z.infer<typeof Params>, z.infer<typeof marketQuery>>,
+): Promise<Response> {
   const supabase = ctx.supabase;
   if (supabase === null) throw new Error("caller client missing");
   const id = ctx.params.id;
+  const { market } = ctx.query;
+  const scope = market === undefined ? "" : `${market}-`;
   try {
     const held = await OPTIONS.get(
-      id,
+      `${scope}${id}`,
       async () => {
         // F1-7a (DEC-409) — the browser's reader on the gate; the old name serves the SQL callers only.
         const { data, error, status } = await supabase.rpc("get_attribute_options_version_read", {
@@ -40,6 +46,7 @@ async function handler(ctx: RouteContext<unknown, z.infer<typeof Params>>): Prom
       async (stamp) => {
         const { data, error, status } = await supabase.rpc("get_attribute_options", {
           p_attribute_id: id,
+          ...(market === undefined ? {} : { p_market: market }),
         });
         if (error) {
           const refused = splitRefusal(error.message.trim()).key;
@@ -52,7 +59,7 @@ async function handler(ctx: RouteContext<unknown, z.infer<typeof Params>>): Prom
     );
     if (held === null) return clientError("unknownAttribute", 404);
     return conditional(ctx.request, {
-      etag: `"attr-options-2-${held.value.stamp}"`,
+      etag: `"attr-options-2-${scope}${held.value.stamp}"`,
       body: held.value.body,
       cache: "private, max-age=60, stale-while-revalidate=300",
     });
@@ -68,7 +75,9 @@ export const Route = createFileRoute("/api/attributes/$id/options")({
         path: PATH,
         auth: "user",
         params: Params,
-        badShape: () => clientError("unknownAttribute", 404),
+        query: marketQuery,
+        badShape: ({ part }) =>
+          part === "query" ? clientError("badShape", 400) : clientError("unknownAttribute", 404),
         handler,
       }),
     },
