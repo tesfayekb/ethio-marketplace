@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { PUBLIC_ID_RE } from "@/features/ad-page/address";
+import { COUNTRY_CODE } from "@/lib/locale";
 import { UUID_RE } from "@/lib/uuid";
 
 /**
@@ -33,6 +34,12 @@ export const countryCode = z
 
 /** Opt-in trimming for the public country reader; countryCode stays unchanged. */
 export const countryCodeLoose = z.string().trim().pipe(countryCode);
+
+/** A market is its country code as stored: two capitals, nothing normalised. */
+export const marketCode = z.string().regex(COUNTRY_CODE);
+
+/** `?market=` on a catalogue read; absent is every market, never a bad one. */
+export const marketQuery = z.object({ market: marketCode.optional() }).strict();
 
 /** Required text, trimmed, bounded. */
 export const boundedText = (max: number) => z.string().trim().min(1).max(max);

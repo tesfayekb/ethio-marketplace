@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { childrenOf, parseCategoryTree, rootsOf } from "@/features/categories/category-tree";
+
 /**
  * Foundations turn 6 (INC-862 T2) — THE CATEGORY TREE ON defineRoute: the
  * anonymous client mocked, the version read and the table reads counted
@@ -11,6 +13,10 @@ const state = {
   tableCalls: 0,
   version: { data: "7" as unknown, error: null as unknown, status: 200 },
   logs: [] as string[],
+  asked: [] as [string, unknown][],
+  nodes: null as unknown[] | null,
+  pointers: null as unknown[] | null,
+  view: { hidden: [], also: [], root_order: [] } as unknown,
 };
 
 const NODES = [
@@ -42,7 +48,11 @@ function table(name: string) {
     },
     then: (resolve: (value: unknown) => unknown) =>
       resolve({
-        data: paged ? [] : name === "categories" ? NODES : POINTERS,
+        data: paged
+          ? []
+          : name === "categories"
+            ? (state.nodes ?? NODES)
+            : (state.pointers ?? POINTERS),
         error: null,
       }),
   };
@@ -61,7 +71,11 @@ vi.mock("@/server/supabase/user-client", () => {
       state.logs.push(`${path} ${String(message)}`);
     },
     anonymousClient: () => ({
-      rpc: async () => {
+      rpc: async (name: string, args?: unknown) => {
+        state.asked.push([name, args]);
+        if (name === "category_market_view") {
+          return { data: state.view, error: null, status: 200 };
+        }
         state.versionCalls += 1;
         return state.version;
       },
@@ -94,14 +108,45 @@ async function loadGet(): Promise<Get> {
   return server.handlers.GET;
 }
 
-const call = (get: Get, headers: Record<string, string> = {}) =>
-  get({ request: new Request("http://x/api/categories/tree", { headers }), params: {} });
+const call = (get: Get, headers: Record<string, string> = {}, query = "") =>
+  get({
+    request: new Request(`http://x/api/categories/tree${query}`, { headers }),
+    params: {},
+  });
+
+/** A category row as the table answers it; the order is the only choice. */
+const row = (id: string, display_order: number) => ({
+  id,
+  name_en: id,
+  name_am: null,
+  slug: id,
+  icon: null,
+  allow_listings: true,
+  is_catchall: false,
+  image_url: null,
+  image_thumb_url: null,
+  display_order,
+});
+
+/** A pointer row; a null parent makes a root pointer. */
+const edge = (child_id: string, parent_id: string | null, display_order: number) => ({
+  id: `${parent_id ?? "root"}-${child_id}`,
+  child_id,
+  parent_id,
+  display_order,
+  is_primary: true,
+  created_at: "2026-01-01T00:00:00Z",
+});
 
 beforeEach(() => {
   state.versionCalls = 0;
   state.tableCalls = 0;
   state.version = { data: "7", error: null, status: 200 };
   state.logs = [];
+  state.asked = [];
+  state.nodes = null;
+  state.pointers = null;
+  state.view = { hidden: [], also: [], root_order: [] };
 });
 
 describe("categories tree route", () => {
@@ -159,5 +204,86 @@ describe("categories tree route", () => {
     state.version = { data: "7", error: null, status: 200 };
     expect((await call(get)).status).toBe(200);
     expect(state.tableCalls).toBe(2);
+  });
+
+  it("TREE-5 no market answers today's body and asks the version with no market", async () => {
+    const get = await loadGet();
+    state.view = { hidden: ["a"], also: ["b"], root_order: ["b"] };
+    const response = await call(get);
+    expect(response.headers.get("ETag")).toBe('"cat-tree-7"');
+    expect(await response.text()).toBe(
+      JSON.stringify({
+        version: "7",
+        nodes: [NODES[1], NODES[0]],
+        pointers: [{ child_id: "b", parent_id: "a", display_order: 0, is_primary: true }],
+      }),
+    );
+    expect(state.asked).toEqual([["get_category_tree_version", undefined]]);
+  });
+
+  it("TREE-6 a market's hidden categories are not served, root_order comes first and an also category after the market's own", async () => {
+    const get = await loadGet();
+    state.nodes = [
+      row("r1", 1),
+      row("r2", 2),
+      row("r3", 3),
+      row("r4", 0),
+      row("gone", 4),
+      row("own", 5),
+      row("also", 1),
+      row("lost", 2),
+    ];
+    state.pointers = [
+      edge("r1", null, 1),
+      edge("r3", null, 3),
+      edge("r4", null, 0),
+      edge("gone", null, 4),
+      edge("own", "r1", 5),
+      edge("also", "r1", 1),
+      edge("lost", "gone", 2),
+      edge("own", "gone", 1),
+    ];
+    state.view = {
+      hidden: ["gone", "lost"],
+      also: ["r4", "also"],
+      root_order: ["r3", "r1"],
+    };
+    const response = await call(get, {}, "?market=XA");
+    expect(response.status).toBe(200);
+    expect(response.headers.get("ETag")).toBe('"cat-tree-XA-7"');
+    const parsed = parseCategoryTree(await response.json());
+    if (parsed === null) throw new Error("the body is not a tree");
+    const ids = (list: { id: string }[]) => list.map((node) => node.id);
+    expect(ids(rootsOf(parsed.tree))).toEqual(["r3", "r1", "r2", "r4"]);
+    expect(ids(childrenOf(parsed.tree, "r1"))).toEqual(["own", "also"]);
+    expect([...parsed.tree.byId.keys()].sort()).toEqual(["also", "own", "r1", "r2", "r3", "r4"]);
+    expect([...parsed.tree.childrenOf.keys()]).toEqual(["r1"]);
+    expect(state.asked).toEqual([
+      ["get_category_tree_version", { p_market: "XA" }],
+      ["category_market_view", { p_market: "XA" }],
+    ]);
+  });
+
+  it("TREE-7 two markets are held apart and a bad market is refused 400 before any read", async () => {
+    const get = await loadGet();
+    for (const query of ["?market=xa", "?market=XAA", "?market="]) {
+      const refused = await call(get, {}, query);
+      expect(refused.status, query).toBe(400);
+      expect(await refused.json(), query).toEqual({ error: "badShape" });
+    }
+    expect(state.asked).toEqual([]);
+    expect(state.tableCalls).toBe(0);
+    const body = async (query: string) => (await call(get, {}, query)).text();
+    state.view = { hidden: ["b"], also: [], root_order: [] };
+    const first = await body("?market=XA");
+    state.view = { hidden: [], also: [], root_order: ["b"] };
+    const second = await body("?market=XB");
+    const every = await body("");
+    expect(new Set([first, second, every]).size).toBe(3);
+    expect(await body("?market=XA")).toBe(first);
+    expect(await body("?market=XB")).toBe(second);
+    expect(await body("")).toBe(every);
+    expect(state.tableCalls).toBe(6);
+    expect(state.asked.filter(([name]) => name === "category_market_view")).toHaveLength(2);
   });
 });
