@@ -49,10 +49,9 @@ const walkKey = (walk: string): string => `walk ${walk.slice(0, walk.indexOf(":"
 /** The allowlist both censuses share: a line is stale unless one of them finds it. */
 const allowance = () => {
   const classes = classLines(readFileSync(CLASSES_FILE, "utf8"), CLASSES_FILE);
-  return readAllowlist(ALLOWLIST, [
-    ...classFindings(tree(), classes).unscoped,
-    ...walks().map(walkKey),
-  ]);
+  const findings = classFindings(tree(), classes);
+  const keys = [...findings.unscoped, ...walks().map(walkKey)];
+  return readAllowlist(ALLOWLIST, keys);
 };
 
 describe("the catalogue by market (cursor wider-market core)", () => {
