@@ -57,12 +57,14 @@ export const MAX_CONDITION = 480;
  */
 export const MAX_SCOPE = 2048;
 
-const CODES = "[A-Za-z]{2}(?:\\|[A-Za-z]{2})*";
 /**
- * The SHAPE of the one scope text (`catalog_scope_read`): spaces around the
- * signs are ignored there and here. Which markets exist is the planner's verdict.
+ * The SHAPE of the one scope text (`catalog_scope_read`): `only=`, with or
+ * without `&also=`, or `except=`, each over two-letter codes joined by `|`.
+ * Spaces around the signs are ignored there and here. Which markets exist is
+ * the planner's verdict.
  */
-export const SCOPE_RE = new RegExp(`^(?:only=${CODES}(?:&also=${CODES})?|except=${CODES})$`);
+export const SCOPE_RE =
+  /^(?:only=[A-Za-z]{2}(?:\|[A-Za-z]{2})*(?:&also=[A-Za-z]{2}(?:\|[A-Za-z]{2})*)?|except=[A-Za-z]{2}(?:\|[A-Za-z]{2})*)$/;
 
 /**
  * DEC-050 L2b — a bound cell is a numeric literal or a year token (`year`,
