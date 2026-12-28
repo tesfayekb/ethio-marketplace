@@ -379,6 +379,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "admin.search.letters",
         "admin.search.names",
         "admin.search.numbers",
+        "admin.search.words",
         "admin.translations.data",
         "admin.translations.languages",
         "admin.translations.strings",

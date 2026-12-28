@@ -1,9 +1,10 @@
-import { parseCsvGrid } from "./io-formats";
+import { parseCsvGrid } from "@/lib/csv-grid";
+
 import type { KitImportEntry } from "./kit-service";
 
 /**
  * Lane LTI (ACT-038) — THE KIT'S FILE: a CSV in UTF-8 whose first line is `kind,source,target,note`
- * (trimmed, any case). The feature's one grid reader (`parseCsvGrid`, io-formats.ts) splits it;
+ * (trimmed, any case). The feature's one grid reader (`parseCsvGrid`, src/lib/csv-grid.ts) splits it;
  * this module, the kit import's alone, turns its lines into entries. A byte-order mark and the
  * lines that hold nothing are dropped; the kind cell is trimmed and lowered (a spreadsheet's
  * habit), every other cell is sent as the file holds it, a missing cell as an empty text. A line

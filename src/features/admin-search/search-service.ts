@@ -72,7 +72,7 @@ const RULES = "admin_search_rules";
 const LANGUAGES = "admin_search_languages";
 
 /** One door's answer, read field by field. */
-function reading(door: string) {
+export function reading(door: string) {
   const bad = (what: string) =>
     new ReaderError({ class: "malformed", message: `${door}: ${what}` });
   const row = (value: unknown, what: string): object => {
@@ -177,7 +177,7 @@ export const NOTE_MAX = 200;
 export const NAME_MAX = 60;
 
 /** A write door's answer is `{ ok: true }`; anything else is no success (F4). */
-function accepted(door: string, answer: { data: unknown; error: unknown }): object {
+export function accepted(door: string, answer: { data: unknown; error: unknown }): object {
   if (answer.error) throw answer.error;
   const { data } = answer;
   if (data === null || typeof data !== "object" || Reflect.get(data, "ok") !== true)

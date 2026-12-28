@@ -11,6 +11,8 @@ import { useI18n } from "@/i18n";
 import { entityName } from "@/i18n/entity";
 import { resilientLazy } from "@/lib/resilient-lazy";
 
+import { usePressWhenKnown } from "./press-when-known";
+
 const SaveSearchDialog = resilientLazy(
   () => import("./save-search-dialog").then((module) => module.SaveSearchDialog),
   "the save search dialog",
@@ -63,15 +65,14 @@ export function SaveSearchButton({
   ]
     .filter((part) => part !== null && part !== undefined && part !== "")
     .join(", ");
-  const press = () => {
-    if (authLoading) return;
+  const press = usePressWhenKnown(!authLoading, () => {
     if (signedIn) {
       show();
       return;
     }
     const { pathname, search } = window.location;
     void navigate({ to: "/auth", search: signInReturn(`${pathname}${search}${HASH}`) });
-  };
+  });
 
   return (
     <>

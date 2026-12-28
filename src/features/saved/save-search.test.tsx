@@ -8,7 +8,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { SaveSearchButton } from "./save-search-button";
 
-/** Stage 5 (L5C) — SSB-1 to SSB-4: Save this search, the button and its dialog. */
+/** Stage 5 (L5C) — SSB-1 to SSB-5: Save this search, the button and its dialog. */
 
 const door = vi.hoisted(() => ({
   rpc: vi.fn<(name: string, args?: Record<string, unknown>) => Promise<unknown>>(),
@@ -52,7 +52,7 @@ beforeEach(() => {
 
 describe("Save this search (lane L5C)", () => {
   const find = parseFind({ q: "red", f: "make:toyota", cur: "ETB", pmax: "900" }).spec;
-  const button = (user: string | null) =>
+  const button = (user: string | null | undefined) =>
     tableViewTestShell(user)({
       children: <SaveSearchButton find={find} categoryId="c1" placeId="p1" place="Bole" />,
     });
@@ -132,5 +132,19 @@ describe("Save this search (lane L5C)", () => {
     render(button("u1"));
     await name();
     expect(window.location.hash).toBe("");
+  });
+
+  it("SSB-5 a press made before the session is known waits for it, then opens the dialog or goes to sign-in (INC-2034)", async () => {
+    const shown = render(button(undefined));
+    fireEvent.click(screen.getByTestId("save-search"));
+    expect(screen.queryByTestId("save-search-name")).toBeNull();
+    shown.rerender(button("u1"));
+    await name();
+    shown.unmount();
+    const other = render(button(undefined));
+    fireEvent.click(screen.getByTestId("save-search"));
+    expect(door.went).not.toHaveBeenCalled();
+    other.rerender(button(null));
+    await waitFor(() => expect(door.went).toHaveBeenCalledTimes(1));
   });
 });

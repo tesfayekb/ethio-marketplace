@@ -10,6 +10,7 @@ import { loadOnce } from "@/lib/load-once";
 import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { cn } from "@/lib/utils";
 
+import { usePressWhenKnown } from "./press-when-known";
 import { markOf, useHeartMark } from "./saved-marks";
 
 const HEART_CALLS = loadOnce(() => import("./heart-act"));
@@ -36,11 +37,7 @@ export function HeartButton({ publicId, title }: { publicId: string; title: stri
   useEffect(() => {
     if (refused) NOTICE.load().then((loaded) => setNotice(() => loaded), failed);
   }, [refused]);
-  if (shell === null) return null;
-  const saved = mark.saved === true;
-
-  const press = () => {
-    if (shell.authLoading) return;
+  const press = usePressWhenKnown(shell?.authLoading === false, () => {
     if (viewerId === null) {
       const { pathname, search } = window.location;
       const back = signInReturn(`${pathname}${search}#save-${publicId}`);
@@ -49,7 +46,9 @@ export function HeartButton({ publicId, title }: { publicId: string; title: stri
     }
     if (!markOf(publicId).busy)
       HEART_CALLS.load().then(({ pressHeart }) => pressHeart(viewerId, publicId), failed);
-  };
+  });
+  if (shell === null) return null;
+  const saved = mark.saved === true;
 
   return (
     <>

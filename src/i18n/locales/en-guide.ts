@@ -230,6 +230,16 @@ export const enGuide = {
   "admin.search.languages.guide.how":
     "Prepare ads, on a row's menu, queues the ads that have no translation yet, the newest first and a part at a time. Use it after a language goes public. It asks for your second factor, and the translation feature's switch and budget decide what is spent.",
   "admin.search.languages.guide.next": "Add the other names people use for one thing.",
+  "admin.search.words.guide.what":
+    "What people call the things of a category, so a search for the everyday word finds it.",
+  "admin.search.words.guide.col.word": "The word as people type it.",
+  "admin.search.words.guide.col.category": "The category it leads to.",
+  "admin.search.words.guide.col.fit": "Whether it means this category, or may mean another too.",
+  "admin.search.words.guide.col.language": "The word's language.",
+  "admin.search.words.guide.col.market": "The one country where it means this, or every country.",
+  "admin.search.words.guide.how":
+    "Upload the curator's file. You see what it does before anything is saved.",
+  "admin.search.words.guide.next": "See the other names a search reads.",
   "admin.search.names.guide.what": "Pairs of words that name one thing, in one language or two.",
   "admin.search.names.guide.col.term": "One name of the thing.",
   "admin.search.names.guide.col.other": "Its other name. A search for either finds the other.",

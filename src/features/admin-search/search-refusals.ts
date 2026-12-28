@@ -1,3 +1,4 @@
+import type { MessageKey } from "@/i18n/types";
 import type { DoorFamily } from "@/lib/door-family";
 import { ADMIN_WHEN, RATE_LIMITED_KEY } from "@/lib/refusal-tail";
 
@@ -73,3 +74,41 @@ export const PREPARE_REFUSALS = {
     nothingChanged: "admin.search.languages.error.nothingLeft",
   },
 } as const satisfies DoorFamily<{ doors: "admin_search_prepare"; also: Raised }>;
+
+/** L5W — a page of the everyday words: a refused page is one the list could not be drawn from. */
+export const WORD_READ_REFUSALS = {
+  ...COMMON,
+  generic: "admin.search.words.error.read",
+  words: {
+    ...GATE,
+    badValue: "admin.search.words.error.read",
+    badCursor: "admin.search.words.error.read",
+    badShape: "admin.search.words.error.read",
+  },
+} as const satisfies DoorFamily<{ doors: "admin_category_words"; also: Raised }>;
+
+/** L5W — the everyday words: a file, and one word taken away. */
+export const WORD_REFUSALS = {
+  ...COMMON,
+  // A long file goes in parts, so a failure may follow a part that was saved.
+  generic: "admin.search.words.error.failed",
+  words: {
+    ...GATE,
+    badValue: "admin.search.words.error.badFile",
+    nothingChanged: "admin.search.words.error.gone",
+  },
+} as const satisfies DoorFamily<{
+  doors: "admin_category_words_set" | "admin_category_word_clear";
+  also: Raised;
+}>;
+
+/** L5W — why the door refuses one row of a file. */
+export const WORD_ROW_REASONS = {
+  unknownCategory: "admin.search.words.row.unknownCategory",
+  unknownLanguage: "admin.search.words.row.unknownLanguage",
+  badWord: "admin.search.words.row.badWord",
+  badFit: "admin.search.words.row.badFit",
+  unknownMarket: "admin.search.words.row.unknownMarket",
+  badValue: "admin.search.words.row.badValue",
+  twice: "admin.search.words.row.twice",
+} as const satisfies Record<string, MessageKey>;

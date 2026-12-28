@@ -137,14 +137,18 @@ describe("the heart on a card (lane L5C)", () => {
     expect(window.location.search).toBe("?sort=new");
   });
 
-  it("HTB-6 while the session is unknown a press does nothing, and another person sees none of the last one's hearts", async () => {
-    const shown = render(page(null, ["b"], true));
+  it("HTB-6 a press made before the session is known waits for it and saves once (INC-2034), and another person sees none of the last one's hearts", async () => {
+    const shown = render(page(null, ["a"], true));
     fireEvent.click(heart());
-    expect(door.went).not.toHaveBeenCalled();
-    shown.rerender(page("u1", ["b"]));
+    fireEvent.click(heart());
+    expect(door.rpc).not.toHaveBeenCalled();
+    shown.rerender(page("u1", ["a"]));
     await waitFor(() => expect(hearts()[0]?.dataset["state"]).toBe("saved"));
+    expect(asked("save_listing")).toEqual([{ p_public_id: "a" }]);
+    expect(asked("unsave_listing")).toEqual([]);
+    expect(door.went).not.toHaveBeenCalled();
     door.rpc.mockResolvedValue({ data: { saved: [] }, error: null });
-    shown.rerender(page("u2", ["b"]));
+    shown.rerender(page("u2", ["a"]));
     expect(hearts()[0]?.dataset["state"]).toBe("unknown");
     await waitFor(() => expect(hearts()[0]?.dataset["state"]).toBe("unsaved"));
   });
