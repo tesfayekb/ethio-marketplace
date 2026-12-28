@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { Section } from "@/components/layout/section";
 import { useShell } from "@/components/shell-context";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { SignInLink } from "@/components/shell/sign-in-link";
 import { Button } from "@/components/ui/button";
@@ -49,7 +50,8 @@ const BACK_LINK =
  * THE READ of the Help answers names the topic and feeds the suggestions; the form does not hang
  * on it. While the read of a topic the address names is on its way the form waits, so the choice
  * "What is it about?" never flashes before the topic says it. When the read fails the form stands
- * whole, without the topic and without suggestions.
+ * whole, without the topic and without suggestions, and one line under it says that the answers
+ * could not be read, with Retry (DEC-464).
  */
 export function ContactStepPage({
   about,
@@ -146,6 +148,15 @@ export function ContactStepPage({
           ) : null}
         </>
       )}
+      {page.isError ? (
+        <FailureNotice
+          error={page.error}
+          size="line"
+          testid="contact-answers-failed"
+          subject={t("contact.questions.failed")}
+          onRetry={() => void page.refetch()}
+        />
+      ) : null}
     </PageShell>
   );
 }

@@ -353,7 +353,7 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     );
   });
 
-  it("HCS-7 a failed read of the Help answers leaves the form whole: every box, the choice of what it is about and Send, with no topic named and no suggestions box; the request is sent uf:S30.3", async () => {
+  it("HCS-7 a failed read of the Help answers is said under the form with Retry, and the form stands whole: every box, the choice of what it is about and Send, with no topic named and no suggestions box; the request is sent uf:S30.3", async () => {
     service.readHelpPage.mockRejectedValue(readFailed("route 503", 503));
     draw({ topic: "posting", question: "how_to_post" });
     const form = await screen.findByTestId("contact-form");
@@ -363,7 +363,8 @@ describe("Contact us, the step after Help's answers (lovable-lx8)", () => {
     type(subject(), "report");
     type(message(), "How do I report an ad?");
     expect(screen.queryByTestId("contact-suggestions")).toBeNull();
-    expect(screen.queryByRole("alert")).toBeNull();
+    const failed = screen.getByTestId("contact-answers-failed");
+    expect(within(failed).getByRole("button", { name: "Retry" })).toBeEnabled();
     send();
     await screen.findByTestId("contact-sent");
     expect(service.openCase).toHaveBeenCalledWith(
