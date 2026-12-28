@@ -276,6 +276,7 @@ test.describe("The Guide on the pages people use (P-1c turn b, D315)", () => {
       ["/post", "the posting wizard"],
       ["/account", "the account overview"],
       ["/account/saved", "Saved"],
+      ["/account/saved-searches", "Saved searches"],
       ["/settings", "Settings"],
     ] as const;
     for (const [route, where] of routes) {

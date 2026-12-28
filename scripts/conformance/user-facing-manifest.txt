@@ -392,6 +392,13 @@ S12.5 | - | Remove `account.saved.remove` "Remove" (en-member:78), :129-133
 S12.6 | - | Show more `account.saved.more` (en-member:79), :146-150
 S12.7 | SAVED-1 | Signed out: sign-in return
 S12.8 | - | Amharic; 360 / 768
+screen S31 | /account/saved-searches | Screen 31 — Saved searches (lane L5C): `src/routes/account_.saved-searches.tsx`, `src/features/saved/searches-page.tsx`
+S31.1 | SSQ-1,SSQ-7 | Loading, failed with Retry, and the empty page `saved-searches-empty`
+S31.2 | SSQ-2 | A row `saved-search-<id>`: its name, where it looks, how many are new; pressing it opens the list
+S31.3 | SSQ-4 | Change the name in its place, and its refusals
+S31.4 | SSQ-3 | The switch Tell me of new ads, and its refusals
+S31.5 | SSQ-5 | Delete asks first; a refused delete says why in the dialog
+S31.6 | SSQ-6 | A search that rests, and one with a part that is gone, say so
 screen S13 | /account/legal | Screen 13 — My legal documents: `src/routes/account_.legal.tsx` (29 lines) → my-legal-page.tsx (130 lines)
 S13.1 | - | Loading / failed `myLegal.loadError` "Your legal documents could not be loaded." (en-member:656, am-member:630), :46-51
 S13.2 | LGH-1,LGH-3 | Acceptances, with meta `myLegal.acceptedMeta`, adult line, consent (:54-86); none `myLegal.noAcceptances`

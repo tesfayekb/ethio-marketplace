@@ -359,6 +359,7 @@ export const enBase = {
   "nav.featured": "Featured",
   "nav.overview": "Overview",
   "nav.saved": "Saved",
+  "nav.savedSearches": "Saved searches",
   "nav.activity": "My activity",
   "nav.notifications": "Notifications",
   "messages.refused.linkNotAllowed":

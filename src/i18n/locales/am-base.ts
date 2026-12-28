@@ -331,6 +331,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "nav.featured": "የተለዩ",
   "nav.overview": "አጠቃላይ እይታ",
   "nav.saved": "የተቀመጡ",
+  "nav.savedSearches": "የተቀመጡ ፍለጋዎች",
   "nav.activity": "የእኔ እንቅስቃሴ",
   "nav.notifications": "ማሳወቂያዎች",
   "messages.refused.linkNotAllowed": "ወደ ሌሎች ድረ-ገጾች የሚወስዱ ሊንኮችን መላክ አይቻልም። ሊንኩን አውጥተው እንደገና ይላኩ።",

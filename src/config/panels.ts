@@ -1,6 +1,7 @@
 import {
   Baby,
   Bell,
+  BellPlus,
   BookOpen,
   Briefcase,
   Car,
@@ -120,6 +121,13 @@ export const PANELS: Record<PanelId, Panel> = {
     items: [
       { id: "ac-overview", labelKey: "nav.overview", icon: Gauge, path: "/account" },
       { id: "ac-saved", labelKey: "nav.saved", icon: Heart, path: "/account/saved" },
+      // L5C — the searches a buyer keeps, under the ads.
+      {
+        id: "ac-saved-searches",
+        labelKey: "nav.savedSearches",
+        icon: BellPlus,
+        path: "/account/saved-searches",
+      },
       { id: "ac-activity", labelKey: "nav.activity", icon: ScrollText },
       // LX1 part 1 (INC-1689) — the buyer's inbox, after Saved and before Notifications.
       {

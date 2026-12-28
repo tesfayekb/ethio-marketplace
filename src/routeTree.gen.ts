@@ -31,6 +31,7 @@ import { Route as AccountMessagesRouteImport } from './routes/account_.messages'
 import { Route as AccountNotificationsRouteImport } from './routes/account_.notifications'
 import { Route as AccountRequestsRouteImport } from './routes/account_.requests'
 import { Route as AccountSavedRouteImport } from './routes/account_.saved'
+import { Route as AccountSavedSearchesRouteImport } from './routes/account_.saved-searches'
 import { Route as AdminIndexRouteImport } from './routes/admin.index'
 import { Route as AdminAiRouteImport } from './routes/admin.ai'
 import { Route as AdminAttributesRouteImport } from './routes/admin.attributes'
@@ -263,6 +264,11 @@ const AccountRequestsRoute = AccountRequestsRouteImport.update({
 const AccountSavedRoute = AccountSavedRouteImport.update({
   id: '/account_/saved',
   path: '/account/saved',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AccountSavedSearchesRoute = AccountSavedSearchesRouteImport.update({
+  id: '/account_/saved-searches',
+  path: '/account/saved-searches',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AdminIndexRoute = AdminIndexRouteImport.update({
@@ -914,6 +920,7 @@ export interface FileRoutesByFullPath {
   '/account/notifications': typeof AccountNotificationsRoute
   '/account/requests': typeof AccountRequestsRoute
   '/account/saved': typeof AccountSavedRoute
+  '/account/saved-searches': typeof AccountSavedSearchesRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -1060,6 +1067,7 @@ export interface FileRoutesByTo {
   '/account/notifications': typeof AccountNotificationsRoute
   '/account/requests': typeof AccountRequestsRoute
   '/account/saved': typeof AccountSavedRoute
+  '/account/saved-searches': typeof AccountSavedSearchesRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -1208,6 +1216,7 @@ export interface FileRoutesById {
   '/account_/notifications': typeof AccountNotificationsRoute
   '/account_/requests': typeof AccountRequestsRoute
   '/account_/saved': typeof AccountSavedRoute
+  '/account_/saved-searches': typeof AccountSavedSearchesRoute
   '/admin/ai': typeof AdminAiRoute
   '/admin/attributes': typeof AdminAttributesRoute
   '/admin/audit': typeof AdminAuditRoute
@@ -1357,6 +1366,7 @@ export interface FileRouteTypes {
     | '/account/notifications'
     | '/account/requests'
     | '/account/saved'
+    | '/account/saved-searches'
     | '/admin/ai'
     | '/admin/attributes'
     | '/admin/audit'
@@ -1503,6 +1513,7 @@ export interface FileRouteTypes {
     | '/account/notifications'
     | '/account/requests'
     | '/account/saved'
+    | '/account/saved-searches'
     | '/admin/ai'
     | '/admin/attributes'
     | '/admin/audit'
@@ -1650,6 +1661,7 @@ export interface FileRouteTypes {
     | '/account_/notifications'
     | '/account_/requests'
     | '/account_/saved'
+    | '/account_/saved-searches'
     | '/admin/ai'
     | '/admin/attributes'
     | '/admin/audit'
@@ -1798,6 +1810,7 @@ export interface RootRouteChildren {
   AccountNotificationsRoute: typeof AccountNotificationsRoute
   AccountRequestsRoute: typeof AccountRequestsRoute
   AccountSavedRoute: typeof AccountSavedRoute
+  AccountSavedSearchesRoute: typeof AccountSavedSearchesRoute
   ApiErrorReportsRoute: typeof ApiErrorReportsRoute
   ApiFeedRoute: typeof ApiFeedRouteWithChildren
   ApiGeoRoute: typeof ApiGeoRouteWithChildren
@@ -2019,6 +2032,13 @@ declare module '@tanstack/react-router' {
       path: '/account/saved'
       fullPath: '/account/saved'
       preLoaderRoute: typeof AccountSavedRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/account_/saved-searches': {
+      id: '/account_/saved-searches'
+      path: '/account/saved-searches'
+      fullPath: '/account/saved-searches'
+      preLoaderRoute: typeof AccountSavedSearchesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/admin/': {
@@ -3069,6 +3089,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountNotificationsRoute: AccountNotificationsRoute,
   AccountRequestsRoute: AccountRequestsRoute,
   AccountSavedRoute: AccountSavedRoute,
+  AccountSavedSearchesRoute: AccountSavedSearchesRoute,
   ApiErrorReportsRoute: ApiErrorReportsRoute,
   ApiFeedRoute: ApiFeedRouteWithChildren,
   ApiGeoRoute: ApiGeoRouteWithChildren,

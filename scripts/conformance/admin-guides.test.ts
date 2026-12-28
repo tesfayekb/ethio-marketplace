@@ -401,13 +401,14 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "post",
         "post.edit",
         "saved",
+        "savedSearches",
         "sellerMessages",
         "sellerPage",
         "sellerSettings",
         "sellerShop",
         "settings",
       ]);
-      expect(census.routes.length).toBe(22);
+      expect(census.routes.length).toBe(23);
       for (const key of allowances.keys()) expect(key.startsWith("src/features/admin")).toBe(true);
     },
     TREE_SCAN_MS,
