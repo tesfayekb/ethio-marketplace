@@ -312,6 +312,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/admin/translations/import": { POST: "translations:update" },
   "/api/attributes/$id/options": { GET: null },
   "/api/catalog/find": { GET: null },
+  "/api/categories/examples": { GET: null },
   "/api/categories/tree": { GET: null },
   "/api/error-reports": { POST: null },
   "/api/feed": { GET: null },

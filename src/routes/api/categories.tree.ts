@@ -25,7 +25,9 @@ import { marketQuery } from "@/lib/schemas/primitives";
  *
  * INC-265 — THE HOLD IS THE BODY, NEVER THE VERSION: ttl 0, so the version is
  * asked on EVERY request and the held body is reused only while that stamp is
- * unmoved; the browser holds the body sixty seconds and pays a 304.
+ * unmoved; the browser holds the body sixty seconds and pays a 304. Bodies are
+ * held by that version, not by the code asked: every code that is no market
+ * answers one version, so it shares one body and costs one version read.
  *
  * INC-246 — EVERY SURFACING IS SERVED: the pointers come back whole.
  */
@@ -33,13 +35,13 @@ import { marketQuery } from "@/lib/schemas/primitives";
 const PATH = "/api/categories/tree";
 const CACHE = "public, max-age=60, stale-while-revalidate=300";
 
-/** Bodies held at once: above the count of country codes, and "no market". */
-const MARKETS_HELD = 256;
+/** Bodies held at once, one for each version the door answers. */
+const VERSIONS_HELD = 256;
 
 /** The held value is the parsed body; conditional() serializes it. */
 const TREE = versionCache<string, { body: unknown }>({
   ttlMs: 0,
-  max: MARKETS_HELD,
+  max: VERSIONS_HELD,
 });
 
 /** What category_market_view answers: category ids and nothing else. */
@@ -57,6 +59,18 @@ const ORDER_STEP = 1_000_000_000;
 /** The ten columns the two readers need — a translated name is never served. */
 const NODE_COLUMNS =
   "id,name_en,name_am,slug,icon,display_order,allow_listings,is_catchall,image_url,image_thumb_url";
+
+/** The version of the tree as one market, or no market, is served it. */
+async function treeVersion(supabase: Client, market: string | undefined): Promise<string> {
+  const { data, error, status } = await supabase.rpc(
+    "get_category_tree_version",
+    market === undefined ? undefined : { p_market: market },
+  );
+  if (error) throw readFailed(error, status);
+  const resolved = typeof data === "string" ? data : "";
+  if (resolved === "") throw new Error("no category tree version");
+  return resolved;
+}
 
 /** A door read that failed, typed with the status the mapping reads. */
 /** F4 — a failed page read is a failure, never an empty tree. */
@@ -125,21 +139,11 @@ async function handler(
   const { market } = ctx.query;
   const scope = market === undefined ? "" : `${market}-`;
   const etagOf = (version: string) => `"cat-tree-${scope}${version}"`;
-  let seen = "";
   try {
+    const current = await treeVersion(supabase, market);
     const held = await TREE.get(
-      market ?? "",
-      async () => {
-        const { data, error, status } = await supabase.rpc(
-          "get_category_tree_version",
-          market === undefined ? undefined : { p_market: market },
-        );
-        if (error) throw readFailed(error, status);
-        const resolved = typeof data === "string" ? data : "";
-        if (resolved === "") throw new Error("no category tree version");
-        seen = resolved;
-        return resolved;
-      },
+      current,
+      async () => current,
       async (version) => {
         // A cold conditional hit: nothing is read and nothing is held.
         if (ctx.request.headers.get("If-None-Match") === etagOf(version)) return null;
@@ -199,7 +203,7 @@ async function handler(
       },
     );
     // build answers null only for the cold conditional hit (ruled, turn 6).
-    if (held === null) return notModified(etagOf(seen), CACHE);
+    if (held === null) return notModified(etagOf(current), CACHE);
     return conditional(ctx.request, {
       etag: etagOf(held.version),
       body: held.value.body,

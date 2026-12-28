@@ -17,6 +17,8 @@ const state = {
   nodes: null as unknown[] | null,
   pointers: null as unknown[] | null,
   view: { hidden: [], also: [], root_order: [] } as unknown,
+  /** The door answers a market its own version; every other code one. */
+  marketVersions: {} as Record<string, string>,
 };
 
 const NODES = [
@@ -77,7 +79,9 @@ vi.mock("@/server/supabase/user-client", () => {
           return { data: state.view, error: null, status: 200 };
         }
         state.versionCalls += 1;
-        return state.version;
+        const market = (args as { p_market?: string } | undefined)?.p_market;
+        const own = market === undefined ? undefined : state.marketVersions[market];
+        return own === undefined ? state.version : { data: own, error: null, status: 200 };
       },
       from: (name: string) => table(name),
     }),
@@ -147,6 +151,7 @@ beforeEach(() => {
   state.nodes = null;
   state.pointers = null;
   state.view = { hidden: [], also: [], root_order: [] };
+  state.marketVersions = {};
 });
 
 describe("categories tree route", () => {
@@ -273,6 +278,7 @@ describe("categories tree route", () => {
     }
     expect(state.asked).toEqual([]);
     expect(state.tableCalls).toBe(0);
+    state.marketVersions = { XA: "7a", XB: "7b" };
     const body = async (query: string) => (await call(get, {}, query)).text();
     state.view = { hidden: ["b"], also: [], root_order: [] };
     const first = await body("?market=XA");
@@ -285,5 +291,17 @@ describe("categories tree route", () => {
     expect(await body("")).toBe(every);
     expect(state.tableCalls).toBe(6);
     expect(state.asked.filter(([name]) => name === "category_market_view")).toHaveLength(2);
+  });
+
+  it("TREE-8 two codes the door answers with one version share one held body, read once", async () => {
+    const get = await loadGet();
+    const first = await call(get, {}, "?market=QA");
+    const second = await call(get, {}, "?market=QB");
+    expect(first.headers.get("ETag")).toBe('"cat-tree-QA-7"');
+    expect(second.headers.get("ETag")).toBe('"cat-tree-QB-7"');
+    expect(await second.text()).toBe(await first.text());
+    expect(state.versionCalls).toBe(2);
+    expect(state.tableCalls).toBe(2);
+    expect(state.asked.filter(([name]) => name === "category_market_view")).toHaveLength(1);
   });
 });

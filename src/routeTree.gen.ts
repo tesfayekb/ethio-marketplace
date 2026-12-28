@@ -110,6 +110,7 @@ import { Route as AdminSafetyWordsRouteImport } from './routes/admin.safety_.wor
 import { Route as AdminTranslationsLangRouteImport } from './routes/admin.translations_.$lang'
 import { Route as AdminUsersUserIdRouteImport } from './routes/admin.users_.$userId'
 import { Route as ApiCatalogFindRouteImport } from './routes/api/catalog.find'
+import { Route as ApiCategoriesExamplesRouteImport } from './routes/api/categories.examples'
 import { Route as ApiCategoriesTreeRouteImport } from './routes/api/categories.tree'
 import { Route as ApiFeedCardsRouteImport } from './routes/api/feed.cards'
 import { Route as ApiFeedCountRouteImport } from './routes/api/feed.count'
@@ -661,6 +662,11 @@ const ApiCatalogFindRoute = ApiCatalogFindRouteImport.update({
   path: '/api/catalog/find',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiCategoriesExamplesRoute = ApiCategoriesExamplesRouteImport.update({
+  id: '/api/categories/examples',
+  path: '/api/categories/examples',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiCategoriesTreeRoute = ApiCategoriesTreeRouteImport.update({
   id: '/api/categories/tree',
   path: '/api/categories/tree',
@@ -993,6 +999,7 @@ export interface FileRoutesByFullPath {
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
+  '/api/categories/examples': typeof ApiCategoriesExamplesRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
   '/api/feed/cards': typeof ApiFeedCardsRoute
   '/api/feed/count': typeof ApiFeedCountRoute
@@ -1139,6 +1146,7 @@ export interface FileRoutesByTo {
   '/admin/translations/$lang': typeof AdminTranslationsLangRoute
   '/admin/users/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
+  '/api/categories/examples': typeof ApiCategoriesExamplesRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
   '/api/feed/cards': typeof ApiFeedCardsRoute
   '/api/feed/count': typeof ApiFeedCountRoute
@@ -1287,6 +1295,7 @@ export interface FileRoutesById {
   '/admin/translations_/$lang': typeof AdminTranslationsLangRoute
   '/admin/users_/$userId': typeof AdminUsersUserIdRoute
   '/api/catalog/find': typeof ApiCatalogFindRoute
+  '/api/categories/examples': typeof ApiCategoriesExamplesRoute
   '/api/categories/tree': typeof ApiCategoriesTreeRoute
   '/api/feed/cards': typeof ApiFeedCardsRoute
   '/api/feed/count': typeof ApiFeedCountRoute
@@ -1436,6 +1445,7 @@ export interface FileRouteTypes {
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
+    | '/api/categories/examples'
     | '/api/categories/tree'
     | '/api/feed/cards'
     | '/api/feed/count'
@@ -1582,6 +1592,7 @@ export interface FileRouteTypes {
     | '/admin/translations/$lang'
     | '/admin/users/$userId'
     | '/api/catalog/find'
+    | '/api/categories/examples'
     | '/api/categories/tree'
     | '/api/feed/cards'
     | '/api/feed/count'
@@ -1729,6 +1740,7 @@ export interface FileRouteTypes {
     | '/admin/translations_/$lang'
     | '/admin/users_/$userId'
     | '/api/catalog/find'
+    | '/api/categories/examples'
     | '/api/categories/tree'
     | '/api/feed/cards'
     | '/api/feed/count'
@@ -1828,6 +1840,7 @@ export interface RootRouteChildren {
   PostListingIdRoute: typeof PostListingIdRoute
   AccountLegalVersionIdRoute: typeof AccountLegalVersionIdRoute
   ApiCatalogFindRoute: typeof ApiCatalogFindRoute
+  ApiCategoriesExamplesRoute: typeof ApiCategoriesExamplesRoute
   ApiCategoriesTreeRoute: typeof ApiCategoriesTreeRoute
   ApiI18nLangRoute: typeof ApiI18nLangRoute
   ApiListingsAliasRoute: typeof ApiListingsAliasRoute
@@ -2574,6 +2587,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiCatalogFindRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/categories/examples': {
+      id: '/api/categories/examples'
+      path: '/api/categories/examples'
+      fullPath: '/api/categories/examples'
+      preLoaderRoute: typeof ApiCategoriesExamplesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/categories/tree': {
       id: '/api/categories/tree'
       path: '/api/categories/tree'
@@ -3099,6 +3119,7 @@ const rootRouteChildren: RootRouteChildren = {
   PostListingIdRoute: PostListingIdRoute,
   AccountLegalVersionIdRoute: AccountLegalVersionIdRoute,
   ApiCatalogFindRoute: ApiCatalogFindRoute,
+  ApiCategoriesExamplesRoute: ApiCategoriesExamplesRoute,
   ApiCategoriesTreeRoute: ApiCategoriesTreeRoute,
   ApiI18nLangRoute: ApiI18nLangRoute,
   ApiListingsAliasRoute: ApiListingsAliasRoute,
