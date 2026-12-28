@@ -81,6 +81,18 @@ function useWordsBox(onPicked?: () => void) {
   const leave = (event: FocusEvent<HTMLFormElement>) => {
     if (!event.currentTarget.contains(event.relatedTarget)) setMatching(false);
   };
+  /**
+   * L5B4 (DEC-870) — the box's ×: the words go, and with them the search on the screen (its filters
+   * and its order were chosen for those words). The category stays, and so does the place.
+   */
+  const clear = () => {
+    setWords("");
+    setMatching(false);
+    if (held === "") return;
+    void (slug === null
+      ? navigate({ to: "/", search: {} })
+      : navigate({ to: "/c/$slug", params: { slug }, search: {} }));
+  };
   const matches =
     matching && part !== null ? (
       <part.SearchMatches
@@ -89,6 +101,8 @@ function useWordsBox(onPicked?: () => void) {
           setMatching(false);
           // The box holds the words of the list on the screen: a picked page answers for its own.
           setWords(held);
+          // A press on a row leaves the focus in the box (search-matches.tsx): let it go now.
+          if (document.activeElement instanceof HTMLInputElement) document.activeElement.blur();
           onPicked?.();
         }}
       />
@@ -105,7 +119,7 @@ function useWordsBox(onPicked?: () => void) {
       : navigate({ to: "/c/$slug", params: { slug }, search }));
     return true;
   };
-  return { words, setWords: type, ask, matches, leave, close: () => setMatching(false) };
+  return { words, setWords: type, ask, clear, matches, leave, close: () => setMatching(false) };
 }
 
 /** The field itself: its icon, its name to a screen reader, and the words' own bound. */
@@ -142,9 +156,37 @@ function WordsField({
         onKeyDown={(event) => {
           if (event.key === "Escape") onEscape?.();
         }}
-        className={cn(SEARCH_FIELD, className)}
+        className={cn(
+          SEARCH_FIELD,
+          // The box draws its own ×, which ends the search too.
+          "[&::-webkit-search-cancel-button]:hidden",
+          className,
+        )}
       />
     </>
+  );
+}
+
+/** L5B4 (DEC-870) — the box's × while it holds words, one for every browser: it ends the search. */
+function ClearButton({ onClear, className }: { onClear: () => void; className: string }) {
+  const { t } = useI18n();
+  return (
+    <Button
+      bare
+      type="button"
+      aria-label={t("shell.searchClear")}
+      data-testid="search-clear"
+      // The focus stays in the box: the next words are typed there.
+      onMouseDown={(event) => event.preventDefault()}
+      onClick={onClear}
+      className={cn(
+        PRESSED.button,
+        "absolute top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full text-muted-foreground hover:text-foreground md:pointer-fine:h-10 md:pointer-fine:w-9",
+        className,
+      )}
+    >
+      <X className="h-4 w-4" aria-hidden="true" />
+    </Button>
   );
 }
 
@@ -179,7 +221,7 @@ function SearchButton({ className }: { className: string }) {
  */
 export function SearchRow({ onClose }: { onClose: () => void }) {
   const { t } = useI18n();
-  const { words, setWords, ask, matches, leave } = useWordsBox(onClose);
+  const { words, setWords, ask, clear, matches, leave } = useWordsBox(onClose);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
@@ -209,15 +251,20 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
             onEscape={onClose}
           />
           <SearchButton className="end-11" />
-          <Button
-            bare
-            type="button"
-            aria-label={t("shell.searchClose")}
-            onClick={onClose}
-            className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex size-11 md:pointer-fine:h-10 md:pointer-fine:w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </Button>
+          {/* One × at a time: it empties a box with words, and closes an empty row. */}
+          {words !== "" ? (
+            <ClearButton onClear={clear} className="end-1" />
+          ) : (
+            <Button
+              bare
+              type="button"
+              aria-label={t("shell.searchClose")}
+              onClick={onClose}
+              className={`${PRESSED.button} absolute end-1 top-1/2 inline-flex size-11 md:pointer-fine:h-10 md:pointer-fine:w-9 -translate-y-1/2 items-center justify-center rounded text-muted-foreground hover:text-foreground`}
+            >
+              <X className="h-4 w-4" aria-hidden="true" />
+            </Button>
+          )}
         </label>
         {matches}
       </div>
@@ -227,7 +274,7 @@ export function SearchRow({ onClose }: { onClose: () => void }) {
 
 /** The bar's own field, from md up. */
 function SearchInline() {
-  const { words, setWords, ask, matches, leave, close } = useWordsBox();
+  const { words, setWords, ask, clear, matches, leave, close } = useWordsBox();
   return (
     <form
       noValidate
@@ -243,9 +290,12 @@ function SearchInline() {
           words={words}
           onWords={setWords}
           testid="search-inline-input"
-          className="pe-12 text-[15px]"
+          className="pe-22 text-[15px]"
           onEscape={close}
         />
+        {words === "" ? null : (
+          <ClearButton onClear={clear} className="end-12 md:pointer-fine:end-10" />
+        )}
         <SearchButton className="end-1" />
       </label>
       {matches}

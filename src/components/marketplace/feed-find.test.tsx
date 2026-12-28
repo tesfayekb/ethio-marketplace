@@ -136,6 +136,7 @@ function Page({
       isLoading={false}
       noneHere={false}
       searched={searched}
+      foundIn={["c-scratch"]}
     />
   );
 }
@@ -146,12 +147,14 @@ function Results({
   failure = null as unknown,
   isLoading = false,
   noneHere = false,
+  wider = false,
 }: {
   find?: FindSpec;
   place?: string | null;
   failure?: unknown;
   isLoading?: boolean;
   noneHere?: boolean;
+  wider?: boolean;
 }) {
   return (
     <FindStates
@@ -160,6 +163,7 @@ function Results({
       failure={failure}
       isLoading={isLoading}
       noneHere={noneHere}
+      wider={wider}
     />
   );
 }
@@ -603,7 +607,7 @@ describe("what a find's list says when it is not its cards (L5A2)", () => {
     }
   });
 
-  it("FWIR-54 a search that finds nothing names its words, with and without a place in both languages, and says what else to try; with no filter there is none to remove", () => {
+  it("FWIR-54 a search that finds nothing names its words, with and without a place in both languages, and says what else to try, or that the closest follow; with no filter there is none to remove uf:S1.56", () => {
     const words: FindSpec = { ...EMPTY_FIND, q: "scratchword" };
     const here = render(<Results noneHere find={words} />);
     expect(screen.getByRole("status")).toHaveTextContent(
@@ -614,6 +618,12 @@ describe("what a find's list says when it is not its cards (L5A2)", () => {
     expect(screen.queryByTestId("find-clear-all")).toBeNull();
     expect(screen.getByRole("button", { name: "Change area" })).toBeInTheDocument();
     here.unmount();
+    // L5B4 — wider places hold some: the sentence says so, and there is nothing to respell
+    const closest = render(<Results noneHere wider find={words} />);
+    expect(screen.getByRole("status")).toHaveTextContent(`Nothing in ${PLACE}. Closest results:`);
+    expect(screen.queryByTestId("search-none-hint")).toBeNull();
+    expect(screen.getByRole("button", { name: "Change area" })).toBeInTheDocument();
+    closest.unmount();
     const everywhere = render(<Results noneHere find={words} place={null} />);
     expect(screen.getByRole("status")).toHaveTextContent("Nothing found for “scratchword”.");
     expect(screen.queryByRole("button")).toBeNull();

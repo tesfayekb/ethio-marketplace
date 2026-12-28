@@ -1326,6 +1326,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "search.corrected": "ለ“{words}” የተገኙ ማስታወቂያዎች እየታዩ ነው።",
   "search.relaxed": "ሁሉንም ቃላትዎን የያዘ ማስታወቂያ የለም። እነዚህ “{words}” የያዙ ናቸው።",
   "search.none": "በ{place} ለ“{words}” ምንም አልተገኘም።",
+  "search.none.closest": "በ{place} የለም። ቅርብ ያሉት፦",
   "search.none.everywhere": "ለ“{words}” ምንም አልተገኘም።",
   "search.none.hint": "የቃሉን አጻጻፍ ያረጋግጡ፣ ወይም ያነሱ ወይም ሌሎች ቃላትን ይሞክሩ።",
   "search.categories": "ከእነዚህ ቃላት ጋር የሚስማሙ ምድቦች",

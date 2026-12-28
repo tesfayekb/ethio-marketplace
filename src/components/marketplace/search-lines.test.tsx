@@ -15,7 +15,7 @@ import { failureReasonOf } from "@/test/failure-reason";
  * finder's one reader. The categories are scratch names, and no market is the rule here.
  */
 const site = vi.hoisted(() => ({ language: "en" }));
-const finder = vi.hoisted(() => ({ find: vi.fn() }));
+const finder = vi.hoisted(() => ({ find: vi.fn(), count: vi.fn() }));
 const NODES = vi.hoisted(() =>
   ["lamps", "wicks", "oils", "jars"].map((slug, n) => ({
     id: `c-${n}`,
@@ -70,6 +70,10 @@ vi.mock("@/features/categories/find-leaves", async (original) => ({
   ...(await original<typeof import("@/features/categories/find-leaves")>()),
   findLeaves: finder.find,
 }));
+vi.mock("@/features/feed/find-reads", async (original) => ({
+  ...(await original<typeof import("@/features/feed/find-reads")>()),
+  readFindCount: finder.count,
+}));
 
 const { SearchLines, SEARCH_CATEGORIES } = await import("./search-lines");
 
@@ -102,12 +106,19 @@ beforeAll(async () => {
 beforeEach(() => {
   site.language = "en";
   finder.find.mockReset().mockResolvedValue([]);
+  finder.count.mockReset().mockResolvedValue({ state: "ready", count: 2, over: false });
 });
 
 describe("what a search says above its ads (L5B)", () => {
   it("SRLN-1 a word read otherwise names the words used, a search no ad answered whole names the words kept, in both languages; words found as typed say nothing uf:S1.45 uf:S1.46", async () => {
     const lines = (reading: SearchReading | null) => (
-      <SearchLines words="lammp oil" searched={reading} categoryId={null} none={false} />
+      <SearchLines
+        words="lammp oil"
+        searched={reading}
+        categoryId={null}
+        foundIn={[]}
+        none={false}
+      />
     );
     const view = render(lines(null));
     await settle();
@@ -128,76 +139,132 @@ describe("what a search says above its ads (L5B)", () => {
     );
   });
 
-  it("SRLN-2 from every category the words' own categories are links that keep the words, each once and at most three; a category the page does not know is left out uf:S1.48", async () => {
-    finder.find.mockResolvedValue(hits("c-0", "c-0", "c-gone", "c-1", "c-2", "c-3"));
-    render(<SearchLines words="lamp" searched={read({})} categoryId={null} none={false} />);
-    // at once: the names the page holds
-    expect(screen.getAllByRole("link").map((link) => link.textContent)).toEqual([
-      "In Scratch lamps",
-    ]);
+  it("SRLN-2 from every category the categories of the ads found are links that keep the words, in the list's order and at most three; one the page does not know is left out, one with no ad is never named; with three nothing more is asked uf:S1.48", async () => {
+    const lines = (foundIn: string[]) => (
+      <SearchLines
+        words="lamp"
+        searched={read({})}
+        categoryId={null}
+        foundIn={foundIn}
+        none={false}
+      />
+    );
+    const view = render(lines([]));
+    // while the ads are read no category is named
+    expect(screen.queryByTestId("search-categories")).toBeNull();
+    view.rerender(lines(["c-gone", "c-1", "c-0", "c-2", "c-3"]));
     await settle();
     const row = screen.getByRole("navigation", { name: "Categories for these words" });
     const links = within(row).getAllByRole("link");
     expect(links).toHaveLength(SEARCH_CATEGORIES);
     expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["In Scratch lamps", "/c/lamps?q=lamp"],
       ["In Scratch wicks", "/c/wicks?q=lamp"],
+      ["In Scratch lamps", "/c/lamps?q=lamp"],
       ["In Scratch oils", "/c/oils?q=lamp"],
     ]);
-    expect(finder.find).toHaveBeenCalledTimes(1);
-    expect(finder.find).toHaveBeenCalledWith("lamp", "en", expect.any(AbortSignal));
+    expect(finder.find).not.toHaveBeenCalled();
+    expect(finder.count).not.toHaveBeenCalled();
   });
 
-  it("SRLN-3 inside a category one link asks every category for the same words, and the finder is not asked; nor is it for a text it would refuse uf:S1.49", async () => {
+  it("SRLN-6 fewer than three categories on the list: another the words name joins them when it holds an ad for the words in any place, the chosen one or a wider one; one that holds none does not uf:S1.48", async () => {
+    finder.find.mockResolvedValue(hits("c-0", "c-1", "c-2"));
+    finder.count.mockImplementation(async (id: string) => ({
+      state: "ready",
+      count: id === "c-2" ? 1 : 0,
+      over: false,
+    }));
+    render(
+      <SearchLines
+        words="lamp"
+        searched={read({})}
+        categoryId={null}
+        foundIn={["c-0"]}
+        none={false}
+      />,
+    );
+    await settle();
+    const row = screen.getByRole("navigation", { name: "Categories for these words" });
+    expect(
+      within(row)
+        .getAllByRole("link")
+        .map((link) => link.getAttribute("href")),
+    ).toEqual(["/c/lamps?q=lamp", "/c/oils?q=lamp"]);
+    // with no place in the ask, every place counts
+    expect(finder.count.mock.calls.map(([id, place, find]) => [id, place, find])).toEqual([
+      ["c-1", null, "q=lamp"],
+      ["c-2", null, "q=lamp"],
+    ]);
+  });
+
+  it("SRLN-3 inside a category one link asks every category for the same words, and Clear search leaves the words and stays in the category; from every category it opens every ad uf:S1.49 uf:S1.55", async () => {
     const inside = render(
-      <SearchLines words="2012" searched={read({})} categoryId="c-0" none={false} />,
+      <SearchLines
+        words="2012"
+        searched={read({})}
+        categoryId="c-0"
+        foundIn={["c-0"]}
+        none={false}
+      />,
     );
     await settle();
     expect(screen.getByRole("link", { name: "Search all categories" })).toHaveAttribute(
       "href",
       "/?q=2012",
     );
+    expect(screen.getByRole("link", { name: "Clear search" })).toHaveAttribute("href", "/c/lamps");
     expect(screen.queryByTestId("search-categories")).toBeNull();
     inside.unmount();
-    for (const words of ["a", "a".repeat(65)]) {
-      const view = render(
-        <SearchLines words={words} searched={null} categoryId={null} none={false} />,
-      );
-      await settle();
-      expect(view.container).toBeEmptyDOMElement();
-      view.unmount();
-    }
+    render(
+      <SearchLines words="2012" searched={null} categoryId={null} foundIn={[]} none={false} />,
+    );
+    expect(screen.getByRole("link", { name: "Clear search" })).toHaveAttribute("href", "/");
     expect(finder.find).not.toHaveBeenCalled();
   });
 
-  it("SRLN-4 a failed look for the categories draws no notice: the names the page holds stay the links; an answer to earlier words is never drawn uf:S1.48", async () => {
+  it("SRLN-4 nothing found and the look for the categories fails: no notice, and the names the page holds lead on; an answer to earlier words is never drawn, and a text the finder would refuse is not asked uf:S1.48", async () => {
+    const lines = (words: string) => (
+      <SearchLines words={words} searched={null} categoryId={null} foundIn={[]} none />
+    );
     const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
     finder.find.mockRejectedValueOnce(await routeFailure(refused));
-    const view = render(
-      <SearchLines words="lamp" searched={read({})} categoryId={null} none={false} />,
-    );
+    const view = render(lines("lamp"));
     await settle();
     expect(screen.queryByRole("alert")).toBeNull();
-    expect(screen.queryByRole("button")).toBeNull();
-    expect(screen.getByRole("link", { name: "In Scratch lamps" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse Scratch lamps" })).toBeInTheDocument();
     expect(warned).toHaveBeenCalledTimes(1);
     warned.mockRestore();
     // other words: the finder's held answer goes at once, before theirs arrives
     finder.find.mockResolvedValueOnce(hits("c-1"));
-    view.rerender(<SearchLines words="oils" searched={null} categoryId={null} none={false} />);
-    expect(screen.queryByRole("link", { name: "In Scratch wicks" })).toBeNull();
+    view.rerender(lines("oils"));
+    expect(screen.queryByRole("link", { name: "Browse Scratch wicks" })).toBeNull();
     await settle();
-    expect(screen.getByRole("link", { name: "In Scratch wicks" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Browse Scratch wicks" })).toBeInTheDocument();
+    finder.find.mockClear();
+    for (const words of ["a", "a".repeat(65)]) {
+      view.rerender(lines(words));
+      await settle();
+      expect(screen.queryByTestId("search-categories")).toBeNull();
+    }
+    expect(finder.find).not.toHaveBeenCalled();
   });
 
-  it("SRLN-5 a search that found no ad leads on by its categories, each opened as it is, without the words uf:S1.51", async () => {
-    finder.find.mockResolvedValue(hits("c-0", "c-2"));
-    render(<SearchLines words="lamp" searched={read({})} categoryId={null} none />);
+  it("SRLN-5 a search that found no ad leads on by its categories, each opened as it is, without the words; one that holds no ad, or whose count cannot be read, is left out uf:S1.51", async () => {
+    const warned = vi.spyOn(console, "warn").mockImplementation(() => {});
+    finder.find.mockResolvedValue(hits("c-0", "c-1", "c-2"));
+    finder.count.mockImplementation(async (id: string) => {
+      if (id === "c-2") throw new Error("no count");
+      return { state: "ready", count: id === "c-0" ? 0 : 4, over: false };
+    });
+    render(<SearchLines words="lamp" searched={read({})} categoryId={null} foundIn={[]} none />);
     await settle();
-    const links = screen.getAllByRole("link");
-    expect(links.map((link) => [link.textContent, link.getAttribute("href")])).toEqual([
-      ["Browse Scratch lamps", "/c/lamps"],
-      ["Browse Scratch oils", "/c/oils"],
-    ]);
+    const row = screen.getByRole("navigation", { name: "Categories for these words" });
+    expect(
+      within(row)
+        .getAllByRole("link")
+        .map((link) => [link.textContent, link.getAttribute("href")]),
+    ).toEqual([["Browse Scratch wicks", "/c/wicks"]]);
+    expect(finder.count).toHaveBeenCalledWith("c-0", null, "", expect.any(AbortSignal));
+    expect(warned).toHaveBeenCalled();
+    warned.mockRestore();
   });
 });

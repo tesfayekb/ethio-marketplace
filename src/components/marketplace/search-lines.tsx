@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router";
+import { X } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -9,6 +10,7 @@ import {
 } from "@/features/categories/category-tree";
 import { findLeaves, FINDER_MAX, FINDER_MIN } from "@/features/categories/find-leaves";
 import type { SearchReading } from "@/features/feed/feed-page";
+import { readFindCount } from "@/features/feed/find-reads";
 import { useI18n } from "@/i18n";
 import { entityName } from "@/i18n/entity";
 import { routerValue } from "@/lib/own-key";
@@ -41,17 +43,50 @@ function useFinderCategories(words: string | null): string[] | null {
 }
 
 /**
+ * L5B4 (DEC-868) — of `ids`, the ones that hold an ad for `find` in ANY place; null until every one has
+ * answered. A category with none in the chosen place and some farther out stays. One whose count
+ * cannot be read is left out: these links are a shortcut.
+ */
+function useHoldingAds(ids: readonly string[], find: string): string[] | null {
+  const asked = ids.join(" ");
+  const of = `${find} ${asked}`;
+  const [held, setHeld] = useState<{ of: string; ids: string[] } | null>(null);
+  useEffect(() => {
+    if (asked === "") return;
+    const controller = new AbortController();
+    const each = asked.split(" ");
+    Promise.all(
+      each.map((id) =>
+        readFindCount(id, null, find, controller.signal).then(
+          (answer) => answer.state === "ready" && answer.count > 0,
+          (error: unknown) => {
+            if (!controller.signal.aborted) console.warn("[search-shortcuts] no count", error);
+            return false;
+          },
+        ),
+      ),
+    ).then((holds) => {
+      if (!controller.signal.aborted) setHeld({ of, ids: each.filter((_, at) => holds[at]) });
+    });
+    return () => controller.abort();
+  }, [asked, find, of]);
+  return held !== null && held.of === of ? held.ids : null;
+}
+
+/**
  * L5B — WHAT A SEARCH SAYS ABOVE ITS ADS, inside the find bar's on-demand part: the spelling it
  * used when a word was read otherwise (`corrected`), or that no ad held every word and which words
- * the ads have (`relaxed`); then a way to a narrower or a wider list with the same words: from every
- * category, a link to each category the words name; from one category, a link to all of them.
- * L5B3 (DEC-860) — a search that found no ad still leads somewhere: its categories are then the way
- * on, each opened as it is (the words would find nothing there either).
+ * the ads have (`relaxed`); then the ways on from it.
+ * L5B4 (DEC-868, DEC-870) — Clear search leaves the words and keeps the category and the place. From
+ * every category, a link with the same words to each category of the ads found, then to others the
+ * words name that hold such an ad in any place: never one that holds none. From one category, a link to all of them. A search that found no ad leads on by the
+ * categories its words name, each opened as it is, and only one that holds an ad.
  */
 export function SearchLines({
   words,
   searched,
   categoryId,
+  foundIn,
   none,
 }: {
   /** The words in the address. */
@@ -59,21 +94,36 @@ export function SearchLines({
   /** What the search did with them, or null while it is asked or when it failed. */
   searched: SearchReading | null;
   categoryId: string | null;
-  /** The list holds no ad for the words. */
+  /** The categories of the ads found, in the list's order. */
+  foundIn: readonly string[];
+  /** The search has answered and holds no ad for the words, anywhere. */
   none: boolean;
 }) {
   const { t, tv, entities } = useI18n();
   const { tree } = useCategoryTree();
-  const found = useFinderCategories(categoryId === null ? words : null);
-  const search = { q: routerValue(words) };
+  const lost = none && categoryId === null;
+  // The ads on the list name their own categories; the words may name others, whose ads are farther out.
+  const short =
+    categoryId === null && (lost || foundIn.length > 0) && foundIn.length < SEARCH_CATEGORIES;
+  const named = useFinderCategories(short ? words : null);
+  // The finder's own names, or the page's until it answers and when it cannot.
+  const candidates = !short
+    ? []
+    : named !== null
+      ? named
+      : words.length < FINDER_MIN || words.length > FINDER_MAX
+        ? []
+        : searchLeaves(tree, words, entities, SEARCH_CATEGORIES).map((node) => node.id);
+  const more = candidates.filter((id) => !foundIn.includes(id)).slice(0, SEARCH_CATEGORIES);
+  const holding = useHoldingAds(more, lost ? "" : new URLSearchParams({ q: words }).toString());
   const categories: CategoryNode[] =
     categoryId !== null
       ? []
-      : found === null
-        ? words.length < FINDER_MIN || words.length > FINDER_MAX
-          ? []
-          : searchLeaves(tree, words, entities, SEARCH_CATEGORIES)
-        : found.flatMap((id) => tree.byId.get(id) ?? []).slice(0, SEARCH_CATEGORIES);
+      : [...foundIn, ...(holding ?? [])]
+          .flatMap((id) => tree.byId.get(id) ?? [])
+          .slice(0, SEARCH_CATEGORIES);
+  const search = { q: routerValue(words) };
+  const here = categoryId === null ? undefined : tree.byId.get(categoryId);
   const said =
     searched === null
       ? null
@@ -83,7 +133,13 @@ export function SearchLines({
           ? tv("search.corrected", { words: searched.corrected })
           : null;
   const label = (category: string) =>
-    none ? tv("search.browseCategory", { category }) : tv("search.inCategory", { category });
+    lost ? tv("search.browseCategory", { category }) : tv("search.inCategory", { category });
+  const cleared = (
+    <>
+      <X aria-hidden="true" />
+      {t("shell.searchClear")}
+    </>
+  );
   return (
     <>
       {said === null ? null : (
@@ -91,34 +147,45 @@ export function SearchLines({
           {said}
         </p>
       )}
-      {categoryId !== null ? (
-        <div className="mt-2 flex min-w-0">
+      <div className="mt-2 flex min-w-0 flex-wrap gap-2">
+        <Button asChild variant="outline" className={PLACE}>
+          {here === undefined ? (
+            <Link to="/" data-testid="search-clear-all">
+              {cleared}
+            </Link>
+          ) : (
+            <Link to="/c/$slug" params={{ slug: here.slug }} data-testid="search-clear-all">
+              {cleared}
+            </Link>
+          )}
+        </Button>
+        {categoryId !== null ? (
           <Button asChild variant="outline" className={PLACE}>
             <Link to="/" search={search} data-testid="search-everywhere">
               {t("search.allCategories")}
             </Link>
           </Button>
-        </div>
-      ) : categories.length > 0 ? (
-        <nav
-          aria-label={t("search.categories")}
-          data-testid="search-categories"
-          className="mt-2 flex min-w-0 flex-wrap gap-2"
-        >
-          {categories.map((node) => (
-            <Button key={node.id} asChild variant="outline" className={PLACE}>
-              <Link
-                to="/c/$slug"
-                params={{ slug: node.slug }}
-                {...(none ? {} : { search })}
-                data-testid={`search-category-${node.slug}`}
-              >
-                {label(entityName("category", node, entities))}
-              </Link>
-            </Button>
-          ))}
-        </nav>
-      ) : null}
+        ) : categories.length > 0 ? (
+          <nav
+            aria-label={t("search.categories")}
+            data-testid="search-categories"
+            className="flex min-w-0 flex-wrap gap-2"
+          >
+            {categories.map((node) => (
+              <Button key={node.id} asChild variant="outline" className={PLACE}>
+                <Link
+                  to="/c/$slug"
+                  params={{ slug: node.slug }}
+                  {...(lost ? {} : { search })}
+                  data-testid={`search-category-${node.slug}`}
+                >
+                  {label(entityName("category", node, entities))}
+                </Link>
+              </Button>
+            ))}
+          </nav>
+        ) : null}
+      </div>
     </>
   );
 }

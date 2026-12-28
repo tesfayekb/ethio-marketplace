@@ -35,6 +35,11 @@ export const MATCH_ADS_MIN = 3;
 
 type Held<T> = { of: string; rows: T } | null;
 
+/** A read that failed draws nothing and says so in one console line; one the typing left behind is silent. */
+function missed(signal: AbortSignal, part: "ads" | "categories", error: unknown): void {
+  if (!signal.aborted) console.warn("[search-shortcuts]", part, error);
+}
+
 /** `words` once the typing has paused; "" before that. */
 function usePaused(words: string): string {
   const [paused, setPaused] = useState("");
@@ -52,7 +57,7 @@ function useFinderIds(words: string, lang: string): Held<string[]> {
     const controller = new AbortController();
     findLeaves(words, lang, controller.signal).then(
       (hits) => setHeld({ of: words, rows: [...new Set(hits.map((hit) => hit.leafId))] }),
-      () => {},
+      (error: unknown) => missed(controller.signal, "categories", error),
     );
     return () => controller.abort();
   }, [words, lang]);
@@ -70,11 +75,11 @@ function useFirstAds(words: string, placeId: string | null): Held<FeedListing[]>
       signal: controller.signal,
     }).then(
       (answer) => {
-        if (answer.kind !== "answered" || !answer.ok) return;
-        const page = parseFeedPage(answer.payload);
-        if (page !== null) setHeld({ of: words, rows: page.cards.slice(0, MATCH_ADS) });
+        const page = answer.kind === "answered" && answer.ok ? parseFeedPage(answer.payload) : null;
+        if (page === null) missed(controller.signal, "ads", answer.kind);
+        else setHeld({ of: words, rows: page.cards.slice(0, MATCH_ADS) });
       },
-      () => {},
+      (error: unknown) => missed(controller.signal, "ads", error),
     );
     return () => controller.abort();
   }, [words, placeId]);
@@ -118,6 +123,9 @@ export function SearchMatches({
       aria-label={t("search.matches.label")}
       data-testid="search-matches"
       className={cn(LIST_SURFACE, "absolute inset-x-0 top-full z-50 mt-1 text-start", className)}
+      // INC-2017 — a press here moves no focus. An engine that gives a pressed link none (WebKit)
+      // would blur the box first, and the box would put this panel away before the press lands.
+      onMouseDown={(event) => event.preventDefault()}
     >
       {named.length > 0 ? (
         <>

@@ -1409,6 +1409,7 @@ export const enMember = {
   "search.corrected": "Showing results for “{words}”.",
   "search.relaxed": "No listing has all of your words. These have “{words}”.",
   "search.none": "Nothing found for “{words}” in {place}.",
+  "search.none.closest": "Nothing in {place}. Closest results:",
   "search.none.everywhere": "Nothing found for “{words}”.",
   "search.none.hint": "Check the spelling, or try fewer or other words.",
   "search.categories": "Categories for these words",
