@@ -117,7 +117,7 @@ describe("the approximate price (L5A2, rulings 4 and 5)", () => {
       `≈ ${moneyText(5750, "XXA", "en")}`,
     );
     expect(screen.getByTestId("approx-price-rate").textContent).toBe(
-      `rate of ${formatDate("day", FRESH.day ?? "", "en")}`,
+      `official rate, ${formatDate("day", FRESH.day ?? "", "en")}`,
     );
     expect(line()).toContainElement(screen.getByTestId("approx-price"));
     expect(button()).toBeEnabled();

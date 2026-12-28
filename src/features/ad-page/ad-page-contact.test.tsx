@@ -58,6 +58,10 @@ vi.mock("@/features/seller/seller-review", () => ({
   readSellerReview: () => Promise.resolve(false),
 }));
 vi.mock("@/features/ad-page/count-view", () => ({ countView: vi.fn() }));
+// The row's own states are src/features/recent/recent.test.tsx; its place under the ad is proven here.
+vi.mock("@/features/recent/recent-place", () => ({
+  RecentPlace: ({ seen }: { seen?: string }) => <div data-testid="recent-stub">{seen}</div>,
+}));
 // `data-first-for` is the ad a stand-in was first drawn for: it changes only when it starts afresh.
 vi.mock("@/features/ad-page/similar-ads", () => ({
   SimilarAds: function SimilarAdsStub({ excludeId }: { excludeId: string }) {
@@ -550,10 +554,12 @@ describe("LX1 part 2 — Show contact on the public ad page", () => {
     const drawn = render(<AdPage />);
     expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-first-for", "abcdefghjk");
     expect(screen.getByTestId("similar-stub")).toHaveAttribute("data-first-for", "abcdefghjk");
+    expect(screen.getByTestId("recent-stub")).toHaveTextContent("abcdefghjk");
     page.doc = { ...doc, category, public_id: "bcdefghjkm" };
     drawn.rerender(<AdPage />);
     expect(screen.getByTestId("questions-stub")).toHaveAttribute("data-first-for", "bcdefghjkm");
     expect(screen.getByTestId("similar-stub")).toHaveAttribute("data-first-for", "bcdefghjkm");
+    expect(screen.getByTestId("recent-stub")).toHaveTextContent("bcdefghjkm");
   });
 
   it("ACT-17 a sheet Show contact opened first already knows: Ask seller opens it with Public question chosen and asks nothing uf:S2.46", async () => {
