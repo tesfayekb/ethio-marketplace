@@ -55,10 +55,15 @@ export const findFiltersAnswer = z.object({
 export type FindFiltersAnswer = z.infer<typeof findFiltersAnswer>;
 export type FindFilterAnswer = z.infer<typeof findFilterAnswer>;
 
-/** The count's route: a count with no number is `null`; `capped` says the list holds more. */
+/**
+ * The count's route: a count with no number is `null`; `capped` says the list holds more. `place` is
+ * the place it was counted in, null for every place: a wider one than was asked when the asked place
+ * held few (INC-2012).
+ */
 export const findCountAnswer = z.object({
   count: z.number().int().nonnegative().nullable(),
   capped: z.boolean(),
+  place: z.string().nullable().default(null),
 });
 export type FindCountAnswer = z.infer<typeof findCountAnswer>;
 

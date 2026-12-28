@@ -101,11 +101,12 @@ export function readFindFilters(categoryId: string | null): Promise<FindFilters>
 
 /* -------------------------------- the count ------------------------------- */
 
-/** The count of a find, as the bar is told it: a number, or none (`count: null`). */
-function countOf(answer: FindCountAnswer): FindCount {
-  return answer.count === null
-    ? { state: "none" }
-    : { state: "ready", count: answer.count, over: answer.capped };
+/** The count of a find, as the bar is told it: a number, or none (`count: null`), and whether it was
+ * counted past the place asked for. */
+function countOf(answer: FindCountAnswer, placeId: string | null): FindCount {
+  if (answer.count === null) return { state: "none" };
+  const ready = { state: "ready", count: answer.count, over: answer.capped } as const;
+  return answer.place === placeId ? ready : { ...ready, wider: true };
 }
 
 /** One count, within the count's own deadline (`CALL_DEADLINES_MS.count`). */
@@ -124,7 +125,7 @@ export async function readFindCount(
     (module) => module.findCountAnswer,
     { timeoutMs: CALL_DEADLINES_MS.count, ...(signal === undefined ? {} : { signal }) },
   );
-  return countOf(answer);
+  return countOf(answer, placeId);
 }
 
 const COUNTING: FindCount = { state: "loading" };

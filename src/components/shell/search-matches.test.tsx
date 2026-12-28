@@ -141,7 +141,13 @@ describe("the live matches under the search box (L5B3)", () => {
     view.rerender(<SearchMatches typed="xyzq" onPick={() => {}} />);
     finder.find.mockRejectedValue(new Error("scratch"));
     route.call.mockRejectedValue(new Error("scratch"));
+    const said = vi.spyOn(console, "warn").mockImplementation(() => {});
     await pause();
+    expect(said.mock.calls.map((line) => line.slice(0, 2)).sort()).toEqual([
+      ["[search-shortcuts]", "ads"],
+      ["[search-shortcuts]", "categories"],
+    ]);
+    said.mockRestore();
     expect(finder.find).toHaveBeenCalledTimes(1);
     expect(finder.find).toHaveBeenCalledWith("xyzq", "en", expect.any(AbortSignal));
     expect(screen.queryByTestId(/^search-match-category-/)).toBeNull();
@@ -149,6 +155,17 @@ describe("the live matches under the search box (L5B3)", () => {
     expect(screen.getByTestId("search-match-all")).toHaveTextContent(
       "Search all listings for “xyzq”",
     );
+  });
+
+  it("SMT-5 a press on any row moves no focus, so the box keeps the list until the press lands in every engine (INC-2017) uf:S1.53", async () => {
+    finder.find.mockResolvedValue([{ leafId: "c-0", matches: [] }]);
+    route.call.mockResolvedValue(answered(["Scratch brass lamp"]));
+    render(<SearchMatches typed="lamp" onPick={() => {}} />);
+    await pause();
+    const rows = screen.getAllByRole("link");
+    // a category, an ad and the row for every result
+    expect(rows).toHaveLength(3);
+    for (const row of rows) expect(fireEvent.mouseDown(row), row.textContent ?? "").toBe(false);
   });
 
   it("SMT-4 a pressed row tells the box uf:S1.53", async () => {

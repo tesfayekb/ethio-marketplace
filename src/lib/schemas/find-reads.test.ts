@@ -83,13 +83,15 @@ describe("the find readers' answer shapes (L5A2)", () => {
   });
 
   it("FRS-3 a count is a whole number or null with its ceiling mark; the rates are a day or null and positive numbers", () => {
-    expect(findCountAnswer.parse({ count: 3, capped: false, place: null })).toEqual({
+    expect(findCountAnswer.parse({ count: 3, capped: false, place: "scratch" })).toEqual({
       count: 3,
       capped: false,
+      place: "scratch",
     });
     expect(findCountAnswer.parse({ count: null, capped: false })).toEqual({
       count: null,
       capped: false,
+      place: null,
     });
     for (const answer of [
       { count: 3 },

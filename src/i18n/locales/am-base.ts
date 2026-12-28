@@ -352,6 +352,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "shell.searchPlaceholder": "ማስታወቂያዎችን ይፈልጉ",
   "shell.accountMenu": "የአካውንት ዝርዝር",
   "shell.searchClose": "ፍለጋን ዝጋ",
+  "shell.searchClear": "ፍለጋውን አጥፋ",
   "shell.searchButton": "ፈልግ",
   "search.matches.label": "የፍለጋ ጥቆማዎች",
   "search.matches.categories": "ምድቦች",

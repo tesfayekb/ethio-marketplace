@@ -93,7 +93,7 @@ describe("the find engine's readers (L5A2)", () => {
     vi.useFakeTimers();
     const { useFindCount, FIND_COUNT_WAIT_MS } = await reads();
     expect(FIND_COUNT_WAIT_MS).toBe(300);
-    callRoute.mockResolvedValue(answered({ count: 12, capped: false, place: null }));
+    callRoute.mockResolvedValue(answered({ count: 12, capped: false, place: PLACE }));
     const { result, rerender } = renderHook(
       (props: { asked: boolean; find: FindSpec }) =>
         useFindCount({ ...props, categoryId: CATEGORY, placeId: PLACE }),
@@ -130,11 +130,11 @@ describe("the find engine's readers (L5A2)", () => {
     expect(callRoute.mock.calls[1]?.[0]).toContain("sort=new&f=fuel%3Adiesel");
 
     // The find changes while that count travels: its answer, arriving later, is not shown.
-    callRoute.mockResolvedValueOnce(answered({ count: 7, capped: true, place: null }));
+    callRoute.mockResolvedValueOnce(answered({ count: 7, capped: true, place: PLACE }));
     rerender({ asked: true, find: DIESEL });
     await act(() => vi.advanceTimersByTimeAsync(300));
     expect(result.current.count).toEqual({ state: "ready", count: 7, over: true });
-    await act(async () => late(answered({ count: 999, capped: false, place: null })));
+    await act(async () => late(answered({ count: 999, capped: false, place: PLACE })));
     expect(result.current.count).toEqual({ state: "ready", count: 7, over: true });
 
     // Closed again: nothing more is asked, and the next opening asks at once.
@@ -162,6 +162,15 @@ describe("the find engine's readers (L5A2)", () => {
     });
     callRoute.mockResolvedValueOnce(answered({ count: 0, capped: false, place: null }));
     expect(await readFindCount(null, null, "")).toEqual({ state: "ready", count: 0, over: false });
+  });
+
+  it("FCNT-9 a count made past the place asked for says so: every place, or a wider one (INC-2012)", async () => {
+    const { readFindCount } = await reads();
+    const wider = { state: "ready", count: 1, over: false, wider: true };
+    callRoute.mockResolvedValueOnce(answered({ count: 1, capped: false, place: null }));
+    expect(await readFindCount(null, PLACE, "")).toEqual(wider);
+    callRoute.mockResolvedValueOnce(answered({ count: 1, capped: false, place: CATEGORY }));
+    expect(await readFindCount(null, PLACE, "")).toEqual(wider);
   });
 
   it("FCNT-4 a failed count is a state with the read's own error, and Retry asks again at once", async () => {

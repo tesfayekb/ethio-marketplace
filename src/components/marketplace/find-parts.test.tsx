@@ -297,7 +297,16 @@ describe("FindParts (L5A1; L5A2 ruling 3: the bar's parts beside its two buttons
       other.unmount();
     }
     site.language = "en";
-    render(<Harness count={{ state: "ready", count: 7, over: false }} place={null} />);
+    const none = render(<Harness count={{ state: "ready", count: 7, over: false }} place={null} />);
+    expect(line()).toBe("7 listings");
+    none.unmount();
+    // INC-2012 — counted past the chosen place: the number is not said of it
+    render(
+      <Harness
+        count={{ state: "ready", count: 7, over: false, wider: true }}
+        place="Scratchville"
+      />,
+    );
     expect(line()).toBe("7 listings");
   });
 

@@ -204,10 +204,11 @@ export function isPlain(spec: FindSpec): boolean {
 /**
  * How many ads a find answers, as a bar or a sheet is told it: still counting, failed (with the
  * read's own error), counted — `over` when the list holds more than the count's ceiling — or
- * answered with no number (`none`: the count was too slow to be worth waiting for).
+ * answered with no number (`none`: the count was too slow to be worth waiting for). `wider`: it was
+ * counted past the chosen place, so no line may say its number of that place (INC-2012).
  */
 export type FindCount =
   | { state: "loading" }
   | { state: "failed"; error: unknown }
   | { state: "none" }
-  | { state: "ready"; count: number; over: boolean };
+  | { state: "ready"; count: number; over: boolean; wider?: true };

@@ -189,6 +189,47 @@ describe("the search box shows matches while typing, and has a button (L5B3, DEC
     expect(screen.queryByTestId("matches-stand-in")).toBeNull();
   });
 
+  it("SBOX-7 the box's × stands while it holds words, takes them and the search on the screen away, and keeps the category; with nothing searched it only empties the box uf:S1.54", () => {
+    router.at = { pathname: "/", search: {} };
+    const plain = render(<Harness />);
+    expect(screen.queryByTestId("search-clear")).toBeNull();
+    fireEvent.change(box(), { target: { value: "lamp" } });
+    fireEvent.click(screen.getByRole("button", { name: en["shell.searchClear"] }));
+    expect(box()).toHaveValue("");
+    expect(router.navigate).not.toHaveBeenCalled();
+    plain.unmount();
+    for (const [pathname, to] of [
+      ["/", { to: "/", search: {} }],
+      ["/c/lamps", { to: "/c/$slug", params: { slug: "lamps" }, search: {} }],
+    ] as const) {
+      router.at = { pathname, search: { q: "lamp" } };
+      router.navigate.mockClear();
+      const view = render(<Harness />);
+      expect(box()).toHaveValue("lamp");
+      const clear = screen.getByTestId("search-clear");
+      // the press keeps the focus in the box
+      expect(fireEvent.mouseDown(clear)).toBe(false);
+      fireEvent.click(clear);
+      expect(box()).toHaveValue("");
+      expect(router.navigate).toHaveBeenCalledTimes(1);
+      expect(router.navigate).toHaveBeenCalledWith(to);
+      view.unmount();
+    }
+  });
+
+  it("SBOX-8 on a phone the row has one ×: with words it clears them and stays open, with none it closes the row uf:S1.54", () => {
+    router.at = { pathname: "/", search: { q: "lamp" } };
+    render(<Harness />);
+    fireEvent.click(screen.getByTestId("search-toggle"));
+    const row = within(screen.getByTestId("search-row"));
+    expect(row.queryByRole("button", { name: en["shell.searchClose"] })).toBeNull();
+    fireEvent.click(row.getByRole("button", { name: en["shell.searchClear"] }));
+    expect(router.navigate).toHaveBeenCalledWith({ to: "/", search: {} });
+    expect(screen.getByTestId("search-input")).toHaveValue("");
+    fireEvent.click(row.getByRole("button", { name: en["shell.searchClose"] }));
+    expect(screen.queryByTestId("search-row")).toBeNull();
+  });
+
   it("SBOX-6 on a phone a pick closes the search row with its matches uf:S1.53", async () => {
     render(<Harness />);
     fireEvent.click(screen.getByTestId("search-toggle"));

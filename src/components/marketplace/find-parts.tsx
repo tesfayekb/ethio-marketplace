@@ -79,7 +79,9 @@ export function FindParts({
   // A sheet is drawn from its first opening on, so its closing can play out.
   const [met, setMet] = useState({ filters: sheet === "filters", sort: sheet === "sort" });
   if (sheet !== null && !met[sheet]) setMet({ ...met, [sheet]: true });
-  const named = place !== undefined && place !== null;
+  // INC-2012 — a number counted past the chosen place is not said of it.
+  const named =
+    place !== undefined && place !== null && !(count.state === "ready" && count.wider === true);
   const filters = [
     ...(here === undefined ? [] : [here]),
     ...rows,

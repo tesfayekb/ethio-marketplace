@@ -381,6 +381,7 @@ export const enBase = {
   "shell.searchPlaceholder": "Search listings",
   "shell.accountMenu": "Account menu",
   "shell.searchClose": "Close search",
+  "shell.searchClear": "Clear search",
   "shell.searchButton": "Search",
   "search.matches.label": "Suggestions",
   "search.matches.categories": "Categories",
