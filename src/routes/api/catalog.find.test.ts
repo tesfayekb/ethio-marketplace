@@ -41,9 +41,27 @@ it("CFR-2 lang=engl is 400 (langCodeLoose capped at three is ^[a-z]{2,3}$)", asy
 
 it("CFR-3 a padded upper-case lang is accepted and lower-cased; q is trimmed", async () => {
   expect((await get("?q=%20car%20&lang=%20AM%20")).status).toBe(200);
-  expect(state.search).toHaveBeenCalledWith(expect.any(Request), "car", "am");
+  expect(state.search).toHaveBeenCalledWith(expect.any(Request), "car", "am", {
+    market: undefined,
+    typing: false,
+  });
   await get("?q=car");
-  expect(state.search).toHaveBeenLastCalledWith(expect.any(Request), "car", "en");
+  expect(state.search).toHaveBeenLastCalledWith(expect.any(Request), "car", "en", {
+    market: undefined,
+    typing: false,
+  });
+});
+
+it("CFR-6 the country looked at and the mark of a typed read reach the finder; any other value is refused", async () => {
+  expect((await get("?q=car&market=KE&for=typing")).status).toBe(200);
+  expect(state.search).toHaveBeenCalledWith(expect.any(Request), "car", "en", {
+    market: "KE",
+    typing: true,
+  });
+  for (const bad of ["market=ke", "market=KEN", "for=all"]) {
+    expect((await get(`?q=car&${bad}`)).status, bad).toBe(400);
+  }
+  expect(state.search).toHaveBeenCalledTimes(1);
 });
 
 it("CFR-4 a null search is 429 rateLimited", async () => {

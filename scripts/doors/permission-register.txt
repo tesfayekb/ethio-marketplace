@@ -30,6 +30,7 @@ category_attributes | categories | the legacy links table (emptied by deletes on
 category_country_exclusions | categories |
 category_import_revisions | categories | the category import's undo record
 category_tree_pointers | categories |
+category_words | search | the everyday words of a category, set by admin_category_words_set and admin_category_word_clear with search:manage
 channel_objections | privacy_requests | a person who objects to their ads in our channels, written only by admin_channel_objection_set
 channel_posts | services | one row for each of our channels and each ad: what was posted, marked or deleted, written only by the channel jobs' functions
 contact_reveals | none | a member's own reveals

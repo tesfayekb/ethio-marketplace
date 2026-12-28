@@ -1,8 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+const asked = vi.hoisted(() => vi.fn());
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { rpc: asked },
+}));
+
+import { DIALS } from "@/lib/dials";
 
 import {
   CATALOG_FIND_MAX_BYTES,
   CATALOG_FIND_MAX_ROWS,
+  catalogSearch,
   clientAddress,
   hashAddress,
   withinBudget,
@@ -76,5 +84,30 @@ describe("catalog finder route budgets", () => {
       },
     });
     expect(clientAddress(request)).toBe("e2e:finder-unit");
+  });
+
+  it("counts what is read while a buyer types under a key and a limit of their own (INC-2010)", async () => {
+    asked.mockResolvedValue({ data: { allowed: true, rows: [] }, error: null });
+    const request = new Request("https://ethio.com/api/catalog/find", {
+      headers: { "cf-connecting-ip": "192.0.2.4" },
+    });
+    const address = hashAddress("192.0.2.4");
+    await catalogSearch(request, "car", "en");
+    await catalogSearch(request, "car", "en", { typing: true, market: "KE" });
+    expect(asked.mock.calls.map(([, args]) => args)).toEqual([
+      expect.objectContaining({
+        p_rate_key: address,
+        p_rate_limit: DIALS.catalogFind.limit.fallback,
+      }),
+      expect.objectContaining({
+        p_rate_key: hashAddress("typing:192.0.2.4"),
+        p_rate_limit: DIALS.suggestAddress.limit.fallback,
+        p_market: "KE",
+      }),
+    ]);
+    // INC-2016 — the counter takes a hash and nothing else (consume_catalog_find_rate)
+    for (const [, args] of asked.mock.calls)
+      expect((args as { p_rate_key: string }).p_rate_key).toMatch(/^[a-f0-9]{64}$/);
+    expect(asked.mock.calls[0]?.[1]).not.toHaveProperty("p_market");
   });
 });

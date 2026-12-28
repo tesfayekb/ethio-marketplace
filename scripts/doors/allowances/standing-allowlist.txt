@@ -225,6 +225,7 @@ grant-without-caller admin_message_decision_reverse(uuid,text) | its first calle
 # e2e caller (STEP 6 or the screens' lane).
 grant-without-caller admin_set_ai_provider(text,boolean,integer,integer,integer,integer,integer,integer,integer) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
 reader-names-other admin_search_languages | the languages are the page's rows: each with the count of ads that hold its words, never a language's own settings | 2027-05-31
+reader-names-other admin_category_words | the words are the search's own rows; each names its category by its id, never the category's own data | 2027-05-31
 # cursor-stage3-x3: a country or category the door writes, or the one market a page is read for, never a list filter.
 filter-off-helper admin_desk_answer_place(text,text,integer,text,jsonb,text[]) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 filter-off-helper admin_help_topic_set(text,jsonb,text,integer,text[],boolean) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31

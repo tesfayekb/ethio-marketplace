@@ -143,6 +143,18 @@ describe("the search route (cursor-s5-b contract 4)", () => {
     expect(JSON.stringify(state.lines)).not.toContain("toyota");
   });
 
+  it("SRQ-6 a read while a buyer types is counted by its own dial and never by the search's, and answers an everyday word's kind", async () => {
+    state.data = { ...page, words: [{ typed: "dentist", kind: "category" }] };
+    const typed = await ask({ q: WORDS, for: "typing" });
+    expect([typed.status, state.spent]).toEqual([200, ["suggest:address"]]);
+    expect(await typed.json()).toMatchObject({ words: [{ typed: "dentist", kind: "category" }] });
+    expect(state.calls.map((call) => Object.keys(call.args as object))).toEqual([
+      ["p_q", "p_category_id", "p_location_id", "p_find", "p_after", "p_size"],
+    ]);
+    const other = await ask({ q: WORDS, for: "all" });
+    expect([other.status, state.spent.length]).toEqual([400, 1]);
+  });
+
   it("SRQ-5 the count of a search asks find_count with the words beside the filters", async () => {
     state.data = { count: 3, capped: false, place: null };
     const response = await countGet({

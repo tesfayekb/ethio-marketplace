@@ -16,10 +16,11 @@ import { pageAnswer, pageOf } from "./-page-answer";
 /**
  * Cursor stage 5 (C5B, contract 4) — THE SEARCH.
  *
- *   GET /api/search?q=<words>&category=<uuid>&place=<uuid>&size=<1..50>&after=<cursor>&<the find parameters>
+ *   GET /api/search?q=<words>&category=<uuid>&place=<uuid>&size=<1..50>&after=<cursor>&for=typing&<the find parameters>
  *     → the feed's page with `find`, and { words, corrected, usedQuery, relaxed }
  *
- * `search_page` read by the service client under the address's `searchAddress` dial. Public: no bearer, no
+ * `search_page` read by the service client under the address's `searchAddress` dial; a read with
+ * `for=typing` (the matches under the box) is counted by `suggestAddress` alone (INC-2010). Public: no bearer, no
  * session. The words are never written to a log line: the server log holds the route, the status and the time.
  */
 
@@ -35,13 +36,18 @@ const SearchQuery = z.object({
     .pipe(z.number().int().min(1).max(50))
     .optional(),
   after: cursor(z.record(z.string(), z.unknown())).optional(),
+  for: z.literal("typing").optional(),
   ...FIND_PARAMS,
 });
 
 /** What the search did with the words, beside the page. */
 const Reading = z.object({
+  // `category`: an everyday word of a category, answered by that category's ads (C5W)
   words: z.array(
-    z.object({ typed: z.string(), kind: z.enum(["exact", "fuzzy", "prefix", "none"]) }),
+    z.object({
+      typed: z.string(),
+      kind: z.enum(["exact", "fuzzy", "prefix", "category", "none"]),
+    }),
   ),
   corrected: z.string().nullable(),
   usedQuery: z.string(),
@@ -84,7 +90,10 @@ export const searchGet = defineRoute({
   path: PATH,
   auth: "anon",
   query: SearchQuery,
-  rate: [{ dial: DIALS.searchAddress, key: "address" }],
+  rate: [
+    { dial: DIALS.searchAddress, key: "address", only: (query) => query.for === undefined },
+    { dial: DIALS.suggestAddress, key: "address", only: (query) => query.for === "typing" },
+  ],
   badShape: (issue) =>
     clientError(
       issue.path === "size"

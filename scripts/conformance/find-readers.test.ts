@@ -39,6 +39,7 @@ const WORDS: Rule = {
     "find_filter_set",
     "find_passing",
     "search_ids",
+    "search_count",
     "search_query",
     "search_terms_rebuild",
     "admin_search_languages",

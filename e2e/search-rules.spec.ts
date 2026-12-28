@@ -6,6 +6,7 @@ import { en } from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
 import { pageDoor } from "./helpers/door-callers";
 import { failRead } from "./helpers/failing-read";
+import { destroyCategoryBranch, seedCategoryBranch } from "./helpers/posting";
 import { isCardTwin } from "./helpers/layout";
 import { whilePageLives } from "./helpers/route-guard";
 import { reapRoles } from "./helpers/screening-moves";
@@ -39,9 +40,12 @@ const reads = ["admin_search_rules", "admin_search_languages"] as const;
 
 test.describe("the search's rules (cursor-s5-c)", () => {
   const roles: string[] = [];
+  const branches: string[][] = [];
   let words: string[] = [];
 
   test.afterEach(async () => {
+    // a branch takes its categories' words with it
+    for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
     if (words.length > 0) {
       const gone = await adminClient().from("search_aliases").delete().in("term", words);
       expect(gone.error, "SRU: the names' cleanup").toBeNull();
@@ -162,6 +166,55 @@ test.describe("the search's rules (cursor-s5-c)", () => {
       "search.name.clear",
       "search.name.set",
     ]);
+  });
+
+  test("SRU-3 the categories' everyday words: staff who may only look read them and write none; staff who may change them have a file judged, refused whole for one bad row, written, read back and one word taken away", async ({
+    page,
+  }) => {
+    const { parent, leaf } = await seedCategoryBranch();
+    branches.push([parent.slug, leaf.slug]);
+    const word = `sru${letters()}`;
+    const row = { category_slug: leaf.slug, language: "en", word, fit: "main" };
+    const held = async () => {
+      const { data, error } = await adminClient()
+        .from("category_words")
+        .select("id, word, fit, market, source")
+        .eq("category_id", leaf.id);
+      if (error) throw new Error(error.message);
+      return data;
+    };
+    const set = (rows: unknown[], apply: boolean) =>
+      pageDoor(page, "admin_category_words_set", { p_rows: rows, p_apply: apply });
+    const answered = async (asked: ReturnType<typeof set>) => {
+      const { data, error } = await asked;
+      if (error !== null) throw new Error(`SRU-3: ${error}`);
+      return data;
+    };
+    const nobody = "00000000-0000-4000-8000-000000000000";
+
+    await staff(page, ["view"]);
+    expect((await pageDoor(page, "admin_category_words")).error).toBeNull();
+    expect((await set([row], true)).error).toBe("permissionDenied");
+    expect((await pageDoor(page, "admin_category_word_clear", { p_id: nobody })).error).toBe(
+      "permissionDenied",
+    );
+
+    await staff(page, ["view", "manage"]);
+    expect(await answered(set([row, { ...row, language: "zz" }], true))).toMatchObject({
+      applied: false,
+      refused: [{ row: 2, reason: "unknownLanguage" }],
+    });
+    expect(await answered(set([row], false))).toMatchObject({ add: 1, applied: false });
+    expect(await held()).toEqual([]);
+    expect(await answered(set([row], true))).toMatchObject({ add: 1, applied: true });
+    expect(await answered(set([row], true))).toMatchObject({ add: 0, change: 0, same: 1 });
+    const [kept] = await held();
+    expect(kept).toMatchObject({ word, fit: "main", market: null, source: "curator" });
+    expect(
+      await answered(pageDoor(page, "admin_category_words", { p_word: word.toUpperCase() })),
+    ).toMatchObject({ rows: [{ id: kept?.id, categoryId: leaf.id, word }], next: null });
+    await answered(pageDoor(page, "admin_category_word_clear", { p_id: kept?.id }));
+    expect(await held()).toEqual([]);
   });
 });
 

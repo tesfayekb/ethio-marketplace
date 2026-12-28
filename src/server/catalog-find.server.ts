@@ -12,7 +12,10 @@ export const CATALOG_FIND_TTL_MS = 60_000;
 export const CATALOG_FIND_MAX_ROWS = 8;
 export const CATALOG_FIND_MAX_BYTES = 2_048;
 
-export type CatalogFindRow = Database["public"]["Functions"]["catalog_find"]["Returns"][number];
+/** `live` (DEC-868): an ad stands in the category now. */
+export type CatalogFindRow = Database["public"]["Functions"]["catalog_find"]["Returns"][number] & {
+  live?: boolean;
+};
 
 export interface CatalogFindTiming {
   version: number;
@@ -63,16 +66,23 @@ export async function catalogSearch(
   request: Request,
   query: string,
   lang: string,
+  { market, typing = false }: { market?: string; typing?: boolean } = {},
 ): Promise<CatalogFindAnswer | null> {
   const client = await adminClient();
+  // INC-2010: what is read while a buyer types is counted under a key of its own; the counter takes a hash alone.
+  const address = clientAddress(request);
+  const key = hashAddress(typing ? `typing:${address}` : address);
   const started = performance.now();
   const { data, error } = await client.rpc("catalog_search", {
     q: query,
     lang,
     lim: CATALOG_FIND_MAX_ROWS,
-    p_rate_key: hashAddress(clientAddress(request)),
+    p_rate_key: key,
     // INC-2007: the tests' low limit is the harness's own, never a development server's.
-    p_rate_limit: standInMode("E2E_LOW_DIALS") ? 2 : dialLimit(DIALS.catalogFind),
+    p_rate_limit: standInMode("E2E_LOW_DIALS")
+      ? 2
+      : dialLimit(typing ? DIALS.suggestAddress : DIALS.catalogFind),
+    ...(market === undefined ? {} : { p_market: market }),
   });
   if (error) throw new Error(`catalog search: ${error.message}`);
   const searchMs = performance.now() - started;
