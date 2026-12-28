@@ -11,6 +11,7 @@ import { useCardPhotos } from "@/features/feed/use-card-photos";
 import { useI18n, type MessageKey } from "@/i18n";
 import { FailureNotice } from "@/components/shell/failure-notice";
 
+import { SavedKeep } from "./saved-keep";
 import { savedRemoveKey } from "./saved-remove-refusals";
 
 type SavedPageData = Awaited<ReturnType<typeof mySaved>>;
@@ -24,6 +25,7 @@ const KEY = ["my-saved-listings"] as const;
 const GUIDE: BlockGuideSpec = { prefix: "saved", next: { to: "/" } };
 const GUIDE_PARTS: readonly GuidePart[] = [
   { key: "item" },
+  { key: "note" },
   { key: "remove" },
   { key: "unavailable" },
 ];
@@ -44,6 +46,20 @@ export function SavedPage() {
   const cards = query.data?.pages.flatMap((page) => page.cards) ?? [];
   const availableCards = cards.filter((card) => card.available);
   const coverOf = useCardPhotos(availableCards);
+  const keepNote = (id: string, note: string | null) =>
+    queryClient.setQueryData<InfiniteData<SavedPageData>>(KEY, (current) =>
+      current === undefined
+        ? current
+        : {
+            ...current,
+            pages: current.pages.map((page) => ({
+              ...page,
+              cards: page.cards.map((card) =>
+                card.id === id && card.available ? { ...card, note } : card,
+              ),
+            })),
+          },
+    );
   const remove = async (id: string, publicId: string | null) => {
     if (busy.has(id)) return;
     setBusy((current) => new Set(current).add(id));
@@ -130,6 +146,9 @@ export function SavedPage() {
                 </div>
               )}
             </div>
+            {card.available ? (
+              <SavedKeep card={card} onNote={(note) => keepNote(card.id, note)} />
+            ) : null}
             <Button
               variant="ghost"
               size="sm"

@@ -34,12 +34,21 @@ function shapeMatches(raw: unknown): FinderMatch[] {
   return out;
 }
 
+/** The matches under the search box (L5C): counted apart from every other read, with the words of the
+ *  country looked at, and without a category that holds no ad (DEC-868). */
+export interface TypedLook {
+  market: string | null;
+}
+
 export async function findLeaves(
   term: string,
   lang: string,
   signal: AbortSignal,
+  typed?: TypedLook,
 ): Promise<FinderHit[]> {
   const params = new URLSearchParams({ q: term, lang });
+  if (typed !== undefined) params.set("for", "typing");
+  if (typed !== undefined && typed.market !== null) params.set("market", typed.market);
   const answer = await callRoute(`/api/catalog/find?${params.toString()}`, {
     auth: "none",
     signal,
@@ -49,5 +58,6 @@ export async function findLeaves(
   const rows = Array.isArray(body.results) ? (body.results as Record<string, unknown>[]) : [];
   return rows
     .filter((row) => typeof row["leaf_id"] === "string")
+    .filter((row) => typed === undefined || row["live"] !== false)
     .map((row) => ({ leafId: row["leaf_id"] as string, matches: shapeMatches(row["matches"]) }));
 }

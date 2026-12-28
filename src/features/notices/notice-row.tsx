@@ -24,6 +24,7 @@ function PlaceLink({ place, label }: { place: NoticePlace; label: string }) {
     case "/my-listings/shop":
     case "/account":
     case "/account/saved":
+    case "/account/saved-searches":
       return (
         <Link to={place.to} {...look}>
           {shown}

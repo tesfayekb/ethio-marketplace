@@ -308,9 +308,11 @@ export const enGuide = {
   "account.guide.next": "Change your sign-in and security",
   "saved.guide.what": "The ads you saved, newest first.",
   "saved.guide.part.item": "Tap to open the ad again.",
+  "saved.guide.part.note":
+    "The price of the day you saved it stands under a changed one; your note is for you alone.",
   "saved.guide.part.remove": "Remove takes it off this list; the ad stays live.",
   "saved.guide.part.unavailable": "A greyed ad was sold or taken down.",
-  "saved.guide.how": "Save ads from their own page with the heart.",
+  "saved.guide.how": "Tap the heart on an ad to save it.",
   "saved.guide.next": "Find more ads",
   "savedSearches.guide.what": "The searches you keep, so you need not write them again.",
   "savedSearches.guide.part.row": "Tap one to open its ads. A number says how many are new.",

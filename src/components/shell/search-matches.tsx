@@ -23,9 +23,11 @@ import { cn } from "@/lib/utils";
  * L5B3 (DEC-859) — WHAT THE WORDS IN THE HEADER'S BOX MATCH, WHILE THEY ARE TYPED: the categories the
  * words name and the first ads that hold them, each one press away, and a last row that opens every
  * result (Enter does the same). The categories come at once from the names the page already holds,
- * then from the catalog finder (src/features/categories/find-leaves.ts), the posting form's own. Both
- * reads wait for a pause in the typing and drop an answer to words no longer in the box. A read that
- * fails draws nothing: this panel is a shortcut, and the search itself says what went wrong.
+ * then from the catalog finder (src/features/categories/find-leaves.ts), the posting form's own, which
+ * leaves out a category that holds no ad (DEC-868). Both reads say they are typed ones (`for=typing`,
+ * INC-2010), so they never spend a search of the buyer's; both wait for a pause in the typing and drop
+ * an answer to words no longer in the box. A read that fails draws nothing: this panel is a shortcut,
+ * and the search itself says what went wrong.
  */
 export const MATCH_PAUSE_MS = 250;
 export const MATCH_CATEGORIES = 5;
@@ -50,17 +52,17 @@ function usePaused(words: string): string {
   return paused === words ? paused : "";
 }
 
-function useFinderIds(words: string, lang: string): Held<string[]> {
+function useFinderIds(words: string, lang: string, market: string | null): Held<string[]> {
   const [held, setHeld] = useState<Held<string[]>>(null);
   useEffect(() => {
     if (words.length < FINDER_MIN || words.length > FINDER_MAX) return;
     const controller = new AbortController();
-    findLeaves(words, lang, controller.signal).then(
+    findLeaves(words, lang, controller.signal, { market }).then(
       (hits) => setHeld({ of: words, rows: [...new Set(hits.map((hit) => hit.leafId))] }),
       (error: unknown) => missed(controller.signal, "categories", error),
     );
     return () => controller.abort();
-  }, [words, lang]);
+  }, [words, lang, market]);
   return held !== null && held.of === words ? held : null;
 }
 
@@ -69,7 +71,7 @@ function useFirstAds(words: string, placeId: string | null): Held<FeedListing[]>
   useEffect(() => {
     if ([...words].length < MATCH_ADS_MIN) return;
     const controller = new AbortController();
-    const find = new URLSearchParams({ q: words }).toString();
+    const find = new URLSearchParams({ q: words, for: "typing" }).toString();
     callRoute(feedPath(null, placeId, null, MATCH_ADS, find), {
       auth: "none",
       signal: controller.signal,
@@ -99,11 +101,11 @@ export function SearchMatches({
 }) {
   const { t, tv, entities } = useI18n();
   const { tree } = useCategoryTree();
-  const { locationPath } = useShell();
+  const { locationPath, locationCountry } = useShell();
   const placeId = locationPath[locationPath.length - 1]?.id ?? null;
   const words = cutWords(typed);
   const paused = usePaused(words);
-  const finder = useFinderIds(paused, entities.lang);
+  const finder = useFinderIds(paused, entities.lang, locationCountry);
   const ads = useFirstAds(paused, placeId);
   if (words.length < FINDER_MIN) return null;
 

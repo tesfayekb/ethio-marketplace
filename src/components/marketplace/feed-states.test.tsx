@@ -87,6 +87,7 @@ vi.mock("@/i18n/entity", async (original) => ({
   entityName: () => "Scratch place",
 }));
 vi.mock("@tanstack/react-router", () => ({
+  useNavigate: () => vi.fn(),
   useRouterState: ({ select }: { select?: (s: { matches: unknown[] }) => unknown } = {}) =>
     select ? select({ matches: [] }) : null,
   Await: ({ children }: { children: ReactNode }) => <>{children}</>,

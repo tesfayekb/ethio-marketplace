@@ -63,6 +63,7 @@ S1.54 | SBOX-7,SBOX-8,SRW-8 | The box's × `search-clear` (`shell.searchClear`) 
 S1.55 | SRLN-3,SRW-8 | Clear search `search-clear-all` (`shell.searchClear`) above a search's ads: the same way back
 S1.56 | FWIR-54 | A search with nothing in the chosen place and ads farther out: `find-none` says `search.none.closest`, and the ads follow by place, the last under `search.everywhere`
 S1.57 | HTB-1,HTB-2,HTB-3,HTB-5,HTB-6,HTB-7 | The heart on a card `listing-card-heart` (lane L5C): signed out it goes to sign-in and the ad is saved on return; signed in it fills at once and is taken back by a second press; the card's link never opens; heart-button.tsx
+S1.59 | SSB-1,SSB-3,SSB-4 | Save this search `save-search` on the find bar of a list that asks something, and its dialog: the name (filled), telling of new ads, Save, saved / saved without telling / there already, each refusal beside the box, the link to Saved searches; signed out it signs in and opens on return; save-search-button.tsx, save-search-dialog.tsx
 screen S2 | /l/$slug | Screen 2 — the ad page: `src/routes/l.$slug.tsx` (363 lines)
 S2.1 | AP-11 | Gone page: `adPage.gone.title` "This ad is no longer available" / "ይህ ማስታወቂያ ከእንግዲህ አይገኝም" (en-base:260, am-base:241); link `adPage.gone.home` "Back to Home" / "ወደ መነሻ ተመለስ" (en:263, am:243); l.$slug.tsx:98-106
 S2.2 | AP-26,AP-40,AP-56,AP-9,PP-22 | Photo gallery: main photo, previous/next, thumbnails, viewer (photo-gallery.tsx:142-429)
@@ -392,6 +393,8 @@ S12.5 | - | Remove `account.saved.remove` "Remove" (en-member:78), :129-133
 S12.6 | - | Show more `account.saved.more` (en-member:79), :146-150
 S12.7 | SAVED-1 | Signed out: sign-in return
 S12.8 | - | Amharic; 360 / 768
+S12.9 | SKP-1 | The price of the day the ad was saved `saved-price-then`, only while today's is another; saved-keep.tsx
+S12.10 | SKP-2,SKP-3,SKP-4,SKP-5 | The private note under a saved ad: add, change, empty to take it away, Cancel, each refusal with the words kept; saved-keep.tsx
 screen S31 | /account/saved-searches | Screen 31 — Saved searches (lane L5C): `src/routes/account_.saved-searches.tsx`, `src/features/saved/searches-page.tsx`
 S31.1 | SSQ-1,SSQ-7 | Loading, failed with Retry, and the empty page `saved-searches-empty`
 S31.2 | SSQ-2 | A row `saved-search-<id>`: its name, where it looks, how many are new; pressing it opens the list
