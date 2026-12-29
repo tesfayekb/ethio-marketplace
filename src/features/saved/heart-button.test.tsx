@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { HeartButton } from "./heart-button";
@@ -153,7 +154,7 @@ describe("the heart on a card (lane L5C)", () => {
     await waitFor(() => expect(hearts()[0]?.dataset["state"]).toBe("unsaved"));
   });
 
-  it("HTB-7 a read that fails leaves the hearts empty and logs one line; a press still saves", async () => {
+  it("HTB-7 a read that fails says so on each heart, by the failed mark and in its name, and logs one line; a press still saves and clears it", async () => {
     const said = vi.spyOn(console, "error").mockImplementation(() => {});
     door.rpc.mockResolvedValueOnce({
       data: null,
@@ -164,8 +165,17 @@ describe("the heart on a card (lane L5C)", () => {
       expect(said).toHaveBeenCalledWith("[save-error] saved_state", "TypeError: Failed to fetch"),
     );
     expect(hearts()[0]?.dataset["state"]).toBe("unknown");
+    const mark = await screen.findByTestId("listing-card-heart-failed");
+    expect(await failureReasonOf(mark)).toBe("network");
+    expect(heart()).toHaveAccessibleName(/ad a\. failure\.network/);
     fireEvent.click(heart());
     await waitFor(() => expect(hearts()[0]?.dataset["state"]).toBe("saved"));
+    expect(screen.queryByTestId("listing-card-heart-failed")).toBeNull();
+    // an answer that is no list is a failed read too
+    forgetMarks();
+    door.rpc.mockResolvedValueOnce({ data: { saved: 1 }, error: null });
+    render(page("u1", ["z"]));
+    expect(await screen.findByTestId("listing-card-heart-failed")).toBeInTheDocument();
     said.mockRestore();
   });
 });

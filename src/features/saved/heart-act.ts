@@ -1,3 +1,4 @@
+import { failureKind, KINDS, loadFailureReader } from "@/components/shell/failure-reason";
 import { saveListing, unsaveListing } from "@/features/ad-page/save";
 import { rpc } from "@/lib/supabase-door";
 
@@ -14,6 +15,15 @@ const AT_ONCE = 50;
 /** What the address carries through sign-in: the ad to save on return. */
 export const HEART_HASH = "#save-";
 
+/** INC-1968 — a read that failed is said on each heart it was for; a press still answers. */
+async function unread(viewerId: string, ids: readonly string[], error: unknown): Promise<void> {
+  await loadFailureReader();
+  const { kind, diagnostic } = failureKind(error);
+  for (const id of ids)
+    if (markOf(id).saved === null && !markOf(id).busy)
+      setMark(viewerId, id, { failed: { reason: kind, diagnostic, words: KINDS[kind].words } });
+}
+
 export async function readSaved(viewerId: string, publicIds: readonly string[]): Promise<void> {
   for (let at = 0; at < publicIds.length; at += AT_ONCE) {
     const ids = publicIds.slice(at, at + AT_ONCE);
@@ -23,6 +33,7 @@ export async function readSaved(viewerId: string, publicIds: readonly string[]):
         data !== null && typeof data === "object" && !Array.isArray(data) ? data["saved"] : null;
       if (error !== null || !Array.isArray(saved)) {
         console.error("[save-error] saved_state", error?.message ?? "malformed answer");
+        await unread(viewerId, ids, error ?? new Error("saved_state: malformed answer"));
         continue;
       }
       // a press made meanwhile knows better than this read
@@ -31,6 +42,7 @@ export async function readSaved(viewerId: string, publicIds: readonly string[]):
           setMark(viewerId, id, { saved: saved.includes(id) });
     } catch (error) {
       console.error("[save-error] saved_state", error);
+      await unread(viewerId, ids, error);
     }
   }
 }
@@ -42,7 +54,7 @@ export async function pressHeart(
 ): Promise<void> {
   const before = markOf(publicId);
   if (before.busy) return;
-  setMark(viewerId, publicId, { saved: wish, busy: true, refusal: null });
+  setMark(viewerId, publicId, { saved: wish, busy: true, refusal: null, failed: null });
   const answer = await (wish ? saveListing(publicId) : unsaveListing(publicId));
   if (answer.ok) {
     setMark(viewerId, publicId, { saved: answer.saved, busy: false });
