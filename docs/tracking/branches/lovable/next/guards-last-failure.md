@@ -2,8 +2,8 @@
 
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52478424770
 - Commit: `abb1fb9ca9c58ecc6a79831619e5d3f347314d4c`
-- Attempt: 1
-- Written (UTC): 2026-12-29T08:41:20.037Z
+- Attempt: 2
+- Written (UTC): 2026-12-29T09:13:34.372Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -38,7 +38,7 @@ Wrote docs/tracking/e2e-last-failure.md (20/20 source(s) with usable results, 2 
 Verdict class: TESTS (e2e-verdict-class.txt).
 Flake ledger: appended 1 line(s) to docs/tracking/flake-ledger.md; 0 already there for this run (INC-495).
 Flake ledger: appended 0 line(s) to docs/tracking/flake-ledger.md; 1 already there for this run (INC-495).
-Flake ledger: appended 1 line(s) to docs/tracking/flake-ledger.md; 0 already there for this run (INC-495).
+Flake ledger: appended 0 line(s) to docs/tracking/flake-ledger.md; 1 already there for this run (INC-495).
 publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/lovable/next/lane-weights.json to ci-evidence.
 ##[group]Run echo "lanes=failure"
 [36;1mecho "lanes=failure"[0m
@@ -74,7 +74,7 @@ lanes=failure
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/d17c761f-1446-436b-8590-2ee73a81d13c' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/88db4cfe-fa4c-4391-8ef6-dfc236ae89eb' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
