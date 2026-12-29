@@ -184,12 +184,79 @@ The base's run, from `origin/ci-evidence:docs/tracking/ci-status.md`; its commit
 
 No red of an earlier turn was fixed here. Run 52460205251 (head `01ff7b60b`, the stop's push) failed in one job, `E2E preflight (migration parity, staging)`: class — staging behind, by the three files, the stop's expected red; applied since.
 
-Runs after the final push: see below.
+Runs after the final push, on `0fd7c7d22` (the report commit, whose code tree is that of `47ba550`): no red, no fix push, no re-run. `gh pr checks 286`:
+
+```
+pass     Analyze (actions)
+pass     Analyze (javascript-typescript)
+pass     Analyze (python)
+pass     Browse-path guard (no RBAC seam on the marketplace path, with self-test)
+pass     Build, typecheck, lint
+pass     Changed test files, each alone
+pass     CodeQL
+pass     Component tests
+pass     Dependency vulnerability audit (enforcing on high/critical)
+pass     E2E (Playwright, ethio-staging)
+pass     E2E lanes / Backend images (DEC-309)
+pass     E2E lanes / Lane 1 on temporary Supabase
+pass     E2E lanes / Lane 10 on temporary Supabase
+pass     E2E lanes / Lane 11 on temporary Supabase
+pass     E2E lanes / Lane 12 on temporary Supabase
+pass     E2E lanes / Lane 13 on temporary Supabase
+pass     E2E lanes / Lane 14 on temporary Supabase
+pass     E2E lanes / Lane 15 on temporary Supabase
+pass     E2E lanes / Lane 16 on temporary Supabase
+pass     E2E lanes / Lane 2 on temporary Supabase
+pass     E2E lanes / Lane 3 on temporary Supabase
+pass     E2E lanes / Lane 4 on temporary Supabase
+pass     E2E lanes / Lane 5 on temporary Supabase
+pass     E2E lanes / Lane 6 on temporary Supabase
+pass     E2E lanes / Lane 7 on temporary Supabase
+pass     E2E lanes / Lane 8 on temporary Supabase
+pass     E2E lanes / Lane 9 on temporary Supabase
+pass     E2E lanes / Lane email on temporary Supabase
+pass     E2E lanes / Lane repeat on temporary Supabase
+pass     E2E lanes / Lane smoke on temporary Supabase
+pass     E2E lanes / Lane webkit on temporary Supabase
+pass     E2E lanes / Summarize temporary backend lanes
+pass     E2E preflight (migration parity, staging)
+pass     First-paint bundle budget (gzipped ceiling)
+pass     Gitleaks secrets scan
+pass     Hardcoded string scan (enforcing)
+pass     Import gate guard (with self-test)
+pass     Listing-write seam guard (with self-test)
+skipping Lovable branch guard (DEC-413)
+pass     Lovable branch guard ran (INC-1460)
+pass     Marketplace weight guard (no heavy deps on the first-paint path)
+pass     Migration linter (with self-test)
+skipping Promote to main (fast-forward on green)
+pass     Red law: no third push after two reds (INC-1681)
+pass     Scope (docs-only push, DEC-365)
+pass     Semgrep (enforcing on ERROR)
+pass     Semgrep OSS
+pass     i18n used-on map is fresh (U4i ②)
+```
+
+46 pass, 2 skipping (Lovable branch guard (DEC-413); Promote to main (fast-forward on green)).
+
+`branches/cursor/stage3-x5/ci-status.md`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+- Commit: `0fd7c7d22f67e6c3c16b58dc3c5e2c7072a20fe8` (short `0fd7c7d`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-29T07:42:12Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52471889616
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-6955d94500c8… (0 read)
+```
+
+Run 52471871652 (head `01ff7b60b`, started by `gh pr ready`) was superseded by the push: every job cancelled and no lane run; its one `failure` is the E2E verdict job finding the lanes skipped (class d).
 
 ## 12. Limits
 
 - DWB-4 records its trial draft under its own stamp and then marks it. A server whose minute job runs between the two would send the draft back to waiting. CI's temporary backend holds the scheduled jobs and no lane runs against ethio-staging (ruling 1 §3); it passed here.
 - No screen in this task.
+- One flaky pass in run 52471889616, in the flake ledger: SRCH-7 (`search.spec.ts`, `desktop-1280`, shard 15). The task changes nothing in search; it is the only SRCH-7 line in the ledger.
 - The quality of a real model's answers under version 2 is not proven here: local runs and CI use the stand-ins. The supervisor reads the re-drafted practice set on production, then people judge at the level's page.
 - The live function bodies were not read on the proof stack (Departures 6).
 - The `bun run checks` NOT RUN items of section 5.
