@@ -1,12 +1,11 @@
 # Stage 2, Cursor's task wider-market files: a market's list can be entered — report
 
-Base: dev 7d819786d · Final commit: 7d9c0cc · Brief: docs/governance/briefs/cursor-wider-market-files.md
-Review: READY · 0 BLOCKER · 0 MAJOR · 4 MINOR · on 7d9c0cc · tree 58e8d5ae64a7261ed59b35ac400da3b02bf27b8b
+Base: dev 7d819786d · Final commit: 9fa5323 · Brief: docs/governance/briefs/cursor-wider-market-files.md
+Review: READY · 0 BLOCKER · 0 MAJOR · 3 MINOR · on 9fa5323 · tree ea2cc41d100aa35823303a670a0b91bfe46bae9f
 
 The MINORs: some commits were red on one guard and fixed by a later one (§10); files 6 to 14
 are one commit; the branch of the held answer where another caller holds the lock is not
-proven by a proof or asserted by a test; `bun run checks` last ran whole on dfe9ace, before
-the commits of ruling 2 (§5).
+proven by a proof or asserted by a test.
 
 ## 1. Done / not done, by part and step
 
@@ -19,6 +18,7 @@ the commits of ruling 2 (§5).
 - OWED RUN (`e2e/posting-routes-catalog.spec.ts` whole, both projects, retries 0): done, 32 passed.
 - STEP 7 (gate, check-go, feature documents, self-review, ready, push): done; stop 2.
 - Ruling 2: IMK-7's control and the sentence of `categories.md`: done.
+- Ruling 2, item 6 (a red of the first full browser run): AT-62 brought level: done.
 - Left by the brief: every screen (lane LWM) and the finder and filters by market (Stage 5).
 
 ## 2. Files changed
@@ -41,6 +41,7 @@ docs/governance/reports/cursor-wider-market-files.stop-2.md
 e2e/admin-attributes-editor.spec.ts
 e2e/admin-attributes-import.spec.ts
 e2e/admin-attributes-library.spec.ts
+e2e/admin-attributes-links.spec.ts
 e2e/admin-categories-console.spec.ts
 e2e/admin-categories-lifecycle.spec.ts
 e2e/helpers/categories.ts
@@ -126,6 +127,9 @@ by item. Changes to it since:
   the comment at `src/features/admin-categories/categories-service.ts:15` stands (outside scope).
 - Premise 8 (`toOptionsJson` names no `facts`, `swatch` or `markets`): holds as read, and IMK-7
   asserts it on the request the screen sends.
+- A miss: the brief's list of tests that read what changes, and the census of step 1, did not
+  name `e2e/admin-attributes-links.spec.ts`, where AT-62 asserts the end of a link row. CI
+  found it; no other browser test that ran failed.
 
 ## 5. Tests
 
@@ -134,20 +138,17 @@ by item. Changes to it since:
 - Added, browser: CMS-6, CMS-7, IMK-4 to IMK-7.
 - Re-pointed: TREE-7 (a version per market, as the door answers); the exact headers in
   `csv.test.ts`, `gate.test.ts`, `exports.test.ts`; AT-15, AT-18, AT-44, AT-72, AT-83 (the new
-  trailing cells); CT-5, CT-13, CT-17 (read the category's scope, not the dropped table). None
-  was loosened.
+  trailing cells); CT-5, CT-13, CT-17 (read the category's scope, not the dropped table);
+  AT-62 (the row ends in four empty cells after the order, not two). None was loosened.
 - Red-first: none. IMK-7's red on the base's door cannot be shown (ruling 2, item 1): the old
   door's text was read, not run. Its place is taken by the control on the request.
-- `bun run typecheck`: passes on 7d9c0cc.
-- `bun run checks`, on dfe9ace: `checks (fast): 28 PASS · 0 FAIL · 1014s` and
-  `checks: 40 PASS · 0 FAIL · 30 NOT RUN · 1111s`. Component tests there: 1200 files,
-  8898 passed, 1 skipped. NOT RUN: the Actions API steps (`scope`, `lovable-guard-ran`,
-  `red-law`); the linux-only binaries (actionlint, gitleaks); the installs; the job-times
-  fetch; the staging preflight; the browser merge steps; `promote`; the SARIF upload.
-- After dfe9ace: IMK-6 reads its row and count (30fb032), then ruling 2's commits. On 7d9c0cc:
-  `bunx vitest run scripts --maxWorkers=2` 236 files, 1367 passed, 1 skipped; ESLint and
-  Prettier on the touched files. On 80f53bf, `bunx vitest run src/test` 30 files, 164 passed.
-  Ruling 2, item 6, names the checks before this push; the whole gate was not run again.
+- `bun run typecheck`: passes on 9fa5323.
+- `bun run checks`, whole, on 9fa5323, before the fix push:
+  `checks (fast): 28 PASS · 0 FAIL · 1002s` and `checks: 40 PASS · 0 FAIL · 30 NOT RUN · 1089s`.
+  NOT RUN: the Actions API steps (`scope`, `lovable-guard-ran`, `red-law`); the linux-only
+  binaries (actionlint, gitleaks); the installs; the job-times fetch; the staging preflight;
+  the browser merge steps; `promote`; the SARIF upload.
+- AT-62 by id, local build against ethio-staging, retries 0, both projects: `2 passed (20.8s)`.
 - check-go: `[check-go] at 7d819786deb35c329d6d240c8db707e44c00ea41 (--at 7d819786d): …` then
   `[check-go] no finding`.
 - Browser, local build against ethio-staging on 7d9c0cc, retries 0, both projects:
@@ -226,6 +227,10 @@ db:proof PASS (production-shaped) — applied 808/808, the turn's 15 file(s) app
 
 ## 10. Departures
 
+- AT-62 existed at the base and is edited. Ruling 2, item 6, gives "another test whose failure
+  names a path of this task" to the executor. Its failure body names no file of this lane; I
+  read "a path of this task" to cover the links export the lane widened, which is what the
+  body shows. The edit is the two new empty cells in one pattern, and its message.
 - STOP 1 (migration), ruling 1: its ten departures and two MINORs, accepted (ruling 1, item 3).
 - STOP 2, ruling 2: IMK-7 without its red, with a control in its place (item 1); IMK-6 stays in
   `e2e/admin-categories-console.spec.ts` because the lifecycle spec is at its ceiling (item 2).
@@ -257,8 +262,13 @@ This pull request's runs before this push:
 | --- | --- | --- | --- |
 | [52320389826](https://github.com/tesfayekb/ethio-marketplace/actions/runs/52320389826) | f0d6379 | staging preflight | expected at the migration stop; answered by the apply |
 | [52388204899](https://github.com/tesfayekb/ethio-marketplace/actions/runs/52388204899) | 4e61f3a | staging preflight | `STAGING BEHIND` for file 15, as ruling 1 expected; waited 28 attempts |
+| 52408601902 | 4e61f3a | cancelled | started by `gh pr ready`, replaced by the push; no verdict |
+| [52408610293](https://github.com/tesfayekb/ethio-marketplace/actions/runs/52408610293) | d67c5b5 | smoke lane | infrastructure: `actions/checkout@v5` timed out after 5 minutes; no test ran there |
+| | | lane 11, both projects | AT-62, the pattern `,7,,$` against a row ending `,7,,,,`; fixed in 9fa5323 |
 
-No run was re-run.
+The other jobs of 52408610293 passed (3594 tests passed, 457 skipped, 2 failed), and CMS-6,
+CMS-7 and IMK-4 to IMK-7 had their first CI run there with no failure. No run was re-run.
+This is the one fix push after that red.
 
 ## 12. Limits
 
@@ -286,11 +296,14 @@ No run was re-run.
   attribute undo can answer it (filed for LWM).
 - `src/features/admin/translations/translations-service.ts:565` clears a language's countries on
   a save with none (filed for LWM).
-- `src/server/catalog-find.server.ts:104`: one local browser run logged
-  `[ssr-error] /api/admin/attributes/import catalog_find_refresh: … violates foreign key
-  constraint "catalog_find_marks_category_id_fkey"`. A reading, not proven: the rebuild of the
-  finder read a scratch category that a parallel test removed before the rebuild wrote its mark.
+- `src/server/catalog-find.server.ts:104`: one local browser run, and once CI's shard 2,
+  logged `[ssr-error] … catalog_find_refresh: … violates foreign key constraint
+  "catalog_find_marks_category_id_fkey"`. A reading, not proven: the rebuild of the finder read
+  a scratch category that a parallel test removed before the rebuild wrote its mark.
   `catalog_find_refresh` is not changed by this lane; the import itself succeeded (INC-432).
+- CI's census also lists `screening-start … refused transport` lines off the allowlist; the
+  lane changes no screening file, and the same lines stand in the census of other branches
+  (`cursor/wider-market-core`, `lovable/next`).
 
 Scratch files of this lane are under `/tmp/ethio-scratch/cursor-wider-market-files/`, the
 operator's to remove.
@@ -307,3 +320,4 @@ operator's to remove.
 - slip — a `bun -e` command was refused by the hook and was not retried; a script file did the work.
 - slip — a `git -C .` inside a status command was refused by the hook; the plain `git status` was run.
 - slip — a command linking `.env` into a scratch copy was refused by the hook (rule 50); nothing in it ran and no other route to the file was tried.
+- slip — a command that tested for the E2E values' file was refused by the hook; the check was not needed and was dropped, and nothing was read.
