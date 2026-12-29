@@ -15,6 +15,8 @@ import type { Admin, MayClaim } from "@/server/jobs/job-core";
  * (`desk_write_record`); this file writes no word to anyone. A call that failed is tried again, up
  * to three times; an answer code or the model cannot use is handed to a person. A read or function
  * failure THROWS. The answer is counts only.
+ * Cursor stage 3 x6 (contract 2, INC-1783): when the model names a whole Help answer, the reply is
+ * that answer's own words (CF-DWR-6), and the check is asked only whether they respond.
  */
 const PATH = "/api/public/jobs/screening-run";
 export const WRITE_BATCH = 2;
@@ -64,6 +66,18 @@ function namedBy(numbers: number[], sources: WriterSource[]): WriterSource[] {
   return [...new Set(numbers)].sort((a, b) => a - b).flatMap((number) => sources[number - 1] ?? []);
 }
 
+/** The first whole Help answer in the model's own order; null when it names none. */
+function firstWhole(
+  numbers: number[],
+  sources: WriterSource[],
+): (WriterSource & { ownWords: string }) | null {
+  for (const number of numbers) {
+    const source = sources[number - 1];
+    if (source?.ownWords !== undefined) return { ...source, ownWords: source.ownWords };
+  }
+  return null;
+}
+
 function kindsAndKeys(named: WriterSource[]): { kind: string; key: string }[] {
   const seen = new Map(named.map(({ kind, key }) => [`${kind}:${key}`, { kind, key }]));
   return [...seen.values()];
@@ -82,11 +96,32 @@ async function write(admin: Admin, row: Draft, run: { cutSaid: boolean }): Promi
   const options = { actorId: null, path: PATH, country: row.country };
   const written = await aiCall(
     "desk_write",
-    { subject, letter, language: row.language, sources: sources.map((source) => source.text) },
+    {
+      subject,
+      letter,
+      language: row.language,
+      sources: sources.map((source) => source.text),
+      whole: sources.flatMap((source, index) =>
+        source.ownWords === undefined ? [] : [String(index + 1)],
+      ),
+    },
     options,
   );
   if (!written.ok) return unanswered(written.reason);
   if (written.value.can !== "yes") return { outcome: "handed", why: "cannot" };
+  const whole = firstWhole(written.value.sources, sources);
+  if (whole !== null) {
+    const { ownWords } = whole;
+    const asked = await aiCall(
+      "desk_write_check",
+      { letter, answer: ownWords, sources: [ownWords] },
+      options,
+    );
+    if (!asked.ok) return unanswered(asked.reason);
+    // staff approved these words: whether they are supported or harmful is not asked
+    if (asked.value.responds !== "yes") return { outcome: "handed", why: "unsupported" };
+    return { outcome: "ready", text: ownWords, sources: kindsAndKeys([whole]) };
+  }
   // a control character other than a line break is never kept
   const answer = written.value.answer.replace(/[^\P{Cc}\n]/gu, " ").trim();
   const named = namedBy(written.value.sources, sources);

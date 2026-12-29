@@ -90,18 +90,33 @@ phone number or address of an ad, an admin or staff page's Guide, a request's in
 letters of other requests. Every link in the words is replaced by `[link]`. An account that is paused, suspended
 or closed gets no facts and its request goes to a person.
 
-**What the writer is asked** (version 2 of both tasks, cursor-stage3-x5): to answer the very
-question of the letter, about the same thing, the same act and the same side (buying or selling; the
-person's own ad or account, or another person's); to begin with yes or no, in the letter's language,
-when the letter asks whether something is possible or allowed, and only when the sources say which;
-and, when a source is that question with its answer, to use its own sentences and add nothing.
+**What the writer is asked** (version 3 of both tasks, cursor-stage3-x6): to decide first what the
+letter asks, the thing, the act and the side (buying or renting; selling or letting; the person's own
+ad or account, or another person's). When one Help answer in the letter's language answers it, the
+model only names that source and writes nothing. Only when none does, it writes an answer from the
+other sources in the letter's language, and begins with yes or no only when the letter asks whether
+something is so, possible or allowed and the sources say which.
 
-**What an answer must pass** before it is kept: it names the sources it used; every number, e-mail
+**A named Help answer is sent as it stands** (cursor-stage3-x6, CF-DWR-6). An approved answer in the
+letter's own language is shown to the model as `Help question:` and `Help answer:`, and carries its
+own words beside that text. When the model names one, the reply is its question, a line break and its
+answer, exactly as stored and with no `[link]` mark, or the answer alone when both together pass the
+2,000 characters a draft keeps. The first such source in the model's order is taken and recorded
+alone; whatever the model wrote beside it is dropped. The check reads the letter and those words and
+is asked only whether they respond; a no hands over as `unsupported`. Whether they are supported or
+harmful is not asked of words staff approved. A base-language answer offered because the letter's
+language has none of its own stays material the model writes from.
+
+**What an answer the model wrote must pass** before it is kept: it names the sources it used; every number, e-mail
 address and phone number in it stands in those sources; it holds no link and no masked mark; and a
 second call (`desk_write_check`) answers three things: it is supported by the named sources, it
 responds to the question asked, and it is not harmful. Otherwise the request goes to a person with
 the reason (`cannot`, `unsupported` for a no to either of the first two, `harm`, `unusable`,
 `language`). A failed call is tried up to three times, then left.
+
+**The models.** `desk_write` keeps the text model (`GEMINI_TEXT_MODEL`). Since version 3
+`desk_write_check` runs on the reviewer's model (`REVIEWER_MODEL` in `src/server/ai/tasks.ts`,
+`GEMINI_REVIEW_MODEL`), and reads a reply of up to 2,000 characters.
 
 **A change of either task** (its version or its model) starts a new count for the bar. The next claim
 also sends back to `waiting` every practice question nobody marked that is ready, handed over or left

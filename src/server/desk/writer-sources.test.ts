@@ -96,7 +96,18 @@ describe("DWR — the desk writer's sources", () => {
         text: "Your ad: Blue chair\nState: Not approved\nReason: This ad does not meet our posting rules.",
       },
     ]);
-    expect(of(sources, "answer")[0]?.text).toBe("Question renew\nOpen your ad and renew it.");
+    expect(of(sources, "answer")).toEqual([
+      {
+        kind: "answer",
+        key: "renew",
+        text: "Help question: Question renew\nHelp answer: Open your ad and renew it.",
+        ownWords: "Question renew\nOpen your ad and renew it.",
+      },
+    ]);
+    // no other kind carries words of its own
+    expect(sources.filter((source) => source.ownWords !== undefined)).toEqual(
+      of(sources, "answer"),
+    );
     expect(of(sources, "legal").map((source) => source.text)).toEqual([
       "General terms.",
       "Market terms.",
@@ -172,9 +183,15 @@ describe("DWR — the desk writer's sources", () => {
       legal_version_texts: [{ version_id: "privacy-all-v1", language: LANGUAGE, body: "Own." }],
     };
     const sources = await writerSources(desk(tables).admin, { ...ask, language: LANGUAGE });
-    expect(of(sources, "answer").map((source) => source.text)).toEqual([
-      "Question both\nOwn.",
-      "Question only\nOnly base.",
+    // the letter's own answer is whole; the base one offered in want of it is material alone
+    expect(of(sources, "answer")).toEqual([
+      {
+        kind: "answer",
+        key: "both",
+        text: "Help question: Question both\nHelp answer: Own.",
+        ownWords: "Question both\nOwn.",
+      },
+      { kind: "answer", key: "only", text: "Question only\nOnly base." },
     ]);
     expect(of(sources, "legal").map((source) => source.text)).toEqual(["Base terms.", "Own."]);
     // the Guide of a language with no catalogue is the base text

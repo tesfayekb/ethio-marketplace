@@ -10,6 +10,7 @@ import { FALLBACK_LANGUAGE } from "@/lib/locale";
 import { ownValue } from "@/lib/own-key";
 import { readAllPages } from "@/lib/read-all-pages";
 import { markLinks, placed } from "@/server/desk/assistant";
+import { WRITE_RECORD_MAX } from "@/server/desk/desk-tasks";
 import type { Admin } from "@/server/jobs/job-core";
 import { log } from "@/server/log";
 import { cleanForJudge, forJudge, MARKS } from "@/server/screening/clean";
@@ -22,13 +23,21 @@ import { cleanForJudge, forJudge, MARKS } from "@/server/screening/clean";
  * another person. Every link is its mark. An item holds at most SOURCE_ITEM_MAX characters; the list
  * ends at SOURCES_MAX items or SOURCES_CHARS_MAX characters, whole items only, so the later kinds
  * are left out first. A read failure THROWS.
+ * Cursor stage 3 x6 (contract 1): an approved answer in the letter's own language also carries its
+ * own words as stored, which no model writes and which are the reply when the model names it.
  */
 export const SOURCE_ITEM_MAX = 2000;
 export const SOURCES_MAX = 300;
 export const SOURCES_CHARS_MAX = 60_000;
 
 export type SourceKind = "fact" | "note" | "answer" | "guide" | "legal";
-export type WriterSource = { kind: SourceKind; key: string; text: string };
+export type WriterSource = {
+  kind: SourceKind;
+  key: string;
+  text: string;
+  /** Present on a whole Help answer alone: the words sent as they stand. */
+  ownWords?: string;
+};
 
 /** The pages a visitor or a member can open: the first segment of a Guide key. */
 export const GUIDE_PAGES_ALLOWED: readonly string[] = [
@@ -155,6 +164,19 @@ async function noteSources(admin: Admin, country: string | null): Promise<Writer
 
 const Answer = z.object({ key: z.string(), question: z.string(), answer: z.string() });
 
+/**
+ * A whole Help answer: its question and answer exactly as stored, with no link mark (staff approved
+ * these words), or the answer alone when both pass what the record keeps. Each piece carries them.
+ */
+function wholeAnswer({ key, question, answer }: z.infer<typeof Answer>): WriterSource[] {
+  const both = `${question}\n${answer}`;
+  // counted in characters, as the database counts them
+  const ownWords = [...both].length > WRITE_RECORD_MAX ? answer : both;
+  return sources("answer", key, `Help question: ${question}\nHelp answer: ${answer}`).map(
+    (source) => ({ ...source, ownWords }),
+  );
+}
+
 /** The approved answers that are on, in one language. */
 async function answersIn(admin: Admin, language: string) {
   const rows = await readAllPages(
@@ -183,13 +205,21 @@ async function answerSources(
 ): Promise<WriterSource[]> {
   const keys = await placed(admin, country, answerRead);
   if (keys.size === 0) return [];
-  const own = language === FALLBACK_LANGUAGE ? [] : await answersIn(admin, language);
+  const own = await answersIn(admin, language);
   const said = new Set(own.map((row) => row.key));
-  const base = (await answersIn(admin, FALLBACK_LANGUAGE)).filter((row) => !said.has(row.key));
+  // a base answer offered for want of the letter's own is material the model writes from
+  const base =
+    language === FALLBACK_LANGUAGE
+      ? []
+      : (await answersIn(admin, FALLBACK_LANGUAGE)).filter((row) => !said.has(row.key));
   return [...own, ...base]
     .filter((row) => keys.has(row.key))
     .sort((a, b) => (a.key < b.key ? -1 : 1))
-    .flatMap((row) => sources("answer", row.key, `${row.question}\n${row.answer}`));
+    .flatMap((row) =>
+      said.has(row.key)
+        ? wholeAnswer(row)
+        : sources("answer", row.key, `${row.question}\n${row.answer}`),
+    );
 }
 
 /**

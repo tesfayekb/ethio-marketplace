@@ -47,7 +47,7 @@ import {
   INSTRUCTION_DESK_SORT,
   INSTRUCTION_DESK_WRITE,
   INSTRUCTION_DESK_WRITE_CHECK,
-  WRITE_ANSWER_MAX,
+  WRITE_RECORD_MAX,
 } from "@/server/desk/desk-tasks";
 import {
   INSTRUCTION_MINOR_APPEAL,
@@ -376,6 +376,7 @@ const translationCodesOutput = translationReviewOutput;
  * test's comparison of the round trip) and the reviewer's (`translation_review`, and the test's
  * back-translation and comparison with a person's text). The test measures these two models and no
  * third; the registry's load refuses a test task that names another (`translationTestRidesThePair`).
+ * The desk writer's check (`desk_write_check`) uses the reviewer's model too (cursor-stage3-x6).
  */
 const TRANSLATOR_MODEL = {
   // The page's most capable stable text model on the build day (5 Dec 2026); never a preview id.
@@ -1210,7 +1211,7 @@ export const AI_TASKS = [
    */
   defineTask({
     id: "desk_write",
-    version: 2,
+    version: 3,
     feature: "desk_assistant",
     judgesPerson: false,
     provider: "gemini-text",
@@ -1238,17 +1239,17 @@ export const AI_TASKS = [
   }),
   defineTask({
     id: "desk_write_check",
-    version: 2,
+    version: 3,
     feature: "desk_assistant",
     judgesPerson: false,
     provider: "gemini-text",
-    model: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.5-flash-lite" },
+    model: REVIEWER_MODEL,
     timeoutMs: 20_000,
     temperature: 0,
     instruction: INSTRUCTION_DESK_WRITE_CHECK,
     fields: [
       { key: "letter", label: "Letter", kind: "lines", max: 4000 },
-      { key: "answer", label: "Answer", kind: "lines", max: WRITE_ANSWER_MAX },
+      { key: "answer", label: "Answer", kind: "lines", max: WRITE_RECORD_MAX },
       { key: "sources", label: "Sources", kind: "numbered", max: 2000, maxItems: 300 },
     ],
     output: deskWriteCheckOutput,

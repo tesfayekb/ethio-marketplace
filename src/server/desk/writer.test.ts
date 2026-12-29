@@ -1,8 +1,10 @@
 import { randomBytes, randomUUID } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { untrustedText } from "@/lib/untrusted-text";
-import { taskDeadlineMs } from "@/server/ai/gateway";
+import { OUR_HOSTS } from "@/lib/links";
+import { FALLBACK_LANGUAGE } from "@/lib/locale";
+import { untrustedLine, untrustedText } from "@/lib/untrusted-text";
+import { taskDeadlineMs, taskStamp } from "@/server/ai/gateway";
 import { fakeDesk, type FakeRow } from "@/server/desk/writer-fixture";
 import type { MayClaim } from "@/server/jobs/job-core";
 
@@ -83,6 +85,46 @@ async function run(first: string, second?: string, row: FakeRow = draft()) {
   await deskWriteWork(fake.admin);
   return fake.sent("desk_write_record")[0];
 }
+
+const help = (key: string, question: string, answer: string, language = FALLBACK_LANGUAGE) => ({
+  key,
+  language,
+  question,
+  answer,
+  is_on: true,
+});
+const RENEW = help("e2e_renew", "How do I renew my ad?", "Open your ad and press Renew.");
+const RENEW_WORDS = `${RENEW.question}\n${RENEW.answer}`;
+const SELL = help("e2e_sell", "Can I sell a car?", "Yes. Choose Vehicles.");
+const SELL_WORDS = `${SELL.question}\n${SELL.answer}`;
+
+/** One draft over these Help answers, after the note when `noted`; what was recorded. */
+async function runHelp(
+  answers: ReturnType<typeof help>[],
+  first: string,
+  second?: string,
+  { noted = false, row = draft() }: { noted?: boolean; row?: FakeRow } = {},
+) {
+  state.requests = [];
+  state.answers = second === undefined ? [first] : [first, second];
+  const fake = fakeDesk(
+    {
+      desk_notes: noted ? [{ key: "stays", body: NOTE, country_codes: [], is_on: true }] : [],
+      desk_answers: answers,
+      desk_answer_places: [...new Set(answers.map(({ key }) => key))].map((key) => ({
+        key,
+        topic: "t",
+        markets: [],
+      })),
+    },
+    { desk_write_claim: () => [row], desk_write_record: () => "ready" },
+  );
+  await deskWriteWork(fake.admin);
+  return fake.sent("desk_write_record")[0];
+}
+
+/** A rendered text as it stands inside the provider request's body. */
+const inBody = (text: string) => JSON.stringify(text).slice(1, -1);
 
 describe("DWR — the desk writer", () => {
   it("DWR-7 an answer with a number no named source holds goes to a person, and is never checked", async () => {
@@ -245,5 +287,142 @@ describe("DWR — the desk writer", () => {
       p_outcome: "handed",
       p_why: "language",
     });
+  });
+
+  it("DWR-20 a named Help answer is recorded in its own words under its question, whatever the model wrote, with that source alone; a source number that does not exist is still refused", async () => {
+    for (const said of [
+      "Yes. Open your ad.",
+      "",
+      "It takes 45 days, see https://elsewhere.test.",
+    ]) {
+      const kept = await runHelp([RENEW, SELL], written(said), checked());
+      expect(kept).toMatchObject({
+        p_outcome: "ready",
+        p_text: RENEW_WORDS,
+        p_sources: [{ kind: "answer", key: RENEW.key }],
+      });
+      expect(state.requests).toHaveLength(2);
+      expect(state.requests[0]).toContain(`Help question: ${RENEW.question}`);
+      // the check reads the letter and those words, as the answer and as its one source
+      const letter = untrustedText("Letter", "How long does my ad stay?", 4000, { lines: true });
+      const answer = untrustedText("Answer", RENEW_WORDS, 2000, { lines: true });
+      const only = `1. ${untrustedLine(RENEW_WORDS, 2000, { lines: true })}`;
+      for (const part of [letter, answer, only]) expect(state.requests[1]).toContain(inBody(part));
+      expect(state.requests[1]).not.toContain("2. ");
+      expect(state.requests[1]).not.toContain(SELL.question);
+    }
+    const refused = await runHelp([RENEW], written("", [1, 999]), checked());
+    expect(refused).toMatchObject({ p_outcome: "handed", p_why: "unusable" });
+    expect(refused).not.toHaveProperty("p_text");
+    expect(state.requests).toHaveLength(1);
+    // with no whole Help answer named, an empty answer is refused as before
+    const empty = await runHelp([RENEW], written("", [1]), checked(), { noted: true });
+    expect(empty).toMatchObject({ p_outcome: "handed", p_why: "unusable" });
+    expect(state.requests).toHaveLength(1);
+  });
+
+  it("DWR-21 a Help answer that holds the site's own name is recorded with it", async () => {
+    const site = OUR_HOSTS[0];
+    const named = help("e2e_site", `Does ${site} take payments?`, `No. ${site} takes no payment.`);
+    const kept = await runHelp([named], written(""), checked());
+    // the premise: the writer is shown the name as a link's mark
+    expect(state.requests[0]).toContain("Does [link] take payments?");
+    expect(kept).toMatchObject({
+      p_outcome: "ready",
+      p_text: `${named.question}\n${named.answer}`,
+    });
+  });
+
+  it("DWR-22 the first whole Help answer in the model's own order is taken, of several or beside a source of another kind", async () => {
+    // 1 is the note, 2 is RENEW, 3 is SELL
+    for (const [order, text, key] of [
+      [[3, 2], SELL_WORDS, SELL.key],
+      [[2, 3], RENEW_WORDS, RENEW.key],
+      [[1, 3], SELL_WORDS, SELL.key],
+      [[1, 3, 2], SELL_WORDS, SELL.key],
+    ] as const) {
+      const kept = await runHelp(
+        [RENEW, SELL],
+        written("Your ad stays 30 days.", [...order]),
+        checked(),
+        { noted: true },
+      );
+      expect(kept).toMatchObject({ p_outcome: "ready", p_text: text });
+      expect(kept?.["p_sources"]).toEqual([{ kind: "answer", key }]);
+    }
+  });
+
+  it("DWR-23 the check's no to responds hands a whole Help answer over, and its other two words do not; the check runs on the reviewer's model", async () => {
+    const no = await runHelp([RENEW], written(""), checked("yes", "no", "no"));
+    expect(no).toMatchObject({ p_outcome: "handed", p_why: "unsupported" });
+    expect(no).not.toHaveProperty("p_text");
+    for (const other of [checked("no"), checked("yes", "yes"), checked("no", "yes")])
+      expect(await runHelp([RENEW], written(""), other)).toMatchObject({
+        p_outcome: "ready",
+        p_text: RENEW_WORDS,
+      });
+    const odd = await runHelp([RENEW], written(""), checked("yes", "no", "yes?"));
+    expect(odd).toMatchObject({ p_outcome: "handed", p_why: "unusable" });
+    expect(taskStamp("desk_write_check")).toEqual({
+      task: "desk_write_check",
+      version: 3,
+      model: taskStamp("translation_review").model,
+    });
+    expect(taskStamp("desk_write")).toEqual({
+      task: "desk_write",
+      version: 3,
+      model: taskStamp("desk_answer").model,
+    });
+  });
+
+  it("DWR-24 a base-language answer offered for a letter of another language is written by the model and judged on all three words", async () => {
+    const row = draft({ language: "zz" });
+    const answer = "Press Renew on your ad.";
+    const kept = await runHelp([RENEW], written(answer), checked(), { row });
+    expect(state.requests[0]).toContain(inBody(untrustedLine(RENEW_WORDS, 2000, { lines: true })));
+    expect(kept).toMatchObject({
+      p_outcome: "ready",
+      p_text: answer,
+      p_sources: [{ kind: "answer", key: RENEW.key }],
+    });
+    for (const [second, why] of [
+      [checked("no"), "unsupported"],
+      [checked("yes", "yes"), "harm"],
+      [checked("yes", "no", "no"), "unsupported"],
+    ] as const)
+      expect(await runHelp([RENEW], written(answer), second, { row })).toMatchObject({
+        p_outcome: "handed",
+        p_why: why,
+      });
+    const empty = await runHelp([RENEW], written(""), checked(), { row });
+    expect(empty).toMatchObject({ p_outcome: "handed", p_why: "unusable" });
+  });
+
+  it("DWR-25 a question and answer past the 2000 characters the record keeps are sent as the answer alone, from either piece; at 2000 both are sent", async () => {
+    const question = "How?";
+    const fits = "a".repeat(2000 - question.length - 1);
+    const whole = `${question}\n${fits}`;
+    expect(await runHelp([help("e2e_long", question, fits)], written(""), checked())).toMatchObject(
+      { p_outcome: "ready", p_text: whole },
+    );
+    expect(state.requests[1]).toContain(
+      inBody(untrustedText("Answer", whole, 2000, { lines: true })),
+    );
+    const long = "b".repeat(2000);
+    for (const piece of [1, 2]) {
+      const kept = await runHelp(
+        [help("e2e_long", question, long)],
+        written("", [piece]),
+        checked(),
+      );
+      expect(kept).toMatchObject({
+        p_outcome: "ready",
+        p_text: long,
+        p_sources: [{ kind: "answer", key: "e2e_long" }],
+      });
+      expect(state.requests[1]).toContain(
+        inBody(untrustedText("Answer", long, 2000, { lines: true })),
+      );
+    }
   });
 });

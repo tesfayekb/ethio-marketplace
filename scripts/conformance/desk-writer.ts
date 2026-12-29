@@ -21,6 +21,8 @@ import { lastDeclarations, sqlCodeOf } from "./migration-reader";
  * CF-DWR-4: the sources of the writer's calls are built by `writerSources` alone.
  * CF-DWR-5 (cursor-stage3-x5): the check's answer has its three keys and the writer hands over on
  * each `no`.
+ * CF-DWR-6 (cursor-stage3-x6): the text recorded for a named whole Help answer is that source's
+ * own words, never the model's.
  */
 
 /** The pages no list may allow, whatever else changes. */
@@ -194,6 +196,77 @@ export function checkFindings(keys: readonly string[], writer: string): string[]
   for (const [key, passes] of Object.entries(CHECK_PASSES))
     if (!handed.has(`checked.value.${key} !== "${passes}"`))
       found.push(`${key}: the writer does not hand over`);
+  return found;
+}
+
+/** Each `text` of an end `{ outcome: "ready", text }` under `node`. */
+function readyTexts(node: ts.Node): string[] {
+  const texts: string[] = [];
+  const walk = (at: ts.Node) => {
+    if (ts.isObjectLiteralExpression(at)) {
+      const value = (name: string) => {
+        const property = at.properties.find((one) => one.name?.getText() === name);
+        if (property === undefined) return null;
+        return ts.isPropertyAssignment(property) ? property.initializer.getText() : name;
+      };
+      if (value("outcome") === '"ready"') texts.push(value("text") ?? "");
+    }
+    ts.forEachChild(at, walk);
+  };
+  walk(node);
+  return texts;
+}
+
+/**
+ * The writer's branch for a whole Help answer (`if (whole !== null)`, `whole` found by
+ * `firstWhole`): it takes `ownWords` from that source, records them and no other text, and always
+ * ends; no text is recorded before it. `writer` is the writer's file.
+ */
+export function wholeFindings(writer: string): string[] {
+  const found: string[] = [];
+  let branches = 0;
+  let chosen = false;
+  visitTs(
+    WRITER_FILE,
+    (node) => {
+      if (
+        ts.isVariableDeclaration(node) &&
+        node.name.getText() === "whole" &&
+        node.initializer !== undefined &&
+        ts.isCallExpression(node.initializer) &&
+        node.initializer.expression.getText() === "firstWhole"
+      )
+        chosen = true;
+      if (!ts.isIfStatement(node) || node.expression.getText() !== "whole !== null") return;
+      branches += 1;
+      const body = node.thenStatement;
+      const steps = ts.isBlock(body) ? [...body.statements] : [];
+      const taken = steps.filter(
+        (step) =>
+          ts.isVariableStatement(step) &&
+          (step.declarationList.flags & ts.NodeFlags.Const) !== 0 &&
+          step.declarationList.declarations.some(
+            (one) =>
+              one.name.getText() === "{ ownWords }" && one.initializer?.getText() === "whole",
+          ),
+      );
+      if (taken.length !== 1) found.push("ownWords: not taken from the whole answer");
+      const texts = readyTexts(body);
+      if (texts.length === 0) found.push("text: nothing recorded for the whole answer");
+      for (const text of texts)
+        if (text !== "ownWords") found.push(`text: ${text} is recorded for the whole answer`);
+      const last = steps.at(-1);
+      if (last === undefined || !ts.isReturnStatement(last))
+        found.push("branch: falls through to the model's answer");
+      if (ts.isBlock(node.parent))
+        for (const before of node.parent.statements)
+          if (before.pos < node.pos && readyTexts(before).length > 0)
+            found.push("branch: an end is recorded before it");
+    },
+    writer,
+  );
+  if (branches !== 1) found.push(`branch: ${branches} for the whole answer`);
+  if (!chosen) found.push("whole: not chosen by firstWhole");
   return found;
 }
 

@@ -14,6 +14,7 @@ import {
   memberReaders,
   sourceFiles,
   sourceFindings,
+  wholeFindings,
   WRITER_FILE,
 } from "./desk-writer";
 import { TREE_SCAN_MS } from "./kit";
@@ -107,5 +108,32 @@ describe("CF-DWR — the desk writer's guards", () => {
       "responds: the writer does not hand over",
     ]);
     expect(checkFindings(["supported", "harm"], writer)).toEqual(["responds: not answered"]);
+  });
+
+  it("CF-DWR-6 the text recorded for a named whole Help answer is that source's own words; a planted writer that records the model's answer in that branch is found", () => {
+    const writer = readFileSync(join(root, WRITER_FILE), "utf8");
+    expect(wholeFindings(writer)).toEqual([]);
+    const plant = (from: string, to: string) => {
+      expect(writer).toContain(from);
+      return wholeFindings(writer.replace(from, to));
+    };
+    expect(plant("text: ownWords", "text: written.value.answer")).toEqual([
+      "text: written.value.answer is recorded for the whole answer",
+    ]);
+    expect(plant("const { ownWords } = whole;", "const ownWords = written.value.answer;")).toEqual([
+      "ownWords: not taken from the whole answer",
+    ]);
+    expect(plant("if (whole !== null)", "if (false)")).toEqual(["branch: 0 for the whole answer"]);
+    expect(plant("firstWhole(written", "other(written")).toEqual([
+      "whole: not chosen by firstWhole",
+    ]);
+    const end = 'return { outcome: "ready", text: ownWords, sources: kindsAndKeys([whole]) };';
+    expect(plant(end, "")).toEqual([
+      "text: nothing recorded for the whole answer",
+      "branch: falls through to the model's answer",
+    ]);
+    expect(plant("if (whole !== null)", `${end}\nif (whole !== null)`)).toEqual([
+      "branch: an end is recorded before it",
+    ]);
   });
 });
