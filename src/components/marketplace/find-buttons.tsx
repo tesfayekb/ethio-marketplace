@@ -8,6 +8,10 @@ import { cn } from "@/lib/utils";
 
 import { FIND_ROW_HEIGHT } from "./feed-fallback";
 
+/** L5M — on a phone a button's word stands under its icon, as the row's other tools' do (find-tool.tsx). */
+const UNDER =
+  "max-md:min-w-11 max-md:flex-col max-md:gap-0.5 max-md:px-1.5 max-md:text-[0.6875rem] max-md:leading-none";
+
 const SORT_NAME = {
   best: "find.sort.best",
   new: "find.sort.new",
@@ -45,7 +49,7 @@ export function FindButtons({
   onToolsSlot?: (slot: HTMLElement | null) => void;
   /** L5K — a control of the caller's own after the two (Compare). */
   more?: ReactNode;
-  /** L5K — a search's row holds more: on a phone the order's words leave its button to the icon. */
+  /** L5K — a search's row holds more: on a phone its order button says Sort alone, and the order to a screen reader. */
   short?: boolean;
 }) {
   const { t, tv } = useI18n();
@@ -57,13 +61,13 @@ export function FindButtons({
         variant="outline"
         data-testid={`${testid}-filters`}
         aria-haspopup="dialog"
-        className={cn("relative max-md:w-11 max-md:px-0", FIND_ROW_HEIGHT)}
+        className={cn("relative", UNDER, FIND_ROW_HEIGHT)}
         onPointerEnter={onApproach}
         onFocus={onApproach}
         onClick={() => onOpen("filters")}
       >
         <ListFilter aria-hidden="true" />
-        <span className="max-md:sr-only">{label}</span>
+        <span>{label}</span>
         {badge > 0 ? (
           <span
             data-testid={`${testid}-filters-count`}
@@ -78,7 +82,7 @@ export function FindButtons({
         variant="outline"
         data-testid={`${testid}-sort`}
         aria-haspopup="dialog"
-        className={cn("min-w-0", short && "max-md:w-11 max-md:px-0", FIND_ROW_HEIGHT)}
+        className={cn("min-w-0", short && UNDER, FIND_ROW_HEIGHT)}
         onPointerEnter={onApproach}
         onFocus={onApproach}
         onClick={() => onOpen("sort")}
@@ -87,6 +91,11 @@ export function FindButtons({
         <span className={cn("min-w-0 truncate", short && "max-md:sr-only")}>
           {tv("find.sort.button", { order: t(SORT_NAME[sort]) })}
         </span>
+        {short ? (
+          <span aria-hidden="true" className="md:hidden">
+            {t("find.sort.short")}
+          </span>
+        ) : null}
       </Button>
       {more}
       {onToolsSlot === undefined ? null : <div ref={onToolsSlot} className="contents" />}

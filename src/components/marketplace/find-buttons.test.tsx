@@ -94,13 +94,25 @@ describe("the find bar's two buttons (L5A2, ruling 3)", () => {
     expect(onOpen).toHaveBeenCalledExactlyOnceWith("sort");
   });
 
-  it("FBAR-16 a search's order is its icon on a phone, with its words for a screen reader; a plain list's keeps them uf:S1.23", () => {
-    const words = () => screen.getByTestId("find-sort").querySelector("span");
+  it("FBAR-16 on a phone each button still says its word: Filters under its icon, and a search's order button Sort, with the order itself for a screen reader; a plain list's keeps the order uf:S1.23", () => {
+    const words = () => [...screen.getByTestId("find-sort").querySelectorAll("span")];
     const view = render(<FindButtons testid="find" badge={0} sort="best" onOpen={() => {}} />);
-    expect(words()).not.toHaveClass("max-md:sr-only");
-    view.rerender(<FindButtons testid="find" badge={0} sort="best" onOpen={() => {}} short />);
-    expect(words()).toHaveClass("max-md:sr-only");
-    expect(words()).not.toBeEmptyDOMElement();
+    expect(screen.getByText("Filters")).not.toHaveClass("max-md:sr-only");
+    expect(words()).toHaveLength(1);
+    expect(words()[0]).not.toHaveClass("max-md:sr-only");
+    for (const [language, words_] of [
+      ["en", en],
+      ["am", am],
+    ] as const) {
+      site.language = language;
+      view.rerender(<FindButtons testid="find" badge={0} sort="best" onOpen={() => {}} short />);
+      expect(words()[0]).toHaveClass("max-md:sr-only");
+      expect(words()[1]).toHaveClass("md:hidden");
+      expect(words()[1]).toHaveTextContent(words_["find.sort.short"]);
+      const name = words_["find.sort.button"].replace("{order}", words_["find.sort.best"]);
+      expect(screen.getByRole("button", { name })).toBe(screen.getByTestId("find-sort"));
+      expect(name).toContain(words_["find.sort.short"]);
+    }
   });
 
   it("FBAR-14 the row keeps a place for the results line only when its caller asks for one, and hands it over", () => {

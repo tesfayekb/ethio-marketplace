@@ -467,11 +467,11 @@ function CompareHead({
       role="columnheader"
       data-testid="compare-head"
       data-available={doc !== null}
-      className={cn("relative flex min-w-0 flex-col gap-1", className)}
+      className={cn("relative flex w-full min-w-0 max-w-48 flex-col gap-1", className)}
     >
       {ad === null || doc === null ? (
         <>
-          <span aria-hidden="true" className="block h-22 rounded-md bg-muted md:h-28" />
+          <span aria-hidden="true" className="block aspect-4/3 rounded-md bg-muted" />
           <p data-testid="compare-gone" className="text-sm text-muted-foreground">
             {title}
           </p>
@@ -483,7 +483,8 @@ function CompareHead({
             data-testid="compare-head-link"
             className="flex min-w-0 flex-col gap-1 text-sm font-semibold text-foreground"
           >
-            <span className="relative block h-22 overflow-hidden md:h-28">
+            {/* the picture's own shape, a card's: a wide column never cuts it to a strip */}
+            <span className="relative block">
               <ListingPicture
                 photoUrl={
                   cover === undefined
@@ -494,6 +495,7 @@ function CompareHead({
                   doc.category === null ? null : nearestCategoryPicture(tree, doc.category.id)
                 }
                 photosSoon={doc.photos_soon}
+                boxTestId="compare-photo"
                 fill
                 crop
               />

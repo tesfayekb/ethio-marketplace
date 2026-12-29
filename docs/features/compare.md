@@ -25,6 +25,7 @@ either, and the ad page's limit by address counts each. Nothing is written.
   seller and the place. An ad's answers become words in one place for its page and for this one
   (`src/features/posting/ad-facts.ts`).
 - A phone draws two ads; the arrows, a swipe and Keep in view choose which. No ad is marked the best.
+- An ad's photo keeps a card's shape (4 to 3) at every width; its column's head is at most 12 rem wide (L5M).
 - An ad no longer public keeps its column and says so.
 
 Tests: CMP-1 to CMP-13 beside the code; CPR-1 to CPR-4 in

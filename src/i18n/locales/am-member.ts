@@ -1344,7 +1344,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "savedSearch.alertLimit": "{count} ፍለጋዎች ስለ አዲስ ማስታወቂያዎች ይነግሩዎታል። መጀመሪያ አንዱን ያጥፉ።",
   "savedSearch.save": "ይህን ፍለጋ አስቀምጥ",
   "savedSearch.signIn": "ይህን ፍለጋ ለማስቀመጥ ይግቡ",
-  "savedSearch.kept": "ይህን ፍለጋ አስቀምጠዋል",
+  "savedSearch.kept": "ይህ ፍለጋ ተቀምጧል",
   "savedSearch.save.body": "በተቀመጡ ፍለጋዎች ውስጥ እንደገና ያገኙታል።",
   "savedSearch.name": "ስም",
   "savedSearch.tell": "ስለ አዲስ ማስታወቂያዎች ንገሩኝ",

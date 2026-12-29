@@ -15,7 +15,7 @@ import { useI18n } from "@/i18n";
 import { entityName } from "@/i18n/entity";
 import { routerValue } from "@/lib/own-key";
 
-import { FIND_TOOL, FIND_TOOL_WORDS, FindTool, InFindRow } from "./find-tool";
+import { FIND_TOOL, FindTool, InFindRow } from "./find-tool";
 
 /** The categories a search names, at most this many. */
 export const SEARCH_CATEGORIES = 3;
@@ -147,7 +147,7 @@ export function SearchLines({
   const cleared = (
     <>
       <X aria-hidden="true" />
-      <span className={FIND_TOOL_WORDS}>{t("shell.searchClear")}</span>
+      <span>{t("feed.recent.clear")}</span>
     </>
   );
   const links =
@@ -183,11 +183,16 @@ export function SearchLines({
         <FindTool label={t("shell.searchClear")}>
           <Button asChild variant="outline" className={FIND_TOOL}>
             {here === undefined ? (
-              <Link to="/" data-testid="search-clear-all">
+              <Link to="/" aria-label={t("shell.searchClear")} data-testid="search-clear-all">
                 {cleared}
               </Link>
             ) : (
-              <Link to="/c/$slug" params={{ slug: here.slug }} data-testid="search-clear-all">
+              <Link
+                to="/c/$slug"
+                params={{ slug: here.slug }}
+                aria-label={t("shell.searchClear")}
+                data-testid="search-clear-all"
+              >
                 {cleared}
               </Link>
             )}

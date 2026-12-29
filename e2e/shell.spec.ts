@@ -4240,16 +4240,30 @@ test("HM-1 Home is the main level's first row, marked current on / only", async 
   await expect(page.getByRole("tooltip")).toHaveText(en["nav.home"]);
 });
 
+/**
+ * INC-1118: no right-to-left language is in the catalogue, so a test sets the document's direction, which
+ * every logical property follows. The language provider owns `dir` and writes it again each time words
+ * arrive (src/i18n/provider.tsx), so one write is lost to a late set of words. The direction is held for
+ * as long as this document lives. PDIR-2 (src/i18n/page-direction.census.test.ts) refuses any other write.
+ */
+async function holdRightToLeft(page: Page) {
+  await page.evaluate(() => {
+    const root = document.documentElement;
+    const hold = () => {
+      if (root.dir !== "rtl") root.dir = "rtl";
+    };
+    new MutationObserver(hold).observe(root, { attributes: true, attributeFilter: ["dir"] });
+    hold();
+  });
+}
+
 test("HM-2 from a sub-category page, ‹ Main Menu then Home lands on / with the menu closed and the strip at the main level", async ({
   page,
 }, testInfo) => {
   test.skip(testInfo.project.name !== "mobile-360", "the phone menu and strip are below 768 px");
   for (const dir of ["ltr", "rtl"] as const) {
     await gotoReady(page, "/c/phones-tablets");
-    // RTL: no right-to-left language is in the catalogue; the document's direction is set
-    // directly, which every logical property in the menu follows.
-    if (dir === "rtl")
-      await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    if (dir === "rtl") await holdRightToLeft(page);
     const menu = await openRailScope(page);
     const back = menu.getByTestId("rail-menu-back");
     await expect(back).toHaveText(en["shell.mainMenu"]);
@@ -4276,8 +4290,7 @@ test("HM-3 the strip mirrors the menu's level; its back item returns it one leve
   test.skip(testInfo.project.name !== "mobile-360", "the phone strip is below 768 px");
   for (const dir of ["ltr", "rtl"] as const) {
     await gotoReady(page, "/c/phones-tablets");
-    if (dir === "rtl")
-      await page.evaluate(() => document.documentElement.setAttribute("dir", "rtl"));
+    if (dir === "rtl") await holdRightToLeft(page);
     const strip = page.getByTestId("rail-strip");
     const back = page.getByTestId("strip-back");
     // The leaf's level: Electronics' sub-items, the leaf marked, the back item on top.
