@@ -44,9 +44,18 @@ vi.mock("@/i18n", async (original) => {
 });
 vi.mock("@/components/shell-context", () => ({ useShell: () => ({ marketCurrency: "XTS" }) }));
 // Save this search has its own tests (save-search.test.tsx); here only where it stands.
-vi.mock("@/features/saved/save-search-button", () => ({
-  SaveSearchButton: () => <button type="button" data-testid="save-search" />,
-}));
+const begun = vi.hoisted(() => ({ times: 0 }));
+vi.mock("@/features/saved/save-search-button", async () => {
+  const { useEffect } = await import("react");
+  return {
+    SaveSearchButton: () => {
+      useEffect(() => {
+        begun.times += 1;
+      }, []);
+      return <button type="button" data-testid="save-search" />;
+    },
+  };
+});
 vi.mock("@/components/shell/strings-layer-gate", () => ({
   StringsLayerGate: ({ layers, children }: { layers: readonly string[]; children: ReactNode }) => (
     <div data-testid="layer-gate" data-layers={layers.join(",")}>
@@ -256,6 +265,17 @@ describe("the find bar's first paint (L5A2, ruling 3)", () => {
     const row = screen.getByTestId("find-filters").parentElement;
     expect(row).toContainElement(await screen.findByTestId("save-search"));
     expect(row?.lastElementChild).not.toContainElement(screen.getByTestId("save-search"));
+  });
+
+  it("FWIR-57 with every part already in, a tool is drawn in its place at once and once: what it holds (the dialog open on return from sign-in) is not lost to a move uf:S1.59", async () => {
+    await settle();
+    begun.times = 0;
+    render(<Bar find={NARROWED} />);
+    expect(screen.getByTestId("find-filters").parentElement).toContainElement(
+      screen.getByTestId("save-search"),
+    );
+    await settle();
+    expect(begun.times).toBe(1);
   });
 
   it("FWIR-35 Only here in the address with no place chosen is no filter: the badge counts nothing for it, no chip is drawn and no row is held; with a place it counts one uf:S1.41", async () => {

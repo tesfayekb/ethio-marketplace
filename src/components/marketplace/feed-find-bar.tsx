@@ -77,8 +77,9 @@ export function FeedFindBar({
     approach();
     setSheet(which);
   };
-  // L5K — a category's list and a search's offer Compare, for the categories of their ads.
-  const compared = categoryId === null && find.q === undefined ? [] : foundIn;
+  // L5K — a category's list and a search's offer Compare, for the categories of their ads. It stays
+  // while such a list reads its ads anew, so a filter or an order never ends the choosing.
+  const compares = categoryId !== null || find.q !== undefined;
   const rest: FeedFindProps = {
     address,
     categoryId,
@@ -108,9 +109,7 @@ export function FeedFindBar({
           onToolsSlot={setToolsSlot}
           short={find.q !== undefined}
           more={
-            compared.length === 0 ? null : (
-              <CompareOnListPlace key={categoryId ?? ""} categories={compared} />
-            )
+            compares ? <CompareOnListPlace key={categoryId ?? ""} categories={foundIn} /> : null
           }
         />
         {!wanted ? null : layer.state === "loading" ? (

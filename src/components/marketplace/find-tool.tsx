@@ -12,9 +12,20 @@ export const FIND_TOOL =
   "h-11 md:pointer-fine:h-9 max-2xl:w-11 max-2xl:px-0 md:max-2xl:pointer-fine:w-9";
 export const FIND_TOOL_WORDS = "max-2xl:sr-only";
 
-/** Tools of the on-demand part, drawn in the buttons' own row (find-buttons.tsx keeps the place). */
-export function InFindRow({ slot, children }: { slot: HTMLElement | null; children: ReactNode }) {
-  return slot === null ? (
+/**
+ * Tools of the on-demand part, drawn in the buttons' own row (find-buttons.tsx keeps the place).
+ * While the place is not there yet (null) nothing is drawn: a tool moved from one place to another
+ * begins anew and loses what it holds. Without a place at all they stand in a row of their own.
+ */
+export function InFindRow({
+  slot,
+  children,
+}: {
+  slot: HTMLElement | null | undefined;
+  children: ReactNode;
+}) {
+  if (slot === null) return null;
+  return slot === undefined ? (
     <div className="mt-2 flex min-w-0 flex-wrap items-center gap-2 empty:hidden">{children}</div>
   ) : (
     createPortal(children, slot)

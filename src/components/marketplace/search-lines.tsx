@@ -92,7 +92,7 @@ export function SearchLines({
   categoryId,
   foundIn,
   none,
-  slot = null,
+  slot,
   save = null,
 }: {
   /** The words in the address. */
@@ -104,7 +104,7 @@ export function SearchLines({
   foundIn: readonly string[];
   /** The search has answered and holds no ad for the words, anywhere. */
   none: boolean;
-  /** L5K — the place in the buttons' row where these tools are drawn. */
+  /** L5K — the place in the buttons' row where these tools are drawn; null until it is there. */
   slot?: HTMLElement | null;
   /** L5K — Save this search, drawn before them, or null. */
   save?: ReactNode;

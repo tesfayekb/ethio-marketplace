@@ -84,11 +84,17 @@ describe("Compare: choosing (lane L5K)", () => {
     expect(compareList()).toEqual({ category: CARS, ads: [one, two], from: "/" });
   });
 
-  it("CMP-2 the button stands on a list that holds an ad of a category, and none on one that holds none uf:S1.61", () => {
+  it("CMP-2 the button stands on a list that holds an ad of a category, and none on one that holds none; the choosing goes on when the list has read its ads anew uf:S1.61", () => {
     const { rerender } = render(<CompareOnList categories={[]} />);
     expect(screen.queryByTestId("compare-choose")).toBeNull();
     rerender(<CompareOnList categories={["art", CARS]} />);
     expect(screen.getByTestId("compare-choose")).toHaveAttribute("aria-pressed", "false");
+    // the list reads its ads anew (a filter, an order): the choosing goes on when they are there
+    press("compare-choose");
+    rerender(<CompareOnList categories={[]} />);
+    expect(screen.queryByTestId("compare-bar")).toBeNull();
+    rerender(<CompareOnList categories={[CARS]} />);
+    expect(screen.getByTestId("compare-choose")).toHaveAttribute("aria-pressed", "true");
   });
 
   it("CMP-3 a press draws the ticks and the bar; a fifth is refused in words; Done keeps the ads and takes the ticks away uf:S1.61 uf:S1.62 uf:S1.63", async () => {
