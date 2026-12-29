@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
+import { seedCurrency } from "./helpers/currencies";
 import { scratchCountryCode } from "./helpers/countries";
 import { chooseInList, openSelectList } from "./helpers/filters";
 import { seedListingRow } from "./helpers/listing-seed";
@@ -112,21 +113,9 @@ test.describe("FIND ROUTES", () => {
   type Scene = Awaited<ReturnType<typeof scene>>;
 
   /** A scratch currency whose rate, per reference unit, is applied before any ad is priced in it. */
-  async function scratchRate(perUsd: number): Promise<string> {
-    const db = adminClient();
-    const code = `${await scratchCountryCode()}N`;
-    const made = await db
-      .from("currencies")
-      .insert({ code, name_en: `e2e-find-${RUN}-${code}`, minor_units: 2 });
-    if (made.error) throw new Error(`[e2e:fnd] currency: ${made.error.message}`);
+  async function scratchRate(perUsd?: number): Promise<string> {
+    const code = await seedCurrency(perUsd);
     currencies.push(code);
-    const stored = await db.rpc("fx_store", {
-      p_day: new Date().toISOString().slice(0, 10),
-      p_rates: { [code]: perUsd },
-    });
-    if (stored.error) throw new Error(`[e2e:fnd] fx_store: ${stored.error.message}`);
-    const applied = await db.rpc("fx_apply", { p_only: [code] });
-    if (applied.error) throw new Error(`[e2e:fnd] fx_apply: ${applied.error.message}`);
     return code;
   }
 
@@ -244,6 +233,28 @@ test.describe("FIND ROUTES", () => {
     }
   });
 
+  test("FND-14 an amount read in one currency is asked of every ad at the applied rates; a currency with no rate says so, and an amount in none is refused", async ({
+    request,
+  }) => {
+    const seed = await scene();
+    const code = await scratchRate(100);
+    const bare = await scratchRate();
+    const inside = await ad(seed, { amount: 50 });
+    await ad(seed, { amount: 5000 });
+    const priced = await ad(seed, { amount: 5000, currency: code });
+    await ad(seed, { amount: 20000, currency: code });
+    // 4000 to 6000 of the scratch currency are 40 to 60 of the reference currency
+    const range = { pmin: "4000", pmax: "6000", pany: "1" };
+    const found = await ask(request, seed, "/api/feed", { ...range, cur: code });
+    expect([found.status, idsOf(found.body).sort()]).toEqual([200, [inside, priced].sort()]);
+    const counted = await ask(request, seed, "/api/feed/count", { ...range, cur: code });
+    expect(counted.body.count).toBe(2);
+    const none = await ask(request, seed, "/api/feed", { ...range, cur: bare });
+    expect([none.status, none.body.error]).toEqual([409, "noRate"]);
+    const unnamed = await ask(request, seed, "/api/feed", range);
+    expect([unnamed.status, unnamed.body.error]).toEqual([400, "badFind"]);
+  });
+
   test("FND-4 price_asc across two currencies reads to the end with no repeat and no boost", async ({
     request,
   }) => {
@@ -350,6 +361,34 @@ test.describe("FIND ROUTES", () => {
       const count = await ask(request, seed, "/api/feed/count", params);
       expect(count.body.count, JSON.stringify(params)).toBe(1);
     }
+  });
+
+  test("FND-15 a category of three filters offers Compare in the category tree, one of two does not, and a category's own word goes before both (DEC-949)", async ({
+    request,
+  }) => {
+    const three = await scene(["boolean", "boolean", "number"]);
+    const two = await scene(["boolean", "number"]);
+    const offered = async () => {
+      const answer = await request.get("/api/categories/tree");
+      expect(answer.status()).toBe(200);
+      const tree = (await answer.json()) as { nodes: { id: string; compare?: true }[] };
+      return [three.leaf, two.leaf].map(
+        (id) => tree.nodes.find((node) => node.id === id)?.compare ?? false,
+      );
+    };
+    expect(await offered()).toEqual([true, false]);
+    const db = adminClient();
+    for (const [id, word] of [
+      [three.leaf, "no_compare"],
+      [two.leaf, "compare"],
+    ] as const) {
+      const set = await db
+        .from("categories")
+        .update({ capabilities: [word], updated_at: new Date().toISOString() })
+        .eq("id", id);
+      expect(set.error).toBeNull();
+    }
+    expect(await offered()).toEqual([false, true]);
   });
 
   test("FND-10 past the address's findAddress limit a find answers 429 rateLimited with no card", async ({

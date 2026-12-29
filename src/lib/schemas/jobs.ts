@@ -15,6 +15,7 @@ export const JOB_NAMES = [
   "notice-send",
   "screening-run",
   "screening-test-run",
+  "search-words",
   "storage-purge",
   "telegram-send",
 ] as const;

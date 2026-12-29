@@ -60,7 +60,9 @@ const PERIOD_NAME: Readonly<Record<string, MessageKey>> = {
   once: "post.price.period.once",
   hour: "post.price.period.hour",
   day: "post.price.period.day",
+  week: "post.price.period.week",
   month: "post.price.period.month",
+  year: "post.price.period.year",
 };
 const ACTION = "h-11 md:pointer-fine:h-9";
 

@@ -2,10 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import ts from "typescript";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { i18nStandIn } from "./i18n-stand-in";
 import { TREE_SCAN_MS, visitTs, walkFiles } from "../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * L11b — ONE STAND-IN for the translation hook in tests (src/test/i18n-stand-in.ts). A test that

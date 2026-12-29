@@ -1,8 +1,11 @@
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readPlacedAllowlist, report, TREE_SCAN_MS, walkFiles } from "./kit";
 import { localeImportFindings } from "./locale-imports";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * CF-LOC-1 (P-1c turn (d)) — no file outside src/i18n/ imports a locale module (see

@@ -9,6 +9,7 @@ const state = {
   data: null as unknown,
   error: null as unknown,
   allowed: true,
+  noteFails: false,
   calls: [] as Array<{ client: "anon" | "service"; fn: string; args: unknown }>,
   spent: [] as string[],
   lines: [] as unknown[][],
@@ -16,6 +17,12 @@ const state = {
 
 const answer = (client: "anon" | "service", fn: string, args: unknown) => {
   state.calls.push({ client, fn, args });
+  if (fn === "search_miss_note" && state.noteFails)
+    return {
+      data: null,
+      error: { message: "TypeError: Failed to fetch" },
+      status: 500,
+    };
   return state.error === null
     ? { data: state.data, error: null, status: 200 }
     : { data: null, error: state.error, status: 400 };
@@ -73,6 +80,7 @@ beforeEach(() => {
   state.data = page;
   state.error = null;
   state.allowed = true;
+  state.noteFails = false;
   state.calls = [];
   state.spent = [];
   state.lines = [];
@@ -103,6 +111,30 @@ describe("the search route (cursor-s5-b contract 4)", () => {
       },
     ]);
     expect(await response.json()).toEqual(page);
+  });
+
+  it("SRQ-7 a word nothing holds is counted by an address's mark, from a search pressed for, on its first page alone; a count that fails changes nothing", async () => {
+    state.data = {
+      ...page,
+      words: [
+        { typed: "toyota", kind: "exact" },
+        { typed: "scratchword", kind: "none" },
+      ],
+    };
+    const after = Buffer.from(JSON.stringify({ at: 1 })).toString("base64url");
+    await ask({ q: WORDS, for: "typing" });
+    await ask({ q: WORDS, after });
+    expect(state.calls.map((call) => call.fn)).toEqual(["search_page", "search_page"]);
+    state.calls = [];
+    expect((await ask({ q: WORDS })).status).toBe(200);
+    expect(state.calls.map((call) => call.fn)).toEqual(["search_page", "search_miss_note"]);
+    const { p_words, p_who } = state.calls[1]?.args as { p_words: unknown; p_who: string };
+    expect(p_words).toEqual(["scratchword"]);
+    expect(p_who).toMatch(/^[0-9a-f]{64}$/);
+    state.noteFails = true;
+    expect((await ask({ q: WORDS })).status).toBe(200);
+    expect(state.lines).toEqual([["[search-miss]", expect.any(String)]]);
+    expect(JSON.stringify(state.lines)).not.toContain("scratchword");
   });
 
   it("SRQ-2 each bad shape is refused by its code before the dial and the database", async () => {

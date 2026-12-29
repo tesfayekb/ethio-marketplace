@@ -661,6 +661,7 @@ describe("the one AI call", () => {
       | "desk_learn"
       | "minor_check"
       | "minor_appeal"
+      | "search_words"
     >();
     expectTypeOf<OutputOf<"name_check">>().toEqualTypeOf<{
       imitates: boolean;

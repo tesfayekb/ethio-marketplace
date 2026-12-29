@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { codeOf, walkFiles } from "../../scripts/conformance/kit";
+import { TREE_SCAN_MS, codeOf, walkFiles } from "../../scripts/conformance/kit";
 
 import { isDeadline, upstream, UpstreamTimeout } from "@/server/upstream";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Foundations turn 2 (DEC-237) — the one outside call (UPS-1…UPS-3).

@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { FAMILIES, familyOf } from "../../src/server/imports/registry";
 
-import { codeOf, readAllowlist, report, walkFiles } from "./kit";
+import { TREE_SCAN_MS, codeOf, readAllowlist, report, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Foundations turn 11/12 (DEC-237, INC-860) — THE STAFF FILE DOORS (IMD-1…6).

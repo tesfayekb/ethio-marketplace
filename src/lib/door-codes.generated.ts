@@ -927,6 +927,7 @@ export type DoorCodeMap = {
     | "notSignedIn"
     | "unknownDial";
   readonly case_seen: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
+  readonly category_compares: never;
   readonly category_examples_view: never;
   readonly category_market_view: never;
   readonly change_home_country: never;
@@ -1155,6 +1156,7 @@ export type DoorCodeMap = {
     | "badFilterValue"
     | "badFind"
     | "nameRequired"
+    | "noRate"
     | "nothingAsked"
     | "searchLimit"
     | "tooLong"

@@ -19,6 +19,7 @@ export const SAVE_SEARCH_REFUSALS = {
   doors: "save_search";
   unreachable: {
     badFind: "the button saves the find the list itself was read with";
+    noRate: "the list's own read refuses it first, and a refused list offers no saving";
     badFilterValue: "the list's own read refuses it first, and a refused list offers no saving";
     tooManyFilters: "the address holds eight filters at most";
     unknownFilter: "the list's own read refuses it first, and a refused list offers no saving";

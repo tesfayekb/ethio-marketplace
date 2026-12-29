@@ -2,8 +2,11 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
-import { walkFiles } from "./kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * DEC-313 (Foundations turn CI-4, INC-1028; J1, G27) — CF-PROOF-KEY-1: A MIGRATION PROOF KEYS ITS

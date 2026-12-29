@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { ACTION_KINDS, templateFindings, type TemplateSources } from "./auth-templates";
-import { report, walkFiles } from "./kit";
+import { TREE_SCAN_MS, report, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * CF-TPL-1 (cursor bundle 6, INC-1276) — every e-mail the sign-in server sends comes from the

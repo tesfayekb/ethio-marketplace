@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { walkFiles } from "./kit";
+import { TREE_SCAN_MS, walkFiles } from "./kit";
 import { triggersOf } from "./workflow-reader";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1476 (cursor stage2-a1) — WHAT A RUN CHANGES IS NEVER READ AGAINST THE EVENT'S RECORDED BASE

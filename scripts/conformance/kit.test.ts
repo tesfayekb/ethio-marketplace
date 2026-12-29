@@ -2,7 +2,7 @@ import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import ts from "typescript";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, expect, it, vi } from "vitest";
 import {
   walkFiles,
   codeOf,
@@ -13,6 +13,9 @@ import {
   TREE_SCAN_MS,
   visitTs,
 } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 const roots: string[] = [];
 function root() {
   const path = mkdtempSync(join(tmpdir(), "cf-kit-"));

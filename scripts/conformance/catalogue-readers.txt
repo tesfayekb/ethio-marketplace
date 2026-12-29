@@ -137,6 +137,7 @@ catalog_order_guard | internal | trigger: the catalogue's order rule
 catalog_scope_write | internal | trigger: the scope's write check
 category_pointer_no_cycle | internal | trigger: no cycle in the tree
 category_scope | internal | helper: a category's scope
+category_compares | internal | the ids that offer Compare, laid on the tree's own nodes; offers no category or question
 feed_keys | internal | job: the keys an ad's feed rows take
 feed_reindex_enqueue_categories | internal | job: queues the ads of a moved category
 find_links | internal | helper of the search engine: a category's links
@@ -148,6 +149,7 @@ get_category_tree_version | internal | a version text; answers no category
 name_brand_folds | internal | helper: brand names for the seller-name rule
 name_folds_rebuild | internal | job: rebuilds the folded names
 search_category_of | internal | helper: the category a search word names
+search_miss_record | internal | job: files a missed word under the category the nightly task named
 security_lints | internal | the security lints over the schema
 site_channel_scope_gone | internal | trigger: a site channel whose category is gone
 suggest_seller_aliases | internal | helper: suggested seller names from category words

@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * L2 Part 2 — ONE LOADING STATE. A screen waiting for its data draws `LoadingState`

@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
-import { readAllowlist, report, walkFiles } from "./kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, readAllowlist, report, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Cursor bundle C4, E2 (INC-1367; rule 20, J3) — A TEST'S SCRATCH ROWS ARE REMOVED IN A HOOK.

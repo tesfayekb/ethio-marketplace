@@ -2,10 +2,13 @@ import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import ts from "typescript";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readAllowlist, TREE_SCAN_MS, visitTs, walkFiles } from "../../scripts/conformance/kit";
 import { en } from "./locales/en";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1531 — EVERY ENGLISH MESSAGE KEY HAS A SOURCE READER OR A LIVE ALLOWANCE. Amharic follows

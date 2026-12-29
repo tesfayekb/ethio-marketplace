@@ -9,6 +9,7 @@ import { runNameCheckCatchup, type RunResult } from "@/server/jobs/name-check-ca
 import { runNoticeSendJob } from "@/server/jobs/notice-send";
 import { runScreeningJob } from "@/server/jobs/screening-run";
 import { runScreeningTestJob } from "@/server/jobs/screening-test-run";
+import { runSearchWords } from "@/server/jobs/search-words";
 import { runStoragePurge } from "@/server/jobs/storage-purge";
 import { runChannelPostsJob } from "@/server/jobs/channel-posts";
 import { runDeskLearnJob } from "@/server/desk/learn";
@@ -52,6 +53,7 @@ export const JOBS: Readonly<Record<JobName, Core>> = {
   "notice-send": (admin, run, origin) => runNoticeSendJob(admin, run, origin),
   "screening-run": (admin, run) => runScreeningJob(admin, run),
   "screening-test-run": (admin, run) => runScreeningTestJob(admin, run),
+  "search-words": (admin, run) => runSearchWords(admin, run),
   "storage-purge": (admin, run) => runStoragePurge(admin, run),
   "telegram-send": (admin, run, origin) => runTelegramSendJob(admin, run, origin),
   "channel-posts": (admin, run, origin) => runChannelPostsJob(admin, run, origin),

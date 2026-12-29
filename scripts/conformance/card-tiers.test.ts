@@ -1,10 +1,13 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { CARD_PAGES, TIER_FLAG_MARKER, tierFlagViolations } from "../route-budgets.mjs";
 import { codeOf, readAllowlist, report, TREE_SCAN_MS, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Turn SAGE-S4 (spec §7, §8; rulings 1 and 2) — A CARD'S TIER AND ITS RIBBON ARE DRAWN BY ONE

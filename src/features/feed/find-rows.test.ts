@@ -360,7 +360,9 @@ describe("the panel's rows and its draft (L5A2)", () => {
       { value: "once", label: "per once" },
       { value: "hour", label: "per hour" },
       { value: "day", label: "per day" },
+      { value: "week", label: "per week" },
       { value: "month", label: "per month" },
+      { value: "year", label: "per year" },
     ]);
     expect(open.parts.price?.value).toEqual({
       min: "",

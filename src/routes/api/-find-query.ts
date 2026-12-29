@@ -39,7 +39,10 @@ export const FIND_PARAMS = {
   pmin: AMOUNT,
   pmax: AMOUNT,
   cur: z.string().regex(CURRENCY_CODE).optional(),
-  per: z.enum(["once", "hour", "day", "month"]).optional(),
+  /** INC-2030: the amounts, read in `cur`, are asked of every ad, whatever it is priced in. */
+  pany: ON,
+  /** The periods an ad may be priced by (PRICE_PERIODS, INC-1945; FSPEC-8). */
+  per: z.enum(["once", "hour", "day", "week", "month", "year"]).optional(),
   f: FILTERS,
 };
 
@@ -58,11 +61,12 @@ const filterOf = (item: FilterParamItem) =>
 
 /** The raw description the database reads, or null when the request asks for nothing. */
 export function findOf(query: FindQuery) {
-  const { sort, here, photos, pmin, pmax, cur, per, f } = query;
+  const { sort, here, photos, pmin, pmax, cur, pany, per, f } = query;
   const price = {
     ...(pmin === undefined ? {} : { min: pmin }),
     ...(pmax === undefined ? {} : { max: pmax }),
     ...(cur === undefined ? {} : { cur }),
+    ...(pany === undefined ? {} : { any: true }),
     ...(per === undefined ? {} : { per }),
   };
   const find = {

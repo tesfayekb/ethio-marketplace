@@ -1,7 +1,10 @@
 import { existsSync, readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { codeOf, report, TREE_SCAN_MS, walkFiles } from "./kit";
 import { readWorkflow } from "./workflow-reader";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Cursor stage 2 b12, Part B (DEC-627) — THE LANE SEED READS ONLY WHERE A TEMPORARY BACKEND IS MADE.

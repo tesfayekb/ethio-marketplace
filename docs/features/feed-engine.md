@@ -150,7 +150,9 @@ What a buyer asks for is read in one place and judged in one place:
 - A currency is a filter of its own (DEC-944). Every ad with a fixed price has a `$currency` answer and an `$amount`
   answer, the amount as its seller typed it. A price with a currency (`cur`) keeps the ads priced in it, and `min` and
   `max` beside it are read in it: no rate is needed. A price with no currency is every currency: its amounts are the
-  reference currency's and compare with `$price` at the applied rates. `find_filters` answers `price.currencies`: the
+  reference currency's and compare with `$price` at the applied rates. With `any` beside a currency (INC-2030) the
+  amounts are read in that currency and asked of every ad, turned at its applied rate; a currency with no rate answers
+  `noRate`. A period is any of the six an ad may hold (INC-1945). `find_filters` answers `price.currencies`: the
   currencies a shown ad is priced in and the open markets' own, in the curated order (`currencies.display_order`).
 - On the page the price starts from every currency, the viewing market's own is the first to choose, and the amounts
   are asked once a currency is chosen (`filter-price.tsx`, `find-rows.ts`). An amount over every currency waits for
@@ -168,7 +170,7 @@ What a buyer asks for is read in one place and judged in one place:
   another is asked, and the panel offers the choice.
 - Undoing an attribute or category import gives each link its filter order back with its other columns
   (`scripts/conformance/link-undo.test.ts`).
-- The routes: `GET /api/feed` with `sort`, `here`, `photos`, `pmin`, `pmax`, `cur`, `per` or `f` builds the raw
+- The routes: `GET /api/feed` with `sort`, `here`, `photos`, `pmin`, `pmax`, `cur`, `pany`, `per` or `f` builds the raw
   description and reads `find_page` (a request with none takes the plain path, unchanged); `GET /api/feed/count`,
   `GET /api/feed/filters` and `GET /api/rates` (`docs/features/routes.md`). The feed and count routes are metered by
   address (`findAddress`, `findCountAddress`). Route tests: FNDR-1 to FNDR-6.

@@ -2,11 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import ts from "typescript";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { readAllowlist, TREE_SCAN_MS, visitTs, walkFiles } from "../../scripts/conformance/kit";
 import { am } from "./locales/am";
 import { en } from "./locales/en";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * L11a — MESSAGES WITH VALUES. A screen fills a message through `tv` (src/i18n/provider.tsx),

@@ -12,6 +12,10 @@ vi.mock("@/lib/supabase-door", () => ({
   currentSession: async () => ({ session: session.value, failed: false }),
 }));
 import { useLegalGate } from "./use-legal-gate";
+import { TREE_SCAN_MS } from "../../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 const ROW = {
   kind: "terms",

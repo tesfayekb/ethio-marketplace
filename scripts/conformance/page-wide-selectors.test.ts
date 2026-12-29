@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { relative, sep } from "node:path";
-import { describe, expect, it } from "vitest";
-import { report, walkFiles } from "./kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, report, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * cursor-s5-r (INC-2011) — A BROWSER TEST NAMES THE PART OF THE PAGE IT MEANS. The shell stands on

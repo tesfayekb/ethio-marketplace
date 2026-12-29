@@ -1,9 +1,17 @@
 import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { allowanceLines, readAllowlist, walkFiles } from "../../../scripts/conformance/kit";
+import {
+  TREE_SCAN_MS,
+  allowanceLines,
+  readAllowlist,
+  walkFiles,
+} from "../../../scripts/conformance/kit";
 import { literal } from "../../../scripts/lib/pattern";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * L4 Part A (code laws C1, WCAG 2.5.8) — A CONTROL A FINGER PRESSES IS AT LEAST 44 PX. On a touch

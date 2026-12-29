@@ -68,6 +68,7 @@ export const AI_FEATURE_ORDER = [
   "ad_translation",
   "desk_assistant",
   "age_check",
+  "search_words",
 ] as const;
 
 const FEATURE_LABELS: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
@@ -85,6 +86,7 @@ const FEATURE_LABELS: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
   ad_translation: "admin.ai.feature.ad_translation",
   desk_assistant: "admin.ai.feature.desk_assistant",
   age_check: "admin.ai.feature.age_check",
+  search_words: "admin.ai.feature.search_words",
 };
 
 /**
@@ -107,6 +109,7 @@ const FEATURE_ABOUT: Record<(typeof AI_FEATURE_ORDER)[number], MessageKey> = {
   ad_translation: "admin.ai.about.ad_translation",
   desk_assistant: "admin.ai.about.desk_assistant",
   age_check: "admin.ai.about.age_check",
+  search_words: "admin.ai.about.search_words",
 };
 
 /** A feature's line of what it does, or null for a feature this build does not name. */

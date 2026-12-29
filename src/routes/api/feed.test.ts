@@ -272,7 +272,8 @@ describe("/api/feed — a find request (cursor-s5-a contract 11)", () => {
       ["pmin=1.234", "badFind"],
       ["pmax=1234567890123", "badFind"],
       ["cur=usd", "unknownCurrency"],
-      ["per=week", "badFind"],
+      ["per=fortnight", "badFind"],
+      ["pany=yes", "badFind"],
       ["f=nocolon", "badFind"],
       ["f=a:1;a:2", "badFind"],
       [`f=a:${"1".repeat(600)}`, "badFind"],
@@ -352,6 +353,14 @@ describe("/api/feed — a find request (cursor-s5-a contract 11)", () => {
     ]);
     expect(state.spent.map((spent) => spent.action)).toEqual(["find:address"]);
     expect(state.signer).toBe(clients.anon);
+  });
+
+  it("FNDR-8 pany asks the amounts, read in the named currency, of every ad (INC-2030); a period of an ad's six is taken", async () => {
+    state.rpcData = { cards: [], levels: [], ladder: [], steps: [], next: null, find: { f: [] } };
+    expect((await get("?pmax=100&cur=XTS&pany=1&per=week")).status).toBe(200);
+    expect(state.calls.map((call) => (call.args as { p_find: unknown }).p_find)).toEqual([
+      { price: { max: 100, cur: "XTS", any: true, per: "week" } },
+    ]);
   });
 
   it("FNDR-4 each refusal keeps its code and status, a spent dial answers 429 and reads nothing", async () => {

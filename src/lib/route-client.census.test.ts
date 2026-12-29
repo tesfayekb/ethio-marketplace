@@ -3,8 +3,11 @@ import { relative } from "node:path";
 import ts from "typescript";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { visitTs, walkFiles } from "../../scripts/conformance/kit";
+import { TREE_SCAN_MS, visitTs, walkFiles } from "../../scripts/conformance/kit";
 import { readStaticJson } from "./static-json";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1142 — THE BROWSER REACHES OUR OWN ORIGIN ONLY THROUGH src/lib/route-client.ts (register

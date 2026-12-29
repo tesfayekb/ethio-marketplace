@@ -278,6 +278,7 @@ begin_impersonation(uuid,text) | staff | authenticated | impersonation:use | row
 case_open(text,text,text,uuid,jsonb,text,text) | owner | authenticated | - | - | case_open | - | - | account | badValue,linkNotAllowed,notSignedIn,unknownDial | -
 case_reply(uuid,text,uuid) | owner | authenticated | - | - | case_reply | - | - | account | badValue,caseNotFound,linkNotAllowed,notSignedIn,unknownDial | -
 case_seen(uuid,bigint) | owner | authenticated | - | - | conversation_mark | - | - | account | badValue,caseNotFound,notSignedIn,unknownDial | -
+category_compares() | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 category_examples_view(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 category_market_view(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
 change_home_country(character) | owner | authenticated | - | - | identity | user.home_country_changed | - | account | - | its field-level envelope answers (unknownCountry, countryTooSoon) are business answers at 200, not door_refuse codes (F1-1)
@@ -379,7 +380,7 @@ revoke_role(uuid,text) | staff | authenticated | roles:assign | row | staff_conf
 save_listing(text) | owner | authenticated | - | - | save | - | - | signal | listingNotAvailable,ownListing,savedLimit | -
 save_listing_note(text,text) | owner | authenticated | - | - | save | - | - | account | notSaved,tooLong | -
 save_posting_identity(text,text,text,text,text,jsonb,character) | owner | authenticated | - | - | identity | - | - | guarded | - | -
-save_search(text,uuid,uuid,jsonb,boolean) | owner | authenticated | - | - | saved_search | - | - | account | badFilterValue,badFind,nameRequired,nothingAsked,searchLimit,tooLong,tooManyFilters,unknownCategory,unknownCurrency,unknownFilter,unknownPlace | -
+save_search(text,uuid,uuid,jsonb,boolean) | owner | authenticated | - | - | saved_search | - | - | account | badFilterValue,badFind,nameRequired,noRate,nothingAsked,searchLimit,tooLong,tooManyFilters,unknownCategory,unknownCurrency,unknownFilter,unknownPlace | -
 save_seller_place(uuid) | owner | authenticated | - | - | draft | - | - | account | notYourListing | -
 saved_reply_delete(uuid) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,nothingChanged,notSignedIn | -
 saved_reply_set(uuid,text) | owner | authenticated | - | - | seller_tools | - | - | account | badValue,linkNotAllowed,notSignedIn,savedReplyLimit,unknownDial | -

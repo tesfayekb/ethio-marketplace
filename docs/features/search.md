@@ -18,16 +18,22 @@ People ask for a dentist, a couch or a phone repair; the catalogue says Health S
 - **A search** reads `main` words at once. When an ad of the category holds the typed word, the word is read as typed; when none does, the category's ads answer beside the ads that write it, after them in the order. Its entry in `words` says `kind: "category"`.
 - **Staff** (`search:view`, `search:manage`): `admin_category_words(category, word, after, size)` reads a page; `admin_category_words_set(rows, apply)` judges up to 500 rows of a file (`category_slug`, `language`, `word`, `fit`, `market`, `note`), answers `add`, `change`, `same`, `known` (of those added, the ones the category's own names or answers hold already) and each refused row's reason, and writes nothing while one row is refused; `admin_category_word_clear(id)` takes one away.
 
+## The words a search finds nothing by (lane C5W2, DEC-861)
+
+No AI is asked while a person searches. A word that nothing holds is counted by the search's route (`search_miss_note`): from a search pressed for, never a typed read, on its first page alone. `search_misses` keeps the word as the normaliser reads it, letters only (3 to 30 of them: no number, address or e-mail), how often it was asked and its last day. It keeps no person: beside the count stands one salted mark of the first address, which tells a second address from it and goes the moment a second one asks. A word from one address alone is read by nobody and goes after fourteen days.
+
+Every night at 02:25 UTC the job `search-words` (`src/server/jobs/search-words.ts`) takes at most forty words that two addresses or more asked for, the most asked first, and asks the AI once which category each means, or none (`src/server/search/words-task.ts`; the feature `search_words`, its own switch and day's budget, shipped off). What it is sure of becomes a `main` word of that category in `category_words` with the source `ai`; staff see it on the page below and can remove it. A word is asked about once: a removed one does not come back. An answer that names a word not asked or a category not offered files nothing.
+
 ## In staff's hands (lane C5C)
 
 The permission `search` has two actions: `view` and `manage`. The page is lane L5B's; every change writes one audit line and holds for every market.
 
 - `admin_search_rules()` (view): the letters read as one, the other names, the numbers each with its `least`, `most` and `whole`, the rules' `version`, and `waiting`, the ads whose record waits to be written again.
 - `admin_search_languages()` (view): each language with `held` (ads whose record holds its words), `ready` (shown ads with a checked translation), `waiting` (translations queued) and `mayPrepare` (public, and approved for automatic translation).
-- `admin_search_fold_set(from, to, script, note)`, `admin_search_fold_clear(from)` (manage): one letter read as another. A chain is refused (`foldChain`), because the folds are applied in one pass. A changed letter raises the version, rebuilds the category finder at its next sweep, queues every ad and reads the other names again.
+- `admin_search_fold_set(from, to, script, note)`, `admin_search_fold_clear(from)` (manage): one letter read as another. A chain is refused (`foldChain`), because the folds are applied in one pass. A letter is removed as it was kept, however it is typed. The audit names each other name and each everyday word a changed letter took with it (INC-2004). A changed letter raises the version, rebuilds the category finder at its next sweep, queues every ad and reads the other names again.
 - `admin_search_name_set(term, other)`, `admin_search_name_clear(id)` (manage): two names of one thing, one word each (`oneWord`, `sameWord`, `pairExists`).
 - `admin_search_number_set(key, value)` (manage): a number inside its own bounds; the likeness a search is corrected from is never below a candidate's least (`numbersCross`).
-- `admin_search_prepare(language)` (manage): queues up to 2,000 shown ads a call for translation into a language, newest first, and says whether more wait. The queue's worker asks the feature's switch and budget before it spends anything.
+- `admin_search_prepare(language)` (manage): queues up to 2,000 shown ads a call for translation into a language, newest first, those whose translation failed for good among them, and says whether more wait. The queue's worker asks the feature's switch and budget before it spends anything.
 
 ### The page (lanes L5B2, L5W): `/admin/search`, Admin › Catalog › Search
 
@@ -56,4 +62,4 @@ At most 80 characters and eight words. When no ad holds every word, `search_page
 
 ## Tests
 
-SRQ-1 to SRQ-6 (the route), RT-40 (a dial that names its requests), CFR-6 (the finder's market and mark), SQT-1 to SQT-5 (the judge), SRCH-1 to SRCH-8, SRU-3 and SDN-1 to SDN-3 (e2e/search.spec.ts), FRD-5 (the record's readers), and the proofs of the three migration files.
+SRQ-1 to SRQ-7 (the route), SWT-1 to SWT-3 and SWJ-1 to SWJ-4 (the nightly reading), RT-40 (a dial that names its requests), CFR-6 (the finder's market and mark), SQT-1 to SQT-5 (the judge), SRCH-1 to SRCH-9, SRU-3 and SDN-1 to SDN-3 (e2e/search.spec.ts), FRD-5 (the record's readers), and the proofs of the three migration files.

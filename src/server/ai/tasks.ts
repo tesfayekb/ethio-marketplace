@@ -59,6 +59,13 @@ import {
   minorCheckOutput,
   minorCheckStandIn,
 } from "@/server/age/age-tasks";
+import {
+  INSTRUCTION_SEARCH_WORDS,
+  searchWordsOk,
+  searchWordsOutput,
+  searchWordsStandIn,
+  WORDS_MAX,
+} from "@/server/search/words-task";
 import { AI_FEATURES, type AiFeature } from "./meter";
 import { fakeTranslate, stripFakeMark } from "./translate-tokens";
 
@@ -1277,6 +1284,26 @@ export const AI_TASKS = [
     validate: deskLearnOk,
     fakeFlag: "E2E_FAKE_ASSIST",
     fake: deskLearnStandIn,
+  }),
+  /** Stage 5 (C5W2, DEC-861) — which category a word means that searches found nothing by; one call a night. */
+  defineTask({
+    id: "search_words",
+    version: 1,
+    feature: "search_words",
+    judgesPerson: false,
+    provider: "gemini-text",
+    model: { env: "GEMINI_TEXT_MODEL", fallback: "gemini-3.5-flash-lite" },
+    timeoutMs: 40_000,
+    temperature: 0,
+    instruction: INSTRUCTION_SEARCH_WORDS,
+    fields: [
+      { key: "words", label: "Words", kind: "numbered", max: 30, maxItems: WORDS_MAX },
+      { key: "categories", label: "Categories", kind: "list", max: 160, maxItems: 1000 },
+    ],
+    output: searchWordsOutput,
+    validate: searchWordsOk,
+    fakeFlag: "E2E_FAKE_ASSIST",
+    fake: searchWordsStandIn,
   }),
   /**
    * Cursor stage 3 x2 (contract 11, DEC-725) — THE UNDER-18 RULE'S TWO TASKS, on their own feature

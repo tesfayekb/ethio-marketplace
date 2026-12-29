@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import type { Page } from "@playwright/test";
 
+import { FIND_NAMES, parseFind } from "../../src/features/feed/find-spec";
 import { expect } from "../fixtures";
 import { seedListingRow } from "./listing-seed";
 import { destroyLocation, seedScratchChain, waitForTreeSlug } from "./locations";
@@ -143,8 +144,23 @@ export async function spendFinds(seed: FindScene, test: string): Promise<void> {
   expect(counter.error, `${test}: the counter could not be set`).toBeNull();
 }
 
-/** The scene's list page, with `query` (a find's address) when it is given. */
-export async function openFindList(page: Page, seed: FindScene, query = ""): Promise<void> {
+/**
+ * The scene's list page, with `query` (a find's address) when it is given. A word the page would drop
+ * in silence is refused here (INC-2033: `max` for `pmax`), unless the test is about such a word (`odd`).
+ */
+export async function openFindList(
+  page: Page,
+  seed: FindScene,
+  query = "",
+  { odd = false }: { odd?: boolean } = {},
+): Promise<void> {
+  const asked = Object.fromEntries(new URLSearchParams(query));
+  const unread = [
+    ...Object.keys(asked).filter((name) => !FIND_NAMES.includes(name)),
+    ...parseFind(asked).dropped,
+  ];
+  if (!odd && unread.length > 0)
+    throw new Error(`[e2e:find] the list does not read this address: ${unread.join(", ")}`);
   await gotoReady(page, `/c/${seed.slug}${query === "" ? "" : `?${query}`}`);
 }
 

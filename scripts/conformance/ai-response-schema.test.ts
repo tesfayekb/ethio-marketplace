@@ -1,12 +1,15 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { codeOf, report, walkFiles } from "./kit";
+import { TREE_SCAN_MS, codeOf, report, walkFiles } from "./kit";
 import { providerSchemaOf } from "../../src/server/ai/response-schema";
 import { AI_TASKS } from "../../src/server/ai/tasks";
 import { errorText } from "../../src/lib/error-text";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1002 (turn J-1) — EVERY JSON TEXT TASK ASKS THE PROVIDER FOR ITS OWN OUTPUT'S SHAPE.

@@ -2,11 +2,13 @@ import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
 import { DIALS } from "@/lib/dials";
+import { errorText } from "@/lib/error-text";
 import { readFailed } from "@/lib/reader-failure";
 import { refusalCode } from "@/lib/refusal";
 import { cursor } from "@/lib/schemas/cursor";
 import { uuid } from "@/lib/schemas/primitives";
 import { clientError, readFailure, serverError } from "@/server/answer";
+import { clientAddress, hashAddress } from "@/server/catalog-find.server";
 import { log } from "@/server/log";
 import { defineRoute, type RouteContext } from "@/server/route";
 
@@ -18,6 +20,9 @@ import { pageAnswer, pageOf } from "./-page-answer";
  *
  *   GET /api/search?q=<words>&category=<uuid>&place=<uuid>&size=<1..50>&after=<cursor>&for=typing&<the find parameters>
  *     → the feed's page with `find`, and { words, corrected, usedQuery, relaxed }
+ *
+ * A word that nothing holds is counted for the nightly reading (`search_miss_note`, DEC-861), from a search a
+ * person pressed for, its first page alone; a count that fails changes nothing for the buyer.
  *
  * `search_page` read by the service client under the address's `searchAddress` dial; a read with
  * `for=typing` (the matches under the box) is counted by `suggestAddress` alone (INC-2010). Public: no bearer, no
@@ -82,6 +87,16 @@ async function handler(
   const reading = Reading.safeParse(data);
   if (page === null || !reading.success) {
     return serverError(PATH, new Error("search_page returned no page"));
+  }
+  if (ctx.query.for === undefined && after === undefined) {
+    const missed = reading.data.words.filter((word) => word.kind === "none").map((w) => w.typed);
+    if (missed.length > 0) {
+      const noted = await service.rpc("search_miss_note", {
+        p_words: missed,
+        p_who: hashAddress(clientAddress(ctx.request)),
+      });
+      if (noted.error) log.warn("[search-miss]", errorText(noted.error.message));
+    }
   }
   return pageAnswer(PATH, supabase, page, { find: page.find, ...reading.data });
 }
