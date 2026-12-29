@@ -318,6 +318,15 @@ BEGIN
           IS DISTINCT FROM v_row THEN
       RAISE EXCEPTION 'wider-files file 14 proof (b): a second call rebuilt or answered %', v_two;
     END IF;
+    -- from here, inside this rolled-back block only, the builder walks the scratch category alone: the hold is what
+    -- these steps prove, and the whole tree at every step outlasts a statement's two minutes on ethio-prod
+    EXECUTE replace(pg_get_functiondef('public.category_examples_view_build(text)'::regprocedure),
+                    'WHERE c.is_active AND c.allow_listings AND',
+                    'WHERE c.slug LIKE ''e2e-mig-wf14-%'' AND c.is_active AND c.allow_listings AND');
+    IF (SELECT position('e2e-mig-wf14-' IN p.prosrc) FROM pg_proc p
+         WHERE p.oid = 'public.category_examples_view_build(text)'::regprocedure) = 0 THEN
+      RAISE EXCEPTION 'wider-files file 14 proof (b): the builder was not narrowed';
+    END IF;
     FOR v_step IN SELECT unnest(ARRAY['category', 'question', 'scope', 'example_use', 'option']) LOOP
       v_one := public.category_examples_view(v_m1);
       v_row := (SELECT h.ctid FROM public.catalogue_market_answers h WHERE h.kind = 'examples' AND h.market = v_m1);
