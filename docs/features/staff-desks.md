@@ -43,7 +43,7 @@ The body has a byte ceiling; the dials `contact:network` and `contact:address` a
 parses, and a link off the site is refused `linkNotAllowed` before the address dial. A signed-in
 letter opens a `contact` case for the caller. A signed-out one is stored with its address
 unconfirmed, and one confirmation e-mail goes to that address with a one-time link to the page
-`/contact/confirm`, which moves to `/help/confirm` (lovable-lx6). The page confirms by POST to `/api/public/contact/confirm` under the dial
+`/help/confirm` (cursor-stage3-x5; a mail sent before it links `/contact/confirm`, which moves there, lovable-lx6). The page confirms by POST to `/api/public/contact/confirm` under the dial
 `contactConfirm`, which answers every token the same; a GET of the route only leads to the page.
 Staff replies to such a case are
 mailed by `src/server/desk/case-mail.ts`. The mail's words are catalogue keys (`mail.*`); while they
