@@ -12,8 +12,10 @@ import type { TranslateReason } from "@/lib/schemas/translate";
 
 import {
   checkReasonOf,
+  leftWhyOf,
   pressOutcomeOf,
   reviewReasonOf,
+  type AgainLeftWhy,
   type CheckReason,
   type PressOutcome,
   type ReviewReason,
@@ -909,12 +911,12 @@ function pressOutcomeEntryOf(value: unknown): PressOutcomeEntry | null {
   };
 }
 
-async function postTranslate(body: Record<string, unknown>): Promise<AiTranslateResult> {
+async function askTranslate(body: Record<string, unknown>, timeoutMs: number) {
   const answer = await callRoute("/api/translate", {
     method: "POST",
     json: body,
     auth: "required",
-    timeoutMs: TRANSLATE_CALL_MS,
+    timeoutMs,
   });
   // F4, INC-1304 — a failure is the route client's one typed failure, with the SERVER's own code;
   // D1 M5a ruling 4 — the route's press dial answers 429: its own key says it.
@@ -923,9 +925,17 @@ async function postTranslate(body: Record<string, unknown>): Promise<AiTranslate
       answer.kind === "answered" && answer.status === 429
         ? { ...answer, error: MACHINE_TRANSLATE_RATE_LIMITED }
         : answer;
+    const resetsAt = answer.kind === "answered" ? answer.payload?.["resetsAt"] : undefined;
+    if (body["again"] !== undefined && pressed !== answer && isInstant(resetsAt))
+      throw new AgainWaits(resetsAt);
     throw await routeFailure(pressed);
   }
-  const payload = answer.payload;
+  return answer.payload;
+}
+
+type TranslatePayload = Awaited<ReturnType<typeof askTranslate>>;
+
+function translateResultOf(payload: TranslatePayload): AiTranslateResult {
   const failed = payload !== null && Array.isArray(payload.failed) ? payload.failed : [];
   return {
     done: Number(payload?.done ?? 0),
@@ -936,6 +946,10 @@ async function postTranslate(body: Record<string, unknown>): Promise<AiTranslate
     failed: failed.filter(isTranslateFailure),
     ...pressOutcomesOf(payload?.outcomes),
   };
+}
+
+async function postTranslate(body: Record<string, unknown>): Promise<AiTranslateResult> {
+  return translateResultOf(await askTranslate(body, TRANSLATE_CALL_MS));
 }
 
 export async function aiTranslate(input: {
@@ -973,6 +987,50 @@ export async function aiTranslateEntities(input: {
   items: AiEntityItem[];
 }): Promise<AiTranslateResult> {
   return postTranslate({ scope: "entity", target_lang: input.lang, items: input.items });
+}
+
+/**
+ * Lane LRT, item 2 — TRANSLATE AGAIN: the same route with `again`. A text that stands is replaced only
+ * by a better one; the texts left as they stand come back with why.
+ */
+export interface AiAgainResult extends AiTranslateResult {
+  left: { key: string; why: AgainLeftWhy }[];
+}
+
+/** The hour's presses are spent: the route's own instant says when the next one may be made. */
+export class AgainWaits extends Error {
+  constructor(readonly until: string) {
+    super("translate again: the hour's limit is reached");
+    this.name = "AgainWaits";
+  }
+}
+
+const isInstant = (value: unknown): value is string =>
+  typeof value === "string" && !Number.isNaN(Date.parse(value));
+
+/**
+ * The call's own deadline: an ordinary press's 150 seconds (`TRANSLATE_CALL_MS`), the comparison round
+ * under 30 and the second read of what stands before the writes.
+ */
+export const TRANSLATE_AGAIN_CALL_MS = 200_000;
+
+export async function aiTranslateAgain(input: {
+  lang: string;
+  person: boolean;
+  work: { scope: "ui"; items: AiTranslateItem[] } | { scope: "entity"; items: AiEntityItem[] };
+}): Promise<AiAgainResult> {
+  const { scope, items } = input.work;
+  const payload = await askTranslate(
+    { scope, target_lang: input.lang, items, again: { person: input.person } },
+    TRANSLATE_AGAIN_CALL_MS,
+  );
+  const left: AiAgainResult["left"] = [];
+  for (const raw of Array.isArray(payload?.["left"]) ? payload["left"] : []) {
+    if (typeof raw !== "object" || raw === null) continue;
+    const { key, why } = raw as Record<string, unknown>;
+    if (typeof key === "string" && typeof why === "string") left.push({ key, why: leftWhyOf(why) });
+  }
+  return { ...translateResultOf(payload), left };
 }
 
 /**

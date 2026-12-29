@@ -265,7 +265,7 @@ export const enGuide = {
   "admin.search.numbers.guide.next": "See who changed what in Audit and Security.",
   // P-1c turn (b) (D315) — the pages people use, in reading order of the site.
   "adPage.guide.what":
-    "This is one ad. The photos, price, details and place are the seller's own words; ethio.com checks ads but cannot see the item for you.",
+    "One ad, in the seller's own words: photos, price, details and place. ethio.com checks ads but cannot see the item for you.",
   "adPage.guide.part.photos": "Tap a photo to see it large. Swipe for the next one.",
   "adPage.guide.part.title":
     "The name and the asking price. A price marked negotiable can be discussed.",
@@ -278,7 +278,7 @@ export const enGuide = {
   "adPage.guide.part.report":
     "If something is wrong — a scam, a wrong category, a sold item — report it; we look at every report.",
   "adPage.guide.how":
-    "Meet in a public place. See the item before you pay. Never send money ahead for an item you have not seen, and never pay a deposit to hold it. If the seller pushes you to pay first, report the ad. Never share your bank or card details in a message.",
+    "Meet in a public place and see the item before you pay. Never pay ahead or leave a deposit. Report a seller who pushes you to pay first. Never share bank or card details in a message.",
   "adPage.guide.next": "Have something to sell? Post your own ad",
   "feed.guide.what":
     "Ads near you, newest first. When your place has few, ads from the wider area follow.",
@@ -289,7 +289,7 @@ export const enGuide = {
     "The photo, price and place of one ad. A ribbon marks a sold or a highlighted ad.",
   "feed.guide.part.more": "Show more loads the next ads.",
   "feed.guide.how":
-    "Open an ad to see it whole. Buy safely: meet in public, see the item first, never pay ahead; report an ad that looks wrong from its own page.",
+    "Open an ad to see it whole. Buy safely: meet in public, see the item first, never pay ahead. Report a wrong-looking ad from its page.",
   "feed.guide.next": "Sell something: post an ad",
   "sellerPage.guide.what": "Every live ad from one seller.",
   "sellerPage.guide.part.seller": "The seller's name and how long they have been a member.",
@@ -395,7 +395,7 @@ export const enGuide = {
   "post.guide.part.contact": "Your seller name and the ways buyers may reach you.",
   "post.guide.part.review": "Check everything, then submit; the ad goes live after a quick check.",
   "post.guide.how":
-    "Each step saves when you press Next. A phone number in the text, too many photos or a place beyond your plan is refused with a note saying what to change.",
+    "Each step saves on Next. A phone number in the text, too many photos or a place beyond your plan is refused, with a note on what to change.",
   "post.guide.next": "See your ads and their state",
   "post.edit.guide.what":
     "Change a live ad. The ad stays visible as it was until the change is checked.",
@@ -541,14 +541,14 @@ export const enGuide = {
     "Search, filter by action, entity type and dates, and page through. Nothing here can be changed or deleted.",
   "admin.audit.guide.next": "See who holds which role.",
   "impersonation.listings.guide.what":
-    "The ads of the account you are viewing, read-only. You see their data; you are not acting as them, and nothing here changes it.",
+    "This account's ads, read-only. You see their data; you are not acting as them and can change nothing here.",
   "impersonation.listings.guide.col.title": "The ad's name.",
   "impersonation.listings.guide.col.status":
     "Where the ad stands: draft, waiting, live, ended or removed.",
   "impersonation.listings.guide.col.price": "The asking price.",
   "impersonation.listings.guide.col.created": "When the seller created it.",
   "impersonation.listings.guide.how":
-    "The session ends on its own after 15 minutes, or with End now. Its start and end are written in the audit log with both names.",
+    "The session ends after 15 minutes, or with End now. Its start and end go in the audit log with both names.",
   "impersonation.listings.guide.next": "Back to the person's account.",
   "admin.roles.guide.what":
     "The staff roles and what each may do. A system role is fixed by the site; a custom role is yours to shape.",

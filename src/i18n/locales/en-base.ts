@@ -753,7 +753,7 @@ export const enBase = {
   "post.seller.neutral": "Seller",
   "post.seller.underReview": "Your seller name is being reviewed",
   "post.seller.underReviewHelp":
-    "Until our team finishes, buyers see “Seller” instead of your name, and your “All ads by this seller” page is hidden. Your ads stay up.",
+    "During review, buyers see “Seller” instead of your name and your “All ads by this seller” page is hidden. Your ads stay up.",
   "post.seller.memberSince": "Member since {date}",
   "post.refusal.belowModelYear": "That is earlier than this model was made.",
   "post.refusal.aboveModelYear": "That is later than this model was made.",
@@ -762,7 +762,7 @@ export const enBase = {
   // W6 (INC-337, R1/R4) — new keys.
   "post.refusal.cityRequired": "Choose a city.",
   "post.refusal.noFreeSlot":
-    "All your free ads in this country are in use. Mark one as sold or no longer available, or wait for one to end, then try again.",
+    "All your free ads in this country are in use. Mark one sold or no longer available, or wait for one to end, then try again.",
   "post.preview.detailsLabel": "Details",
   "post.preview.descriptionLabel": "Description",
   "post.preview.sellerLabel": "Seller",

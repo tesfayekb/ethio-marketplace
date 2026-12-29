@@ -372,6 +372,18 @@ four are added:
 The answer adds `left: [{ key, why, codes, review }]`, `why` one of `TRANSLATE_LEFT_WHYS` (`src/lib/schemas/translate.ts`).
 Tests: TAR-1…10 (route), TSTD-1…6 (reading), DMT-4, GWC-17; browser TR-50.
 
+**The console's run (lane LRT, item 2).** `AgainBar` (`src/features/admin/translations/again-bar.tsx`) stands under the bulk
+fill in both scopes, never in the view of texts no longer used. The page's filters are its scope, fixed when it starts; the
+confirmation reads the count from the list's own door, says that approved texts stay while the language's AI approval is off,
+and asks whether a person's texts are included. `runAgain` (`again-run.ts`) reads a page after the last key, sends it as one
+press and moves its place only when the press has answered. At the hour's limit it waits until the route's `resetsAt`. It stops
+with its reason, and Go on starts at the texts still to be asked: the person's Stop, a second sign-in that ended (those texts are
+asked again after it), a press the AI answered for none of, a failed read or press; names written in the catalogue's own files
+end it. It lives with the page: leaving ends it after the press in flight, and a run over the whole language is offered again
+where it stood (`again-place.ts`, per account in this browser; a filtered run holds typed text and is not kept). One run at a
+time in a browser, by the browser's own lock (`navigator.locks`). Tests: AGN-1…9 (run), AGN-10…11 (place), AGN-20…27 (screen),
+TRS-13, TCD-6, NCG-1; browser TR-52.
+
 **The term check reads word forms.** Before `checkSiteText` the pipeline asks `termsLeftToJudge`
 (`src/server/translation-word-forms.ts`) which agreed words already stand in the translation in a form their script writes:
 in the Ethiopic syllabary an ending changes the word's last letter to another vowel order, so the last letter of each word

@@ -2,6 +2,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Heart } from "lucide-react";
 import { useContext, useEffect, useState } from "react";
 
+import { FailedMark } from "@/components/shell/failed-mark";
 import { signInReturn } from "@/components/shell/sign-in-return";
 import { ShellContext } from "@/components/shell-context";
 import { Button } from "@/components/ui/button";
@@ -49,6 +50,7 @@ export function HeartButton({ publicId, title }: { publicId: string; title: stri
   });
   if (shell === null) return null;
   const saved = mark.saved === true;
+  const { failed: unread } = mark;
 
   return (
     <>
@@ -66,17 +68,24 @@ export function HeartButton({ publicId, title }: { publicId: string; title: stri
                 : "unsaved"
         }
         aria-pressed={saved}
-        aria-label={`${t(saved ? "adPage.save.remove" : "adPage.save.add")}: ${title}`}
+        aria-label={`${t(saved ? "adPage.save.remove" : "adPage.save.add")}: ${title}${unread === null ? "" : `. ${t(unread.words)}`}`}
         className="absolute end-0 top-0 z-10 flex size-11 items-start justify-end p-1.5 text-foreground"
         onClick={press}
       >
         <span
           className={cn(
-            "flex size-7 items-center justify-center rounded-full border border-card-rule bg-card/90",
+            "relative flex size-7 items-center justify-center rounded-full border border-card-rule bg-card/90",
             saved && "text-destructive",
           )}
         >
           <Heart aria-hidden="true" className="size-4" fill={saved ? "currentColor" : "none"} />
+          {unread === null ? null : (
+            <FailedMark
+              testId="listing-card-heart-failed"
+              reason={unread.reason}
+              diagnostic={unread.diagnostic}
+            />
+          )}
         </span>
       </Button>
       {mark.refusal === null || viewerId === null || notice === null ? null : (

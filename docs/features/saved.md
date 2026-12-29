@@ -60,7 +60,8 @@ where the count behind "Show N listings" stops.
 ## The screens (lane L5C)
 
 - **The heart on a card** (`src/features/saved/heart-button.tsx`) stands beside the card's link, never
-  inside it. A page of cards asks `saved_state` once (`saved-marks.ts`, fifty at a time). A press fills
+  inside it. A page of cards asks `saved_state` once (`saved-marks.ts`, fifty at a time). A read that
+  fails is said on each heart it was for: the shared failed mark and the heart's name (INC-1968). A press fills
   the heart before the answer; a refusal puts it back and says why on the card, on demand. Signed out
   it goes to sign-in with `#save-<public id>` and saves on return.
 - **Save this search** (`save-search-button.tsx`) is on the find bar of a list that asks something,

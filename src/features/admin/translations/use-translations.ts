@@ -8,6 +8,7 @@ import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
 import {
   aiTranslate,
+  aiTranslateAgain,
   aiTranslateEntities,
   approveAllEntityTranslations,
   approveAllTranslations,
@@ -273,6 +274,18 @@ export function useAiTranslateEntities(lang: string) {
     // INC-558's class — the AI writes the text an editor is seeded from (useSettling).
     mutationKey: ENTITY_ROWS_KEY,
     mutationFn: (items: AiEntityItem[]) => aiTranslateEntities({ lang, items }),
+    onSettled: invalidate,
+  });
+}
+
+/** Lane LRT — a "translate again" press of either scope; the rows and the meters are read again after it. */
+export function useAiTranslateAgain(lang: string, scope: "ui" | "entity") {
+  const invalidate = useInvalidateTranslations();
+  return useMutation({
+    // INC-558's class — the AI writes the text an editor is seeded from (useSettling).
+    mutationKey: scope === "entity" ? ENTITY_ROWS_KEY : TRANSLATION_ROWS_KEY,
+    mutationFn: (input: Omit<Parameters<typeof aiTranslateAgain>[0], "lang">) =>
+      aiTranslateAgain({ lang, ...input }),
     onSettled: invalidate,
   });
 }

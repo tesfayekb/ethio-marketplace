@@ -166,7 +166,8 @@ function serialise(entry: TableViewEntry): string {
   });
 }
 
-function storageRead(key: string): string | null {
+/** The guarded hands over the browser's storage; again-place.ts uses them too. */
+export function storageRead(key: string): string | null {
   try {
     return window.localStorage.getItem(key);
   } catch {
@@ -175,7 +176,7 @@ function storageRead(key: string): string | null {
   }
 }
 
-function storageWrite(key: string, value: string): void {
+export function storageWrite(key: string, value: string): void {
   try {
     window.localStorage.setItem(key, value);
   } catch {
@@ -183,7 +184,7 @@ function storageWrite(key: string, value: string): void {
   }
 }
 
-function storageRemove(key: string): void {
+export function storageRemove(key: string): void {
   try {
     window.localStorage.removeItem(key);
   } catch {

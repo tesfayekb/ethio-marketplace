@@ -54,6 +54,7 @@ function draw() {
       mayMachine={false}
       mark="all"
       onMark={vi.fn()}
+      aiApproval={undefined}
       guard={vi.fn()}
     />,
     { wrapper: tableViewTestShell("data-counts") },

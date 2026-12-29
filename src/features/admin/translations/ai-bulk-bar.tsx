@@ -26,8 +26,10 @@ import {
   collectEntities,
   collectUi,
   nameItemMaker,
+  type RunFilters,
   type UsageMap,
 } from "./bulk-collect";
+import { AgainBar } from "./again-bar";
 import { addToTally, emptyTally, type PressTally } from "./press-outcomes";
 import { PressOutcomesSummary } from "./press-outcomes-summary";
 import {
@@ -69,6 +71,7 @@ export function AiBulkBar({
   filter = "",
   countRead,
   usage,
+  again,
 }: {
   lang: string;
   /** INC-1471 — undefined while the read has not answered: no number is drawn. */
@@ -95,6 +98,11 @@ export function AiBulkBar({
    * the map loads or when it failed (the press never waits for it). A catalogue press takes none.
    */
   usage?: UsageMap;
+  /**
+   * Lane LRT, item 2 — "translate again" beside the fill: what the page's filters show and whether the
+   * language's AI approval is on. Absent where nothing can be asked again (texts no longer used).
+   */
+  again?: { filters: Omit<RunFilters, "lang">; aiApproval: boolean | undefined };
 }) {
   const { t, tv } = useI18n();
   const translateUi = useAiTranslate(lang);
@@ -248,6 +256,7 @@ export function AiBulkBar({
   };
 
   const busy = progress !== null || translate.isPending || context.state === "reading";
+  const [againRunning, setAgainRunning] = useState(false);
 
   /**
    * INC-119 stays the law with a filter set: the count is believed only when
@@ -301,7 +310,7 @@ export function AiBulkBar({
           data-count-state={effectiveCountState}
           data-scope={filtered ? "filtered" : "all"}
           data-ready={ready ? "true" : "false"}
-          disabled={!ready || busy || !countKnown || effectiveCount === 0}
+          disabled={!ready || busy || againRunning || !countKnown || effectiveCount === 0}
           onClick={() => setConfirming(true)}
         >
           {busy
@@ -413,6 +422,19 @@ export function AiBulkBar({
           {errorDetail ? <span className="block text-xs opacity-80">{errorDetail}</span> : null}
         </p>
       ) : null}
+
+      {again === undefined ? null : (
+        <AgainBar
+          lang={lang}
+          scope={scope}
+          filters={again.filters}
+          aiApproval={again.aiApproval}
+          usage={usage}
+          guard={guard}
+          blocked={busy}
+          onRunning={setAgainRunning}
+        />
+      )}
 
       <AlertDialog open={confirming} onOpenChange={setConfirming}>
         <AlertDialogContent data-testid="ai-bulk-confirm" bands size="narrow">

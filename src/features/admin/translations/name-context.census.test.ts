@@ -16,7 +16,7 @@ import { ownValue } from "@/lib/own-key";
  * grade of a snack.
  *
  * The census reads every file under src (tests excepted) that names a sender of the route's
- * items — `aiTranslate`, `aiTranslateEntities`, their hooks, or the items' types — and finds:
+ * items — `aiTranslate`, `aiTranslateEntities`, `aiTranslateAgain`, their hooks, or the items' types — and finds:
  *   - an object written with `key` and `source` outside the two makers (a hand-built item, whether
  *     it is pushed onto a run's list or handed straight to a hook);
  *   - an element of an array handed to a `mutate` / `mutateAsync` that is an object, not a call;
@@ -35,7 +35,7 @@ export const MAKERS: Readonly<Record<string, string>> = {
 };
 
 const SENDERS =
-  /\b(?:aiTranslate|aiTranslateEntities|useAiTranslate|useAiTranslateEntities|AiTranslateItem|AiEntityItem)\b/;
+  /\b(?:aiTranslate|aiTranslateEntities|aiTranslateAgain|useAiTranslate|useAiTranslateEntities|useAiTranslateAgain|AiTranslateItem|AiEntityItem)\b/;
 
 export interface Finding {
   file: string;
@@ -111,6 +111,7 @@ describe("NCG — every text reaches the translator through its maker", () => {
       // The census found the senders: an empty reading would pass everything.
       expect(senders).toEqual(
         expect.arrayContaining([
+          "src/features/admin/translations/again-bar.tsx",
           "src/features/admin/translations/ai-bulk-bar.tsx",
           "src/features/admin/translations/bulk-collect.ts",
           "src/features/admin/translations/data-scope.tsx",
@@ -131,6 +132,9 @@ describe("NCG — every text reaches the translator through its maker", () => {
       calls("src/features/admin/translations/strings-page.tsx", /mutateAsync\(\[uiItemOf\(/);
       calls("src/features/admin/translations/name-catalogue.ts", /entityItemOf\(row, catalogue/);
       calls("src/features/admin/translations/bulk-collect.ts", /rows\.map\(make\)/);
+      calls("src/features/admin/translations/bulk-collect.ts", /page\.items\.map\(make\)/);
+      calls("src/features/admin/translations/again-bar.tsx", /await pageUi\(/);
+      calls("src/features/admin/translations/again-bar.tsx", /await pageEntities\(/);
       calls("src/features/admin/translations/data-scope.tsx", /mutateAsync\(\[make\(row\)\]\)/);
     },
     TREE_SCAN_MS,

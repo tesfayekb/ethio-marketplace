@@ -1,6 +1,8 @@
 import { useEffect, useSyncExternalStore } from "react";
 
+import type { FailureKind } from "@/components/shell/failure-reason";
 import type { SaveRefusal } from "@/features/ad-page/ad-page-refusals";
+import type { MessageKey } from "@/i18n";
 import { loadOnce } from "@/lib/load-once";
 import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 
@@ -18,9 +20,11 @@ export type HeartMark = {
   saved: boolean | null;
   busy: boolean;
   refusal: { reason: SaveRefusal; until?: string; most?: string } | null;
+  /** INC-1968 — the read failed: why, and its words (the heart draws the shared failed mark). */
+  failed: { reason: FailureKind; diagnostic: string; words: MessageKey } | null;
 };
 
-const UNKNOWN: HeartMark = { saved: null, busy: false, refusal: null };
+const UNKNOWN: HeartMark = { saved: null, busy: false, refusal: null, failed: null };
 
 let viewer: string | null = null;
 let marks = new Map<string, HeartMark>();

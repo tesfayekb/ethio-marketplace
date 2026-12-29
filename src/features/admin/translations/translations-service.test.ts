@@ -54,6 +54,7 @@ import {
   deleteLanguage,
   fetchUiBundle,
   aiTranslate,
+  aiTranslateAgain,
   aiTranslateEntities,
   importTranslations,
   listEntityTranslations,
@@ -64,6 +65,7 @@ import {
   saveTranslation,
   serverMessage,
   syncUiKeys,
+  TRANSLATE_AGAIN_CALL_MS,
   TRANSLATE_CALL_MS,
   TRANSLATION_REFUSALS,
   translationRefusalKey,
@@ -401,6 +403,43 @@ it("TRS-12 the translate call carries its own 150-second deadline, for both scop
     ["/api/translate", 150_000],
     ["/api/translate", 150_000],
   ]);
+});
+
+it("TRS-13 a translate again press sends the choice on a person's texts under its own deadline, reads why each text was left, and an hour's limit is the instant to wait for", async () => {
+  const again = () =>
+    aiTranslateAgain({
+      lang: "sw",
+      person: true,
+      work: { scope: "ui", items: [{ key: "k", source: "s" }] },
+    });
+  route.answer = answered(200, {
+    done: 0,
+    flagged: 0,
+    failed: [],
+    outcomes: [],
+    left: [{ key: "k", why: "kept", codes: [], review: "ok" }, { key: "x", why: "madeUp" }, 1],
+  });
+  expect((await again()).left).toEqual([
+    { key: "k", why: "kept" },
+    { key: "x", why: "outside" },
+  ]);
+  expect(route.calls.at(-1)?.init).toMatchObject({
+    json: { scope: "ui", target_lang: "sw", again: { person: true } },
+    timeoutMs: TRANSLATE_AGAIN_CALL_MS,
+  });
+  expect(TRANSLATE_AGAIN_CALL_MS).toBeGreaterThanOrEqual(TRANSLATE_CALL_MS + 30_000);
+
+  const resetsAt = "2026-12-29T07:00:00.000Z";
+  route.answer = answered(429, { error: "rateLimited", resetsAt });
+  await expect(again()).rejects.toMatchObject({ name: "AgainWaits", until: resetsAt });
+  // An ordinary press keeps its own words for the same answer, and a limit with no instant is a failure.
+  const plain = await aiTranslate({ lang: "sw", items: [{ key: "k", source: "s" }] }).catch(
+    (error: unknown) => error,
+  );
+  expect(translationRefusalKey(plain)).toBe("admin.translations.ai.rateLimited");
+  route.answer = answered(429, { error: "rateLimited" });
+  const bare = await again().catch((error: unknown) => error);
+  expect(translationRefusalKey(bare)).toBe("admin.translations.ai.rateLimited");
 });
 
 it("AIOFF-1 machine translation switched off reads its own words, never the general line (INC-1373) uf:A14.13", () => {

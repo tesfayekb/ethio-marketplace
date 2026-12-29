@@ -5,6 +5,7 @@ import { loadOnce } from "@/lib/load-once";
 import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { ownValue } from "@/lib/own-key";
 
+import type { AgainPage } from "./again-run";
 import {
   AI_CHUNK_SIZE,
   entityAfterOf,
@@ -15,6 +16,7 @@ import {
   type EntityAfter,
   type EntityTranslationRow,
   type EntityType,
+  type MarkFilter,
   type TranslationRow,
 } from "./translations-service";
 
@@ -120,6 +122,78 @@ export async function nameItemMaker(
   return answer.make;
 }
 
+/** Which rows a run reads: one language, narrowed as its console page is. */
+export interface RunFilters {
+  lang: string;
+  status: string;
+  search: string;
+  flagged?: boolean;
+  mark?: MarkFilter;
+}
+
+/** One page of a run's interface texts after the last key read, as work items. */
+export async function pageUi(
+  filters: RunFilters,
+  after: string | null,
+  usage: UsageMap,
+): Promise<AgainPage<AiTranslateItem, string>> {
+  const page = await listTranslations({
+    ...filters,
+    limit: AI_CHUNK_SIZE,
+    offset: 0,
+    ...(after === null ? {} : { after }),
+  });
+  const items: AiTranslateItem[] = [];
+  for (const row of page.rows) {
+    if (row.sourceValue !== null && row.sourceValue !== "")
+      items.push(uiItemOf(row, usage === undefined ? undefined : ownValue(usage, row.key)));
+  }
+  return {
+    items,
+    read: page.rows.length,
+    last: page.rows[page.rows.length - 1]?.key ?? null,
+    more: page.rows.length >= AI_CHUNK_SIZE,
+  };
+}
+
+/** One page of a run's content names after the last one read: the rows that have an English text. */
+async function pageEntityRows(
+  filters: RunFilters,
+  after: EntityAfter | null,
+): Promise<AgainPage<EntityTranslationRow, EntityAfter>> {
+  const page = await listEntityTranslations({
+    ...filters,
+    limit: AI_CHUNK_SIZE,
+    offset: 0,
+    ...(after === null ? {} : { after }),
+  });
+  const last = page.rows[page.rows.length - 1];
+  return {
+    items: page.rows.filter((row) => row.sourceValue !== null && row.sourceValue !== ""),
+    read: page.rows.length,
+    last: last === undefined ? null : entityAfterOf(last),
+    more: page.rows.length >= AI_CHUNK_SIZE,
+  };
+}
+
+type MakerFor = (kinds: EntityType[]) => Promise<NameItemMaker>;
+
+const kindsOf = (rows: readonly EntityTranslationRow[]) => [
+  ...new Set(rows.map((row) => row.entityType)),
+];
+
+/** One page of a run's content names, as work items; the context is read for the kinds it holds. */
+export async function pageEntities(
+  filters: RunFilters,
+  after: EntityAfter | null,
+  makerFor: MakerFor,
+): Promise<AgainPage<AiEntityItem, EntityAfter>> {
+  const page = await pageEntityRows(filters, after);
+  if (page.items.length === 0) return { ...page, items: [] };
+  const make = await makerFor(kindsOf(page.items));
+  return { ...page, items: page.items.map(make) };
+}
+
 /** The untranslated strings of `lang` (those matching `search`), as work items. */
 export async function collectUi(
   lang: string,
@@ -127,25 +201,17 @@ export async function collectUi(
   usage: UsageMap = undefined,
 ): Promise<AiTranslateItem[]> {
   const items: AiTranslateItem[] = [];
-  let after: string | undefined;
+  let after: string | null = null;
   for (;;) {
-    const page = await listTranslations({
-      lang,
-      status: "untranslated",
-      search,
-      limit: AI_CHUNK_SIZE,
-      offset: 0,
-      ...(after === undefined ? {} : { after }),
-    });
-    for (const row of page.rows) {
-      if (row.sourceValue !== null && row.sourceValue !== "")
-        items.push(uiItemOf(row, usage === undefined ? undefined : ownValue(usage, row.key)));
-    }
-    const last = page.rows[page.rows.length - 1];
-    if (last === undefined || page.rows.length < AI_CHUNK_SIZE) break;
-    after = last.key;
+    const page: AgainPage<AiTranslateItem, string> = await pageUi(
+      { lang, status: "untranslated", search },
+      after,
+      usage,
+    );
+    items.push(...page.items);
+    if (!page.more) return items;
+    after = page.last;
   }
-  return items;
 }
 
 /**
@@ -156,27 +222,20 @@ export async function collectUi(
 export async function collectEntities(
   lang: string,
   search: string,
-  makerFor: (kinds: EntityType[]) => Promise<NameItemMaker>,
+  makerFor: MakerFor,
 ): Promise<AiEntityItem[]> {
   const rows: EntityTranslationRow[] = [];
-  let after: EntityAfter | undefined;
+  let after: EntityAfter | null = null;
   for (;;) {
-    const page = await listEntityTranslations({
-      lang,
-      status: "untranslated",
-      search,
-      limit: AI_CHUNK_SIZE,
-      offset: 0,
-      ...(after === undefined ? {} : { after }),
-    });
-    for (const row of page.rows) {
-      if (row.sourceValue !== null && row.sourceValue !== "") rows.push(row);
-    }
-    const last = page.rows[page.rows.length - 1];
-    if (last === undefined || page.rows.length < AI_CHUNK_SIZE) break;
-    after = entityAfterOf(last);
+    const page: AgainPage<EntityTranslationRow, EntityAfter> = await pageEntityRows(
+      { lang, status: "untranslated", search },
+      after,
+    );
+    rows.push(...page.items);
+    if (!page.more) break;
+    after = page.last;
   }
   if (rows.length === 0) return [];
-  const make = await makerFor([...new Set(rows.map((row) => row.entityType))]);
+  const make = await makerFor(kindsOf(rows));
   return rows.map(make);
 }

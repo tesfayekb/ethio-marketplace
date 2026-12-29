@@ -1,6 +1,6 @@
 import type { MessageKey } from "@/i18n/types";
 
-import type { CheckReason, PressOutcome, ReviewReason } from "./translation-codes";
+import type { AgainLeftWhy, CheckReason, PressOutcome, ReviewReason } from "./translation-codes";
 
 /**
  * Lane LTR-2 — the words of the console's closed lists (translation-codes.ts), apart from the
@@ -55,4 +55,19 @@ const OUTCOME_WORDS = {
 
 export function pressOutcomeKey(outcome: PressOutcome): MessageKey {
   return OUTCOME_WORDS[outcome];
+}
+
+/** Lane LRT — one line of a "translate again" run's summary per reason; each carries {count}. */
+const LEFT_WORDS = {
+  kept: "admin.translations.ai.again.left.kept",
+  held: "admin.translations.ai.again.left.held",
+  person: "admin.translations.ai.again.left.person",
+  approvalOff: "admin.translations.ai.again.left.approvalOff",
+  changed: "admin.translations.ai.again.left.changed",
+  catalogue: "admin.translations.ai.again.left.catalogue",
+  outside: "admin.translations.ai.again.left.outside",
+} as const satisfies Record<AgainLeftWhy, MessageKey>;
+
+export function leftWhyKey(why: AgainLeftWhy): MessageKey {
+  return LEFT_WORDS[why];
 }
