@@ -6722,6 +6722,13 @@ export type Database = {
             referencedColumns: ["id"]
           },
           {
+            foreignKeyName: "saved_searches_location_id_fkey"
+            columns: ["location_id"]
+            isOneToOne: false
+            referencedRelation: "shown_locations"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "saved_searches_user_id_fkey"
             columns: ["user_id"]
             isOneToOne: false
@@ -12115,6 +12122,10 @@ export type Database = {
           p_why?: string
         }
         Returns: string
+      }
+      desk_write_redraft_core: {
+        Args: { p_changed: boolean; p_only?: string[]; p_stamp: string }
+        Returns: number
       }
       desk_writer_bar: { Args: { p_stamp: string }; Returns: Json }
       desk_writer_closed: { Args: { p_person: string }; Returns: boolean }
