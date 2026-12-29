@@ -8,7 +8,7 @@
 | smoke | 694 | 133 | applied 811/811 | 67 | 0 | 0 | 21 | 88 |
 | email | 284 | 134 | applied 811/811 | 6 | 0 | 0 | 0 | 6 |
 | webkit | 1182 | 133 | applied 811/811 | 92 | 0 | 0 | 24 | 116 |
-| 1 | 1059 | 138 | applied 811/811 | 313 | 1 | 1 | 79 | 394 |
+| 1 | 1026 | 130 | applied 811/811 | 313 | 1 | 1 | 79 | 394 |
 | 2 | 1014 | 129 | applied 811/811 | 119 | 0 | 0 | 29 | 148 |
 | 3 | 910 | 107 | applied 811/811 | 159 | 0 | 0 | 53 | 212 |
 | 4 | 1014 | 133 | applied 811/811 | 222 | 0 | 0 | 60 | 282 |
@@ -30,8 +30,8 @@
 
 - Slowest lane: webkit 1182 s
 - Repeat lane (DEC-283): Repeat: nothing to repeat
-- Database session samples during each start (INC-944): smoke 20, email 21, webkit 20, 1 21, 2 20, 3 16, 4 21, 5 11, 6 20, 7 20, 8 15, 9 14, 10 18, 11 15, 12 15, 13 14, 14 20, 15 14, 16 15, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 172 files, weights from run 52525579741 (2026-12-29), docs/tracking/branches/lovable/next/lane-weights.json at evidence 1d468e539 (run 52525579741; 0 of 74 files unread); mean 1206 s, largest 1207 s (+0 %); alone: none; unweighed (median 35 s): none; repeat budget 1207 s; planned/test seconds: 1 1207/784, 2 1205/746, 3 1204/668, 4 1204/757, 5 1204/578, 6 1205/682, 7 1204/732, 8 1207/675, 9 1205/589, 10 1207/731, 11 1205/620, 12 1204/537, 13 1205/545, 14 1207/776, 15 1207/613, 16 1207/574
+- Database session samples during each start (INC-944): smoke 20, email 21, webkit 20, 1 20, 2 20, 3 16, 4 21, 5 11, 6 20, 7 20, 8 15, 9 14, 10 18, 11 15, 12 15, 13 14, 14 20, 15 14, 16 15, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 172 files, weights from run 52525579741 (2026-12-29), docs/tracking/branches/lovable/next/lane-weights.json at evidence 1d468e539 (run 52525579741; 0 of 74 files unread); mean 1206 s, largest 1207 s (+0 %); alone: none; unweighed (median 35 s): none; repeat budget 1207 s; planned/test seconds: 1 1207/773, 2 1205/746, 3 1204/668, 4 1204/757, 5 1204/578, 6 1205/682, 7 1204/732, 8 1207/675, 9 1205/589, 10 1207/731, 11 1205/620, 12 1204/537, 13 1205/545, 14 1207/776, 15 1207/613, 16 1207/574
 - Teardown:
   - smoke: [e2e:teardown] deleted 8 user(s) owned by process 52546907082-localproof
   - email: [e2e:teardown] deleted 3 user(s) owned by process 52546907082-local-email
