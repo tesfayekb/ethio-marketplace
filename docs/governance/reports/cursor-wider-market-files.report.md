@@ -256,7 +256,7 @@ The base, dev 7d819786d: run
 [52288158313](https://github.com/tesfayekb/ethio-marketplace/actions/runs/52288158313),
 `SUCCESS`. Dev at 451e1ee71 is green (run 52328851645); it shares no file with this branch.
 
-This pull request's runs before this push:
+This pull request's runs:
 
 | Run | Commit | Red | Class and cause |
 | --- | --- | --- | --- |
@@ -269,6 +269,43 @@ This pull request's runs before this push:
 The other jobs of 52408610293 passed (3594 tests passed, 457 skipped, 2 failed), and CMS-6,
 CMS-7 and IMK-4 to IMK-7 had their first CI run there with no failure. No run was re-run.
 This is the one fix push after that red.
+
+On the last code commit, 9fa5323, run
+[52424472429](https://github.com/tesfayekb/ethio-marketplace/actions/runs/52424472429) (head
+22a017f): every job succeeded, `promote` skipped as on every pull request; no flaky test.
+`gh pr checks 284`: 46 pass, 2 skipping (`Promote to main`, `Lovable branch guard`). The
+passing checks: build, typecheck, lint; component tests; changed test files, each alone;
+migration linter; i18n map; hardcoded strings; import gate; listing-write seam; browse path;
+marketplace weight; first-paint bundle budget; gitleaks; dependency audit; semgrep and CodeQL;
+the red law; e2e preflight; the browser lanes 1 to 16, smoke, e-mail, webkit and repeat; the
+merged E2E verdict.
+
+`branches/cursor/wider-market-files/ci-status.md`, first six lines:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `22a017f5694de71d937a1b87f9de07c84be80605` (short `22a017f`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-29T01:48:25Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52424472429
+```
+
+The root `ci-status.md` (dev), first six lines:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `451e1ee71727da529372a8f5b0223df8ac5ef449` (short `451e1ee`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-28T15:57:09Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52328851645
+```
+
+`dev` moved during the turn to 469d844 (the merge of
+[#285](https://github.com/tesfayekb/ethio-marketplace/pull/285)). The one file both sides
+change is the generated `src/routeTree.gen.ts`, in separate route entries; GitHub reports this
+pull request mergeable and clean. No merge or rebase was made.
 
 ## 12. Limits
 
@@ -301,6 +338,8 @@ This is the one fix push after that red.
   "catalog_find_marks_category_id_fkey"`. A reading, not proven: the rebuild of the finder read
   a scratch category that a parallel test removed before the rebuild wrote its mark.
   `catalog_find_refresh` is not changed by this lane; the import itself succeeded (INC-432).
+  In the green run the one such line came from the category import, on the key
+  `find_refresh_queue_listing_id_fkey`.
 - CI's census also lists `screening-start … refused transport` lines off the allowlist; the
   lane changes no screening file, and the same lines stand in the census of other branches
   (`cursor/wider-market-core`, `lovable/next`).
