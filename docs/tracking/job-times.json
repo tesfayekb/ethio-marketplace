@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52500637524,
+      "seconds": {
+        "Component tests": 1051,
+        "Changed test files, each alone": 31,
+        "Listing-write seam guard (with self-test)": 8,
+        "i18n used-on map is fresh (U4i ②)": 28,
+        "Migration linter (with self-test)": 81,
+        "Scope (docs-only push, DEC-365)": 11,
+        "Lovable branch guard ran (INC-1460)": 8,
+        "Dependency vulnerability audit (enforcing on high/critical)": 14,
+        "Build, typecheck, lint": 239,
+        "Import gate guard (with self-test)": 13,
+        "Gitleaks secrets scan": 9,
+        "Hardcoded string scan (enforcing)": 10,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 11,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 11,
+        "Semgrep (enforcing on ERROR)": 306,
+        "E2E preflight (migration parity, staging)": 15,
+        "E2E (Playwright, ethio-staging)": 25,
+        "Promote to main (fast-forward on green)": 15
+      }
+    },
+    {
       "run": 52478646857,
       "seconds": {
         "Scope (docs-only push, DEC-365)": 13,
@@ -90,29 +113,6 @@
         "Import gate guard (with self-test)": 12,
         "E2E (Playwright, ethio-staging)": 19,
         "Promote to main (fast-forward on green)": 14
-      }
-    },
-    {
-      "run": 52288158313,
-      "seconds": {
-        "Component tests": 628,
-        "Gitleaks secrets scan": 11,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 8,
-        "Build, typecheck, lint": 165,
-        "Hardcoded string scan (enforcing)": 9,
-        "Dependency vulnerability audit (enforcing on high/critical)": 11,
-        "Listing-write seam guard (with self-test)": 7,
-        "Changed test files, each alone": 26,
-        "Scope (docs-only push, DEC-365)": 10,
-        "Migration linter (with self-test)": 78,
-        "Import gate guard (with self-test)": 13,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 17,
-        "E2E preflight (migration parity, staging)": 19,
-        "i18n used-on map is fresh (U4i ②)": 19,
-        "Lovable branch guard ran (INC-1460)": 11,
-        "Semgrep (enforcing on ERROR)": 256,
-        "E2E (Playwright, ethio-staging)": 24,
-        "Promote to main (fast-forward on green)": 15
       }
     }
   ]
