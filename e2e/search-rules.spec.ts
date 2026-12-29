@@ -615,6 +615,19 @@ test.describe("ADMIN SEARCH", () => {
   test("ASP-3 staff who may only look see the five tables and no verb; a failed read is its own block's, the languages stand, and Retry reads; staff without the permission are not shown the page uf:A48.1 uf:A48.16", async ({
     page,
   }) => {
+    // a fresh database holds no everyday word, and a list without a row draws no table
+    const { parent, leaf } = await seedCategoryBranch();
+    branches.push([parent.slug, leaf.slug]);
+    const put = await adminClient()
+      .from("category_words")
+      .insert({
+        category_id: leaf.id,
+        lang: "en",
+        word: `asp${letters()}`,
+        fit: "main",
+        source: "curator",
+      });
+    expect(put.error, "ASP-3: its own everyday word").toBeNull();
     const viewer = await leaseUser();
     await grantScratchRole(
       viewer.id,
