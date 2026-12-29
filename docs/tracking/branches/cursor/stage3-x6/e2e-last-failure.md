@@ -2,11 +2,11 @@
 
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52546907082
 - Commit: `cf5dcb8acedaf15b608a41f73bff463826ec8b88`
-- Attempt: 1
+- Attempt: 2
 - Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-670cc21ccbdf… (0 read)
 - Repeat: nothing to repeat
-- Measured lane spread (DEC-375 b): mean 651 s, largest 770 s (lane 1, +18 %); within the 25 % limit
-- Written (UTC): 2026-12-29T15:21:36.923Z
+- Measured lane spread (DEC-375 b): mean 651 s, largest 763 s (lane 14, +17 %); within the 25 % limit
+- Written (UTC): 2026-12-29T15:44:46.479Z
 - Passed: 3429 · Skipped: 478 · Failed: 1
 - Gating failures: 1 · STAGING-SINK (INC-1175, still gating): 0
 - Flaky (passed on retry, DEC-030, non-gating): 1
@@ -15,66 +15,6 @@
 - Errors outside any test (INC-589): none
 
 ## Gating failures
-
-### shell.spec.ts › HM-3 the strip mirrors the menu's level; its back item returns it one level up
-
-- Source: `shard 1`
-- Project: `mobile-360`
-
-```text
-Error: expect(received).toBeGreaterThan(expected)
-
-Expected: > 300
-Received:   0
---- further error 1 ---
-Error: expect(received).toBeGreaterThan(expected)
-
-Expected: > 300
-Received:   0
-
-  4291 |     const { back: backBox, strip: stripBox } = await layoutBoxes({ back, strip });
-  4292 |     expect(backBox.y - stripBox.y).toBeLessThanOrEqual(1);
-> 4293 |     if (dir === "rtl") expect(stripBox.x).toBeGreaterThan(300);
-       |                                           ^
-  4294 |     else expect(stripBox.x).toBeLessThanOrEqual(1);
-  4295 |     // The menu shows the same level.
-  4296 |     let menu = await openRailScope(page);
-    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/shell.spec.ts:4293:43
-```
-
-Context:
-
-```text
-            - heading "All listings" [level=1] [ref=e147]:
-      - main [ref=e144]:
-        - generic [ref=e145]:
-          - generic [ref=e146]:
-              - generic [ref=e149]: All listings
-            - generic [ref=e150]:
-              - button "Make favourite" [ref=e151] [cursor=pointer]:
-                - img
-              - generic [ref=e152]: Make Phones & Tablets your favourite
-            - button "Guide" [ref=e153] [cursor=pointer]:
-              - img
-              - text: Guide
-          - generic [ref=e156]:
-            - button "Filters" [ref=e157] [cursor=pointer]:
-              - img
-              - generic [ref=e158]: Filters
-            - 'button "Sort: Recommended" [ref=e159] [cursor=pointer]':
-              - img
-              - generic [ref=e160]: "Sort: Recommended"
-          - list [ref=e163]:
-```
-
-## Flake ledger (DEC-030)
-
-These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
-a test flaky 3× in 7 days gets an INC and root-cause work.
-
-- FLAKY (passed on retry) · `mobile-360` · source `shard 1` · shell.spec.ts › HM-2 from a sub-category page, ‹ Main Menu then Home lands on / with the menu closed and the strip at the main level — Error: expect(received).toBeGreaterThan(expected)
-
-## Flaky bodies (DEC-078)
 
 ### shell.spec.ts › HM-2 from a sub-category page, ‹ Main Menu then Home lands on / with the menu closed and the strip at the main level
 
@@ -125,6 +65,66 @@ Context:
               - img
               - generic [ref=e367]: "Sort: Recommended"
           - list [ref=e370]:
+```
+
+## Flake ledger (DEC-030)
+
+These tests FAILED then PASSED on retry. Retries are evidence, not concealment:
+a test flaky 3× in 7 days gets an INC and root-cause work.
+
+- FLAKY (passed on retry) · `mobile-360` · source `shard 1` · shell.spec.ts › HM-3 the strip mirrors the menu's level; its back item returns it one level up — Error: expect(received).toBeGreaterThan(expected)
+
+## Flaky bodies (DEC-078)
+
+### shell.spec.ts › HM-3 the strip mirrors the menu's level; its back item returns it one level up
+
+- Source: `shard 1`
+- Project: `mobile-360`
+
+```text
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 300
+Received:   0
+--- further error 1 ---
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 300
+Received:   0
+
+  4291 |     const { back: backBox, strip: stripBox } = await layoutBoxes({ back, strip });
+  4292 |     expect(backBox.y - stripBox.y).toBeLessThanOrEqual(1);
+> 4293 |     if (dir === "rtl") expect(stripBox.x).toBeGreaterThan(300);
+       |                                           ^
+  4294 |     else expect(stripBox.x).toBeLessThanOrEqual(1);
+  4295 |     // The menu shows the same level.
+  4296 |     let menu = await openRailScope(page);
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/shell.spec.ts:4293:43
+```
+
+Context:
+
+```text
+            - heading "All listings" [level=1] [ref=e147]:
+      - main [ref=e144]:
+        - generic [ref=e145]:
+          - generic [ref=e146]:
+              - generic [ref=e149]: All listings
+            - generic [ref=e150]:
+              - button "Make favourite" [ref=e151] [cursor=pointer]:
+                - img
+              - generic [ref=e152]: Make Phones & Tablets your favourite
+            - button "Guide" [ref=e153] [cursor=pointer]:
+              - img
+              - text: Guide
+          - generic [ref=e156]:
+            - button "Filters" [ref=e157] [cursor=pointer]:
+              - img
+              - generic [ref=e158]: Filters
+            - 'button "Sort: Recommended" [ref=e159] [cursor=pointer]':
+              - img
+              - generic [ref=e160]: "Sort: Recommended"
+          - list [ref=e163]:
 ```
 
 ## Errors outside any test (INC-589)
@@ -230,7 +230,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | smoke | 2026-12-29T15:03:50.908Z | 7.0 min |
 | email | 2026-12-29T15:03:38.281Z | 0.4 min |
 | webkit | 2026-12-29T15:04:04.038Z | 15.0 min |
-| shard 1 | 2026-12-29T15:04:10.342Z | 12.8 min |
+| shard 1 | 2026-12-29T15:31:00.698Z | 12.7 min |
 | shard 2 | 2026-12-29T15:08:23.910Z | 12.2 min |
 | shard 3 | 2026-12-29T15:03:34.271Z | 10.9 min |
 | shard 4 | 2026-12-29T15:03:51.545Z | 12.4 min |
@@ -249,7 +249,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 
 | Spec file | Tests | Summed duration | Ran in |
 | --- | --- | --- | --- |
-| `shell.spec.ts` | 234 | 11.4 min | shard 1 |
+| `shell.spec.ts` | 234 | 11.3 min | shard 1 |
 | `failure-crawl-admin-people.spec.ts` | 30 | 10.8 min | shard 3 |
 | `failure-crawl-admin-catalog.spec.ts` | 20 | 10.3 min | shard 2 |
 | `failure-crawl-member-listings.spec.ts` | 18 | 9.7 min | shard 4 |
@@ -279,7 +279,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `failure-crawl-admin-legal.spec.ts` | 6 | 4.4 min | shard 8 |
 | `one-line-slots-admin.spec.ts` | 26 | 4.4 min | shard 6 |
 | `admin-attributes-links.spec.ts` | 34 | 4.3 min | shard 9 |
-| `post-wizard-category.spec.ts` | 54 | 4.3 min | webkit, shard 1 |
+| `post-wizard-category.spec.ts` | 54 | 4.2 min | webkit, shard 1 |
 | `failure-crawl-member-account.spec.ts` | 24 | 4.2 min | shard 14 |
 | `mfa-stepup.spec.ts` | 28 | 4.2 min | webkit, shard 8 |
 | `admin-categories-lifecycle.spec.ts` | 52 | 4.2 min | shard 16 |
@@ -293,8 +293,8 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `post-wizard-pricing.spec.ts` | 52 | 3.5 min | shard 12 |
 | `sage-bands.spec.ts` | 76 | 3.3 min | shard 3 |
 | `failure-crawl-member-public.spec.ts` | 20 | 3.3 min | shard 5 |
-| `admin-countries.spec.ts` | 20 | 3.3 min | smoke, shard 1 |
 | `choice-lists.spec.ts` | 96 | 3.2 min | shard 15 |
+| `admin-countries.spec.ts` | 20 | 3.1 min | smoke, shard 1 |
 | `admin-attributes-safety.spec.ts` | 18 | 3.1 min | shard 2 |
 | `legal-admin.spec.ts` | 48 | 2.9 min | shard 11 |
 | `admin-attributes-import.spec.ts` | 44 | 2.9 min | shard 8 |
@@ -314,8 +314,8 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `press.spec.ts` | 22 | 1.8 min | shard 7 |
 | `find-bar.spec.ts` | 14 | 1.7 min | shard 12 |
 | `my-listings-promote.spec.ts` | 10 | 1.6 min | shard 6 |
-| `posting-routes-catalog.spec.ts` | 32 | 1.5 min | shard 1 |
 | `search.spec.ts` | 42 | 1.5 min | webkit, shard 4 |
+| `posting-routes-catalog.spec.ts` | 32 | 1.5 min | shard 1 |
 | `saved-searches.spec.ts` | 30 | 1.4 min | shard 13 |
 | `sage-shell.spec.ts` | 80 | 1.2 min | shard 4 |
 | `name-check-queue.spec.ts` | 8 | 1.2 min | smoke, shard 6 |
@@ -331,11 +331,11 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `post-wizard-removed.spec.ts` | 4 | 0.8 min | shard 7 |
 | `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 16 |
 | `my-listings-doors.spec.ts` | 36 | 0.8 min | shard 10 |
-| `find.spec.ts` | 26 | 0.7 min | shard 1 |
 | `settings.spec.ts` | 16 | 0.7 min | shard 5 |
 | `app-worker.spec.ts` | 16 | 0.7 min | webkit, shard 5 |
 | `my-listings-screening.spec.ts` | 14 | 0.7 min | shard 12 |
 | `post-wizard-details.spec.ts` | 8 | 0.7 min | shard 14 |
+| `find.spec.ts` | 26 | 0.7 min | shard 1 |
 | `breadcrumbs.spec.ts` | 8 | 0.7 min | shard 8 |
 | `legal-accept.spec.ts` | 12 | 0.6 min | shard 6 |
 | `staff-gate.spec.ts` | 6 | 0.6 min | shard 3 |
@@ -347,16 +347,16 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `messages-seller-tools.spec.ts` | 26 | 0.5 min | shard 14 |
 | `ad-page-doors.spec.ts` | 30 | 0.5 min | shard 11 |
 | `post-wizard-session.spec.ts` | 4 | 0.5 min | shard 2 |
-| `screening-judge.spec.ts` | 24 | 0.5 min | shard 14 |
 | `shell-bands.spec.ts` | 16 | 0.5 min | smoke, shard 1 |
+| `screening-judge.spec.ts` | 24 | 0.5 min | shard 14 |
 | `supabase-door.spec.ts` | 12 | 0.5 min | shard 9 |
 | `post-wizard-finder.spec.ts` | 8 | 0.4 min | shard 5 |
 | `primitives-law.spec.ts` | 24 | 0.4 min | shard 11 |
-| `security-headers.spec.ts` | 6 | 0.4 min | shard 1 |
 | `messages-safety.spec.ts` | 20 | 0.4 min | shard 2 |
 | `admin-errors.spec.ts` | 4 | 0.4 min | shard 4 |
 | `one-line-slots.spec.ts` | 10 | 0.4 min | shard 13 |
 | `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 12 |
+| `security-headers.spec.ts` | 6 | 0.4 min | shard 1 |
 | `screening-test-sets.spec.ts` | 6 | 0.4 min | shard 7 |
 | `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 15 |
 | `shops-deny.spec.ts` | 8 | 0.4 min | shard 6 |
@@ -368,8 +368,8 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `feed-index.spec.ts` | 30 | 0.3 min | shard 7 |
 | `auth-signup.spec.ts` | 6 | 0.3 min | email |
 | `legal-history.spec.ts` | 6 | 0.3 min | shard 4 |
-| `auth-signin-errors.spec.ts` | 6 | 0.3 min | shard 1 |
 | `notifications-core.spec.ts` | 20 | 0.3 min | shard 9 |
+| `auth-signin-errors.spec.ts` | 6 | 0.3 min | shard 1 |
 | `post-wizard-units.spec.ts` | 4 | 0.3 min | shard 12 |
 | `menu-rows.spec.ts` | 6 | 0.3 min | smoke, shard 5 |
 | `category-nav.spec.ts` | 10 | 0.3 min | shard 3 |
@@ -393,10 +393,10 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `account-saved.spec.ts` | 4 | 0.2 min | shard 12 |
 | `screening-words.spec.ts` | 8 | 0.2 min | shard 9 |
 | `smoke-auth-i18n.spec.ts` | 2 | 0.2 min | shard 4 |
-| `overlay-shift.spec.ts` | 6 | 0.2 min | shard 1 |
 | `auth-callback.spec.ts` | 4 | 0.2 min | shard 14 |
 | `admin-ai-providers.spec.ts` | 10 | 0.2 min | shard 10 |
 | `posting-routes-identity.spec.ts` | 4 | 0.2 min | shard 11 |
+| `overlay-shift.spec.ts` | 6 | 0.1 min | shard 1 |
 | `door-refusals.spec.ts` | 14 | 0.1 min | shard 13 |
 | `screening-photos.spec.ts` | 8 | 0.1 min | shard 6 |
 | `category-image-routes.spec.ts` | 12 | 0.1 min | shard 15 |
@@ -409,8 +409,8 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `mail-sender.spec.ts` | 10 | 0.1 min | shard 16 |
 | `error-reports.spec.ts` | 4 | 0.1 min | shard 5 |
 | `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 8 |
-| `locale-format.spec.ts` | 2 | 0.1 min | shard 1 |
 | `site-channels.spec.ts` | 4 | 0.1 min | shard 3 |
+| `locale-format.spec.ts` | 2 | 0.1 min | shard 1 |
 | `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 16 |
 | `offline.spec.ts` | 2 | 0.1 min | shard 15 |
 | `feed-bench-path.spec.ts` | 2 | 0.1 min | shard 12 |
