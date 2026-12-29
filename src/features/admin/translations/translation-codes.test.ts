@@ -6,16 +6,24 @@ import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 
 import {
+  AGAIN_LEFT_WHYS,
   CONSOLE_CHECK_CODES,
+  CONSOLE_LEFT_WHYS,
   CONSOLE_REVIEW_CODES,
   CONSOLE_PRESS_OUTCOMES,
   OUTSIDE,
   UNRECORDED,
   checkReasonOf,
+  leftWhyOf,
   pressOutcomeOf,
   reviewReasonOf,
 } from "./translation-codes";
-import { checkReasonKey, pressOutcomeKey, reviewReasonKey } from "./translation-codes-words";
+import {
+  checkReasonKey,
+  leftWhyKey,
+  pressOutcomeKey,
+  reviewReasonKey,
+} from "./translation-codes-words";
 
 /** The members of a server module's `export const <name> = [ … ] as const;`, read as text. */
 function serverList(path: string, name: string): string[] {
@@ -47,6 +55,15 @@ describe("the console's closed lists (lane LTR-2, DEC-580)", () => {
       expect(ownValue(en, checkReasonKey(code)), code).toBeTruthy();
     for (const code of [...CONSOLE_REVIEW_CODES, OUTSIDE])
       expect(ownValue(en, reviewReasonKey(code)), code).toBeTruthy();
+  });
+
+  it("TCD-6 why a translate again press left a text equals the route's TRANSLATE_LEFT_WHYS, in its order; another word reads as the fixed line, and every entry has words", () => {
+    const route = serverList("src/lib/schemas/translate.ts", "TRANSLATE_LEFT_WHYS");
+    expect(route.length).toBeGreaterThan(0);
+    expect([...CONSOLE_LEFT_WHYS]).toEqual(route);
+    expect(leftWhyOf("madeUp")).toBe(OUTSIDE);
+    expect(leftWhyOf("kept")).toBe("kept");
+    for (const why of AGAIN_LEFT_WHYS) expect(ownValue(en, leftWhyKey(why)), why).toBeTruthy();
   });
 
   it("TCD-4 the console's modules read nothing of the server, and the lists carry no words", () => {

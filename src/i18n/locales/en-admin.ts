@@ -1168,6 +1168,41 @@ export const enAdmin = {
   "admin.translations.ai.progress": "{done} of {total} sent…",
   "admin.translations.ai.summary": "{done} translated, {flagged} flagged, {failed} failed.",
   "admin.translations.ai.failedList": "Not translated: {keys}",
+  "admin.translations.ai.again.action": "Translate again",
+  "admin.translations.ai.again.actionFiltered": "Translate the filtered again",
+  "admin.translations.ai.again.title": "Translate again?",
+  "admin.translations.ai.again.counting": "Counting the texts…",
+  "admin.translations.ai.again.body.one":
+    "{count} text will be translated again. The old text is replaced only by a better one. This uses AI credit.",
+  "admin.translations.ai.again.body.other":
+    "{count} texts will be translated again. An old text is replaced only by a better one. This uses AI credit.",
+  "admin.translations.ai.again.approvalOff":
+    "AI approval is off for this language, so approved texts stay as they are.",
+  "admin.translations.ai.again.person": "Include texts a person wrote",
+  "admin.translations.ai.again.start": "Start",
+  "admin.translations.ai.again.stop": "Stop",
+  "admin.translations.ai.again.resume": "Go on",
+  "admin.translations.ai.again.running": "{asked} of {total} asked…",
+  "admin.translations.ai.again.stopping": "Stopping after this step…",
+  "admin.translations.ai.again.waiting": "The hour's limit is reached. The run goes on at {time}.",
+  "admin.translations.ai.again.stopped":
+    "Stopped after {asked} of {total}. What was written stays.",
+  "admin.translations.ai.again.done": "Finished: {asked} asked.",
+  "admin.translations.ai.again.signIn": "Your second sign-in has ended. Go on to sign in again.",
+  "admin.translations.ai.again.provider":
+    "The AI answered for none of the last texts. Go on to try them again.",
+  "admin.translations.ai.again.catalogue":
+    "These names are written in the catalogue's own files, so nothing is translated here.",
+  "admin.translations.ai.again.elsewhere": "A run is going on in another tab.",
+  "admin.translations.ai.again.written": "{count} written.",
+  "admin.translations.ai.again.missed": "{count} failed.",
+  "admin.translations.ai.again.left.kept": "{count} kept: the old text is as good.",
+  "admin.translations.ai.again.left.held": "{count} kept: the new text did not pass the checks.",
+  "admin.translations.ai.again.left.person": "{count} left: a person wrote them.",
+  "admin.translations.ai.again.left.approvalOff": "{count} left: approved, and AI approval is off.",
+  "admin.translations.ai.again.left.changed": "{count} left: changed meanwhile.",
+  "admin.translations.ai.again.left.catalogue": "{count} left: written in the catalogue's files.",
+  "admin.translations.ai.again.left.outside": "{count} left as they were.",
   "admin.translations.ai.context.loading": "Reading the names' context…",
   "admin.translations.ai.context.failed":
     "The names' context could not be read, so nothing was sent.",

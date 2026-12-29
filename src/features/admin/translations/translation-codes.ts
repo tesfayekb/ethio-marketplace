@@ -52,6 +52,26 @@ export function pressOutcomeOf(value: string): PressOutcome {
   return CONSOLE_VERDICT_OUTCOMES.find((outcome) => outcome === value) ?? UNRECORDED;
 }
 
+/**
+ * Lane LRT — why a "translate again" press left a text as it stands: the route's `TRANSLATE_LEFT_WHYS`
+ * in its order, then the fixed line. translation-codes.test.ts compares them.
+ */
+export const CONSOLE_LEFT_WHYS = [
+  "kept",
+  "held",
+  "person",
+  "approvalOff",
+  "changed",
+  "catalogue",
+] as const;
+export const AGAIN_LEFT_WHYS = [...CONSOLE_LEFT_WHYS, OUTSIDE] as const;
+export type AgainLeftWhy = (typeof AGAIN_LEFT_WHYS)[number];
+
+/** A reason as the console can say it: one of its list, else the fixed line. */
+export function leftWhyOf(value: string): AgainLeftWhy {
+  return CONSOLE_LEFT_WHYS.find((why) => why === value) ?? OUTSIDE;
+}
+
 export type CheckReason = (typeof CONSOLE_CHECK_CODES)[number] | typeof OUTSIDE;
 export type ReviewReason = (typeof CONSOLE_REVIEW_CODES)[number] | typeof OUTSIDE;
 
