@@ -1,6 +1,52 @@
 {
   "runs": [
     {
+      "run": 52618820842,
+      "seconds": {
+        "Scope (docs-only push, DEC-365)": 12,
+        "Semgrep (enforcing on ERROR)": 209,
+        "Dependency vulnerability audit (enforcing on high/critical)": 10,
+        "Lovable branch guard ran (INC-1460)": 11,
+        "E2E preflight (migration parity, staging)": 24,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 12,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 12,
+        "Component tests": 684,
+        "Listing-write seam guard (with self-test)": 7,
+        "i18n used-on map is fresh (U4i ②)": 21,
+        "Changed test files, each alone": 22,
+        "Build, typecheck, lint": 225,
+        "Hardcoded string scan (enforcing)": 10,
+        "Migration linter (with self-test)": 77,
+        "Import gate guard (with self-test)": 11,
+        "Gitleaks secrets scan": 10,
+        "First-paint bundle budget (gzipped ceiling)": 28,
+        "E2E lanes / Backend images (DEC-309)": 40,
+        "E2E lanes / Lane 11 on temporary Supabase": 764,
+        "E2E lanes / Lane 12 on temporary Supabase": 842,
+        "E2E lanes / Lane smoke on temporary Supabase": 602,
+        "E2E lanes / Lane 3 on temporary Supabase": 863,
+        "E2E lanes / Lane webkit on temporary Supabase": 1224,
+        "E2E lanes / Lane 15 on temporary Supabase": 1105,
+        "E2E lanes / Lane 2 on temporary Supabase": 901,
+        "E2E lanes / Lane 7 on temporary Supabase": 933,
+        "E2E lanes / Lane 14 on temporary Supabase": 1005,
+        "E2E lanes / Lane 5 on temporary Supabase": 979,
+        "E2E lanes / Lane 4 on temporary Supabase": 935,
+        "E2E lanes / Lane 8 on temporary Supabase": 1013,
+        "E2E lanes / Lane 10 on temporary Supabase": 799,
+        "E2E lanes / Lane 13 on temporary Supabase": 824,
+        "E2E lanes / Lane repeat on temporary Supabase": 52,
+        "E2E lanes / Lane 6 on temporary Supabase": 978,
+        "E2E lanes / Lane 16 on temporary Supabase": 891,
+        "E2E lanes / Lane 1 on temporary Supabase": 921,
+        "E2E lanes / Lane email on temporary Supabase": 276,
+        "E2E lanes / Lane 9 on temporary Supabase": 914,
+        "E2E lanes / Summarize temporary backend lanes": 14,
+        "E2E (Playwright, ethio-staging)": 16,
+        "Promote to main (fast-forward on green)": 17
+      }
+    },
+    {
       "run": 52618687205,
       "seconds": {
         "Build, typecheck, lint": 186,
@@ -90,29 +136,6 @@
         "Marketplace weight guard (no heavy deps on the first-paint path)": 9,
         "E2E (Playwright, ethio-staging)": 17,
         "Promote to main (fast-forward on green)": 12
-      }
-    },
-    {
-      "run": 52451312890,
-      "seconds": {
-        "Build, typecheck, lint": 216,
-        "Changed test files, each alone": 22,
-        "Lovable branch guard ran (INC-1460)": 9,
-        "Migration linter (with self-test)": 111,
-        "Scope (docs-only push, DEC-365)": 13,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 11,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 12,
-        "Component tests": 686,
-        "Hardcoded string scan (enforcing)": 7,
-        "Gitleaks secrets scan": 12,
-        "i18n used-on map is fresh (U4i ②)": 26,
-        "Listing-write seam guard (with self-test)": 9,
-        "Import gate guard (with self-test)": 10,
-        "E2E preflight (migration parity, staging)": 16,
-        "Semgrep (enforcing on ERROR)": 211,
-        "Dependency vulnerability audit (enforcing on high/critical)": 11,
-        "E2E (Playwright, ethio-staging)": 22,
-        "Promote to main (fast-forward on green)": 14
       }
     }
   ]
