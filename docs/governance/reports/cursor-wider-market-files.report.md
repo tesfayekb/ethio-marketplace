@@ -1,7 +1,7 @@
 # Stage 2, Cursor's task wider-market files: a market's list can be entered — report
 
-Base: dev 7d819786d · Final commit: 9fa5323 · Brief: docs/governance/briefs/cursor-wider-market-files.md
-Review: READY · 0 BLOCKER · 0 MAJOR · 3 MINOR · on 9fa5323 · tree ea2cc41d100aa35823303a670a0b91bfe46bae9f
+Base: dev 7d819786d · Final commit: b742331 · Brief: docs/governance/briefs/cursor-wider-market-files.md
+Review: READY · 0 BLOCKER · 0 MAJOR · 3 MINOR · on b742331 · tree d88feb9559b6cfee1fd121c6a5eacf71f52ff3c0
 
 The MINORs: some commits were red on one guard and fixed by a later one (§10); files 6 to 14
 are one commit; the branch of the held answer where another caller holds the lock is not
@@ -19,6 +19,7 @@ proven by a proof or asserted by a test.
 - STEP 7 (gate, check-go, feature documents, self-review, ready, push): done; stop 2.
 - Ruling 2: IMK-7's control and the sentence of `categories.md`: done.
 - Ruling 2, item 6 (a red of the first full browser run): AT-62 brought level: done.
+- Ruling 3: file 14's proof corrected and proven by a new db:proof: done.
 - Left by the brief: every screen (lane LWM) and the finder and filters by market (Stage 5).
 
 ## 2. Files changed
@@ -33,6 +34,7 @@ docs/features/imports.md
 docs/features/routes.md
 docs/governance/briefs/cursor-wider-market-files-ruling-1.md
 docs/governance/briefs/cursor-wider-market-files-ruling-2.md
+docs/governance/briefs/cursor-wider-market-files-ruling-3.md
 docs/governance/briefs/cursor-wider-market-files.md
 docs/governance/reports/cursor-wider-market-core.report.md
 docs/governance/reports/cursor-wider-market-files.report.md
@@ -142,9 +144,9 @@ by item. Changes to it since:
   AT-62 (the row ends in four empty cells after the order, not two). None was loosened.
 - Red-first: none. IMK-7's red on the base's door cannot be shown (ruling 2, item 1): the old
   door's text was read, not run. Its place is taken by the control on the request.
-- `bun run typecheck`: passes on 9fa5323.
-- `bun run checks`, whole, on 9fa5323, before the fix push:
-  `checks (fast): 28 PASS · 0 FAIL · 1002s` and `checks: 40 PASS · 0 FAIL · 30 NOT RUN · 1089s`.
+- `bun run typecheck`: passes on b742331.
+- `bun run checks`, whole, on b742331, before ruling 3's push:
+  `checks (fast): 28 PASS · 0 FAIL · 1055s` and `checks: 40 PASS · 0 FAIL · 30 NOT RUN · 1158s`.
   NOT RUN: the Actions API steps (`scope`, `lovable-guard-ran`, `red-law`); the linux-only
   binaries (actionlint, gitleaks); the installs; the job-times fetch; the staging preflight;
   the browser merge steps; `promote`; the SARIF upload.
@@ -211,22 +213,26 @@ None. The brief allows no new string, and `git diff --name-only 7d819786d -- src
 | 11 | 4536cbf07f86a73bc71df41d19ee9b9ebc2ac1ee7fa7b207671701b161b2b73a | apply 6c6b399e → expect mark 20261229161000 |
 | 12 | c690d008f164929b6372ab910876b4b5957d595cd4e1547699b70a79ea0cc706 | apply 5379be7e → expect mark 20261229161100 |
 | 13 | a799eebc6e6311b7694d3f5f96848d610ed96dcb3ef6f613434bb3091574e9b8 | apply b0cf3aa6 → expect mark 20261229161200 |
-| 14 | ebd74f22f32d8db030fed0a64357fb62e7b184e2af504ea518fd857023cbe845 | apply 8a1a9bac → expect mark 20261229161300 |
+| 14 | d6872cf508a9b9319d840bbdfc156284fccc0c5289594ab6147ff66c91e7ee67 | apply 8a1a9bac → expect mark 20261229161300 |
 | 15 | 067a795db66b2307dba4ef11f7f4bd30d827d8180128008e61531b8f82b7137f | apply 33a00b77 → expect mark 20261229161400 |
 
 Files 1 to 14 are applied on ethio-staging (ruling 1); file 15 went to ethio-staging with
 ruling 2. The md5 of every body of files 1 to 14 stands in stop 1; file 15 replaces
 `category_examples_view_build(text)` with the body md5 `245d3c8e98f20779c97c05a6eed6b9ed`.
+Row 14 is the file as corrected by ruling 3. ethio-staging holds it as first written and is
+not touched; its mark stands.
 
-`bun run db:proof --fresh`, last lines (on the tree with the fifteen files):
+`bun run db:proof --fresh`, last lines (on the tree with the corrected file 14):
 
 ```
-db:proof PASS — applied 808/808, acceptance check OK (230 write doors), CLI 2.120.0, cold, 240 s
-db:proof PASS (production-shaped) — applied 808/808, the turn's 15 file(s) applied after the reference rows were planted, acceptance check OK (230 write doors), CLI 2.120.0, cold, 232 s
+db:proof PASS — applied 808/808, acceptance check OK (230 write doors), CLI 2.120.0, cold, 246 s
+db:proof PASS (production-shaped) — applied 808/808, the turn's 15 file(s) applied after the reference rows were planted, acceptance check OK (230 write doors), CLI 2.120.0, cold, 240 s
 ```
 
 ## 10. Departures
 
+- File 14's proof is corrected under DEC-345 (ruling 3): nine lines in the proof; every schema
+  statement, the mark and every grant are unchanged.
 - AT-62 existed at the base and is edited. Ruling 2, item 6, gives "another test whose failure
   names a path of this task" to the executor. Its failure body names no file of this lane; I
   read "a path of this task" to cover the links export the lane widened, which is what the
@@ -270,7 +276,7 @@ The other jobs of 52408610293 passed (3594 tests passed, 457 skipped, 2 failed),
 CMS-7 and IMK-4 to IMK-7 had their first CI run there with no failure. No run was re-run.
 This is the one fix push after that red.
 
-On the last code commit, 9fa5323, run
+On 9fa5323, the last code commit before ruling 3, run
 [52424472429](https://github.com/tesfayekb/ethio-marketplace/actions/runs/52424472429) (head
 22a017f): every job succeeded, `promote` skipped as on every pull request; no flaky test.
 `gh pr checks 284`: 46 pass, 2 skipping (`Promote to main`, `Lovable branch guard`). The
@@ -307,8 +313,13 @@ The root `ci-status.md` (dev), first six lines:
 change is the generated `src/routeTree.gen.ts`, in separate route entries; GitHub reports this
 pull request mergeable and clean. No merge or rebase was made.
 
+The run of the push that carries ruling 3 is read in the pull request.
+
 ## 12. Limits
 
+- File 14's proof as first written would have run about 211 s on ethio-prod, where a
+  statement ends at 120 s (one build takes 12.4 s there, ruling 3). It now runs the builder
+  over the whole tree twice; its time on ethio-prod is not measured.
 - Until lane LWM: no screen passes a market, draws the line of examples or holds a scope
   control; the category import preview shows a bad `markets` cell by its code (no words for
   `badValue`; its words for `unknownCountry` stay unread).
@@ -360,3 +371,6 @@ operator's to remove.
 - slip — a `git -C .` inside a status command was refused by the hook; the plain `git status` was run.
 - slip — a command linking `.env` into a scratch copy was refused by the hook (rule 50); nothing in it ran and no other route to the file was tried.
 - slip — a command that tested for the E2E values' file was refused by the hook; the check was not needed and was dropped, and nothing was read.
+- INC — "INC-1967 opened and closed by ruling 3: file 14's proof ran the old examples builder about 17 times, about 211 s on ethio-prod against a statement's 120 s; it now runs it over the whole tree twice."
+- slip — "S1578: the supervisor held both numbers, the builder's cost on ethio-prod and the file's time on ethio-staging, and did not multiply them; `apply-time.py` of the supervisor refuses an ethio-prod apply without each file's time."
+- slip — the push hook twice refused a push because the report was not committed yet; neither push went out.
