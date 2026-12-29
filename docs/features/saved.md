@@ -7,7 +7,7 @@ Saved page, the Save this search button and the Saved searches page (lane L5C).
 ## Saved ads
 
 `saved_listings`, one row for a person and an ad. `save_listing` keeps the ad's price that day
-(`price_amount`, `price_currency`), so the Saved page can say "Price was"; an ad saved before 28
+(`price_amount`, `price_currency`), so the Saved page can say what it was; an ad saved before 28
 December 2026 has none, and none is said. `known_amount` is the price the saver knows: the day's,
 then the one the last notice told. `save_listing_note` writes a private note (300 characters) that
 only its writer reads. `saved_state` answers for a page of cards which ones the caller has saved.
@@ -56,3 +56,21 @@ it wakes it.
 Rows of `search_settings`, changed by staff on the Search page: `saved_ads_max`,
 `saved_searches_max`, `saved_alerts_max`, `saved_rest_days`, `saved_news_hour`; and `count_most`,
 where the count behind "Show N listings" stops.
+
+## The screens (lane L5C)
+
+- **The heart on a card** (`src/features/saved/heart-button.tsx`) stands beside the card's link, never
+  inside it. A page of cards asks `saved_state` once (`saved-marks.ts`, fifty at a time). A press fills
+  the heart before the answer; a refusal puts it back and says why on the card, on demand. Signed out
+  it goes to sign-in with `#save-<public id>` and saves on return.
+- **Save this search** (`save-search-button.tsx`) is on the find bar of a list that asks something,
+  its dialog on demand. Signed out it returns with `#save-search` and the dialog opens.
+- **Saved searches** (`/account/saved-searches`, `searches-page.tsx`): open, rename, tell, delete.
+  The daily notice opens it when a search has new ads; a day of lower prices alone opens Saved.
+- **Under a saved ad** (`src/features/account/saved-keep.tsx`): the price of the day it was saved,
+  only while today's is another, and the private note.
+- **Recently viewed** (`src/features/recent/`): the last thirty public ids an ad page opened, kept in
+  this browser's storage alone, drawn under an ad and under the end of the home list. Clear forgets
+  them. A device with none downloads and asks nothing.
+
+Browser tests: `e2e/saved-searches.spec.ts` (HRT-1, HRT-2, SSH-1, SSH-2, SKP-6, RCV-1).

@@ -71,6 +71,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
     area: "member-account",
   },
   { id: "FCR-33", route: "/account/saved", audience: "member", area: "member-account" },
+  { id: "FCR-118", route: "/account/saved-searches", audience: "member", area: "member-account" },
   { id: "FCR-94", route: "/account/notifications", audience: "member", area: "member-account" },
   { id: "FCR-100", route: "/account/messages", audience: "member", area: "member-account" },
   { id: "FCR-110", route: "/account/requests", audience: "member", area: "member-account" },

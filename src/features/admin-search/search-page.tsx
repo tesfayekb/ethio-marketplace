@@ -15,11 +15,13 @@ import { LanguagesSection } from "./languages-section";
 import { LettersSection } from "./letters-section";
 import { NamesSection } from "./names-section";
 import { NumbersSection } from "./numbers-section";
+import { WordsSection } from "./words-section";
 import { ADMIN_SEARCH_KEY, useSearchRules } from "./use-search-console";
 
 /**
  * L5B2 (Stage 5) — ADMIN › CATALOG › SEARCH: the rules the site's search reads words by, in staff's
- * hands: the languages it can read, the names of one thing, the letters read as one and its numbers.
+ * hands: the languages it can read, the everyday words of each category (L5W), the names of one
+ * thing, the letters read as one and its numbers.
  * Every row is data for every market; the page names no language, no letter and no country.
  *
  * `search:view` opens the page (the /admin layout owns the gate); each block's verbs show to a caller
@@ -58,6 +60,9 @@ function SearchBody({ guard }: { guard: GuardFn }) {
       <ActionMessage persistent role="status" testid="search-notice" tone="done" text={notice} />
       {mayCall({ door: "admin_search_languages" }) ? (
         <LanguagesSection {...shared} mayWrite={mayCall({ door: "admin_search_prepare" })} />
+      ) : null}
+      {mayCall({ door: "admin_category_words" }) ? (
+        <WordsSection {...shared} mayWrite={mayCall({ door: "admin_category_words_set" })} />
       ) : null}
       {rules.isLoading ? (
         <LoadingState testid="search-loading" label={t("common.loading")} />

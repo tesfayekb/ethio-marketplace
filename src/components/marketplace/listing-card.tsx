@@ -19,6 +19,7 @@ import { fill } from "@/features/posting/refusal-text";
 import { priceLine, storedUnitNoun } from "@/features/posting/price-line";
 import { usePriceUnitLabels } from "@/features/posting/use-price-unit-labels";
 import { NegotiableBadge } from "@/components/marketplace/negotiable-badge";
+import { HeartButton } from "@/features/saved/heart-button";
 
 export { NegotiableBadge };
 
@@ -202,19 +203,23 @@ export function ListingCard({
         CARD_SURFACE,
         look.surface,
         PRESSED.card,
-        "group/card @container flex h-full flex-col wrap-anywhere",
+        "group/card @container relative flex h-full flex-col wrap-anywhere",
       )}
     >
       {typeof listing.publicId === "string" ? (
-        <Link
-          to="/l/$slug"
-          params={{ slug: canonicalSegment(listing.title, listing.publicId) }}
-          data-testid="listing-card-link"
-          data-pressable=""
-          className={cn(PRESSED.cardLink, "flex h-full flex-col")}
-        >
-          {content}
-        </Link>
+        <>
+          <Link
+            to="/l/$slug"
+            params={{ slug: canonicalSegment(listing.title, listing.publicId) }}
+            data-testid="listing-card-link"
+            data-pressable=""
+            className={cn(PRESSED.cardLink, "flex h-full flex-col")}
+          >
+            {content}
+          </Link>
+          {/* L5C — beside the link, never inside it: a tap on the heart never opens the ad. */}
+          <HeartButton publicId={listing.publicId} title={listing.title} />
+        </>
       ) : (
         content
       )}

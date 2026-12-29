@@ -50,7 +50,7 @@ vi.mock("@tanstack/react-router", () => ({
   ),
 }));
 vi.mock("@/components/shell-context", () => ({
-  useShell: () => ({ locationPath: [{ id: "p-1" }] }),
+  useShell: () => ({ locationPath: [{ id: "p-1" }], locationCountry: "KE" }),
 }));
 vi.mock("@/features/categories/category-tree", () => ({
   useCategoryTree: () => ({
@@ -126,9 +126,12 @@ describe("the live matches under the search box (L5B3)", () => {
     expect(hrefs(/^search-match-ad$/)).toEqual([
       ["Scratch brass lamp", "/l/scratch-brass-lamp-p0"],
     ]);
-    expect(route.call).toHaveBeenCalledWith("/api/search?place=p-1&size=4&q=lamp", {
+    expect(route.call).toHaveBeenCalledWith("/api/search?place=p-1&size=4&q=lamp&for=typing", {
       auth: "none",
       signal: expect.any(AbortSignal),
+    });
+    expect(finder.find).toHaveBeenCalledWith("lamp", "en", expect.any(AbortSignal), {
+      market: "KE",
     });
     expect(screen.getByTestId("search-match-all")).toHaveAttribute("href", "/?q=lamp");
   });
@@ -149,7 +152,9 @@ describe("the live matches under the search box (L5B3)", () => {
     ]);
     said.mockRestore();
     expect(finder.find).toHaveBeenCalledTimes(1);
-    expect(finder.find).toHaveBeenCalledWith("xyzq", "en", expect.any(AbortSignal));
+    expect(finder.find).toHaveBeenCalledWith("xyzq", "en", expect.any(AbortSignal), {
+      market: "KE",
+    });
     expect(screen.queryByTestId(/^search-match-category-/)).toBeNull();
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByTestId("search-match-all")).toHaveTextContent(

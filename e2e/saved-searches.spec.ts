@@ -1,17 +1,29 @@
+import type { Page } from "@playwright/test";
+
 import { expect, test } from "./fixtures";
+import { listingPath } from "../src/features/ad-page/address";
+import { en } from "../src/i18n/locales/en";
 import { destroyCountry, scratchCountryCode, seedCountry } from "./helpers/countries";
 import { doorAnswer } from "./helpers/door-answer";
 import { asPerson, type RestCaller } from "./helpers/door-callers";
-import { findFixtures, type FindScene } from "./helpers/find-scene";
+import { findFixtures, meterFinds, openFindList, type FindScene } from "./helpers/find-scene";
 import { updateListingRow } from "./helpers/listing-seed";
+import {
+  authFields,
+  expectNoHorizontalOverflow,
+  gotoReady,
+  layoutBoxes,
+  signInViaSession,
+  waitForHydration,
+} from "./helpers/ui";
 import { adminClient, createUser, leaseUser, type TestUser } from "./helpers/users";
 
 /**
  * STAGE 5, LANE C5C — SAVED ADS, SAVED SEARCHES AND THE DAILY NOTICE, asked through the doors a
- * signed-in person's browser may call (their screens are lane L5C's). The five limits are every
- * member's at once, so no test here changes one or fills one: the migrations' own proofs do, under
- * a rollback. The matcher and the teller are the scheduled jobs' own functions, run here as the
- * service for the test's own searches and person alone.
+ * signed-in person's browser may call; their screens are pressed at the end of this file. The five
+ * limits are every member's at once, so no test here changes one or fills one: the migrations' own
+ * proofs do, under a rollback. The matcher and the teller are the scheduled jobs' own functions, run
+ * here as the service for the test's own searches and person alone.
  */
 
 test.describe("saved ads and saved searches (cursor-s5-d)", () => {
@@ -314,6 +326,276 @@ test.describe("saved ads and saved searches (cursor-s5-d)", () => {
       const refused = await ask(ids);
       expect(refused.status(), `SVN-5 ${ids.length} ids`).toBe(400);
       expect(await refused.json()).toEqual({ error: "badIds" });
+    }
+  });
+});
+
+/**
+ * STAGE 5, LANE L5C — WHAT A BUYER KEEPS, AS A BUYER PRESSES IT: the heart on a card, a saved
+ * search from the find bar to its page, the note and the price of the day under a saved ad, and the
+ * ads this device opened. The doors themselves are SVN-1 to SVN-5, above.
+ */
+test.describe("WHAT A BUYER KEEPS", () => {
+  const { scene, ad, cleanup } = findFixtures();
+  test.afterEach(cleanup);
+
+  const WIDTHS = [360, 768, 1280] as const;
+  /** Every width a person holds: nothing scrolls sideways and `then` stands. */
+  async function atEveryWidth(page: Page, then: (width: number) => Promise<void>) {
+    const before = page.viewportSize();
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 800 });
+      await expectNoHorizontalOverflow(page);
+      await then(width);
+    }
+    if (before !== null) await page.setViewportSize(before);
+  }
+
+  const cardOf = (page: Page, id: string) =>
+    page.locator(`[data-testid="listing-card"][data-listing="${id}"]`);
+  const heartOf = (page: Page, id: string) => cardOf(page, id).getByTestId("listing-card-heart");
+
+  async function publicOf(id: string) {
+    const { data, error } = await adminClient()
+      .from("listings")
+      .select("public_id, title")
+      .eq("id", id)
+      .single();
+    if (error) throw new Error(`the ad's public id: ${error.message}`);
+    const publicId = data.public_id as string;
+    return { publicId, path: listingPath(data.title as string, publicId) };
+  }
+  const savedAds = async (person: TestUser) => {
+    const { data, error } = await adminClient()
+      .from("saved_listings")
+      .select("listing_id")
+      .eq("user_id", person.id);
+    if (error) throw new Error(`the saved ads: ${error.message}`);
+    return data.map((row) => row.listing_id as string);
+  };
+  const savedSearches = async (person: TestUser, seed: FindScene) => {
+    const { data, error } = await adminClient()
+      .from("saved_searches")
+      .select("name, alerts")
+      .eq("user_id", person.id)
+      .eq("category_id", seed.leaf);
+    if (error) throw new Error(`the saved searches: ${error.message}`);
+    return data;
+  };
+  async function signInHere(page: Page, person: TestUser) {
+    await waitForHydration(page);
+    const fields = authFields(page);
+    await fields.email.fill(person.email);
+    await fields.password.fill(person.password);
+    await fields.submit.click();
+  }
+
+  test("HRT-1 signed in, a heart on a card saves the ad and takes it back without opening it, is remembered after a reload, and is a finger wide at every width uf:S1.57", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const [one, two] = [await ad(seed), await ad(seed)];
+    const buyer = await leaseUser();
+    await signInViaSession(page, buyer.email, buyer.password);
+    await meterFinds(page, seed);
+    await openFindList(page, seed);
+    await expect(heartOf(page, one)).toHaveAttribute("data-state", "unsaved");
+    await heartOf(page, one).click();
+    await expect(heartOf(page, one)).toHaveAttribute("data-state", "saved");
+    await expect(heartOf(page, one)).toHaveAttribute("aria-pressed", "true");
+    await expect.poll(() => savedAds(buyer)).toEqual([one]);
+    expect(new URL(page.url()).pathname).toBe(`/c/${seed.slug}`);
+    await page.reload();
+    await expect(heartOf(page, one)).toHaveAttribute("data-state", "saved");
+    await expect(heartOf(page, two)).toHaveAttribute("data-state", "unsaved");
+    await atEveryWidth(page, async (width) => {
+      const { heart } = await layoutBoxes({ heart: heartOf(page, one) });
+      expect(heart.width, `the heart's width at ${width}`).toBeGreaterThanOrEqual(44);
+      expect(heart.height, `the heart's height at ${width}`).toBeGreaterThanOrEqual(44);
+    });
+    await heartOf(page, one).click();
+    await expect(heartOf(page, one)).toHaveAttribute("data-state", "unsaved");
+    await expect.poll(() => savedAds(buyer)).toEqual([]);
+  });
+
+  test("HRT-2 signed out, a heart signs the visitor in and the ad is saved on return to the same list; a seller's own ad says why it cannot be saved, on the card, until it is closed uf:S1.57 uf:S1.58", async ({
+    page,
+    browser,
+  }) => {
+    const seed = await scene();
+    const id = await ad(seed);
+    const { publicId } = await publicOf(id);
+    const buyer = await leaseUser();
+    await meterFinds(page, seed);
+    await openFindList(page, seed);
+    await expect(heartOf(page, id)).toHaveAttribute("data-state", "signedOut");
+    await heartOf(page, id).click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/auth");
+    expect(new URL(page.url()).searchParams.get("return")).toBe(`/c/${seed.slug}#save-${publicId}`);
+    await signInHere(page, buyer);
+    await expect.poll(() => new URL(page.url()).pathname).toBe(`/c/${seed.slug}`);
+    await expect(heartOf(page, id)).toHaveAttribute("data-state", "saved");
+    await expect.poll(() => savedAds(buyer)).toEqual([id]);
+    expect(new URL(page.url()).hash).toBe("");
+
+    const context = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
+    try {
+      const own = await context.newPage();
+      await signInViaSession(own, seed.seller.email, seed.seller.password);
+      await meterFinds(own, seed);
+      await openFindList(own, seed);
+      await expect(heartOf(own, id)).toHaveAttribute("data-state", "unsaved");
+      await heartOf(own, id).click();
+      const notice = cardOf(own, id).getByTestId("listing-card-heart-notice");
+      await expect(notice).toContainText(en["adPage.save.own"]);
+      await expect(heartOf(own, id)).toHaveAttribute("data-state", "unsaved");
+      await atEveryWidth(own, async () => expect(notice).toBeVisible());
+      await notice.getByTestId("listing-card-heart-notice-close").click();
+      await expect(notice).toHaveCount(0);
+    } finally {
+      await context.close();
+    }
+  });
+
+  test("SSH-1 a list that asks something offers Save this search; it is saved under its name, stands on the account's page, is renamed, silenced, opened on the same list and deleted uf:S1.59 uf:S31.2 uf:S31.3 uf:S31.4 uf:S31.5", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    await ad(seed);
+    const buyer = await leaseUser();
+    await signInViaSession(page, buyer.email, buyer.password);
+    await meterFinds(page, seed);
+    await openFindList(page, seed);
+    await expect(page.getByTestId("find-filters")).toBeVisible();
+    await expect(page.getByTestId("save-search")).toHaveCount(0);
+    await openFindList(page, seed, "cur=USD&pmax=50");
+    await page.getByTestId("save-search").click();
+    const name = page.getByTestId("save-search-name");
+    await expect(name).not.toHaveValue("");
+    await name.fill("");
+    await page.getByTestId("save-search-send").click();
+    await expect(page.getByTestId("save-search-refused")).not.toBeEmpty();
+    await name.fill("Under fifty");
+    await atEveryWidth(page, async () =>
+      expect(page.getByTestId("save-search-send")).toBeInViewport(),
+    );
+    await page.getByTestId("save-search-send").click();
+    await expect(page.getByTestId("save-search-done")).toBeVisible();
+    await expect
+      .poll(() => savedSearches(buyer, seed))
+      .toEqual([{ name: "Under fifty", alerts: true }]);
+
+    await page.getByTestId("save-search-open").click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/account/saved-searches");
+    const row = page.locator('li[data-testid^="saved-search-"]');
+    await expect(row).toHaveCount(1);
+    await atEveryWidth(page, async () =>
+      expect(row.getByTestId("saved-search-delete")).toBeVisible(),
+    );
+    await row.getByTestId("saved-search-rename").click();
+    await row.getByTestId("saved-search-name").fill("Cheap ones");
+    await row.getByTestId("saved-search-name-save").click();
+    await expect(row.getByTestId("saved-search-open")).toContainText("Cheap ones");
+    const tell = row.getByTestId("saved-search-tell");
+    await expect(tell).toHaveAttribute("aria-checked", "true");
+    await tell.click();
+    await expect(tell).toHaveAttribute("aria-checked", "false");
+    await expect
+      .poll(() => savedSearches(buyer, seed))
+      .toEqual([{ name: "Cheap ones", alerts: false }]);
+
+    await row.getByTestId("saved-search-open").click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(`/c/${seed.slug}`);
+    const address = new URL(page.url()).searchParams;
+    expect([address.get("cur"), address.get("pmax")]).toEqual(["USD", "50"]);
+
+    await gotoReady(page, "/account/saved-searches");
+    await row.getByTestId("saved-search-delete").click();
+    await page.getByTestId("saved-search-delete-yes").click();
+    await expect(page.getByTestId("saved-searches-empty")).toBeVisible();
+    expect(await savedSearches(buyer, seed)).toEqual([]);
+  });
+
+  test("SSH-2 signed out, Save this search signs the visitor in and opens on return; the same search saved again says it is there already uf:S1.59", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    await ad(seed);
+    const buyer = await leaseUser();
+    await meterFinds(page, seed);
+    await openFindList(page, seed, "cur=USD&pmax=50");
+    await page.getByTestId("save-search").click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/auth");
+    await signInHere(page, buyer);
+    await expect.poll(() => new URL(page.url()).pathname).toBe(`/c/${seed.slug}`);
+    await page.getByTestId("save-search-send").click();
+    await expect(page.getByTestId("save-search-done")).toHaveText(en["savedSearch.saved"]);
+    expect(new URL(page.url()).hash).toBe("");
+    await page.keyboard.press("Escape");
+    await page.getByTestId("save-search").click();
+    await page.getByTestId("save-search-send").click();
+    await expect(page.getByTestId("save-search-done")).toHaveText(en["savedSearch.already"]);
+    expect(await savedSearches(buyer, seed)).toHaveLength(1);
+  });
+
+  test("SKP-6 a saved ad whose price moved shows the price of the day it was saved, and keeps a note that only a press writes, changes and takes away uf:S12.9 uf:S12.10", async ({
+    page,
+  }) => {
+    const seed = await scene();
+    const id = await ad(seed);
+    const buyer = await leaseUser();
+    await signInViaSession(page, buyer.email, buyer.password);
+    await meterFinds(page, seed);
+    await openFindList(page, seed);
+    await heartOf(page, id).click();
+    await expect.poll(() => savedAds(buyer)).toEqual([id]);
+    const moved = await adminClient().from("listings").update({ price_amount: 7 }).eq("id", id);
+    expect(moved.error, "the ad's new price").toBeNull();
+    await gotoReady(page, "/account/saved");
+    const item = page.getByTestId("saved-item");
+    await expect(item).toHaveCount(1);
+    await expect(item.getByTestId("saved-price-then")).toContainText("10");
+    await item.getByTestId("saved-note-open").click();
+    await item.getByTestId("saved-note-box").fill("ask about the papers");
+    await atEveryWidth(page, async () => expect(item.getByTestId("saved-note-save")).toBeVisible());
+    await item.getByTestId("saved-note-save").click();
+    await expect(item.getByTestId("saved-note")).toHaveText("ask about the papers");
+    await page.reload();
+    await expect(item.getByTestId("saved-note")).toHaveText("ask about the papers");
+    await item.getByTestId("saved-note-open").click();
+    await item.getByTestId("saved-note-box").fill("");
+    await item.getByTestId("saved-note-save").click();
+    await expect(item.getByTestId("saved-note")).toHaveCount(0);
+  });
+
+  test("RCV-1 the ads this device opened stand under the next one, never the open ad itself, and Clear forgets them; a new device shows none uf:S2.47", async ({
+    page,
+    browser,
+  }) => {
+    const seed = await scene();
+    const [one, two] = [await publicOf(await ad(seed)), await publicOf(await ad(seed))];
+    const row = page.getByTestId("recent-ads");
+    const near = async () => page.getByTestId("recent-anchor").scrollIntoViewIfNeeded();
+    await gotoReady(page, one.path);
+    await expect(page.getByTestId("recent-anchor")).toHaveCount(0);
+    await gotoReady(page, two.path);
+    await near();
+    const links = row.getByTestId("listing-card-link");
+    await expect(links).toHaveCount(1);
+    await expect(links).toHaveAttribute("href", one.path);
+    await atEveryWidth(page, async () => expect(row).toBeVisible());
+    await row.getByTestId("recent-clear").click();
+    await expect(row).toHaveCount(0);
+    await gotoReady(page, one.path);
+    await expect(page.getByTestId("recent-anchor")).toHaveCount(0);
+
+    const context = await browser.newContext({ viewport: page.viewportSize() ?? undefined });
+    try {
+      const other = await context.newPage();
+      await gotoReady(other, two.path);
+      await expect(other.getByTestId("recent-anchor")).toHaveCount(0);
+    } finally {
+      await context.close();
     }
   });
 });

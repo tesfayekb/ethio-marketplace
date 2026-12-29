@@ -31,7 +31,7 @@ const TABLE: Readonly<Record<string, Row>> = {
   "ads.saved_gone": { none: "the saved ad was sold or removed: no page of it is left to open" },
   "ads.saved_news": {
     facts: { count: "3", ads: "2", drops: "1" },
-    place: { to: "/account/saved" },
+    place: { to: "/account/saved-searches" },
     label: "See what is new",
   },
   "appeal.result": { facts: { listing: AD, state: "upheld" }, ad: true },
@@ -130,6 +130,14 @@ describe("where a member's notice leads (lovable-lx2 part 2b, INC-1746)", () => 
       });
     }
   });
+});
+
+it("NPL-4 a day of lower prices alone leads to Saved, and so does a count that cannot be read uf:S28.6", () => {
+  for (const facts of [{ count: "1", ads: "0", drops: "1" }, { ads: "../x" }, {}])
+    expect(noticeLine({ event: "ads.saved_news", facts }).place).toEqual({
+      to: "/account/saved",
+      label: "notices.link.saved",
+    });
 });
 
 it("SHP-N1 shop notices lead to their conversation or shop page uf:S22.9", () => {

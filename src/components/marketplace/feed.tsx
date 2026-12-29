@@ -23,6 +23,7 @@ import { asks, useFindAddress } from "@/features/feed/find-address";
 import { useCardPhotos } from "@/features/feed/use-card-photos";
 import type { HeldFirstPage } from "@/features/feed/held-first-page";
 import { useFeed, useHeldFirstPage } from "@/features/feed/use-feed";
+import { RecentPlace } from "@/features/recent/recent-place";
 import { useI18n } from "@/i18n";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
 import { entityName } from "@/i18n/entity";
@@ -478,6 +479,10 @@ export function Feed() {
             }}
           </Await>
         </Suspense>
+      ) : null}
+      {/* L5C — under the end of the home list, never before it: nothing on the page moves. */}
+      {selectedCategoryId === null && !asked && !isLoading && !shownHasMore ? (
+        <RecentPlace />
       ) : null}
     </section>
   );

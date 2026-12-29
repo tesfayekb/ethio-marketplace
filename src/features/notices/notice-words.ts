@@ -54,7 +54,7 @@ export type NoticePlace =
   | { to: "/account/messages"; search: { c?: string }; label: MessageKey }
   | { to: "/account/requests"; search: { r?: string }; label: MessageKey }
   | { to: "/account"; label: MessageKey }
-  | { to: "/account/saved"; label: MessageKey }
+  | { to: "/account/saved" | "/account/saved-searches"; label: MessageKey }
   | { to: "/my-listings/shop"; label: MessageKey }
   | { to: "/l/$slug"; params: { slug: string }; label: MessageKey };
 
@@ -471,7 +471,12 @@ function memberPlace(event: string, facts: NoticeFacts): NoticePlace | undefined
     return { to: inbox, search: c === undefined ? {} : { c }, label: "messages.sheet.open" };
   }
   if (STANDING_EVENTS.includes(event)) return ACCOUNT_PLACE;
-  if (event === "ads.saved_news") return { to: "/account/saved", label: "notices.link.saved" };
+  // L5C — new ads of a saved search open Saved searches; a day of lower prices alone opens Saved.
+  if (event === "ads.saved_news")
+    return {
+      to: Number(facts["ads"]) > 0 ? "/account/saved-searches" : "/account/saved",
+      label: "notices.link.saved",
+    };
   if (event === "questions.to_answer")
     return {
       to: "/my-listings/messages",

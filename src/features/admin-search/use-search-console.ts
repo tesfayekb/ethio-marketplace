@@ -1,9 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { readSearchLanguages, readSearchRules } from "./search-service";
+import { readCategoryWords, type WordsCursor } from "./words-service";
 
 /**
  * L5B2 (Stage 5) — the search console's cache namespace. It starts at AUTH_DERIVED_ROOT so a
@@ -27,6 +28,16 @@ export function useSearchLanguages() {
     queryKey: [...ADMIN_SEARCH_KEY, "languages"],
     queryFn: readSearchLanguages,
     staleTime: 15_000,
+  });
+}
+
+/** L5W — a page of the everyday words; the page before stays drawn while the next is read. */
+export function useCategoryWords(word: string, after: WordsCursor | null, size: number) {
+  return useQuery({
+    queryKey: [...ADMIN_SEARCH_KEY, "words", word, after, size],
+    queryFn: () => readCategoryWords({ word, after, size }),
+    staleTime: 15_000,
+    placeholderData: keepPreviousData,
   });
 }
 

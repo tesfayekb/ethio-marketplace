@@ -45,6 +45,7 @@ export const GUIDE_PAGES_ALLOWED: readonly string[] = [
   "notifications",
   "post",
   "saved",
+  "savedSearches",
   "sellerMessages",
   "sellerPage",
   "sellerSettings",

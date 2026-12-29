@@ -33,7 +33,8 @@ be dead weight. Selecting a non-Marketplace panel renders the
   LX1 part 1, INC-1689; no count beside it until a door answers one, INC-1693), Notifications, Featured,
   Seller settings (→ `/my-listings/settings`, the Seller Centre's own page, `settings.seller`;
   LS3B, INC-1658, DEC-702: a top row, the group "Manage" is gone).
-- **Account** — Overview, Saved (→ `/account/saved`), My activity, Messages (→ `/account/messages`,
+- **Account** — Overview, Saved (→ `/account/saved`), Saved searches (→
+  `/account/saved-searches`), My activity, Messages (→ `/account/messages`,
   LX1 part 1), Notifications, Addresses, Profile,
   Sign-in and security (→ existing `/settings`, P1-f), My settings (→ `/settings`, DEC-702),
   Help.

@@ -62,6 +62,10 @@ S1.53 | SBOX-5,SBOX-6,SMT-1,SMT-2,SMT-3,SMT-4,SMT-5,SRW-6 | While words are type
 S1.54 | SBOX-7,SBOX-8,SRW-8 | The box's × `search-clear` (`shell.searchClear`) while it holds words: the box empties and a searched list goes back to its category, or to every ad, without words or filters; the phone's row has the one ×, which closes an empty row
 S1.55 | SRLN-3,SRW-8 | Clear search `search-clear-all` (`shell.searchClear`) above a search's ads: the same way back
 S1.56 | FWIR-54 | A search with nothing in the chosen place and ads farther out: `find-none` says `search.none.closest`, and the ads follow by place, the last under `search.everywhere`
+S1.57 | HTB-1,HTB-2,HTB-3,HTB-5,HTB-6,HTB-7,HRT-1,HRT-2 | The heart on a card `listing-card-heart` (lane L5C): signed out it goes to sign-in and the ad is saved on return; signed in it fills at once and is taken back by a second press; the card's link never opens; heart-button.tsx
+S1.58 | HRT-2 | A heart that was refused goes back and the card says why `listing-card-heart-notice` (your own ad, an ad that is gone, the limit of saved ads with its link `listing-card-heart-saved` to Saved, too many tries, failed) until its Close; heart-notice.tsx
+S1.59 | SSB-1,SSB-3,SSB-4,SSH-1,SSH-2 | Save this search `save-search` on the find bar of a list that asks something, and its dialog: the name (filled), telling of new ads, Save, saved / saved without telling / there already, each refusal beside the box, the link to Saved searches; signed out it signs in and opens on return; save-search-button.tsx, save-search-dialog.tsx
+S1.60 | RCA-2,RCA-4,RCA-5 | Recently viewed `recent-ads` under the end of the home list, with Clear `recent-clear`; nothing on a device that opened no ad, or when the read fails; recent-row.tsx
 screen S2 | /l/$slug | Screen 2 — the ad page: `src/routes/l.$slug.tsx` (363 lines)
 S2.1 | AP-11 | Gone page: `adPage.gone.title` "This ad is no longer available" / "ይህ ማስታወቂያ ከእንግዲህ አይገኝም" (en-base:260, am-base:241); link `adPage.gone.home` "Back to Home" / "ወደ መነሻ ተመለስ" (en:263, am:243); l.$slug.tsx:98-106
 S2.2 | AP-26,AP-40,AP-56,AP-9,PP-22 | Photo gallery: main photo, previous/next, thumbnails, viewer (photo-gallery.tsx:142-429)
@@ -109,6 +113,7 @@ S2.43 | - | Each refused question (ASK_REFUSALS): its sentence, the words kept, 
 S2.44 | - | A conversation already there: its line and Open conversation, and under them `message-sheet-ask-public` "Public question", which opens the public form alone (the box, the card, Ask in public; no choice)
 S2.45 | - | Questions and answers under the ad `listing-questions` (`listing_questions` by the public id, 5 at a time, newest first): nothing drawn for no pair and for an ad that is not live; each pair the question, "Seller's answer" with the answer and its day, as text; Show more questions `listing-questions-more` while the door says more (a failed further page says so with Retry in the button's place); the asker's name before the question when the row carries it; a failed read `listing-questions-failed` with Retry; read only when its place `listing-questions-anchor` nears the screen, and afresh for each ad
 S2.46 | - | Ask seller `listing-questions-ask` at the section's end: signed in, not the owner, messages not off; its tap asks `listing_messaging` once unless the sheet already knows, and open it opens the sheet with Public question chosen (with a conversation already there or a message already sent, the public form alone), and Show contact after it opens a private message; a seller who takes no message (`adPage.contact.sellerClosed`) and a failed ask (`adPage.contact.failed`) are said beside the button, the caller's own ad (`messages.refused.ownListing`) in its place
+S2.47 | RCA-1,RCA-3,RCV-1 | Recently viewed under an ad: the ads this device opened before it, never the open one; the ids stay on the device; recent-place.tsx
 screen S3 | /$name | Screen 3 — a seller's page: `src/routes/$name.tsx` (72 lines)
 S3.1 | SPA-E2E-1 | Gone page `sellerPage.notFound` "This seller was not found." / "ሻጩ አልተገኘም።" (en:266, am:246) + `adPage.gone.home` link ($name.tsx:60-63)
 S3.2 | AP-35,SL-4 | Title `sellerPage.title` "Ads by {name}" / "የ{name} ማስታወቂያዎች" (en:264, am:244), seller-page.tsx:88-91
@@ -391,6 +396,15 @@ S12.5 | - | Remove `account.saved.remove` "Remove" (en-member:78), :129-133
 S12.6 | - | Show more `account.saved.more` (en-member:79), :146-150
 S12.7 | SAVED-1 | Signed out: sign-in return
 S12.8 | - | Amharic; 360 / 768
+S12.9 | SKP-1,SKP-6 | The price of the day the ad was saved `saved-price-then`, only while today's is another; saved-keep.tsx
+S12.10 | SKP-2,SKP-3,SKP-4,SKP-5,SKP-6 | The private note under a saved ad: add, change, empty to take it away, Cancel, each refusal with the words kept; saved-keep.tsx
+screen S31 | /account/saved-searches | Screen 31 — Saved searches (lane L5C): `src/routes/account_.saved-searches.tsx`, `src/features/saved/searches-page.tsx`
+S31.1 | SSQ-1,SSQ-7 | Loading, failed with Retry, and the empty page `saved-searches-empty`
+S31.2 | SSQ-2,SSH-1 | A row `saved-search-<id>`: its name, where it looks, how many are new; pressing it opens the list
+S31.3 | SSQ-4,SSH-1 | Change the name in its place, and its refusals
+S31.4 | SSQ-3,SSH-1 | The switch Tell me of new ads, and its refusals
+S31.5 | SSQ-5,SSH-1 | Delete asks first; a refused delete says why in the dialog
+S31.6 | SSQ-6 | A search that rests, and one with a part that is gone, say so
 screen S13 | /account/legal | Screen 13 — My legal documents: `src/routes/account_.legal.tsx` (29 lines) → my-legal-page.tsx (130 lines)
 S13.1 | - | Loading / failed `myLegal.loadError` "Your legal documents could not be loaded." (en-member:656, am-member:630), :46-51
 S13.2 | LGH-1,LGH-3 | Acceptances, with meta `myLegal.acceptedMeta`, adult line, consent (:54-86); none `myLegal.noAcceptances`
@@ -1162,7 +1176,7 @@ S29.9 | - | Role change and removal with confirmation; cancellation sends nothin
 S29.10 | - | A row of the shop's history the staff made (`by_staff`) says "ethio.com staff" in place of the person, whose name is never sent; an ordinary row keeps its person, and one whose person is gone "Someone who left" (lovable-lx6 item 8)
 
 screen A48 | /admin/search | Screen A48 — Search (lane L5B2): `src/routes/admin.search.tsx`, `src/features/admin-search/`
-A48.1 | ASW-1,ASW-2,ASP-1,ASP-3 | Menu row Search in the group Catalog, after Images, gated by `admin_search_rules` (sections.ts); the title, four blocks with Columns, page size, pages and Guide; loading; a failed or malformed read is its own block's failure with Retry and the other read's blocks stand; empty lists say so
+A48.1 | ASW-1,ASW-2,ASP-1,ASP-3 | Menu row Search in the group Catalog, after Images, gated by `admin_search_rules` (sections.ts); the title, five blocks with Columns, page size, pages and Guide; loading; a failed or malformed read is its own block's failure with Retry and the other read's blocks stand; empty lists say so
 A48.2 | ASW-1 | Languages block: `search-languages-ads` (`admin.search.languages.ads`) and one row `search-language-<code>` for each language: its own name, on the site or not, ads with its words, translated ads, ads waiting
 A48.3 | ASW-3,ASP-2 | Prepare ads `search-language-actions-<code>-more-prepare`, only where `mayPrepare`: the dialog `search-language-prepare` names the language and the ads left; Cancel sends nothing; the press sends `admin_search_prepare` once and `search-notice` says how many were queued and whether more are left
 A48.4 | ASW-8,ASP-2 | `admin_search_prepare` refusals `languageNotReady` and `nothingChanged` in their own words; the dialog stays
@@ -1177,8 +1191,13 @@ A48.12 | ASW-6,ASP-2 | Remove `search-letter-actions-<code point>-delete`: the q
 A48.13 | ASW-7 | Numbers block: one row `search-number-<key>`: what it decides in words (the row's own note when this build has none), its value and what is allowed
 A48.14 | ASW-7,ASP-2 | Change `search-number-actions-<key>-edit`: dialog `search-number-dialog`; a number outside its row's bounds, or a part of a whole one, is refused before any call; Save sends `admin_search_number_set`
 A48.15 | ASW-8,ASP-2 | `admin_search_number_set` refusals `numbersCross` and `nothingChanged` in their own words; the dialog stays
-A48.16 | ASW-10,ASP-3 | Staff with `search:view` alone see the four tables and no Add, Change, Remove or Prepare; staff without it are not shown the page
+A48.16 | ASW-10,ASP-3 | Staff with `search:view` alone see the five tables and no Add, Upload, Change, Remove or Prepare; staff without it are not shown the page
 A48.17 | ASW-9,ASP-1 | Each write passes the second sign-in: given up, nothing is sent and nothing is said; with none set up the shared hint shows
+A48.18 | AWD-3,AWD-4,AWD-9,ASP-4 | Everyday words block (lane L5W): one row `search-word-<id>` a word: the word, its category, whether it means it or may mean it, its language and its country or every country; the box `search-words-find` asks the door, a page at a time; a failed read is this block's own with Retry
+A48.19 | AWD-5,ASP-4 | Upload a file `search-words-upload`: the file is judged before anything is written and the dialog `search-words-dialog` says how many words are new, changed and already there; Save sends `admin_category_words_set` with `p_apply` true, closes, and `search-notice` says so
+A48.20 | AWD-6,ASP-4 | A refused line is listed with its number and its reason (`unknownCategory`, `unknownLanguage`, `badWord`, `badFit`, `unknownMarket`, `badValue`, `twice`), twenty at most and the rest counted; Save then sends nothing, as for a file that changes nothing
+A48.21 | AWD-7,AWD-8,ASP-4 | A file that is none of everyday words, the door's refusals and `admin_category_word_clear`'s `nothingChanged` in their own words; a second sign-in given up says nothing
+A48.22 | AWD-8,ASP-4 | Remove `search-word-actions-<id>-delete`: the question `search-word-remove` names the word and its category; Cancel keeps it; the press sends `admin_category_word_clear` and the row goes
 
 screen A49 | /admin/channels | Screen A49 — Admin, AI and safety, Our channels (lovable-lx6 item 6): `src/routes/admin.channels.tsx` → admin-channels/channels-page.tsx; section `siteChannels`, menu group AI and safety after AI features, a page of its link row (`safety-tab-channels`)
 A49.1 | - | One read `admin_site_channels` (services:view) draws the table: a row `channel-row-<id>` with the name without @, the market, the category or "All", the place or "The whole market", the language, On or Off `channel-state-<id>`, the last good check or a dash, the last seven days' four counts (Posted, Marked sold, Removed, Failed; the line `channels-seven-days` names them) and the last failure in words (a code with none as it came); the find box `channels-find` keeps the names that hold the words, "No channel found." when none, "No channels." with none at all; Columns (the place, the language, Marked sold and Removed are left out until turned on), pages and Guide; loading; a failed or malformed read "The channels could not be read." with Retry; a reader without the door meets no table and no call; one who may only read meets Posts alone

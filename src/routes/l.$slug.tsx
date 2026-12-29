@@ -6,6 +6,7 @@ import { useSavedState } from "@/features/ad-page/use-saved-state";
 import { ShareAd } from "@/features/ad-page/share-ad";
 import { sharePriceText } from "@/features/ad-page/share-price-text";
 import { SimilarAds } from "@/features/ad-page/similar-ads";
+import { RecentPlace } from "@/features/recent/recent-place";
 import { ListingQuestions } from "@/features/ad-page/listing-questions";
 import type { AskSellerState } from "@/features/ad-page/listing-questions-rows";
 import type { AskChoice } from "@/features/messages/message-sheet-body";
@@ -163,9 +164,11 @@ function AdPage() {
     beginWrite,
   } = useSavedState(user?.id ?? null, doc.public_id, doc.counts.saves);
   const [saveBusy, setSaveBusy] = useState(false);
-  const [saveRefusal, setSaveRefusal] = useState<"rateLimited" | "gone" | "failed" | null>(null);
-  // L22c — the save dial's reset instant, when it named one.
-  const [saveUntil, setSaveUntil] = useState<string | undefined>(undefined);
+  const [saveRefusal, setSaveRefusal] = useState<
+    "rateLimited" | "gone" | "limit" | "failed" | null
+  >(null);
+  // L22c, L5C — what the refusal names: the save dial's reset instant, or the limit of saved ads.
+  const [saveSaid, setSaveSaid] = useState<{ until?: string; most?: string }>({});
   // INC-1191 (F1-7a) — the seller is known from the signed-in read of the viewer's state
   // (`viewerOwns`, also true after a reload); `ownAd` stays for a refusal that proved it first
   // (a Save or Report the door refused as the ad's own), so the page never offers either twice.
@@ -186,14 +189,11 @@ function AdPage() {
           applyWrite(answer);
         } else if (answer.reason === "ownListing") setOwnAd(true);
         else {
+          const { ok: _ok, reason, ...said } = answer;
           setSaveRefusal(
-            answer.reason === "rateLimited"
-              ? "rateLimited"
-              : answer.reason === "listingNotAvailable"
-                ? "gone"
-                : "failed",
+            reason === "listingNotAvailable" ? "gone" : reason === "savedLimit" ? "limit" : reason,
           );
-          setSaveUntil(answer.until);
+          setSaveSaid(said);
         }
       })
       .finally(() => setSaveBusy(false));
@@ -484,7 +484,7 @@ function AdPage() {
                 count: saveCount,
                 busy: saveBusy,
                 refusal: saveRefusal,
-                ...(saveUntil === undefined ? {} : { until: saveUntil }),
+                ...saveSaid,
                 signInTo: { to: "/auth", search: { return: `${canonical}#save` } },
                 onToggle,
               }
@@ -559,6 +559,8 @@ function AdPage() {
           excludeId={doc.public_id}
         />
       ) : null}
+      {/* L5C — the ads this device opened before this one. */}
+      <RecentPlace seen={doc.public_id} />
     </PageShell>
   );
 }

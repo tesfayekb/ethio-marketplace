@@ -17,6 +17,8 @@ const SAYS = /linkNotAllowed/;
 
 /** Files whose box is judged by another rule: `path := why`. */
 const OTHER_RULE: Readonly<Record<string, string>> = {
+  "src/features/account/saved-note-form.tsx":
+    "the saver's own note under a saved ad: no other person ever reads it (docs/features/saved.md)",
   "src/features/posting/step-details.tsx":
     "an ad's own text: contact-like.ts in the form, then the rules check of the screening",
 };

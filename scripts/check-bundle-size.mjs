@@ -83,7 +83,8 @@ const BUDGET_KIB = {
   // DEC-296 (Lovable LX5, measured on two builds of lovable-lx5's files on dev 42fa03d27, against dev 42fa03d27): JS local 219.611 KiB (the larger of the two), base 219.571 (+0.040); 219.611 + 0.1 sat inside the NEAR band of 220 — in the entry every page downloads, index.js +43 B: a failed staff action's one note beside the failure notice's own report (src/components/shell/failure-reason.ts, INC-1946); 220 → 221 = ceilingForLocal(219.611); was 220.
   // DEC-296 (Lovable L5B3, measured on two builds of the supervisor's worktree of dev 9c4ad7f92 with this lane's files, against that dev): JS local 220.625 KiB, base 220.236 (+0.389), inside the NEAR band of 221 — in the entry every page downloads, index.js +348 B: the header's search box gains its Search button and fetches its matches on demand (DEC-859), and shared-shell.js +48 B: the box's new words; 221 → 222 = ceilingForLocal(220.625); was 221.
   // DEC-296 (LX7: drafted answers, Suggested, Notes, measured on two builds of lovable-lx7 merged with dev 468766b88, against that dev): JS local 221.907 KiB (the larger), base 221.520 (+0.387); 221.907 + 0.1 sat inside the NEAR band of 222 — in the entry every page downloads, index.js +352 B: the new staff page's name and address, and shared-shell.js +45 B: the menu's entry; 222 → 223 = ceilingForLocal(221.907); was 222.
-  js: 223,
+  // DEC-296 (Lovable L5C, measured on two builds of the supervisor's worktree of dev 4c4c59a40 with this lane's files, against that dev): JS local 222.632 KiB, base 222.256 (+0.376), inside the NEAR band of 223 — in the entry every page downloads, index.js +315 B: the page of saved searches joins the pages the panels know (src/config/panels.ts, src/routes/account_.saved-searches.tsx), and shared-shell.js +70 B: its name and the hearts' words; 223 → 224 = ceilingForLocal(222.632); was 223.
+  js: 224,
   css: 24,
 };
 

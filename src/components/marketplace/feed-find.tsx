@@ -16,6 +16,7 @@ import {
 import { readFindFilters, useFindCount, type FindFilters } from "@/features/feed/find-reads";
 import { findOfDraft, findRows, type FindRowsInput } from "@/features/feed/find-rows";
 import { findQuery, type FindSpec } from "@/features/feed/find-spec";
+import { SaveSearchButton } from "@/features/saved/save-search-button";
 import { useI18n, type MessageKey } from "@/i18n";
 import { useCurrencyName } from "@/i18n/language-name";
 import { ownValue } from "@/lib/own-key";
@@ -252,6 +253,12 @@ export function FeedFind({
           none={!isLoading && failure === null && foundIn.length === 0}
         />
       )}
+      {/* L5C — a list that asks something may be kept; one the server refused may not. */}
+      {asks(find) && failure === null ? (
+        <div className="mt-2">
+          <SaveSearchButton find={find} categoryId={categoryId} placeId={placeId} place={place} />
+        </div>
+      ) : null}
       {/* Only for a find in the address: a plain list draws no area line, so nothing moves when a
           button is first touched (ruling 4). */}
       {/* L5B4 — a search draws none: the place stands in the row above, and few words are enough. */}

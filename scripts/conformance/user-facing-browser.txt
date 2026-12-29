@@ -7,11 +7,18 @@
 # shown <row> | <what it shows> | <the decision>
 S1.23..S1.42 | the find bar of a list of ads, its two sheets and its states (Stage 5) | DEC-948
 S1.43..S1.55 | a search with its words: the header's box, its button and its matches while typing, the list's heading and lines, nothing found (Stage 5) | DEC-948
+S1.57..S1.60 | the heart on a card, Save this search and the recently viewed row of the home list (Stage 5) | DEC-948
+shown S1.60 | the row S2.47 answers in a browser, Clear included, drawn at a second place | DEC-948
+S2.47..S2.47 | the ads this device opened, under an ad (Stage 5) | DEC-948
+S12.9..S12.10 | the price of the day and the private note under a saved ad (Stage 5) | DEC-948
+S31.1..S31.6 | the Saved searches page (Stage 5) | DEC-948
+shown S31.1 | loading, a failed read and the empty page | DEC-948
+shown S31.6 | two sentences: a search that rests, and one with a part that is gone | DEC-948
 S2.33..S2.36 | the approximate price on an ad's page (Stage 5) | DEC-948
 A25.13..A25.21 | the exchange rates of Admin › Monetisation (Stage 5) | DEC-948
 shown A25.13 | the table's rows: a code, its rates and their days | DEC-948
 shown A25.14 | the sentence of a table with no currency | DEC-948
 shown A25.16 | two notes: no rate from the service, and rates of an earlier day | DEC-948
-A48.1..A48.17 | the staff's Search page: its four blocks, their dialogs and their refusals (Stage 5) | DEC-948
+A48.1..A48.22 | the staff's Search page: its five blocks, their dialogs and their refusals (Stage 5) | DEC-948
 shown A48.2 | the languages' rows and how many ads a search finds | DEC-948
 shown A48.13 | the numbers' rows: words, value and bounds | DEC-948
