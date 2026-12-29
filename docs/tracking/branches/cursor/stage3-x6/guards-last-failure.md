@@ -2,8 +2,8 @@
 
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52546907082
 - Commit: `1959aa35df8ca2eadfe27244c57584f5c7aff393`
-- Attempt: 1
-- Written (UTC): 2026-12-29T15:22:01.497Z
+- Attempt: 2
+- Written (UTC): 2026-12-29T15:45:09.193Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -74,7 +74,7 @@ lanes=failure
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/a461477c-b348-4b7f-94ea-1647f71a81d4' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/22d238c1-e1d5-4804-add6-f816e7cddc4c' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
