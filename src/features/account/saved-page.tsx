@@ -7,6 +7,7 @@ import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/she
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { Button } from "@/components/ui/button";
 import { mySaved, unsaveListing } from "@/features/ad-page/save";
+import { CompareOnListPlace } from "@/features/compare/compare-place";
 import { useCardPhotos } from "@/features/feed/use-card-photos";
 import { useI18n, type MessageKey } from "@/i18n";
 import { FailureNotice } from "@/components/shell/failure-notice";
@@ -46,6 +47,8 @@ export function SavedPage() {
   const cards = query.data?.pages.flatMap((page) => page.cards) ?? [];
   const availableCards = cards.filter((card) => card.available);
   const coverOf = useCardPhotos(availableCards);
+  const held = availableCards.map((card) => card.categoryId);
+  const compared = [...new Set(held.filter((id, at) => held.indexOf(id) !== at))];
   const keepNote = (id: string, note: string | null) =>
     queryClient.setQueryData<InfiniteData<SavedPageData>>(KEY, (current) =>
       current === undefined
@@ -120,6 +123,12 @@ export function SavedPage() {
         <p data-testid="saved-empty" className="mt-4 text-sm text-muted-foreground">
           {t("account.saved.empty")}
         </p>
+      )}
+      {/* L5K — for the categories two or more of the saved ads share. */}
+      {compared.length === 0 ? null : (
+        <div className="mt-4 flex">
+          <CompareOnListPlace categories={compared} />
+        </div>
       )}
       {/* L5K — the cards of a row share one height and what stands under them another, so a note
           being written never stretches the ad beside it. */}
