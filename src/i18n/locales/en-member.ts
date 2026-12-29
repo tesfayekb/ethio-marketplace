@@ -217,7 +217,7 @@ export const enMember = {
   "myListings.editBox.save": "Save changes",
   "myListings.editBox.done": "Your changes are saved.",
   "myListings.editBox.doneReview":
-    "Your changes are saved and sent for review. The ad is out of search until they are approved; then it is live again with the days it had left.",
+    "Saved and sent for review. The ad is out of search until approved, then live again with the days it had left.",
   "myListings.action.copy": "Post similar",
   "myListings.col.photo": "Photo",
   "myListings.searchPlaceholder": "Search your ads by title",
@@ -226,7 +226,7 @@ export const enMember = {
   "myListings.bulk.title.other": "{count} ads selected",
   "myListings.levelEnding": "Level ends {date}",
   "myListings.pausedHelp":
-    "Your level ended and all your free ads are in use. Resume this ad when one of them ends, or after you mark one as sold or no longer available.",
+    "Your level ended and all your free ads are in use. Resume this ad when one ends, or after you mark one sold or no longer available.",
   "settings.passwordMethod": "Password",
   "settings.passwordMethodPresent": "You can sign in with a password",
   "settings.passwordMethodAbsent": "No password set",
@@ -477,7 +477,7 @@ export const enMember = {
   "post.photos.review.unsure": "Our check could not decide about it.",
   "post.photos.background": "Remove background",
   "post.photos.background.hint":
-    "Your cover photo's background is replaced with ethio.com's own colour, the same on every ad. You see it before you keep it. Each ad can do this once, and try again once.",
+    "Your cover photo gets ethio.com's background colour, the same on every ad. You see it before you keep it. Once per ad, plus one retry.",
   "post.photos.background.working": "Removing the background…",
   "post.photos.background.triesLeft": "Tries left for this ad: {count}",
   "post.photos.background.keep": "Keep",
@@ -602,7 +602,7 @@ export const enMember = {
   "post.photos.nextHeld": "Remove the photo that could not be added to continue.",
   "post.photos.waitSending": "Wait until your photos are sent.",
   "post.photos.public":
-    "Everything in your photos is public: anyone can see it, including the phone number, e-mail and address on a business card.",
+    "Everything in your photos is public, including a phone number, e-mail or address on a business card.",
   "post.photos.heldNote":
     "Photo checking is paused. Your photos are saved, and staff check them with your ad before any buyer sees them.",
   // U6-C2b — step 7: who is selling.
@@ -685,7 +685,7 @@ export const enMember = {
   "post.who.messagesCannotOff": "This cannot be turned off.",
   "post.who.optionalHeading": "Optional: phone, WhatsApp or Telegram",
   "post.who.optionalLine":
-    "Buyers reach you faster with a number. It is shown only if you tick the box beside it, and only to buyers who are signed in.",
+    "A number lets buyers reach you faster. It shows only if you tick its box, and only to signed-in buyers.",
   "post.who.showToSignedIn": "Show to signed-in buyers",
   "post.who.preferred.label": "Best way to reach you",
   "post.who.preferred.help": "Buyers see this one first.",
@@ -970,7 +970,7 @@ export const enMember = {
   "screening.reason.deceptive":
     "The ad describes one item and offers another, or its title and description contradict each other.",
   "screening.reason.documents":
-    "Identity documents, licences, certificates, stamps and seals, and services to obtain them outside the official process, are not allowed.",
+    "Not allowed: identity documents, licences, certificates, stamps and seals, or services that get them outside the official process.",
   "screening.reason.drugs": "Drugs, and equipment to make or use them, cannot be sold.",
   "screening.reason.gambling": "Betting, lotteries, raffles and gambling are not allowed.",
   "screening.reason.general": "This ad does not meet our posting rules.",
@@ -1006,7 +1006,7 @@ export const enMember = {
   "screening.reason.wrong_category": "The item belongs in a different category.",
   "whyRefused.fixable": "Ads that need an edit",
   "whyRefused.intro":
-    "Every ad is checked before it goes live. These are the reasons an ad can be refused or sent back for an edit, with what to do for each.",
+    "Every ad is checked before it goes live. Here is why an ad can be refused or sent back for an edit, and what to do.",
   "whyRefused.rules": "Items and services we do not allow",
   "whyRefused.title": "Why an ad is refused",
   "whyRefused.whatYouCanDo":
@@ -1317,7 +1317,7 @@ export const enMember = {
   "messages.report.refused.reasonUnavailable":
     "You can't use this reason for now, because your earlier reports with it were not confirmed. Choose another reason.",
   "messages.report.refused.reportingPaused":
-    "You can't send reports for now, because several of your earlier reports were not confirmed. You can still block this person.",
+    "You can't send reports for now: several of your earlier reports were not confirmed. You can still block this person.",
   "messages.report.failed": "Your report could not be sent.",
   "messages.report.minorNote":
     "We check what they wrote. A report alone changes nothing on their account.",

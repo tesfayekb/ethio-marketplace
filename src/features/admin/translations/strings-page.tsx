@@ -420,6 +420,7 @@ export function AdminTranslationsStringsPage({
               <DataScope
                 lang={lang}
                 rtl={known?.rtl ?? false}
+                aiApproval={known?.aiApproval}
                 query={query}
                 search={
                   <Input
@@ -470,6 +471,19 @@ export function AdminTranslationsStringsPage({
                   guard={guard}
                   countRead={{ error: stats.error, onRetry: () => void stats.refetch() }}
                   usage={usage.data}
+                  {...(orphanedView
+                    ? {}
+                    : {
+                        again: {
+                          filters: {
+                            status: flagged ? "all" : status,
+                            ...(flagged ? { flagged: true } : {}),
+                            search: query,
+                            mark,
+                          },
+                          aiApproval: known?.aiApproval,
+                        },
+                      })}
                 />
               ) : null}
 
@@ -582,7 +596,7 @@ export function AdminTranslationsStringsPage({
                       mayApprove={mayApprove}
                       mayMachine={mayMachine && !(known?.isBase ?? false)}
                       mayManage={mayManage}
-                      usedOn={usage.data?.[row.key]}
+                      usedOn={usage.data === undefined ? undefined : ownValue(usage.data, row.key)}
                       guard={guard}
                       saved={savedKey === row.key}
                       onSaved={(next) => setSavedKey(next ? row.key : null)}

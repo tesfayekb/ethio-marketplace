@@ -99,6 +99,7 @@ export function DataScope({
   mayMachine,
   mark,
   onMark,
+  aiApproval,
   guard,
 }: {
   lang: string;
@@ -117,6 +118,8 @@ export function DataScope({
   /** Lane LTR-2 — who approved, from the page's address, and its writer. */
   mark: MarkFilter;
   onMark: (next: MarkFilter) => void;
+  /** Whether the language's AI approval is on; undefined while its row has not answered. */
+  aiApproval: boolean | undefined;
   guard: GuardFn;
 }) {
   const { t, tv } = useI18n();
@@ -245,6 +248,14 @@ export function DataScope({
             countRead={{ error: stats.error, onRetry: () => void stats.refetch() }}
             guard={guard}
             filter={query}
+            again={{
+              filters: {
+                status: activeStatus === "flagged" ? "all" : activeStatus,
+                search: query,
+                mark,
+              },
+              aiApproval,
+            }}
           />
         ) : null}
         {mayApproveAll && reviewable !== undefined ? (

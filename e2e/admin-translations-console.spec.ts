@@ -754,6 +754,78 @@ test.describe("U4b translations console", () => {
     }
   });
 
+  /**
+   * TR-52 (lane LRT, item 2; DEC-948) — TRANSLATE AGAIN, AS A PERSON PRESSES IT. Two scratch texts of
+   * the fence language stand as a machine wrote them. Filtered to them, the run is confirmed with its
+   * count and the person's tick, and ends by itself: the stand-in's comparison takes the first new
+   * text and keeps the second old one (TR-50 proves the route; this test proves the screen).
+   */
+  test("TR-52 translate again from the console: the filtered texts are confirmed, asked, and the summary says what was written and what was kept uf:A14.29", async ({
+    page,
+  }) => {
+    test.setTimeout(120_000);
+    const fence = bulkFence();
+    await ensureFenceLanguage(fence);
+    const base = scratchKey("tr52");
+    const texts = [
+      { key: `${base}-a`, source: "Save the draft", old: "TR-52 old words, one" },
+      { key: `${base}-b`, source: "Delete the draft", old: "TR-52 old words, two" },
+    ] as const;
+    revisedKeys.push(...texts.map((text) => text.key));
+    for (const text of texts) {
+      await seedScratchKey(text.key, text.source, fence);
+      const { error } = await adminClient()
+        .from("ui_translations")
+        .update({ value: text.old, status: "machine", machine: true })
+        .eq("key", text.key)
+        .eq("lang_code", fence);
+      if (error) throw new Error(`[e2e:lrt] TR-52 seed failed: ${error.message}`);
+    }
+    const { secret } = await signInJobSuperAdmin(page);
+    await gotoReady(page, `/admin/translations/${fence}`);
+    await page.getByTestId("strings-search").fill(base);
+    const start = page.getByTestId("ai-again-start");
+    await expect(start, "TR-52 the button never took the filter").toHaveAttribute(
+      "data-scope",
+      "filtered",
+      { timeout: 20_000 },
+    );
+
+    await start.click();
+    await expect(page.getByTestId("ai-again-confirm")).toBeVisible();
+    await expect(page.getByTestId("ai-again-count"), "TR-52 the count of the filter").toContainText(
+      "2",
+    );
+    await page.getByTestId("ai-again-person").check();
+    const run = page.getByTestId("ai-again-run");
+    await expect(run).toBeEnabled();
+    await run.click();
+
+    const written = page.getByTestId("ai-again-written");
+    await awaitGuardedOutcome(page, secret, written.or(page.getByTestId("ai-again-failed")), {
+      timeout: 90_000,
+    });
+    await expect(page.getByTestId("ai-again-progress")).toHaveAttribute("data-progress", "2/2", {
+      timeout: 60_000,
+    });
+    await expect(page.getByTestId("ai-again-left")).toHaveAttribute("data-why", "kept");
+    await expect(page.getByTestId("ai-again-resume")).toHaveCount(0);
+
+    // Database truth: the first text is a new one, the second stands as it stood.
+    const valueOf = async (key: string) => {
+      const { data, error } = await adminClient()
+        .from("ui_translations")
+        .select("value")
+        .eq("key", key)
+        .eq("lang_code", fence)
+        .single();
+      if (error) throw new Error(`[e2e:lrt] TR-52 row read failed: ${error.message}`);
+      return data.value;
+    };
+    expect(await valueOf(texts[0].key)).not.toBe(texts[0].old);
+    expect(await valueOf(texts[1].key)).toBe(texts[1].old);
+  });
+
   test("TR-13 the placeholder validator flags a machine write too", async ({ page }) => {
     const key = scratchKey("tr13") + "-break";
     revisedKeys.push(key);
