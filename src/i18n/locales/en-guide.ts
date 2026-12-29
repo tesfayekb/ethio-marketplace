@@ -330,6 +330,13 @@ export const enGuide = {
   "savedSearches.guide.part.change": "Rename or delete a search at any time.",
   "savedSearches.guide.how": "Search or filter a list, then press Save this search.",
   "savedSearches.guide.next": "See your saved ads",
+  "compare.guide.what": "Up to 4 ads of one category, side by side.",
+  "compare.guide.part.heads":
+    "Each ad's photo and name stay on top. On a phone, swipe to see the others.",
+  "compare.guide.part.differences": "Turn this on to hide the rows where the ads say the same.",
+  "compare.guide.part.share": "Send this comparison to someone, so you can choose together.",
+  "compare.guide.how": "Open a category, press Compare, choose the ads, then press Compare again.",
+  "compare.guide.next": "See all listings",
   "notifications.guide.what": "Notices about your ads and appeals, newest first.",
   "notifications.guide.part.item": "Each line says what happened; tap the ad's title to open it.",
   "notifications.guide.part.unseen": "A dot marks a notice you had not seen.",

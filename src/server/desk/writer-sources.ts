@@ -38,6 +38,7 @@ export const GUIDE_PAGES_ALLOWED: readonly string[] = [
   "accountRequests",
   "adPage",
   "auth",
+  "compare",
   "contact",
   "feed",
   "myListing",

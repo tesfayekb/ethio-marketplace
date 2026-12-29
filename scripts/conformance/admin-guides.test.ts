@@ -394,6 +394,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "accountRequests",
         "adPage",
         "auth",
+        "compare",
         "contact",
         "contact.ask",
         "feed",
@@ -409,7 +410,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "sellerShop",
         "settings",
       ]);
-      expect(census.routes.length).toBe(23);
+      expect(census.routes.length).toBe(24);
       for (const key of allowances.keys()) expect(key.startsWith("src/features/admin")).toBe(true);
     },
     TREE_SCAN_MS,

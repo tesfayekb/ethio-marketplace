@@ -773,6 +773,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "admin.translations.error.unknownKey": "ይህ ጽሑፍ ከአሁን በኋላ በመዝገብ ላይ የለም።",
   "admin.translations.error.unknownTranslation": "ይህ ትርጉም ከአሁን በኋላ በመዝገብ ላይ የለም።",
   "footer.whyRefused": "ማስታወቂያዎች ለምን ውድቅ ይደረጋሉ",
+  "compare.title": "ማስታወቂያዎችን ያነጻጽሩ",
   "admin.nav.group.inbox": "እገዛ",
   "admin.nav.group.reports": "ሪፖርቶች",
   "admin.nav.alert.casesOverdue": "የዘገዩ የእገዛ ጥያቄዎች በ«እገዛ» ውስጥ እየጠበቁ ነው።",

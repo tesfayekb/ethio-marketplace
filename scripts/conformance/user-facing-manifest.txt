@@ -405,6 +405,14 @@ S31.3 | SSQ-4,SSH-1 | Change the name in its place, and its refusals
 S31.4 | SSQ-3,SSH-1 | The switch Tell me of new ads, and its refusals
 S31.5 | SSQ-5,SSH-1 | Delete asks first; a refused delete says why in the dialog
 S31.6 | SSQ-6 | A search that rests, and one with a part that is gone, say so
+screen S32 | /compare-ads | Screen 32 — Compare (new in lane L5K): `src/routes/compare-ads.tsx` (public, not indexed, `?ads=` up to four public ids), `src/features/compare/compare-page.tsx`
+S32.1 | CMP-10 | Each ad's head `compare-head`, kept in view under the page's bands: its picture and name open the ad, its price stands under them, the heart saves it, Remove `compare-remove` takes it out of the address and of the list kept here
+S32.2 | CMP-7 | The rows `compare-row` in groups: price (with the approximate price), key facts (the category's filters, in its order), more details, seller and place; an answer an ad lacks reads `compare.notStated`
+S32.3 | CMP-8 | Only differences `compare-differences` leaves the rows where the ads differ; none with one ad
+S32.4 | CMP-9 | A phone draws two ads: Earlier `compare-earlier`, Later `compare-later` and a swipe bring the others, Keep in view `compare-keep` holds one beside them; from md every ad stands side by side
+S32.5 | CMP-11,CMP-12 | Back to list `compare-back` with its filters, order and place; Add another `compare-more` opens it with the ticks on; Share `compare-share` hands over or copies the address and says so
+S32.6 | CMP-13 | An ad no longer public keeps its column `compare-gone`; no ad `compare-empty` with the way home; too many reads, the failure notice with Retry
+S32.7 | CMP-10 | Contact `compare-contact` under each ad opens the ad at its contact, under the ad page's own rules
 screen S13 | /account/legal | Screen 13 — My legal documents: `src/routes/account_.legal.tsx` (29 lines) → my-legal-page.tsx (130 lines)
 S13.1 | - | Loading / failed `myLegal.loadError` "Your legal documents could not be loaded." (en-member:656, am-member:630), :46-51
 S13.2 | LGH-1,LGH-3 | Acceptances, with meta `myLegal.acceptedMeta`, adult line, consent (:54-86); none `myLegal.noAcceptances`
