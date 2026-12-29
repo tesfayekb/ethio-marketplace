@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52451312890,
+      "seconds": {
+        "Build, typecheck, lint": 216,
+        "Changed test files, each alone": 22,
+        "Lovable branch guard ran (INC-1460)": 9,
+        "Migration linter (with self-test)": 111,
+        "Scope (docs-only push, DEC-365)": 13,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 11,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 12,
+        "Component tests": 686,
+        "Hardcoded string scan (enforcing)": 7,
+        "Gitleaks secrets scan": 12,
+        "i18n used-on map is fresh (U4i ②)": 26,
+        "Listing-write seam guard (with self-test)": 9,
+        "Import gate guard (with self-test)": 10,
+        "E2E preflight (migration parity, staging)": 16,
+        "Semgrep (enforcing on ERROR)": 211,
+        "Dependency vulnerability audit (enforcing on high/critical)": 11,
+        "E2E (Playwright, ethio-staging)": 22,
+        "Promote to main (fast-forward on green)": 14
+      }
+    },
+    {
       "run": 52426991662,
       "seconds": {
         "Changed test files, each alone": 45,
@@ -90,29 +113,6 @@
         "Listing-write seam guard (with self-test)": 9,
         "E2E (Playwright, ethio-staging)": 14,
         "Promote to main (fast-forward on green)": 13
-      }
-    },
-    {
-      "run": 52245573821,
-      "seconds": {
-        "Changed test files, each alone": 30,
-        "Build, typecheck, lint": 232,
-        "Hardcoded string scan (enforcing)": 7,
-        "i18n used-on map is fresh (U4i ②)": 27,
-        "Scope (docs-only push, DEC-365)": 10,
-        "E2E preflight (migration parity, staging)": 13,
-        "Dependency vulnerability audit (enforcing on high/critical)": 16,
-        "Lovable branch guard ran (INC-1460)": 8,
-        "Listing-write seam guard (with self-test)": 7,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
-        "Semgrep (enforcing on ERROR)": 234,
-        "Migration linter (with self-test)": 110,
-        "Gitleaks secrets scan": 12,
-        "Import gate guard (with self-test)": 9,
-        "Component tests": 988,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 14,
-        "E2E (Playwright, ethio-staging)": 12,
-        "Promote to main (fast-forward on green)": 15
       }
     }
   ]
