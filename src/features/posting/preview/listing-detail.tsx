@@ -142,19 +142,13 @@ function MapLargeUnavailable({ precision, audience }: MapPlaceProps) {
 import { NegotiableBadge } from "@/components/marketplace/listing-card";
 import { useI18n } from "@/i18n";
 import { entityName } from "@/i18n/entity";
-import { drawCatalog } from "@/i18n";
 import { useCatalogScope } from "../catalog-scope";
 
 import { useCountryTree, type TreeNode } from "@/components/shell/location-data";
 
 import { formatCommission } from "../price-basis";
 import { priceLine as sharedPriceLine } from "../price-line";
-import {
-  attributeDisplayValue,
-  choiceHeldKnown,
-  rangeDisplayValue,
-  settledRanges,
-} from "../attribute-display";
+import { adFacts } from "../ad-facts";
 import type { AttrOption } from "../attribute-options";
 import type { AttrDef, DraftPhotoRow } from "../posting-service";
 import type { DealLists, PricePeriod } from "../types";
@@ -451,53 +445,12 @@ export function ListingDetail(view: ListingDetailView) {
       ? shownChannels
       : [preferredChannel, ...shownChannels.filter((channel) => channel !== preferredChannel)];
 
-  // INC-374 — a number the chosen model settles is shown as its range.
-  const ranges = settledRanges(
-    view.definitions,
-    view.attributes,
-    (definition) => view.attributeOptions[definition.attrKey] ?? [],
-  );
-  const facts = view.definitions.filter((definition) => {
-    const value = view.attributes[definition.attrKey];
-    // INC-587 — a choice whose option has no words left is not printed raw.
-    return (
-      (value !== undefined &&
-        value !== null &&
-        value !== "" &&
-        choiceHeldKnown(definition, value, view.attributeOptions[definition.attrKey] ?? [])) ||
-      definition.attrKey in ranges
-    );
-  });
-
-  const factLabel = (definition: AttrDef) =>
-    drawCatalog(
-      entityName(
-        "attribute",
-        {
-          id: definition.attributeId,
-          nameEn: definition.nameEn,
-          nameAm: definition.nameAm,
-        },
-        entities,
-      ),
-      scope,
-    );
-  const factValue = (definition: AttrDef) => {
-    const range = ownValue(ranges, definition.attrKey);
-    return range !== undefined
-      ? rangeDisplayValue(definition, range, language, scope)
-      : attributeDisplayValue(
-          definition,
-          view.attributes[definition.attrKey],
-          view.attributeOptions[definition.attrKey] ?? [],
-          language,
-          t("post.review.yes"),
-          t("post.review.no"),
-          t("post.specs.yearEcSuffix"),
-          scope,
-          entities,
-        );
-  };
+  // The one reader of an ad's answers (ad-facts.ts), shared with the comparison.
+  const {
+    facts,
+    label: factLabel,
+    value: factValue,
+  } = adFacts(view, { t, language, entities }, scope);
   const highlighted = keyFacts(facts).filter(
     (definition) =>
       definition.attrType !== "boolean" || view.attributes[definition.attrKey] !== false,

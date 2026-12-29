@@ -27,7 +27,11 @@ export const AREA_READERS = new Set([
   "src/components/ui/popover-impl.tsx",
 ]);
 /** Readers that fetch the module on demand only (a dynamic import, never `from`). */
-export const AREA_ON_DEMAND = new Set(["src/features/posting/preview/listing-detail.tsx"]);
+export const AREA_ON_DEMAND = new Set([
+  "src/features/posting/preview/listing-detail.tsx",
+  // lane L5K: the comparison's heads stand under the same edge
+  "src/features/compare/compare-page.tsx",
+]);
 const CHROME_READ =
   /querySelector(?:All)?\s*(?:<[^>()]*>)?\(\s*["'`][^"'`]*(?:data-chrome|data-testid=\\?["']?(?:bottom-bar|form-layout-actions|shell-band|shell-subband)\\?["']?\])/g;
 const OWN_PADDING = /<(?:DropdownMenuContent|PopoverContent)\b[^>]*\bcollisionPadding\s*=/g;

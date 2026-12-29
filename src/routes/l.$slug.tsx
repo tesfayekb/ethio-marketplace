@@ -6,6 +6,7 @@ import { useSavedState } from "@/features/ad-page/use-saved-state";
 import { ShareAd } from "@/features/ad-page/share-ad";
 import { sharePriceText } from "@/features/ad-page/share-price-text";
 import { SimilarAds } from "@/features/ad-page/similar-ads";
+import { CompareOnAdPlace } from "@/features/compare/compare-place";
 import { RecentPlace } from "@/features/recent/recent-place";
 import { ListingQuestions } from "@/features/ad-page/listing-questions";
 import type { AskSellerState } from "@/features/ad-page/listing-questions-rows";
@@ -450,13 +451,23 @@ function AdPage() {
         tierFlag={badge === null ? null : <TierFlag {...badge} on="photo" />}
         tierTag={badge === null ? null : <TierTag {...badge} />}
         share={
-          <ShareAd
-            publicId={doc.public_id}
-            canonicalPath={canonical}
-            title={doc.title}
-            priceText={sharePrice}
-            ink={adPageLookOf(view.look).ink}
-          />
+          <>
+            <ShareAd
+              publicId={doc.public_id}
+              canonicalPath={canonical}
+              title={doc.title}
+              priceText={sharePrice}
+              ink={adPageLookOf(view.look).ink}
+            />
+            {/* L5K — an ad for sale may be set beside another of its category. */}
+            {doc.category === null || doc.is_sold ? null : (
+              <CompareOnAdPlace
+                publicId={doc.public_id}
+                category={doc.category.id}
+                ink={adPageLookOf(view.look).ink}
+              />
+            )}
+          </>
         }
         guide={
           <PageGuide

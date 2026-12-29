@@ -1,5 +1,6 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { BellPlus } from "lucide-react";
+import { Bookmark } from "lucide-react";
 import { useId, useState } from "react";
 
 import { Field } from "@/components/forms/field";
@@ -10,10 +11,11 @@ import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-part
 import { Input } from "@/components/ui/input";
 import type { FindSpec } from "@/features/feed/find-spec";
 import { useI18n } from "@/i18n";
+import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { readRefusal, refusalText } from "@/lib/refusal";
 
 import { SAVE_SEARCH_REFUSALS } from "./searches-refusals";
-import { saveSearch } from "./searches-service";
+import { SAVED_SEARCHES_KEY, saveSearch } from "./searches-service";
 
 /** The longest name the door keeps. */
 const NAME_MAX = 80;
@@ -25,6 +27,7 @@ const NAME_MAX = 80;
 export function SaveSearchDialog({
   open,
   onOpenChange,
+  kept,
   suggested,
   categoryId,
   placeId,
@@ -32,18 +35,21 @@ export function SaveSearchDialog({
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  /** The member has kept this very search: the dialog says so and where it is. */
+  kept: boolean;
   suggested: string;
   categoryId: string | null;
   placeId: string | null;
   find: FindSpec;
 }) {
   const { t, language } = useI18n();
+  const client = useQueryClient();
   const id = useId();
   const [name, setName] = useState(suggested.slice(0, NAME_MAX));
   const [tell, setTell] = useState(true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(null);
-  const [done, setDone] = useState<"saved" | "silent" | "already" | null>(null);
+  const [done, setDone] = useState<"saved" | "silent" | "already" | null>(kept ? "already" : null);
 
   const save = async () => {
     if (busy) return;
@@ -61,6 +67,8 @@ export function SaveSearchDialog({
         find,
         tell,
       });
+      // the button then says it is saved
+      void refreshAfterWrite(client, { queryKey: SAVED_SEARCHES_KEY });
       setDone(already ? "already" : tell && !tells ? "silent" : "saved");
     } catch (refused) {
       console.error("[saved-search] save_search", refused);
@@ -77,7 +85,7 @@ export function SaveSearchDialog({
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent bands aria-describedby={`${id}-body`}>
-        <PanelHeader icon={<BellPlus />}>
+        <PanelHeader icon={<Bookmark />}>
           <DialogTitle>{t("savedSearch.save")}</DialogTitle>
           <DialogDescription id={`${id}-body`}>{t("savedSearch.save.body")}</DialogDescription>
         </PanelHeader>

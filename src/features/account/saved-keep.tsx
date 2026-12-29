@@ -70,7 +70,7 @@ export function SavedKeep({
             type="button"
             variant="ghost"
             size="sm"
-            className="min-h-11 self-start"
+            className="h-auto min-h-11 self-start px-0 text-start whitespace-normal hover:bg-transparent"
             data-testid="saved-note-open"
             onClick={() => setWriting(true)}
           >

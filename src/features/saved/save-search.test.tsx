@@ -1,8 +1,10 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
+import { findDoor } from "@/features/feed/find-door";
 import { parseFind } from "@/features/feed/find-spec";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -52,9 +54,17 @@ beforeEach(() => {
 
 describe("Save this search (lane L5C)", () => {
   const find = parseFind({ q: "red", f: "make:toyota", cur: "ETB", pmax: "900" }).spec;
+  let client = new QueryClient();
+  beforeEach(() => {
+    client = new QueryClient();
+  });
   const button = (user: string | null | undefined) =>
     tableViewTestShell(user)({
-      children: <SaveSearchButton find={find} categoryId="c1" placeId="p1" place="Bole" />,
+      children: (
+        <QueryClientProvider client={client}>
+          <SaveSearchButton find={find} categoryId="c1" placeId="p1" place="Bole" />
+        </QueryClientProvider>
+      ),
     });
   const name = () => screen.findByTestId<HTMLInputElement>("save-search-name");
 
@@ -109,7 +119,7 @@ describe("Save this search (lane L5C)", () => {
     expect(await screen.findByTestId("save-search-refused")).toHaveTextContent(
       "savedSearch.nameRequired",
     );
-    expect(door.rpc).not.toHaveBeenCalled();
+    expect(asked("save_search")).toEqual([]);
     door.rpc.mockResolvedValue(refused("searchLimit:20"));
     fireEvent.change(await name(), { target: { value: "Red" } });
     fireEvent.click(screen.getByTestId("save-search-send"));
@@ -146,5 +156,44 @@ describe("Save this search (lane L5C)", () => {
     expect(door.went).not.toHaveBeenCalled();
     other.rerender(button(null));
     await waitFor(() => expect(door.went).toHaveBeenCalledTimes(1));
+  });
+
+  it("SSB-6 a search the member has kept says so on the button, whatever its order; its press says where it is and sends nothing, and once saved the button says it at once uf:S1.59", async () => {
+    const row = (change: Record<string, unknown> = {}) => ({
+      id: "s1",
+      name: "Red",
+      categoryId: "c1",
+      locationId: "p1",
+      locationCountry: "ET",
+      locationNameEn: "Bole",
+      locationNameAm: null,
+      find: { ...findDoor(find), sort: "new" },
+      alerts: true,
+      pausedAt: null,
+      readsCode: null,
+      newCount: 0,
+      ...change,
+    });
+    let held: unknown[] = [row({ categoryId: "c2" }), row({ locationId: null })];
+    door.rpc.mockImplementation((called) =>
+      Promise.resolve(
+        called === "my_saved_searches"
+          ? { data: { searches: held, limits: { restDays: 90 } }, error: null }
+          : ok({ already: false, alerts: true }),
+      ),
+    );
+    render(button("u1"));
+    const save = screen.getByTestId("save-search");
+    await waitFor(() => expect(asked("my_saved_searches")).toHaveLength(1));
+    expect(save).toHaveAccessibleName("savedSearch.save");
+    fireEvent.click(save);
+    await name();
+    held = [row()];
+    fireEvent.click(screen.getByTestId("save-search-send"));
+    await waitFor(() => expect(save).toHaveAttribute("data-kept", "true"));
+    expect(save).toHaveAccessibleName("savedSearch.kept");
+    fireEvent.click(save);
+    expect((await screen.findByTestId("save-search-done")).textContent).toBe("savedSearch.already");
+    expect(asked("save_search")).toHaveLength(1);
   });
 });

@@ -41,6 +41,7 @@ export const CRAWL_PAGES: readonly CrawlPage[] = [
   { id: "FCR-6", route: "/terms", audience: "visitor", area: "public", via: "client" },
   { id: "FCR-7", route: "/privacy", audience: "visitor", area: "public", via: "client" },
   { id: "FCR-89", route: "/why-refused", audience: "visitor", area: "public", via: "client" },
+  { id: "FCR-119", route: "/compare-ads", audience: "visitor", area: "public", via: "client" },
   { id: "FCR-8", route: "/auth", audience: "visitor", area: "public" },
   { id: "FCR-9", route: "/auth/callback", audience: "visitor", area: "public" },
   { id: "FCR-10", route: "/auth/reset", audience: "visitor", area: "public" },

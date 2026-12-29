@@ -1,13 +1,15 @@
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { listingPath } from "../src/features/ad-page/address";
 import { en } from "../src/i18n/locales/en";
+import { fill } from "../src/lib/fill";
 import { destroyCountry, scratchCountryCode, seedCountry } from "./helpers/countries";
 import { doorAnswer } from "./helpers/door-answer";
 import { asPerson, type RestCaller } from "./helpers/door-callers";
 import { findFixtures, meterFinds, openFindList, type FindScene } from "./helpers/find-scene";
 import { updateListingRow } from "./helpers/listing-seed";
+import { rand } from "./helpers/posting";
 import {
   authFields,
   expectNoHorizontalOverflow,
@@ -516,7 +518,7 @@ test.describe("WHAT A BUYER KEEPS", () => {
     expect(await savedSearches(buyer, seed)).toEqual([]);
   });
 
-  test("SSH-2 signed out, Save this search signs the visitor in and opens on return; the same search saved again says it is there already uf:S1.59", async ({
+  test("SSH-2 signed out, Save this search signs the visitor in and opens on return; the button then says it is kept, and its press where it is uf:S1.59", async ({
     page,
   }) => {
     const seed = await scene();
@@ -532,8 +534,11 @@ test.describe("WHAT A BUYER KEEPS", () => {
     await expect(page.getByTestId("save-search-done")).toHaveText(en["savedSearch.saved"]);
     expect(new URL(page.url()).hash).toBe("");
     await page.keyboard.press("Escape");
+    // the button says so, now and after a reload; its press says where the search is
+    await expect(page.getByTestId("save-search")).toHaveAttribute("data-kept", "true");
+    await page.reload();
+    await expect(page.getByTestId("save-search")).toHaveAttribute("data-kept", "true");
     await page.getByTestId("save-search").click();
-    await page.getByTestId("save-search-send").click();
     await expect(page.getByTestId("save-search-done")).toHaveText(en["savedSearch.already"]);
     expect(await savedSearches(buyer, seed)).toHaveLength(1);
   });
@@ -596,6 +601,243 @@ test.describe("WHAT A BUYER KEEPS", () => {
       await expect(other.getByTestId("recent-anchor")).toHaveCount(0);
     } finally {
       await context.close();
+    }
+  });
+});
+
+/**
+ * STAGE 5, LANE L5K — COMPARE, pressed as a visitor presses it (DEC-948): ads chosen on a list, on
+ * an ad's page and among the saved ads; the comparison read, narrowed, turned, shared and left. The
+ * ads are the scene's own, in a scratch category with three filters; the list lives in the test's
+ * own browser and nowhere else.
+ */
+test.describe("Compare (lane L5K)", () => {
+  const { scene, ad, cleanup } = findFixtures();
+  test.afterEach(cleanup);
+
+  /** The least a category needs to compare. */
+  const THREE = ["single_select", "number", "boolean"] as const;
+
+  /** An ad of the scene with its answers, by its public id. */
+  async function publicAd(seed: FindScene, choice: string, number: number) {
+    const [select = "", amount = "", flag = ""] = seed.keys;
+    const id = await ad(seed, {
+      attributes: { [select]: choice, [amount]: number, [flag]: true },
+    });
+    const { data, error } = await adminClient()
+      .from("listings")
+      .select("public_id, title")
+      .eq("id", id)
+      .single();
+    if (error) throw new Error(`the ad's public id: ${error.message}`);
+    const publicId = data.public_id as string;
+    return { id, publicId, path: listingPath(data.title as string, publicId) };
+  }
+  const tickOf = (page: Page, id: string) =>
+    page.locator(`[data-testid="listing-card"][data-listing="${id}"]`).getByTestId("compare-tick");
+  const row = (page: Page, key: string | undefined) =>
+    page.locator(`[data-testid="compare-row"][data-key="${key}"]`);
+  const chosen = (count: number) => fill(en["compare.chosen"], { count, most: 4 });
+  const comparison = (ads: ReadonlyArray<{ publicId: string }>) =>
+    `/compare-ads?ads=${ads.map((held) => held.publicId).join(",")}`;
+  const addressOf = (page: Page) => {
+    const { pathname, search } = new URL(page.url());
+    return decodeURIComponent(pathname + search);
+  };
+
+  test("CPR-1 on a list: Compare draws the ticks, a fifth ad is refused in words, Done keeps the four, the comparison opens with them and leads back to the same list with its order uf:S1.61 uf:S1.62 uf:S1.63 uf:S32.1 uf:S32.2 uf:S32.3 uf:S32.5", async ({
+    page,
+  }) => {
+    const seed = await scene(THREE);
+    const ads = [];
+    for (const [choice, number] of [
+      ["a", 1],
+      ["b", 2],
+      ["c", 3],
+      ["a", 4],
+      ["b", 5],
+    ] as const)
+      ads.push(await publicAd(seed, choice, number));
+    const [one, two, three, four, five] = ads as [
+      (typeof ads)[number],
+      (typeof ads)[number],
+      (typeof ads)[number],
+      (typeof ads)[number],
+      (typeof ads)[number],
+    ];
+    await meterFinds(page, seed);
+    await openFindList(page, seed, "sort=new");
+    await expect(page.getByTestId("compare-bar")).toHaveCount(0);
+    await page.getByTestId("compare-choose").click();
+    const bar = page.getByTestId("compare-bar");
+    await expect(bar.getByTestId("compare-count")).toHaveText(chosen(0));
+    await bar.getByTestId("compare-open").click();
+    await expect(bar.getByTestId("compare-said")).toHaveText(en["compare.few"]);
+    for (const held of [one, two, three, four]) await tickOf(page, held.id).click();
+    await expect(bar.getByTestId("compare-count")).toHaveText(chosen(4));
+    await tickOf(page, five.id).click();
+    await expect(bar.getByTestId("compare-said")).toHaveText(fill(en["compare.full"], { most: 4 }));
+    await expect(tickOf(page, five.id)).toHaveAttribute("aria-checked", "false");
+    expect(new URL(page.url()).pathname, "a tick opened its ad").toBe(`/c/${seed.slug}`);
+    await tickOf(page, four.id).click();
+    await expectNoHorizontalOverflow(page);
+    await bar.getByTestId("compare-done").click();
+    await expect(tickOf(page, one.id)).toHaveCount(0);
+    await page.reload();
+    await expect(bar.getByTestId("compare-open")).toHaveText(
+      fill(en["compare.open"], { count: 3 }),
+    );
+    await bar.getByTestId("compare-open").click();
+
+    await expect.poll(() => addressOf(page)).toBe(comparison([one, two, three]));
+    const heads = page.getByTestId("compare-head");
+    await expect(heads).toHaveCount(3);
+    await expect(heads.nth(0).getByTestId("compare-head-link")).toHaveAttribute("href", one.path);
+    const [choice, number, flag] = seed.keys;
+    await expect(row(page, choice).getByTestId("compare-cell")).toHaveText(["a", "b", "c"]);
+    await expect(row(page, flag)).toHaveCount(1);
+    await page.getByTestId("compare-differences").click();
+    await expect(row(page, flag)).toHaveCount(0);
+    await expect(row(page, number)).toHaveCount(1);
+    await heads.nth(2).getByTestId("compare-remove").dispatchEvent("click");
+    await expect.poll(() => addressOf(page)).toBe(comparison([one, two]));
+    await expect(heads).toHaveCount(2);
+
+    await page.getByTestId("compare-more").click();
+    await expect.poll(() => addressOf(page)).toBe(`/c/${seed.slug}?sort=new`);
+    await expect(tickOf(page, two.id)).toHaveAttribute("aria-checked", "true");
+    await tickOf(page, five.id).click();
+    await bar.getByTestId("compare-open").click();
+    await expect.poll(() => addressOf(page)).toBe(comparison([one, two, five]));
+    await page.getByTestId("compare-back").click();
+    await expect.poll(() => addressOf(page)).toBe(`/c/${seed.slug}?sort=new`);
+    await bar.getByTestId("compare-clear").click();
+    await expect(bar).toHaveCount(0);
+  });
+
+  test("CPR-2 a shared comparison opens for anyone: a phone turns its pair by the arrows and a swipe and keeps one ad in view, a wide screen draws every ad; Contact leads to the ad, and an ad taken down keeps its column and says so uf:S32.4 uf:S32.5 uf:S32.6 uf:S32.7", async ({
+    page,
+    context,
+  }) => {
+    const seed = await scene(THREE);
+    const ads = [
+      await publicAd(seed, "a", 1),
+      await publicAd(seed, "b", 2),
+      await publicAd(seed, "c", 3),
+    ] as const;
+    await updateListingRow(ads[1].id, { status: "removed" }, { tag: "cpr" });
+    await gotoReady(page, comparison(ads));
+    const heads = page.getByTestId("compare-head");
+    const seen = () => heads.evaluateAll((all) => all.map((head) => head.clientWidth > 0));
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await expect.poll(seen).toEqual([true, true, true]);
+    await expect(heads.nth(1).getByTestId("compare-gone")).toHaveText(en["compare.gone"]);
+    await expectNoHorizontalOverflow(page);
+    await page.setViewportSize({ width: 360, height: 800 });
+    await expect.poll(seen).toEqual([true, true, false]);
+    await expectNoHorizontalOverflow(page);
+    await page.getByTestId("compare-later").click();
+    await expect.poll(seen).toEqual([false, true, true]);
+    await page.getByTestId("compare-earlier").click();
+    await expect.poll(seen).toEqual([true, true, false]);
+    // a finger moving from right to left
+    await page.getByTestId("compare-table").evaluate((table) => {
+      const at = (x: number) =>
+        new Touch({ identifier: 1, target: table, clientX: x, clientY: 300 });
+      table.dispatchEvent(new TouchEvent("touchstart", { touches: [at(280)], bubbles: true }));
+      table.dispatchEvent(new TouchEvent("touchend", { changedTouches: [at(80)], bubbles: true }));
+    });
+    await expect.poll(seen).toEqual([false, true, true]);
+    await heads.nth(2).getByTestId("compare-keep").click();
+    await expect.poll(seen).toEqual([true, false, true]);
+
+    await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.getByTestId("compare-share").click();
+    await expect(page.getByTestId("compare-share-said")).toHaveText(en["adPage.share.copied"]);
+    const copied = new URL(await page.evaluate(() => navigator.clipboard.readText()));
+    expect(copied.pathname + copied.search).toBe(comparison(ads));
+    await page.getByTestId("compare-contact").nth(0).click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe(ads[0].path);
+    expect(new URL(page.url()).hash).toBe("#contact");
+  });
+
+  test("CPR-3 an ad's page adds it, and an ad of another category offers a new comparison; the saved ads take ticks too uf:S2.48 uf:S1.62 uf:S12.11", async ({
+    page,
+  }) => {
+    const [seed, other] = [await scene(THREE), await scene(THREE)];
+    const [one, two] = [await publicAd(seed, "a", 1), await publicAd(seed, "b", 2)];
+    const apart = await publicAd(other, "a", 1);
+    await gotoReady(page, apart.path);
+    const add = page.getByTestId("compare-add");
+    await add.click();
+    await expect(add).toHaveAttribute("aria-pressed", "true");
+    await gotoReady(page, one.path);
+    await expect(add).toHaveAttribute("aria-pressed", "false");
+    await expect(page.getByTestId("compare-bar")).toHaveCount(0);
+    await add.click();
+    await expect(page.getByTestId("compare-said")).toHaveText(en["compare.other"]);
+    await page.getByTestId("compare-anew").click();
+    await expect(add).toHaveAttribute("aria-pressed", "true");
+
+    // the other category's seller saved the first category's two ads
+    const buyer = other.seller;
+    const kept = await adminClient()
+      .from("saved_listings")
+      .insert([one, two].map((held) => ({ user_id: buyer.id, listing_id: held.id })));
+    expect(kept.error, "CPR-3: the saved ads").toBeNull();
+    await signInViaSession(page, buyer.email, buyer.password);
+    await gotoReady(page, "/account/saved");
+    // a note being written leaves the ad beside it as tall as it was
+    const besideIt = async () => {
+      const card = page.locator(`[data-testid="listing-card"][data-listing="${one.id}"]`);
+      return Math.round((await layoutBoxes({ card })).card.height);
+    };
+    await expect(tickOf(page, one.id)).toHaveCount(0);
+    const before = await besideIt();
+    await page
+      .getByTestId("saved-item")
+      .filter({ has: page.locator(`[data-listing="${two.id}"]`) })
+      .getByTestId("saved-note-open")
+      .click();
+    await expect(page.getByTestId("saved-note-box")).toBeVisible();
+    expect(await besideIt()).toBe(before);
+    await page.getByTestId("compare-choose").click();
+    await expect(tickOf(page, one.id)).toHaveAttribute("aria-checked", "true");
+    await tickOf(page, two.id).click();
+    await page.getByTestId("compare-open").click();
+    await expect.poll(() => addressOf(page)).toBe(comparison([one, two]));
+    await page.getByTestId("compare-back").click();
+    await expect.poll(() => new URL(page.url()).pathname).toBe("/account/saved");
+  });
+
+  test("CPR-4 a search's tools stand in one row on a phone and on a wide screen, each named; a kept search says so uf:S1.23 uf:S1.55 uf:S1.59 uf:S1.61", async ({
+    page,
+  }) => {
+    const seed = await scene(THREE);
+    const one = await publicAd(seed, "a", 1);
+    const words = `zel${rand().replace(/\d/g, (digit) => "ghijkmnopr".charAt(Number(digit)))}`;
+    await updateListingRow(one.id, { title: words }, { tag: "cpr" });
+    await meterFinds(page, seed);
+    await gotoReady(page, `/c/${seed.slug}?q=${words}`);
+    const tools = [
+      "find-filters",
+      "find-sort",
+      "compare-choose",
+      "save-search",
+      "search-clear-all",
+    ] as const;
+    for (const width of [360, 1280]) {
+      await page.setViewportSize({ width, height: 800 });
+      const row: Record<string, Locator> = {};
+      for (const tool of tools) {
+        const button = page.getByTestId(tool);
+        await expect(button).toBeVisible();
+        await expect(button, `${tool} has no name`).toHaveAccessibleName(/\S/);
+        row[tool] = button;
+      }
+      const tops = Object.values(await layoutBoxes(row)).map(({ y }) => Math.round(y));
+      expect(new Set(tops).size, `one row at ${width}`).toBe(1);
+      await expectNoHorizontalOverflow(page);
     }
   });
 });

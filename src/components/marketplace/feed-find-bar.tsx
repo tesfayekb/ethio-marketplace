@@ -1,6 +1,7 @@
 import { Suspense, useCallback, useEffect, useState } from "react";
 
 import { StringsLayerGate } from "@/components/shell/strings-layer-gate";
+import { CompareOnListPlace } from "@/features/compare/compare-place";
 import { activeCount, holdsFind, narrows } from "@/features/feed/find-address";
 import { findQuery } from "@/features/feed/find-spec";
 import { useStringsLayers, type StringsLayer } from "@/i18n";
@@ -56,7 +57,7 @@ export function FeedFindBar({
   noneHere,
   searched,
   foundIn,
-}: Omit<FeedFindProps, "sheet" | "onSheet" | "countSlot" | "approached">) {
+}: Omit<FeedFindProps, "sheet" | "onSheet" | "countSlot" | "toolsSlot" | "approached">) {
   const { find } = address;
   const [sheet, setSheet] = useState<FindSheet>(null);
   const [approached, setApproached] = useState(false);
@@ -71,10 +72,14 @@ export function FeedFindBar({
   const layer = useStringsLayers(wanted ? MEMBER : NO_LAYER);
   // The results line's place beside the buttons: the on-demand part draws into it.
   const [countSlot, setCountSlot] = useState<HTMLElement | null>(null);
+  const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
   const open = (which: Exclude<FindSheet, null>) => {
     approach();
     setSheet(which);
   };
+  // L5K — a category's list and a search's offer Compare, for the categories of their ads. It stays
+  // while such a list reads its ads anew, so a filter or an order never ends the choosing.
+  const compares = categoryId !== null || find.q !== undefined;
   const rest: FeedFindProps = {
     address,
     categoryId,
@@ -88,6 +93,7 @@ export function FeedFindBar({
     sheet,
     onSheet: setSheet,
     countSlot,
+    toolsSlot,
     approached,
   };
   return (
@@ -100,6 +106,11 @@ export function FeedFindBar({
           onOpen={open}
           onApproach={approach}
           onCountSlot={setCountSlot}
+          onToolsSlot={setToolsSlot}
+          short={find.q !== undefined}
+          more={
+            compares ? <CompareOnListPlace key={categoryId ?? ""} categories={foundIn} /> : null
+          }
         />
         {!wanted ? null : layer.state === "loading" ? (
           <FindRestBox address={address} place={place} />

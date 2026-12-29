@@ -60,12 +60,15 @@ S1.51 | SRLN-5,SRW-7 | A search that found no ad: links `search.browseCategory` 
 S1.52 | SBOX-4,SRW-6 | The Search button `search-submit` (`shell.searchButton`) in the header's box and in the phone's row asks as Enter does
 S1.53 | SBOX-5,SBOX-6,SMT-1,SMT-2,SMT-3,SMT-4,SMT-5,SRW-6 | While words are typed, `search-matches` under the box: up to five categories (`search-match-category-<slug>`), up to four ads (`search-match-ad`) and `search-match-all` (`search.matches.all`); a row opens its page, and a pick, a search, Escape or leaving the box puts the list away
 S1.54 | SBOX-7,SBOX-8,SRW-8 | The box's × `search-clear` (`shell.searchClear`) while it holds words: the box empties and a searched list goes back to its category, or to every ad, without words or filters; the phone's row has the one ×, which closes an empty row
-S1.55 | SRLN-3,SRW-8 | Clear search `search-clear-all` (`shell.searchClear`) above a search's ads: the same way back
+S1.55 | SRLN-3,SRLN-7,SRW-8,CPR-4 | Clear search `search-clear-all` (`shell.searchClear`) in the buttons' row, an icon with its name: the same way back
 S1.56 | FWIR-54 | A search with nothing in the chosen place and ads farther out: `find-none` says `search.none.closest`, and the ads follow by place, the last under `search.everywhere`
 S1.57 | HTB-1,HTB-2,HTB-3,HTB-5,HTB-6,HTB-7,HRT-1,HRT-2 | The heart on a card `listing-card-heart` (lane L5C): signed out it goes to sign-in and the ad is saved on return; signed in it fills at once and is taken back by a second press; the card's link never opens; a read that failed is said on each heart by the failed mark `listing-card-heart-failed` and in its name; heart-button.tsx
 S1.58 | HRT-2 | A heart that was refused goes back and the card says why `listing-card-heart-notice` (your own ad, an ad that is gone, the limit of saved ads with its link `listing-card-heart-saved` to Saved, too many tries, failed) until its Close; heart-notice.tsx
-S1.59 | SSB-1,SSB-3,SSB-4,SSH-1,SSH-2 | Save this search `save-search` on the find bar of a list that asks something, and its dialog: the name (filled), telling of new ads, Save, saved / saved without telling / there already, each refusal beside the box, the link to Saved searches; signed out it signs in and opens on return; save-search-button.tsx, save-search-dialog.tsx
+S1.59 | SSB-1,SSB-3,SSB-4,SSB-6,SSH-1,SSH-2,CPR-4 | Save this search `save-search` in the find bar's one row, an icon with its name, on a list that asks something; one kept already says so (`savedSearch.kept`) and its press says where it is; and its dialog: the name (filled), telling of new ads, Save, saved / saved without telling / there already, each refusal beside the box, the link to Saved searches; signed out it signs in and opens on return; save-search-button.tsx, save-search-dialog.tsx
 S1.60 | RCA-2,RCA-4,RCA-5 | Recently viewed `recent-ads` under the end of the home list, with Clear `recent-clear`; nothing on a device that opened no ad, or when the read fails; recent-row.tsx
+S1.61 | CMP-2,CMP-3,CPR-1 | Compare `compare-choose` (`compare.button`) after Filters and Sort (lane L5K), on a category's list and a search's; it arrives after the page is drawn, and asks the server nothing
+S1.62 | CMP-1,CMP-3,CMP-4,CPR-1,CPR-3 | While choosing, the whole card is a tick `compare-tick` and never opens its ad; four of one category at most: a fifth (`compare.full`) and an ad of another category (`compare.other`, with Start over `compare-anew`) say why in the bar
+S1.63 | CMP-3,CMP-5,CPR-1 | The bar at the foot `compare-bar`: how many of four, Clear, Done and Compare; fewer than two ads says `compare.few`; kept in this browser alone, it stands as Compare (n) on the same category's lists after Done and a reload
 screen S2 | /l/$slug | Screen 2 — the ad page: `src/routes/l.$slug.tsx` (363 lines)
 S2.1 | AP-11 | Gone page: `adPage.gone.title` "This ad is no longer available" / "ይህ ማስታወቂያ ከእንግዲህ አይገኝም" (en-base:260, am-base:241); link `adPage.gone.home` "Back to Home" / "ወደ መነሻ ተመለስ" (en:263, am:243); l.$slug.tsx:98-106
 S2.2 | AP-26,AP-40,AP-56,AP-9,PP-22 | Photo gallery: main photo, previous/next, thumbnails, viewer (photo-gallery.tsx:142-429)
@@ -114,6 +117,7 @@ S2.44 | - | A conversation already there: its line and Open conversation, and un
 S2.45 | - | Questions and answers under the ad `listing-questions` (`listing_questions` by the public id, 5 at a time, newest first): nothing drawn for no pair and for an ad that is not live; each pair the question, "Seller's answer" with the answer and its day, as text; Show more questions `listing-questions-more` while the door says more (a failed further page says so with Retry in the button's place); the asker's name before the question when the row carries it; a failed read `listing-questions-failed` with Retry; read only when its place `listing-questions-anchor` nears the screen, and afresh for each ad
 S2.46 | - | Ask seller `listing-questions-ask` at the section's end: signed in, not the owner, messages not off; its tap asks `listing_messaging` once unless the sheet already knows, and open it opens the sheet with Public question chosen (with a conversation already there or a message already sent, the public form alone), and Show contact after it opens a private message; a seller who takes no message (`adPage.contact.sellerClosed`) and a failed ask (`adPage.contact.failed`) are said beside the button, the caller's own ad (`messages.refused.ownListing`) in its place
 S2.47 | RCA-1,RCA-3,RCV-1 | Recently viewed under an ad: the ads this device opened before it, never the open one; the ids stay on the device; recent-place.tsx
+S2.48 | CMP-6,CPR-3 | Add to compare `compare-add` beside Save and Share, on an ad for sale; pressed again it takes the ad out; the bar at the foot, or why the ad cannot join and Start over
 screen S3 | /$name | Screen 3 — a seller's page: `src/routes/$name.tsx` (72 lines)
 S3.1 | SPA-E2E-1 | Gone page `sellerPage.notFound` "This seller was not found." / "ሻጩ አልተገኘም።" (en:266, am:246) + `adPage.gone.home` link ($name.tsx:60-63)
 S3.2 | AP-35,SL-4 | Title `sellerPage.title` "Ads by {name}" / "የ{name} ማስታወቂያዎች" (en:264, am:244), seller-page.tsx:88-91
@@ -398,6 +402,7 @@ S12.7 | SAVED-1 | Signed out: sign-in return
 S12.8 | - | Amharic; 360 / 768
 S12.9 | SKP-1,SKP-6 | The price of the day the ad was saved `saved-price-then`, only while today's is another; saved-keep.tsx
 S12.10 | SKP-2,SKP-3,SKP-4,SKP-5,SKP-6 | The private note under a saved ad: add, change, empty to take it away, Cancel, each refusal with the words kept; saved-keep.tsx
+S12.11 | CPR-3 | Compare `compare-choose` over the saved ads when two or more share a category; the ticks and the bar as on a list
 screen S31 | /account/saved-searches | Screen 31 — Saved searches (lane L5C): `src/routes/account_.saved-searches.tsx`, `src/features/saved/searches-page.tsx`
 S31.1 | SSQ-1,SSQ-7 | Loading, failed with Retry, and the empty page `saved-searches-empty`
 S31.2 | SSQ-2,SSH-1 | A row `saved-search-<id>`: its name, where it looks, how many are new; pressing it opens the list
@@ -405,6 +410,14 @@ S31.3 | SSQ-4,SSH-1 | Change the name in its place, and its refusals
 S31.4 | SSQ-3,SSH-1 | The switch Tell me of new ads, and its refusals
 S31.5 | SSQ-5,SSH-1 | Delete asks first; a refused delete says why in the dialog
 S31.6 | SSQ-6 | A search that rests, and one with a part that is gone, say so
+screen S32 | /compare-ads | Screen 32 — Compare (new in lane L5K): `src/routes/compare-ads.tsx` (public, not indexed, `?ads=` up to four public ids), `src/features/compare/compare-page.tsx`
+S32.1 | CMP-10,CPR-1 | Each ad's head `compare-head`, kept in view under the page's bands: its picture and name open the ad, its price stands under them, the heart saves it, Remove `compare-remove` takes it out of the address and of the list kept here
+S32.2 | CMP-7,CPR-1 | The rows `compare-row` in groups: price (with the approximate price), key facts (the category's filters, in its order), more details, seller and place; an answer an ad lacks reads `compare.notStated`
+S32.3 | CMP-8,CPR-1 | Only differences `compare-differences` leaves the rows where the ads differ; none with one ad
+S32.4 | CMP-9,CPR-2 | A phone draws two ads: Earlier `compare-earlier`, Later `compare-later` and a swipe bring the others, Keep in view `compare-keep` holds one beside them; from md every ad stands side by side
+S32.5 | CMP-11,CMP-12,CPR-1,CPR-2 | Back to list `compare-back` with its filters, order and place; Add another `compare-more` opens it with the ticks on; Share `compare-share` hands over or copies the address and says so
+S32.6 | CMP-13,CPR-2 | An ad no longer public keeps its column `compare-gone`; no ad `compare-empty` with the way home; too many reads, the failure notice with Retry
+S32.7 | CMP-10,CPR-2 | Contact `compare-contact` under each ad opens the ad at its contact, under the ad page's own rules
 screen S13 | /account/legal | Screen 13 — My legal documents: `src/routes/account_.legal.tsx` (29 lines) → my-legal-page.tsx (130 lines)
 S13.1 | - | Loading / failed `myLegal.loadError` "Your legal documents could not be loaded." (en-member:656, am-member:630), :46-51
 S13.2 | LGH-1,LGH-3 | Acceptances, with meta `myLegal.acceptedMeta`, adult line, consent (:54-86); none `myLegal.noAcceptances`

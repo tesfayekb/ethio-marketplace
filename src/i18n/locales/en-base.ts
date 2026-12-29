@@ -852,6 +852,7 @@ export const enBase = {
   "admin.translations.error.unknownKey": "This text is no longer on record.",
   "admin.translations.error.unknownTranslation": "This translation is no longer on record.",
   "footer.whyRefused": "Why ads are refused",
+  "compare.title": "Compare ads",
   // lovable-lx2 part 2a — the staff Inbox. The menu's words: the rail draws them on every page.
   "admin.nav.group.inbox": "Help",
   "admin.nav.group.reports": "Reports",

@@ -14,6 +14,7 @@ import { Route as NameRouteImport } from './routes/$name'
 import { Route as AccountRouteImport } from './routes/account'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CompareAdsRouteImport } from './routes/compare-ads'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as HelpRouteImport } from './routes/help'
 import { Route as MyListingsRouteImport } from './routes/my-listings'
@@ -180,6 +181,11 @@ const AdminRoute = AdminRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CompareAdsRoute = CompareAdsRouteImport.update({
+  id: '/compare-ads',
+  path: '/compare-ads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -909,6 +915,7 @@ export interface FileRoutesByFullPath {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/compare-ads': typeof CompareAdsRoute
   '/contact': typeof ContactRoute
   '/help': typeof HelpRoute
   '/my-listings': typeof MyListingsRoute
@@ -1057,6 +1064,7 @@ export interface FileRoutesByTo {
   '/$name': typeof NameRoute
   '/account': typeof AccountRoute
   '/auth': typeof AuthRoute
+  '/compare-ads': typeof CompareAdsRoute
   '/contact': typeof ContactRoute
   '/help': typeof HelpRoute
   '/my-listings': typeof MyListingsRoute
@@ -1207,6 +1215,7 @@ export interface FileRoutesById {
   '/account': typeof AccountRoute
   '/admin': typeof AdminRouteWithChildren
   '/auth': typeof AuthRoute
+  '/compare-ads': typeof CompareAdsRoute
   '/contact': typeof ContactRoute
   '/help': typeof HelpRoute
   '/my-listings': typeof MyListingsRoute
@@ -1358,6 +1367,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/compare-ads'
     | '/contact'
     | '/help'
     | '/my-listings'
@@ -1506,6 +1516,7 @@ export interface FileRouteTypes {
     | '/$name'
     | '/account'
     | '/auth'
+    | '/compare-ads'
     | '/contact'
     | '/help'
     | '/my-listings'
@@ -1655,6 +1666,7 @@ export interface FileRouteTypes {
     | '/account'
     | '/admin'
     | '/auth'
+    | '/compare-ads'
     | '/contact'
     | '/help'
     | '/my-listings'
@@ -1805,6 +1817,7 @@ export interface RootRouteChildren {
   AccountRoute: typeof AccountRoute
   AdminRoute: typeof AdminRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CompareAdsRoute: typeof CompareAdsRoute
   ContactRoute: typeof ContactRoute
   HelpRoute: typeof HelpRoute
   MyListingsRoute: typeof MyListingsRoute
@@ -1926,6 +1939,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/compare-ads': {
+      id: '/compare-ads'
+      path: '/compare-ads'
+      fullPath: '/compare-ads'
+      preLoaderRoute: typeof CompareAdsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -3092,6 +3112,7 @@ const rootRouteChildren: RootRouteChildren = {
   AccountRoute: AccountRoute,
   AdminRoute: AdminRouteWithChildren,
   AuthRoute: AuthRoute,
+  CompareAdsRoute: CompareAdsRoute,
   ContactRoute: ContactRoute,
   HelpRoute: HelpRoute,
   MyListingsRoute: MyListingsRoute,

@@ -65,11 +65,17 @@ where the count behind "Show N listings" stops.
   the heart before the answer; a refusal puts it back and says why on the card, on demand. Signed out
   it goes to sign-in with `#save-<public id>` and saves on return.
 - **Save this search** (`save-search-button.tsx`) is on the find bar of a list that asks something,
-  its dialog on demand. Signed out it returns with `#save-search` and the dialog opens.
+  its dialog on demand. Signed out it returns with `#save-search` and the dialog opens. A search the
+  member kept already says so: the button reads `my_saved_searches` (held five minutes, shared with
+  the Saved searches page) and compares category, place and find, the order left out as the door does.
+- **One row** (`src/components/marketplace/find-tool.tsx`, new in lane L5K): Compare, Save this search and
+  Clear search stand beside Filters and Sort as icons with their names; the words show where the row
+  is wide enough. The bar's on-demand part draws them into places `find-buttons.tsx` keeps.
 - **Saved searches** (`/account/saved-searches`, `searches-page.tsx`): open, rename, tell, delete.
   The daily notice opens it when a search has new ads; a day of lower prices alone opens Saved.
 - **Under a saved ad** (`src/features/account/saved-keep.tsx`): the price of the day it was saved,
-  only while today's is another, and the private note.
+  only while today's is another, and the private note. A row's cards share one height and what is
+  under them another, so a note being written never stretches the ad beside it.
 - **Recently viewed** (`src/features/recent/`): the last thirty public ids an ad page opened, kept in
   this browser's storage alone, drawn under an ad and under the end of the home list. Clear forgets
   them. A device with none downloads and asks nothing.

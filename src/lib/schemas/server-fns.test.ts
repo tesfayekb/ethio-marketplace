@@ -4,6 +4,7 @@ import { walkFiles } from "../../../scripts/conformance/kit";
 import {
   NoInputSchema,
   AdPageInputSchema,
+  CompareInputSchema,
   SellerPageInputSchema,
   LegalScratchInputSchema,
 } from "./server-fns";
@@ -12,6 +13,7 @@ describe("server-function input shapes", () => {
   it("SFN-1 accepts today's loader inputs", () => {
     expect(NoInputSchema.parse(undefined)).toBeUndefined();
     expect(AdPageInputSchema.parse({ slug: "x" })).toEqual({ slug: "x" });
+    expect(CompareInputSchema.parse({ ads: "a,b" })).toEqual({ ads: "a,b" });
     for (const name of ["", "addis"])
       expect(SellerPageInputSchema.parse({ name })).toEqual({ name });
     for (const countries of [[], ["ET", "ER"]])
@@ -25,6 +27,8 @@ describe("server-function input shapes", () => {
     expect(NoInputSchema.safeParse({}).success).toBe(false);
     for (const input of [{ slug: "" }, { slug: 1 }, { slug: "x", extra: true }])
       expect(AdPageInputSchema.safeParse(input).success).toBe(false);
+    for (const input of [{ ads: ["a"] }, { ads: "a".repeat(201) }, { ads: "a", extra: true }])
+      expect(CompareInputSchema.safeParse(input).success).toBe(false);
     for (const input of [{ name: 1 }, { name: "", extra: true }])
       expect(SellerPageInputSchema.safeParse(input).success).toBe(false);
     for (const input of [

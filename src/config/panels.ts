@@ -207,6 +207,7 @@ export const PUBLIC_PAGES: Readonly<Record<string, MessageKey>> = {
   "/help/confirm": "nav.help",
   "/help/contact": "nav.contact",
   "/why-refused": "footer.whyRefused",
+  "/compare-ads": "compare.title",
   "/terms": "footer.terms",
   "/privacy": "footer.privacy",
   "/legal/terms": "footer.terms",

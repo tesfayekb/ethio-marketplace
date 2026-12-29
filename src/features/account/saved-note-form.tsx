@@ -49,7 +49,7 @@ export function SavedNoteForm({
   return (
     <form
       noValidate
-      className="grid gap-2"
+      className="grid gap-2 text-sm"
       onSubmit={(event) => {
         event.preventDefault();
         void save();

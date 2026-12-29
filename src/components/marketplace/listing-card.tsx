@@ -19,6 +19,7 @@ import { fill } from "@/features/posting/refusal-text";
 import { priceLine, storedUnitNoun } from "@/features/posting/price-line";
 import { usePriceUnitLabels } from "@/features/posting/use-price-unit-labels";
 import { NegotiableBadge } from "@/components/marketplace/negotiable-badge";
+import { useTick } from "@/features/compare/choosing";
 import { HeartButton } from "@/features/saved/heart-button";
 
 export { NegotiableBadge };
@@ -47,6 +48,7 @@ export function ListingCard({
 }) {
   const { t, tv, entities, language } = useI18n();
   const { tree } = useCategoryTree();
+  const Tick = useTick();
   // Bundle 4 step 10 — the unit words load only when this card holds a unit.
   const unitLabels = usePriceUnitLabels(listing.priceUnit !== null);
   const cardPrice = priceLine(
@@ -219,6 +221,14 @@ export function ListingCard({
           </Link>
           {/* L5C — beside the link, never inside it: a tap on the heart never opens the ad. */}
           <HeartButton publicId={listing.publicId} title={listing.title} />
+          {/* L5K — while ads are being chosen to compare, over the whole card. */}
+          {Tick === null ? null : (
+            <Tick
+              publicId={listing.publicId}
+              categoryId={listing.categoryId}
+              title={listing.title}
+            />
+          )}
         </>
       ) : (
         content
