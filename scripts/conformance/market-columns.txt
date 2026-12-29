@@ -7,7 +7,6 @@ age_phrases.country_code | reference | the country a phrase is looked for in, NU
 ai_decision_reviews.home_country_code | residency | the country of the decision's person or message, which decides where its review lives (cursor-stage3-x2)
 ai_feature_markets.country_code | market | the market an AI feature is switched on or off for (cursor-stage3-x3)
 alias_history.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
-category_country_exclusions.country_code | market | a setting of one market, NULL where the column allows it for the global row (cursor bundle C2b, Part B)
 channel_objections.home_country_code | residency | the country the row's person belongs to, which decides where its data lives (DEC-252)
 contact_reveals.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 conversation_blocks.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)

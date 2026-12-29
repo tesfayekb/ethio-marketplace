@@ -179,10 +179,6 @@ export async function removeScratchMarketRows(supabase: Db, code: string): Promi
   check("rail order", await supabase.from("country_root_order").delete().eq("country_code", code));
   check("scoped roles", await supabase.from("user_roles").delete().eq("scope_country", code));
   check(
-    "category exclusions",
-    await supabase.from("category_country_exclusions").delete().eq("country_code", code),
-  );
-  check(
     "level overrides",
     await supabase.from("level_overrides").delete().eq("country_code", code),
   );

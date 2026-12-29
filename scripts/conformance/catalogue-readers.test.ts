@@ -4,9 +4,11 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
   bareScopeReads,
+  categoryWalks,
   classFindings,
   classLines,
   namesScope,
+  publicReaders,
   sourceNames,
   type ReaderClass,
 } from "./catalogue-readers";
@@ -40,6 +42,18 @@ const classed = (lines: Record<string, ReaderClass>): Map<string, ReaderClass> =
 
 const LINKS = "SELECT id FROM public.category_attribute_links;";
 
+const MANIFEST = join(ROOT, "scripts", "doors", "manifest.txt");
+const walks = (): string[] => categoryWalks(tree(), publicReaders(readFileSync(MANIFEST, "utf8")));
+const walkKey = (walk: string): string => `walk ${walk.slice(0, walk.indexOf(":"))}`;
+
+/** The allowlist both censuses share: a line is stale unless one of them finds it. */
+const allowance = () => {
+  const classes = classLines(readFileSync(CLASSES_FILE, "utf8"), CLASSES_FILE);
+  const findings = classFindings(tree(), classes);
+  const keys = [...findings.unscoped, ...walks().map(walkKey)];
+  return readAllowlist(ALLOWLIST, keys);
+};
+
 describe("the catalogue by market (cursor wider-market core)", () => {
   it(
     "CF-SCOPE-1 every catalogue reader has a class, a market reader resolves",
@@ -48,7 +62,7 @@ describe("the catalogue by market (cursor wider-market core)", () => {
       const findings = classFindings(tree(), classes);
       expect(findings.unclassed).toEqual([]);
       expect(findings.stale).toEqual([]);
-      const allowed = readAllowlist(ALLOWLIST, findings.unscoped);
+      const allowed = allowance();
       expect(findings.unscoped.filter((fn) => !allowed.has(fn))).toEqual([]);
 
       // Planted: a reader of the links with no line; a market reader that
@@ -74,6 +88,34 @@ describe("the catalogue by market (cursor wider-market core)", () => {
         ).unscoped,
       ).toEqual(["itself"]);
       expect(() => classLines("a | other | why", "planted")).toThrow("unknown class");
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-SCOPE-3 no public reader walks the catalogue one category at a time",
+    () => {
+      const allowed = allowance();
+      expect(walks().filter((walk) => !allowed.has(walkKey(walk)))).toEqual([]);
+
+      // Planted: a public reader that asks for each category, one that does it
+      // through a helper, one that reaches only the held builders and one that
+      // is no public reader.
+      const bodies = planted({
+        direct: "SELECT public.category_in_market(c.id, p) FROM public.categories c;",
+        through: "SELECT public.helper(p);",
+        helper: "SELECT public.effective_category_links_for(c.id, p) FROM c;",
+        held: "SELECT public.category_examples_view_build(p);",
+        category_examples_view_build: "SELECT public.category_in_market(c.id, p) FROM c;",
+        staff_door: "SELECT public.category_example_question(c.id, p) FROM c;",
+      });
+      expect(categoryWalks(bodies, ["direct", "through", "held"])).toEqual([
+        "direct: category_in_market",
+        "through: effective_category_links_for",
+      ]);
+      const manifest = readFileSync(MANIFEST, "utf8");
+      expect(publicReaders(manifest)).toContain("category_examples_view");
+      expect(publicReaders(manifest)).not.toContain("category_examples_view_build");
     },
     TREE_SCAN_MS,
   );
@@ -126,6 +168,28 @@ describe("the catalogue by market (cursor wider-market core)", () => {
           }),
         ),
       ).toEqual(["admin_undo_category_import: market_scope"]);
+      // A writer of the closed list assigns it, lists it in an insert, holds it
+      // in a revision and hands it to the text form; a comparison still fails.
+      const writes =
+        "INSERT INTO public.categories (id, market_scope) VALUES (p, q); " +
+        "UPDATE public.categories SET market_scope = q WHERE id = p; " +
+        "v := jsonb_build_object('market_scope', c.market_scope); " +
+        "t := public.catalog_scope_text(c.market_scope);";
+      expect(
+        bareScopeReads(
+          planted({
+            admin_set_category_scope_core: writes,
+            other_writer: writes,
+          }),
+        ),
+      ).toEqual(["other_writer: market_scope"]);
+      expect(
+        bareScopeReads(
+          planted({
+            admin_set_category_scope_core: `${writes} IF c.market_scope = q THEN x; END IF;`,
+          }),
+        ),
+      ).toEqual(["admin_set_category_scope_core: market_scope"]);
       // Planted sources: a route that selects the column, a reader of the
       // cell, an option type that declares it; a market list is no cell.
       const names = (text: string) => namesScope("planted.ts", text);

@@ -1,5 +1,6 @@
 import { parseCsvGrid } from "../src/server/imports/gate";
 import { expect, test } from "./fixtures";
+import { scratchMarket } from "./helpers/screening-paths";
 import { signInStaff } from "./helpers/staff-factor";
 import { withinPreviewBudget } from "./helpers/rate-window";
 import { gotoReady, stepUpIfPrompted, signInJobSuperAdmin } from "./helpers/ui";
@@ -66,6 +67,7 @@ const rankFixtures: { slug: string; keyA: string; keyB: string; keyC: string }[]
 test.describe("C3 attributes console", () => {
   const factCategories: string[] = [];
   const factAttributes: string[] = [];
+  const scratchMarkets: Awaited<ReturnType<typeof scratchMarket>>[] = [];
   test.afterEach(async () => {
     // J3 — scratch removal survives a test-body timeout (INC-1367).
     const supabase = adminClient();
@@ -169,6 +171,8 @@ test.describe("C3 attributes console", () => {
     } finally {
       for (const slug of factCategories.splice(0)) await destroyCategory(slug);
     }
+    // Last: a scope names a scratch market only on rows now removed.
+    for (const market of scratchMarkets.splice(0)) await market.remove();
   });
   /* --------------------------- IE-2: the import --------------------------- */
 
@@ -880,6 +884,64 @@ test.describe("C3 attributes console", () => {
         { timeout: 20000 },
       );
     }
+  });
+
+  test("IMK-7 a console save after a new name keeps each answer's facts, swatch and markets", async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    bandOnly(page, "any");
+    const { secret } = await signInJobSuperAdmin(page);
+    const market = await scratchMarket();
+    scratchMarkets.push(market);
+    const { code } = market;
+    const key = `e2e_attr_${rand()}`;
+    singleAttributes.push({ key });
+    // What the editor's screen does not hold on an answer.
+    const unseen = { facts: { e2e_fact: "x" }, swatch: "#112233", markets: { only: [code] } };
+    const { error } = await adminClient()
+      .from("attributes")
+      .insert({
+        attr_key: key,
+        name_en: key,
+        attr_type: "single_select",
+        options: [
+          { value: "alpha", label_en: "Alpha", label_am: "Alpha am", ...unseen },
+          { value: "beta", label_en: "Beta", label_am: "Beta am" },
+        ],
+      });
+    if (error) throw new Error(`IMK-7 seed failed: ${error.message}`);
+
+    await openDefinitionEditor(page, key, "IMK-7");
+    // The control: what the screen sends names none of the three keys, so it
+    // is the door that keeps them.
+    const sent: { p_options: Record<string, unknown>[] }[] = [];
+    page.on("request", (request) => {
+      const door = new URL(request.url()).pathname.endsWith("/rpc/admin_upsert_attribute");
+      if (door && request.method() === "POST")
+        sent.push(request.postDataJSON() as (typeof sent)[number]);
+    });
+    await page.getByTestId("attribute-name").fill(`${key} renamed`);
+    await page.getByTestId("attribute-edit-submit").click();
+    await stepUpIfPrompted(page, secret);
+    await expect(
+      page.getByTestId("attribute-edit-dialog"),
+      await dialogDump(page, "IMK-7 the save never landed"),
+    ).toHaveCount(0, { timeout: 30000 });
+
+    const stored = await readAttribute(key);
+    expect(stored?.name_en).toBe(`${key} renamed`);
+    const answers = stored?.options as Record<string, unknown>[];
+    expect(
+      answers.map(({ value, facts, swatch, markets }) => ({ value, facts, swatch, markets })),
+    ).toEqual([{ value: "alpha", ...unseen }, { value: "beta" }]);
+
+    expect(sent.length, "IMK-7: the console sent no save").toBeGreaterThan(0);
+    const records = sent.flatMap((body) => body.p_options);
+    expect(records.length, "IMK-7: the save carried no answer").toBeGreaterThan(0);
+    expect(
+      records.flatMap((record) => Object.keys(record).filter((name) => name in unseen)),
+    ).toEqual([]);
   });
 
   /**
@@ -1986,12 +2048,12 @@ test.describe("C3 attributes console", () => {
     });
     expect(exported.status()).toBe(200);
     const grid = parseCsvGrid(await exported.text());
-    expect(grid[0]?.slice(-2)).toEqual(["fact_rank", "filter_rank"]);
+    expect(grid[0]?.slice(-4)).toEqual(["fact_rank", "filter_rank", "markets", "example_use"]);
     expect(
       keys.map((key) => {
         const found = grid.slice(1).find((cells) => cells[1] === slug && cells[2] === key);
         if (!found) throw new Error(`AT-83 export missing: ${key}`);
-        return found.at(-2);
+        return found.at(-4);
       }),
     ).toEqual(["1", "2", ""]);
   });

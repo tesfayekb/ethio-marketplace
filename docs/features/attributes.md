@@ -650,7 +650,7 @@ read-only cells, in exactly this order:
 ```text
 attribute_key, label_en, label_am, type, options, depends_on,
 unit, min, max, decimals, format, preset, max_length, help_text_en, help_text_am,
-is_per_variant (read-only), direct_link_count (read-only), unit_am, action
+is_per_variant (read-only), direct_link_count (read-only), unit_am, markets, action
 ```
 
 Bundle 5 C2/C3 — `unit_am`, the Amharic unit, is the LAST declared column and
@@ -665,7 +665,8 @@ year token (`year`, `year+5`, `year-10`), `decimals` and `max_length` whole
 numbers, `format` one of the declared number formats, `preset` one of the allowed
 text formats (`vin`, `plate-et`, `digits:N`, `alnum:A-B`, `free:N`), and the help
 sentences at most 240 characters. An option record may carry only `value`,
-`label_en`, `label_am`, `parent`, `active`, `bounds` and `aliases`; an unknown
+`label_en`, `label_am`, `parent`, `active`, `bounds`, `aliases`, `allowed`,
+`facts`, `swatch` and `markets`; an unknown
 field is `optionKey` and a mis-shaped one is `optionShape`. Which type may carry
 which cell, every range, `year` arithmetic, alias law and option bounds remain the
 planner's verdict (`attr_cell_check`, `attr_option_shape`) — the SQL is the only
@@ -1083,3 +1084,7 @@ Foundations turn 7 (INC-862 T3): the feed/seller/options boundary, cursor, cache
 ## A question and an option by market (cursor wider-market core)
 
 A question (`attributes.market_scope`), a category's link to it (`category_attribute_links.market_scope`) and one option (the cell `markets`) take the catalogue's one scope ([categories.md](categories.md), "The catalogue by market"). `effective_category_links_for(category, market)` is the sibling of `effective_category_links` that keeps the questions whose own scope and whose link's scope both rank; the readers of what an ad holds keep the unchanged function. `get_attribute_options(attribute, market)` answers the options ranked for the market, the market's own first; the cell is never served. The options route takes `?market=` and holds and tags each market's list apart; a bad value is 400 `badShape`, a bad id 404 as before. A price-page question is asked in every market: a market chooses its answers, never whether it is asked.
+
+A child question (`depends_on`) linked on a category is not asked in a market that leaves out its parent's question there.
+
+**Entering a scope.** The definitions file's `markets` cell scopes the question; the links file's `markets` and `example_use` cells scope the category's link and steer its line of examples; an option record's `markets` object scopes one answer ([imports.md](imports.md), "The market scope cells"). A console save keeps the `facts`, `swatch` and `markets` its screen does not name (INC-1965).

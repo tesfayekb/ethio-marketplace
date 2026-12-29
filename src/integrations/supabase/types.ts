@@ -956,6 +956,44 @@ export type Database = {
         }
         Relationships: []
       }
+      catalogue_market_answers: {
+        Row: {
+          answer: Json
+          created_at: string
+          kind: string
+          market: string | null
+          shared: string | null
+          updated_at: string
+          version: string
+        }
+        Insert: {
+          answer: Json
+          created_at?: string
+          kind: string
+          market?: string | null
+          shared?: string | null
+          updated_at?: string
+          version: string
+        }
+        Update: {
+          answer?: Json
+          created_at?: string
+          kind?: string
+          market?: string | null
+          shared?: string | null
+          updated_at?: string
+          version?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "catalogue_market_answers_market_fkey"
+            columns: ["market"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+        ]
+      }
       categories: {
         Row: {
           allow_listings: boolean
@@ -1189,42 +1227,6 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "categories"
             referencedColumns: ["id"]
-          },
-        ]
-      }
-      category_country_exclusions: {
-        Row: {
-          category_id: string
-          country_code: string
-          created_at: string
-          created_by: string
-        }
-        Insert: {
-          category_id: string
-          country_code: string
-          created_at?: string
-          created_by: string
-        }
-        Update: {
-          category_id?: string
-          country_code?: string
-          created_at?: string
-          created_by?: string
-        }
-        Relationships: [
-          {
-            foreignKeyName: "category_country_exclusions_category_id_fkey"
-            columns: ["category_id"]
-            isOneToOne: false
-            referencedRelation: "categories"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "category_country_exclusions_country_code_fkey"
-            columns: ["country_code"]
-            isOneToOne: false
-            referencedRelation: "markets"
-            referencedColumns: ["country_code"]
           },
         ]
       }
@@ -10211,6 +10213,7 @@ export type Database = {
           help_text_am: string
           help_text_en: string
           id: string
+          markets: string
           max_bound: string
           max_length: number
           min_bound: string
@@ -10261,6 +10264,7 @@ export type Database = {
           is_active: boolean
           is_catchall: boolean
           listing_count: number
+          markets: string
           name_en: string
           parent_id: string
           price_enabled: boolean
@@ -10281,12 +10285,15 @@ export type Database = {
           default_value: Json
           depends_on_key: string
           display_order: number
+          example_use: string
           fact_rank: number
           is_filterable: boolean
           is_required: boolean
           link_id: string
+          markets: string
           name_en: string
           options: Json
+          question_markets: string
           visible_when: Json
         }[]
       }
@@ -10330,16 +10337,19 @@ export type Database = {
           default_value: Json
           depends_on_key: string
           display_order: number
+          example_use: string
           fact_rank: number
           inherited: boolean
           is_filterable: boolean
           is_required: boolean
           link_id: string
+          markets: string
           name_en: string
           options: Json
           origin_id: string
           origin_name_en: string
           origin_slug: string
+          question_markets: string
           visible_when: Json
         }[]
       }
@@ -10381,6 +10391,7 @@ export type Database = {
           ai_approval_shut_at: string
           ai_test: Json
           code: string
+          country_codes: string[]
           created_at: string
           enabled_admin: boolean
           enabled_public: boolean
@@ -11053,6 +11064,14 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_category_markets: {
+        Args: { p_id: string; p_markets: string }
+        Returns: Json
+      }
+      admin_set_category_scope_core: {
+        Args: { p_id: string; p_scope: Json }
+        Returns: undefined
+      }
       admin_set_category_window: {
         Args: { p_id: string; p_visible_from: string; p_visible_until: string }
         Returns: Json
@@ -11068,10 +11087,6 @@ export type Database = {
       admin_set_country_exclusions: {
         Args: { p_country_codes: string[]; p_id: string }
         Returns: Json
-      }
-      admin_set_country_exclusions_core: {
-        Args: { p_country_codes: string[]; p_id: string }
-        Returns: undefined
       }
       admin_set_country_root_order: {
         Args: { p_category_ids: string[]; p_code: string }
@@ -11287,9 +11302,11 @@ export type Database = {
           p_allowed_options?: string[]
           p_clear_cells?: string[]
           p_default_value?: Json
+          p_example_use?: string
           p_is_filterable?: boolean
           p_is_required?: boolean
           p_link_id: string
+          p_markets?: string
           p_visible_when?: Json
         }
         Returns: Json
@@ -11346,6 +11363,7 @@ export type Database = {
           p_help_text_am?: string
           p_help_text_en: string
           p_id: string
+          p_markets?: string
           p_max_bound?: string
           p_max_length?: number
           p_min_bound?: string
@@ -11799,11 +11817,17 @@ export type Database = {
         Args: { p_category_ids: string[] }
         Returns: Json
       }
+      catalog_scope_fault: {
+        Args: { p_attr_key: string; p_scope: Json }
+        Returns: boolean
+      }
       catalog_scope_ok: { Args: { p_scope: Json }; Returns: boolean }
       catalog_scope_rank: {
         Args: { p_market: string; p_scope: Json }
         Returns: number
       }
+      catalog_scope_read: { Args: { p_text: string }; Returns: Json }
+      catalog_scope_text: { Args: { p_scope: Json }; Returns: string }
       catalog_search: {
         Args: {
           lang: string
@@ -11815,17 +11839,30 @@ export type Database = {
         }
         Returns: Json
       }
+      catalogue_answer_version: {
+        Args: { p_form: number; p_market: string }
+        Returns: string
+      }
+      catalogue_held_answer: {
+        Args: { p_form: number; p_kind: string; p_market: string }
+        Returns: Json
+      }
       category_example_question: {
         Args: { p_category_id: string; p_market: string }
         Returns: string
       }
       category_examples_view: { Args: { p_market: string }; Returns: Json }
+      category_examples_view_build: {
+        Args: { p_market: string }
+        Returns: Json
+      }
       category_group: { Args: { p_category: string }; Returns: string }
       category_in_market: {
         Args: { p_category_id: string; p_market: string }
         Returns: boolean
       }
       category_market_view: { Args: { p_market: string }; Returns: Json }
+      category_market_view_build: { Args: { p_market: string }; Returns: Json }
       category_scope: { Args: { p_category_id: string }; Returns: Json }
       category_slug_candidate: { Args: { p_name: string }; Returns: string }
       change_home_country: { Args: { p_country: string }; Returns: Json }

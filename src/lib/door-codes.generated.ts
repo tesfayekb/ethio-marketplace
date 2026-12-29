@@ -613,6 +613,7 @@ export type DoorCodeMap = {
   readonly admin_set_attribute_link_order: "orderMismatch";
   readonly admin_set_card_attributes: "cardLimit" | "rankInherited" | "unknownLink";
   readonly admin_set_category_images: "unknownCategory";
+  readonly admin_set_category_markets: "badValue" | "permissionDenied" | "unknownCategory";
   readonly admin_set_category_window: "badValue" | "permissionDenied" | "unknownCategory";
   readonly admin_set_country_active:
     | "badCoordinates"
@@ -773,7 +774,7 @@ export type DoorCodeMap = {
     | "baseLocked"
     | "permissionDenied";
   readonly admin_translation_stats: never;
-  readonly admin_undo_attribute_import: "required" | "unknownBatch";
+  readonly admin_undo_attribute_import: "badValue" | "required" | "unknownBatch";
   readonly admin_undo_category_import:
     | "alreadyActive"
     | "badValue"
@@ -829,6 +830,7 @@ export type DoorCodeMap = {
     | "badAllowedOption"
     | "badClearCell"
     | "badDefault"
+    | "badValue"
     | "badVisibleWhen"
     | "unknownAttribute"
     | "unknownLink";
@@ -848,6 +850,7 @@ export type DoorCodeMap = {
     | "allowedUnknownValue"
     | "badCell"
     | "badOption"
+    | "badValue"
     | "boundsTargetNotColinked"
     | "boundsTargetNotNumber"
     | "dependsCycle"
@@ -924,6 +927,7 @@ export type DoorCodeMap = {
     | "notSignedIn"
     | "unknownDial";
   readonly case_seen: "badValue" | "caseNotFound" | "notSignedIn" | "unknownDial";
+  readonly category_examples_view: never;
   readonly category_market_view: never;
   readonly change_home_country: never;
   readonly check_seller_alias: never;

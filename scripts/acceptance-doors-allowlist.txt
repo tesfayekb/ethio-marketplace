@@ -34,7 +34,7 @@ admin_create_role(text,text,text) | staff | Writes roles; rejects callers lackin
 admin_decide_appeal(uuid,text,text) | staff | Writes screening_appeals, screening_verdicts, screening_readings, screening_jobs, listings, listing_revisions, audit_log through transition_listing_core, screening_person_verdict and screening_appeal_close_core, whose status writes pass acceptance_guard; rejects callers lacking screening:decide, and the appeal of the caller's own ad, before its mutations
 admin_decide_exception(uuid,text,text) | staff | Writes listings, listing_revisions, screening_verdicts, screening_jobs, audit_log through transition_listing_core, whose status writes pass acceptance_guard; rejects callers lacking screening:decide, and the caller's own ad, before its mutations
 admin_delete_attribute(uuid,text) | staff | Writes attributes; rejects callers lacking categories:restructure before its mutations
-admin_delete_category(uuid,text) | staff | Writes category_tree_pointers, category_country_exclusions, category_attributes, entity_translations, categories; rejects callers lacking categories:restructure before its mutations
+admin_delete_category(uuid,text) | staff | Writes category_tree_pointers, category_attributes, entity_translations, categories; rejects callers lacking categories:restructure before its mutations
 admin_delete_language(text) | staff | Writes ui_translation_revisions, ui_translations, entity_translations, translator_languages, languages; rejects callers lacking translations:manage before its mutations
 admin_delete_location(uuid,text) | staff | Writes entity_translations, locations; rejects callers lacking locations:restructure before its mutations
 admin_delete_role(uuid) | staff | Writes role_permissions, roles; rejects callers lacking roles:delete before its mutations
@@ -100,9 +100,10 @@ admin_set_ai_feature(text,boolean,integer,integer) | staff | Writes ai_features,
 admin_set_attribute_link_order(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_set_card_attributes(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_set_category_images(uuid,text,text,text,text) | staff | Writes categories; rejects callers lacking categories:assets before its mutations
+admin_set_category_markets(uuid,text) | staff | Writes categories; rejects callers lacking categories:update before its mutations
 admin_set_category_window(uuid,timestamp with time zone,timestamp with time zone) | staff | Writes categories; rejects callers lacking categories:update before its mutations
 admin_set_country_active(text,boolean,boolean) | staff | Writes countries, locations; rejects callers lacking countries:activate before its mutations
-admin_set_country_exclusions(uuid,text[]) | staff | Writes category_country_exclusions; rejects callers lacking categories:update before its mutations
+admin_set_country_exclusions(uuid,text[]) | staff | Writes categories, audit_log; rejects callers lacking categories:update before its mutations
 admin_set_country_root_order(text,uuid[]) | staff | Writes country_root_order; rejects callers lacking countries:update before its mutations
 admin_set_entity_translation_status(text,uuid,text,text,text) | staff | Writes entity_translations; rejects callers lacking translations:approve before its mutations
 admin_set_fact_attributes(uuid,uuid[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
@@ -138,11 +139,11 @@ admin_undo_import(uuid) | staff | Writes ui_translation_revisions, ui_translatio
 admin_undo_listing_edit(uuid,timestamp with time zone,text) | staff | Delegates listing restoration and revision writes to admin_edit_listing; rejects callers lacking listings:enforce first
 admin_undo_location_import(uuid) | staff | Writes countries, country_root_order, locations, entity_translations, location_import_revisions; rejects callers lacking locations:import before its mutations
 admin_unlink_attribute(uuid) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
-admin_update_attribute_link(uuid,boolean,boolean,text[],jsonb,jsonb,text[]) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
+admin_update_attribute_link(uuid,boolean,boolean,text[],jsonb,jsonb,text[],text,text) | staff | Writes category_attribute_links; rejects callers lacking categories:update before its mutations
 admin_update_category(uuid,text,text,integer,boolean,boolean,integer) | staff | Writes categories; rejects callers lacking categories:update before its mutations
 admin_update_profile(uuid,text,text,character,text) | staff | Writes profiles, alias_history; rejects callers lacking profiles:update before its mutations
 admin_update_role(uuid,text,text) | staff | Writes roles; rejects callers lacking roles:update before its mutations
-admin_upsert_attribute(uuid,text,text,text,jsonb,text,text,text,text,text,text,smallint,text,text,integer,text) | staff | Writes attributes; rejects callers lacking categories:update before its mutations
+admin_upsert_attribute(uuid,text,text,text,jsonb,text,text,text,text,text,text,smallint,text,text,integer,text,text) | staff | Writes attributes; rejects callers lacking categories:update before its mutations
 admin_upsert_country(text,text,text,text,integer) | staff | Writes countries; rejects callers lacking countries:update before its mutations
 admin_upsert_language(text,text,text,boolean,text[]) | staff | Writes languages; rejects callers lacking translations:manage before its mutations
 admin_upsert_location(uuid,uuid,text,text,text,text,text[],integer,double precision,double precision) | staff | Writes locations; rejects callers lacking locations:create, locations:update before its mutations
@@ -220,3 +221,5 @@ admin_save_market_settings(integer,text,boolean,character,integer,integer) | sta
 admin_record_ai_credit(text,text,integer) | staff | Writes ai_providers, ai_provider_events, audit_log; rejects callers lacking services:manage before its mutations
 admin_set_ai_provider(text,boolean,integer,integer,integer,integer,integer,integer,integer) | staff | Writes ai_providers, ai_provider_events, audit_log; rejects callers lacking services:manage before its mutations
 set_usual_role(uuid,text,text) | account | writes only the caller's own seller_usual_roles row, a preset for their next ad read by my_seller_profile and staff; it publishes nothing
+category_examples_view(text) | helper | Writes only catalogue_market_answers, the held copy of the answer it returns, built from the catalogue alone; nothing a caller sends is stored
+category_market_view(text) | helper | Writes only catalogue_market_answers, the held copy of the answer it returns, built from the catalogue alone; nothing a caller sends is stored

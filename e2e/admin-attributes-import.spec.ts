@@ -1,4 +1,7 @@
+import { parseCsvGrid } from "../src/server/imports/gate";
 import { expect, test } from "./fixtures";
+import { scratchCountryCode } from "./helpers/countries";
+import { scratchMarket } from "./helpers/screening-paths";
 import { signInStaff } from "./helpers/staff-factor";
 import { withinPreviewBudget } from "./helpers/rate-window";
 import { gotoReady, signInJobSuperAdmin } from "./helpers/ui";
@@ -53,6 +56,7 @@ const parentFixtures: { child: string; base: string }[] = [];
 const optionFixtures: { key: string; slug: string }[] = [];
 const clashFixtures: { slug: string; keys: string[] }[] = [];
 const inUseFixtures: { slug: string; keyD: string; keyE: string; keyP: string }[] = [];
+const scratchMarkets: Awaited<ReturnType<typeof scratchMarket>>[] = [];
 
 test.describe("C3 attributes console", () => {
   test.afterEach(async () => {
@@ -132,6 +136,8 @@ test.describe("C3 attributes console", () => {
       await destroyCategory(slug);
       for (const key of [keyD, keyE, keyP]) await destroyAttribute(key);
     }
+    // Last: a scope names a scratch market only on rows now removed.
+    for (const market of scratchMarkets.splice(0)) await market.remove();
   });
   /* --------------------------- IE-2: the import --------------------------- */
 
@@ -759,9 +765,9 @@ test.describe("C3 attributes console", () => {
     const mine = records.find((record) => record.startsWith(`${key},`));
     expect(mine, "AT-44 the export carries no row for this attribute").toBeTruthy();
     expect(mine!, "AT-44 the export lost the v2 cells").toContain("km,0,100,1,plain");
-    // Bundle 5 C3 — unit_am is the export's LAST column; this row has none.
-    expect(header.split(",").at(-1), "AT-44 unit_am is not the last column").toBe("unit_am");
-    expect(mine!.split(",").at(-1), "AT-44 the unit_am cell is not empty").toBe("");
+    // Bundle 5 C3 — unit_am, then the scope, close the export; this row has neither.
+    expect(header.split(",").slice(-2), "AT-44 the last columns").toEqual(["unit_am", "markets"]);
+    expect(mine!.split(",").slice(-2), "AT-44 the last cells are not empty").toEqual(["", ""]);
 
     const echo = await importPost(page, token, {
       mode: "preview",
@@ -794,7 +800,7 @@ test.describe("C3 attributes console", () => {
 
   /**
    * AT-72 (Bundle 5 C2/C3) — THE AMHARIC UNIT IS THE LAST, OPTIONAL COLUMN.
-   * (a) a file carrying `unit_am` last changes it, the export writes it last,
+   * (a) a file carrying `unit_am` last changes it, the export writes it before `markets`,
    * the editor shows it and the undo restores the previous cell; (b) the same
    * row in a file that stops before `unit_am` is unchanged and leaves the
    * stored Amharic unit alone.
@@ -842,9 +848,9 @@ test.describe("C3 attributes console", () => {
     expect(exported.status()).toBe(200);
     const text = await exported.text();
     const records = (text.charCodeAt(0) === 0xfeff ? text.slice(1) : text).split("\r\n");
-    expect((records[0] ?? "").split(",").at(-1)).toBe("unit_am");
+    expect((records[0] ?? "").split(",").at(-2)).toBe("unit_am");
     const mine = records.find((record) => record.startsWith(`${key},`));
-    expect(mine?.split(",").at(-1), "AT-72 (a) the export's last cell").toBe("ሰዎች");
+    expect(mine?.split(",").at(-2), "AT-72 (a) the export's unit_am cell").toBe("ሰዎች");
 
     // The library was loaded before the import; reload it to read the stored row.
     await gotoReady(page, "/admin/attributes");
@@ -869,6 +875,216 @@ test.describe("C3 attributes console", () => {
     const undo = await importPost(page, token, { mode: "undo", batchId });
     expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
     expect(await read(), "AT-72 (a) the undo did not restore the previous cell").toBeNull();
+  });
+
+  /** A scratch single choice linked to a scratch root category, neither scoped. */
+  async function seedScopedPair() {
+    const supabase = adminClient();
+    const key = `e2e_attr_${rand()}`;
+    const slug = `e2e-cat-imk-${rand()}`;
+    categoryAttributes.push({ slug, key });
+    const attribute = await supabase
+      .from("attributes")
+      .insert({
+        attr_key: key,
+        name_en: key,
+        attr_type: "single_select",
+        options: [
+          { value: "alpha", label_en: "Alpha" },
+          { value: "beta", label_en: "Beta" },
+        ],
+      })
+      .select("id")
+      .single();
+    const category = await supabase
+      .from("categories")
+      .insert({ slug, name_en: slug })
+      .select("id")
+      .single();
+    expect([attribute.error, category.error]).toEqual([null, null]);
+    if (!attribute.data || !category.data) throw new Error("IMK: the seed answered no row");
+    const pointer = await supabase
+      .from("category_tree_pointers")
+      .insert({ parent_id: null, child_id: category.data.id, display_order: 2_000_910 });
+    const link = await supabase
+      .from("category_attribute_links")
+      .insert({
+        category_id: category.data.id,
+        attribute_id: attribute.data.id,
+        is_required: false,
+      })
+      .select("id")
+      .single();
+    expect([pointer.error, link.error]).toEqual([null, null]);
+    if (!link.data) throw new Error("IMK: the link answered no row");
+    /** DB truth: the two scopes and the link's word for the line of examples. */
+    const scopes = async () => {
+      const question = await supabase
+        .from("attributes")
+        .select("market_scope")
+        .eq("id", attribute.data.id)
+        .single();
+      const linked = await supabase
+        .from("category_attribute_links")
+        .select("market_scope, example_use")
+        .eq("id", link.data.id)
+        .single();
+      expect([question.error, linked.error]).toEqual([null, null]);
+      return {
+        question: question.data?.market_scope ?? null,
+        link: linked.data?.market_scope ?? null,
+        use: linked.data?.example_use ?? null,
+      };
+    };
+    return { key, slug, scopes };
+  }
+
+  /** One file of a category's export: its header, column names and rows. */
+  async function exportOf(
+    page: import("@playwright/test").Page,
+    token: string,
+    file: "definitions" | "links",
+    slug: string,
+  ) {
+    const response = await page.request.get(
+      `/api/admin/attributes/export?file=${file}&scope=${slug}`,
+      { headers: { Authorization: `Bearer ${token}` } },
+    );
+    expect(response.status(), file).toBe(200);
+    const grid = parseCsvGrid(await response.text());
+    const header = grid[0] ?? [];
+    const names = header.map((name) => name.replace(/ \(read-only\)$/, ""));
+    return { header, names, rows: grid.slice(1) };
+  }
+  type Exported = Awaited<ReturnType<typeof exportOf>>;
+
+  /** The one exported row holding every named cell, as name → cell. */
+  function rowOf(file: Exported, held: Record<string, string>): Record<string, string> {
+    const found = file.rows
+      .map((row) => Object.fromEntries(file.names.map((name, at) => [name, row[at] ?? ""])))
+      .filter((row) => Object.entries(held).every(([name, value]) => row[name] === value));
+    expect(found, JSON.stringify(held)).toHaveLength(1);
+    const [row] = found;
+    if (!row) throw new Error("IMK: no such row");
+    return row;
+  }
+
+  /** The export's header and that one row, as a file to send back. */
+  function fileOfRow(file: Exported, row: Record<string, string>): string {
+    const lines = [file.header, file.names.map((name) => row[name] ?? "")];
+    return `\uFEFF${lines.map((cells) => cells.map(cell).join(",")).join("\r\n")}\r\n`;
+  }
+
+  const planned = (payload: Record<string, unknown>) => {
+    const counts = payload["counts"] as Record<string, number>;
+    return { changes: counts.changes, adds: counts.adds, refusals: counts.refusals };
+  };
+
+  test("IMK-4 a file sets the markets of a question and its link, and the undo clears them", async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    bandOnly(page, "any");
+    await signInJobSuperAdmin(page);
+    const market = await scratchMarket();
+    scratchMarkets.push(market);
+    const { code } = market;
+    const { key, slug, scopes } = await seedScopedPair();
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    const both = async () => {
+      const definitions = await exportOf(page, token, "definitions", slug);
+      const links = await exportOf(page, token, "links", slug);
+      return {
+        definitions,
+        links,
+        definition: rowOf(definitions, { attribute_key: key }),
+        link: rowOf(links, { category_slug: slug, attribute_key: key }),
+      };
+    };
+
+    const before = await both();
+    const only = `only=${code}`;
+    const files = {
+      definitions: fileOfRow(before.definitions, { ...before.definition, markets: only }),
+      links: fileOfRow(before.links, { ...before.link, markets: only, example_use: "lead" }),
+    };
+    const preview = await importPost(page, token, { mode: "preview", ...files });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    expect(planned(preview.payload), JSON.stringify(preview.payload)).toEqual({
+      changes: 2,
+      adds: 0,
+      refusals: 0,
+    });
+    const commit = await importPost(page, token, {
+      mode: "commit",
+      ...files,
+      digest: preview.payload["digest"],
+    });
+    expect(commit.status, JSON.stringify(commit.payload)).toBe(200);
+    const stored = { only: [code] };
+    expect(await scopes()).toEqual({ question: stored, link: stored, use: "lead" });
+
+    // The export writes them back, and the exported files change nothing.
+    const after = await both();
+    expect(after.definition["markets"]).toBe(only);
+    expect([after.link["markets"], after.link["example_use"]]).toEqual([only, "lead"]);
+    const echo = await importPost(page, token, {
+      mode: "preview",
+      definitions: fileOfRow(after.definitions, after.definition),
+      links: fileOfRow(after.links, after.link),
+    });
+    expect(echo.status, JSON.stringify(echo.payload)).toBe(200);
+    expect(planned(echo.payload), JSON.stringify(echo.payload)).toEqual({
+      changes: 0,
+      adds: 0,
+      refusals: 0,
+    });
+
+    const undo = await importPost(page, token, {
+      mode: "undo",
+      batchId: commit.payload["batch_id"],
+    });
+    expect(undo.status, JSON.stringify(undo.payload)).toBe(200);
+    expect(await scopes()).toEqual({ question: null, link: null, use: null });
+  });
+
+  test("IMK-5 a market that does not exist is refused in the preview and nothing is written", async ({
+    page,
+  }) => {
+    test.setTimeout(180_000);
+    bandOnly(page, "any");
+    await signInJobSuperAdmin(page);
+    // Drawn free and never seeded: no market answers to it.
+    const none = await scratchCountryCode();
+    const { key, slug, scopes } = await seedScopedPair();
+    await gotoReady(page, "/admin/attributes");
+    const token = await bearerOf(page);
+    const definitions = await exportOf(page, token, "definitions", slug);
+    const links = await exportOf(page, token, "links", slug);
+    const only = `only=${none}`;
+    const preview = await importPost(page, token, {
+      mode: "preview",
+      definitions: fileOfRow(definitions, {
+        ...rowOf(definitions, { attribute_key: key }),
+        markets: only,
+      }),
+      links: fileOfRow(links, {
+        ...rowOf(links, { category_slug: slug, attribute_key: key }),
+        markets: only,
+      }),
+    });
+    expect(preview.status, JSON.stringify(preview.payload)).toBe(200);
+    const refusals = preview.payload["refusals"] as Record<string, unknown>[];
+    expect(refusals, JSON.stringify(refusals)).toHaveLength(2);
+    expect(refusals).toEqual(
+      expect.arrayContaining(
+        ["definitions", "links"].map((file) =>
+          expect.objectContaining({ file, reason: "badValue", detail: "markets" }),
+        ),
+      ),
+    );
+    expect(await scopes()).toEqual({ question: null, link: null, use: null });
   });
 
   /**

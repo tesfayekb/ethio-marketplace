@@ -1,0 +1,4 @@
+# cursor-wider-market-files: `<kind> <key> | reason | until` — kit grammar; stale or expired lines fail.
+grant-without-caller admin_set_category_markets(uuid,text) | the brief's S3 builds the staff door before any screen (no screen is in its scope); the line goes with its first caller | 2027-05-31
+class-mismatch category_examples_view(text) | its held answer (S6, INC-1962) is rebuilt and stored by the reader itself, so it is VOLATILE and stays the public reader the brief's line names; it writes catalogue_market_answers alone | 2027-05-31
+class-mismatch category_market_view(text) | its held answer (S6, INC-1962) is rebuilt and stored by the reader itself, so it is VOLATILE and stays the public reader the brief's line names; it writes catalogue_market_answers alone | 2027-05-31
