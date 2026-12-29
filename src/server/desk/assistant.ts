@@ -42,24 +42,43 @@ const CaseRow = z.object({
 const AnswerRow = z.object({ key: z.string(), question: z.string() });
 /** A place's markets; none means every market. */
 const PlaceRow = z.object({ key: z.string(), markets: z.array(z.string()) });
-const Market = z.object({ home_country_code: z.string().nullable() }).nullable();
+const Asked = z
+  .object({ home_country_code: z.string().nullable(), question: z.string().nullable() })
+  .nullable();
 const Recorded = z.enum(["stale", "sorted", "answered"]);
 
-/** The market of a case; null when it has none, and then only answers for every market are its. */
-async function marketOf(admin: Admin, id: string): Promise<string | null> {
+/**
+ * The market of a case (null when it has none, and then only answers for every market are its) and
+ * the key of the Help answer it was written from, null when none was named.
+ */
+export async function caseAsked(
+  admin: Admin,
+  id: string,
+): Promise<{ market: string | null; answerRead: string | null }> {
   const { data, error } = await admin
     .from("staff_cases")
-    .select("home_country_code")
+    .select("home_country_code, question")
     .eq("id", id)
     .maybeSingle();
   if (error) throw new Error(`staff_cases: ${error.message}`);
-  const parsed = Market.safeParse(data);
+  const parsed = Asked.safeParse(data);
   if (!parsed.success) throw new Error("staff_cases: answer out of shape");
-  return parsed.data?.home_country_code ?? null;
+  return {
+    market: parsed.data?.home_country_code ?? null,
+    answerRead: parsed.data?.question ?? null,
+  };
 }
 
-/** The keys that stand on the Help page under a topic, for every market or for the case's own. */
-export async function placed(admin: Admin, market: string | null): Promise<Set<string>> {
+/**
+ * The keys that stand on the Help page under a topic, for every market or for the case's own,
+ * without the answer the person has read already (cursor-stage3-x5, contract 7): they wrote all
+ * the same, so no model is given it back.
+ */
+export async function placed(
+  admin: Admin,
+  market: string | null,
+  answerRead: string | null,
+): Promise<Set<string>> {
   const rows = await readAllPages(
     (after, limit) => {
       const page = admin
@@ -79,12 +98,18 @@ export async function placed(admin: Admin, market: string | null): Promise<Set<s
       .filter(
         (row) => row.markets.length === 0 || (market !== null && row.markets.includes(market)),
       )
-      .map((row) => row.key),
+      .map((row) => row.key)
+      .filter((key) => key !== answerRead),
   );
 }
 
-async function approved(admin: Admin, language: string, market: string | null) {
-  const keys = await placed(admin, market);
+async function approved(
+  admin: Admin,
+  language: string,
+  market: string | null,
+  answerRead: string | null,
+) {
+  const keys = await placed(admin, market, answerRead);
   if (keys.size === 0) return [];
   const rows = await readAllPages(
     (after, limit) => {
@@ -142,7 +167,7 @@ async function read(
   const subject = withoutLinks(row.subject, 120);
   const letter = withoutLinks(row.body ?? "", 4000, { lines: true });
   // every call of the assistant names its case's market, so the market's own switch speaks
-  const market = await marketOf(admin, row.id);
+  const { market, answerRead } = await caseAsked(admin, row.id);
   const sort = await aiCall(
     "desk_sort",
     { subject, letter, kinds: row.kinds },
@@ -152,7 +177,7 @@ async function read(
   const { kind, language, urgency, summary } = sort.value;
   const found = { ok: true as const, kind, language, urgency, summary, answer: null };
   if (!row.may_answer || kind !== "help") return found;
-  const answers = await approved(admin, language, market);
+  const answers = await approved(admin, language, market, answerRead);
   if (answers.length === 0) return found;
   if (answers.length > ANSWERS_MAX) {
     if (!run.tooManySaid) log.warn(`[desk] ${answers.length} answers: more than ${ANSWERS_MAX}`);

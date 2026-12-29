@@ -51,7 +51,8 @@ afterEach(() => {
 const NOTE = "An ad stays 30 days. Write to help@ethio.test for more.";
 const written = (answer: string, sources: number[] = [1], can = "yes") =>
   JSON.stringify({ can, answer, sources });
-const checked = (supported = "yes", harm = "no") => JSON.stringify({ supported, harm });
+const checked = (supported = "yes", harm = "no", responds = "yes") =>
+  JSON.stringify({ supported, responds, harm });
 
 const draft = (over: FakeRow = {}): FakeRow => ({
   id: randomUUID(),
@@ -179,6 +180,60 @@ describe("DWR — the desk writer", () => {
       const fake = desk([]);
       await deskWriteWork(fake.admin, left(ms));
       expect(fake.sent("desk_write_claim").map((args) => args["p_limit"])).toEqual(limits);
+    }
+  });
+
+  it("DWR-17 an answer that does not respond to the letter goes to a person; a check with a fourth value or without its third key is unusable", async () => {
+    const answer = written("Your ad stays 30 days.");
+    expect(await run(answer, checked("yes", "no", "no"))).toMatchObject({
+      p_outcome: "handed",
+      p_why: "unsupported",
+    });
+    for (const bad of [
+      checked("yes", "no", "yes?"),
+      JSON.stringify({ supported: "yes", harm: "no" }),
+    ]) {
+      const said = await run(answer, bad);
+      expect(said).toMatchObject({ p_outcome: "handed", p_why: "unusable" });
+      expect(said).not.toHaveProperty("p_text");
+    }
+  });
+
+  it("DWR-19 a request written from a Help answer is not written from that answer; one written from none has it, and a practice question reads no request", async () => {
+    const request = randomUUID();
+    const rows = (answerRead: string | null) => ({
+      staff_cases: [{ id: request, home_country_code: "XK", question: answerRead }],
+      desk_answers: ["e2e_read", "e2e_other"].map((key) => ({
+        key,
+        language: "en",
+        question: `Question of ${key}?`,
+        answer: "Yes.",
+        is_on: true,
+      })),
+      desk_answer_places: ["e2e_read", "e2e_other"].map((key) => ({
+        key,
+        topic: "t",
+        markets: [],
+      })),
+    });
+    for (const [over, answerRead, reads, sent] of [
+      [{ trial: false, request }, "e2e_read", 1, false],
+      [{ trial: false, request }, null, 1, true],
+      [{}, "e2e_read", 0, true],
+    ] as const) {
+      state.requests = [];
+      state.answers = [written("", [], "no")];
+      const fake = fakeDesk(rows(answerRead), {
+        desk_write_claim: () => [draft(over)],
+        desk_write_record: () => "handed",
+      });
+      const from = vi.spyOn(fake.admin, "from");
+      await deskWriteWork(fake.admin);
+      expect(from.mock.calls.filter(([table]) => String(table) === "staff_cases")).toHaveLength(
+        reads,
+      );
+      expect(state.requests[0]).toContain("Question of e2e_other?");
+      expect(state.requests[0]?.includes("Question of e2e_read?")).toBe(sent);
     }
   });
 

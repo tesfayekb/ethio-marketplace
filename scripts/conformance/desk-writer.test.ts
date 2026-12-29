@@ -1,10 +1,14 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 import { shippedCatalogues } from "../../src/i18n/compiled-catalog";
+import { deskWriteCheckOutput } from "../../src/server/desk/desk-tasks";
 import { GUIDE_PAGES_ALLOWED } from "../../src/server/desk/writer-sources";
 import {
   barFindings,
   bodiesOf,
+  checkFindings,
   doorsOf,
   guideFindings,
   memberReaders,
@@ -88,4 +92,20 @@ describe("CF-DWR — the desk writer's guards", () => {
     },
     TREE_SCAN_MS,
   );
+
+  it("CF-DWR-5 the check's answer has its three keys and the writer hands over on each no; a planted writer that reads two keys, and one that wants both noes, are found", () => {
+    const keys = Object.keys(deskWriteCheckOutput.shape);
+    const writer = readFileSync(join(root, WRITER_FILE), "utf8");
+    expect(checkFindings(keys, writer)).toEqual([]);
+    const condition = 'checked.value.supported !== "yes" || checked.value.responds !== "yes"';
+    expect(writer).toContain(condition);
+    const twoKeys = writer.replace(condition, 'checked.value.supported !== "yes"');
+    expect(checkFindings(keys, twoKeys)).toEqual(["responds: the writer does not hand over"]);
+    const both = writer.replace(condition, condition.replace("||", "&&"));
+    expect(checkFindings(keys, both)).toEqual([
+      "supported: the writer does not hand over",
+      "responds: the writer does not hand over",
+    ]);
+    expect(checkFindings(["supported", "harm"], writer)).toEqual(["responds: not answered"]);
+  });
 });

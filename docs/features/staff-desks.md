@@ -43,7 +43,7 @@ The body has a byte ceiling; the dials `contact:network` and `contact:address` a
 parses, and a link off the site is refused `linkNotAllowed` before the address dial. A signed-in
 letter opens a `contact` case for the caller. A signed-out one is stored with its address
 unconfirmed, and one confirmation e-mail goes to that address with a one-time link to the page
-`/contact/confirm`, which moves to `/help/confirm` (lovable-lx6). The page confirms by POST to `/api/public/contact/confirm` under the dial
+`/help/confirm` (cursor-stage3-x5; a mail sent before it links `/contact/confirm`, which moves there, lovable-lx6). The page confirms by POST to `/api/public/contact/confirm` under the dial
 `contactConfirm`, which answers every token the same; a GET of the route only leads to the page.
 Staff replies to such a case are
 mailed by `src/server/desk/case-mail.ts`. The mail's words are catalogue keys (`mail.*`); while they
@@ -54,7 +54,9 @@ counts as a try, and the third try ends a reply).
 
 `src/server/desk/assistant.ts` sorts a new case (`desk_sort`) and, for a signed-in person's `help`
 case, picks one approved answer (`desk_answer`) out of the answers that have a place on the help
-page and are for the case's market or every market, at most 200. The words it reads have each link
+page and are for the case's market or every market, at most 200. A request written from a Help answer
+is never answered with that answer (cursor-stage3-x5): the person read it and wrote all the same, so
+its key is left out of what the model chooses from. The words it reads have each link
 replaced by `[link]`. It never writes text of its own. The minute job
 (`src/server/jobs/case-minute.ts`) runs it on the feature `desk_assistant`, which has its own switch,
 deadline and day budget.
@@ -78,7 +80,8 @@ the person's letter and, as numbered sources, in this order:
 
 1. facts of the person's own ads (`desk_writer_facts`: at most ten, the newest first, within 60 days:
    title, state, end day, and the reasons the seller's own page shows);
-2. the staff's notes and the approved answers for the person's market or every market;
+2. the staff's notes and the approved answers for the person's market or every market, never the
+   Help answer the request was written from (in the letter's language or the base one);
 3. the Guide of the public and member pages, one item for each page;
 4. the legal documents in force (terms, privacy, publishing), the general one and the market's own.
 
@@ -87,11 +90,23 @@ phone number or address of an ad, an admin or staff page's Guide, a request's in
 letters of other requests. Every link in the words is replaced by `[link]`. An account that is paused, suspended
 or closed gets no facts and its request goes to a person.
 
+**What the writer is asked** (version 2 of both tasks, cursor-stage3-x5): to answer the very
+question of the letter, about the same thing, the same act and the same side (buying or selling; the
+person's own ad or account, or another person's); to begin with yes or no, in the letter's language,
+when the letter asks whether something is possible or allowed, and only when the sources say which;
+and, when a source is that question with its answer, to use its own sentences and add nothing.
+
 **What an answer must pass** before it is kept: it names the sources it used; every number, e-mail
 address and phone number in it stands in those sources; it holds no link and no masked mark; and a
-second call (`desk_write_check`) finds it supported and not harmful. Otherwise the request goes to a
-person with the reason (`cannot`, `unsupported`, `harm`, `unusable`, `language`). A failed call is
-tried up to three times, then left.
+second call (`desk_write_check`) answers three things: it is supported by the named sources, it
+responds to the question asked, and it is not harmful. Otherwise the request goes to a person with
+the reason (`cannot`, `unsupported` for a no to either of the first two, `harm`, `unusable`,
+`language`). A failed call is tried up to three times, then left.
+
+**A change of either task** (its version or its model) starts a new count for the bar. The next claim
+also sends back to `waiting` every practice question nobody marked that is ready, handed over or left
+under the old tasks, so the practice set is answered again with no step for staff. A marked draft and
+a request's draft are never drafted again.
 
 **The level** is set for every market, and a market may have its own (`admin_desk_writer_set`,
 `support:answers`, second sign-in, audited):
@@ -99,7 +114,8 @@ tried up to three times, then left.
 - `off` (as shipped): the writer does nothing.
 - `draft`: staff see the draft on the request (`admin_case` answers `draft`) and send, edit or
   ignore it. The person never sees a draft.
-- `alone`: a ready draft is sent at once, as the assistant's letter.
+- `alone`: a ready draft is sent at once, as the assistant's letter. `admin_case`'s `draft` and each
+  row of `admin_desk_drafts` say when in `auto_sent`, null otherwise.
 
 **The bar** for `alone` (`desk_writer_bar`, DEC-497 (6)): 200 drafts or trials marked by staff, 97 in
 100 of them right, 14 days from the first mark to the last, and none harmful, all over the reviews of
