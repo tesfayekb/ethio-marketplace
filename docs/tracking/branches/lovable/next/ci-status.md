@@ -1,54 +1,54 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `a26d65f6596f24d8b9ef173c6ed8251500b194bc` (short `a26d65f`)
-- Conclusion: **SUCCESS**
-- Completed (UTC): 2026-12-29T13:20:32Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52525579741
-- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-059e4fdfdaef… (0 read)
+- Commit: `4fadba5e632801d007c9ce073b4e2e1b193e35c5` (short `4fadba5`)
+- Conclusion: **FAILURE**
+- Completed (UTC): 2026-12-29T17:31:07Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52571321540
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-865064374c9c… (0 read)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Component tests | success |
-| Changed test files, each alone | success |
-| Import gate guard (with self-test) | success |
-| Build, typecheck, lint | success |
-| Lovable branch guard ran (INC-1460) | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Scope (docs-only push, DEC-365) | success |
 | Migration linter (with self-test) | success |
-| Semgrep (enforcing on ERROR) | success |
-| Red law: no third push after two reds (INC-1681) | success |
-| Hardcoded string scan (enforcing) | success |
-| Listing-write seam guard (with self-test) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Gitleaks secrets scan | success |
 | E2E preflight (migration parity, staging) | success |
+| Scope (docs-only push, DEC-365) | success |
+| Gitleaks secrets scan | success |
+| Red law: no third push after two reds (INC-1681) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Lovable branch guard ran (INC-1460) | success |
+| Build, typecheck, lint | success |
+| Changed test files, each alone | success |
+| Hardcoded string scan (enforcing) | success |
+| Import gate guard (with self-test) | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| Listing-write seam guard (with self-test) | success |
+| Semgrep (enforcing on ERROR) | success |
 | Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Component tests | success |
 | First-paint bundle budget (gzipped ceiling) | success |
 | E2E lanes / Backend images (DEC-309) | success |
-| E2E lanes / Lane 1 on temporary Supabase | success |
-| E2E lanes / Lane 7 on temporary Supabase | success |
-| E2E lanes / Lane 2 on temporary Supabase | success |
-| E2E lanes / Lane 8 on temporary Supabase | success |
+| E2E lanes / Lane 1 on temporary Supabase | failure |
 | E2E lanes / Lane email on temporary Supabase | success |
-| E2E lanes / Lane webkit on temporary Supabase | success |
-| E2E lanes / Lane 11 on temporary Supabase | success |
-| E2E lanes / Lane 9 on temporary Supabase | success |
-| E2E lanes / Lane 6 on temporary Supabase | success |
-| E2E lanes / Lane 12 on temporary Supabase | success |
-| E2E lanes / Lane 10 on temporary Supabase | success |
-| E2E lanes / Lane 4 on temporary Supabase | success |
-| E2E lanes / Lane 14 on temporary Supabase | success |
-| E2E lanes / Lane 5 on temporary Supabase | success |
-| E2E lanes / Lane 13 on temporary Supabase | success |
-| E2E lanes / Lane 3 on temporary Supabase | success |
 | E2E lanes / Lane smoke on temporary Supabase | success |
+| E2E lanes / Lane 4 on temporary Supabase | success |
+| E2E lanes / Lane 11 on temporary Supabase | success |
+| E2E lanes / Lane 2 on temporary Supabase | success |
 | E2E lanes / Lane 16 on temporary Supabase | success |
 | E2E lanes / Lane repeat on temporary Supabase | success |
+| E2E lanes / Lane 12 on temporary Supabase | success |
+| E2E lanes / Lane 10 on temporary Supabase | success |
+| E2E lanes / Lane 14 on temporary Supabase | success |
+| E2E lanes / Lane 5 on temporary Supabase | success |
+| E2E lanes / Lane 3 on temporary Supabase | success |
+| E2E lanes / Lane 7 on temporary Supabase | success |
+| E2E lanes / Lane 6 on temporary Supabase | success |
+| E2E lanes / Lane 13 on temporary Supabase | success |
+| E2E lanes / Lane 8 on temporary Supabase | success |
+| E2E lanes / Lane webkit on temporary Supabase | success |
 | E2E lanes / Lane 15 on temporary Supabase | success |
+| E2E lanes / Lane 9 on temporary Supabase | success |
 | E2E lanes / Summarize temporary backend lanes | success |
-| E2E (Playwright, ethio-staging) | success |
+| E2E (Playwright, ethio-staging) | failure |
 | Promote to main (fast-forward on green) | skipped |
