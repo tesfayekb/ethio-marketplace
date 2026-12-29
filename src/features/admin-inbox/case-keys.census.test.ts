@@ -11,7 +11,9 @@ import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
  * the request's reader in inbox-service.ts, or stands here with why no screen draws it.
  */
 const FOLDER = "supabase/migrations";
-const NOT_DRAWN: Readonly<Record<string, string>> = {};
+const NOT_DRAWN: Readonly<Record<string, string>> = {
+  auto_sent: "sent by the door from cursor-stage3-x5 (contract 3); no staff page draws it yet",
+};
 
 /** The keys of the newest `admin_case`: every name that a jsonb_build_object writes. */
 function answered(): string[] {
