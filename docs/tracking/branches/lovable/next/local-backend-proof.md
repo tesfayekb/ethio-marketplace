@@ -11,7 +11,7 @@
 | 1 | 878 | 104 | applied 808/808 | 315 | 0 | 0 | 69 | 384 |
 | 2 | 976 | 126 | applied 808/808 | 130 | 0 | 0 | 16 | 146 |
 | 3 | 1029 | 117 | applied 808/808 | 145 | 0 | 1 | 10 | 156 |
-| 4 | 905 | 127 | applied 808/808 | 152 | 1 | 0 | 21 | 174 |
+| 4 | 741 | 83 | applied 808/808 | 152 | 1 | 0 | 21 | 174 |
 | 5 | 973 | 134 | applied 808/808 | 198 | 0 | 0 | 38 | 236 |
 | 6 | 922 | 126 | applied 808/808 | 139 | 0 | 0 | 18 | 157 |
 | 7 | 1030 | 133 | applied 808/808 | 267 | 0 | 0 | 3 | 270 |
@@ -30,8 +30,8 @@
 
 - Slowest lane: webkit 1984 s
 - Repeat lane (DEC-283): Repeat cost: weights from run 52471889616 (2026-12-29), docs/tracking/branches/cursor/stage3-x5/lane-weights.json at evidence 452ea8a89 (run 52471889616; 0 of 74 files unread); mean 16.5 s a repeated test, 412.0 s a repetition at one worker; WebKit tests costed by their file's mobile-360 measure; 0 test-project measures at the weights' median 2.9 s; Repeat: each 2 on both projects; 25 tests selected, 25 repeated; budget 1187 s at 16.5 s a test; directly changed: 1 of 1 repeated; importers of a changed helper: 0 of 0; Repeat in WebKit (DEC-371): 0 of the repeated tests, on webkit-1280 and webkit-390; Repeat serially (DEC-415): 1 of the repeated tests, @global-state, each 2 on mobile-360 and desktop-1280 at one worker after the parallel pass
-- Database session samples during each start (INC-944): smoke 20, email 11, webkit 20, 1 14, 2 19, 3 17, 4 20, 5 20, 6 19, 7 21, 8 19, 9 17, 10 14, 11 17, 12 15, 13 14, 14 14, 15 14, 16 10, repeat 15
-- Lane plan (DEC-375 b): 16 lanes over 172 files, weights from run 52471889616 (2026-12-29), docs/tracking/branches/cursor/stage3-x5/lane-weights.json at evidence 452ea8a89 (run 52471889616; 0 of 74 files unread); mean 1186 s, largest 1187 s (+0 %); alone: none; unweighed (median 40 s): none; repeat budget 1187 s; planned/test seconds: 1 1186/663, 2 1186/709, 3 1186/770, 4 1186/662, 5 1187/705, 6 1186/664, 7 1186/760, 8 1186/690, 9 1186/580, 10 1186/588, 11 1186/698, 12 1187/571, 13 1186/582, 14 1186/591, 15 1187/605, 16 1185/541
+- Database session samples during each start (INC-944): smoke 20, email 11, webkit 20, 1 14, 2 19, 3 17, 4 11, 5 20, 6 19, 7 21, 8 19, 9 17, 10 14, 11 17, 12 15, 13 14, 14 14, 15 14, 16 10, repeat 15
+- Lane plan (DEC-375 b): 16 lanes over 172 files, weights from run 52471889616 (2026-12-29), docs/tracking/branches/cursor/stage3-x5/lane-weights.json at evidence 452ea8a89 (run 52471889616; 0 of 74 files unread); mean 1186 s, largest 1187 s (+0 %); alone: none; unweighed (median 40 s): none; repeat budget 1187 s; planned/test seconds: 1 1186/663, 2 1186/709, 3 1186/770, 4 1186/557, 5 1187/705, 6 1186/664, 7 1186/760, 8 1186/690, 9 1186/580, 10 1186/588, 11 1186/698, 12 1187/571, 13 1186/582, 14 1186/591, 15 1187/605, 16 1185/541
 - Teardown:
   - smoke: [e2e:teardown] deleted 8 user(s) owned by process 52478424770-localproof
   - email: [e2e:teardown] deleted 3 user(s) owned by process 52478424770-local-email

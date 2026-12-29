@@ -2,10 +2,10 @@
 
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52478424770
 - Commit: `6c3e91a5e556ae8d4c9eb550a13aa5509f05d2aa`
-- Attempt: 1
+- Attempt: 2
 - Repeat: 25 of 25 tests repeated — specs directly changed 1/1, importers of a changed helper 0/0; budget 1187 s
-- Measured lane spread (DEC-375 b): mean 637 s, largest 757 s (lane 3, +19 %); within the 25 % limit
-- Written (UTC): 2026-12-29T08:40:38.660Z
+- Measured lane spread (DEC-375 b): mean 631 s, largest 757 s (lane 3, +20 %); within the 25 % limit
+- Written (UTC): 2026-12-29T09:12:33.160Z
 - Passed: 3518 · Skipped: 479 · Failed: 1
 - Gating failures: 1 · STAGING-SINK (INC-1175, still gating): 0
 - Flaky (passed on retry, DEC-030, non-gating): 1
@@ -256,7 +256,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | shard 1 | 2026-12-29T08:10:50.245Z | 10.9 min |
 | shard 2 | 2026-12-29T08:11:45.601Z | 11.6 min |
 | shard 3 | 2026-12-29T08:11:36.859Z | 12.6 min |
-| shard 4 | 2026-12-29T08:11:21.542Z | 10.8 min |
+| shard 4 | 2026-12-29T09:02:52.497Z | 9.1 min |
 | shard 5 | 2026-12-29T08:12:39.615Z | 11.5 min |
 | shard 6 | 2026-12-29T08:11:36.385Z | 10.8 min |
 | shard 7 | 2026-12-29T08:23:34.454Z | 12.4 min |
@@ -277,7 +277,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `failure-crawl-admin-people.spec.ts` | 30 | 11.3 min | shard 2 |
 | `failure-crawl-admin-catalog.spec.ts` | 20 | 10.8 min | shard 3 |
 | `shell.spec.ts` | 234 | 9.9 min | shard 1 |
-| `failure-crawl-member-listings.spec.ts` | 18 | 9.7 min | shard 4 |
+| `failure-crawl-member-listings.spec.ts` | 18 | 8.8 min | shard 4 |
 | `admin-attributes-library.spec.ts` | 42 | 7.7 min | shard 7 |
 | `dialogs.spec.ts` | 36 | 7.3 min | webkit, shard 8 |
 | `admin-roles.spec.ts` | 32 | 7.0 min | shard 5 |
@@ -304,7 +304,6 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `photo-pipeline.spec.ts` | 74 | 4.6 min | webkit, shard 10 |
 | `post-wizard-pricing.spec.ts` | 52 | 4.5 min | shard 7 |
 | `failure-crawl-admin-system-controls.spec.ts` | 10 | 4.3 min | shard 9 |
-| `failure-crawl-member-account.spec.ts` | 24 | 4.3 min | shard 4 |
 | `failure-crawl-admin-system-records.spec.ts` | 12 | 4.2 min | shard 14 |
 | `one-line-slots-admin.spec.ts` | 26 | 4.1 min | shard 6 |
 | `viewing-place.spec.ts` | 22 | 4.1 min | shard 2 |
@@ -313,7 +312,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `failure-crawl-admin-content.spec.ts` | 8 | 3.8 min | shard 10 |
 | `failure-crawl-member-public.spec.ts` | 20 | 3.8 min | shard 11 |
 | `sage-bands.spec.ts` | 76 | 3.7 min | shard 5 |
-| `legal-admin.spec.ts` | 48 | 3.7 min | shard 4 |
+| `failure-crawl-member-account.spec.ts` | 24 | 3.6 min | shard 4 |
 | `my-listings-ad.spec.ts` | 38 | 3.5 min | shard 1 |
 | `post-wizard-category.spec.ts` | 54 | 3.4 min | webkit, shard 15 |
 | `mfa-stepup.spec.ts` | 28 | 3.3 min | webkit, shard 9 |
@@ -325,6 +324,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `sage-ad-page.spec.ts` | 34 | 3.0 min | webkit, shard 8 |
 | `admin-guides.spec.ts` | 28 | 2.9 min | shard 12 |
 | `admin-attributes-safety.spec.ts` | 18 | 2.8 min | shard 15 |
+| `legal-admin.spec.ts` | 48 | 2.8 min | shard 4 |
 | `admin-audit.spec.ts` | 18 | 2.7 min | shard 3 |
 | `admin-countries.spec.ts` | 20 | 2.6 min | smoke, shard 10 |
 | `admin-shell.spec.ts` | 12 | 2.5 min | shard 5 |
@@ -336,7 +336,6 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `admin-categories-images.spec.ts` | 6 | 1.9 min | smoke, webkit, shard 9 |
 | `find-bar.spec.ts` | 14 | 1.8 min | shard 12 |
 | `phone-frame.spec.ts` | 30 | 1.5 min | shard 13 |
-| `my-listings-page.spec.ts` | 24 | 1.5 min | webkit, shard 4 |
 | `house-style.spec.ts` | 18 | 1.4 min | shard 7 |
 | `search.spec.ts` | 42 | 1.3 min | webkit, shard 3 |
 | `saved-searches.spec.ts` | 22 | 1.3 min | shard 6 |
@@ -345,6 +344,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `my-listings-promote.spec.ts` | 10 | 1.2 min | shard 13 |
 | `name-check-queue.spec.ts` | 8 | 1.2 min | smoke, shard 2 |
 | `admin-screening-reject.spec.ts` | 10 | 1.1 min | shard 5 |
+| `my-listings-page.spec.ts` | 24 | 1.0 min | webkit, shard 4 |
 | `legal-doors.spec.ts` | 34 | 1.0 min | smoke, shard 5 |
 | `locations-tree.spec.ts` | 8 | 1.0 min | shard 2 |
 | `my-listings-levels.spec.ts` | 28 | 1.0 min | shard 11 |
@@ -354,7 +354,6 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `settings.spec.ts` | 16 | 1.0 min | shard 7 |
 | `i18n-sign-in-language.spec.ts` | 12 | 0.8 min | shard 10 |
 | `sage-shell.spec.ts` | 80 | 0.8 min | shard 16 |
-| `my-listings-doors.spec.ts` | 36 | 0.8 min | shard 4 |
 | `layout.spec.ts` | 18 | 0.8 min | webkit, shard 8 |
 | `my-listings-screening.spec.ts` | 14 | 0.7 min | shard 15 |
 | `staff-gate.spec.ts` | 6 | 0.7 min | shard 6 |
@@ -370,6 +369,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `legal-pages.spec.ts` | 14 | 0.5 min | shard 11 |
 | `post-wizard-session.spec.ts` | 4 | 0.5 min | shard 8 |
 | `ad-page-doors.spec.ts` | 30 | 0.5 min | shard 13 |
+| `my-listings-doors.spec.ts` | 36 | 0.5 min | shard 4 |
 | `legal-accept.spec.ts` | 12 | 0.5 min | shard 9 |
 | `screening-readings.spec.ts` | 14 | 0.5 min | shard 6 |
 | `post-wizard-details.spec.ts` | 8 | 0.5 min | shard 1 |
@@ -379,11 +379,9 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `auth-caller-gates.spec.ts` | 8 | 0.4 min | shard 3 |
 | `page-head.spec.ts` | 4 | 0.4 min | shard 2 |
 | `i18n-coverage.spec.ts` | 14 | 0.4 min | shard 16 |
-| `security-headers.spec.ts` | 6 | 0.4 min | shard 4 |
 | `messages-seller-tools.spec.ts` | 26 | 0.4 min | shard 15 |
 | `admin-listings-detail.spec.ts` | 4 | 0.4 min | shard 14 |
 | `one-line-slots.spec.ts` | 10 | 0.4 min | shard 10 |
-| `admin-errors.spec.ts` | 4 | 0.4 min | shard 4 |
 | `screening-judge.spec.ts` | 24 | 0.4 min | shard 1 |
 | `submenu.spec.ts` | 14 | 0.4 min | smoke, shard 9 |
 | `shell-bands.spec.ts` | 16 | 0.3 min | smoke, shard 16 |
@@ -396,8 +394,10 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `auth-reset.spec.ts` | 7 | 0.3 min | shard 6 |
 | `staff-read-conversations.spec.ts` | 8 | 0.3 min | shard 5 |
 | `messages-safety.spec.ts` | 20 | 0.3 min | shard 10 |
+| `security-headers.spec.ts` | 6 | 0.3 min | shard 4 |
 | `legal-history.spec.ts` | 6 | 0.3 min | shard 1 |
 | `feed-route.spec.ts` | 22 | 0.3 min | shard 7 |
+| `admin-errors.spec.ts` | 4 | 0.3 min | shard 4 |
 | `feed-index.spec.ts` | 30 | 0.3 min | shard 12 |
 | `account-saved.spec.ts` | 4 | 0.3 min | shard 8 |
 | `notice-control.spec.ts` | 14 | 0.3 min | shard 14 |
@@ -413,7 +413,6 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `submenu-look.spec.ts` | 12 | 0.2 min | smoke, shard 16 |
 | `category-image-routes.spec.ts` | 12 | 0.2 min | shard 9 |
 | `overlays.spec.ts` | 8 | 0.2 min | shard 14 |
-| `admin-ai-calls.spec.ts` | 2 | 0.2 min | shard 4 |
 | `auth-signin-errors.spec.ts` | 6 | 0.2 min | shard 12 |
 | `door-refusals.spec.ts` | 14 | 0.2 min | shard 16 |
 | `smoke-auth-i18n.spec.ts` | 2 | 0.2 min | shard 11 |
@@ -423,15 +422,16 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `i18n-layers.spec.ts` | 6 | 0.1 min | shard 5 |
 | `overlay-shift.spec.ts` | 6 | 0.1 min | shard 7 |
 | `shops.spec.ts` | 6 | 0.1 min | shard 10 |
+| `admin-ai-calls.spec.ts` | 2 | 0.1 min | shard 4 |
 | `auth-callback.spec.ts` | 4 | 0.1 min | shard 2 |
 | `submenu-touch.spec.ts` | 8 | 0.1 min | smoke, shard 11 |
-| `admin-ai-providers.spec.ts` | 10 | 0.1 min | shard 4 |
 | `site-channels.spec.ts` | 4 | 0.1 min | shard 8 |
 | `dark-cards.spec.ts` | 4 | 0.1 min | shard 13 |
 | `screening-photos.spec.ts` | 8 | 0.1 min | shard 3 |
 | `locale-format.spec.ts` | 2 | 0.1 min | shard 5 |
 | `mail-sender.spec.ts` | 10 | 0.1 min | shard 9 |
 | `seller-profile.spec.ts` | 6 | 0.1 min | shard 1 |
+| `admin-ai-providers.spec.ts` | 10 | 0.1 min | shard 4 |
 | `error-reports.spec.ts` | 4 | 0.1 min | shard 12 |
 | `seller-name-hidden.spec.ts` | 2 | 0.1 min | shard 15 |
 | `ad-page-layout.spec.ts` | 2 | 0.1 min | shard 8 |
@@ -442,8 +442,8 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `fonts.spec.ts` | 2 | 0.0 min | shard 3 |
 | `auth-google.spec.ts` | 2 | 0.0 min | shard 14 |
 | `rail-first-paint.spec.ts` | 4 | 0.0 min | shard 10 |
-| `telegram-deny.spec.ts` | 4 | 0.0 min | shard 4 |
 | `geo.spec.ts` | 10 | 0.0 min | shard 7 |
+| `telegram-deny.spec.ts` | 4 | 0.0 min | shard 4 |
 | `telegram-link.spec.ts` | 4 | 0.0 min | shard 13 |
 | `public-readers.spec.ts` | 8 | 0.0 min | shard 1 |
 | `ad-page-routes.spec.ts` | 4 | 0.0 min | shard 6 |
@@ -452,7 +452,7 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 
 | Test | Project | Duration |
 | --- | --- | --- |
-| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 302.9 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-41 /my-listings/$listingId as member: loads clean and says every failed read | mobile-360 | 293.5 s |
 | `failure-crawl-admin-legal.spec.ts` › FCR-74 /admin/legal as staff: loads clean and says every failed read | mobile-360 | 131.6 s |
 | `failure-crawl-admin-catalog.spec.ts` › FCR-56 /admin/places as staff: loads clean and says every failed read | mobile-360 | 121.1 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-66 /admin/screening as staff: loads clean and says every failed read | mobile-360 | 114.6 s |
@@ -464,9 +464,9 @@ Results read: smoke, email, webkit, shard 1, shard 2, shard 3, shard 4, shard 5,
 | `failure-crawl-admin-catalog.spec.ts` › FCR-112 /admin/search as staff: loads clean and says every failed read | mobile-360 | 76.6 s |
 | `failure-crawl-admin-people.spec.ts` › FCR-65 /admin/audit as staff: loads clean and says every failed read | mobile-360 | 76.4 s |
 | `failure-crawl-admin-system-site.spec.ts` › FCR-77 /admin/translations as staff: loads clean and says every failed read | mobile-360 | 74.0 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 71.9 s |
-| `failure-crawl-member-listings.spec.ts` › FCR-44 /post/$listingId as member: loads clean and says every failed read | mobile-360 | 70.6 s |
 | `failure-crawl-admin-legal.spec.ts` › FCR-75 /admin/legal/$versionId as staff: loads clean and says every failed read | mobile-360 | 65.5 s |
+| `failure-crawl-member-listings.spec.ts` › FCR-42 /my-listings/$listingId/edit as member: loads clean and says every failed read | mobile-360 | 64.9 s |
+| `failure-crawl-admin-content.spec.ts` › FCR-71 /admin/listings as staff: loads clean and says every failed read | mobile-360 | 64.5 s |
 
 ## Post-test errors: smoke
 
@@ -533,7 +533,7 @@ shard 3: every test's verdict stands — these lines were printed OUTSIDE any te
 shard 4: every test's verdict stands — these lines were printed OUTSIDE any test (fixture teardown / process exit) and are non-gating.
 
 ```text
-[e2e:teardown] accounts signed in this run: 14 (pool 4, fresh 10)
+[e2e:teardown] accounts signed in this run: 13 (pool 3, fresh 10)
 [e2e:teardown] transport retries this run: 0 (by method: none; by code: none; ran out: 0)
 [e2e:teardown] deleted 15 user(s) owned by process 52478424770-local-4
 ```
@@ -677,6 +677,16 @@ No `[ssr-error]` lines in the `shard 4` log (or no log was uploaded).
 ## Client errors: shard 4
 
 ```text
+[client-error] console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)
+[client-error] HTTP 503 POST https://127.0.0.1:31321/rest/v1/rpc/saved_state ({"code":"PGRST000","details":"could not translate host name \"supabase_db_ethio-ci-local\" to address: Name does not resolve\n","hint":null,"message":"Database connection error."})
+[client-error] console.error: [save-error] saved_state Database connection error.
+[client-error] console.error: [feed] first page failed Error: malformed feed page at readPage (http://127.0.0.1:4173/assets/feed-D3S49g6E.js:317:27)
+[client-error] request failed: POST /rest/v1/rpc/my_unseen (net::ERR_ABORTED)
+[client-error] request failed: GET /api/feed (net::ERR_INTERNET_DISCONNECTED)
+[client-error] request failed: POST /rest/v1/rpc/saved_state (net::ERR_INTERNET_DISCONNECTED)
+[client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
+[client-error] console.error: [feed] first page failed ReaderError: network at Module.readFailed (http://127.0.0.1:4173/assets/reader-failure-DCWP5rjM.js:236:9) at routeFailure (http://127.0.0.1:4173/assets/shared-shell-D6_9lgcK.js:1915:49) at async readPage (http://127.0.0.1:4173/assets/feed-D3S49g6E.js:315:54)
+[client-error] console.error: Failed to load resource: the server responded with a status of 503 (Service Unavailable)
 [client-error] HTTP 503 GET http://127.0.0.1:4173/api/feed ({"error":"upstream unavailable"})
 [client-error] console.error: [feed] first page failed ReaderError: upstream unavailable at Module.readFailed (http://127.0.0.1:4173/assets/reader-failure-DCWP5rjM.js:236:9) at routeFailure (http://127.0.0.1:4173/assets/shared-shell-D6_9lgcK.js:1921:14) at async readPage (http://127.0.0.1:4173/assets/feed-D3S49g6E.js:315:54)
 [client-error] console.error: Failed to load resource: net::ERR_INTERNET_DISCONNECTED
@@ -685,16 +695,6 @@ No `[ssr-error]` lines in the `shard 4` log (or no log was uploaded).
 [client-error] HTTP 503 POST https://127.0.0.1:31321/rest/v1/rpc/saved_state ({"code":"PGRST000","details":"could not translate host name \"supabase_db_ethio-ci-local\" to address: Name does not resolve\n","hint":null,"message":"Database connection error."})
 [client-error] console.error: [save-error] saved_state Database connection error.
 [client-error] console.error: [feed] first page failed Error: malformed feed page at readPage (http://127.0.0.1:4173/assets/feed-D3S49g6E.js:317:27)
-[client-error] request failed: GET /assets/dist-BmN1Sy3s.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/overlays-impl-C1tJ91m2.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dialog-look-DiQ-tTOe.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/install-offer-DrNHj-7k.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dialog-parts-look-D9gzS97o.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/check-BBunavD4.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/sw-register-BXuivdrH.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/app-version-kgL132hC.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/visible-area-BkviFi5P.js (net::ERR_ABORTED)
-[client-error] request failed: GET /assets/dist-B2rPuE65.js (net::ERR_ABORTED)
 [client-error] request failed: GET /api/feed (net::ERR_INTERNET_DISCONNECTED)
 [client-error] request failed: POST /rest/v1/rpc/saved_state (net::ERR_INTERNET_DISCONNECTED)
 ```
