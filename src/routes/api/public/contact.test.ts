@@ -188,9 +188,9 @@ describe("CTI — the contact intake", () => {
     expect(mail["to"]).toBe(EMAIL);
     expect(all).not.toContain(SUBJECT);
     expect(all).not.toContain(TEXT);
-    const token = /\/contact\/confirm\?token=([A-Za-z0-9_-]+)/.exec(String(mail["text"]))?.[1];
+    const token = /\/help\/confirm\?token=([A-Za-z0-9_-]+)/.exec(String(mail["text"]))?.[1];
     expect(token).toBeDefined();
-    expect(String(mail["text"])).toContain(`${SITE}/contact/confirm?token=`);
+    expect(String(mail["text"])).toContain(`${SITE}/help/confirm?token=`);
     expect(String(mail["text"])).not.toContain("/api/");
     expect(opened()[0]?.args).toMatchObject({
       p_person: null,
@@ -231,11 +231,11 @@ describe("CTI — the contact intake", () => {
   it("CCN-1 opening the link confirms nothing: GET answers 303 to the page with the token, and to the page alone when there is none", async () => {
     const opened = await confirmAt("GET", "?token=good-token");
     expect(opened.status).toBe(303);
-    expect(opened.headers.get("Location")).toBe("/contact/confirm?token=good-token");
+    expect(opened.headers.get("Location")).toBe("/help/confirm?token=good-token");
     for (const query of ["", "?token=a&b=1"]) {
       const answer = await confirmAt("GET", query);
       expect(answer.status).toBe(303);
-      expect(answer.headers.get("Location")).toBe("/contact/confirm");
+      expect(answer.headers.get("Location")).toBe("/help/confirm");
     }
     expect(state.rpc).toEqual([]);
     expect(state.dials).toEqual([]);

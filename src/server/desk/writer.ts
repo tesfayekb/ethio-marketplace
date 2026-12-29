@@ -2,7 +2,7 @@ import { z } from "zod";
 
 import { uuid } from "@/lib/schemas/primitives";
 import { aiCall, taskStamp } from "@/server/ai/gateway";
-import { withoutLinks } from "@/server/desk/assistant";
+import { caseAsked, withoutLinks } from "@/server/desk/assistant";
 import { writerSources, type WriterSource } from "@/server/desk/writer-sources";
 import type { Admin, MayClaim } from "@/server/jobs/job-core";
 
@@ -24,6 +24,8 @@ export type WriterCounts = { written: number; handed: number; failed: number };
 const Draft = z.object({
   id: uuid,
   claim: uuid,
+  // the case of a request's draft; null for a practice question
+  request: uuid.nullable(),
   subject: z.string().nullable(),
   letter: z.string(),
   language: z.string().nullable(),
@@ -69,9 +71,10 @@ function kindsAndKeys(named: WriterSource[]): { kind: string; key: string }[] {
 
 async function write(admin: Admin, row: Draft, run: { cutSaid: boolean }): Promise<End> {
   if (row.language === null) return { outcome: "handed", why: "language" };
+  const answerRead = row.request === null ? null : (await caseAsked(admin, row.request)).answerRead;
   const sources = await writerSources(
     admin,
-    { person: row.person, language: row.language, country: row.country },
+    { person: row.person, language: row.language, country: row.country, answerRead },
     run,
   );
   const subject = withoutLinks(row.subject ?? "", 120);
@@ -94,7 +97,8 @@ async function write(admin: Admin, row: Draft, run: { cutSaid: boolean }): Promi
   );
   if (!checked.ok) return unanswered(checked.reason);
   if (checked.value.harm !== "no") return { outcome: "handed", why: "harm" };
-  if (checked.value.supported !== "yes") return { outcome: "handed", why: "unsupported" };
+  if (checked.value.supported !== "yes" || checked.value.responds !== "yes")
+    return { outcome: "handed", why: "unsupported" };
   return { outcome: "ready", text: answer, sources: kindsAndKeys(named) };
 }
 

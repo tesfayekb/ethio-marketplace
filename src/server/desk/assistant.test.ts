@@ -72,6 +72,7 @@ function adminOf(
   approved: Array<{ key: string; question: string }>,
   places: Place[] = everywhere(approved),
   market: string | null = "XZ",
+  answerRead: string | null = null,
 ) {
   const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
   const reads: Array<[string, string, unknown]> = [];
@@ -93,7 +94,10 @@ function adminOf(
         table === "desk_answer_places"
           ? { data: places.filter((place) => !withTopic || place.topic !== null), error: null }
           : { data: approved, error: null },
-      maybeSingle: async () => ({ data: { home_country_code: market }, error: null }),
+      maybeSingle: async () => ({
+        data: { home_country_code: market, question: answerRead },
+        error: null,
+      }),
     };
     return chain;
   };
@@ -334,6 +338,28 @@ describe("DSA — the desk assistant", () => {
       expect(handed(at)).toContain("[link]");
       expect(handed(at)).not.toMatch(/scratch-shop|evil\.example|ethio\.com/);
     }
+  });
+
+  it("DSA-11 a case written from an answer is never answered with that answer: its key does not travel and is refused; with no other answer the case is left for a person", async () => {
+    const approved = [...APPROVED, { key: "e2e_other", question: "How do I post?" }];
+    const written = (rows: typeof approved) =>
+      adminOf([caseRow()], rows, everywhere(rows), "XZ", "e2e_renew");
+    state.answers = [sorted(), named("e2e_other")];
+    expect(await deskAssistWork(written(approved).admin)).toMatchObject({ answered: 1 });
+    expect(handed(1)).toContain("e2e_other");
+    expect(handed(1)).not.toContain("e2e_renew");
+
+    state.requests = [];
+    state.answers = [sorted(), named("e2e_renew")];
+    const refused = written(approved);
+    expect(await deskAssistWork(refused.admin)).toEqual({ sorted: 0, answered: 0, failed: 1 });
+    expect(refused.of("desk_assist_record")).toEqual([]);
+
+    state.requests = [];
+    state.answers = [sorted()];
+    const alone = written(APPROVED);
+    expect(await deskAssistWork(alone.admin)).toEqual({ sorted: 1, answered: 0, failed: 0 });
+    expect(state.requests).toHaveLength(1);
   });
 
   it("DSA-10 both calls name the case's market, so the market's own switch speaks", async () => {

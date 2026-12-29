@@ -1210,7 +1210,7 @@ export const AI_TASKS = [
    */
   defineTask({
     id: "desk_write",
-    version: 1,
+    version: 2,
     feature: "desk_assistant",
     judgesPerson: false,
     provider: "gemini-text",
@@ -1238,7 +1238,7 @@ export const AI_TASKS = [
   }),
   defineTask({
     id: "desk_write_check",
-    version: 1,
+    version: 2,
     feature: "desk_assistant",
     judgesPerson: false,
     provider: "gemini-text",

@@ -178,8 +178,9 @@ async function answerSources(
   admin: Admin,
   language: string,
   country: string | null,
+  answerRead: string | null,
 ): Promise<WriterSource[]> {
-  const keys = await placed(admin, country);
+  const keys = await placed(admin, country, answerRead);
   if (keys.size === 0) return [];
   const own = language === FALLBACK_LANGUAGE ? [] : await answersIn(admin, language);
   const said = new Set(own.map((row) => row.key));
@@ -336,7 +337,13 @@ export function withinCeilings(all: WriterSource[], run: { cutSaid: boolean }): 
 
 export async function writerSources(
   admin: Admin,
-  ask: { person: string | null; language: string; country: string | null },
+  ask: {
+    person: string | null;
+    language: string;
+    country: string | null;
+    /** The Help answer a request was written from; null for a practice question. */
+    answerRead: string | null;
+  },
   run: { cutSaid: boolean } = { cutSaid: false },
 ): Promise<WriterSource[]> {
   const shipped = await shippedCatalogues();
@@ -345,7 +352,7 @@ export async function writerSources(
     [
       ...(ask.person === null ? [] : await factSources(admin, ask.person, base)),
       ...(await noteSources(admin, ask.country)),
-      ...(await answerSources(admin, ask.language, ask.country)),
+      ...(await answerSources(admin, ask.language, ask.country, ask.answerRead)),
       ...guideSources(base, ownValue(shipped, ask.language) ?? base),
       ...(await legalSources(admin, ask.language, ask.country)),
     ],

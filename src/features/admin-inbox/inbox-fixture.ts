@@ -364,6 +364,7 @@ export const caseDraft = (over: Row = {}): Row => ({
     { kind: "fact", key: "ad:1" },
   ],
   mark: null,
+  auto_sent: null,
   ...over,
 });
 
@@ -383,6 +384,7 @@ export const draftRow = (over: Row = {}): Row => ({
   mark: null,
   note: null,
   at: AT,
+  auto_sent: null,
   ...over,
 });
 

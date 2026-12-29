@@ -19,6 +19,8 @@ import { lastDeclarations, sqlCodeOf } from "./migration-reader";
  * CF-DWR-2: no function a member or a visitor may execute reads the drafts, notes or proposals.
  * CF-DWR-3: the bar's three numbers stand in `desk_writer_bar`, and no other function holds them.
  * CF-DWR-4: the sources of the writer's calls are built by `writerSources` alone.
+ * CF-DWR-5 (cursor-stage3-x5): the check's answer has its three keys and the writer hands over on
+ * each `no`.
  */
 
 /** The pages no list may allow, whatever else changes. */
@@ -154,6 +156,44 @@ export function sourceFindings(files: ReadonlyMap<string, string>): string[] {
         found.push(`${file}: desk_write's sources are not writerSources'`);
     }
   }
+  return found;
+}
+
+/** Each key of the check's answer, with the one word that lets an answer through. */
+export const CHECK_PASSES: Readonly<Record<string, string>> = {
+  supported: "yes",
+  responds: "yes",
+  harm: "no",
+};
+
+/** The terms of a condition joined by `||` alone: any one of them is enough to hand over. */
+function alternatives(condition: ts.Expression): string[] {
+  return ts.isBinaryExpression(condition) &&
+    condition.operatorToken.kind === ts.SyntaxKind.BarBarToken
+    ? [...alternatives(condition.left), ...alternatives(condition.right)]
+    : [condition.getText()];
+}
+
+/**
+ * A check's shape without its three keys, and each key whose other word the writer does not hand
+ * over on by itself. `writer` is the writer's file.
+ */
+export function checkFindings(keys: readonly string[], writer: string): string[] {
+  const wanted = Object.keys(CHECK_PASSES);
+  const found = wanted.filter((key) => !keys.includes(key)).map((key) => `${key}: not answered`);
+  found.push(...keys.filter((key) => !wanted.includes(key)).map((key) => `${key}: not judged`));
+  const handed = new Set<string>();
+  visitTs(
+    WRITER_FILE,
+    (node) => {
+      if (ts.isIfStatement(node) && node.thenStatement.getText().includes('outcome: "handed"'))
+        for (const term of alternatives(node.expression)) handed.add(term);
+    },
+    writer,
+  );
+  for (const [key, passes] of Object.entries(CHECK_PASSES))
+    if (!handed.has(`checked.value.${key} !== "${passes}"`))
+      found.push(`${key}: the writer does not hand over`);
   return found;
 }
 

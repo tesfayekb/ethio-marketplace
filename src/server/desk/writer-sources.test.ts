@@ -51,7 +51,7 @@ const version = (of: string, body: string, over: FakeRow = {}): FakeRow => ({
   ...over,
 });
 
-const ask = { person: null, language: "en", country: MARKET };
+const ask = { person: null, language: "en", country: MARKET, answerRead: null };
 
 function desk(tables: Record<string, FakeRow[]>, ads: unknown[] = []) {
   return fakeDesk(tables, { desk_writer_facts: () => ({ ads }) });
@@ -180,6 +180,26 @@ describe("DWR — the desk writer's sources", () => {
     // the Guide of a language with no catalogue is the base text
     const base = await writerSources(desk({}).admin, ask);
     expect(of(sources, "guide")).toEqual(of(base, "guide"));
+  });
+
+  it("DWR-18 the answer the person has read is left out in the letter's language and in the base one, and every other source stays", async () => {
+    const tables = {
+      desk_notes: [note("n", "A note.")],
+      desk_answers: [
+        answer("read", "en", "Base."),
+        answer("read", LANGUAGE, "Own."),
+        answer("base_read", "en", "Only base."),
+        answer("kept", "en", "Kept."),
+      ],
+      desk_answer_places: [place("read"), place("base_read"), place("kept")],
+    };
+    const keys = async (answerRead: string | null) =>
+      (await writerSources(desk(tables).admin, { ...ask, language: LANGUAGE, answerRead }))
+        .filter((source) => source.kind === "note" || source.kind === "answer")
+        .map((source) => source.key);
+    expect(await keys(null)).toEqual(["n", "base_read", "kept", "read"]);
+    expect(await keys("read")).toEqual(["n", "base_read", "kept"]);
+    expect(await keys("base_read")).toEqual(["n", "kept", "read"]);
   });
 
   it("DWR-5 every link is its mark, an ad title's phone number too, and a document's token is filled from its version's own snapshot", async () => {

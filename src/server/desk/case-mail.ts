@@ -20,7 +20,7 @@ import { fromLine, mailConfigured, sendMail } from "@/server/mail/resend";
  */
 export const CONFIRM_ROUTE = "/api/public/contact/confirm";
 /** The page the mail's link opens (contract 12): it confirms by POST to CONFIRM_ROUTE. */
-export const CONFIRM_PAGE = "/contact/confirm";
+export const CONFIRM_PAGE = "/help/confirm";
 export const REPLY_BATCH = 10;
 const CHANNEL = "email";
 
