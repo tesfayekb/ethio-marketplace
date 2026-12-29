@@ -36,6 +36,9 @@ const letters = () =>
     .replace(/\d/g, (digit) => "ghijkmnopr"[Number(digit)] ?? "")
     .slice(0, 12);
 
+/** The first line of a file of everyday words. */
+const HEADER = "category_slug,language,word,fit,market,note";
+
 const reads = ["admin_search_rules", "admin_search_languages"] as const;
 
 test.describe("the search's rules (cursor-s5-c)", () => {
@@ -227,9 +230,12 @@ test.describe("the search's rules (cursor-s5-c)", () => {
  */
 test.describe("ADMIN SEARCH", () => {
   const roles: string[] = [];
+  const branches: string[][] = [];
   let words: string[] = [];
 
   test.afterEach(async () => {
+    // a branch takes its categories' words with it
+    for (const branch of branches.splice(0)) await destroyCategoryBranch(branch);
     if (words.length > 0) {
       const gone = await adminClient().from("search_aliases").delete().in("term", words);
       expect(gone.error, "ASP: the names' cleanup").toBeNull();
@@ -506,7 +512,107 @@ test.describe("ADMIN SEARCH", () => {
     ).toEqual([["admin_search_prepare", { p_language: "qz" }]]);
   });
 
-  test("ASP-3 staff who may only look see the four tables and no verb; a failed read is its own block's, the languages stand, and Retry reads; staff without the permission are not shown the page uf:A48.1 uf:A48.16", async ({
+  test("ASP-4 a file of everyday words: another file is refused in words, a refused line is named and nothing of its file is saved, a good file says what it does and is saved after the second sign-in; the box finds the word with its category, and Remove asks first and takes it away uf:A48.18 uf:A48.19 uf:A48.20 uf:A48.21 uf:A48.22", async ({
+    page,
+  }) => {
+    const { parent, leaf } = await seedCategoryBranch();
+    branches.push([parent.slug, leaf.slug]);
+    const word = `asp${letters()}`;
+    const held = async () => {
+      const { data, error } = await adminClient()
+        .from("category_words")
+        .select("id, word, lang, fit, market")
+        .eq("category_id", leaf.id);
+      if (error) throw new Error(`[e2e:asp] the category's words: ${error.message}`);
+      return data;
+    };
+    const { secret } = await signInJobSuperAdmin(page);
+    const spentStep = totpStep();
+    await openConsole(page);
+    const choose = async (rows: readonly string[], header = HEADER) => {
+      const opened = page.waitForEvent("filechooser");
+      await page.getByTestId("search-words-upload").click();
+      await (
+        await opened
+      ).setFiles({
+        name: "words.csv",
+        mimeType: "text/csv",
+        buffer: Buffer.from([header, ...rows].join("\n")),
+      });
+    };
+    const good = `${leaf.slug},en,${word},main,,`;
+    const dialog = page.getByTestId("search-words-dialog");
+    const said = dialog.getByTestId("search-words-dialog-error");
+
+    await choose(["1,2"], "a,b");
+    await expect(page.getByTestId("search-words-problem")).toHaveText(
+      en["admin.search.words.error.badFile"],
+    );
+
+    await staleStepUpOnClient(page);
+    await choose([good, `${leaf.slug},zz,${word},main,,`]);
+    await expect(page.getByTestId("step-up-modal")).toBeVisible({ timeout: 20000 });
+    await afterTotpStep(spentStep);
+    await stepUpIfPrompted(page, secret, { typed: true });
+    await expect(dialog.getByTestId("search-words-refused")).toContainText(
+      en["admin.search.words.row.unknownLanguage"],
+      { timeout: 20000 },
+    );
+    await dialog.getByTestId("search-words-dialog-submit").click();
+    await expect(said).toHaveText(en["admin.search.words.error.refused"]);
+    await dialog.getByTestId("search-words-dialog-cancel").click();
+    await expect(dialog).toHaveCount(0);
+    expect(await held(), "ASP-4: a refused file was saved").toEqual([]);
+
+    await choose([good]);
+    await awaitGuardedOutcome(page, secret, dialog);
+    await expect(dialog).toContainText(
+      en["admin.search.words.judged.body"]
+        .replace("{add}", "1")
+        .replace("{change}", "0")
+        .replace("{same}", "0"),
+    );
+    expect(await held(), "ASP-4: saved before Save was pressed").toEqual([]);
+    await dialog.getByTestId("search-words-dialog-submit").click();
+    await awaitGuardedOutcome(page, secret, {
+      poll: async () => (await held()).length === 1,
+      describe: "the everyday word written",
+    });
+    await expect(dialog).toHaveCount(0);
+    await expect(page.getByTestId("search-notice")).toHaveText(en["admin.search.words.saved"]);
+    const [row] = await held();
+    expect(row).toMatchObject({ word, lang: "en", fit: "main", market: null });
+
+    const list = drawn(page, "words");
+    const mine = list.getByTestId(`search-word-${row?.id}${isCardTwin(page, 1024) ? "-card" : ""}`);
+    await page.getByTestId("search-words-find").fill(word);
+    await expect(mine).toContainText(word);
+    await expect(mine).toContainText(en["admin.search.words.market.every"]);
+    await page.getByTestId("search-words-find").fill(`${word}zz`);
+    await expect(page.getByTestId("search-words-empty").filter({ visible: true })).toHaveText(
+      en["admin.search.noneFound"],
+    );
+    await page.getByTestId("search-words-find").fill(word);
+
+    const remove = page.getByTestId("search-word-remove");
+    const removing = list.getByTestId(`search-word-actions-${row?.id}-delete`);
+    await removing.click();
+    await expect(remove).toContainText(word);
+    await remove.getByTestId("search-word-remove-cancel").click();
+    await expect(remove).toHaveCount(0);
+    expect(await held(), "ASP-4: Cancel removed the word").toHaveLength(1);
+    await removing.click();
+    await remove.getByTestId("search-word-remove-submit").click();
+    await awaitGuardedOutcome(page, secret, {
+      poll: async () => (await held()).length === 0,
+      describe: "the everyday word removed",
+    });
+    await expect(remove).toHaveCount(0);
+    await expect(page.getByTestId("search-notice")).toHaveText(en["admin.search.words.removed"]);
+    await expect(removing).toHaveCount(0);
+  });
+
+  test("ASP-3 staff who may only look see the five tables and no verb; a failed read is its own block's, the languages stand, and Retry reads; staff without the permission are not shown the page uf:A48.1 uf:A48.16", async ({
     page,
   }) => {
     const viewer = await leaseUser();
@@ -526,9 +632,10 @@ test.describe("ADMIN SEARCH", () => {
     await expect(page.getByTestId("search-languages-ads")).toBeVisible();
     read.on = false;
     await page.getByTestId("search-error-retry").click();
-    for (const block of ["languages", "names", "letters", "numbers"])
+    for (const block of ["languages", "words", "names", "letters", "numbers"])
       await expect(drawn(page, block), block).toBeVisible({ timeout: 20000 });
     await expect(page.locator('[data-testid^="search-"][data-testid*="-actions-"]')).toHaveCount(0);
+    await expect(page.getByTestId("search-words-upload")).toHaveCount(0);
     await expect(page.getByTestId("search-names-add")).toHaveCount(0);
     await expect(page.getByTestId("search-letters-add")).toHaveCount(0);
 

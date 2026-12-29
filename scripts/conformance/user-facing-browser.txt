@@ -19,6 +19,6 @@ A25.13..A25.21 | the exchange rates of Admin › Monetisation (Stage 5) | DEC-94
 shown A25.13 | the table's rows: a code, its rates and their days | DEC-948
 shown A25.14 | the sentence of a table with no currency | DEC-948
 shown A25.16 | two notes: no rate from the service, and rates of an earlier day | DEC-948
-A48.1..A48.17 | the staff's Search page: its four blocks, their dialogs and their refusals (Stage 5) | DEC-948
+A48.1..A48.22 | the staff's Search page: its five blocks, their dialogs and their refusals (Stage 5) | DEC-948
 shown A48.2 | the languages' rows and how many ads a search finds | DEC-948
 shown A48.13 | the numbers' rows: words, value and bounds | DEC-948
