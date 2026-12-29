@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52534673942,
+      "seconds": {
+        "Gitleaks secrets scan": 11,
+        "Lovable branch guard ran (INC-1460)": 8,
+        "Migration linter (with self-test)": 95,
+        "Changed test files, each alone": 50,
+        "Scope (docs-only push, DEC-365)": 11,
+        "Dependency vulnerability audit (enforcing on high/critical)": 9,
+        "Component tests": 907,
+        "Hardcoded string scan (enforcing)": 9,
+        "Import gate guard (with self-test)": 13,
+        "Listing-write seam guard (with self-test)": 13,
+        "E2E preflight (migration parity, staging)": 13,
+        "Build, typecheck, lint": 160,
+        "i18n used-on map is fresh (U4i ②)": 25,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 14,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 8,
+        "Semgrep (enforcing on ERROR)": 309,
+        "E2E (Playwright, ethio-staging)": 13,
+        "Promote to main (fast-forward on green)": 11
+      }
+    },
+    {
       "run": 52500637524,
       "seconds": {
         "Component tests": 1051,
@@ -90,29 +113,6 @@
         "Component tests": 620,
         "E2E (Playwright, ethio-staging)": 11,
         "Promote to main (fast-forward on green)": 16
-      }
-    },
-    {
-      "run": 52328851645,
-      "seconds": {
-        "Scope (docs-only push, DEC-365)": 22,
-        "Component tests": 796,
-        "Listing-write seam guard (with self-test)": 7,
-        "Build, typecheck, lint": 146,
-        "Gitleaks secrets scan": 11,
-        "Migration linter (with self-test)": 80,
-        "Lovable branch guard ran (INC-1460)": 9,
-        "Hardcoded string scan (enforcing)": 7,
-        "Changed test files, each alone": 42,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 14,
-        "E2E preflight (migration parity, staging)": 11,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 16,
-        "Semgrep (enforcing on ERROR)": 278,
-        "Dependency vulnerability audit (enforcing on high/critical)": 16,
-        "i18n used-on map is fresh (U4i ②)": 23,
-        "Import gate guard (with self-test)": 12,
-        "E2E (Playwright, ethio-staging)": 19,
-        "Promote to main (fast-forward on green)": 14
       }
     }
   ]
