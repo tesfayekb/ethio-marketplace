@@ -153,6 +153,7 @@ None (`git diff --stat 8b26a2b10 -- supabase`: empty).
 7. "The answer shapes do not change" (contract 3), so a model's answer over 900 characters is still `unusable` even beside a whole Help answer. The provider is not told that bound.
 8. All six new tests are in `writer.test.ts`, because each is about what is recorded; the sources' own shape is asserted in DWR-1 and DWR-4.
 9. STEP 5 names `gh pr ready`. No draft was open, so the pull request was created ready after the one push.
+10. This report is pushed while run 52546907082 is red. Rule 00 step 10 and rule 60 commit the report when every check is green, and THE RED LAW (3) makes a red in a test of the base a STOP. The brief's TOLERANCES says "any other red is named under Limits". I followed the brief, the narrower text: the tests are not edited, skipped or given a longer wait, and this push is the one THE RED LAW (2) leaves after a red run. The operator had re-run the failed jobs in GitHub and asked for the report to be finished after them.
 
 Stops and rulings: none.
 
@@ -171,25 +172,152 @@ The branch point's run, from `origin/ci-evidence:docs/tracking/ci-status.md`; co
 
 No red of an earlier turn was fixed here.
 
-This pull request's run: not yet run at this commit.
+This pull request's run, on `1959aa35d` (the first report commit, whose code tree is that of `c3a7f09`): https://github.com/tesfayekb/ethio-marketplace/actions/runs/52546907082. `e2e-last-failure.md` names `cf5dcb8acedaf15b608a41f73bff463826ec8b88`, the merge of `1959aa35d` into `8b26a2b10`.
+
+**Attempt 1: FAILURE**, completed 2026-12-29T15:21:43Z. `Passed: 3429 · Skipped: 478 · Failed: 1`. The gating failure, `shell.spec.ts › HM-3 the strip mirrors the menu's level; its back item returns it one level up`, `mobile-360`, shard 1:
+
+```text
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 300
+Received:   0
+--- further error 1 ---
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 300
+Received:   0
+
+  4291 |     const { back: backBox, strip: stripBox } = await layoutBoxes({ back, strip });
+  4292 |     expect(backBox.y - stripBox.y).toBeLessThanOrEqual(1);
+> 4293 |     if (dir === "rtl") expect(stripBox.x).toBeGreaterThan(300);
+       |                                           ^
+  4294 |     else expect(stripBox.x).toBeLessThanOrEqual(1);
+  4295 |     // The menu shows the same level.
+  4296 |     let menu = await openRailScope(page);
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/shell.spec.ts:4293:43
+```
+
+Its one flaky pass: HM-2, `mobile-360`, shard 1, `e2e/shell.spec.ts:4263`, expected > 300, received 256.
+
+**Re-run:** none by me. Rule 40 lets me re-run only (b) or (d), so I put the red to the operator in the chat; the operator re-ran the failed jobs in GitHub.
+
+**Attempt 2: FAILURE**, completed 2026-12-29T15:44:52Z. `Passed: 3429 · Skipped: 478 · Failed: 1`. The gating failure, `shell.spec.ts › HM-2 from a sub-category page, ‹ Main Menu then Home lands on / with the menu closed and the strip at the main level`, `mobile-360`, shard 1:
+
+```text
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 300
+Received:   256
+--- further error 1 ---
+Error: expect(received).toBeGreaterThan(expected)
+
+Expected: > 300
+Received:   256
+
+  4261 |     await expect(home).toBeVisible();
+  4262 |     const { menu: menuBox } = await layoutBoxes({ home, menu });
+> 4263 |     if (dir === "rtl") expect(menuBox.x + menuBox.width).toBeGreaterThan(300);
+       |                                                          ^
+  4264 |     else expect(menuBox.x).toBeLessThanOrEqual(1);
+  4265 |     await home.click();
+  4266 |     await expect(page).toHaveURL(/\/$/);
+    at /home/runner/work/ethio-marketplace/ethio-marketplace/e2e/shell.spec.ts:4263:58
+```
+
+Its one flaky pass: HM-3, `mobile-360`, shard 1, `e2e/shell.spec.ts:4293`, expected > 300, received 0.
+
+**Class and cause.** Neither red is (a), (b), (c) or (d). I read both bodies and searched both failed logs before deciding. Each test sets the page's direction itself (`e2e/shell.spec.ts:4252`, `:4280`) while the language provider's effect owns it (`src/i18n/provider.tsx:800`); the values received are those of a left-to-right page. This matches the open incident INC-1118. Both tests flaked with the same error, in the same shard, on run 52525579741 (`lovable/next`), the run that proved the branch point before this lane began. No commit here fixes it: neither file is in scope.
+
+**Why it is outside this task.** `rg "desk/writer|desk-tasks|writer-sources|ai/tasks|desk_write|desk-writer|case-minute"` over both failed logs (4940 and 4937 lines) finds only the `LANE_WEIGHTS` lines. The two `e2e-last-failure.md` files name none of those but `desk-writer.spec.ts`, whose 8 tests ran in shard 8 and are neither failed nor flaky. `git diff --stat 8b26a2b10 -- e2e src/i18n src/components src/features src/routes` is empty. The changed words are in the server build alone (`rg -l "Help question: " dist`). Shard 1 has no `[ssr-error]` and no `[client-error]` line. The census of both attempts reads "77 line(s), 31 message(s): 4 off the allowlist, 27 allowlisted."; the four are `screening-start … refused transport` lines in shards 9, 13 and 14, the kind earlier turns met (INC-1654, `cursor-stage3-x1.report.md` §11).
+
+By the brief's TOLERANCES ("any other red is named under Limits") the red stands in section 12. This report's push changes records only; with no proven tree its run includes the lanes, and its verdict is on the pull request.
+
+`origin/ci-evidence:docs/tracking/branches/cursor/stage3-x6/ci-status.md`, attempt 2; its commit equals the pushed `1959aa35d`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+- Commit: `1959aa35df8ca2eadfe27244c57584f5c7aff393` (short `1959aa3`)
+- Conclusion: **FAILURE**
+- Completed (UTC): 2026-12-29T15:44:52Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52546907082
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-670cc21ccbdf… (0 read)
+```
+
+`gh pr checks 289`, attempt 2 (44 pass, 2 fail, 2 skipping; attempt 1 had the same verdicts):
+
+```
+pass     Analyze (actions)
+pass     Analyze (javascript-typescript)
+pass     Analyze (python)
+pass     Browse-path guard (no RBAC seam on the marketplace path, with self-test)
+pass     Build, typecheck, lint
+pass     Changed test files, each alone
+pass     CodeQL
+pass     Component tests
+pass     Dependency vulnerability audit (enforcing on high/critical)
+fail     E2E (Playwright, ethio-staging)
+pass     E2E lanes / Backend images (DEC-309)
+fail     E2E lanes / Lane 1 on temporary Supabase
+pass     E2E lanes / Lane 10 on temporary Supabase
+pass     E2E lanes / Lane 11 on temporary Supabase
+pass     E2E lanes / Lane 12 on temporary Supabase
+pass     E2E lanes / Lane 13 on temporary Supabase
+pass     E2E lanes / Lane 14 on temporary Supabase
+pass     E2E lanes / Lane 15 on temporary Supabase
+pass     E2E lanes / Lane 16 on temporary Supabase
+pass     E2E lanes / Lane 2 on temporary Supabase
+pass     E2E lanes / Lane 3 on temporary Supabase
+pass     E2E lanes / Lane 4 on temporary Supabase
+pass     E2E lanes / Lane 5 on temporary Supabase
+pass     E2E lanes / Lane 6 on temporary Supabase
+pass     E2E lanes / Lane 7 on temporary Supabase
+pass     E2E lanes / Lane 8 on temporary Supabase
+pass     E2E lanes / Lane 9 on temporary Supabase
+pass     E2E lanes / Lane email on temporary Supabase
+pass     E2E lanes / Lane repeat on temporary Supabase
+pass     E2E lanes / Lane smoke on temporary Supabase
+pass     E2E lanes / Lane webkit on temporary Supabase
+pass     E2E lanes / Summarize temporary backend lanes
+pass     E2E preflight (migration parity, staging)
+pass     First-paint bundle budget (gzipped ceiling)
+pass     Gitleaks secrets scan
+pass     Hardcoded string scan (enforcing)
+pass     Import gate guard (with self-test)
+pass     Listing-write seam guard (with self-test)
+pass     Lovable branch guard ran (INC-1460)
+pass     Marketplace weight guard (no heavy deps on the first-paint path)
+pass     Migration linter (with self-test)
+pass     Red law: no third push after two reds (INC-1681)
+pass     Scope (docs-only push, DEC-365)
+pass     Semgrep (enforcing on ERROR)
+pass     Semgrep OSS
+pass     i18n used-on map is fresh (U4i ②)
+skipping Lovable branch guard (DEC-413)
+skipping Promote to main (fast-forward on green)
+```
 
 ## 12. Limits
 
+- No green CI run exists as this is written. Run 52546907082 failed twice on one browser test each time, HM-3 and then HM-2 (`e2e/shell.spec.ts:4293`, `:4263`, `mobile-360`), outside every path this task changed (section 11). The other 3429 tests passed in both attempts, the 8 of `e2e/desk-writer.spec.ts` among them.
 - A real model's choices under version 3 are judged by the supervisor's reading of the practice set on production; local runs use the stand-ins. The unit tests use scripted replies.
 - The check keeps its 20-second deadline on the reviewer's model; whether that is enough is seen on production only.
 - `e2e/desk-writer.spec.ts` does the writer's step itself over the stand-ins, so the new branch is proven by the unit tests and the guard alone.
-- Flake ledger, read whole (1628 lines): 18 lines from 23 to 29 December; only OFF-1 (`e2e/offline.spec.ts:15`) has three or more (4), and it has an incident (INC-1601). None names DWB.
-- Read: the root `ci-status.md`, `e2e-last-failure.md`, `guards-last-failure.md`, `flake-ledger.md` and `local-backend-proof.md` (its commit `42fa03d27`, non-gating). The logs of passing CI jobs were not read.
+- Flake ledger, read whole (1630 lines): 20 lines from 23 to 29 December; only OFF-1 (`e2e/offline.spec.ts:15`) has three or more (4), and it has an incident (INC-1601). HM-2 and HM-3 have 2 each. None names DWB.
+- Read: the root `ci-status.md`, `e2e-last-failure.md`, `guards-last-failure.md`, `flake-ledger.md` and `local-backend-proof.md` (its commit `42fa03d27`, non-gating); this branch's `ci-status.md` and `e2e-last-failure.md` for both attempts, its `guards-last-failure.md`, and both failed logs. The logs of passing CI jobs were not read.
 - The `bun run checks` NOT RUN items of section 5. This turn's logs are under `/tmp/ethio-scratch/cursor-stage3-x6/`.
 
 ## 13. Findings
 
 1. `src/server/desk/assistant.ts:85`: `placed` reads a place's topic and markets but not the topic's own switch and markets, which `help_page` applies (`20261227111000_…sql:120`). An answer that is on under a topic staff switched off, or limited to other markets, is hidden on the Help page and can still be sent by the assistant and the writer. `placed` follows `cursor-stage3-x3-ruling-1` point 5 as written, and this brief keeps the offer "as today", so it is left for a ruling.
 2. `docs/features/staff-desks.md:344` still calls `/contact/confirm` "the address the mail's link reaches" (x5's finding 1); outside the writer's section.
+3. `e2e/shell.spec.ts:4252` and `:4280` against `src/i18n/provider.tsx:800`: INC-1118 recorded HM-2 and HM-3 as red locally and green on CI. On 29 December both flaked on CI's temporary backend in run 52525579741, and one of the two failed each attempt of run 52546907082. Outside scope; what made the race more frequent that day was not traced.
+4. `.cursor/rules/00-protocol.mdc`, THE RED LAW (3), and the briefs' TOLERANCES line meet on a red in a base test outside the lane's paths (Departures 10; raised before in `cursor-rules-4.report.md` §13).
 
 ## 14. Records
 
 INC — INC-1783 closed by cursor-stage3-x6: a Help answer the writer names in the letter's language is sent in its own words under its question; the model no longer rewrites it.
+
+INC — under INC-1118: HM-2 and HM-3 (`e2e/shell.spec.ts:4252`, `:4280`) now also lose the race on CI's temporary backend: both flaked in run 52525579741 on 29 December, and one failed each of the two attempts of run 52546907082.
 
 DEC — under DEC-738: the writer's tasks are at version 3. The model names one whole Help answer or writes from the other sources; the check runs on the reviewer's model and, for a whole Help answer, is asked only whether it responds.
 
