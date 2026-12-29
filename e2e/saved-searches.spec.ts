@@ -516,7 +516,7 @@ test.describe("WHAT A BUYER KEEPS", () => {
     expect(await savedSearches(buyer, seed)).toEqual([]);
   });
 
-  test("SSH-2 signed out, Save this search signs the visitor in and opens on return; the same search saved again says it is there already uf:S1.59", async ({
+  test("SSH-2 signed out, Save this search signs the visitor in and opens on return; the button then says it is kept, and its press where it is uf:S1.59", async ({
     page,
   }) => {
     const seed = await scene();
@@ -532,8 +532,11 @@ test.describe("WHAT A BUYER KEEPS", () => {
     await expect(page.getByTestId("save-search-done")).toHaveText(en["savedSearch.saved"]);
     expect(new URL(page.url()).hash).toBe("");
     await page.keyboard.press("Escape");
+    // the button says so, now and after a reload; its press says where the search is
+    await expect(page.getByTestId("save-search")).toHaveAttribute("data-kept", "true");
+    await page.reload();
+    await expect(page.getByTestId("save-search")).toHaveAttribute("data-kept", "true");
     await page.getByTestId("save-search").click();
-    await page.getByTestId("save-search-send").click();
     await expect(page.getByTestId("save-search-done")).toHaveText(en["savedSearch.already"]);
     expect(await savedSearches(buyer, seed)).toHaveLength(1);
   });

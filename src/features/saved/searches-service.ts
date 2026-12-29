@@ -87,6 +87,9 @@ export function savedSearchesOf(data: unknown): SavedSearches {
   return { searches: searches as SavedSearch[], restDays };
 }
 
+/** The one place these rows are held: the page and the find bar's button read the same. */
+export const SAVED_SEARCHES_KEY = ["my-saved-searches"] as const;
+
 export async function mySavedSearches(): Promise<SavedSearches> {
   const { data, error } = await rpc("my_saved_searches", undefined);
   if (error) throw readFailed(error);

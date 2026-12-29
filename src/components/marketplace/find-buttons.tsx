@@ -1,4 +1,5 @@
 import { ArrowUpDown, ListFilter } from "lucide-react";
+import type { ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { FindSort } from "@/features/feed/find-spec";
@@ -28,7 +29,10 @@ export function FindButtons({
   sort,
   onOpen,
   onApproach,
+  onToolsSlot,
   onCountSlot,
+  more,
+  short = false,
 }: {
   testid: string;
   /** How many filters are active; none draws no badge. */
@@ -37,11 +41,17 @@ export function FindButtons({
   onOpen: (sheet: "filters" | "sort") => void;
   onApproach?: () => void;
   onCountSlot?: (slot: HTMLElement | null) => void;
+  /** L5K — where the on-demand part draws its own tools, in this one row. */
+  onToolsSlot?: (slot: HTMLElement | null) => void;
+  /** L5K — a control of the caller's own after the two (Compare). */
+  more?: ReactNode;
+  /** L5K — a search's row holds more: on a phone the order's words leave its button to the icon. */
+  short?: boolean;
 }) {
   const { t, tv } = useI18n();
   const label = t("prim.table.filters");
   return (
-    <div className="flex min-w-0 flex-wrap items-center gap-2">
+    <div className="flex min-w-0 flex-wrap items-center gap-1.5 md:gap-2">
       <Button
         type="button"
         variant="outline"
@@ -68,16 +78,18 @@ export function FindButtons({
         variant="outline"
         data-testid={`${testid}-sort`}
         aria-haspopup="dialog"
-        className={cn("min-w-0", FIND_ROW_HEIGHT)}
+        className={cn("min-w-0", short && "max-md:w-11 max-md:px-0", FIND_ROW_HEIGHT)}
         onPointerEnter={onApproach}
         onFocus={onApproach}
         onClick={() => onOpen("sort")}
       >
         <ArrowUpDown aria-hidden="true" />
-        <span className="min-w-0 truncate">
+        <span className={cn("min-w-0 truncate", short && "max-md:sr-only")}>
           {tv("find.sort.button", { order: t(SORT_NAME[sort]) })}
         </span>
       </Button>
+      {more}
+      {onToolsSlot === undefined ? null : <div ref={onToolsSlot} className="contents" />}
       {onCountSlot === undefined ? null : <div ref={onCountSlot} className="ms-auto min-w-0" />}
     </div>
   );

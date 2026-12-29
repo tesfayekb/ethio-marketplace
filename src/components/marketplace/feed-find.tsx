@@ -23,6 +23,7 @@ import { ownValue } from "@/lib/own-key";
 
 import { AreaLine } from "./area-line";
 import { FindParts, type FindSheet } from "./find-parts";
+import { InFindRow } from "./find-tool";
 import { SearchLines } from "./search-lines";
 
 /** What the find bar's first paint hands its on-demand part (feed-find-bar.tsx). */
@@ -46,6 +47,8 @@ export interface FeedFindProps {
   onSheet: (sheet: FindSheet) => void;
   /** The results line's place beside the buttons. */
   countSlot: HTMLElement | null;
+  /** L5K — the place in the buttons' row for this part's own tools. */
+  toolsSlot: HTMLElement | null;
   /** A person has reached for a button (pointer, focus or press). */
   approached: boolean;
 }
@@ -120,6 +123,7 @@ export function FeedFind({
   sheet,
   onSheet,
   countSlot,
+  toolsSlot,
   approached,
 }: FeedFindProps) {
   const { t, tv, language } = useI18n();
@@ -203,6 +207,12 @@ export function FeedFind({
     find: searched?.relaxed === true ? { ...counted, q: searched.usedQuery } : counted,
   });
 
+  // L5C — a list that asks something may be kept; one the server refused may not.
+  const save =
+    asks(find) && failure === null ? (
+      <SaveSearchButton find={find} categoryId={categoryId} placeId={placeId} place={place} />
+    ) : null;
+
   return (
     <>
       <FindParts
@@ -244,21 +254,19 @@ export function FeedFind({
           {t("find.dropped")}
         </p>
       ) : null}
-      {find.q === undefined ? null : (
+      {find.q === undefined ? (
+        <InFindRow slot={toolsSlot}>{save}</InFindRow>
+      ) : (
         <SearchLines
           words={find.q}
           searched={searched}
           categoryId={categoryId}
           foundIn={foundIn}
           none={!isLoading && failure === null && foundIn.length === 0}
+          slot={toolsSlot}
+          save={save}
         />
       )}
-      {/* L5C — a list that asks something may be kept; one the server refused may not. */}
-      {asks(find) && failure === null ? (
-        <div className="mt-2">
-          <SaveSearchButton find={find} categoryId={categoryId} placeId={placeId} place={place} />
-        </div>
-      ) : null}
       {/* Only for a find in the address: a plain list draws no area line, so nothing moves when a
           button is first touched (ruling 4). */}
       {/* L5B4 — a search draws none: the place stands in the row above, and few words are enough. */}

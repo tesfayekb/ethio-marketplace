@@ -41,6 +41,8 @@ const findAddress = vi.hoisted(() => ({
 }));
 const treeRead = vi.hoisted(() => ({ failure: null as unknown }));
 const reports = vi.hoisted(() => ({ report: vi.fn() }));
+// Save this search has its own tests (save-search.test.tsx).
+vi.mock("@/features/saved/save-search-button", () => ({ SaveSearchButton: () => null }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: reports.report }));
 const feed = vi.hoisted(() => ({
   value: {} as Record<string, unknown>,

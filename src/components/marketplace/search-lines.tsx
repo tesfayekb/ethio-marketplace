@@ -1,6 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { X } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -14,6 +14,8 @@ import { readFindCount } from "@/features/feed/find-reads";
 import { useI18n } from "@/i18n";
 import { entityName } from "@/i18n/entity";
 import { routerValue } from "@/lib/own-key";
+
+import { FIND_TOOL, FIND_TOOL_WORDS, FindTool, InFindRow } from "./find-tool";
 
 /** The categories a search names, at most this many. */
 export const SEARCH_CATEGORIES = 3;
@@ -81,6 +83,8 @@ function useHoldingAds(ids: readonly string[], find: string): string[] | null {
  * every category, a link with the same words to each category of the ads found, then to others the
  * words name that hold such an ad in any place: never one that holds none. From one category, a link to all of them. A search that found no ad leads on by the
  * categories its words name, each opened as it is, and only one that holds an ad.
+ * L5K (DEC-877) — the ways on stand in the buttons' own row, Clear search as an icon with its name;
+ * only the categories a search with no ad leads on by keep a row of their own.
  */
 export function SearchLines({
   words,
@@ -88,6 +92,8 @@ export function SearchLines({
   categoryId,
   foundIn,
   none,
+  slot = null,
+  save = null,
 }: {
   /** The words in the address. */
   words: string;
@@ -98,6 +104,10 @@ export function SearchLines({
   foundIn: readonly string[];
   /** The search has answered and holds no ad for the words, anywhere. */
   none: boolean;
+  /** L5K — the place in the buttons' row where these tools are drawn. */
+  slot?: HTMLElement | null;
+  /** L5K — Save this search, drawn before them, or null. */
+  save?: ReactNode;
 }) {
   const { t, tv, entities } = useI18n();
   const { tree } = useCategoryTree();
@@ -137,9 +147,30 @@ export function SearchLines({
   const cleared = (
     <>
       <X aria-hidden="true" />
-      {t("shell.searchClear")}
+      <span className={FIND_TOOL_WORDS}>{t("shell.searchClear")}</span>
     </>
   );
+  const links =
+    categories.length === 0 ? null : (
+      <nav
+        aria-label={t("search.categories")}
+        data-testid="search-categories"
+        className="flex min-w-0 flex-wrap gap-1.5 md:gap-2"
+      >
+        {categories.map((node) => (
+          <Button key={node.id} asChild variant="outline" className={PLACE}>
+            <Link
+              to="/c/$slug"
+              params={{ slug: node.slug }}
+              {...(lost ? {} : { search })}
+              data-testid={`search-category-${node.slug}`}
+            >
+              {label(entityName("category", node, entities))}
+            </Link>
+          </Button>
+        ))}
+      </nav>
+    );
   return (
     <>
       {said === null ? null : (
@@ -147,45 +178,35 @@ export function SearchLines({
           {said}
         </p>
       )}
-      <div className="mt-2 flex min-w-0 flex-wrap gap-2">
-        <Button asChild variant="outline" className={PLACE}>
-          {here === undefined ? (
-            <Link to="/" data-testid="search-clear-all">
-              {cleared}
-            </Link>
-          ) : (
-            <Link to="/c/$slug" params={{ slug: here.slug }} data-testid="search-clear-all">
-              {cleared}
-            </Link>
-          )}
-        </Button>
-        {categoryId !== null ? (
+      <InFindRow slot={slot}>
+        {save}
+        <FindTool label={t("shell.searchClear")}>
+          <Button asChild variant="outline" className={FIND_TOOL}>
+            {here === undefined ? (
+              <Link to="/" data-testid="search-clear-all">
+                {cleared}
+              </Link>
+            ) : (
+              <Link to="/c/$slug" params={{ slug: here.slug }} data-testid="search-clear-all">
+                {cleared}
+              </Link>
+            )}
+          </Button>
+        </FindTool>
+        {categoryId === null ? (
+          lost ? null : (
+            links
+          )
+        ) : (
           <Button asChild variant="outline" className={PLACE}>
             <Link to="/" search={search} data-testid="search-everywhere">
               {t("search.allCategories")}
             </Link>
           </Button>
-        ) : categories.length > 0 ? (
-          <nav
-            aria-label={t("search.categories")}
-            data-testid="search-categories"
-            className="flex min-w-0 flex-wrap gap-2"
-          >
-            {categories.map((node) => (
-              <Button key={node.id} asChild variant="outline" className={PLACE}>
-                <Link
-                  to="/c/$slug"
-                  params={{ slug: node.slug }}
-                  {...(lost ? {} : { search })}
-                  data-testid={`search-category-${node.slug}`}
-                >
-                  {label(entityName("category", node, entities))}
-                </Link>
-              </Button>
-            ))}
-          </nav>
-        ) : null}
-      </div>
+        )}
+      </InFindRow>
+      {/* A search that found nothing leads on by its categories, in words of their own row. */}
+      {lost && links !== null ? <div className="mt-2">{links}</div> : null}
     </>
   );
 }

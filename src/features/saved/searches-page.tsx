@@ -35,11 +35,11 @@ import {
   deleteSearch,
   mySavedSearches,
   openedSearch,
+  SAVED_SEARCHES_KEY,
   type SavedSearch,
   type SavedSearches,
 } from "./searches-service";
 
-export const SAVED_SEARCHES_KEY = ["my-saved-searches"] as const;
 const NAME_MAX = 80;
 /** The page's Guide: a row, telling, changing; texts under `savedSearches.guide.*`. */
 const GUIDE: BlockGuideSpec = { prefix: "savedSearches", next: { to: "/account/saved" } };

@@ -56,7 +56,7 @@ export function FeedFindBar({
   noneHere,
   searched,
   foundIn,
-}: Omit<FeedFindProps, "sheet" | "onSheet" | "countSlot" | "approached">) {
+}: Omit<FeedFindProps, "sheet" | "onSheet" | "countSlot" | "toolsSlot" | "approached">) {
   const { find } = address;
   const [sheet, setSheet] = useState<FindSheet>(null);
   const [approached, setApproached] = useState(false);
@@ -71,6 +71,7 @@ export function FeedFindBar({
   const layer = useStringsLayers(wanted ? MEMBER : NO_LAYER);
   // The results line's place beside the buttons: the on-demand part draws into it.
   const [countSlot, setCountSlot] = useState<HTMLElement | null>(null);
+  const [toolsSlot, setToolsSlot] = useState<HTMLElement | null>(null);
   const open = (which: Exclude<FindSheet, null>) => {
     approach();
     setSheet(which);
@@ -88,6 +89,7 @@ export function FeedFindBar({
     sheet,
     onSheet: setSheet,
     countSlot,
+    toolsSlot,
     approached,
   };
   return (
@@ -100,6 +102,8 @@ export function FeedFindBar({
           onOpen={open}
           onApproach={approach}
           onCountSlot={setCountSlot}
+          onToolsSlot={setToolsSlot}
+          short={find.q !== undefined}
         />
         {!wanted ? null : layer.state === "loading" ? (
           <FindRestBox address={address} place={place} />

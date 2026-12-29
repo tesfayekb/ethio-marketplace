@@ -267,4 +267,34 @@ describe("what a search says above its ads (L5B)", () => {
     expect(warned).toHaveBeenCalled();
     warned.mockRestore();
   });
+
+  it("SRLN-7 with a place in the buttons' row, saving, Clear search and the categories stand in it, in that order; what a search with no ad leads on by keeps a row of its own uf:S1.48 uf:S1.55", async () => {
+    const slot = document.createElement("div");
+    document.body.append(slot);
+    const tools = () =>
+      Array.from(slot.querySelectorAll("[data-testid]"), (tool) =>
+        tool.getAttribute("data-testid"),
+      );
+    const lines = (words: string, foundIn: string[]) => (
+      <SearchLines
+        words={words}
+        searched={read({})}
+        categoryId={null}
+        foundIn={foundIn}
+        none={foundIn.length === 0}
+        slot={slot}
+        save={<i data-testid="save" />}
+      />
+    );
+    const view = render(lines("lamp", ["c-1"]));
+    await settle();
+    expect(tools().slice(0, 3)).toEqual(["save", "search-clear-all", "search-categories"]);
+    finder.find.mockResolvedValue(hits("c-1"));
+    view.rerender(lines("wick", []));
+    await settle();
+    expect(tools()).toEqual(["save", "search-clear-all"]);
+    expect(slot).not.toContainElement(await screen.findByTestId("search-categories"));
+    view.unmount();
+    slot.remove();
+  });
 });

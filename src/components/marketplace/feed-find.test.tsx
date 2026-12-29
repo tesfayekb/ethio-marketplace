@@ -58,6 +58,10 @@ vi.mock("./search-lines", () => ({
   SearchLines: ({ words }: { words: string }) => <p data-testid="scratch-lines">{words}</p>,
 }));
 vi.mock("@/components/shell-context", () => ({ useShell: () => shell.value }));
+// Save this search has its own tests (save-search.test.tsx); here only where it stands.
+vi.mock("@/features/saved/save-search-button", () => ({
+  SaveSearchButton: () => <button type="button" data-testid="save-search" />,
+}));
 vi.mock("@/components/shell/strings-layer-gate", () => ({
   StringsLayerGate: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));
