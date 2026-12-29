@@ -216,6 +216,9 @@ describe("Compare: the page (lane L5K)", () => {
       screen.getAllByTestId("compare-head-link").map((link) => link.getAttribute("href")),
     ).toEqual([`/l/${one}`, `/l/${two}`]);
     expect(screen.getAllByTestId("compare-head-price")[0]).toHaveTextContent(/\d/);
+    // L5M: the picture keeps its own shape (listing-picture.tsx): no height of the head's cuts it to a strip
+    for (const link of screen.getAllByTestId("compare-head-link"))
+      expect(link.firstElementChild?.className).not.toMatch(/\bh-|overflow/);
     expect(screen.getAllByTestId("compare-contact")[1]).toHaveAttribute(
       "href",
       `/l/${two}#contact`,

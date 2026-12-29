@@ -6,6 +6,7 @@ import { loadFailureReader } from "@/components/shell/failure-reason";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import type { SearchReading } from "@/features/feed/feed-page";
 import { am } from "@/i18n/locales/am";
+import { en } from "@/i18n/locales/en";
 import { fill } from "@/lib/fill";
 import { routeFailure, type RouteAnswer } from "@/lib/route-client";
 import { failureReasonOf } from "@/test/failure-reason";
@@ -219,6 +220,21 @@ describe("what a search says above its ads (L5B)", () => {
     );
     expect(screen.getByRole("link", { name: "Clear search" })).toHaveAttribute("href", "/");
     expect(finder.find).not.toHaveBeenCalled();
+  });
+
+  it("SRLN-8 a tool of the row says its word at every width, and the word stands in the tool's whole name, in both languages (the operator's walk of 29 December) uf:S1.55 uf:S1.59", async () => {
+    for (const words of [en, am])
+      for (const [short, whole] of [
+        ["adPage.save.add", "savedSearch.save"],
+        ["adPage.save.saved", "savedSearch.kept"],
+        ["feed.recent.clear", "shell.searchClear"],
+      ] as const)
+        expect(words[whole].toLowerCase(), whole).toContain(words[short].toLowerCase());
+    render(<SearchLines words="oil" searched={null} categoryId={null} foundIn={[]} none={false} />);
+    await settle();
+    const word = screen.getByText("Clear");
+    expect(screen.getByRole("link", { name: "Clear search" })).toContainElement(word);
+    expect(word.className).not.toContain("sr-only");
   });
 
   it("SRLN-4 nothing found and the look for the categories fails: no notice, and the names the page holds lead on; an answer to earlier words is never drawn, and a text the finder would refuse is not asked uf:S1.48", async () => {

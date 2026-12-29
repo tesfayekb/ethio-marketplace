@@ -456,6 +456,7 @@ export const enBase = {
   "feed.invite.noneCategoryMore": "Advertise {category}.",
   "prim.table.filters": "Filters",
   "find.sort.button": "Sort: {order}",
+  "find.sort.short": "Sort",
   "find.sort.best": "Recommended",
   "find.sort.new": "Newest",
   "find.sort.priceAsc": "Price: low to high",

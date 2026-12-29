@@ -3,7 +3,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck } from "lucide-react";
 import { Suspense, useEffect, useRef, useState } from "react";
 
-import { FIND_TOOL, FIND_TOOL_WORDS, FindTool } from "@/components/marketplace/find-tool";
+import { FIND_TOOL, FindTool } from "@/components/marketplace/find-tool";
 import { useShell } from "@/components/shell-context";
 import { signInReturn } from "@/components/shell/sign-in-return";
 import { Button } from "@/components/ui/button";
@@ -117,9 +117,7 @@ export function SaveSearchButton({
           onClick={press}
         >
           {kept ? <BookmarkCheck aria-hidden="true" /> : <Bookmark aria-hidden="true" />}
-          <span className={FIND_TOOL_WORDS}>
-            {t(kept ? "adPage.save.saved" : "savedSearch.save")}
-          </span>
+          <span>{t(kept ? "adPage.save.saved" : "adPage.save.add")}</span>
         </Button>
       </FindTool>
       {opened > 0 ? (

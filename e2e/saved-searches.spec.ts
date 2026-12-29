@@ -693,6 +693,9 @@ test.describe("Compare (lane L5K)", () => {
     const heads = page.getByTestId("compare-head");
     await expect(heads).toHaveCount(3);
     await expect(heads.nth(0).getByTestId("compare-head-link")).toHaveAttribute("href", one.path);
+    // the photo keeps a card's shape, on a phone and on a wide screen (the operator's walk of 29 December)
+    const { photo } = await layoutBoxes({ photo: heads.nth(0).getByTestId("compare-photo") });
+    expect(photo.width / photo.height).toBeCloseTo(4 / 3, 1);
     const [choice, number, flag] = seed.keys;
     await expect(row(page, choice).getByTestId("compare-cell")).toHaveText(["a", "b", "c"]);
     await expect(row(page, flag)).toHaveCount(1);
@@ -835,6 +838,20 @@ test.describe("Compare (lane L5K)", () => {
         await expect(button, `${tool} has no name`).toHaveAccessibleName(/\S/);
         row[tool] = button;
       }
+      for (const [tool, button] of Object.entries(row))
+        await expect
+          .poll(
+            () =>
+              button.evaluate((node) =>
+                [...node.querySelectorAll("span")].some(
+                  (word) =>
+                    word.getBoundingClientRect().width > 8 &&
+                    /\p{L}{3}/u.test(word.textContent ?? ""),
+                ),
+              ),
+            { message: `${tool} shows no word at ${width}` },
+          )
+          .toBe(true);
       const tops = Object.values(await layoutBoxes(row)).map(({ y }) => Math.round(y));
       expect(new Set(tops).size, `one row at ${width}`).toBe(1);
       await expectNoHorizontalOverflow(page);

@@ -71,6 +71,8 @@ describe("Save this search (lane L5C)", () => {
   it("SSB-1 the dialog names the search from its words, category and place, and sends the find as the engine reads it", async () => {
     door.rpc.mockResolvedValue(ok({ id: "s1", already: false, alerts: true }));
     render(button("u1"));
+    // the button says one short word at every width (L5M); its whole name is what a screen reader hears
+    expect(screen.getByText("adPage.save.add").className).not.toContain("sr-only");
     fireEvent.click(screen.getByTestId("save-search"));
     expect((await name()).value).toBe("red, Cars, Bole");
     fireEvent.change(await name(), { target: { value: " My red car " } });

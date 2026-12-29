@@ -4,13 +4,12 @@ import { createPortal } from "react-dom";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
 /**
- * L5K — A SMALL TOOL OF THE FIND BAR'S ONE ROW (Compare, Save this search, Clear search): an icon as
- * tall as its neighbours, its words beside it only where the row is wide enough for all of them.
- * Below that the words are its accessible name, and a mouse reads them in the tooltip.
+ * L5M — A TOOL OF THE FIND BAR'S ONE ROW (Compare, Save, Clear): its icon with one short word, under
+ * the icon where the row is narrow and beside it from a wide screen on. An icon alone is not known by
+ * everyone (the operator's walk of 29 December). The whole words are its accessible name and its tooltip.
  */
 export const FIND_TOOL =
-  "h-11 md:pointer-fine:h-9 max-2xl:w-11 max-2xl:px-0 md:max-2xl:pointer-fine:w-9";
-export const FIND_TOOL_WORDS = "max-2xl:sr-only";
+  "h-11 md:pointer-fine:h-9 max-xl:min-w-11 max-xl:flex-col max-xl:gap-0.5 max-xl:px-1.5 max-xl:text-[0.6875rem] max-xl:leading-none";
 
 /**
  * Tools of the on-demand part, drawn in the buttons' own row (find-buttons.tsx keeps the place).

@@ -1,7 +1,7 @@
 import { Scale } from "lucide-react";
 import { useEffect, useState } from "react";
 
-import { FIND_TOOL, FIND_TOOL_WORDS, FindTool } from "@/components/marketplace/find-tool";
+import { FIND_TOOL, FindTool } from "@/components/marketplace/find-tool";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 
@@ -50,7 +50,7 @@ export function CompareOnList({ categories }: { categories: readonly string[] })
           onClick={() => setChoosing((on) => !on)}
         >
           <Scale aria-hidden="true" />
-          <span className={FIND_TOOL_WORDS}>{t("compare.button")}</span>
+          <span>{t("compare.button")}</span>
         </Button>
       </FindTool>
       {choosing || (category !== null && categories.includes(category)) ? (
