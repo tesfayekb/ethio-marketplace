@@ -53,8 +53,11 @@ const version = (of: string, body: string, over: FakeRow = {}): FakeRow => ({
 
 const ask = { person: null, language: "en", country: MARKET, answerRead: null };
 
+/** The topic the places stand under: on, for every market. */
+const TOPICS: FakeRow[] = [{ key: "t", is_on: true, markets: [] }];
+
 function desk(tables: Record<string, FakeRow[]>, ads: unknown[] = []) {
-  return fakeDesk(tables, { desk_writer_facts: () => ({ ads }) });
+  return fakeDesk({ help_topics: TOPICS, ...tables }, { desk_writer_facts: () => ({ ads }) });
 }
 
 const of = (sources: WriterSource[], kind: WriterSource["kind"]) =>

@@ -9,7 +9,7 @@ import { shippedCatalogues } from "@/i18n/compiled-catalog";
 import { FALLBACK_LANGUAGE } from "@/lib/locale";
 import { ownValue } from "@/lib/own-key";
 import { readAllPages } from "@/lib/read-all-pages";
-import { markLinks, placed } from "@/server/desk/assistant";
+import { forMarket, markLinks, placed } from "@/server/desk/assistant";
 import { WRITE_RECORD_MAX } from "@/server/desk/desk-tasks";
 import type { Admin } from "@/server/jobs/job-core";
 import { log } from "@/server/log";
@@ -137,10 +137,6 @@ async function factSources(admin: Admin, person: string, words: Words): Promise<
 }
 
 const Note = z.object({ key: z.string(), body: z.string(), country_codes: z.array(z.string()) });
-
-function forMarket(countries: string[], country: string | null): boolean {
-  return countries.length === 0 || (country !== null && countries.includes(country));
-}
 
 async function noteSources(admin: Admin, country: string | null): Promise<WriterSource[]> {
   const rows = await readAllPages(

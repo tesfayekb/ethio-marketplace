@@ -17,12 +17,14 @@ import { lastDeclarations, sqlCodeOf } from "./migration-reader";
  * Cursor stage 3 x4 (contract 10) — THE DESK WRITER'S GUARDS.
  * CF-DWR-1: the two page lists cover every page of the Guide, and no refused page reaches a source.
  * CF-DWR-2: no function a member or a visitor may execute reads the drafts, notes or proposals.
- * CF-DWR-3: the bar's three numbers stand in `desk_writer_bar`, and no other function holds them.
+ * CF-DWR-3: the bar's two numbers stand in `desk_writer_bar`, and no other function holds them.
  * CF-DWR-4: the sources of the writer's calls are built by `writerSources` alone.
  * CF-DWR-5 (cursor-stage3-x5): the check's answer has its three keys and the writer hands over on
  * each `no`.
  * CF-DWR-6 (cursor-stage3-x6): the text recorded for a named whole Help answer is that source's
  * own words, never the model's.
+ * CF-DWR-7 (cursor-stage3-x7): `desk_write_record` writes the letter to the person only past a
+ * refusal that reads the draft's `own_words`.
  */
 
 /** The pages no list may allow, whatever else changes. */
@@ -87,15 +89,15 @@ export function memberReaders(doors: readonly Door[], bodies: Bodies): string[] 
 }
 
 export const BAR_FUNCTION = "desk_writer_bar";
-const BAR_NUMBERS = ["200", "97", "14"];
+const BAR_NUMBERS = ["100", "97"];
 const BAR_SUBJECT = /\bdesk_(?:drafts|writer_levels)\b|\bdesk_writer_bar\b/;
-/** A page's size and a text's length bound are no reading of the bar. */
+/** A page's size, a text's length bound and a list's size are no reading of the bar. */
 const BOUNDS =
-  /\bLIMIT\s+\d+|\bchar_length\s*\([^()]*\)\s*(?:NOT\s+)?(?:BETWEEN\s+\d+\s+AND\s+\d+|[<>=]+\s*\d+)/gi;
+  /\bLIMIT\s+\d+|\b(?:char|jsonb_array)_length\s*\([^()]*\)\s*(?:NOT\s+)?(?:BETWEEN\s+\d+\s+AND\s+\d+|[<>=]+\s*\d+)/gi;
 const numberIn = (code: string, number: string) =>
   pattern`(?<![\\w.'])${number}(?![\\w'])`.test(code.replace(BOUNDS, " "));
 
-/** A bar function without its three numbers, and any other function over the drafts holding one. */
+/** A bar function without its two numbers, and any other function over the drafts holding one. */
 export function barFindings(bodies: Bodies): string[] {
   const found: string[] = [];
   const bar = sqlCodeOf(bodies.get(BAR_FUNCTION)?.body ?? "");
@@ -109,6 +111,41 @@ export function barFindings(bodies: Bodies): string[] {
       if (numberIn(code, number)) found.push(`${name}: holds ${number}`);
   }
   return found;
+}
+
+export const RECORD_FUNCTION = "desk_write_record";
+const OWN_WORDS = "NOT v_draft.own_words";
+/** An `IF … THEN RETURN …; END IF;`: what stands after it is reached only past its condition. */
+const REFUSAL = /\bIF\b((?:(?!\bIF\b)[^;])*?)\bTHEN\s+RETURN\b[^;]*;\s*END\s+IF\b/gi;
+
+/** The terms of a condition joined by `OR` outside every parenthesis. */
+function sqlAlternatives(condition: string): string[] {
+  const terms = [""];
+  let depth = 0;
+  for (const part of condition.split(/(\(|\)|\bOR\b)/i)) {
+    if (part === "(") depth += 1;
+    if (part === ")") depth -= 1;
+    if (depth === 0 && /^OR$/i.test(part)) terms.push("");
+    else terms[terms.length - 1] += part;
+  }
+  return terms.map((term) => term.replace(/\s+/g, " ").trim());
+}
+
+/**
+ * CF-DWR-7: the record's letter to the person without, before it and inside no other `IF`, a refusal
+ * one of whose own `OR` terms is that the draft's words are not an approved answer's own.
+ */
+export function letterFindings(bodies: Bodies): string[] {
+  const code = sqlCodeOf(bodies.get(RECORD_FUNCTION)?.body ?? "").replace(/'[^'\n]*'/g, "''");
+  const letter = code.search(/\bcase_letter_write\s*\(/i);
+  if (letter < 0) return [`${RECORD_FUNCTION}: no letter found`];
+  const guarded = [...code.slice(0, letter).matchAll(REFUSAL)].some((refusal) => {
+    const before = code.slice(0, refusal.index);
+    const open = before.match(/(?<!\bEND\s+)\bIF\b/gi)?.length ?? 0;
+    const closed = before.match(/\bEND\s+IF\b/gi)?.length ?? 0;
+    return open === closed && sqlAlternatives(refusal[1] ?? "").includes(OWN_WORDS);
+  });
+  return guarded ? [] : [`${RECORD_FUNCTION}: the letter is written whatever own_words says`];
 }
 
 export const WRITER_FILE = "src/server/desk/writer.ts";
