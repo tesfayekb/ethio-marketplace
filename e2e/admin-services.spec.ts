@@ -101,7 +101,7 @@ const NO_SUCH_FEATURE = "e2e-sv-no-such-feature";
 /**
  * The rows the AI page lists: the six features of turn 1, background removal (bundle 13 turn 12,
  * D155b), the two screening judges, which the page names since Lovable's part D turn D3, and the
- * two judges a language's test asks (stage 2 B7), the ad translation (stage 2 B8), and the desk assistant with the under-18 check (stage 3 x2). The exact-list assertions, SV-4's name loop and
+ * two judges a language's test asks (stage 2 B7), the ad translation (stage 2 B8), the desk assistant with the under-18 check (stage 3 x2), and the words a search finds nothing by (stage 5 C5W2). The exact-list assertions, SV-4's name loop and
  * the count of SV-5's day picker (these and "All features") read this list, never a number (S1082).
  */
 const LISTED_FEATURES = [
@@ -117,6 +117,7 @@ const LISTED_FEATURES = [
   "screening_second",
   "screening_test_first",
   "screening_test_second",
+  "search_words",
   "translations",
   "writing_helper",
 ];

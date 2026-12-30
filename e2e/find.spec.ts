@@ -3,7 +3,6 @@ import type { APIRequestContext, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
 import { seedCurrency } from "./helpers/currencies";
-import { scratchCountryCode } from "./helpers/countries";
 import { chooseInList, openSelectList } from "./helpers/filters";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, scratchSlug, seedScratchChain } from "./helpers/locations";

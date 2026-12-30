@@ -88,7 +88,8 @@ async function handler(
   if (page === null || !reading.success) {
     return serverError(PATH, new Error("search_page returned no page"));
   }
-  if (ctx.query.for === undefined && after === undefined) {
+  // an e-mail address is made of letters too: a search that holds one counts none of its words
+  if (ctx.query.for === undefined && after === undefined && !q.includes("@")) {
     const missed = reading.data.words.filter((word) => word.kind === "none").map((w) => w.typed);
     if (missed.length > 0) {
       const noted = await service.rpc("search_miss_note", {

@@ -113,7 +113,7 @@ describe("the search route (cursor-s5-b contract 4)", () => {
     expect(await response.json()).toEqual(page);
   });
 
-  it("SRQ-7 a word nothing holds is counted by an address's mark, from a search pressed for, on its first page alone; a count that fails changes nothing", async () => {
+  it("SRQ-7 a word nothing holds is counted by an address's mark, from a search pressed for, on its first page alone, and never from an e-mail address; a count that fails changes nothing", async () => {
     state.data = {
       ...page,
       words: [
@@ -124,7 +124,12 @@ describe("the search route (cursor-s5-b contract 4)", () => {
     const after = Buffer.from(JSON.stringify({ at: 1 })).toString("base64url");
     await ask({ q: WORDS, for: "typing" });
     await ask({ q: WORDS, after });
-    expect(state.calls.map((call) => call.fn)).toEqual(["search_page", "search_page"]);
+    await ask({ q: "scratchword@example.test" });
+    expect(state.calls.map((call) => call.fn)).toEqual([
+      "search_page",
+      "search_page",
+      "search_page",
+    ]);
     state.calls = [];
     expect((await ask({ q: WORDS })).status).toBe(200);
     expect(state.calls.map((call) => call.fn)).toEqual(["search_page", "search_miss_note"]);

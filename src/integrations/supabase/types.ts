@@ -7705,6 +7705,7 @@ export type Database = {
           mark: string | null
           salt: string
           state: string
+          tries: number
           updated_at: string
           word_norm: string
         }
@@ -7716,6 +7717,7 @@ export type Database = {
           mark?: string | null
           salt?: string
           state?: string
+          tries?: number
           updated_at?: string
           word_norm: string
         }
@@ -7727,6 +7729,7 @@ export type Database = {
           mark?: string | null
           salt?: string
           state?: string
+          tries?: number
           updated_at?: string
           word_norm?: string
         }

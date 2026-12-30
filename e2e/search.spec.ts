@@ -56,7 +56,8 @@ test.describe("SEARCH ROUTE", () => {
       const removed = await db.from("rate_limits").delete().eq("key", address);
       expect(removed.error, "SRCH counter cleanup").toBeNull();
     }
-    for (const missed of misses.splice(0)) {
+    // `qqxvwz` is the word several of these tests ask for because nothing holds it
+    for (const missed of ["qqxvwz", ...misses.splice(0)]) {
       const removed = await db.from("search_misses").delete().eq("word_norm", missed);
       expect(removed.error, "SRCH counted word cleanup").toBeNull();
     }
