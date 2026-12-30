@@ -1,33 +1,33 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `7f76fffac13782afd4b4e464e96ee5a27397099d` (short `7f76fff`)
-- Conclusion: **CANCELLED**
-- Completed (UTC): 2026-12-30T04:07:35Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52675666277
+- Commit: `32f4bdf0fabc2925451452036ea92290d8675707` (short `32f4bdf`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-30T04:23:13Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52676366948
 - Lanes: skipped: draft pull request
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Scope (docs-only push, DEC-365) | success |
-| Component tests | cancelled |
-| Semgrep (enforcing on ERROR) | success |
-| Build, typecheck, lint | success |
-| Red law: no third push after two reds (INC-1681) | success |
-| Lovable branch guard ran (INC-1460) | success |
-| Listing-write seam guard (with self-test) | success |
 | Migration linter (with self-test) | success |
-| Import gate guard (with self-test) | success |
-| Changed test files, each alone | success |
-| Gitleaks secrets scan | success |
-| E2E preflight (migration parity, staging) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| i18n used-on map is fresh (U4i ②) | success |
+| Scope (docs-only push, DEC-365) | success |
+| Listing-write seam guard (with self-test) | success |
+| Lovable branch guard ran (INC-1460) | success |
+| Semgrep (enforcing on ERROR) | success |
 | Hardcoded string scan (enforcing) | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| Red law: no third push after two reds (INC-1681) | success |
+| Gitleaks secrets scan | success |
+| Changed test files, each alone | success |
+| Import gate guard (with self-test) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| E2E preflight (migration parity, staging) | success |
+| Build, typecheck, lint | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Component tests | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped |
 | First-paint bundle budget (gzipped ceiling) | skipped |
-| Promote to main (fast-forward on green) | cancelled |
+| Promote to main (fast-forward on green) | skipped |
