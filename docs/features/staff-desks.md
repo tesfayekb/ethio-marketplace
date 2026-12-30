@@ -119,9 +119,19 @@ the reason (`cannot`, `unsupported` for a no to either of the first two, `harm`,
 `GEMINI_REVIEW_MODEL`), and reads a reply of up to 2,000 characters.
 
 **A change of either task** (its version or its model) starts a new count for the bar. The next claim
-also sends back to `waiting` every practice question nobody marked that is ready, handed over or left
-under the old tasks, so the practice set is answered again with no step for staff. A marked draft and
-a request's draft are never drafted again.
+also sends back to `waiting` every practice question that is ready, handed over or left under the old
+tasks, so the practice set is answered again with no step for staff. A request's draft is never
+drafted again.
+
+**A mark is kept when the answer is the same** (cursor-stage3-x7, DEC-749). A marked practice question
+drafted again holds what it held and waits unmarked. Its mark returns by itself, with its note and the
+person who gave it, when the new draft is ready and either both drafts are an approved answer's own
+words from the same Help answer (the mark judged the choice of that answer, so a wording staff
+polished since asks no new mark), or the new text is exactly the held text. The row then says the mark
+was kept (`mark_kept`; `kept` in `admin_desk_drafts`). Staff are asked again only when the answer
+changed: another Help answer, another text the model wrote, or a hand-over waits for a person. A mark
+that returns counts as a mark made then. The sending back is audited (`desk.draft_marks_held`, the
+marks by draft) and so is each return (`desk.draft_mark_kept`).
 
 **The level** is set for every market, and a market may have its own (`admin_desk_writer_set`,
 `support:answers`, second sign-in, audited):
@@ -129,19 +139,27 @@ a request's draft are never drafted again.
 - `off` (as shipped): the writer does nothing.
 - `draft`: staff see the draft on the request (`admin_case` answers `draft`) and send, edit or
   ignore it. The person never sees a draft.
-- `alone`: a ready draft is sent at once, as the assistant's letter. `admin_case`'s `draft` and each
-  row of `admin_desk_drafts` say when in `auto_sent`, null otherwise.
+- `alone`: a ready draft that is an approved Help answer's own words is sent at once, as the
+  assistant's letter; a text the model wrote is never sent with no person reading it, and waits for
+  staff as at `draft`. `admin_case`'s `draft` and each row of `admin_desk_drafts` say when an answer
+  was sent in `auto_sent`, null otherwise.
 
-**The bar** for `alone` (`desk_writer_bar`, DEC-497 (6)): 200 drafts or trials marked by staff, 97 in
-100 of them right, 14 days from the first mark to the last, and none harmful, all over the reviews of
-the task versions and model now in use. Its numbers are in that one function and no dial moves them.
-A new task version or model runs `alone` as `draft` until the bar is met again. A `harmful` mark, or a
-share under 97 in 100 over the last 200 marks, sets every `alone` back to `draft` at once. Staff mark
-with `admin_desk_draft_mark` under `support:work`; one mark for each draft, by the first person, never
-on their own request.
+**An approved answer's own words** (cursor-stage3-x7, DEC-749): the draft names one source, that
+source is a Help answer that is on, and the kept text is, in one of its languages, its question, a
+line break and its answer, or its answer alone. The database decides it when the draft becomes ready
+(`desk_own_words`, kept in `own_words`); the server says nothing about it.
+
+**The bar** for `alone` (`desk_writer_bar`, DEC-749, which replaces DEC-497 (6)): 100 drafts or trials
+marked by staff, 97 in 100 of them right, and none harmful, all over the reviews of the task versions
+and model now in use. No number of days is asked. Its numbers are in that one function and no dial
+moves them. A new task version or model runs `alone` as `draft` until the bar is met again; kept marks
+count. A `harmful` mark, or a share under 97 in 100 over the last 100 marks, sets every `alone` back to
+`draft` at once. Staff mark with `admin_desk_draft_mark` under `support:work`; one mark for each
+draft, by the first person, never on their own request.
 
 **To switch it on:** turn the feature `desk_assistant` on for the market; set the level to `draft`;
-add trial questions and mark drafts until `admin_desk_writer` answers `met`; then set `alone`.
+add practice questions and mark drafts until `admin_desk_writer` answers `met` (100 marked, 97 in 100
+right, none harmful); then set `alone`, which sends only an approved answer's own words.
 
 **What a person answered** becomes a proposal once a day (the job `desk-learn`, `learn.ts`): at most
 forty help requests a staff member answered are read, and a general question and answer with nothing
@@ -248,6 +266,11 @@ not checked yet offers Right decision and Wrong, undo it; a freeze offers no und
 sign-in; the text is held in the view's own state (`conversation-view.tsx`), never in the query
 cache, every further page is the same act with the same reason, and leaving the view forgets it.
 Who opened it (`admin_conversation_openings`) is read on request, for a reader of the audit log.
+
+**A control's name in a Help answer** (DEC-751): a menu item, a button, a link or any other control an
+answer names stands in the language's own quotation marks (straight double quotes in English, « and »
+in Amharic) and is the screen's own word in that language, kept whole, so a reader sees that it is
+something on the screen.
 
 **Approved answers.** A question's key is made from the question in the site's base language by code
 (`answer-key.ts`) and is never typed; a new question whose key is on the list already is refused
