@@ -88,7 +88,8 @@ function findTestFilters(
       ],
       currencyName: "Currency",
       allCurrencies: "All currencies",
-      chooseCurrency: "Choose a currency to filter by price.",
+      anyCurrency: "XTS",
+      anyNote: "Other currencies at the official rate",
       kept: false,
       value: values.price,
       onChange: writes.price,
@@ -210,7 +211,7 @@ describe("FilterSheet (L5A1)", () => {
     type(within(sheet).getByRole("textbox", { name: "Price: highest" }), "500");
     fireEvent.click(within(sheet).getByRole("button", { name: "Reset filters" }));
     expect(within(sheet).getByRole("textbox", { name: "Area: lowest" })).toHaveValue("");
-    expect(within(sheet).queryByRole("textbox", { name: "Price: highest" })).toBeNull();
+    expect(within(sheet).getByRole("textbox", { name: "Price: highest" })).toHaveValue("");
     expect(within(sheet).getByTestId("price-currency")).toHaveTextContent("All currencies");
     expect(screen.getByRole("dialog", { name: "Filters" })).toBeInTheDocument();
     fireEvent.click(show());

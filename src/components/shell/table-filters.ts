@@ -79,7 +79,8 @@ export interface TableRangeValue {
 }
 /**
  * L5A1 — a price's range with its currency (data) and, when the list offers one, its period. A
- * currency of "" is every currency, and then no amount is asked (DEC-944).
+ * currency of "" is every currency (DEC-944): an amount is then read in the row's `anyCurrency` and
+ * asked of every ad (L5N, INC-2030).
  */
 export interface TablePriceValue extends TableRangeValue {
   currency: string;
@@ -110,8 +111,10 @@ export interface TablePriceFilter extends FilterBase {
   currencyName: string;
   /** What the currency list says while none is chosen, and its first choice. */
   allCurrencies: string;
-  /** What stands in the amounts' place until a currency is chosen. */
-  chooseCurrency: string;
+  /** L5N — the currency the amounts are read in while none is chosen: a code. */
+  anyCurrency: string;
+  /** Said under those amounts: which rate sets the other currencies beside them (DEC-874). */
+  anyNote: string;
   periods?: readonly TableFilterOption[];
   periodName?: string;
   kept: false;
@@ -442,15 +445,21 @@ export function tableFilterChips(filters: readonly TableFilter[], words: FilterC
     if (filter.kind === "price") {
       const { currency } = filter.value;
       const read = readRange(filter.value);
-      if (currency === "" || read.fault !== "none") return [];
+      if (read.fault !== "none") return [];
+      const bare = read.min === undefined && read.max === undefined;
+      if (currency === "" && bare) return [];
       return [
         {
           key: filter.chipKey,
           // A currency alone is named as its choice is in the list, as a select's chip is.
-          label:
-            read.min === undefined && read.max === undefined
-              ? (filter.currencies.find((option) => option.value === currency)?.label ?? currency)
-              : words.price(filter.name, read.min, read.max, currency),
+          label: bare
+            ? (filter.currencies.find((option) => option.value === currency)?.label ?? currency)
+            : words.price(
+                filter.name,
+                read.min,
+                read.max,
+                currency === "" ? filter.anyCurrency : currency,
+              ),
           onRemove: () => filter.onChange(EMPTY_PRICE),
         },
       ];

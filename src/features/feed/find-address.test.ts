@@ -181,7 +181,13 @@ describe("the find's address (L5A2)", () => {
       f: findSearch(FULL)["f"],
     });
     expect(addressWithFind({ lang: "qq", sort: "new" }, EMPTY_FIND)).toEqual({ lang: "qq" });
-    const written = Object.keys(findSearch({ ...FULL, q: "corolla" }));
+    const written = Object.keys(
+      findSearch({
+        ...FULL,
+        q: "corolla",
+        price: { max: 5, currency: "XTS", any: true, period: "month" },
+      }),
+    ).concat("pmin");
     expect([...written].sort()).toEqual([...FIND_NAMES].sort());
   });
 

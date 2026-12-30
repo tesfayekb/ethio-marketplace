@@ -60,9 +60,11 @@ function makeFind(next: () => number): FindSpec {
     spec.q = [...q.trim()].slice(0, 80).join("").trim();
   }
   if (maybe()) {
+    // A currency alone is a price of its own (DEC-944); every currency asks by an amount (INC-2030).
+    const amounts = maybe() ? pair() : {};
     spec.price = {
-      // A currency alone is a price of its own (DEC-944).
-      ...(maybe() ? pair() : {}),
+      ...amounts,
+      ...(Object.keys(amounts).length > 0 && maybe() ? { any: true as const } : {}),
       currency: pick(["ETB", "USD", "EUR", "ERN"]),
       ...(maybe() ? { period: pick(FIND_PERIODS) } : {}),
     };
@@ -180,6 +182,30 @@ describe("a find and its address (L5A1)", () => {
     const monthly: FindSpec = { ...EMPTY_FIND, price: { currency: "XTS", period: "month" } };
     expect(findSearch(monthly)).toEqual({ cur: "XTS", per: "month" });
     expect(parseFind(findSearch(monthly))).toEqual({ spec: monthly, dropped: [] });
+  });
+
+  it("FSPEC-12 an amount asked of every currency is written with its reading currency and read back; without an amount or a currency it says nothing and is dropped by name (L5N, INC-2030)", () => {
+    const asked = { pmax: "9", cur: "XTS", pany: "1", per: "month" };
+    const spec = {
+      ...EMPTY_FIND,
+      price: { max: 9, currency: "XTS", any: true as const, period: "month" },
+    };
+    expect(parseFind(asked)).toEqual({ spec, dropped: [] });
+    expect(findSearch(spec)).toEqual(asked);
+    expect(FIND_PARAMS.pany.safeParse(asked.pany).success).toBe(true);
+    expect(parseFind({ cur: "XTS", pany: "1" })).toEqual({
+      spec: EMPTY_FIND,
+      dropped: ["cur", "pany"],
+    });
+    expect(parseFind({ pmax: "9", pany: "1" })).toEqual({
+      spec: EMPTY_FIND,
+      dropped: ["pmax", "pany"],
+    });
+    expect(parseFind({ pmax: "9", cur: "XTS", pany: "yes" })).toEqual({
+      spec: { ...EMPTY_FIND, price: { max: 9, currency: "XTS" } },
+      dropped: ["pany"],
+    });
+    expect(findSearch({ ...EMPTY_FIND, price: { currency: "XTS", any: true } })).toEqual({});
   });
 
   it("FSPEC-5 the address is canonical: its filters are sorted by key and its defaults are left out", () => {
@@ -357,7 +383,7 @@ describe("a find and its address (L5A1)", () => {
         sort: "new",
         here: true,
         photos: true,
-        price: { min: 1, max: 2, currency: "XTS", period: "month" },
+        price: { min: 1, max: 2, currency: "XTS", any: true, period: "month" },
         filters: [{ key: "fuel", kind: "is", value: "diesel" }],
       }),
     );

@@ -7,15 +7,19 @@ import { cn } from "@/lib/utils";
 import type { TickProps } from "./choosing";
 import { say } from "./choosing-state";
 import { tickAd, useCompareList } from "./compare-list";
+import { useOffersCompare } from "./use-offers-compare";
 
 /**
  * STAGE 5, LANE L5K — A CARD'S TICK while ads are being chosen: the whole card is the control, so
- * a small card on a phone is an easy press and never opens its ad.
+ * a small card on a phone is an easy press and never opens its ad. A card of a category that offers
+ * no Compare takes none and stays its ad's own link.
  */
 export function CompareTick({ publicId, categoryId, title }: TickProps) {
   const { tv } = useI18n();
   const { ads } = useCompareList();
+  const offered = useOffersCompare([categoryId])(categoryId);
   const picked = ads.includes(publicId);
+  if (!offered) return null;
   return (
     <Button
       type="button"

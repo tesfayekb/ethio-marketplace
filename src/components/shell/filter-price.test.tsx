@@ -52,7 +52,8 @@ function Harness({
     currencies: CURRENCIES,
     currencyName: "Currency",
     allCurrencies: "All currencies",
-    chooseCurrency: "Choose a currency to filter by price.",
+    anyCurrency: "XTS",
+    anyNote: "Other currencies at the official rate",
     kept: false,
     value,
     onChange: setValue,
@@ -79,15 +80,16 @@ describe("FilterPrice (L5A1)", () => {
     await loadSelectList();
   });
 
-  it("FPRC-1 it starts from every currency: the list says so, a sentence stands where the amounts will, and neither boxes nor a period are drawn", () => {
+  it("FPRC-1 it starts from every currency: the list says so, the amounts stand with the unit they are read in and the rate's note, and no period is drawn before an amount", () => {
     render(<Harness periods={PERIODS} />);
     const currency = screen.getByTestId("price-currency");
     expect(currency).toHaveAccessibleName(/^Currency/);
     expect(currency).toHaveTextContent("All currencies");
-    expect(screen.getByRole("group", { name: "Price" })).toHaveTextContent(
-      "Choose a currency to filter by price.",
+    expect(boxes()).toHaveLength(2);
+    expect(screen.getByTestId("price-unit")).toHaveTextContent("XTS");
+    expect(screen.getByTestId("price-any")).toHaveTextContent(
+      "Other currencies at the official rate",
     );
-    expect(boxes()).toEqual([]);
     expect(screen.queryByTestId("price-period")).toBeNull();
     // The list's own order: every currency, then the ones offered.
     fireEvent.click(currency);
@@ -98,7 +100,7 @@ describe("FilterPrice (L5A1)", () => {
     ]);
   });
 
-  it("FPRC-2 a currency chosen brings the amounts in it; another currency keeps them; the list's first choice goes back to every currency and empties them", () => {
+  it("FPRC-2 a currency chosen brings the amounts in it; another currency keeps them; the list's first choice goes back to every currency and keeps them too", () => {
     render(<Harness />);
     const choose = (key: string) => {
       fireEvent.click(screen.getByTestId("price-currency"));
@@ -106,7 +108,7 @@ describe("FilterPrice (L5A1)", () => {
     };
     choose("ETB");
     expect(screen.queryByTestId("price-currency-list")).toBeNull();
-    expect(screen.queryByTestId("price-choose")).toBeNull();
+    expect(screen.queryByTestId("price-any")).toBeNull();
     expect(screen.getByTestId("price-unit")).toHaveTextContent("ETB");
     expect(screen.getByTestId("value")).toHaveTextContent('{"min":"","max":"","currency":"ETB"}');
     type(lowest(), "5");
@@ -115,8 +117,20 @@ describe("FilterPrice (L5A1)", () => {
     expect(screen.getByTestId("price-unit")).toHaveTextContent("USD");
     expect(screen.getByTestId("value")).toHaveTextContent('{"min":"5","max":"9","currency":"USD"}');
     choose("all");
+    expect(screen.getByTestId("value")).toHaveTextContent('{"min":"5","max":"9","currency":""}');
+    expect(screen.getByTestId("price-unit")).toHaveTextContent("XTS");
+    expect(screen.getByTestId("price-any")).toBeInTheDocument();
+  });
+
+  it("FPRC-8 an amount asked of every currency is a chip in the unit it is read in, brings the period, and the chip's remove empties it (L5N, INC-2030)", () => {
+    render(<Harness periods={PERIODS} />);
+    expect(screen.queryByTestId("chips-chip-price")).toBeNull();
+    type(highest(), "300");
+    expect(screen.getByTestId("chips-chip-price")).toHaveTextContent("Price: up to 300 XTS");
+    expect(screen.getByTestId("price-period")).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId("chips-chip-price-remove"));
     expect(screen.getByTestId("value")).toHaveTextContent('{"min":"","max":"","currency":""}');
-    expect(screen.getByTestId("price-choose")).toBeInTheDocument();
+    expect(screen.queryByTestId("price-period")).toBeNull();
   });
 
   it("FPRC-3 a period chosen is carried with the price, and taken off again by the list's All", () => {

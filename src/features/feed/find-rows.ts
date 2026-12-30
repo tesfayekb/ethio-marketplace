@@ -82,8 +82,8 @@ export interface FindRowsInput {
     currency: string;
     /** "All currencies": the currency list's first choice, and what it says while none is chosen. */
     allCurrencies: string;
-    /** What stands in the amounts' place until a currency is chosen. */
-    chooseCurrency: string;
+    /** Said under the amounts asked of every currency: by which rate (DEC-874). */
+    anyNote: string;
     /** A currency as its list names it. */
     currencyText: (code: string) => string;
     period: string;
@@ -129,17 +129,23 @@ function rangeFilter(key: string, value: TableRangeValue): FindFilter | null {
 }
 
 /**
- * A price row's value as the find's price: the chosen currency with the amounts that read, or
- * undefined for every currency, which asks nothing (DEC-944).
+ * A price row's value as the find's price: the chosen currency with the amounts that read; for every
+ * currency the amounts read in `anyCurrency` and asked of every ad (L5N, INC-2030), or undefined when
+ * there is none, for every currency alone asks nothing (DEC-944).
  */
-function priceOf(value: TablePriceValue, periods: boolean): FindSpec["price"] {
-  if (value.currency === "") return undefined;
+function priceOf(
+  value: TablePriceValue,
+  { periods, anyCurrency }: { periods: boolean; anyCurrency: string },
+): FindSpec["price"] {
   const read = readRange(value);
   const amounts: { min?: number; max?: number } = read.fault === "none" ? read : {};
+  const every = value.currency === "";
+  if (every && amounts.min === undefined && amounts.max === undefined) return undefined;
   return {
     ...(amounts.min === undefined ? {} : { min: amounts.min }),
     ...(amounts.max === undefined ? {} : { max: amounts.max }),
-    currency: value.currency,
+    currency: every ? anyCurrency : value.currency,
+    ...(every ? { any: true as const } : {}),
     ...(periods && value.period !== undefined && value.period !== ""
       ? { period: value.period }
       : {}),
@@ -284,10 +290,13 @@ export function findRows(input: FindRowsInput): FindRows {
   const offered = currenciesOf(input);
   if (!panel.price.enabled || offered.length === 0) return { ...area, rows, photos, panel };
   const periods = periodsOpen(panel);
+  const everyCurrency = find.price === undefined || find.price.any === true;
+  // The address's own reading currency holds; a new amount is read in the viewing market's.
+  const anyCurrency = (find.price?.any === true ? find.price.currency : offered[0]) ?? "";
   const value: TablePriceValue = {
     min: boxText(find.price?.min),
     max: boxText(find.price?.max),
-    currency: find.price?.currency ?? "",
+    currency: everyCurrency ? "" : (find.price?.currency ?? ""),
     ...(periods && find.price?.period !== undefined ? { period: find.price.period } : {}),
   };
   const price: PriceRow = {
@@ -298,7 +307,8 @@ export function findRows(input: FindRowsInput): FindRows {
     currencies: offered.map((code) => ({ value: code, label: labels.currencyText(code) })),
     currencyName: labels.currency,
     allCurrencies: labels.allCurrencies,
-    chooseCurrency: labels.chooseCurrency,
+    anyCurrency,
+    anyNote: labels.anyNote,
     ...(periods
       ? {
           periods: FIND_PERIODS.map((period) => ({
@@ -310,7 +320,7 @@ export function findRows(input: FindRowsInput): FindRows {
       : {}),
     kept: false,
     value,
-    onChange: (next) => onFind(withPrice(find, priceOf(next, periods))),
+    onChange: (next) => onFind(withPrice(find, priceOf(next, { periods, anyCurrency }))),
     clear: () => onFind(withPrice(find, undefined)),
     changed,
   };
@@ -364,7 +374,13 @@ export function findOfDraft(values: FilterDraftValues, parts: FindRows, find: Fi
   }
   const price = parts.price === undefined ? undefined : ownValue<unknown>(values, parts.price.id);
   if (parts.price !== undefined && isPrice(price)) {
-    next = withPrice(next, priceOf(price, parts.price.periods !== undefined));
+    next = withPrice(
+      next,
+      priceOf(price, {
+        periods: parts.price.periods !== undefined,
+        anyCurrency: parts.price.anyCurrency,
+      }),
+    );
   }
   const photos = ownValue<unknown>(values, parts.photos.id);
   if (typeof photos === "boolean") next = { ...next, photos };

@@ -8,9 +8,10 @@ Stage 5, lane L5K (DEC-949). A buyer sets up to four ads of one category side by
   and an ad's own page. The parts arrive after the page is drawn (`compare-place.tsx`); a page's first
   download carries that place and, for a card, which component draws a tick now (`choosing.ts`).
 - **Which categories**: the category tree says it (`compare: true` on a node, docs/features/categories.md,
-  lane C5W2): the category's own word in its `capabilities` cell, else three filters or more. The pages do
-  not read it yet and offer Compare in every category; the next screen lane reads it. No category, country
-  or language is named in code.
+  lane C5W2): the category's own word in its `capabilities` cell, else three filters or more. The pages read
+  it there (`use-offers-compare.ts`, lane L5N): the button stands only while the list holds an ad of such a
+  category, a card of another takes no tick, and its ad's page offers nothing. No category, country or
+  language is named in code.
 - **The list** (`compare-list.ts`) is in this browser's storage alone: the category, the public ids and
   the list they were chosen on. A fifth ad and an ad of another category are refused in words.
 

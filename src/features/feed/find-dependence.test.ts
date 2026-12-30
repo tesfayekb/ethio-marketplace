@@ -71,7 +71,7 @@ const input = (over: Partial<FindRowsInput> = {}): FindRowsInput => ({
     price: "",
     currency: "",
     allCurrencies: "",
-    chooseCurrency: "",
+    anyNote: "",
     currencyText: (code) => code,
     period: "",
     photos: "Photos",

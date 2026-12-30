@@ -12,6 +12,7 @@ import { say } from "./choosing-state";
 import { clearCompare, compareAds, compareList, resumeChoosing, tickAd } from "./compare-list";
 import { CompareOnAd } from "./compare-on-ad";
 import { CompareOnList } from "./compare-on-list";
+import { CompareTick } from "./compare-tick";
 
 /** Stage 5 (L5K) — CMP-1 to CMP-6: the compare list, a card's tick, the bar and the two entries. */
 
@@ -30,6 +31,18 @@ vi.mock("@tanstack/react-router", () => ({
       {children}
     </a>
   ),
+}));
+/** What the category tree says: cars and homes offer Compare, art does not. */
+const nodes = vi.hoisted(
+  () =>
+    new Map<string, { compare?: true }>([
+      ["cars", { compare: true }],
+      ["homes", { compare: true }],
+      ["art", {}],
+    ]),
+);
+vi.mock("@/features/categories/category-tree", () => ({
+  useCategoryTree: () => ({ tree: { byId: nodes } }),
 }));
 vi.mock("@/i18n", () => ({ useI18n: () => i18nStandIn((key) => ownValue(en, key)) }));
 
@@ -177,5 +190,22 @@ describe("Compare: choosing (lane L5K)", () => {
     expect(screen.getByTestId("compare-said")).toHaveTextContent(word("compare.other"));
     press("compare-anew");
     expect(compareList()).toMatchObject({ category: CARS, ads: [one] });
+  });
+
+  it("CMP-14 a category the catalogue's switch leaves out offers nothing: no button on its list, no tick on its card beside others, nothing on its ad's page uf:S1.61 uf:S2.48", () => {
+    const list = render(<CompareOnList categories={["art", "unknown"]} />);
+    expect(screen.queryByTestId("compare-choose")).toBeNull();
+    list.unmount();
+    render(<CompareOnList categories={["art", CARS]} />);
+    press("compare-choose");
+    const Tick = (category: string) => (
+      <CompareTick publicId={one} categoryId={category} title={one} />
+    );
+    const art = render(Tick("art"));
+    expect(art.container).toBeEmptyDOMElement();
+    expect(render(Tick(CARS)).getByTestId("compare-tick")).toBeInTheDocument();
+    expect(
+      render(<CompareOnAd publicId={one} category="art" ink="" />).container,
+    ).toBeEmptyDOMElement();
   });
 });

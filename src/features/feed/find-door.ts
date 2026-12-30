@@ -24,6 +24,7 @@ export function findDoor(find: FindSpec): Record<string, Json> {
             cur: price.currency,
             ...(price.min === undefined ? {} : { min: price.min }),
             ...(price.max === undefined ? {} : { max: price.max }),
+            ...(price.any === true ? { any: true } : {}),
             ...(price.period === undefined ? {} : { per: price.period }),
           },
         }),
@@ -54,7 +55,7 @@ const boundsOf = (min: unknown, max: unknown): { min?: number; max?: number } =>
 
 export function findOfDoor(kept: unknown): FindSpec {
   const { q, sort, here, photos, price, f } = objectOf(kept);
-  const { min, max, cur, per } = objectOf(price);
+  const { min, max, cur, any, per } = objectOf(price);
   const items: FilterParamItem[] = (Array.isArray(f) ? (f as unknown[]) : []).flatMap(
     (entry): FilterParamItem[] => {
       const { k, v, min: low, max: high } = objectOf(entry);
@@ -73,6 +74,7 @@ export function findOfDoor(kept: unknown): FindSpec {
           price: {
             currency: cur,
             ...boundsOf(min, max),
+            ...(any === true ? { any } : {}),
             ...(typeof per === "string" ? { period: per } : {}),
           },
         }

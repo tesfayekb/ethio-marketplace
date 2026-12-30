@@ -10,19 +10,21 @@ import { say } from "./choosing-state";
 import { CompareBar } from "./compare-bar";
 import { takeResume, useCompareList } from "./compare-list";
 import { CompareTick } from "./compare-tick";
+import { useOffersCompare } from "./use-offers-compare";
 
 /**
  * STAGE 5, LANE L5K — COMPARE ON A LIST (a category's, a search's, the saved ads): the button beside
  * Filters and Sort, and the bar at the foot. `categories` are those of the ads on the list; none,
- * no button. Nothing is asked of the server: which categories offer Compare is the catalogue's own
- * switch (lane C5K), and until it stands every category does. A press puts a tick on every card;
+ * no button. Which of them offer Compare is the catalogue's own switch (use-offers-compare.ts); on a
+ * list of several categories only the cards of those take a tick. A press puts a tick on every card;
  * pressing again, or Done, takes them away and keeps what was chosen.
  */
 export function CompareOnList({ categories }: { categories: readonly string[] }) {
   const { t } = useI18n();
   const { category } = useCompareList();
   const [choosing, setChoosing] = useState(false);
-  const ready = categories.length > 0;
+  const offers = useOffersCompare(categories);
+  const ready = categories.some(offers);
 
   useEffect(() => {
     if (ready && takeResume()) setChoosing(true);

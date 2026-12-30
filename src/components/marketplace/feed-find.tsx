@@ -175,7 +175,7 @@ export function FeedFind({
       price: t("find.price"),
       currency: t("find.currency"),
       allCurrencies: t("find.currency.all"),
-      chooseCurrency: t("find.price.choose"),
+      anyNote: t("find.price.anyNote"),
       currencyText: currencyName,
       period: t("find.period"),
       photos: t("find.photosOnly"),

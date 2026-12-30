@@ -1,10 +1,15 @@
 import { cn } from "@/lib/utils";
 
+/** "…" about as wide as this many letters. */
+const ELLIPSIS = 2;
+
 /**
  * D104 — a cut name keeps its first `keep` graphemes. One visible element holds
  * the whole name (accessible name and textContent stay whole); two unpainted,
  * aria-hidden size-setters fix the grid column's smallest width (the floor plus
  * "…") and widest width (the whole name, breakable anywhere) via CSS content.
+ * INC-2040: a name at most `ELLIPSIS` letters longer than the floor is its own floor,
+ * for its first letters with "…" can be drawn wider than the whole of it.
  */
 export function CutText({
   text,
@@ -22,7 +27,8 @@ export function CutText({
           ({ segment }) => segment,
         )
       : Array.from(text);
-  const floor = graphemes.length > keep ? `${graphemes.slice(0, keep).join("")}\u2026` : text;
+  const floor =
+    graphemes.length > keep + ELLIPSIS ? `${graphemes.slice(0, keep).join("")}\u2026` : text;
   return (
     <span data-cut="" className={cn("inline-grid min-w-0 max-w-full", className)}>
       <span

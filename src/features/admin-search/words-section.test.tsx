@@ -158,9 +158,10 @@ describe("AWD the everyday words (lane L5W)", () => {
     expect(calls(SET)).toHaveLength(2);
   });
 
-  it("AWD-3 a row says its word, category, fit, language and country; one whose category is gone says so uf:A48.18", async () => {
+  it("AWD-3 a row says its word, category, fit, language and country, and that the AI found it when it did; one whose category is gone says so uf:A48.18", async () => {
     answer({
-      [LIST]: () => page([row("a"), row("b", { categoryId: "gone", fit: "also", market: "KE" })]),
+      [LIST]: () =>
+        page([row("a"), row("b", { categoryId: "gone", fit: "also", market: "KE", source: "ai" })]),
     });
     draw();
     const [first, second] = [
@@ -173,6 +174,8 @@ describe("AWD the everyday words (lane L5W)", () => {
     expect(second).toHaveTextContent(word("admin.search.words.category.gone"));
     expect(second).toHaveTextContent(word("admin.search.words.fit.also"));
     expect(second).toHaveTextContent("Kenya");
+    expect(second).toHaveTextContent(word("admin.search.words.byAi"));
+    expect(first).not.toHaveTextContent(word("admin.search.words.byAi"));
   });
 
   it("AWD-9 a read that fails, or answers a fit the build does not know, is this block's own failure with Retry uf:A48.18", async () => {

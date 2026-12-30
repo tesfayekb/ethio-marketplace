@@ -13,6 +13,7 @@ const ADDRESSES: Record<string, string>[] = [
   { q: "red toyota" },
   { sort: "price_asc", here: "1", photos: "1" },
   { cur: "ETB" },
+  { pmax: "900", cur: "USD", pany: "1" },
   { pmin: "100", pmax: "2500.5", cur: "USD", per: "month" },
   { f: "make:toyota;year:2010..2020" },
   { q: "house", f: "beds:3..", sort: "new", cur: "KES", pmax: "90000" },

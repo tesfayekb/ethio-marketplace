@@ -104,7 +104,16 @@ export function WordsSection({ guard, mayWrite, settling, onDone }: BlockProps) 
       priority: "primary",
       size: "name",
       card: "title",
-      cell: (row) => <span className="break-words font-medium">{row.word}</span>,
+      cell: (row) => (
+        <span className="flex min-w-0 flex-wrap items-center gap-2">
+          <span className="min-w-0 break-words font-medium">{row.word}</span>
+          {row.byAi && (
+            <span className="text-caption text-muted-foreground">
+              {t("admin.search.words.byAi")}
+            </span>
+          )}
+        </span>
+      ),
     },
     {
       key: "category",
