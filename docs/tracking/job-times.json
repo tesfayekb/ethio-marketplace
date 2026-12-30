@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52675733625,
+      "seconds": {
+        "Build, typecheck, lint": 175,
+        "i18n used-on map is fresh (U4i ②)": 27,
+        "Listing-write seam guard (with self-test)": 7,
+        "Component tests": 691,
+        "Semgrep (enforcing on ERROR)": 212,
+        "Migration linter (with self-test)": 87,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 17,
+        "Changed test files, each alone": 39,
+        "Scope (docs-only push, DEC-365)": 10,
+        "Gitleaks secrets scan": 14,
+        "Dependency vulnerability audit (enforcing on high/critical)": 8,
+        "Import gate guard (with self-test)": 17,
+        "Hardcoded string scan (enforcing)": 6,
+        "E2E preflight (migration parity, staging)": 10,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 7,
+        "Lovable branch guard ran (INC-1460)": 10,
+        "E2E (Playwright, ethio-staging)": 14,
+        "Promote to main (fast-forward on green)": 10
+      }
+    },
+    {
       "run": 52618820842,
       "seconds": {
         "Scope (docs-only push, DEC-365)": 12,
@@ -113,29 +136,6 @@
         "E2E preflight (migration parity, staging)": 15,
         "E2E (Playwright, ethio-staging)": 25,
         "Promote to main (fast-forward on green)": 15
-      }
-    },
-    {
-      "run": 52478646857,
-      "seconds": {
-        "Scope (docs-only push, DEC-365)": 13,
-        "Migration linter (with self-test)": 81,
-        "Listing-write seam guard (with self-test)": 12,
-        "Lovable branch guard ran (INC-1460)": 11,
-        "i18n used-on map is fresh (U4i ②)": 27,
-        "Component tests": 1064,
-        "Import gate guard (with self-test)": 12,
-        "Gitleaks secrets scan": 11,
-        "Semgrep (enforcing on ERROR)": 260,
-        "Dependency vulnerability audit (enforcing on high/critical)": 9,
-        "Build, typecheck, lint": 255,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 14,
-        "Changed test files, each alone": 28,
-        "Hardcoded string scan (enforcing)": 12,
-        "E2E preflight (migration parity, staging)": 12,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 9,
-        "E2E (Playwright, ethio-staging)": 17,
-        "Promote to main (fast-forward on green)": 12
       }
     }
   ]
