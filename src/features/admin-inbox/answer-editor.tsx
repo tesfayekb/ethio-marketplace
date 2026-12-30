@@ -21,6 +21,7 @@ import { useLanguageName } from "@/i18n/language-name";
 import { answerKey } from "./answer-key";
 import { ANSWER_REFUSALS, INBOX_LIMITS } from "./inbox-refusals";
 import type { DeskAnswer } from "./inbox-service";
+import { NamesNotice } from "./names-notice";
 
 /** What the editor is opened for. */
 export type AnswerAsk =
@@ -197,6 +198,7 @@ export function AnswerEditor({
                 />
               )}
             </Field>
+            <NamesNotice text={answer} language={language} />
             <Field
               id={`${id}-on`}
               field="on"

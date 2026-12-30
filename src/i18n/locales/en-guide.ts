@@ -941,10 +941,12 @@ export const enGuide = {
     "Open a row, read the question and the answer, then say Right, Wrong or Harmful.",
   "admin.inbox.drafts.guide.next": "Answer the help requests.",
   "admin.inbox.drafts.guide.col.question": "What the person or staff asked.",
-  "admin.inbox.drafts.guide.col.answer": "What the AI wrote.",
+  "admin.inbox.drafts.guide.col.answer":
+    "What the AI drafted: a Help answer word for word, or its own writing.",
   "admin.inbox.drafts.guide.col.language": "The language of the question.",
   "admin.inbox.drafts.guide.col.market": "The market it was asked in.",
-  "admin.inbox.drafts.guide.col.used": "Whether a staff member sent it as it was or edited.",
+  "admin.inbox.drafts.guide.col.used":
+    "Whether a staff member sent it as it was or edited, or the AI sent it alone.",
   "admin.inbox.drafts.guide.col.mark": "What a staff member said of it.",
   "admin.inbox.drafts.levels.guide.what": "What the AI may do with a help request, by market.",
   "admin.inbox.drafts.levels.guide.how": "Change a level, or give a market its own.",

@@ -157,7 +157,7 @@ afterEach(() => {
 });
 
 describe("Drafted answers (lovable-lx7 item 2)", () => {
-  it("DRW-0 the progress is the read's own numbers: the share is rounded down, the days are whole and at most the days needed, and the missing number is the first that is short", async () => {
+  it("DRW-0 the progress is the read's own numbers: the share is rounded down, no day is counted, and the missing number is the first that is short", async () => {
     state.rpc.mockResolvedValueOnce({
       data: writerState({
         reviewed: 1000,
@@ -169,21 +169,19 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     });
     const read = await fetchWriter();
     // 96.9 in 100 never reads as 97.
-    expect(progressOf(read, NOW)).toEqual({
+    expect(progressOf(read)).toEqual({
       checked: 1000,
       needed: 200,
       share: 96,
       shareNeeded: 97,
       harmful: 0,
-      days: 14,
-      daysNeeded: 14,
       filled: 100,
     });
-    expect(barMissing(read, NOW)).toEqual({
+    expect(barMissing(read)).toEqual({
       key: "admin.inbox.drafts.bar.right",
       values: { needed: 97, right: 96 },
     });
-    const of = (over: Partial<typeof read>) => barMissing({ ...read, right: 1000, ...over }, NOW);
+    const of = (over: Partial<typeof read>) => barMissing({ ...read, right: 1000, ...over });
     expect(of({ reviewed: 199, right: 199 })).toEqual({
       key: "admin.inbox.drafts.bar.reviews",
       values: { needed: 200, checked: 199 },
@@ -192,20 +190,20 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
       key: "admin.inbox.drafts.bar.harmful",
       values: { count: 2 },
     });
-    expect(of({ since: new Date(NOW - 13 * DAY - 1000).toISOString() })).toEqual({
-      key: "admin.inbox.drafts.bar.days",
-      values: { needed: 14, days: 13 },
+    // No day is counted (DEC-749): a first check made a moment ago is short of nothing.
+    expect(of({ since: new Date(NOW - 1000).toISOString() })).toEqual({
+      key: "admin.inbox.drafts.bar.other",
+      values: {},
     });
     // Every number the read names is there: the plain sentence.
     expect(of({})).toEqual({ key: "admin.inbox.drafts.bar.other", values: {} });
-    expect(progressOf({ ...read, reviewed: 0, right: 0, since: null }, NOW)).toMatchObject({
+    expect(progressOf({ ...read, reviewed: 0, right: 0, since: null })).toMatchObject({
       share: null,
-      days: 0,
       filled: 0,
     });
   });
 
-  it("DRW-1 May it answer alone? says the four numbers from the read at zero, part way and met, with a bar named in words; a failed read is said once with Retry; a reader without the levels' door meets no part and no call uf:A51.1", async () => {
+  it("DRW-1 May it answer alone? says the three numbers from the read at zero, part way and met, with a bar named in words and no line about days; a failed read is said once with Retry; a reader without the levels' door meets no part and no call uf:A51.1", async () => {
     draw();
     const part = await screen.findByTestId("inbox-writer");
     expect(
@@ -218,9 +216,8 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
       "None checked yet (97 in 100 right needed)",
     );
     expect(screen.getByTestId("inbox-writer-harmful").textContent).toBe("0 harmful");
-    expect(screen.getByTestId("inbox-writer-days").textContent).toBe(
-      "0 of 14 days since the first check",
-    );
+    expect(screen.queryByTestId("inbox-writer-days")).toBeNull();
+    expect(screen.getByTestId("inbox-writer-progress").textContent).not.toMatch(/day/i);
     expect(
       screen.getByRole("progressbar", { name: "0 of 200 answers checked" }),
     ).toBeInTheDocument();
@@ -237,18 +234,15 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
       "97 in 100 right (97 needed)",
     );
     expect(screen.getByTestId("inbox-writer-harmful").textContent).toBe("1 harmful");
-    expect(screen.getByTestId("inbox-writer-days").textContent).toBe(
-      "5 of 14 days since the first check",
-    );
     cleanup();
 
     doors["admin_desk_writer"] = () =>
       writerState({ reviewed: 260, right: 258, since: ago(40), met: true });
     draw();
-    expect((await screen.findByTestId("inbox-writer-days")).textContent).toBe(
-      "14 of 14 days since the first check",
+    expect(await screen.findByTestId("inbox-writer-met")).toHaveTextContent(
+      "Enough answers are checked.",
     );
-    expect(screen.getByTestId("inbox-writer-met")).toHaveTextContent("Enough answers are checked.");
+    expect(screen.queryByTestId("inbox-writer-days")).toBeNull();
     cleanup();
 
     for (const failure of [new Error("Failed to fetch"), { levels: [] }]) {
@@ -383,10 +377,6 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
       [
         { reviewed: 200, right: 200, harmful: 1, since: ago(20) },
         "Answers alone is closed while an answer is marked harmful; 1 are.",
-      ],
-      [
-        { reviewed: 200, right: 200, since: ago(3) },
-        "Answers alone needs 14 days of checking; 3 have passed.",
       ],
       [
         { reviewed: 200, right: 200, since: ago(20) },
@@ -708,5 +698,52 @@ describe("Drafted answers (lovable-lx7 item 2)", () => {
     );
     await waitFor(() => expect(screen.queryByRole("alertdialog")).toBeNull());
     expect(callsOf("admin_desk_trials_add")).toEqual([]);
+  });
+
+  it("DRW-6 a drafted answer names what the person asked and the answer drafted apart; an opened row says whether the answer is a Help answer word for word or the AI's own writing, and that a mark came back by itself; the list says Kept from before under such a mark and Sent by the AI alone for an answer no person sent uf:A51.6", async () => {
+    doors["admin_desk_drafts"] = () => ({
+      rows: [
+        draftRow({ id: "d-own", own_words: true, kept: true, mark: "right" }),
+        draftRow({ id: "d-alone", own_words: true, auto_sent: AT }),
+        draftRow({ id: "d-written" }),
+        draftRow({ id: "d-waiting", state: "waiting", text: null, sources: [] }),
+      ],
+      more: false,
+    });
+    draw({ list: "all" });
+    await rowText("d-own");
+    expect(screen.getAllByRole("columnheader", { name: "The person asked" }).length).toBe(1);
+    expect(screen.getAllByRole("columnheader", { name: "The answer drafted" }).length).toBe(1);
+    expect(one("inbox-draft-mark-of-d-own").textContent).toBe("Right");
+    expect(one("inbox-draft-kept-of-d-own").textContent).toBe("Kept from before");
+    expect(screen.queryByTestId("inbox-draft-kept-of-d-written")).toBeNull();
+    expect(await rowText("d-alone")).toContain("Sent by the AI alone");
+    expect(await rowText("d-written")).toContain("Not sent by staff");
+
+    press("inbox-draft-open-d-own");
+    await waitFor(() => expect(openedOf("d-own").length).toBeGreaterThan(0));
+    const opened = openedOf("d-own")[0] as HTMLElement;
+    expect(within(opened).getByText("The person asked")).toBeInTheDocument();
+    expect(within(opened).getByText("The answer drafted")).toBeInTheDocument();
+    expect(one("inbox-draft-own-d-own").textContent).toBe("A Help answer, word for word.");
+    expect(one("inbox-draft-kept-d-own").textContent).toBe(
+      "Your mark was kept: the AI gave the same answer again.",
+    );
+    press("inbox-draft-open-d-own");
+    await waitFor(() => expect(openedOf("d-own")).toEqual([]));
+
+    press("inbox-draft-open-d-written");
+    await waitFor(() => expect(openedOf("d-written").length).toBeGreaterThan(0));
+    expect(one("inbox-draft-own-d-written").textContent).toBe(
+      "Written by the AI. Only a person sends it.",
+    );
+    expect(screen.queryByTestId("inbox-draft-kept-d-written")).toBeNull();
+    press("inbox-draft-open-d-written");
+    await waitFor(() => expect(openedOf("d-written")).toEqual([]));
+
+    // A draft with no ready answer says neither.
+    press("inbox-draft-open-d-waiting");
+    await waitFor(() => expect(openedOf("d-waiting").length).toBeGreaterThan(0));
+    expect(screen.queryByTestId("inbox-draft-own-d-waiting")).toBeNull();
   });
 });

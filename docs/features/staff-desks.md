@@ -334,13 +334,17 @@ a link the text made; a source is said by its kind alone.
 - **Drafted answers** (`/admin/inbox/drafts`, section `inboxDrafts`, `drafts-page.tsx`; its door is
   `admin_desk_drafts`):
   - "May it answer alone?" (`writer-levels.tsx`, `admin_desk_writer`): the progress, every number
-    from the read (`writer-progress.ts`: the share is rounded down, the days are whole days since
-    the first check and at most the days needed), and the levels with Change level
+    from the read (`writer-progress.ts`: the share is rounded down; no day is counted, DEC-749),
+    and the levels with Change level
     (`level-editor.tsx`, `admin_desk_writer_set`). `barNotMet` names the first number that is
     short, or says plainly that not enough answers are checked when the read names none.
   - The list: To check, Checked (always one mark) and All, and the filter Questions, kept in the
     address (`draftsSearch`). A row opens in place (`draft-opened.tsx`); after a mark the next row
-    still to check opens by itself.
+    still to check opens by itself. The two texts are named apart, "The person asked" and "The
+    answer drafted" (lovable-lx10); an opened ready answer says whether it is a Help answer word
+    for word (`own_words`) or the AI's own writing, which only a person sends; a mark that came
+    back by itself (`kept`) says so, and an answer no person sent says "Sent by the AI alone"
+    (`auto_sent`).
   - "Add practice questions" (`practice-add.tsx`, `admin_desk_trials_add`): up to 100 lines of at
     most 1,000 characters, one language and one market; then the page shows All with Practice
     questions.

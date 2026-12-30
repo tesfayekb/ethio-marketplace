@@ -385,6 +385,8 @@ export const draftRow = (over: Row = {}): Row => ({
   note: null,
   at: AT,
   auto_sent: null,
+  own_words: false,
+  kept: false,
   ...over,
 });
 

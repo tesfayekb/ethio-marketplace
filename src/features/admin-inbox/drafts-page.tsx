@@ -193,7 +193,7 @@ function DraftsList({ search, onSearch, guard }: Props & { guard: GuardFn }) {
   const columns: DataTableColumn<DraftRow>[] = [
     {
       key: "question",
-      header: t("admin.inbox.answers.col.question"),
+      header: t("admin.inbox.drafts.col.asked"),
       priority: "primary",
       size: "text",
       card: "title",
@@ -201,7 +201,7 @@ function DraftsList({ search, onSearch, guard }: Props & { guard: GuardFn }) {
     },
     {
       key: "answer",
-      header: t("admin.inbox.answers.col.answer"),
+      header: t("admin.inbox.drafts.col.drafted"),
       priority: "primary",
       size: "text",
       cell: (row) =>
@@ -233,7 +233,11 @@ function DraftsList({ search, onSearch, guard }: Props & { guard: GuardFn }) {
       size: "name",
       cell: (row) =>
         row.used === null ? (
-          t("admin.inbox.drafts.used.none")
+          t(
+            row.autoSent === null
+              ? "admin.inbox.drafts.used.none"
+              : "admin.inbox.drafts.used.alone",
+          )
         ) : (
           <CodeWord code={row.used} words={DRAFT_USED_WORDS} />
         ),
@@ -244,9 +248,19 @@ function DraftsList({ search, onSearch, guard }: Props & { guard: GuardFn }) {
       priority: "secondary",
       size: "short",
       cell: (row) => (
-        <span data-testid={`inbox-draft-mark-of-${row.id}`}>
-          <CodeWord code={row.mark} words={DRAFT_MARK_WORDS} />
-        </span>
+        <>
+          <span data-testid={`inbox-draft-mark-of-${row.id}`}>
+            <CodeWord code={row.mark} words={DRAFT_MARK_WORDS} />
+          </span>
+          {row.kept ? (
+            <span
+              data-testid={`inbox-draft-kept-of-${row.id}`}
+              className="block text-xs text-muted-foreground"
+            >
+              {t("admin.inbox.drafts.kept")}
+            </span>
+          ) : null}
+        </>
       ),
     },
   ];
