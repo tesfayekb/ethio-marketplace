@@ -25,6 +25,7 @@ import {
   optionLabel,
   type AttrOption,
 } from "./attribute-options";
+import { heldChoices } from "./catalog-held-answers";
 import { isColourKey, optionSwatch, type ColourSwatch } from "./colour-swatches";
 import { Field } from "./field";
 import { firstSentence } from "./spec-sentences";
@@ -184,6 +185,7 @@ export function StepSpecifications({
 }) {
   const { t, tv, entities, language } = useI18n();
   const catalogScope = useCatalogScope();
+  const market = catalogScope.market;
   const [schema, setSchema] = useState<PostingSchema | null>(null);
   const [failed, setFailed] = useState(false);
   const [rateLimited, setRateLimited] = useState(false);
@@ -247,6 +249,10 @@ export function StepSpecifications({
     [onChange],
   );
 
+  /** Which lists were asked for already (INC-320, INC-336; below). */
+  const requestedAnswered = useRef<Set<string>>(new Set());
+  const requestedBig = useRef<Set<string>>(new Set());
+
   useEffect(() => {
     if (categoryId === null) return;
     let cancelled = false;
@@ -258,8 +264,12 @@ export function StepSpecifications({
      * conditional request the edge answers with 304 when nothing moved.
      */
     setOptions({});
+    // The lists asked for by hand belong to the read before this one: they are asked again.
+    requestedAnswered.current = new Set();
+    requestedBig.current = new Set();
     setRateLimited(false);
-    void readPostingSchemaAnswer(categoryId).then((read) => {
+    const held = Object.keys(latestRef.current);
+    void readPostingSchemaAnswer(categoryId, { market, held }).then((read) => {
       if (cancelled) return;
       setSchema(read.schema);
       setFailed(read.schema === null);
@@ -270,7 +280,7 @@ export function StepSpecifications({
     return () => {
       cancelled = true;
     };
-  }, [categoryId, schemaAttempt]);
+  }, [categoryId, schemaAttempt, market]);
 
   /**
    * D36 — an opened guidance belongs to the definitions that have just been
@@ -293,26 +303,31 @@ export function StepSpecifications({
     );
 
   /** One control's list, fetched once, on the tap that opens it (DEC-053). */
-  const openOptions = useCallback((def: AttrDef) => {
-    setOptions((prev) => {
-      const held = prev[def.attrKey] ?? IDLE;
-      if (held.state === "loading" || held.state === "ready") return prev;
-      return { ...prev, [def.attrKey]: { state: "loading", list: [] } };
-    });
-    let limited = false;
-    void loadAttributeOptions(def.attributeId, {
-      onRateLimited: () => {
-        limited = true;
-      },
-    }).then((read) => {
-      setOptions((prev) => ({
-        ...prev,
-        [def.attrKey]: read.ok
-          ? { state: "ready", list: read.options }
-          : { state: "failed", list: [], rateLimited: limited, failure: read.failure },
-      }));
-    });
-  }, []);
+  const openOptions = useCallback(
+    (def: AttrDef) => {
+      setOptions((prev) => {
+        const held = prev[def.attrKey] ?? IDLE;
+        if (held.state === "loading" || held.state === "ready") return prev;
+        return { ...prev, [def.attrKey]: { state: "loading", list: [] } };
+      });
+      let limited = false;
+      void loadAttributeOptions(def.attributeId, {
+        market,
+        held: heldChoices(latestRef.current[def.attrKey]),
+        onRateLimited: () => {
+          limited = true;
+        },
+      }).then((read) => {
+        setOptions((prev) => ({
+          ...prev,
+          [def.attrKey]: read.ok
+            ? { state: "ready", list: read.options }
+            : { state: "failed", list: [], rateLimited: limited, failure: read.failure },
+        }));
+      });
+    },
+    [market],
+  );
 
   /**
    * THE SHORT LISTS ARE READ UP FRONT. A fold must be knowable before the seller
@@ -356,7 +371,6 @@ export function StepSpecifications({
    * once per key per mount; the effect is keyed on WHICH selects are answered,
    * never on every value change.
    */
-  const requestedAnswered = useRef<Set<string>>(new Set());
   const answeredSelects = useMemo(() => {
     if (schema === null) return "";
     return schema.attributes
@@ -385,7 +399,6 @@ export function StepSpecifications({
    * answered there is no parent to hang under and nothing is read. The limit
    * itself is unchanged.
    */
-  const requestedBig = useRef<Set<string>>(new Set());
   useEffect(() => {
     if (schema === null || answeredSelects === "") return;
     const answered = new Set(answeredSelects.split("\u0000"));

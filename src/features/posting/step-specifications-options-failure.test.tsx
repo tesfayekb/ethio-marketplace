@@ -31,7 +31,7 @@ vi.mock("@/i18n/entity", async (original) => ({
   ...(await original<typeof import("@/i18n/entity")>()),
   entityName: (_kind: string, row: { nameEn: string }) => row.nameEn,
 }));
-vi.mock("./catalog-scope", () => ({ useCatalogScope: () => null }));
+vi.mock("./catalog-scope", () => ({ useCatalogScope: () => ({ market: null }) }));
 vi.mock("./posting-service", () => ({ readPostingSchemaAnswer: state.read }));
 vi.mock("./attribute-options", async (original) => ({
   ...(await original<typeof import("./attribute-options")>()),

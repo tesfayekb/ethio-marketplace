@@ -1,10 +1,11 @@
-import { act, cleanup, render, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
 import { buildTree } from "@/features/categories/category-tree";
+import type { AttrDef, PostingSchema } from "./posting-service";
 import type { UseDraft } from "./use-draft";
 import type { UseEditDraft } from "./use-edit-draft";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -14,6 +15,7 @@ const state = vi.hoisted(() => ({
   amharic: false,
   draft: null as UseDraft | null,
   edit: null as UseEditDraft | null,
+  schema: null as PostingSchema | null,
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -55,7 +57,7 @@ vi.mock("./posting-service", () => ({
   readSellerIdentity: async () => null,
   readPlaceCountry: async () => null,
   readPostingSchema: async () => null,
-  readPostingSchemaAnswer: async () => ({ schema: null, rateLimited: false }),
+  readPostingSchemaAnswer: async () => ({ schema: state.schema, rateLimited: false }),
 }));
 vi.mock("./step-category", () => ({ StepCategory: () => null }));
 vi.mock("./step-details", () => ({ StepDetails: () => null }));
@@ -71,6 +73,7 @@ import { PostingWizard, EditWizard } from "./wizard";
 beforeEach(() => {
   state.authLoading = false;
   state.amharic = false;
+  state.schema = null;
   state.draft = {
     listingId: null,
     step: 1,
@@ -131,6 +134,31 @@ beforeEach(() => {
     setCertification: vi.fn(),
   };
 });
+const QUESTION: AttrDef = {
+  attributeId: "",
+  attrKey: "",
+  attrType: "text",
+  nameEn: "",
+  nameAm: null,
+  helpTextEn: null,
+  helpTextAm: null,
+  isRequired: false,
+  isFilterable: false,
+  unit: null,
+  minBound: null,
+  maxBound: null,
+  decimals: null,
+  format: null,
+  preset: null,
+  maxLength: null,
+  optionCount: 0,
+  allowOther: false,
+  allowedOptions: null,
+  defaultValue: null,
+  visibleWhen: null,
+  cardRank: null,
+  factRank: null,
+};
 async function draw(edit = false) {
   await act(async () => {
     render(
@@ -204,4 +232,40 @@ it("HPF-6 a held submit draws its end and Open account, with no Try again uf:S7.
   expect(screen.getByTestId("post-refusal")).toHaveTextContent("You can post ads again in 1 hour.");
   expect(screen.getByRole("link", { name: "Open account" })).toHaveAttribute("href", "/account");
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
+});
+
+it("PMR-1 a place in another country: what does not fit is said in words, named, and one press leads to its step uf:S7.18", async () => {
+  if (state.draft === null) throw new Error("missing draft");
+  const goTo = vi.fn();
+  const question = (key: string, nameEn: string): AttrDef => ({
+    ...QUESTION,
+    attributeId: `id-${key}`,
+    attrKey: key,
+    nameEn,
+  });
+  state.schema = {
+    details: 2,
+    required: 0,
+    attributes: [question("plate", "Plate number"), question("fuel", "Fuel")],
+    category: null,
+    plan: null,
+  };
+  Object.assign(state.draft, { step: 2, draftStep: 6, goTo });
+  state.draft.values.categoryId = "cars";
+  state.draft.refusals = [
+    { field: "category_id", reason: "categoryNotInMarket", detail: "KE" },
+    { field: "plate", reason: "questionNotInMarket" },
+    { field: "fuel", reason: "optionNotInMarket", detail: "benzin" },
+  ];
+  await draw();
+  expect(screen.getAllByText(en["post.refusal.notHere"])).toHaveLength(3);
+  const named = screen.getAllByTestId("post-refusal-summary-field");
+  expect(named.map((entry) => [entry.textContent, entry.dataset["step"]])).toEqual([
+    ["Fix Category: Category", "1"],
+    ["Fix Specifications: Plate number", "3"],
+    ["Fix Specifications: Fuel", "3"],
+  ]);
+  // No step of this visit drew the questions: the category's own read names them.
+  fireEvent.click(screen.getByText("Fix Specifications: Plate number"));
+  expect(goTo).toHaveBeenCalledWith(3);
 });

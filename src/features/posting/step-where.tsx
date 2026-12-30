@@ -35,9 +35,7 @@ import { readerFailure } from "@/lib/reader-failure";
 
 import {
   clearPinAnswer,
-  readLastListingPlaces,
   readSellerPlace,
-  sellerPlaceAsLast,
   saveSellerPlace,
   clearSellerPlace,
   type SellerPlace,
@@ -51,6 +49,8 @@ import {
   type PlanCaps,
   readPlaceFacts,
 } from "./posting-service";
+import { postingMarket } from "./form-market";
+import { createPlaceSources, type PlaceSources } from "./place-sources";
 import { whereSeed, type PlaceFact, type WhereSeed } from "./where-seed";
 import { Field, RequiredMark } from "./field";
 import { looksLikeContact } from "./contact-like";
@@ -237,23 +237,8 @@ const NEST_STEP = "ms-1 md:ms-6";
 const REGION_STEP = NEST_STEP;
 const CITY_STEP = NEST_STEP;
 
-async function readGuess(): Promise<GuessFacts> {
-  const answer = await callRoute("/api/geo", { auth: "none" });
-  if (answer.kind !== "answered" || !answer.ok || answer.payload === null) {
-    // A guess that cannot be read is simply no guess: the seller picks.
-    return { country: null, regionCode: null, city: null, lat: null, lng: null };
-  }
-  const payload = answer.payload;
-  const num = (key: string) =>
-    typeof payload[key] === "number" && Number.isFinite(payload[key]) ? Number(payload[key]) : null;
-  return {
-    country: typeof payload["country"] === "string" ? payload["country"] : null,
-    regionCode: typeof payload["regionCode"] === "string" ? payload["regionCode"] : null,
-    city: typeof payload["city"] === "string" ? payload["city"] : null,
-    lat: num("lat"),
-    lng: num("lng"),
-  };
-}
+/** No guess at all: the place step then opens on what the seller picks. */
+const NO_GUESS: GuessFacts = { country: null, regionCode: null, city: null, lat: null, lng: null };
 
 /** The chain from the anchor down to a node, as region / city / sub-city ids. */
 function chainOf(nodes: TreeNode[], target: TreeNode) {
@@ -796,6 +781,8 @@ export function StepWhere({
   onDirectionsSaved,
   caps = null,
   invitePlaceId = null,
+  formMarket,
+  sources: given,
   textMode = "door",
   onTextChange,
   onMissing,
@@ -823,6 +810,13 @@ export function StepWhere({
   caps?: Pick<PlanCaps, "maxCities" | "maxRegions" | "maxCountries"> | null;
   /** D119 — the place the invite card named (/post only); null when none. */
   invitePlaceId?: string | null;
+  /**
+   * LWM — the form's own market (form-market.ts), which this step opens in; undefined when the step
+   * stands alone or the form has not settled it, and the step then asks the same function itself.
+   */
+  formMarket?: string | null | undefined;
+  /** The reads the form has made already, handed over once (place-sources.ts). */
+  sources?: PlaceSources | undefined;
   /**
    * Bundle 16 turn E2b (D187) — WHERE THE TWO TEXT LINES GO. "door" (posting):
    * each line is saved on blur through the pin's own door, and says so. "form"
@@ -962,6 +956,7 @@ export function StepWhere({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [listingId]);
 
+  const [sources] = useState(() => given ?? createPlaceSources(listingId));
   /**
    * U6-C1-R3a / INC-237 — the saved area's market is known synchronously; until
    * the chain resolves nothing is chosen, and the first open market is never a
@@ -1045,13 +1040,17 @@ export function StepWhere({
   /** The guess is read ONCE per visit; it never writes the saved-area cookie. */
   useEffect(() => {
     let cancelled = false;
-    void readGuess().then((found) => {
-      if (!cancelled) setGuess(found);
-    });
+    void sources.guess
+      .take()
+      // A guess that cannot be read is simply no guess: the seller picks the place (INC-1305).
+      .catch(() => NO_GUESS)
+      .then((found) => {
+        if (!cancelled) setGuess(found);
+      });
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [sources]);
 
   /** Step 18 — a draft with its own places still reads the saved place, for the tick. */
   useEffect(() => {
@@ -1076,29 +1075,13 @@ export function StepWhere({
   useEffect(() => {
     if (last !== undefined) return;
     let cancelled = false;
-    // Bundle 4 step 18 — the seller's saved shop or office comes first, else
-    // the last post's places as before. A failed saved-place read is logged.
-    void (async () => {
-      let saved: LastPlaces | null = null;
-      try {
-        const place = await readSellerPlace();
-        if (!cancelled) setSellerPlace(place);
-        if (place !== null) saved = await sellerPlaceAsLast(place);
-      } catch (error) {
-        console.error("[seller-place] read failed", error);
-        if (!cancelled) setSellerPlace(null);
-      }
-      // INC-1257 — a failed last-post read is no prefill: one line, the step is never held.
-      let found = saved;
-      if (found === null) {
-        try {
-          found = await readLastListingPlaces(listingId);
-        } catch (error) {
-          console.error("[client-error] last post places", readerFailure(error).class);
-        }
-      }
-      if (!cancelled) setLast(found);
-    })();
+    // Bundle 4 step 18 — the seller's saved shop or office comes first, else the last post's places
+    // (place-sources.ts; a failed read is logged there and holds nothing).
+    void sources.places.take().then((found) => {
+      if (cancelled) return;
+      setSellerPlace(found.place);
+      setLast(found.last);
+    });
     return () => {
       cancelled = true;
     };
@@ -1107,9 +1090,9 @@ export function StepWhere({
   }, []);
 
   /**
-   * THE MARKET PREFILL (INC-237): the draft's own places' market, else the
-   * invite's place's market (D119), else the last post's market (W6b-1 R4), else
-   * the saved area's country, else the edge's — nothing else.
+   * THE MARKET PREFILL (INC-237): the draft's own first place's market (D3), else the form's market
+   * as the form decided it. Alone, or before the form has settled, the step asks the same one
+   * function (`postingMarket`) over its own reads.
    */
   const marketSeeded = useRef(false);
   useEffect(() => {
@@ -1122,20 +1105,23 @@ export function StepWhere({
       invite === undefined
     )
       return;
-    const saved = readAreaCookie();
-    // D3 — a draft with places of its own opens in its FIRST place's market.
-    // D119 — the invite's place counts only when its market is open.
-    const inviteMarket =
-      invite !== null && markets.markets.some((market) => market.code === invite.country)
-        ? invite.country
-        : null;
+    const open = markets.markets.map((market) => market.code);
     const wanted =
       ownSeed?.country ??
-      inviteMarket ??
-      last?.country ??
-      saved?.country ??
-      guess.country?.toUpperCase() ??
-      null;
+      (formMarket !== undefined
+        ? formMarket
+        : postingMarket(
+            {
+              place: null,
+              chosen: null,
+              invite: invite?.country ?? null,
+              last: last?.country ?? null,
+              area: readAreaCookie()?.country ?? null,
+              guess: guess.country,
+              home: null,
+            },
+            open,
+          ).market);
     const found =
       wanted === null ? undefined : markets.markets.find((market) => market.code === wanted);
     marketSeeded.current = true;
@@ -1150,7 +1136,7 @@ export function StepWhere({
     }
     setMarketUnresolved(false);
     if (found.code !== country) setCountry(found.code);
-  }, [markets.markets, guess, country, last, ownSeed, invite]);
+  }, [markets.markets, guess, country, last, ownSeed, invite, formMarket]);
 
   /**
    * THE PLACE PREFILL, over the market's cached tree: the draft's own saved

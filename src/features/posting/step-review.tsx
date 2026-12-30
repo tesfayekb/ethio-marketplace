@@ -1,6 +1,6 @@
 import { PostingHeldLink } from "./posting-held-link";
 import { priceLine as sharedPriceLine } from "./price-line";
-import { useEffect, useState, type ComponentType } from "react";
+import { useEffect, useState, type ComponentType, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Spinner } from "@/components/brand/spinner";
 import { listingPath } from "@/features/ad-page/address";
@@ -36,6 +36,7 @@ import {
   settledRanges,
 } from "./attribute-display";
 import { loadAttributeOptions, type AttrOption } from "./attribute-options";
+import { heldChoices } from "./catalog-held-answers";
 import { entityName } from "@/i18n/entity";
 import { drawCatalog } from "@/i18n";
 import { useCatalogScope } from "./catalog-scope";
@@ -314,19 +315,24 @@ export function StepReview({
   }, [staffEdit, identityAttempt]);
 
   const categoryId = values.categoryId;
+  const market = scope.market;
+  const answersRef = useRef(values.attributes);
+  answersRef.current = values.attributes;
   useEffect(() => {
     if (categoryId === null) {
       setDefinitions([]);
       return;
     }
     let cancelled = false;
-    void readPostingSchema(categoryId).then((schema) => {
+    // LWM — the answers stand as they are: their questions and choices are named whatever the market.
+    const held = Object.keys(answersRef.current);
+    void readPostingSchema(categoryId, { market, held }).then((schema) => {
       if (!cancelled) setDefinitions(schema?.attributes ?? []);
     });
     return () => {
       cancelled = true;
     };
-  }, [categoryId]);
+  }, [categoryId, market]);
 
   useEffect(() => {
     let cancelled = false;
@@ -335,7 +341,13 @@ export function StepReview({
         .filter((definition) => ["single_select", "multi_select"].includes(definition.attrType))
         .map(
           async (definition) =>
-            [definition.attrKey, await loadAttributeOptions(definition.attributeId)] as const,
+            [
+              definition.attrKey,
+              await loadAttributeOptions(definition.attributeId, {
+                market,
+                held: heldChoices(answersRef.current[definition.attrKey]),
+              }),
+            ] as const,
         ),
     ).then((entries) => {
       if (cancelled) return;
@@ -350,7 +362,7 @@ export function StepReview({
     return () => {
       cancelled = true;
     };
-  }, [definitions, optionsAttempt]);
+  }, [definitions, optionsAttempt, market]);
 
   /**
    * THE SECTIONS: one per step, each rendering the SAVED value in the seller's

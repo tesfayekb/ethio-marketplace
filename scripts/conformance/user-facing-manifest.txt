@@ -203,6 +203,7 @@ S7.14 | PW-162,PW-8 | Next unreachable (`post-next-unreachable`, `post.save.unsa
 S7.15 | - | Door refusals `notYourListing` / `notADraft` / `listingNotFound` from `submit_listing`
 S7.16 | PW-8b | Sign-in ends mid-way
 S7.17 | - | Amharic; 768
+S7.18 | PMR-1 | A place in another country: the door's `categoryNotInMarket` / `questionNotInMarket` / `optionNotInMarket` → `post.refusal.notHere`; the summary names each and one press leads to its step (wizard.tsx, refusal-text.ts)
 screen S7s1 | - | Screen 7, step 1 — Category (step-category.tsx, 476 lines)
 S7s1.1 | - | Why line `post.category.why` "The category decides which details buyers can search by." (en-member:302, am-member:293), :247
 S7s1.2 | PW-171 | Used before `post.category.recentLabel` "Used before:" / "ከዚህ በፊት የተጠቀሙባቸው፦" (en-member:303, am-member:294); chips `post-category-recent` (:253-277); read `my_recent_categories` (posting-service.ts:656)
@@ -216,6 +217,11 @@ S7s1.9 | - | Tree failed `post.category.treeError` "The categories could not be 
 S7s1.10 | - | Door refusal `categoryNotPostable` → `post.refusal.categoryNotPostable` (refusal-text.ts:47)
 S7s1.11 | - | AI assist
 S7s1.12 | - | Amharic; 360 / 768
+S7s1.13 | PMK-1,PMK-2,PMK-4,PMK-5 | Whose lists these are, `post-market-line`: `post.category.postingIn` "Posting in {country}" / "የሚለጥፉበት አገር፦ {country}", or `post.category.postingAnywhere` with no country; posting-market-line.tsx
+S7s1.14 | PMK-1,PMK-2,PMK-3,FMK-6 | Change country `post-market-change` (`post.category.changeCountry`) opens the open markets `post-market-choose` (`post.category.countryLabel`); a choice moves every list at once and is kept with the draft; absent where the ad's place decides or one market is open; posting-market-line.tsx, form-market.ts
+S7s1.15 | PMK-6,FMK-9 | The country could not be checked: `post-market-error`, `post.category.countryError` with its reason and Retry; posting-market-line.tsx
+S7s1.16 | CXL-1,CXL-2 | The line of examples under a category's name `post-category-examples`, cut where it does not fit; a category without one shows its name alone; step-category.tsx, category-examples.ts
+S7s1.17 | CXL-3 | The examples could not be loaded: `post-category-examples-error`, `post.category.examplesError` with its reason and Retry, the list still usable; step-category.tsx
 screen S7s2 | - | Screen 7, step 2 — Photos (step-photos.tsx, 1,066 lines)
 S7s2.1 | MLA-19,PW-29 | Why line `post.photos.why` (en-member:311, am-member:302), :879; count `post.photos.count` "{count} of {max}" (en-member:314, am-member:304), :885-886
 S7s2.2 | LGC-5,PP-10,PW-4 | Add `post.photos.add` "Add photos" / "ፎቶዎች ጨምር" (en-member:313, am-member:303); input `post-photos-input`, drop zone `post-photos-drop` (:854, :975-984)
