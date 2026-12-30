@@ -522,6 +522,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.ai.feature.ad_translation": "የማስታወቂያ ትርጉም",
   "admin.ai.feature.desk_assistant": "የእገዛ ረዳት",
   "admin.ai.feature.age_check": "የዕድሜ ፍተሻ",
+  "admin.ai.feature.search_words": "የፍለጋ ቃላት",
   "admin.ai.about.photo_screen": "ሻጮች የሚጭኗቸውን ፎቶዎች ሁሉ ይመረምራል (Google Gemini)።",
   "admin.ai.about.writing_helper": "ሻጩ ሲጠይቅ የማስታወቂያውን ርዕስና መግለጫ ይጠቁማል (Google Gemini)።",
   "admin.ai.about.name_check":
@@ -543,6 +544,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
     "አዲስ የእገዛ ጥያቄዎችን በዓይነት ይለያል፤ የሚስማማ የእገዛ መልስ ካለም በእሱ ይመልሳል (Google Gemini)።",
   "admin.ai.about.age_check":
     "አንድ ሰው ለአካለ መጠን እንዳልደረሰ የገለጸ የሚመስልበትን መልእክት ወይም ማስታወቂያ፣ እንዲሁም በጊዜያዊ እገዳ ላይ የቀረበን ይግባኝ ያነባል (Google Gemini)።",
+  "admin.ai.about.search_words":
+    "ብዙ ሰዎች ፈልገው ምንም ያልተገኘባቸው ቃላት የትኛውን ምድብ እንደሚያመለክቱ በሌሊት ይለያል። ሠራተኞች እያንዳንዱን ቃል በፍለጋ ገጹ ላይ ማስወገድ ይችላሉ (Google Gemini)።",
   "admin.ai.state.on": "በርቷል",
   "admin.ai.state.off": "ጠፍቷል",
   "admin.ai.state.tipOn": "አገልግሎቱ በሥራ ላይ ነው።",
@@ -809,6 +812,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.operations.jobs.name.saved_match": "የተቀመጡ ፍለጋዎች፦ አዳዲስ ማስታወቂያዎችን ማንበብ",
   "admin.operations.jobs.name.saved_news": "የተቀመጡ ፍለጋዎችና ማስታወቂያዎች፦ የዕለቱ ማሳወቂያ",
   "admin.operations.jobs.name.search_terms": "የፍለጋ ቃላት ዝርዝር",
+  "admin.operations.jobs.name.search_words": "ከፍለጋዎች የዕለት ተዕለት ቃላት",
   "admin.operations.jobs.name.case_close": "ምላሽ ያልመጣባቸው ጥያቄዎች መዝጋት",
   "admin.operations.jobs.name.channel_posts": "የቻናል ልጥፎች",
   "admin.operations.jobs.name.conversations_erase": "የቆዩ ውይይቶች ማጥፋት",

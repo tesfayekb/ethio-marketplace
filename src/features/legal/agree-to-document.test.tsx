@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 vi.mock("@/i18n", async (original) => {
@@ -18,6 +18,9 @@ vi.mock("@/i18n", async (original) => {
 });
 import { en } from "@/i18n/locales/en";
 import { AgreeToDocument } from "./agree-to-document";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 const LINKS = { terms: "/terms", privacy: "/privacy" };
 

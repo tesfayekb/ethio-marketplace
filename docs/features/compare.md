@@ -7,10 +7,10 @@ Stage 5, lane L5K (DEC-949). A buyer sets up to four ads of one category side by
 - **Where**: a category's list and a search's (`src/components/marketplace/feed-find-bar.tsx`), the saved ads,
   and an ad's own page. The parts arrive after the page is drawn (`compare-place.tsx`); a page's first
   download carries that place and, for a card, which component draws a tick now (`choosing.ts`).
-- **Which categories**: every one, until the catalogue's switch per category stands (lane C5K; on by
-  default where the curator gave three filters or more). A list asks the server nothing for Compare: the
-  filters' own answer weighs 60 KB for Cars, too much for one button. No category, country or language
-  is named in code.
+- **Which categories**: the category tree says it (`compare: true` on a node, docs/features/categories.md,
+  lane C5W2): the category's own word in its `capabilities` cell, else three filters or more. The pages do
+  not read it yet and offer Compare in every category; the next screen lane reads it. No category, country
+  or language is named in code.
 - **The list** (`compare-list.ts`) is in this browser's storage alone: the category, the public ids and
   the list they were chosen on. A fifth ad and an ad of another category are refused in words.
 

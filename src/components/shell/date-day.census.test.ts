@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
-import { expect, it } from "vitest";
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 const ROOT = join(process.cwd(), "src");
 const HAND_DAY =

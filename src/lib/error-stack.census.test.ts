@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { walkFiles } from "../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1315 (card A3) — ONE READER OF AN ERROR'S STACK. `errorStack` (src/lib/error-text.ts) is the

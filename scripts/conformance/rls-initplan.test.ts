@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { walkFiles } from "./kit";
+import { TREE_SCAN_MS, walkFiles } from "./kit";
 import { unwrappedPolicyCalls } from "./rls-initplan";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * CF-RLS-1 (cursor bundle 6, ruling 2 decision 4; widened by cursor-bundle-7a Part 3) — no standing

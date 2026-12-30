@@ -153,7 +153,7 @@ new currency, and undoes to closed with the old one.
 
 ## The categories file — three more cells (DEC-052 / DEC-067)
 
-`capabilities` (pipe-separated, allowlist `bookable|map_pin`),
+`capabilities` (pipe-separated, allowlist `bookable|map_pin|own_place|rented|filled|compare|no_compare`),
 `default_price_period` (`once|hour|day|week|month|year`) and
 `price_period_locked` (`true|false`) are ordinary editable cells: planned as
 field diffs on creates and updates alike, applied on commit, captured in the

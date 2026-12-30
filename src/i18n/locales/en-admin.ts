@@ -549,6 +549,7 @@ export const enAdmin = {
   "admin.ai.feature.ad_translation": "Ad translation",
   "admin.ai.feature.desk_assistant": "Help assistant",
   "admin.ai.feature.age_check": "Age check",
+  "admin.ai.feature.search_words": "Search words",
   "admin.ai.about.photo_screen": "Checks every photo sellers upload (Google Gemini).",
   "admin.ai.about.writing_helper":
     "Suggests an ad's title and description when the seller asks (Google Gemini).",
@@ -573,6 +574,8 @@ export const enAdmin = {
     "Sorts new help requests and answers a help question with a Help answer when one fits (Google Gemini).",
   "admin.ai.about.age_check":
     "Reads a message or an ad in which a person seems to say they are under the adult age, and the appeal of a pause (Google Gemini).",
+  "admin.ai.about.search_words":
+    "Says at night which category a word means that several people searched and nothing held. Staff can remove each word on the Search page (Google Gemini).",
   "admin.ai.state.on": "On",
   "admin.ai.state.off": "Off",
   "admin.ai.state.tipOn": "The feature is in use.",
@@ -850,6 +853,7 @@ export const enAdmin = {
   "admin.operations.jobs.name.saved_match": "Saved searches: new ads read",
   "admin.operations.jobs.name.saved_news": "Saved searches and ads: the daily notice",
   "admin.operations.jobs.name.search_terms": "Search word list",
+  "admin.operations.jobs.name.search_words": "Everyday words from searches",
   "admin.operations.jobs.name.case_close": "Quiet request closing",
   "admin.operations.jobs.name.channel_posts": "Channel posts",
   "admin.operations.jobs.name.conversations_erase": "Old conversation erasure",

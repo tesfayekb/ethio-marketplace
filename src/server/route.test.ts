@@ -1,14 +1,14 @@
 import { join, relative } from "node:path";
 
 import ts from "typescript";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, expectTypeOf, it, vi } from "vitest";
 import { z } from "zod";
 
 import { TREE_SCAN_MS, typedProgram, walkFiles } from "../../scripts/conformance/kit";
 
 import { DIALS } from "@/lib/dials";
 import { uuid } from "@/lib/schemas/primitives";
-import type { RouteContext } from "@/server/route";
+import type { RateSpec, RouteContext } from "@/server/route";
 
 /**
  * Foundations turn 2 (DEC-237) — THE BOUNDARY'S ORDER (RT-1…RT-10), on the
@@ -449,6 +449,16 @@ describe("defineRoute — the one boundary (B4)", () => {
       resetsAt: "2026-10-24T11:00:00Z",
     });
     expect(state.handlerCalls).toBe(0);
+  });
+
+  it("RT-41 a dial spent before the parse cannot name the requests it counts: the types refuse it (INC-2028)", () => {
+    const dial = { action: "assist", limit: { fallback: 5 }, windowSeconds: 3600 } as const;
+    const chosen: RateSpec = { dial, key: "address", only: (query) => query["for"] === "typing" };
+    expect(chosen.when).toBeUndefined();
+    // before the parse there is no query to choose by
+    const early = { ...chosen, when: "beforeParse" } as const;
+    expectTypeOf(chosen).toExtend<RateSpec>();
+    expectTypeOf(early).not.toExtend<RateSpec>();
   });
 
   it("RT-14 beforeParse dials are spent before the body is read", async () => {

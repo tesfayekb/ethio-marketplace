@@ -14,6 +14,9 @@ import { marketQuery } from "@/lib/schemas/primitives";
  *
  *   GET /api/categories/tree[?market=] → { version, nodes, pointers }
  *
+ * A node says `compare: true` where its category offers Compare (DEC-949):
+ * category_compares answers which, by each category's own word or its filters.
+ *
  * With a market (the wider-market plan, contract E2): the database's
  * category_market_view names what that market hides, also lists and puts
  * first; the route asks nothing else about a scope. With no market the body
@@ -53,6 +56,8 @@ const MarketView = z
   })
   .strict();
 
+const Compares = z.array(z.string());
+
 /** Above every stored display_order: the step behind, or ahead of, them all. */
 const ORDER_STEP = 1_000_000_000;
 
@@ -79,6 +84,13 @@ function pageFailed(error: unknown): never {
 }
 
 type Client = NonNullable<RouteContext["supabase"]>;
+
+/** The categories that offer Compare; an answer of another shape is a failed read. */
+async function comparing(supabase: Client): Promise<ReadonlySet<string>> {
+  const { data, error, status } = await supabase.rpc("category_compares");
+  if (error) throw readFailed(error, status);
+  return new Set(Compares.parse(data));
+}
 
 /** One market's view; an answer of another shape is a failed read. */
 async function marketView(supabase: Client, market: string) {
@@ -148,7 +160,7 @@ async function handler(
         // A cold conditional hit: nothing is read and nothing is held.
         if (ctx.request.headers.get("If-None-Match") === etagOf(version)) return null;
         // INC-459 — both tables read page by page after the last id.
-        const [allNodes, allPointers, view] = await Promise.all([
+        const [allNodes, allPointers, view, compares] = await Promise.all([
           readAllPages(
             (after, limit) => {
               const query = supabase
@@ -174,6 +186,7 @@ async function handler(
             (row) => row.id,
           ).catch(pageFailed),
           market === undefined ? null : marketView(supabase, market),
+          comparing(supabase),
         ]);
         const { nodes, pointers } =
           view === null
@@ -182,9 +195,9 @@ async function handler(
         return {
           body: {
             version,
-            nodes: [...nodes].sort(
-              (a, b) => a.display_order - b.display_order || compareCodes(a.id, b.id),
-            ),
+            nodes: [...nodes]
+              .sort((a, b) => a.display_order - b.display_order || compareCodes(a.id, b.id))
+              .map((node) => (compares.has(node.id) ? { ...node, compare: true } : node)),
             pointers: [...pointers]
               .sort(
                 (a, b) =>

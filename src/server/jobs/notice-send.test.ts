@@ -498,12 +498,15 @@ describe("the notice send job over a fake service client (Stage 3 a2)", () => {
 
   it("MSD-5r noSender and budget end the run ok with zero figures after one claim", async () => {
     vi.stubEnv("RESEND_API_KEY", `k-${id()}`);
-    for (const why of ["noSender", "budget"]) {
+    for (const [why, held] of [
+      ["noSender", "no_sender"],
+      ["budget", "budget"],
+    ] as const) {
       const state = freshState({ claim: { rows: [], why } });
       const result = await runNoticeSendJob(fakeAdmin(state) as never, "run-1", ORIGIN);
       expect(result).toEqual({
         outcome: "ok",
-        reason: why,
+        reason: held,
         asked: 0,
         clean: 0,
         imitates: 0,

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { describe, expect, it } from "vitest";
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
 import {
   gateExempt,
   gateKinds,
@@ -12,6 +12,9 @@ import {
   tickKey,
 } from "./legal-kinds";
 import { legalMoment } from "./legal-dates";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 describe("signedInOnlyKind (D236)", () => {
   it("LK-mirror the TypeScript answer equals the migration's predicate (M24)", () => {

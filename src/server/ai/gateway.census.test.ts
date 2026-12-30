@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { relative } from "node:path";
 import { describe, expect, it, vi } from "vitest";
 import { z } from "zod";
-import { codeOf, readAllowlist, walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, codeOf, readAllowlist, walkFiles } from "../../../scripts/conformance/kit";
 import { AI_FEATURES } from "./meter";
 import { canonicalJson, taskStamp } from "./gateway";
 import { providerSchemaOf } from "./response-schema";
@@ -17,6 +17,9 @@ import {
 import { migrationAiFeatures } from "./features-census";
 import { render } from "./template";
 import { UNTRUSTED_RULE } from "@/lib/untrusted-text";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * The provider and stand-in names the census watches for, in every spelling a

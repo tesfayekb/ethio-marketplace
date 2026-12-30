@@ -1,11 +1,14 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { readAllowlist, walkFiles } from "../../scripts/conformance/kit";
+import { TREE_SCAN_MS, readAllowlist, walkFiles } from "../../scripts/conformance/kit";
 
 import { errorName, errorStack, errorText, errorWithStack } from "./error-text";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 const PAGE =
   "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>cloudflare</body>\r\n</html>\r\n";

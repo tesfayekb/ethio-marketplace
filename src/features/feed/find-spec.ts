@@ -51,8 +51,8 @@ export const FIND_NAMES: readonly string[] = [
   "f",
 ];
 export const FIND_Q_MAX = SEARCH_WORDS_MAX;
-/** The periods a price may name in the address: the route's own four. */
-export const FIND_PERIODS: readonly string[] = ["once", "hour", "day", "month"];
+/** The periods a price may name in the address: the six an ad may be priced by (FSPEC-8, INC-1945). */
+export const FIND_PERIODS: readonly string[] = ["once", "hour", "day", "week", "month", "year"];
 /** The longest `f` the route reads. */
 export const FIND_F_MAX = 600;
 /** An amount as the route reads it: at most twelve digits, at most two decimals. */

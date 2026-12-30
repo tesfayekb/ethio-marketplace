@@ -7696,6 +7696,45 @@ export type Database = {
         }
         Relationships: []
       }
+      search_misses: {
+        Row: {
+          asks: number
+          created_at: string
+          last_day: string
+          many: boolean
+          mark: string | null
+          salt: string
+          state: string
+          tries: number
+          updated_at: string
+          word_norm: string
+        }
+        Insert: {
+          asks?: number
+          created_at?: string
+          last_day?: string
+          many?: boolean
+          mark?: string | null
+          salt?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+          word_norm: string
+        }
+        Update: {
+          asks?: number
+          created_at?: string
+          last_day?: string
+          many?: boolean
+          mark?: string | null
+          salt?: string
+          state?: string
+          tries?: number
+          updated_at?: string
+          word_norm?: string
+        }
+        Relationships: []
+      }
       search_roman: {
         Row: {
           ch: string
@@ -11858,6 +11897,7 @@ export type Database = {
         Args: { p_category_id: string; p_market: string }
         Returns: string
       }
+      category_compares: { Args: never; Returns: string[] }
       category_examples_view: { Args: { p_market: string }; Returns: Json }
       category_examples_view_build: {
         Args: { p_market: string }
@@ -13727,6 +13767,20 @@ export type Database = {
         }[]
       }
       search_key: { Args: { p: string }; Returns: string }
+      search_miss_claim: {
+        Args: { p_limit: number }
+        Returns: {
+          asks: number
+          word: string
+        }[]
+      }
+      search_miss_note: {
+        Args: { p_who: string; p_words: string[] }
+        Returns: number
+      }
+      search_miss_record: { Args: { p_rows: Json }; Returns: Json }
+      search_names_gone: { Args: { p_held: Json }; Returns: Json }
+      search_names_held: { Args: never; Returns: Json }
       search_norm: { Args: { p: string }; Returns: string }
       search_number: { Args: { p_key: string }; Returns: number }
       search_page: {

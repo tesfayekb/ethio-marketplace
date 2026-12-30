@@ -1,7 +1,7 @@
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { refusalStatus } from "../../src/lib/reader-failure";
 import { doorTypesDrift } from "../doors/door-types";
@@ -15,6 +15,9 @@ import {
 } from "./door-words";
 import { readAllowlist, report, TREE_SCAN_MS, typedProgram, walkFiles } from "./kit";
 import { readFileSync } from "node:fs";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1280 (cursor bundle 7c, ruling 1) — EVERY DOOR'S CODES HAVE WORDS, OR A STATED REASON.

@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve, relative } from "node:path";
 import ts from "typescript";
-import { expect, it } from "vitest";
-import { report, visitTs, walkFiles } from "../scripts/conformance/kit";
+import { expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, report, visitTs, walkFiles } from "../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /** D135 / G29: a card lifts by its shadow, never a plain one-pixel border. */
 function plainCardBorder(value: string): boolean {

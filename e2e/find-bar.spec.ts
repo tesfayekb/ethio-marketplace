@@ -249,7 +249,7 @@ test.describe("FIND BAR", () => {
     const everDrawn = () => page.evaluate(() => sessionStorage.getItem("e2e-drawn"));
 
     await meterFinds(page, seed);
-    await openFindList(page, seed, `f=${pick}:a;NOT-A-FILTER&utm_source=e2e`);
+    await openFindList(page, seed, `f=${pick}:a;NOT-A-FILTER&utm_source=e2e`, { odd: true });
     await expect(page.getByTestId("find-dropped")).toBeVisible();
     await expect.poll(() => addressOf(page).get("f")).toBe(`${pick}:a`);
     expect(addressOf(page).get("utm_source"), "a parameter that is no find's stays").toBe("e2e");

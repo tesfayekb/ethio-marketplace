@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
-import { describe, expect, it } from "vitest";
-import { report, walkFiles } from "./kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, report, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * CF-SHIFT-1 (INC-1005, foundations-turn-r1a.md items 1–4) — OPENING OR CLOSING AN

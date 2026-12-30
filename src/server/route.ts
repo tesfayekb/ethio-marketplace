@@ -60,18 +60,10 @@ export type RouteAuth =
   | "user"
   | { staff: { resource: string; action: string } };
 
-export type RateSpec = {
+type RateBase = {
   /** Foundations turn 8 — a registry dial (src/lib/dials.ts): action, limit, window. */
   dial: Dial;
   key: "user" | "address";
-  /** afterParse (the default) or beforeParse — the denial-of-service choice. */
-  when?: "afterParse" | "beforeParse";
-  /**
-   * Stage 5 (C5W, INC-2010) — the requests this dial counts, by the parsed query: a route whose
-   * shortcut reads (the matches under a search box) must not spend its main reads' dial declares one
-   * entry for each. After the parse alone: before it there is no query.
-   */
-  only?: (query: Record<string, unknown>) => boolean;
   /**
    * Foundations turn 3 — a spent dial answers the posting verdict at 200
    * (`{field, reason: reason ?? "rateLimited", detail: resetsAt}`) instead of
@@ -79,6 +71,21 @@ export type RateSpec = {
    */
   refuseAs?: { verdict: { field: string; reason?: string } };
 };
+/** afterParse (the default) or beforeParse — the denial-of-service choice. */
+export type RateSpec = RateBase &
+  (
+    | {
+        when?: "afterParse";
+        /**
+         * Stage 5 (C5W, INC-2010) — the requests this dial counts, by the parsed query: a route whose
+         * shortcut reads (the matches under a search box) must not spend its main reads' dial declares
+         * one entry for each.
+         */
+        only?: (query: Record<string, unknown>) => boolean;
+      }
+    // INC-2028: before the parse there is no query to choose by, so a dial spent there names no choice
+    | { when: "beforeParse"; only?: never }
+  );
 
 export type RouteContext<B = unknown, P = unknown, Q = unknown> = {
   request: Request;

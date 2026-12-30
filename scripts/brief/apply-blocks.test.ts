@@ -14,8 +14,11 @@ import { dirname, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterAll, describe, expect, it, vi } from "vitest";
 import { errorText } from "../../src/lib/error-text";
-import { walkFiles } from "../conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../conformance/kit";
 import { applyBlocks, ApplyRefused, main, parseBlocks, type Allow, type Io } from "./apply-blocks";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Register row 58 (Foundations records turn R1; hardened in records turn R3) — a brief's FILE and EDIT

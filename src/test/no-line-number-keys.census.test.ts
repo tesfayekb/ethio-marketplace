@@ -1,8 +1,11 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { walkFiles } from "../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1379 — NO ALLOWANCE KEYED BY A LINE NUMBER. An allowance names its place by file and scope or

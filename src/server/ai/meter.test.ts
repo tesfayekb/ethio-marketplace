@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { migrationAiFeatures } from "./features-census";
@@ -32,6 +35,13 @@ beforeEach(() => {
 describe("the AI meter (D158)", () => {
   it("AIM-6 the newest migration's feature CHECK equals AI_FEATURES", () => {
     expect(migrationAiFeatures()).toEqual([...AI_FEATURES].sort());
+  });
+  it("AIM-7 the AI page's browser test lists every feature, so a new one joins it in the same change", () => {
+    const spec = readFileSync(join(process.cwd(), "e2e/admin-services.spec.ts"), "utf8");
+    const listed = /const LISTED_FEATURES = \[([^\]]+)\]/.exec(spec)?.[1] ?? "";
+    expect([...listed.matchAll(/"([a-z_]+)"/g)].map((match) => match[1])).toEqual(
+      [...AI_FEATURES].sort(),
+    );
   });
   // INC-828 and INC-839 moved to src/server/stand-in.test.ts (SIN-1…3), ids unchanged.
   it("AIM-1 the gate answers on, or off with its reason", async () => {
@@ -93,7 +103,7 @@ describe("the AI meter (D158)", () => {
     ]);
   });
 
-  it("AIM-4 the fourteen features the doors know, in the server's own list", () => {
+  it("AIM-4 the fifteen features the doors know, in the server's own list", () => {
     expect([...AI_FEATURES].sort()).toEqual([
       "ad_translation",
       "age_check",
@@ -107,6 +117,7 @@ describe("the AI meter (D158)", () => {
       "screening_second",
       "screening_test_first",
       "screening_test_second",
+      "search_words",
       "translations",
       "writing_helper",
     ]);

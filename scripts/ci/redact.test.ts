@@ -3,8 +3,11 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { report, walkFiles } from "../conformance/kit";
+import { TREE_SCAN_MS, report, walkFiles } from "../conformance/kit";
 import { redact, redactionRules } from "../e2e-failure-report";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Housekeeping turn 3 (concern 5a, ruling 1 Q14) — THE ONE REDACTION of the lanes' evidence:

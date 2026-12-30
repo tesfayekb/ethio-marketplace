@@ -2,9 +2,12 @@ import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import axe from "axe-core";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 const FIELD_STATES = ["aria-required", "aria-invalid", "aria-describedby"] as const;
 // axe-core 4.13.0's allowedAttr table, projected onto the three Field states.

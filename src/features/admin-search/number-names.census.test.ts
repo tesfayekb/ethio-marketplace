@@ -1,12 +1,15 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
 
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
 import { NUMBER_NAME_KEY, numberName } from "./number-names";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * L5B2 (Stage 5) — ASN, EVERY NUMBER THE SEARCH WORKS BY HAS ITS WORDS. Reads the keys the migrations

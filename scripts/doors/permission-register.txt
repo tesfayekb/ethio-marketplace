@@ -164,6 +164,7 @@ search_affixes | none | reference data set by migration
 search_aliases | search | two names of one thing, set by admin_search_name_set and admin_search_name_clear with search:manage
 search_fold_map | none | derived from search_folds by its trigger
 search_folds | search | the letters a search reads as one, set by admin_search_fold_set and admin_search_fold_clear with search:manage
+search_misses | none | counted by the search's own route, read by the scheduled job search-words (service role alone)
 search_roman | none | reference data set by migration
 search_settings | search | the numbers of a search, set by admin_search_number_set with search:manage
 search_terms | none | derived word list (the scheduled job search-terms)

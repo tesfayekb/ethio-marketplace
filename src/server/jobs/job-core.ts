@@ -17,11 +17,22 @@ import { logRouteError } from "@/server/supabase/user-client";
  *      a boolean fails the run (INC-1383), for every job
  *   3  the job's work, which counts into the run's four figures as it goes, so a thrown error keeps
  *      what was counted before it
- *   4  the lease is released and job_run_finish writes the figures once, whatever happened
+ *   4  the lease is released and job_run_finish writes the figures once, whatever happened, the reason
+ *      in the form its column takes (`heldReason`: `noSender` is held as `no_sender`)
  *
  * The answer is counts only (INC-981): no item's text leaves in it.
  */
 export const LEASE_SECONDS = 120;
+/** What `job_runs.reason` takes; a word outside it would leave the run unfinished. */
+const REASON = /^[a-z][a-z0-9_]{0,47}$/;
+/** A reason as the heartbeat holds it: the app's own codes are written `likeThis`, the column's `like_this`. */
+function heldReason(reason: string | null, log: (line: string) => void): string | null {
+  if (reason === null) return null;
+  const held = reason.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+  if (REASON.test(held)) return held;
+  log("a reason no run can hold");
+  return "reason_unlisted";
+}
 
 export type Admin = Awaited<ReturnType<RouteContext["service"]>>;
 
@@ -93,7 +104,7 @@ export async function runLeasedJob(
       counts,
     });
     outcome = done.outcome;
-    reason = done.reason;
+    reason = heldReason(done.reason, (line) => logRouteError(spec.path, line));
     return { outcome, reason, ...counts };
   } catch (error) {
     logRouteError(spec.path, error);

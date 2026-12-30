@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { relative, resolve } from "node:path";
-import { describe, expect, it } from "vitest";
-import { walkFiles } from "../../scripts/conformance/kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, walkFiles } from "../../scripts/conformance/kit";
 import { AI_DOOR_REFUSALS } from "@/features/admin-ai/ai-refusals";
 import { isStepUpRequiredError } from "@/features/auth/mfa/mfa-service";
 import { readRefusal } from "./refusal";
@@ -13,6 +13,9 @@ import {
   readFailed,
   refusalStatus,
 } from "./reader-failure";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 describe("INC-847 reader failure classes", () => {
   it("auth preserves status and code", () =>

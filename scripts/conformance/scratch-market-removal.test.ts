@@ -1,7 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { report, TREE_SCAN_MS, walkFiles } from "./kit";
 import {
@@ -15,6 +15,9 @@ import {
   stepsOf,
 } from "./scratch-market-removal";
 import { migrationSources, replayDdl, type DeleteAction } from "./schema-state";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Cursor stage 2 B4, Part D (INC-1475) — a scratch market is removed whole. Every key to `countries`

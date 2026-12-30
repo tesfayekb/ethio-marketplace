@@ -1,9 +1,12 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { AI_TASKS } from "../../src/server/ai/tasks";
 import { report, TREE_SCAN_MS, walkFiles } from "./kit";
 import { doBlocksOf, lastDeclarationsOf, sqlCodeOf, type MigrationText } from "./migration-reader";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * cursor-stage2-scr (INC-1628) — A PROVIDER THAT REFUSES FOR PAYMENT PAUSES ITS FEATURES IN ONE

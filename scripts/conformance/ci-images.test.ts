@@ -2,10 +2,13 @@ import { spawnSync } from "node:child_process";
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { readWorkflow, type Job } from "./workflow-reader";
-import { report, walkFiles } from "./kit";
+import { TREE_SCAN_MS, report, walkFiles } from "./kit";
 import { cliPin, readCliPin } from "../ci/cli-pin";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * DEC-309 (Foundations turn CI-3a) — CF-CI-IMG-1: THE BACKEND IMAGES ARE LOCAL BEFORE THE ONE START.

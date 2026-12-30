@@ -3,8 +3,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { afterEach, describe, expect, it } from "vitest";
-import { codeOf, readAllowlist, report, visitTs, walkFiles } from "./kit";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, codeOf, readAllowlist, report, visitTs, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-915 (Foundations turn 34, ruling 3): an auth action's answer is read where it is called.

@@ -1,9 +1,12 @@
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { relative } from "node:path";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { visitTs, walkFiles } from "../../scripts/conformance/kit";
+import { TREE_SCAN_MS, visitTs, walkFiles } from "../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1623 — TEXT ENTERS A PATTERN ESCAPED WHOLE. A name, key or path placed inside a RegExp is

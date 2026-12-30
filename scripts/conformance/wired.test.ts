@@ -3,8 +3,11 @@ import { tmpdir } from "node:os";
 import { basename, dirname, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
-import { codeOf, walkFiles } from "./kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, codeOf, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-563's class (Foundations turn 1, C3): a guard nothing runs is not a

@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import ts from "typescript";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { placeOf, walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, placeOf, walkFiles } from "../../../scripts/conformance/kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1265 — A PANEL'S FOOTER HOLDS ONLY ITS ACTIONS. `PanelFooter` (dialog-parts.tsx) is the

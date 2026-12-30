@@ -17,6 +17,7 @@ const state = {
   nodes: null as unknown[] | null,
   pointers: null as unknown[] | null,
   view: { hidden: [], also: [], root_order: [] } as unknown,
+  compares: [] as unknown,
   /** The door answers a market its own version; every other code one. */
   marketVersions: {} as Record<string, string>,
 };
@@ -77,6 +78,9 @@ vi.mock("@/server/supabase/user-client", () => {
         state.asked.push([name, args]);
         if (name === "category_market_view") {
           return { data: state.view, error: null, status: 200 };
+        }
+        if (name === "category_compares") {
+          return { data: state.compares, error: null, status: 200 };
         }
         state.versionCalls += 1;
         const market = (args as { p_market?: string } | undefined)?.p_market;
@@ -152,6 +156,7 @@ beforeEach(() => {
   state.pointers = null;
   state.view = { hidden: [], also: [], root_order: [] };
   state.marketVersions = {};
+  state.compares = [];
 });
 
 describe("categories tree route", () => {
@@ -223,7 +228,10 @@ describe("categories tree route", () => {
         pointers: [{ child_id: "b", parent_id: "a", display_order: 0, is_primary: true }],
       }),
     );
-    expect(state.asked).toEqual([["get_category_tree_version", undefined]]);
+    expect(state.asked).toEqual([
+      ["get_category_tree_version", undefined],
+      ["category_compares", undefined],
+    ]);
   });
 
   it("TREE-6 a market's hidden categories are not served, root_order comes first and an also category after the market's own", async () => {
@@ -266,6 +274,7 @@ describe("categories tree route", () => {
     expect(state.asked).toEqual([
       ["get_category_tree_version", { p_market: "XA" }],
       ["category_market_view", { p_market: "XA" }],
+      ["category_compares", undefined],
     ]);
   });
 
@@ -303,5 +312,18 @@ describe("categories tree route", () => {
     expect(state.versionCalls).toBe(2);
     expect(state.tableCalls).toBe(2);
     expect(state.asked.filter(([name]) => name === "category_market_view")).toHaveLength(1);
+  });
+
+  it("TREE-9 a category that offers Compare says so and the others say nothing; an answer that is no list is a failed read (DEC-949)", async () => {
+    const get = await loadGet();
+    state.compares = ["b", "gone"];
+    const body = (await (await call(get)).json()) as { nodes: Record<string, unknown>[] };
+    expect(body.nodes.map((node) => [node["id"], node["compare"]])).toEqual([
+      ["a", undefined],
+      ["b", true],
+    ]);
+    state.compares = { b: true };
+    state.version = { data: "8", error: null, status: 200 };
+    expect((await call(get)).status).toBe(500);
   });
 });

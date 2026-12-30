@@ -1,9 +1,12 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
-import { describe, expect, it } from "vitest";
-import { walkFiles } from "../conformance/kit";
+import { describe, expect, it, vi } from "vitest";
+import { TREE_SCAN_MS, walkFiles } from "../conformance/kit";
 import { ECHO_LINES, startFailureExcerpt, TAIL_LINES } from "./start-failure-excerpt.mjs";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-999 (Foundations turn L-1, A1/A2) — a failed backend start names its cause in the evidence,

@@ -1,4 +1,4 @@
-import { isUserAssigned, scratchCountryCode } from "./countries";
+import { isUserAssigned, releaseCountryCode, scratchCountryCode } from "./countries";
 import { RUN } from "./locations";
 import { SCRATCH_PREFIXES } from "./scratch";
 import { adminClient } from "./users";
@@ -8,7 +8,8 @@ import { adminClient } from "./users";
  * ISO 3166-1 never gives a country, `scratchCountryCode`) and a letter, so it is no real currency; a
  * test never writes a real currency's rate (G27). `seedCurrency` returns the code; the caller's
  * afterEach removes it with `destroyCurrency`, after the ads priced in it: its service, hand and
- * applied rates go with the row (ON DELETE CASCADE).
+ * applied rates go with the row (ON DELETE CASCADE). The code stays handed out until
+ * `destroyCurrency` gives it back, so one test's two currencies never draw the same code.
  */
 export async function seedCurrency(perUsd?: number): Promise<string> {
   const db = adminClient();
@@ -35,4 +36,5 @@ export async function destroyCurrency(code: string): Promise<void> {
     throw new Error(`[e2e:currency] refusing to remove ${code}: not a scratch currency`);
   const removed = await adminClient().from("currencies").delete().eq("code", code);
   if (removed.error) throw new Error(`[e2e:currency] ${code} reap: ${removed.error.message}`);
+  releaseCountryCode(code.slice(0, 2));
 }

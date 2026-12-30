@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { PRICE_PERIODS } from "@/features/posting/types";
 import { FIND_PARAMS } from "@/routes/api/-find-query";
 
 import {
@@ -243,7 +244,7 @@ describe("a find and its address (L5A1)", () => {
     expect(Object.isFrozen(EMPTY_FIND)).toBe(true);
   });
 
-  it("FSPEC-8 what parses is what the route takes: a currency is upper-cased to the one currency shape, a period is one of the route's four, an amount keeps the route's digits, a longer f is dropped whole; each limit agrees with the route's own shape", () => {
+  it("FSPEC-8 what parses is what the route takes: a currency is upper-cased to the one currency shape, a period is one of the six an ad may hold, an amount keeps the route's digits, a longer f is dropped whole; each limit agrees with the route's own shape", () => {
     // The currency: upper-cased, then three capitals or dropped by name.
     expect(parseFind({ pmin: "5", cur: "usd" })).toEqual({
       spec: { ...EMPTY_FIND, price: { min: 5, currency: "USD" } },
@@ -262,8 +263,9 @@ describe("a find and its address (L5A1)", () => {
     }
     expect(FIND_PARAMS.cur.safeParse("USD").success).toBe(true);
 
-    // The period: the route's four, and nothing else.
-    for (const per of [...FIND_PERIODS, "week", "year", "fortnight", "Month"]) {
+    // The period: the six an ad may be priced by (INC-1945), and nothing else.
+    expect(FIND_PERIODS).toEqual(PRICE_PERIODS);
+    for (const per of [...FIND_PERIODS, "fortnight", "Month"]) {
       const taken = FIND_PARAMS.per.safeParse(per).success;
       expect(FIND_PERIODS.includes(per), per).toBe(taken);
       expect(parseFind({ pmax: "9", cur: "USD", per }), per).toEqual({
@@ -275,7 +277,7 @@ describe("a find and its address (L5A1)", () => {
       });
     }
     expect(
-      findSearch({ ...EMPTY_FIND, price: { max: 9, currency: "USD", period: "week" } }),
+      findSearch({ ...EMPTY_FIND, price: { max: 9, currency: "USD", period: "fortnight" } }),
     ).toEqual({ pmax: "9", cur: "USD" });
 
     // An amount: at most twelve digits and two decimals, as the route's shape reads it.

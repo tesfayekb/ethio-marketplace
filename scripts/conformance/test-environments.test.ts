@@ -1,7 +1,10 @@
 import { loadConfigFromFile } from "vite";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { report, walkFiles } from "./kit";
+import { TREE_SCAN_MS, report, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1713 — A UNIT TEST PAYS FOR A DOCUMENT ONLY WHEN IT DRAWS ONE. vitest.config.ts runs two projects:

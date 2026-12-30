@@ -45,6 +45,8 @@ test.describe("SEARCH ROUTE", () => {
   const regions: string[] = [];
   const branches: string[][] = [];
   const addresses: string[] = [];
+  /** The words a test searched for that nothing holds: counted rows of its own. */
+  const misses: string[] = [];
 
   test.afterEach(async () => {
     const db = adminClient();
@@ -53,6 +55,11 @@ test.describe("SEARCH ROUTE", () => {
     for (const address of addresses.splice(0)) {
       const removed = await db.from("rate_limits").delete().eq("key", address);
       expect(removed.error, "SRCH counter cleanup").toBeNull();
+    }
+    // `qqxvwz` is the word several of these tests ask for because nothing holds it
+    for (const missed of ["qqxvwz", ...misses.splice(0)]) {
+      const removed = await db.from("search_misses").delete().eq("word_norm", missed);
+      expect(removed.error, "SRCH counted word cleanup").toBeNull();
     }
   });
 
@@ -519,17 +526,45 @@ test.describe("SEARCH ROUTE", () => {
     expect([none.status, idsOf(none.body)]).toEqual([200, []]);
   });
 
+  test("SRCH-9 a word nothing holds is counted with no mark of who asked once a second address asks for it; a typed read and a number count nothing (DEC-861)", async ({
+    request,
+  }) => {
+    const seed = await scene();
+    const letters = word("qqx");
+    misses.push(letters);
+    const db = adminClient();
+    const kept = async () => {
+      const read = await db
+        .from("search_misses")
+        .select("asks, many, mark, state")
+        .eq("word_norm", letters);
+      if (read.error) throw new Error(`[e2e:srch] the counted words: ${read.error.message}`);
+      return read.data;
+    };
+    await ask(request, seed, letters, { for: "typing" });
+    expect(await kept(), "SRCH-9: a typed read was counted").toEqual([]);
+    await ask(request, seed, `${letters} 0911223344`);
+    expect(await kept()).toEqual([
+      { asks: 1, many: false, mark: expect.stringMatching(/^[0-9a-f]{32}$/), state: "waiting" },
+    ]);
+    await ask(request, await scene(), letters);
+    expect(await kept()).toEqual([{ asks: 2, many: true, mark: null, state: "waiting" }]);
+    const number = await db.from("search_misses").select("word_norm").eq("word_norm", "0911223344");
+    expect([number.error, number.data]).toEqual([null, []]);
+  });
+
   test("SRCH-7 an ad is found by its place's names beside its own word; an everyday word and a phrase of its category answer it, and once an ad of the category writes the word that ad alone does", async ({
     request,
   }) => {
     const seed = await scene();
-    const [own, place, everyday, first, second] = ["zel", "plc", "wrk", "fix", "pip"].map(word) as [
-      string,
+    const [own, place, first, second] = ["zel", "plc", "fix", "pip"].map(word) as [
       string,
       string,
       string,
       string,
     ];
+    // a fixed end with a vowel: English drops a plural's s only after one, and random letters may hold none (INC-2037)
+    const everyday = `${word("wrk")}olin`;
     const db = adminClient();
     const named = await db
       .from("locations")

@@ -1,7 +1,10 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { titlesIn } from "../test-ids";
-import { readAllowlist, report, walkFiles } from "./kit";
+import { TREE_SCAN_MS, readAllowlist, report, walkFiles } from "./kit";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * Cursor bundle C4, E3 (INC-1364) — A SPEC FILE IS NOT OVER THE TEST RULES' SIZE.
