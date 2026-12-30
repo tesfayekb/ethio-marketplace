@@ -1,4 +1,7 @@
 import { describe, expect, it } from "vitest";
+import { priceLine } from "@/features/posting/price-line";
+import { en } from "@/i18n/locales/en";
+import { i18nStandIn } from "@/test/i18n-stand-in";
 import {
   adPageLevelName,
   adPageView,
@@ -33,7 +36,7 @@ function document(): PublicListingDoc {
       negotiable: false,
       unit: "piece",
       unit_text: null,
-      unit_label: { en: "piece", am: "ቁራጭ" },
+      unit_label: { en: "Per Piece", am: "በቁራጭ" },
       was: null,
       drop_at: null,
     },
@@ -67,23 +70,47 @@ function document(): PublicListingDoc {
 }
 
 describe("ad page view mapping", () => {
-  it("AV-1 price basis uses other text, Amharic label, English fallback or null", () => {
+  it("AV-1 price basis is the unit's noun: other text, the label without its own preposition, English fallback or null (INC-2048)", () => {
     const doc = document();
     doc.price.unit = "other";
     doc.price.unit_text = "basket";
     expect(adPageView(doc, "am").basisLabel).toBe("basket");
-    doc.price.unit = "piece";
+    doc.price.unit = "per_piece";
     expect(adPageView(doc, "am").basisLabel).toBe("ቁራጭ");
-    expect(adPageView(doc, "en").basisLabel).toBe("piece");
-    doc.price.unit_label = { en: "piece", am: "" };
-    expect(adPageView(doc, "am").basisLabel).toBe("piece");
+    expect(adPageView(doc, "en").basisLabel).toBe("Piece");
+    doc.price.unit_label = { en: "Per Piece", am: "" };
+    expect(adPageView(doc, "am").basisLabel).toBe("Piece");
+    doc.price.unit_label = { en: "Whole lot", am: null };
+    expect(adPageView(doc, "en").basisLabel).toBeNull();
     doc.price.unit_label = null;
     expect(adPageView(doc, "am").basisLabel).toBeNull();
   });
   it("AV-1b a third language with no label of its own reads the English (catalogText)", () => {
     const doc = document();
-    doc.price.unit = "piece";
-    expect(adPageView(doc, "om").basisLabel).toBe("piece");
+    doc.price.unit = "per_piece";
+    expect(adPageView(doc, "om").basisLabel).toBe("Piece");
+  });
+  it("AV-1c the ad page's price line says the unit once, as the card does (INC-2048)", () => {
+    const doc = document();
+    doc.price.unit = "hourly";
+    doc.price.unit_label = { en: "Per Hour", am: "በሰዓት" };
+    const words = i18nStandIn(en);
+    const line = (language: string) =>
+      priceLine(
+        {
+          mode: "fixed",
+          amount: 200,
+          currency: "ETB",
+          period: "hour",
+          bp: null,
+          unit: adPageView(doc, language).basisLabel ?? null,
+        },
+        words,
+        "—",
+        language,
+      );
+    expect(line("en")).toBe("200 ETB per Hour");
+    expect(line("en")).not.toMatch(/per per/i);
   });
   it("AV-2 contact preferences carry shown channel names and no values", () => {
     const doc = document();

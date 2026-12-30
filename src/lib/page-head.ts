@@ -1,15 +1,24 @@
 import { enBase } from "@/i18n/locales/en-base";
 import type { MessageKey } from "@/i18n/types";
 import { fill } from "@/lib/fill";
-import { wordsOf } from "@/lib/own-key";
 
 /** INC-1616 — a head's `{name}` is filled by the one filler, every occurrence. */
 const fillName = (written: string | undefined, name: string) =>
   written === undefined ? undefined : fill(written, { name });
 
-/** L5B — a list asked for a buyer's words is no page for a search engine's index: its words are endless. */
+/**
+ * L5B, widened by the Stage 5 review (finding E) — a list's bare address is its page for a search
+ * engine's index, in each language (`lang`, the one parameter the root itself reads:
+ * src/routes/__root.tsx). Asked with words, a filter, a sort, a price or any other parameter it is
+ * one of endless variations of that page, and says so. Every parameter but the language decides,
+ * never a list of names: a find's name added later is covered the day it is added.
+ */
 export function searchRobots(search: unknown) {
-  return wordsOf(search) === "" ? [] : [{ name: "robots", content: "noindex" }];
+  const asked =
+    typeof search === "object" &&
+    search !== null &&
+    Object.keys(search).some((name) => name !== "lang");
+  return asked ? [{ name: "robots", content: "noindex" }] : [];
 }
 
 /** INC-990: base-first head. Layer fallbacks stay in the route that already carried them. */

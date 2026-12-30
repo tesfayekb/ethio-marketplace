@@ -2,7 +2,8 @@
 import { afterEach, expect, it } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
-import { pageHead } from "./page-head";
+import { FIND_NAMES } from "@/features/feed/find-spec";
+import { pageHead, searchRobots } from "./page-head";
 import { applyPageHead } from "./page-head-client";
 import { fill } from "@/lib/fill";
 import { i18nStandIn } from "@/test/i18n-stand-in";
@@ -125,4 +126,28 @@ it("PGH-8 every head that carries {name} keeps its exact English, the name in ev
   expect(document.querySelector<HTMLMetaElement>('meta[name="description"]')?.content).toBe(
     "AI features in the ethio.com staff panel.",
   );
+});
+
+const NOINDEX = [{ name: "robots", content: "noindex" }];
+
+it("PGH-9 a list's bare address, in any language, is a page for a search engine's index", () => {
+  expect(searchRobots({})).toEqual([]);
+  expect(searchRobots({ lang: "am" })).toEqual([]);
+  expect(searchRobots(undefined)).toEqual([]);
+  expect(searchRobots(null)).toEqual([]);
+  expect(searchRobots("q=chair")).toEqual([]);
+});
+
+it("PGH-10 every name a find writes in an address makes the list a variation, kept out of the index", () => {
+  expect(FIND_NAMES.length).toBeGreaterThan(0);
+  for (const name of FIND_NAMES) {
+    expect(searchRobots({ [name]: "1" }), name).toEqual(NOINDEX);
+    expect(searchRobots({ lang: "am", [name]: "1" }), `${name} beside a language`).toEqual(NOINDEX);
+  }
+});
+
+it("PGH-11 a parameter the find does not know keeps a list out of the index too, a number or an empty one alike", () => {
+  expect(searchRobots({ ref: "x" })).toEqual(NOINDEX);
+  expect(searchRobots({ q: 2012 })).toEqual(NOINDEX);
+  expect(searchRobots({ sort: "" })).toEqual(NOINDEX);
 });
