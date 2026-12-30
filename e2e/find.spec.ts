@@ -2,7 +2,7 @@ import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { seedCurrency } from "./helpers/currencies";
+import { destroyCurrency, seedCurrency } from "./helpers/currencies";
 import { chooseInList, openSelectList } from "./helpers/filters";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, scratchSlug, seedScratchChain } from "./helpers/locations";
@@ -57,10 +57,8 @@ test.describe("FIND ROUTES", () => {
       const removed = await db.from("attributes").delete().eq("attr_key", key);
       expect(removed.error, "FND property cleanup").toBeNull();
     }
-    for (const code of currencies.splice(0)) {
-      const removed = await db.from("currencies").delete().eq("code", code);
-      expect(removed.error, "FND currency cleanup").toBeNull();
-    }
+    // through the helper, which also gives the code back for the next draw
+    for (const code of currencies.splice(0)) await destroyCurrency(code);
     for (const slug of regions.splice(0)) await destroyLocation(slug);
     for (const address of addresses.splice(0)) {
       const removed = await db.from("rate_limits").delete().eq("key", address);

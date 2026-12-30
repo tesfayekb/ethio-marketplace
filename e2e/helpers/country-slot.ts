@@ -35,7 +35,9 @@ export type SlotPlan =
  * failed local runs of a test that makes two markets used up a worker's five codes. The maker
  * (`scratchCountryCode`, e2e/helpers/countries.ts) asks this pure plan what to do with its slot:
  *
- *  - a code of `pool` that no row holds: DRAW one of them (nothing is reaped while one is free);
+ *  - a code of `pool` that no row holds and this process has not handed out: DRAW one of them
+ *    (nothing is reaped while one is free). A scratch currency holds its code with no `countries`
+ *    row (cursor-s5-f), so the rows alone do not say which codes are taken;
  *  - none free, and rows to reap: REAP them. A row is reaped only when it holds ALL of: a code of
  *    this worker's `pool` (another worker's slot is never touched), the scratch market's name
  *    (`SCRATCH_PREFIXES.countryName`), a creation time before `startedAt` (the running test's start:
@@ -52,7 +54,7 @@ export function planSlotDraw(
   live: ReadonlySet<string>,
 ): SlotPlan {
   const held = new Set(rows.map((row) => row.code));
-  const free = pool.filter((code) => !held.has(code));
+  const free = pool.filter((code) => !held.has(code) && !live.has(code));
   if (free.length > 0) return { act: "draw", free };
   const cutoff = startedAt.getTime();
   const codes = rows

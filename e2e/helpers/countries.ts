@@ -54,7 +54,9 @@ function testBeganAt(): Date {
 }
 
 /**
- * A free user-assigned code, asserted ABSENT from `countries` before use. INC-1586 — when every code
+ * A free user-assigned code, asserted ABSENT from `countries` before use, and never one this process
+ * handed out and holds (`handedOut`: a market in use, or a scratch currency, which writes no
+ * `countries` row). INC-1586 — when every code
  * of the worker's slot is held, the maker first reaps the slot's STALE scratch markets (the scratch
  * name, made before the running test's first draw, not handed out by this process), through the one
  * market remover (`destroyCountry`), and refuses only when nothing could be reaped: `planSlotDraw`
@@ -81,6 +83,11 @@ export async function scratchCountryCode(): Promise<string> {
       throw new Error(`[e2e:l2b] every user-assigned code in slot ${slot} is taken`);
     for (const code of plan.codes) await destroyCountry(code);
   }
+}
+
+/** Gives back a code `scratchCountryCode` handed out, once what held it is removed. */
+export function releaseCountryCode(code: string): void {
+  handedOut.delete(code);
 }
 
 /** The scratch market's name — what the reaper's predicate reads. */
