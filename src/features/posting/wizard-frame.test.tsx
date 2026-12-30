@@ -4,7 +4,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { am } from "@/i18n/locales/am";
 import { ownValue } from "@/lib/own-key";
-import { buildTree } from "@/features/categories/category-tree";
+import { buildTree, type CategoryTree } from "@/features/categories/category-tree";
 import type { AttrDef, PostingSchema } from "./posting-service";
 import type { UseDraft } from "./use-draft";
 import type { UseEditDraft } from "./use-edit-draft";
@@ -16,6 +16,9 @@ const state = vi.hoisted(() => ({
   draft: null as UseDraft | null,
   edit: null as UseEditDraft | null,
   schema: null as PostingSchema | null,
+  tree: {} as { tree: CategoryTree; isLoading: boolean },
+  /** What the category step was given at each draw: "loading", or the ids of the list. */
+  steps: [] as string[],
 }));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
@@ -40,12 +43,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 vi.mock("@/features/categories/category-tree", async (original) => ({
   ...(await original<typeof import("@/features/categories/category-tree")>()),
-  useCategoryTree: () => ({
-    tree: buildTree([], []),
-    isLoading: false,
-    error: false,
-    retry: vi.fn(),
-  }),
+  useCategoryTree: () => ({ ...state.tree, error: false, failure: null, retry: vi.fn() }),
 }));
 vi.mock("@/components/shell/location-data", () => ({
   readAreaCookie: () => null,
@@ -59,7 +57,12 @@ vi.mock("./posting-service", () => ({
   readPostingSchema: async () => null,
   readPostingSchemaAnswer: async () => ({ schema: state.schema, rateLimited: false }),
 }));
-vi.mock("./step-category", () => ({ StepCategory: () => null }));
+vi.mock("./step-category", () => ({
+  StepCategory: (step: { tree: CategoryTree; isLoading: boolean }) => {
+    state.steps.push(step.isLoading ? "loading" : step.tree.nodes.map((node) => node.id).join(" "));
+    return null;
+  },
+}));
 vi.mock("./step-details", () => ({ StepDetails: () => null }));
 vi.mock("./step-review", () => ({ StepReview: () => null }));
 vi.mock("./step-specifications", () => ({ StepSpecifications: () => null }));
@@ -74,6 +77,8 @@ beforeEach(() => {
   state.authLoading = false;
   state.amharic = false;
   state.schema = null;
+  state.tree = { tree: buildTree([], []), isLoading: false };
+  state.steps = [];
   state.draft = {
     listingId: null,
     step: 1,
@@ -268,4 +273,48 @@ it("PMR-1 a place in another country: what does not fit is said in words, named,
   // No step of this visit drew the questions: the category's own read names them.
   fireEvent.click(screen.getByText("Fix Specifications: Plate number"));
   expect(goTo).toHaveBeenCalledWith(3);
+});
+
+it("PMR-2 the list on screen stays while another country's list is read: the step says it is loading only before its first list", async () => {
+  const list = (id: string) =>
+    buildTree(
+      [
+        {
+          id,
+          nameEn: id,
+          nameAm: null,
+          slug: id,
+          icon: null,
+          allowListings: true,
+          isCatchall: false,
+          imageUrl: null,
+          imageThumbUrl: null,
+          displayOrder: 0,
+        },
+      ],
+      [],
+    );
+  const last = () => state.steps.at(-1);
+  state.tree = { tree: buildTree([], []), isLoading: true };
+  const client = new QueryClient();
+  const form = () => (
+    <QueryClientProvider client={client}>
+      <PostingWizard listingId={null} />
+    </QueryClientProvider>
+  );
+  const view = render(form());
+  await act(async () => undefined);
+  expect(last()).toBe("loading");
+  const redraw = async (tree: CategoryTree, isLoading: boolean) => {
+    state.tree = { tree, isLoading };
+    await act(async () => view.rerender(form()));
+  };
+  await redraw(list("first"), false);
+  expect(last()).toBe("first");
+  // the form learned its country: the new list is on its way, and the step is not taken away
+  await redraw(buildTree([], []), true);
+  expect(last()).toBe("first");
+  await redraw(list("second"), false);
+  expect(last()).toBe("second");
+  expect(state.steps.indexOf("loading", state.steps.indexOf("first"))).toBe(-1);
 });

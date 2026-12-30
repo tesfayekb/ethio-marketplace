@@ -218,7 +218,7 @@ S7s1.10 | - | Door refusal `categoryNotPostable` → `post.refusal.categoryNotPo
 S7s1.11 | - | AI assist
 S7s1.12 | - | Amharic; 360 / 768
 S7s1.13 | PMK-1,PMK-2,PMK-4,PMK-5 | Whose lists these are, `post-market-line`: `post.category.postingIn` "Posting in {country}" / "የሚለጥፉበት አገር፦ {country}", or `post.category.postingAnywhere` with no country; posting-market-line.tsx
-S7s1.14 | PMK-1,PMK-2,PMK-3,FMK-6 | Change country `post-market-change` (`post.category.changeCountry`) opens the open markets `post-market-choose` (`post.category.countryLabel`); a choice moves every list at once and is kept with the draft; absent where the ad's place decides or one market is open; posting-market-line.tsx, form-market.ts
+S7s1.14 | PMK-1,PMK-2,PMK-3,FMK-6,PMR-2 | Change country `post-market-change` (`post.category.changeCountry`) opens the open markets `post-market-choose` (`post.category.countryLabel`); a choice moves every list at once, the old one staying until the new one has come, and is kept with the draft; absent where the ad's place decides or one market is open; posting-market-line.tsx, form-market.ts
 S7s1.15 | PMK-6,FMK-9 | The country could not be checked: `post-market-error`, `post.category.countryError` with its reason and Retry; posting-market-line.tsx
 S7s1.16 | CXL-1,CXL-2 | The line of examples under a category's name `post-category-examples`, cut where it does not fit; a category without one shows its name alone; step-category.tsx, category-examples.ts
 S7s1.17 | CXL-3 | The examples could not be loaded: `post-category-examples-error`, `post.category.examplesError` with its reason and Retry, the list still usable; step-category.tsx

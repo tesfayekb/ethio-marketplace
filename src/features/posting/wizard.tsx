@@ -35,6 +35,7 @@ import {
   nearestCategoryPicture,
   pathOf,
   useCategoryTree,
+  type CategoryTree,
 } from "@/features/categories/category-tree";
 import { entityName } from "@/i18n/entity";
 import { useShell } from "@/components/shell-context";
@@ -407,12 +408,21 @@ function WizardShell({
   const listsMarket = formMarket.market ?? null;
   /** The categories the form offers: its market's. */
   const {
-    tree: offeredTree,
+    tree: askedTree,
     isLoading: treeLoading,
     error: treeError,
     failure: treeFailure,
     retry: retryTree,
   } = useCategoryTree({ market: formMarket.market });
+  /**
+   * The form can learn its market after the first list is on screen (the guess, the last ad), and a
+   * seller can change it. The list drawn stays until the new one has arrived, so the step is never taken
+   * away under a person who is typing in it; only a form that has drawn no list yet says it is loading.
+   */
+  const drawnTreeRef = useRef<CategoryTree | null>(null);
+  if (!treeLoading && !treeError) drawnTreeRef.current = askedTree;
+  const offeredTree = treeLoading ? (drawnTreeRef.current ?? askedTree) : askedTree;
+  const offersNothingYet = treeLoading && drawnTreeRef.current === null;
   /** The same tree, and every market's only when it lacks the category the ad already has. */
   const { tree } = useCategoryTree({
     market: formMarket.market,
@@ -578,6 +588,9 @@ function WizardShell({
    * and only then leaves the step.
    */
   const [categoryCursor, setCategoryCursor] = useState<string | null>(null);
+  /** The level on screen: a level the country's list does not hold is no level, and the roots stand. */
+  const openLevel =
+    categoryCursor !== null && offeredTree.byId.has(categoryCursor) ? categoryCursor : null;
   /** INC-277 — the filter term lives beside the cursor so Back can clear it. */
   const [categoryTerm, setCategoryTerm] = useState("");
 
@@ -1402,9 +1415,7 @@ function WizardShell({
                             className={`${navButtonClass} border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80`}
                             disabled={
                               photosSendingNow ||
-                              (draft.step === 1 &&
-                                categoryCursor === null &&
-                                categoryTerm.trim() === "")
+                              (draft.step === 1 && openLevel === null && categoryTerm.trim() === "")
                             }
                             onClick={() => {
                               // INC-277 — while the filter holds a term the tree shows hits,
@@ -1416,8 +1427,8 @@ function WizardShell({
                               }
                               // STEP 5 — inside the tree, Back climbs one level; at the
                               // roots it leaves the step, as it always did.
-                              if (draft.step === 1 && categoryCursor !== null) {
-                                setCategoryCursor(offeredTree.parentOf.get(categoryCursor) ?? null);
+                              if (draft.step === 1 && openLevel !== null) {
+                                setCategoryCursor(offeredTree.parentOf.get(openLevel) ?? null);
                                 return;
                               }
                               // D194 — in edit mode Back is the way back to the Review; C15 — what
@@ -1591,11 +1602,11 @@ function WizardShell({
                             tree={offeredTree}
                             names={tree}
                             examplesOf={formMarket.settled ? listsMarket : undefined}
-                            isLoading={treeLoading}
+                            isLoading={offersNothingYet}
                             treeError={treeError}
                             treeFailure={treeFailure}
                             onTreeRetry={retryTree}
-                            cursor={categoryCursor}
+                            cursor={openLevel}
                             onCursor={setCategoryCursor}
                             term={categoryTerm}
                             onTerm={setCategoryTerm}
