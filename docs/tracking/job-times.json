@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52732842775,
+      "seconds": {
+        "Lovable branch guard ran (INC-1460)": 11,
+        "Build, typecheck, lint": 230,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 13,
+        "Scope (docs-only push, DEC-365)": 14,
+        "Gitleaks secrets scan": 9,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
+        "Component tests": 695,
+        "Listing-write seam guard (with self-test)": 7,
+        "Import gate guard (with self-test)": 13,
+        "Semgrep (enforcing on ERROR)": 209,
+        "i18n used-on map is fresh (U4i ②)": 19,
+        "Migration linter (with self-test)": 78,
+        "E2E preflight (migration parity, staging)": 18,
+        "Changed test files, each alone": 58,
+        "Hardcoded string scan (enforcing)": 9,
+        "Dependency vulnerability audit (enforcing on high/critical)": 9,
+        "E2E (Playwright, ethio-staging)": 24,
+        "Promote to main (fast-forward on green)": 9
+      }
+    },
+    {
       "run": 52704594492,
       "seconds": {
         "Component tests": 699,
@@ -113,29 +136,6 @@
         "E2E lanes / Summarize temporary backend lanes": 14,
         "E2E (Playwright, ethio-staging)": 16,
         "Promote to main (fast-forward on green)": 17
-      }
-    },
-    {
-      "run": 52618687205,
-      "seconds": {
-        "Build, typecheck, lint": 186,
-        "Changed test files, each alone": 30,
-        "Component tests": 658,
-        "Migration linter (with self-test)": 110,
-        "i18n used-on map is fresh (U4i ②)": 27,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 11,
-        "E2E preflight (migration parity, staging)": 13,
-        "Gitleaks secrets scan": 9,
-        "Dependency vulnerability audit (enforcing on high/critical)": 15,
-        "Lovable branch guard ran (INC-1460)": 8,
-        "Semgrep (enforcing on ERROR)": 208,
-        "Scope (docs-only push, DEC-365)": 12,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 8,
-        "Import gate guard (with self-test)": 9,
-        "Hardcoded string scan (enforcing)": 7,
-        "Listing-write seam guard (with self-test)": 7,
-        "E2E (Playwright, ethio-staging)": 17,
-        "Promote to main (fast-forward on green)": 12
       }
     }
   ]
