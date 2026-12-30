@@ -1,7 +1,9 @@
 import { expect, test } from "./fixtures";
+import { doorAnswer } from "./helpers/door-answer";
 import { asPerson } from "./helpers/door-callers";
 import { reapRoles } from "./helpers/screening-moves";
 import { scratchStaffer } from "./helpers/screening-paths";
+import { asList, latestAudit, recordOf } from "./helpers/screening-reads";
 import { adminClient, leaseUser } from "./helpers/users";
 
 /**
@@ -16,6 +18,8 @@ import { adminClient, leaseUser } from "./helpers/users";
  *       notice stands.
  * APV-4 staff with services:manage record a balance and a top-up; the estimate is their sum.
  * APV-5 staff resume a stopped provider; no notice is told.
+ * AMP-1 (cursor-judges-net, INC-1959 a) staff enter a dated price for a scratch model and read it
+ *       back; a price below 0 and a missing date are refused.
  *
  * G27: no real provider and no real feature row is written. Every write is on a scratch provider
  * (`scratchProvider()`) and a scratch feature (`scratchFeature()`), removed in the afterEach (J3);
@@ -40,7 +44,12 @@ function scratchFeature(): string {
 }
 
 const scratch: { provider: string; feature: string }[] = [];
+const models: string[] = [];
 const roles: string[] = [];
+
+const PRICE_ACTION = "ai.model_price";
+const PRICE_COLUMNS =
+  "model, starts_on, input_microusd_per_mtok, cached_microusd_per_mtok, output_microusd_per_mtok, updated_by";
 
 function must(step: string, result: { error: { message: string } | null }) {
   if (result.error) throw new Error(`[e2e:apv] ${step} failed: ${result.error.message}`);
@@ -124,10 +133,36 @@ async function causes(event: string, provider: string): Promise<string[]> {
   return (data ?? []).map((row) => String(row.cause));
 }
 
+/** A scratch model's price rows, as the service role reads them. */
+async function storedPrices(model: string) {
+  const { data, error } = await adminClient()
+    .from("ai_model_prices")
+    .select(PRICE_COLUMNS)
+    .eq("model", model);
+  if (error) throw new Error(`[e2e:amp] reading the prices failed: ${error.message}`);
+  return data ?? [];
+}
+
+async function priceAudits(actor: string): Promise<number> {
+  const { count, error } = await adminClient()
+    .from("audit_log")
+    .select("id", { count: "exact", head: true })
+    .eq("actor_id", actor)
+    .eq("action", PRICE_ACTION);
+  if (error || count === null)
+    throw new Error(`[e2e:amp] counting the audit rows failed: ${error?.message}`);
+  return count;
+}
+
 test.describe("ADMIN › SERVICES — a provider's payment state (INC-1628)", () => {
   test.afterEach(async () => {
     await reapRoles(roles);
     const service = adminClient();
+    for (const model of models.splice(0))
+      must(
+        "removing the prices",
+        await service.from("ai_model_prices").delete().eq("model", model),
+      );
     for (const { provider, feature } of scratch.splice(0)) {
       must("removing the calls", await service.from("ai_calls").delete().eq("feature", feature));
       for (const event of NOTICES)
@@ -243,5 +278,68 @@ test.describe("ADMIN › SERVICES — a provider's payment state (INC-1628)", ()
     expect((await history(provider)).map((event) => event.kind)).toEqual(["stopped", "resumed"]);
     expect(await causes(BACK, provider), "APV-5: a resume told a notice").toEqual([]);
     expect(await causes(STOPPED, provider)).toEqual(told);
+  });
+
+  test("AMP-1 the price door enters a dated price for a model and the reader answers it; a price below 0 and a missing date are refused", async () => {
+    const model = `e2e-zorvindle-${scratchSuffix()}`;
+    models.push(model);
+    const manager = await scratchStaffer(roles, [
+      ["services", "manage"],
+      ["services", "view"],
+    ]);
+    const startsOn = "2026-03-01";
+    const set = (over: Record<string, unknown> = {}) =>
+      manager.staff.rpc("admin_set_ai_model_price", {
+        p_model: model,
+        p_starts_on: startsOn,
+        p_input: 400_000,
+        p_cached: 40_000,
+        p_output: 2_000_000,
+        ...over,
+      });
+    // Only this test's model is read from the list (J6).
+    const listed = async () => {
+      const answer = await manager.staff.rpc("admin_ai_model_prices");
+      expect(answer.error, "AMP-1: the prices reader").toBeNull();
+      const rows = recordOf(answer.data)["rows"];
+      expect(Array.isArray(rows), "AMP-1: the reader answers rows").toBe(true);
+      return asList(rows)
+        .map(recordOf)
+        .filter((row) => row["model"] === model);
+    };
+    expect(await listed(), "AMP-1: no price yet").toEqual([]);
+
+    expect(doorAnswer(await set(), "admin_set_ai_model_price")).toEqual({
+      ok: true,
+      model,
+      starts_on: startsOn,
+    });
+    const entered = {
+      model,
+      starts_on: startsOn,
+      input_microusd_per_mtok: 400_000,
+      cached_microusd_per_mtok: 40_000,
+      output_microusd_per_mtok: 2_000_000,
+      updated_by: manager.id,
+    };
+    expect(await listed()).toMatchObject([entered]);
+    expect(await storedPrices(model)).toEqual([entered]);
+    expect(await latestAudit(manager.id, PRICE_ACTION)).toEqual({
+      model,
+      starts_on: startsOn,
+      new: { input: 400_000, cached: 40_000, output: 2_000_000 },
+    });
+
+    // A refusal neither changes the entered row nor enters another.
+    for (const key of ["p_input", "p_cached", "p_output"]) {
+      expect((await set({ [key]: -1 })).error, `AMP-1: ${key} below 0`).toBe("badValue:price");
+      expect(
+        (await set({ p_starts_on: "2026-04-01", [key]: -1 })).error,
+        `AMP-1: ${key} below 0 on a new date`,
+      ).toBe("badValue:price");
+    }
+    expect((await set({ p_starts_on: null })).error, "AMP-1: no date").toBe("badValue:startsOn");
+    expect(await storedPrices(model), "AMP-1: a refusal wrote a price").toEqual([entered]);
+    expect(await priceAudits(manager.id), "AMP-1: a refusal left an audit row").toBe(1);
   });
 });
