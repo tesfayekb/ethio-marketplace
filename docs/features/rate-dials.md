@@ -69,10 +69,18 @@ inside the last `p_hours`), `reached` (how many reached the limit), `over` (how 
 so were refused at least once), `busiest` (the highest count), with the `limit` and its `window`.
 It answers counts only; no key leaves it. A longer window is a budget, not a rate, and is not read.
 
+`over` counts the refused keys only where a refused call keeps its count. A limit the server spends
+(`consume_rate_limit`) answers `allowed: false` and keeps the count, so there `over` is the keys that
+were refused. A limit a door spends inside the database (`rate_gate`) loses the refused call's count
+with the door's refusal, which is raised and takes the call's writes with it; for those limits `over`
+stays 0 and `reached` reads the keys that used the whole allowance. A screen that draws these numbers
+leads with `reached`.
+
 - The registry's dials are handed in by the server with the deploy's own numbers
   (`registryLimits`, `src/server/limits-reached.ts`: `dialLimit`, so an env override is read as the
   limit it is). A door's dial that the registry does not name is read from `rate_dials`.
 - `GET /api/admin/operations/limits?hours=24` (`operations:view`; `hours` 1 to 744) answers
   `{ hours, limits }` for the Operations page; a failed read is a server error, never an empty list.
-- `rate_limits_window_start_idx` is the index the reader and the daily prune read by.
+- `rate_limits_window_start_idx` is the index the reader and the daily prune read by; the file's proof
+  reads it in `pg_index` (a plan's text is never compared: the migration linter's EXPLAIN-text guard).
 - Tests: LRR-1 to LRR-5, OPL-1 to OPL-5, PM-4 (the route as each caller, on one scratch count).

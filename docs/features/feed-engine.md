@@ -148,7 +148,9 @@ What a buyer asks for is read in one place and judged in one place:
   triggers, the photo triggers and a row trigger on price and attribute edits; the job `find-refresh` drains
   `find_refresh_queue`, `facet-sizes` recounts, and `feed_index_check_sweep` repairs any ad whose rows differ.
 - Each queued ad is refreshed in a block of its own (lane C5J, INC-1760): one whose refresh fails keeps nothing, is
-  counted and goes to the back of the queue, and the rest are still refreshed; `find_refresh_run` answers
+  counted and goes to the back of the queue, and the rest are still refreshed (an entry queued again while the run
+  works, or held by another writer at that moment, keeps that writer's time: the run does not move it);
+  `find_refresh_run` answers
   `{done, failed}`, and `job_run` shows a run that left ads behind as failed (`rows_failed`). `fx_apply` holds each
   currency the same way and answers `failed` beside `currencies` and `queued`.
 - A currency is a filter of its own (DEC-944). Every ad with a fixed price has a `$currency` answer and an `$amount`

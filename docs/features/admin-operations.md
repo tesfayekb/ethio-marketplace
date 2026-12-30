@@ -52,4 +52,6 @@ the grey marker `rail-alert-failed` with `data-failure-reason` and the words
 
 `GET /api/admin/operations/limits` answers, per limit, how many keys were counted in the last day,
 how many reached the limit and how many went past it (`docs/features/rate-dials.md`, "Who reached a
-limit"). The route is built; the page's own line for it is the Lovable lane that follows.
+limit"). For a limit a door spends inside the database "went past it" stays 0, so the page's line
+leads with the keys that reached the limit. The route is built; the page's own line for it is the
+Lovable lane that follows.
