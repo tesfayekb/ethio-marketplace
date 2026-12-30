@@ -838,7 +838,8 @@ test.describe("POSTING WIZARD", () => {
 
   /**
    * R-CLEAN STEP 3 (INC-237) — THE MARKET IS NEVER GUESSED FOR THE SELLER. The
-   * edge's guess is delayed by three seconds on purpose: for those seconds the
+   * edge's guess is held until the place step is read (lane LWM: the form asks it
+   * once, already on the category step, and hands it on): until then the
    * prefill chain (saved area → the edge's guess) has resolved NOTHING, so the
    * select must stand EMPTY. The first open market in the list is AE, so a
    * fallback to "the first option" would be caught here; only when the chain
@@ -849,8 +850,12 @@ test.describe("POSTING WIZARD", () => {
   }) => {
     const user = await seller(page);
     const category = await leaf();
+    let answerGuess: () => void = () => undefined;
+    const released = new Promise<void>((resolve) => {
+      answerGuess = resolve;
+    });
     await page.route("**/api/geo", async (route) => {
-      await new Promise((resolve) => setTimeout(resolve, 3_000));
+      await released;
       await route.continue({
         headers: { ...route.request().headers(), "cf-ipcountry": "ET" },
       });
@@ -872,6 +877,7 @@ test.describe("POSTING WIZARD", () => {
       market,
       "PW-31: a market was preselected before the prefill chain resolved",
     ).toHaveValue("");
+    answerGuess();
     await expect(
       market,
       "PW-31: the chain resolved but the market never became the edge's ET",

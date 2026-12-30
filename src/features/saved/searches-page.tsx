@@ -125,7 +125,7 @@ function SearchRow({
   onRemove: () => void;
 }) {
   const { t, tv, entities, language } = useI18n();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ named: [search.categoryId] });
   const id = useId();
   const [busy, setBusy] = useState(false);
   const [renaming, setRenaming] = useState<string | null>(null);

@@ -18,7 +18,9 @@ import { categoryGlyphOrNull } from "@/components/shell/category-glyphs";
 import { entityName } from "@/i18n/entity";
 import { useI18n } from "@/i18n";
 
+import { catalogWords } from "@/i18n";
 import { useCatalogScope } from "./catalog-scope";
+import { useCategoryExamples } from "./category-examples";
 import { finderPending, useCatalogFinder, useMatchLine, type FinderMatch } from "./catalog-finder";
 import { RequiredMark } from "./field";
 import { readRecentCategories } from "./posting-service";
@@ -94,7 +96,7 @@ function HitButton({
 }) {
   const { t, tv } = useI18n();
   const scope = useCatalogScope();
-  const line = useMatchLine(node.id, matches, lang, scope);
+  const line = useMatchLine(node.id, matches, lang, scope, scope.market);
   return (
     <Button
       bare
@@ -133,6 +135,8 @@ export function StepCategory({
   term,
   onTerm,
   showRecent = true,
+  names = tree,
+  examplesOf,
 }: {
   tree: CategoryTree;
   isLoading: boolean;
@@ -164,9 +168,21 @@ export function StepCategory({
    * listing passes false: the admin's own recent categories mean nothing there.
    */
   showRecent?: boolean;
+  /** The tree that names the category already chosen, when the offered one does not hold it. */
+  names?: CategoryTree;
+  /** The market whose examples stand under the names; undefined until the form knows it. */
+  examplesOf?: string | null | undefined;
 }) {
   const { t, entities, language } = useI18n();
   const setTerm = onTerm;
+  const scope = useCatalogScope();
+  const market = scope.market;
+  const examples = useCategoryExamples(examplesOf);
+  /** A category's line: a few answers of its leading question, in the reader's language. */
+  const exampleLine = (id: string): string =>
+    (examples.lines[id] ?? [])
+      .map((entry) => catalogWords(entry.labelEn, entry.labelAm, entities.lang, scope))
+      .join(", ");
 
   const label = (node: CategoryNode) => entityName("category", node, entities);
   // Bundle 7 D2 — asked once on mount; nothing is drawn until it answers ids.
@@ -174,13 +190,13 @@ export function StepCategory({
   useEffect(() => {
     if (!showRecent) return;
     let cancelled = false;
-    void readRecentCategories().then((ids) => {
+    void readRecentCategories(market).then((ids) => {
       if (!cancelled) setRecentIds(ids);
     });
     return () => {
       cancelled = true;
     };
-  }, [showRecent]);
+  }, [showRecent, market]);
   const chips = recentChips(recentIds, tree);
   const recentRowRef = useRef<HTMLDivElement>(null);
   const recentLabelRef = useRef<HTMLSpanElement>(null);
@@ -200,7 +216,7 @@ export function StepCategory({
     ],
   );
   const filtering = term.trim() !== "";
-  const finder = useCatalogFinder(term, entities.lang);
+  const finder = useCatalogFinder(term, entities.lang, market);
   /**
    * D37-2 — the local NAME match renders at once and stays the answer while the
    * finder is asked, and when it fails (then the notice says so, F4). Once the
@@ -228,7 +244,7 @@ export function StepCategory({
    * the leaf) shows the choice as selected; a level OFF it asks again: the mark,
    * the soft border and "Current choice … Keep it".
    */
-  const chosenPath = selectedId === null ? [] : pathOf(tree, selectedId);
+  const chosenPath = selectedId === null ? [] : pathOf(names, selectedId);
   const chosenIds = new Set(chosenPath.map((node) => node.id));
   const offPath = selectedId !== null && !filtering && cursor !== null && !chosenIds.has(cursor);
   const unanswered = selectedId === null || offPath;
@@ -449,6 +465,7 @@ export function StepCategory({
               {level.map((node) => {
                 const postable = isPostable(tree, node);
                 const folder = childrenOf(tree, node.id).length > 0;
+                const line = exampleLine(node.id);
                 return (
                   <li key={node.id}>
                     <Button
@@ -466,7 +483,17 @@ export function StepCategory({
                       }}
                     >
                       <NodeGlyph icon={node.icon} />
-                      <span className="grow">{label(node)}</span>
+                      <span className="min-w-0 grow">
+                        <span className="block">{label(node)}</span>
+                        {line === "" ? null : (
+                          <span
+                            className="flex text-xs font-normal text-muted-foreground"
+                            data-testid="post-category-examples"
+                          >
+                            <CutText text={line} />
+                          </span>
+                        )}
+                      </span>
                       {folder && (
                         <span className="text-xs text-muted-foreground" aria-hidden="true">
                           ›
@@ -478,6 +505,15 @@ export function StepCategory({
                 );
               })}
             </ul>
+            {examples.failure !== null && (
+              <FailureNotice
+                error={examples.failure}
+                testid="post-category-examples-error"
+                subject={t("post.category.examplesError")}
+                onRetry={examples.retry}
+                size="line"
+              />
+            )}
           </div>
         )}
       </div>

@@ -37,16 +37,22 @@ function writeFavourite(slug: string | null): void {
   }
   for (const reader of favouriteReaders) reader();
 }
-export function useFavouriteCategory(): {
+
+/**
+ * `open` is the category on screen (its id or slug), which may be made the favourite whatever the
+ * market offers. The favourite itself is drawn in a menu, so a market that does not offer it does
+ * not list it, and it is there again in one that does; it is never a reason for a second tree.
+ */
+export function useFavouriteCategory(open: string | null = null): {
   slug: string | null;
   set: (slug: string | null) => void;
 } {
-  const { tree } = useCategoryTree();
+  const stored = useSyncExternalStore(subscribeFavourite, readFavourite, favouriteServerSnapshot);
+  const { tree } = useCategoryTree({ named: [open] });
   const bySlug = useMemo(
     () => Object.fromEntries(tree.nodes.map((node) => [node.slug, node])),
     [tree],
   );
-  const stored = useSyncExternalStore(subscribeFavourite, readFavourite, favouriteServerSnapshot);
   const slug = stored !== null && ownValue(bySlug, stored) ? stored : null;
   const set = (next: string | null) => {
     if (next === null || (FAVOURITE_SLUG.test(next) && ownValue(bySlug, next)))

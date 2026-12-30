@@ -5,6 +5,7 @@ import { en } from "../src/i18n/locales/en";
 import { purgeListingObjects } from "./helpers/photos";
 import { awaitDraftSaved, gotoReady, signInViaSession, switchLanguage } from "./helpers/ui";
 import { destroyLocation } from "./helpers/locations";
+import { whilePageLives } from "./helpers/route-guard";
 import { adminClient } from "./helpers/users";
 import {
   leaseSeller,
@@ -371,7 +372,8 @@ test.describe("POSTING WIZARD", () => {
       spec.multi.attrKey,
     );
     let refused = 0;
-    await page.route(`**/api/attributes/${spec.select.id}/options`, async (route) => {
+    // LWM — the read names the form's market behind the path (`?market=`).
+    await page.route(`**/api/attributes/${spec.select.id}/options*`, async (route) => {
       if (refused === 0) {
         refused += 1;
         await route.fulfill({
@@ -2531,7 +2533,7 @@ test.describe("POSTING WIZARD", () => {
     await expect(form).not.toContainText("{country}");
   });
 
-  test("PW-156 with no place, market or confirmed home, {country} reads the fallback words", async ({
+  test("PW-156 with no place, market, guess or confirmed home, {country} reads the fallback words", async ({
     page,
   }) => {
     const user = await seller(page);
@@ -2545,17 +2547,29 @@ test.describe("POSTING WIZARD", () => {
       spec.multi.attrKey,
     );
     await countryWords(spec);
-    // No market cookie, and the profile read answers with no home country.
-    await page.route("**/rest/v1/profiles*", async (route) => {
-      const response = await route.fetch();
-      const body: unknown = await response.json();
-      const unconfirm = (row: Record<string, unknown>) =>
-        "home_country_code" in row ? { ...row, home_country_code: null } : row;
-      const json = Array.isArray(body)
-        ? body.map((row) => unconfirm(row as Record<string, unknown>))
-        : unconfirm(body as Record<string, unknown>);
-      await route.fulfill({ response, json });
-    });
+    // No market cookie, an edge that names no country (LWM: the guess comes before the home), and the
+    // profile read answers with no home country.
+    await page.route(
+      "**/api/geo",
+      whilePageLives(async (route) => {
+        const response = await route.fetch();
+        const body = (await response.json()) as Record<string, unknown>;
+        await route.fulfill({ response, json: { ...body, country: null } });
+      }),
+    );
+    await page.route(
+      "**/rest/v1/profiles*",
+      whilePageLives(async (route) => {
+        const response = await route.fetch();
+        const body: unknown = await response.json();
+        const unconfirm = (row: Record<string, unknown>) =>
+          "home_country_code" in row ? { ...row, home_country_code: null } : row;
+        const json = Array.isArray(body)
+          ? body.map((row) => unconfirm(row as Record<string, unknown>))
+          : unconfirm(body as Record<string, unknown>);
+        await route.fulfill({ response, json });
+      }),
+    );
     await reachStep3(page, user.id, category);
     const form = page.getByTestId("post-specs");
     await expect(form).not.toContainText("{country}");

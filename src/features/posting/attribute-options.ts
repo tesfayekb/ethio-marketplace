@@ -71,17 +71,22 @@ const TTL_MS = 60_000;
 
 interface CacheEntry {
   options: AttrOption[];
-  /** INC-466 — switched-off options, kept only to print a held answer's words. */
-  retired: AttrOption[];
   version: string;
   at: number;
 }
 
+/** One list for each market a form offers it in, and every market's (lane LWM). */
 const cache = new Map<string, CacheEntry>();
+const slotOf = (attributeId: string, market: string | null) => `${market ?? ""}:${attributeId}`;
+/** The switched-off options are the attribute's own, whatever the market. */
+const retiredOf = new Map<string, AttrOption[]>();
 
 /** The version of the list currently held, if any — the form's refetch signal. */
-export function heldOptionsVersion(attributeId: string): string | null {
-  return cache.get(attributeId)?.version ?? null;
+export function heldOptionsVersion(
+  attributeId: string,
+  market: string | null = null,
+): string | null {
+  return cache.get(slotOf(attributeId, market))?.version ?? null;
 }
 
 /**
@@ -89,7 +94,7 @@ export function heldOptionsVersion(attributeId: string): string | null {
  * in any list: only the words of an answer the ad already holds are drawn.
  */
 export function retiredAttributeOptions(attributeId: string): AttrOption[] {
-  return cache.get(attributeId)?.retired ?? [];
+  return retiredOf.get(attributeId) ?? [];
 }
 
 /**
@@ -110,6 +115,7 @@ export function findHeldOption(
 /** Drops what is held, so the next open re-asks (a category change, a retry). */
 export function forgetAttributeOptions(): void {
   cache.clear();
+  retiredOf.clear();
 }
 
 function stringList(raw: unknown): string[] {
@@ -165,23 +171,56 @@ export type AttrOptionsAnswer =
  * route's 429 (rateLimited), so a control the seller opened can say so in
  * words. Background readers pass nothing and behave exactly as before.
  */
+interface OptionAsk {
+  onRateLimited?: () => void;
+  /**
+   * K4 — a read that does not succeed answers null even when an expired copy
+   * is held: rule 1 judges a choice only from a read that succeeded now. A copy
+   * still inside its one-minute life is a read that succeeded.
+   */
+  freshOnly?: boolean;
+  /** The market whose choices are offered (the form's); left out, or null, every market's. */
+  market?: string | null;
+  /** What the ad holds to this question already: such a choice stays in the list, with its words. */
+  held?: readonly string[];
+}
+
 export async function loadAttributeOptions(
   attributeId: string,
-  opts: {
-    onRateLimited?: () => void;
-    /**
-     * K4 — a read that does not succeed answers null even when an expired copy
-     * is held: rule 1 judges a choice only from a read that succeeded now. A copy
-     * still inside its one-minute life is a read that succeeded.
-     */
-    freshOnly?: boolean;
-  } = {},
+  opts: OptionAsk = {},
 ): Promise<AttrOptionsAnswer> {
-  const cached = cache.get(attributeId);
+  const own = await readOptionList(attributeId, opts.market ?? null, opts);
+  if (!own.ok || (opts.market ?? null) === null) return own;
+  const known = new Set(
+    [...own.options, ...retiredAttributeOptions(attributeId)].map((option) => option.value),
+  );
+  const elsewhere = (opts.held ?? []).filter((value) => value !== "other" && !known.has(value));
+  if (elsewhere.length === 0) return own;
+  const whole = await readOptionList(attributeId, null, opts);
+  // A judge must not take an unread list for a missing choice; a screen shows what it has.
+  if (!whole.ok) return opts.freshOnly === true ? whole : own;
+  return {
+    ok: true,
+    options: [
+      ...own.options,
+      ...whole.options.filter((option) => elsewhere.includes(option.value)),
+    ],
+  };
+}
+
+async function readOptionList(
+  attributeId: string,
+  market: string | null,
+  opts: OptionAsk,
+): Promise<AttrOptionsAnswer> {
+  const slot = slotOf(attributeId, market);
+  const cached = cache.get(slot);
   if (cached && Date.now() - cached.at < TTL_MS) return { ok: true, options: cached.options };
   const held = opts.freshOnly === true ? null : (cached?.options ?? null);
   // INC-397 — the route answers signed-in callers only.
-  const answer = await callRoute(`/api/attributes/${attributeId}/options`);
+  const answer = await callRoute(
+    `/api/attributes/${attributeId}/options${market === null ? "" : `?market=${market}`}`,
+  );
   if (answer.kind !== "answered") return { ok: false, failure: await routeFailure(answer), held };
   if (!answer.ok) {
     // F4 — never silent: a refused read (429 = rateLimited) is logged.
@@ -200,9 +239,9 @@ export async function loadAttributeOptions(
   const retired = retiredList
     .map((entry) => shapeAttrOption((entry ?? {}) as Record<string, unknown>))
     .filter((option) => option.value !== "");
-  cache.set(attributeId, {
+  retiredOf.set(attributeId, retired);
+  cache.set(slot, {
     options,
-    retired,
     version: typeof payload["version"] === "string" ? payload["version"] : "",
     at: Date.now(),
   });

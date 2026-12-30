@@ -32,16 +32,17 @@ afterEach(() => {
 });
 
 describe("firstReadLinks (D234 S4)", () => {
-  it("FRL-1 a saved market and a listed star: the tree, the markets, that market's tree, the star's strings", () => {
+  it("FRL-1 a saved market and a listed star: the market's categories, the markets, that market's tree, the star's strings", () => {
     const links = firstReadLinks({
       areaCookie: SAVED,
+      geoCountry: null,
       star: "am",
       requested: null,
       languages: GATE,
       base: "en",
     });
     expect(hrefs(links)).toEqual([
-      "/api/categories/tree",
+      "/api/categories/tree?market=ET",
       "/api/locations",
       "/api/locations/ET",
       "/api/i18n/am",
@@ -52,6 +53,7 @@ describe("firstReadLinks (D234 S4)", () => {
     for (const areaCookie of [null, "everywhere:1761400000000"]) {
       const links = firstReadLinks({
         areaCookie,
+        geoCountry: null,
         star: null,
         requested: null,
         languages: GATE,
@@ -63,9 +65,16 @@ describe("firstReadLinks (D234 S4)", () => {
 
   it("FRL-3 the address's ?lang wins when the gate lists it; an unlisted one, or an unlisted star, gives the base", () => {
     const at = (requested: string | null, star: string | null) =>
-      hrefs(firstReadLinks({ areaCookie: null, star, requested, languages: GATE, base: "en" })).at(
-        -1,
-      );
+      hrefs(
+        firstReadLinks({
+          areaCookie: null,
+          geoCountry: null,
+          star,
+          requested,
+          languages: GATE,
+          base: "en",
+        }),
+      ).at(-1);
     expect(at("am", null)).toBe("/api/i18n/am");
     expect(at("en", "am")).toBe("/api/i18n/en");
     expect(at("om", "am")).toBe("/api/i18n/en");
@@ -76,6 +85,7 @@ describe("firstReadLinks (D234 S4)", () => {
   it("FRL-4 every link is a fetch preload in the readers' own mode (anonymous, same-origin credentials)", () => {
     const links = firstReadLinks({
       areaCookie: SAVED,
+      geoCountry: null,
       star: "am",
       requested: null,
       languages: GATE,
@@ -100,7 +110,7 @@ describe("firstReadLinks (D234 S4)", () => {
       }),
     );
 
-    await expect(readCategoryTree()).rejects.toMatchObject({ failure: { class: "network" } });
+    await expect(readCategoryTree("ET")).rejects.toMatchObject({ failure: { class: "network" } });
     const markets = renderHook(() => useOpenMarkets());
     const tree = renderHook(() => useCountryTree("ET"));
     await waitFor(() => expect(markets.result.current.isLoading).toBe(false));
@@ -110,11 +120,29 @@ describe("firstReadLinks (D234 S4)", () => {
     const asked = [...callRoute.mock.calls.map((call) => String(call[0])), ...fetched];
     const links = firstReadLinks({
       areaCookie: SAVED,
+      geoCountry: null,
       star: "am",
       requested: null,
       languages: GATE,
       base: "en",
     });
     for (const href of hrefs(links)) expect(asked).toContain(href);
+  });
+
+  it("FRL-8 a guessed country is judged by the open markets first, so no category address is named for it; a saved one wins", () => {
+    const tree = (areaCookie: string | null, geoCountry: string | null) =>
+      hrefs(
+        firstReadLinks({
+          areaCookie,
+          geoCountry,
+          star: null,
+          requested: null,
+          languages: GATE,
+          base: "en",
+        }),
+      ).filter((href) => href.startsWith("/api/categories/"));
+    expect(tree(null, "KE")).toEqual([]);
+    expect(tree(SAVED, "KE")).toEqual(["/api/categories/tree?market=ET"]);
+    expect(tree("everywhere:1761400000000", "KE")).toEqual(["/api/categories/tree"]);
   });
 });

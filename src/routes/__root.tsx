@@ -221,6 +221,7 @@ const getSsrLangContext = createServerFn({ method: "GET" })
 
     const firstReads = firstReadLinks({
       areaCookie,
+      geoCountry: geo.country,
       star,
       requested: url.searchParams.get("lang"),
       languages,

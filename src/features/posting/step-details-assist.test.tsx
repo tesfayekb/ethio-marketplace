@@ -17,7 +17,7 @@ vi.mock("@/i18n", () => ({
     entities: {},
   }),
 }));
-vi.mock("./catalog-scope", () => ({ useCatalogScope: () => null }));
+vi.mock("./catalog-scope", () => ({ useCatalogScope: () => ({ market: null }) }));
 vi.mock("./attribute-options", () => ({
   loadAttributeOptions: () => Promise.resolve({ ok: true, options: [] }),
 }));

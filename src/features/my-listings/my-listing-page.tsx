@@ -203,7 +203,6 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 export function MyListingPage({ listingId }: { listingId: string }) {
   const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
-  const { tree } = useCategoryTree();
   const [busy, setBusy] = useState(false);
   const [notice, setNoticeText] = useState<string | null>(null);
   /** D192 — each new line re-shows the notice, the same words included. */
@@ -246,6 +245,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
   // P-2 (c) c2a — the preview's level look: the level row's base look, from the store.
   const previewLook = useLevelLook(content.data?.draft.tier ?? null);
   const categoryId = row?.categoryId ?? null;
+  const { tree } = useCategoryTree({ named: [categoryId] });
   const schema = useQuery({
     queryKey: ["my-listing-schema", categoryId],
     enabled: categoryId !== null,

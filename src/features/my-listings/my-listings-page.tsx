@@ -254,6 +254,8 @@ export function MyListingsPage() {
   });
   const failure = query.error ? readerFailure(query.error) : null;
   const rows = query.data?.rows ?? [];
+  // An ad's own category is named whatever the market on screen offers.
+  const { tree: names } = useCategoryTree({ named: rows.map((row) => row.categoryId) });
   const counts = query.data?.counts ?? EMPTY_COUNTS;
   const renewAllowed = query.data?.renewAllowed ?? false;
   const renewDays = query.data?.renewDays ?? null;
@@ -278,7 +280,7 @@ export function MyListingsPage() {
     );
 
   const categoryName = (id: string) => {
-    const node = tree.byId.get(id);
+    const node = names.byId.get(id);
     return node
       ? entityName("category", { id: node.id, nameEn: node.nameEn, nameAm: node.nameAm }, entities)
       : id;
@@ -292,7 +294,7 @@ export function MyListingsPage() {
             ? null
             : photoUrl({ id: row.coverPhotoId }, CARD_THEN_THUMB, links ?? {})
         }
-        categoryUrl={nearestCategoryPicture(tree, row.categoryId)}
+        categoryUrl={nearestCategoryPicture(names, row.categoryId)}
         photosSoon={row.photosSoon}
         hasPhoto={row.coverPhotoId !== null}
         rounded="rounded-md"

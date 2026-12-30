@@ -152,7 +152,7 @@ export function AdminListingPage({ listingId }: { listingId: string }) {
   const query = useAdminListing(listingId);
   const mayReview = mayCall({ door: "admin_listing_reports" });
   const reports = useListingReports(listingId, mayReview);
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ market: null });
 
   const [move, setMove] = useState<MoveKind | null>(null);
   /** Turn T1 — the tier dialog is open. */

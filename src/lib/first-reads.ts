@@ -1,5 +1,11 @@
-import { MARKETS_PATH, parseAreaCookie, treePath } from "@/components/shell/location-data";
-import { CATEGORY_TREE_PATH } from "@/features/categories/category-tree";
+import {
+  MARKETS_PATH,
+  marketOfLists,
+  parseAreaCookie,
+  parseEverywhere,
+  treePath,
+} from "@/components/shell/location-data";
+import { categoryTreePath } from "@/features/categories/category-tree";
 import { bundleUrl } from "@/i18n/bundle";
 
 /**
@@ -13,7 +19,7 @@ import { bundleUrl } from "@/i18n/bundle";
  * crossorigin="anonymous">`: the browser asks while the code downloads, and the
  * reader's own request (the same address, mode and credentials) takes the
  * preloaded answer instead of asking again. Each address comes from its
- * reader's own builder (MARKETS_PATH, treePath, CATEGORY_TREE_PATH, bundleUrl),
+ * reader's own builder (MARKETS_PATH, treePath, categoryTreePath, bundleUrl),
  * so a preload cannot drift from its read (FRL-5 proves it).
  *
  * Only what the request itself names is preloaded: the SAVED market's tree
@@ -49,9 +55,27 @@ function firstLanguage(
   return base;
 }
 
+/**
+ * The category tree's preload: the address the shell asks first (`marketOfLists`), when the request
+ * names it. None while a guessed country waits to be judged against the open markets: its address
+ * could be a second download of the same tree.
+ */
+function treeReadLink(areaCookie: string | null, geoCountry: string | null): FirstReadLink[] {
+  const market = marketOfLists({
+    country: null,
+    marketsLoading: true,
+    savedArea: parseAreaCookie(areaCookie),
+    everywhere: parseEverywhere(areaCookie),
+    geoCountry,
+  });
+  return market === undefined ? [] : [link(categoryTreePath(market))];
+}
+
 export function firstReadLinks(facts: {
   /** The `ethio_area` cookie as the request carried it (shape-checked), or null. */
   areaCookie: string | null;
+  /** The country the edge guessed, or null. */
+  geoCountry: string | null;
   /** The device star cookie (shape-checked), or null. */
   star: string | null;
   /** The address's `?lang`, or null. */
@@ -61,7 +85,7 @@ export function firstReadLinks(facts: {
   /** The base language. */
   base: string;
 }): FirstReadLink[] {
-  const links = [link(CATEGORY_TREE_PATH), link(MARKETS_PATH)];
+  const links = [...treeReadLink(facts.areaCookie, facts.geoCountry), link(MARKETS_PATH)];
   const saved = parseAreaCookie(facts.areaCookie);
   if (saved !== null) links.push(link(treePath(saved.country)));
   links.push(

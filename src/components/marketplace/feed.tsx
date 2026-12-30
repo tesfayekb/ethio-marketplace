@@ -103,9 +103,9 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 
 export function Feed() {
   const { t, tv, entities } = useI18n();
-  const favourite = useFavouriteCategory();
   const { selectedCategoryId, categoryLookup, locationPath, feedInputsReady, setLocationPath } =
     useShell();
+  const favourite = useFavouriteCategory(selectedCategoryId);
   const place: LocationNode | null = locationPath[locationPath.length - 1] ?? null;
   const placeId = place?.id ?? null;
   const inputsKnown = feedInputsReady && (categoryLookup === "none" || categoryLookup === "found");
@@ -199,7 +199,7 @@ export function Feed() {
   // feed's answer already signed are the preset; only the rest are asked for.
   const coverOf = useCardPhotos(shownCards, shownLinks);
 
-  const { tree, failure: treeFailure } = useCategoryTree();
+  const { tree, failure: treeFailure } = useCategoryTree({ named: [selectedCategoryId] });
   const categoryNode =
     selectedCategoryId === null ? null : (tree.byId.get(selectedCategoryId) ?? null);
   // D119 / D215 — the invitation is on every list, place or none; on a category

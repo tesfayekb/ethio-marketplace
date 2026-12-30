@@ -47,7 +47,7 @@ export function ListingCard({
   priority?: boolean;
 }) {
   const { t, tv, entities, language } = useI18n();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ named: [listing.categoryId] });
   const Tick = useTick();
   // Bundle 4 step 10 — the unit words load only when this card holds a unit.
   const unitLabels = usePriceUnitLabels(listing.priceUnit !== null);

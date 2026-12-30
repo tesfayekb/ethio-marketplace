@@ -178,7 +178,7 @@ export function Breadcrumbs() {
     },
   });
   const { activePanel, selectedCategorySlug } = useShell();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ named: [selectedCategorySlug] });
   const adminNav = useAdminNav();
 
   const panelLabel = t(PANELS[activePanel].labelKey);

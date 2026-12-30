@@ -50,7 +50,11 @@ export function finderPending(answer: FinderState, term: string): boolean {
 }
 
 /** The finder's answer for `term`, debounced and abortable. */
-export function useCatalogFinder(term: string, lang: string): FinderState {
+export function useCatalogFinder(
+  term: string,
+  lang: string,
+  market: string | null = null,
+): FinderState {
   const [answer, setAnswer] = useState<FinderState>({ state: "idle" });
   const needle = term.trim();
   useEffect(() => {
@@ -61,7 +65,7 @@ export function useCatalogFinder(term: string, lang: string): FinderState {
     setAnswer({ state: "waiting", term: needle });
     const controller = new AbortController();
     const timer = setTimeout(() => {
-      findLeaves(needle, lang, controller.signal).then(
+      findLeaves(needle, lang, controller.signal, undefined, market).then(
         (hits) => setAnswer({ state: "ready", term: needle, hits }),
         (error: unknown) => {
           if (controller.signal.aborted) return;
@@ -74,19 +78,20 @@ export function useCatalogFinder(term: string, lang: string): FinderState {
       clearTimeout(timer);
       controller.abort();
     };
-  }, [needle, lang]);
+  }, [needle, lang, market]);
   return answer;
 }
 
 const schemas = new Map<string, Promise<PostingSchema | null>>();
 
-function schemaOf(leafId: string): Promise<PostingSchema | null> {
-  let held = schemas.get(leafId);
+function schemaOf(leafId: string, market: string | null): Promise<PostingSchema | null> {
+  const slot = `${market ?? ""}:${leafId}`;
+  let held = schemas.get(slot);
   if (held === undefined) {
-    held = readPostingSchema(leafId);
-    schemas.set(leafId, held);
+    held = readPostingSchema(leafId, { market });
+    schemas.set(slot, held);
     void held.then((schema) => {
-      if (schema === null) schemas.delete(leafId);
+      if (schema === null) schemas.delete(slot);
     });
   }
   return held;
@@ -109,9 +114,10 @@ async function fit(
   lang: string,
   tokens: CatalogTokens,
   entities: EntityBundle,
+  market: string | null,
 ): Promise<Fitted[]> {
   if (matches.length === 0) return [];
-  const schema = await schemaOf(leafId);
+  const schema = await schemaOf(leafId, market);
   if (schema === null) return [];
   const kept: Fitted[] = [];
   for (const match of matches) {
@@ -123,7 +129,7 @@ async function fit(
       continue;
     }
     // INC-1356 — a background suggestion: a failed read drops this suggestion (logged), nothing else.
-    const read = await loadAttributeOptions(def.attributeId);
+    const read = await loadAttributeOptions(def.attributeId, { market });
     if (!read.ok) {
       console.error("[catalog-finder] choices read failed", def.attributeId, read.failure.message);
       continue;
@@ -148,11 +154,12 @@ export async function prefillFromMatches(
   matches: FinderMatch[],
   lang: string,
   entities: EntityBundle = { lang, map: {} },
+  market: string | null = null,
 ): Promise<Record<string, unknown>> {
   const out: Record<string, unknown> = {};
   // Only the values are used here; the labels are never drawn.
   const unseen: CatalogTokens = { country: "", categoryPath: () => null };
-  for (const entry of await fit(leafId, matches, lang, unseen, entities)) {
+  for (const entry of await fit(leafId, matches, lang, unseen, entities, market)) {
     if (entry.type === "multi_select") {
       const held = Array.isArray(out[entry.key]) ? (out[entry.key] as string[]) : [];
       out[entry.key] = [...held, entry.value];
@@ -169,6 +176,7 @@ export function useMatchLine(
   matches: FinderMatch[],
   lang: string,
   tokens: CatalogTokens,
+  market: string | null = null,
 ): { attribute: string; option: string } | null {
   const { entities } = useI18n();
   const [line, setLine] = useState<{ attribute: string; option: string } | null>(null);
@@ -177,7 +185,7 @@ export function useMatchLine(
     let cancelled = false;
     setLine(null);
     if (signature === "") return;
-    void fit(leafId, matches, lang, tokens, entities).then((kept) => {
+    void fit(leafId, matches, lang, tokens, entities, market).then((kept) => {
       if (cancelled) return;
       const first = kept[0];
       setLine(
@@ -189,6 +197,6 @@ export function useMatchLine(
     };
     // `signature` stands for `matches` (a fresh array each render).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [leafId, signature, lang, tokens, entities]);
+  }, [leafId, signature, lang, tokens, entities, market]);
   return line;
 }

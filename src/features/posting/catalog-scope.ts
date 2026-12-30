@@ -14,6 +14,8 @@ import { useI18n } from "@/i18n";
  */
 export interface CatalogScope extends CatalogTokens {
   moveTo: ((slug: string) => void) | null;
+  /** The market whose questions and choices the form offers; null, every market's (form-market.ts). */
+  market: string | null;
 }
 
 /** Provided by `CatalogScopeProvider` (./catalog-scope-provider). */
@@ -27,26 +29,7 @@ export function useCatalogScope(): CatalogScope {
   const { t } = useI18n();
   const fallback = t("post.catalog.yourCountry");
   return useMemo(
-    () => scope ?? { country: fallback, categoryPath: NO_PATH, moveTo: null },
+    () => scope ?? { country: fallback, categoryPath: NO_PATH, moveTo: null, market: null },
     [scope, fallback],
   );
-}
-
-/**
- * DEC-094 — WHICH COUNTRY {country} NAMES: the ad's first place when it has
- * one; else the market the seller is browsing (the area cookie); else the
- * seller's CONFIRMED home country; else none (the screen prints the fallback).
- */
-export function tokenCountryCode(input: {
-  placeCountry: string | null;
-  areaCountry: string | null;
-  homeCountry: string | null;
-  homeConfirmed: boolean;
-}): string | null {
-  if (input.placeCountry !== null && input.placeCountry !== "") return input.placeCountry;
-  if (input.areaCountry !== null && input.areaCountry !== "") return input.areaCountry;
-  if (input.homeConfirmed && input.homeCountry !== null && input.homeCountry !== "") {
-    return input.homeCountry;
-  }
-  return null;
 }

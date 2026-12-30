@@ -458,8 +458,8 @@ function CompareHead({
   onRemove: () => void;
 }) {
   const { t, tv } = useI18n();
-  const { tree } = useCategoryTree();
   const doc = ad?.doc ?? null;
+  const { tree } = useCategoryTree({ named: [doc?.category?.id ?? null] });
   const cover = doc?.photos.find((photo) => photo.id === doc.cover_photo_id) ?? doc?.photos[0];
   const title = doc?.title ?? t("compare.gone");
   return (

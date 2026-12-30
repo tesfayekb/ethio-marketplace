@@ -218,7 +218,7 @@ export function AdminScreeningPage({
   }, [previewRow]);
   const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);
   // INC-525 — the preview draws the ad's category picture as the card does.
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ market: null });
   const unitLabels = usePriceUnitLabels(previewRow !== null && previewRow.priceUnit !== null);
 
   const marketName = (code: string) => {

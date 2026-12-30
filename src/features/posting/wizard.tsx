@@ -7,7 +7,6 @@ import {
   adminListingKey,
   type AdminListingDetail,
 } from "@/features/admin-listings/use-admin-listing";
-import { readerFailure } from "@/lib/reader-failure";
 import { useQueryClient } from "@tanstack/react-query";
 import {
   useCallback,
@@ -27,16 +26,20 @@ import { PageGuide } from "@/components/shell/page-guide";
 import { Section } from "@/components/layout/section";
 import { SplitLayout } from "@/components/layout/split-layout";
 import { readAreaCookie, useOpenMarkets } from "@/components/shell/location-data";
+import { useFormMarket } from "./form-market";
+import { createPlaceSources } from "./place-sources";
+import { PostingMarketLine } from "./posting-market-line";
 import { PageCard } from "@/components/shell/page-card";
 import {
   isPostable,
   nearestCategoryPicture,
   pathOf,
   useCategoryTree,
+  type CategoryTree,
 } from "@/features/categories/category-tree";
 import { entityName } from "@/i18n/entity";
 import { useShell } from "@/components/shell-context";
-import { useI18n } from "@/i18n";
+import { drawCatalog, useI18n } from "@/i18n";
 
 import { RefusalSummary } from "./field";
 import { focusFirstRefusal } from "./field-refusals";
@@ -57,7 +60,7 @@ import { StepSpecifications, type DealGroup } from "./step-specifications";
 import { ListingPreview } from "./listing-preview";
 import { MobileStepStrip } from "./mobile-step-strip";
 import { CatalogScopeProvider } from "./catalog-scope-provider";
-import { tokenCountryCode, type CatalogScope } from "./catalog-scope";
+import type { CatalogScope } from "./catalog-scope";
 import { CategoryMoveDialog } from "./category-move-dialog";
 import {
   findHeldOption,
@@ -74,7 +77,6 @@ import {
   readPlaceCountry,
   readPostingSchema,
   readPostingSchemaAnswer,
-  readSellerIdentity,
   type AttrDef,
   type PlanCaps,
   savePhotosSoon,
@@ -95,7 +97,7 @@ import {
   type CertifyState,
   certifyRefusal,
 } from "@/features/legal/certify-refusal";
-import { keepListedAnswers, type QuestionListRead } from "./catalog-held-answers";
+import { keepListedAnswers, type QuestionListRead, heldChoices } from "./catalog-held-answers";
 
 /** D59 — the fields a category change resets, and Undo restores. */
 type CategoryResetSnapshot = Pick<
@@ -269,14 +271,6 @@ function WizardShell({
   useEffect(() => {
     setEditCertification?.(certifyArgs(certify, language));
   }, [certify, language, setEditCertification]);
-  const {
-    tree,
-    isLoading: treeLoading,
-    error: treeError,
-    failure: treeFailure,
-    retry: retryTree,
-  } = useCategoryTree();
-
   // Which detail keys step 3 renders: refusals naming one of them are shown
   // under that control, and every other refusal still reaches the seller (F4).
   const [specFields, setSpecFields] = useState<string[]>([]);
@@ -400,42 +394,41 @@ function WizardShell({
    * market names a country.
    */
   const openMarkets = useOpenMarkets();
-  const areaCountry = readAreaCookie()?.country ?? null;
-  /**
-   * PW-129/PW-134 — the home read waits until the draft has loaded and its
-   * place's country has answered, so a draft whose place names a country makes
-   * no identity read of its own (the contact step's read stays the only one).
-   */
-  const placeSettled = !draft.loading && itemCountryFor === itemPlaceId;
-  const needHome = placeSettled && itemCountry === null && areaCountry === null;
-  const [home, setHome] = useState<{ code: string | null; confirmed: boolean } | null>(null);
-  useEffect(() => {
-    if (!needHome || home !== null) return;
-    let cancelled = false;
-    void readSellerIdentity()
-      .then((identity) => {
-        if (cancelled) return;
-        setHome({
-          code: identity?.homeCountryCode ?? null,
-          confirmed: identity?.homeCountryConfirmed ?? false,
-        });
-      })
-      .catch((error: unknown) => {
-        const failure = readerFailure(error);
-        console.error("[client-error] seller identity", failure.class);
-        if (cancelled) return;
-        setHome({ code: null, confirmed: false });
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [needHome, home]);
-  const tokenCountry = tokenCountryCode({
-    placeCountry: itemCountry,
-    areaCountry,
-    homeCountry: home?.code ?? null,
-    homeConfirmed: home?.confirmed ?? false,
+  /** The reads the form's market and the place step share (place-sources.ts), one set a form. */
+  const [placeSources] = useState(() => createPlaceSources(routeListingId));
+  /** LWM — the one country every list and every {country} of this form follows. */
+  const formMarket = useFormMarket({
+    ready: !authLoading && user !== null && !draft.loading && itemCountryFor === itemPlaceId,
+    place: itemCountry,
+    listingId: draft.listingId,
+    invitePlaceId: prefill?.placeId ?? null,
+    fresh: edit === null,
+    sources: placeSources,
   });
+  const listsMarket = formMarket.market ?? null;
+  /** The categories the form offers: its market's. */
+  const {
+    tree: askedTree,
+    isLoading: treeLoading,
+    error: treeError,
+    failure: treeFailure,
+    retry: retryTree,
+  } = useCategoryTree({ market: formMarket.market });
+  /**
+   * The form can learn its market after the first list is on screen (the guess, the last ad), and a
+   * seller can change it. The list drawn stays until the new one has arrived, so the step is never taken
+   * away under a person who is typing in it; only a form that has drawn no list yet says it is loading.
+   */
+  const drawnTreeRef = useRef<CategoryTree | null>(null);
+  if (!treeLoading && !treeError) drawnTreeRef.current = askedTree;
+  const offeredTree = treeLoading ? (drawnTreeRef.current ?? askedTree) : askedTree;
+  const offersNothingYet = treeLoading && drawnTreeRef.current === null;
+  /** The same tree, and every market's only when it lacks the category the ad already has. */
+  const { tree } = useCategoryTree({
+    market: formMarket.market,
+    named: [draft.values.categoryId],
+  });
+  const tokenCountry = formMarket.country;
   const fallbackCountry = t("post.catalog.yourCountry");
   const countryWords = useMemo(() => {
     if (tokenCountry === null) return fallbackCountry;
@@ -458,15 +451,16 @@ function WizardShell({
     () => ({
       country: countryWords,
       categoryPath: (slug: string) => {
-        const node = tree.nodes.find((entry) => entry.slug === slug);
-        if (node === undefined || !isPostable(tree, node)) return null;
-        return pathOf(tree, node.id)
+        const node = offeredTree.nodes.find((entry) => entry.slug === slug);
+        if (node === undefined || !isPostable(offeredTree, node)) return null;
+        return pathOf(offeredTree, node.id)
           .map((step) => entityName("category", step, entities))
           .join(" › ");
       },
       moveTo: setPointerSlug,
+      market: listsMarket,
     }),
-    [countryWords, tree, entities],
+    [countryWords, offeredTree, entities, listsMarket],
   );
   useEffect(() => {
     if (!pinCarried || draft.listingId === null) return;
@@ -594,9 +588,15 @@ function WizardShell({
    * and only then leaves the step.
    */
   const [categoryCursor, setCategoryCursor] = useState<string | null>(null);
+  /** The level on screen: a level the country's list does not hold is no level, and the roots stand. */
+  const openLevel =
+    categoryCursor !== null && offeredTree.byId.has(categoryCursor) ? categoryCursor : null;
   /** INC-277 — the filter term lives beside the cursor so Back can clear it. */
   const [categoryTerm, setCategoryTerm] = useState("");
 
+  /** The answers as they stand, for a read that must keep their questions and choices. */
+  const heldRef = useRef(draft.values.attributes);
+  heldRef.current = draft.values.attributes;
   const [questionRead, setQuestionRead] = useState<QuestionListRead>({ state: "pending" });
   useEffect(() => {
     if (categoryId === null) {
@@ -606,7 +606,8 @@ function WizardShell({
     }
     let cancelled = false;
     setQuestionRead({ state: "pending" });
-    void readPostingSchemaAnswer(categoryId).then(({ schema }) => {
+    const held = Object.keys(heldRef.current);
+    void readPostingSchemaAnswer(categoryId, { market: listsMarket, held }).then(({ schema }) => {
       if (cancelled) return;
       // D5 rule 1 — a failed read is NOT an empty list: it never drops an answer.
       setQuestionRead(
@@ -623,7 +624,7 @@ function WizardShell({
     return () => {
       cancelled = true;
     };
-  }, [categoryId, editing]);
+  }, [categoryId, editing, listsMarket]);
 
   /**
    * Bundle 7 D5 rule 1 (INC-479) — WHAT THE LIST NO LONGER HAS, THE FORM NO
@@ -648,7 +649,11 @@ function WizardShell({
         if (def.attrType !== "single_select" && def.attrType !== "multi_select") continue;
         if (answers[def.attrKey] === undefined) continue;
         // K4 / INC-1356 — a read that did not succeed now judges no choice.
-        const offered = await loadAttributeOptions(def.attributeId, { freshOnly: true });
+        const offered = await loadAttributeOptions(def.attributeId, {
+          freshOnly: true,
+          market: listsMarket,
+          held: heldChoices(answers[def.attrKey]),
+        });
         optionsByKey[def.attrKey] = !offered.ok
           ? null
           : [...offered.options, ...retiredAttributeOptions(def.attributeId)].map((o) => o.value);
@@ -660,7 +665,7 @@ function WizardShell({
     return () => {
       cancelled = true;
     };
-  }, [draftLoading, questionRead, categoryId, heldAttributes, changeDraft]);
+  }, [draftLoading, questionRead, categoryId, heldAttributes, changeDraft, listsMarket]);
 
   /**
    * DEC-109 step 7 — THE BASIS IN FORCE, judged from the answers by the client
@@ -681,7 +686,10 @@ function WizardShell({
     setBasisOptions(null);
     if (basisDef === null) return;
     let cancelled = false;
-    void loadAttributeOptions(basisDef.attributeId).then((read) => {
+    void loadAttributeOptions(basisDef.attributeId, {
+      market: listsMarket,
+      held: heldChoices(heldRef.current[basisDef.attrKey]),
+    }).then((read) => {
       if (cancelled) return;
       // INC-1356 — a failed read keeps a held copy where one may be used; with none the label
       // stays unknown and the failure is logged (the price step's own choices say it in place).
@@ -691,7 +699,7 @@ function WizardShell({
     return () => {
       cancelled = true;
     };
-  }, [basisDef]);
+  }, [basisDef, listsMarket]);
 
   const basisValue = basisKey !== null ? basisToken(draft.values.attributes[basisKey]) : null;
   /** The answer's label in the UI language; the token itself while loading. */
@@ -758,6 +766,43 @@ function WizardShell({
   );
   const dealGroups = useMemo(() => [...soldGroups, ...restGroups], [soldGroups, restGroups]);
   const dealKeys = useMemo(() => dealGroups.flatMap((group) => group.keys), [dealGroups]);
+  /**
+   * LWM — THE RED SUMMARY KNOWS EVERY QUESTION, drawn yet or not. A place in another country can
+   * refuse an answer of a step this visit never opened (a draft opened again at the place step): the
+   * category's own questions give the name and the step, and a drawn step's report stands over them.
+   */
+  const summaryNames = useMemo(
+    () => ({
+      ...Object.fromEntries(
+        definitions.map((def) => [
+          def.attrKey,
+          drawCatalog(
+            entityName(
+              "attribute",
+              { id: def.attributeId, nameEn: def.nameEn, nameAm: def.nameAm },
+              entities,
+            ),
+            catalogScope,
+          ),
+        ]),
+      ),
+      ...fieldNames,
+    }),
+    [definitions, entities, catalogScope, fieldNames],
+  );
+  const summaryPrice = useMemo(
+    () => [...new Set([...priceFields, ...dealKeys])],
+    [priceFields, dealKeys],
+  );
+  const summarySpec = useMemo(
+    () => [
+      ...new Set([
+        ...specFields,
+        ...definitions.map((def) => def.attrKey).filter((key) => !dealKeys.includes(key)),
+      ]),
+    ],
+    [specFields, definitions, dealKeys],
+  );
   /** W6b-2 B1 — the map pin is offered only where the category allows it. */
 
   const current = STEPS[draft.step - 1] ?? STEPS[0];
@@ -873,21 +918,31 @@ function WizardShell({
   useEffect(() => {
     if (prefillTried.current) return;
     const id = prefill?.categoryId ?? null;
-    if (id === null || treeLoading || tree.nodes.length === 0) return;
+    if (id === null || treeLoading || offeredTree.nodes.length === 0) return;
+    if (!formMarket.settled) return;
     if (authLoading || user === null) return;
     prefillTried.current = true;
     if (listingId !== null || draft.values.categoryId !== null) return;
-    const node = tree.byId.get(id);
-    if (node !== undefined && isPostable(tree, node)) {
+    const node = offeredTree.byId.get(id);
+    if (node !== undefined && isPostable(offeredTree, node)) {
       chooseLeaf(id, {});
       return;
     }
-    const cursor = prefillCursor(tree, id);
+    const cursor = prefillCursor(offeredTree, id);
     if (cursor !== undefined) setCategoryCursor(cursor);
     // `chooseLeaf` is this render's own and is made anew on every render; the
     // body runs once, held by `prefillTried`.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [prefill, tree, treeLoading, authLoading, user, listingId, draft.values.categoryId]);
+  }, [
+    prefill,
+    offeredTree,
+    treeLoading,
+    formMarket.settled,
+    authLoading,
+    user,
+    listingId,
+    draft.values.categoryId,
+  ]);
 
   // D20 (U6-C2a) — a signed-out visitor never reaches this screen: the route's own
   // `beforeLoad` sends them to `/auth?return=…` and brings them back. What is left
@@ -977,14 +1032,16 @@ function WizardShell({
    * with the same type; the door judges what it receives (F3).
    */
   const pointerNode =
-    pointerSlug === null ? null : (tree.nodes.find((node) => node.slug === pointerSlug) ?? null);
+    pointerSlug === null
+      ? null
+      : (offeredTree.nodes.find((node) => node.slug === pointerSlug) ?? null);
   const pointerPath = pointerSlug === null ? null : catalogScope.categoryPath(pointerSlug);
   const confirmPointer = () => {
     const target = pointerNode;
     setPointerSlug(null);
     if (target === null) return;
     const held = draft.values.attributes;
-    void readPostingSchema(target.id).then((schema) => {
+    void readPostingSchema(target.id, { market: listsMarket }).then((schema) => {
       const kept: Record<string, unknown> = {};
       for (const def of schema?.attributes ?? []) {
         const mine = definitions.find((entry) => entry.attrKey === def.attrKey);
@@ -1358,9 +1415,7 @@ function WizardShell({
                             className={`${navButtonClass} border border-input bg-secondary text-secondary-foreground hover:bg-secondary/80`}
                             disabled={
                               photosSendingNow ||
-                              (draft.step === 1 &&
-                                categoryCursor === null &&
-                                categoryTerm.trim() === "")
+                              (draft.step === 1 && openLevel === null && categoryTerm.trim() === "")
                             }
                             onClick={() => {
                               // INC-277 — while the filter holds a term the tree shows hits,
@@ -1372,8 +1427,8 @@ function WizardShell({
                               }
                               // STEP 5 — inside the tree, Back climbs one level; at the
                               // roots it leaves the step, as it always did.
-                              if (draft.step === 1 && categoryCursor !== null) {
-                                setCategoryCursor(tree.parentOf.get(categoryCursor) ?? null);
+                              if (draft.step === 1 && openLevel !== null) {
+                                setCategoryCursor(offeredTree.parentOf.get(openLevel) ?? null);
                                 return;
                               }
                               // D194 — in edit mode Back is the way back to the Review; C15 — what
@@ -1539,14 +1594,19 @@ function WizardShell({
                           gate.try();
                         }}
                       >
+                        {draft.step === 1 && edit === null && (
+                          <PostingMarketLine market={formMarket} country={countryWords} />
+                        )}
                         {draft.step === 1 && (
                           <StepCategory
-                            tree={tree}
-                            isLoading={treeLoading}
+                            tree={offeredTree}
+                            names={tree}
+                            examplesOf={formMarket.settled ? listsMarket : undefined}
+                            isLoading={offersNothingYet}
                             treeError={treeError}
                             treeFailure={treeFailure}
                             onTreeRetry={retryTree}
-                            cursor={categoryCursor}
+                            cursor={openLevel}
                             onCursor={setCategoryCursor}
                             term={categoryTerm}
                             onTerm={setCategoryTerm}
@@ -1563,6 +1623,7 @@ function WizardShell({
                                   matches,
                                   entities.lang,
                                   entities,
+                                  listsMarket,
                                 ).then((prefill) => {
                                   if (choice !== leafChoiceRef.current) return;
                                   chooseLeaf(nextCategoryId, prefill);
@@ -1715,6 +1776,8 @@ function WizardShell({
                             onPinCarried={setPinCarried}
                             caps={planCaps}
                             invitePlaceId={prefill?.placeId ?? null}
+                            formMarket={formMarket.settled ? listsMarket : undefined}
+                            sources={placeSources}
                             textMode={edit === null ? "door" : "form"}
                             onTextChange={edit === null ? undefined : edit.setPlaceText}
                             onMissing={onMissingWhere}
@@ -1870,9 +1933,9 @@ function WizardShell({
                     <RefusalSummary
                       refusals={shownRefusals}
                       step={draft.step}
-                      specFields={specFields}
-                      priceFields={priceFields}
-                      fieldNames={fieldNames}
+                      specFields={summarySpec}
+                      priceFields={summaryPrice}
+                      fieldNames={summaryNames}
                       onGoTo={draft.goTo}
                     />
                   </div>
