@@ -261,49 +261,64 @@ export type Database = {
       ai_calls: {
         Row: {
           actor_id: string | null
+          cached_tokens: number | null
+          cost_microusd: number | null
           created_at: string
           fake: boolean
           feature: string
           id: string
           input_hash: string
+          input_tokens: number | null
           latency_ms: number
           model: string
           outcome: string
+          output_tokens: number | null
           provider_status: number | null
           task: string
           task_version: number
+          thought_tokens: number | null
           unusable_cause: string | null
           updated_at: string
         }
         Insert: {
           actor_id?: string | null
+          cached_tokens?: number | null
+          cost_microusd?: number | null
           created_at?: string
           fake?: boolean
           feature: string
           id?: string
           input_hash: string
+          input_tokens?: number | null
           latency_ms: number
           model: string
           outcome: string
+          output_tokens?: number | null
           provider_status?: number | null
           task: string
           task_version: number
+          thought_tokens?: number | null
           unusable_cause?: string | null
           updated_at?: string
         }
         Update: {
           actor_id?: string | null
+          cached_tokens?: number | null
+          cost_microusd?: number | null
           created_at?: string
           fake?: boolean
           feature?: string
           id?: string
           input_hash?: string
+          input_tokens?: number | null
           latency_ms?: number
           model?: string
           outcome?: string
+          output_tokens?: number | null
           provider_status?: number | null
           task?: string
           task_version?: number
+          thought_tokens?: number | null
           unusable_cause?: string | null
           updated_at?: string
         }
@@ -484,6 +499,47 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "ai_providers"
             referencedColumns: ["provider"]
+          },
+        ]
+      }
+      ai_model_prices: {
+        Row: {
+          cached_microusd_per_mtok: number
+          created_at: string
+          input_microusd_per_mtok: number
+          model: string
+          output_microusd_per_mtok: number
+          starts_on: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          cached_microusd_per_mtok: number
+          created_at?: string
+          input_microusd_per_mtok: number
+          model: string
+          output_microusd_per_mtok: number
+          starts_on: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          cached_microusd_per_mtok?: number
+          created_at?: string
+          input_microusd_per_mtok?: number
+          model?: string
+          output_microusd_per_mtok?: number
+          starts_on?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "ai_model_prices_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
         ]
       }
@@ -7108,6 +7164,45 @@ export type Database = {
           },
         ]
       }
+      screening_policy_names: {
+        Row: {
+          code: string
+          country_code: string | null
+          created_at: string
+          names: string
+          updated_at: string
+        }
+        Insert: {
+          code: string
+          country_code?: string | null
+          created_at?: string
+          names: string
+          updated_at?: string
+        }
+        Update: {
+          code?: string
+          country_code?: string | null
+          created_at?: string
+          names?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "screening_policy_names_code_fkey"
+            columns: ["code"]
+            isOneToOne: false
+            referencedRelation: "screening_policy"
+            referencedColumns: ["code"]
+          },
+          {
+            foreignKeyName: "screening_policy_names_country_fkey"
+            columns: ["country_code"]
+            isOneToOne: false
+            referencedRelation: "markets"
+            referencedColumns: ["country_code"]
+          },
+        ]
+      }
       screening_readings: {
         Row: {
           created_at: string
@@ -9741,6 +9836,7 @@ export type Database = {
         Returns: Json
       }
       admin_ai_features: { Args: never; Returns: Json }
+      admin_ai_model_prices: { Args: never; Returns: Json }
       admin_ai_provider_resume: { Args: { p_provider: string }; Returns: Json }
       admin_ai_providers: { Args: never; Returns: Json }
       admin_ai_spend_days: { Args: { p_days?: number }; Returns: Json }
@@ -11109,6 +11205,16 @@ export type Database = {
         }
         Returns: Json
       }
+      admin_set_ai_model_price: {
+        Args: {
+          p_cached: number
+          p_input: number
+          p_model: string
+          p_output: number
+          p_starts_on: string
+        }
+        Returns: Json
+      }
       admin_set_ai_provider: {
         Args: {
           p_limit_percent: number
@@ -11159,10 +11265,6 @@ export type Database = {
       }
       admin_set_country_active: {
         Args: { p_active: boolean; p_code: string; p_force_hide?: boolean }
-        Returns: Json
-      }
-      admin_set_country_exclusions: {
-        Args: { p_country_codes: string[]; p_id: string }
         Returns: Json
       }
       admin_set_country_root_order: {
@@ -11253,6 +11355,15 @@ export type Database = {
           p_code: string
           p_reason: string
           p_refuses: string
+        }
+        Returns: Json
+      }
+      admin_set_screening_names: {
+        Args: {
+          p_code: string
+          p_country: string
+          p_names: string
+          p_reason: string
         }
         Returns: Json
       }
@@ -11538,6 +11649,16 @@ export type Database = {
           words: string
         }[]
       }
+      ai_call_cost: {
+        Args: {
+          p_cached: number
+          p_input: number
+          p_model: string
+          p_output: number
+          p_thought: number
+        }
+        Returns: number
+      }
       ai_calls_prune: { Args: never; Returns: number }
       ai_credit_review: { Args: never; Returns: Json }
       ai_credit_review_one: { Args: { p_provider: string }; Returns: Json }
@@ -11553,21 +11674,33 @@ export type Database = {
       ai_record_call: {
         Args: {
           p_actor?: string
+          p_cached_tokens?: number
           p_fake: boolean
           p_feature: string
           p_input_hash: string
+          p_input_tokens?: number
           p_latency_ms: number
           p_model: string
           p_outcome: string
+          p_output_tokens?: number
           p_provider_status?: number
           p_task: string
           p_task_version: number
+          p_thought_tokens?: number
           p_unusable_cause?: string
         }
         Returns: string
       }
       ai_record_spend: {
-        Args: { p_feature: string; p_units: number }
+        Args: {
+          p_cached_tokens?: number
+          p_feature: string
+          p_input_tokens?: number
+          p_model?: string
+          p_output_tokens?: number
+          p_thought_tokens?: number
+          p_units: number
+        }
         Returns: Json
       }
       ai_review_resource: { Args: { p_kind: string }; Returns: string }
@@ -13640,6 +13773,10 @@ export type Database = {
           p_rules_version: string
         }
         Returns: Json
+      }
+      screening_code_names: {
+        Args: { p_code: string; p_country: string }
+        Returns: string
       }
       screening_codes_ok: { Args: { p_codes: Json }; Returns: boolean }
       screening_decision_status: {

@@ -7,6 +7,7 @@ import {
   plantPolicyCode,
   plantVerdict,
   reapScreening,
+  scratchMarket,
   scratchSeller,
   scratchStaffer,
   screeningReap,
@@ -14,6 +15,7 @@ import {
   verdictsOf,
 } from "./helpers/screening-paths";
 import { homeIn, openPipelineMarket, pipelineMove } from "./helpers/screening-moves";
+import { metered } from "./helpers/screening-reads";
 import { adminClient, leaseUser } from "./helpers/users";
 
 /** The nil uuid: a reading or a code no row holds. */
@@ -29,6 +31,9 @@ const NIL = "00000000-0000-0000-0000-000000000000";
  *
  * Scratch rows only: no test writes a shipped row. SME-3 sets a meaning on a scratch code and only READS
  * the shipped pinned codes.
+ *
+ * cursor-judges-net (INC-1959 c) adds SNM-1 and SNM-2, the door of a market's own names. Every name is a
+ * made-up word, written for a scratch market's own scratch code, so the market's removal takes it.
  */
 test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () => {
   const reap = screeningReap();
@@ -321,6 +326,7 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
     refuses: string;
     allows: string;
     pinned: boolean;
+    names: { country: string | null; names: string }[];
   };
 
   async function policyRowOf(who: { staff: RestCaller }, code: string): Promise<PolicyRow> {
@@ -458,5 +464,118 @@ test.describe("SCREENING READINGS AND MEANING — the doors of stage 2 B3", () =
     expect(after.error, "SME-3: the policy reader after the write").toBeNull();
     const stillPinned = (after.data as PolicyRow[]).filter((row) => row.pinned);
     expect(stillPinned.map((row) => row.code).sort()).toEqual(pinned.map((row) => row.code).sort());
+  });
+
+  const NAMES_ACTION = "screening.policy_names";
+  const NAMES_REASON = "e2e scratch blorptav";
+  const NAMES_REFUSAL = "A sale of quindlefraps.";
+
+  /** A scratch code's names rows, as the service role reads them (the table is closed to browser roles). */
+  async function storedNames(code: string) {
+    const { data, error } = await adminClient()
+      .from("screening_policy_names")
+      .select("country_code, names")
+      .eq("code", code);
+    if (error) throw new Error(`[e2e:snm] reading the names failed: ${error.message}`);
+    return data ?? [];
+  }
+
+  const namesArgs = (code: string, country: string, names: string) => ({
+    p_code: code,
+    p_country: country,
+    p_names: names,
+    p_reason: NAMES_REASON,
+  });
+
+  test("SNM-1 the names door sets a code's names in a market, the reader answers them, that market's policy version alone moves, and blank names take them away", async () => {
+    const market = await scratchMarket();
+    markets.push(market);
+    const other = await scratchMarket();
+    markets.push(other);
+    const code = await plantPolicyCode(market, "rule", true, NAMES_REFUSAL);
+    const writer = await scratchStaffer(roles, [
+      ["screening", "policy"],
+      ["screening", "view"],
+    ]);
+    const names = `zorvindle ${rand()}, plimquast`;
+    const set = (text: string) =>
+      writer.staff.rpc("admin_set_screening_names", namesArgs(code, market.code, text));
+
+    expect((await policyRowOf(writer, code)).names, "SNM-1: no names yet").toEqual([]);
+    const before = await versionOf(market.code);
+    const otherBefore = await versionOf(other.code);
+
+    expect(doorAnswer(await set(`  ${names}  `), "admin_set_screening_names set")).toEqual({
+      ok: true,
+      code,
+    });
+    expect((await policyRowOf(writer, code)).names).toEqual([{ country: market.code, names }]);
+    expect(await storedNames(code)).toEqual([{ country_code: market.code, names }]);
+    expect(await versionOf(market.code), "SNM-1: names are a new policy version").not.toBe(before);
+    expect(await versionOf(other.code), "SNM-1: another market's version moved").toBe(otherBefore);
+    expect(await latestAudit(writer.id, NAMES_ACTION)).toEqual({
+      code,
+      country: market.code,
+      reason: NAMES_REASON,
+      old: { names: "" },
+      new: { names },
+    });
+
+    doorAnswer(await set("   "), "admin_set_screening_names blank");
+    expect((await policyRowOf(writer, code)).names, "SNM-1: blank took the names").toEqual([]);
+    expect(await storedNames(code), "SNM-1: the row is gone").toEqual([]);
+    expect(await versionOf(market.code), "SNM-1: the version returns").toBe(before);
+    expect(await versionOf(other.code), "SNM-1: another market's version moved").toBe(otherBefore);
+    expect(await latestAudit(writer.id, NAMES_ACTION)).toEqual({
+      code,
+      country: market.code,
+      reason: NAMES_REASON,
+      old: { names },
+      new: { names: "" },
+    });
+    expect(await auditCountOf(writer.id, NAMES_ACTION), "SNM-1: two writes").toBe(2);
+  });
+
+  test("SNM-2 a member, staff without screening:policy and a holder without the second step are refused the names door, with nothing written", async () => {
+    const market = await scratchMarket();
+    markets.push(market);
+    const code = await plantPolicyCode(market, "rule", true, NAMES_REFUSAL);
+    const member = await asPerson(await leaseUser());
+    const outsider = await scratchStaffer(roles, [
+      ["screening", "view"],
+      ["screening", "dials"],
+    ]);
+    const holder = await scratchStaffer(roles, [["screening", "policy"]]);
+    const actors = [member.userId, outsider.id, holder.id];
+    const audits = () => Promise.all(actors.map((actor) => auditCountOf(actor, NAMES_ACTION)));
+    // The two scratch staffers are fresh accounts, so no window's edge can move their counts.
+    const dials = () =>
+      Promise.all([outsider.id, holder.id].map((actor) => metered(actor, "staff_config")));
+    const auditBefore = await audits();
+    const dialsBefore = await dials();
+    const before = await versionOf(market.code);
+    const args = namesArgs(code, market.code, "frumplewick");
+
+    expect(
+      (await member.rpc("admin_set_screening_names", args)).error,
+      "SNM-2: a member called the door",
+    ).toBe("permissionDenied");
+    expect(
+      (await outsider.staff.rpc("admin_set_screening_names", args)).error,
+      "SNM-2: staff without screening:policy called the door",
+    ).toBe("permissionDenied");
+    expect(
+      (await holder.signedIn.rpc("admin_set_screening_names", args)).error,
+      "SNM-2: the holder without the second step called the door",
+    ).toMatch(/^step-up required/);
+
+    expect(await storedNames(code), "SNM-2: a refused call wrote names").toEqual([]);
+    expect(await audits(), "SNM-2: a refused call left an audit row").toEqual(auditBefore);
+    expect(await dials(), "SNM-2: a refused call counted against the dial").toEqual(dialsBefore);
+    expect(await versionOf(market.code), "SNM-2: a refused call moved the version").toBe(before);
+
+    // The same call by the holder with the second step lands: the refusals were the gates'.
+    doorAnswer(await holder.staff.rpc("admin_set_screening_names", args), "with the second step");
+    expect(await storedNames(code)).toEqual([{ country_code: market.code, names: "frumplewick" }]);
   });
 });

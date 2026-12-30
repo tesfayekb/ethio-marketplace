@@ -111,6 +111,9 @@ export type AiImageRules = {
   lowDetailAfterFirst?: true;
 };
 
+/** How far a model thinks before it answers, in the provider's own words (Gemini `thinkingLevel`). */
+export type AiThinking = "minimal" | "low" | "medium" | "high";
+
 export type AiTask<O> = {
   id: string;
   version: number;
@@ -131,6 +134,16 @@ export type AiTask<O> = {
   images?: AiImageRules;
   output: z.ZodType<O>;
   temperature?: number;
+  /**
+   * INC-1959 (b) — how far the model thinks before it answers. Absent, the model's own default, which for
+   * the cheapest text model is "minimal". It is part of the task's words (GWC-16): a change raises the version.
+   */
+  thinking?: AiThinking;
+  /**
+   * The most tokens one answer may take, its thinking included (a run of thoughts is billed as output). An
+   * answer cut by it is no JSON, so it reads as unusable: a failed try, never a verdict. GWC-16 as above.
+   */
+  maxOutputTokens?: number;
   fakeFlag: string;
   fake: (material: AiMaterial) => unknown;
   /**
@@ -477,7 +490,7 @@ const JUDGE_IMAGES: AiImageRules = {
   lowDetailAfterFirst: true,
 };
 const JUDGE_FIRST = {
-  version: 4,
+  version: 5,
   provider: "gemini-text",
   model: { env: "SCREENING_FIRST_MODEL", fallback: "gemini-3.5-flash-lite" },
   timeoutMs: 10_000,
@@ -485,12 +498,16 @@ const JUDGE_FIRST = {
   fields: JUDGE_FIELDS,
   output: judgeOutput,
   temperature: 0,
+  // INC-1959 (b): the model's own default thinks hardly at all, and every ad it wrongly cleared it cleared
+  // without a doubt. Low is one step more; the cap bounds what a run of thoughts can cost.
+  thinking: "low",
+  maxOutputTokens: 4096,
   fakeFlag: "E2E_FAKE_SCREENING",
   fake: judgeStandIn,
   validate: judgeAnswerOk,
 } satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
 const JUDGE_SECOND = {
-  version: 4,
+  version: 5,
   provider: "gemini-text",
   model: { env: "SCREENING_SECOND_MODEL", fallback: REVIEWER_MODEL.fallback },
   timeoutMs: 20_000,
@@ -511,7 +528,7 @@ const JUDGE_SECOND = {
  * They sit on their ad judges' features: one switch and one budget stay the screening judges'.
  */
 const MESSAGE_FIRST = {
-  version: 2,
+  version: 3,
   provider: "gemini-text",
   model: JUDGE_FIRST.model,
   timeoutMs: JUDGE_FIRST.timeoutMs,
@@ -519,12 +536,14 @@ const MESSAGE_FIRST = {
   fields: JUDGE_FIELDS,
   output: judgeOutput,
   temperature: 0,
+  thinking: JUDGE_FIRST.thinking,
+  maxOutputTokens: JUDGE_FIRST.maxOutputTokens,
   fakeFlag: "E2E_FAKE_SCREENING",
   fake: messageStandIn,
   validate: messageAnswerOk,
 } satisfies Omit<AiTask<JudgeAnswer>, "id" | "feature" | "judgesPerson">;
 const MESSAGE_SECOND = {
-  version: 2,
+  version: 3,
   provider: "gemini-text",
   model: JUDGE_SECOND.model,
   timeoutMs: JUDGE_SECOND.timeoutMs,
@@ -1150,7 +1169,7 @@ export const AI_TASKS = [
    */
   defineTask({
     id: "screening_appeal",
-    version: 4,
+    version: 5,
     feature: "screening_second",
     judgesPerson: true,
     provider: "gemini-text",

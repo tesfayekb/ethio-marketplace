@@ -89,7 +89,16 @@ function findings(file: string, text: string): { host: boolean; env: string[]; s
  */
 type TaskWords = Pick<
   AiTask<unknown>,
-  "id" | "version" | "instruction" | "fields" | "temperature" | "promptMode" | "provider" | "output"
+  | "id"
+  | "version"
+  | "instruction"
+  | "fields"
+  | "temperature"
+  | "thinking"
+  | "maxOutputTokens"
+  | "promptMode"
+  | "provider"
+  | "output"
 >;
 
 function wordsOf(task: TaskWords): string {
@@ -110,6 +119,9 @@ function wordsOf(task: TaskWords): string {
     })),
     temperature: task.temperature ?? null,
     promptMode: task.promptMode ?? null,
+    // INC-1959 (b): named only where a task sets them, so a task without them keeps its line.
+    ...(task.thinking === undefined ? {} : { thinking: task.thinking }),
+    ...(task.maxOutputTokens === undefined ? {} : { maxOutputTokens: task.maxOutputTokens }),
     schema: task.provider === "gemini-text" ? providerSchemaOf(task.output) : null,
   });
 }
@@ -318,7 +330,9 @@ describe("AI gateway conformance", () => {
     const gateway = codeOf(readFileSync("src/server/ai/gateway.ts", "utf8"));
     expect(gateway).toMatch(/let units = 1;/);
     expect(gateway).toMatch(/units = task\.units !== undefined \? task\.units\(resolved\) : 1;/);
-    expect(gateway).toMatch(/recordAiSpend\(task\.feature, units, log\)/);
+    expect(gateway).toMatch(
+      /recordAiSpend\(task\.feature, units, log, usage === null \? null : \{ model, usage \}\)/,
+    );
   });
   /**
    * Stage 2, part 3 (DEC-580) — the reviewer is never the translator: the registry's load refuses a

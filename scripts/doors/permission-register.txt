@@ -12,6 +12,7 @@ ai_calls_prune_runs | none | job heartbeat
 ai_decision_reviews | standing | a person's review of a decision the AI made alone, written by admin_ai_decision_review and admin_message_decision_reverse
 ai_feature_markets | services | a market's own switch of an AI feature, set by migration; no door writes it yet
 ai_features | services | the AI features' switches and budgets
+ai_model_prices | services | the AI models' prices by date, written by admin_set_ai_model_price with services:manage and read by admin_ai_model_prices with services:view
 ai_provider_events | services | the providers' credit history: recorded credit, stops and returns
 ai_providers | services | the AI providers' credit settings and state
 ai_spend_days | none | the AI gateway's daily spend, written by the service role
@@ -151,6 +152,7 @@ screening_dials | screening | the screening dials: the pass marks, the retry cei
 screening_jobs | none | the screening worker's queue
 screening_kinds | none | reference data set by migration
 screening_policy | screening | the policy list the screening reads
+screening_policy_names | screening | a market's names for what a policy code refuses, written by admin_set_screening_names with screening:policy
 screening_readings | screening | the list a person reads afterwards: written by the apply by the spec's rule, marked by admin_mark_reading with screening:mark
 screening_secret | none | the words digest's secret: one row made by migration, read by the policy version function, written by no door
 screening_test_items | screening | the items of a language's test sets: material, expected outcome and family; added by admin_add_screening_test_items with screening:policy, answered by no reader (cursor-stage2-b7)

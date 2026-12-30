@@ -1,20 +1,28 @@
 import { z } from "zod";
 import { isDeadline, upstream } from "@/server/upstream";
 import { UNTRUSTED_RULE } from "@/lib/untrusted-text";
-import { IMAGE_ANSWER_MAX_BYTES, type AiImage } from "../tasks";
+import { IMAGE_ANSWER_MAX_BYTES, type AiImage, type AiThinking } from "../tasks";
+import { usageField, usageOf, type AiUsage } from "../usage";
 
+/** `usage` is what the provider says the answered call used (INC-1959 (a)); null when it does not say. */
 export type GeminiTextAnswer =
-  | { kind: "text"; status: number; text: string }
-  | { kind: "unusable"; status: number }
+  | { kind: "text"; status: number; text: string; usage: AiUsage | null }
+  | { kind: "unusable"; status: number; usage: AiUsage | null }
   /** INC-1270 — the provider answered that it blocked the prompt or the answer: its own kind, with its own code. */
-  | { kind: "blocked"; status: number; code: string }
+  | { kind: "blocked"; status: number; code: string; usage: AiUsage | null }
   | { kind: "status"; status: number }
   | { kind: "timeout" }
   | { kind: "network" }
   | { kind: "noKey" };
 
 export type GeminiImageAnswer =
-  | { kind: "image"; status: number; bytes: Uint8Array; mime: AiImage["mime"] }
+  | {
+      kind: "image";
+      status: number;
+      bytes: Uint8Array;
+      mime: AiImage["mime"];
+      usage: AiUsage | null;
+    }
   | Exclude<GeminiTextAnswer, { kind: "text" }>;
 
 /**
@@ -65,6 +73,7 @@ export function blockOf(parsed: {
 
 const imageEnvelope = z.object({
   ...blockFields,
+  ...usageField,
   candidates: z
     .array(
       z.object({
@@ -128,25 +137,26 @@ export async function geminiImage(input: {
     if (!response.ok) return { kind: "status", status: response.status };
     try {
       const parsed = imageEnvelope.safeParse(await response.json());
-      if (!parsed.success) return { kind: "unusable", status: response.status };
+      if (!parsed.success) return { kind: "unusable", status: response.status, usage: null };
+      const usage = usageOf(parsed.data);
       const block = blockOf(parsed.data);
-      if (block !== null) return { kind: "blocked", status: response.status, code: block };
+      if (block !== null) return { kind: "blocked", status: response.status, code: block, usage };
       const data = parsed.data.candidates?.[0]?.content?.parts?.find(
         (part) => part.inlineData !== undefined,
       )?.inlineData?.data;
       if (data === undefined || data.length > Math.ceil(IMAGE_ANSWER_MAX_BYTES / 3) * 4)
-        return { kind: "unusable", status: response.status };
+        return { kind: "unusable", status: response.status, usage };
       const binary = atob(data);
       if (binary.length === 0 || binary.length > IMAGE_ANSWER_MAX_BYTES)
-        return { kind: "unusable", status: response.status };
+        return { kind: "unusable", status: response.status, usage };
       const bytes = Uint8Array.from(binary, (character) => character.charCodeAt(0));
       const mime = imageMime(bytes);
       return mime === null
-        ? { kind: "unusable", status: response.status }
-        : { kind: "image", status: response.status, bytes, mime };
+        ? { kind: "unusable", status: response.status, usage }
+        : { kind: "image", status: response.status, bytes, mime, usage };
     } catch (error) {
       if (isDeadline(error)) return { kind: "timeout" };
-      return { kind: "unusable", status: response.status };
+      return { kind: "unusable", status: response.status, usage: null };
     }
   } catch (error) {
     return isDeadline(error) ? { kind: "timeout" } : { kind: "network" };
@@ -155,6 +165,7 @@ export async function geminiImage(input: {
 
 const envelope = z.object({
   ...blockFields,
+  ...usageField,
   candidates: z
     .array(
       z.object({
@@ -190,6 +201,10 @@ export async function geminiText(input: {
   images?: readonly AiImage[];
   responseSchema?: Record<string, unknown>;
   temperature?: number;
+  /** How far the model thinks before it answers; absent, the model's own default (AiTask `thinking`). */
+  thinking?: AiThinking;
+  /** The most the answer and its thinking may take (AiTask `maxOutputTokens`). */
+  maxOutputTokens?: number;
   timeoutMs: number;
   label: string;
   /**
@@ -228,6 +243,12 @@ export async function geminiText(input: {
             responseMimeType: "application/json",
             ...(input.temperature === undefined ? {} : { temperature: input.temperature }),
             ...(input.responseSchema === undefined ? {} : { responseSchema: input.responseSchema }),
+            ...(input.thinking === undefined
+              ? {}
+              : { thinkingConfig: { thinkingLevel: input.thinking } }),
+            ...(input.maxOutputTokens === undefined
+              ? {}
+              : { maxOutputTokens: input.maxOutputTokens }),
           },
         }),
       },
@@ -259,16 +280,18 @@ export async function geminiText(input: {
       parsed = envelope.safeParse(await response.json());
     } catch (error) {
       if (isDeadline(error)) return { kind: "timeout" };
-      return { kind: "unusable", status: response.status };
+      return { kind: "unusable", status: response.status, usage: null };
     }
+    const usage = parsed.success ? usageOf(parsed.data) : null;
     if (parsed.success) {
       const block = blockOf(parsed.data);
-      if (block !== null) return { kind: "blocked", status: response.status, code: block };
+      if (block !== null) return { kind: "blocked", status: response.status, code: block, usage };
     }
     return {
       kind: "text",
       status: response.status,
       text: parsed.success ? (parsed.data.candidates?.[0]?.content?.parts?.[0]?.text ?? "") : "",
+      usage,
     };
   } catch (error) {
     return isDeadline(error) ? { kind: "timeout" } : { kind: "network" };

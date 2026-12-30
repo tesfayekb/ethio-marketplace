@@ -40,6 +40,13 @@ import { PHOTO_BYTES_MAX, PHOTOS_MAX } from "./judge-fields";
 const DATA = JSON.parse(
   readFileSync("docs/governance/briefs/cursor-stage2-1642-data.json", "utf8"),
 );
+/**
+ * INC-1959 (b): the first judge's list, a wide net: the 1642 list with its first, RULES and risk lines
+ * rewritten and three lines added after the line on text that speaks to the judge.
+ */
+const DATA_NET = JSON.parse(
+  readFileSync("docs/governance/briefs/cursor-judges-net-data.json", "utf8"),
+);
 /** Stage 2 s2s (INC-1619): the three instructions, each with the one sentence about text that speaks to the judge. */
 const DATA_S2S = JSON.parse(
   readFileSync("docs/governance/briefs/cursor-stage2-s2s-data.json", "utf8"),
@@ -51,9 +58,9 @@ const DATA_B2 = JSON.parse(
 const DATA_B6 = JSON.parse(
   readFileSync("docs/governance/briefs/cursor-stage2-b6-data.json", "utf8"),
 );
-/** The sha256 values of the three instructions as the 1642 data file states them (the file holds the same). */
+/** The sha256 values of the three instructions as their data files state them. */
 const BRIEF_SHA = {
-  screening_first: "17dbea94405f062a92232d4d22403559a3a986e030211ec1a146cd50fca61fc3",
+  screening_first: "274a5fba1905e9b6eae65faeccc86d44c6f36578698ac7e0c76f4e5093e3dc79",
   screening_second: "723cd9b558d0fa90c2dbf55264a337cf1d880cb9806be5e051aac15f0d995f72",
   screening_appeal: "9e9a213ebf06c089cb6cf3036e0029ffc6da631e7a70e19e9844ba7a09479853",
 };
@@ -137,11 +144,20 @@ describe("the two judges as gateway tasks", () => {
   it("SJT-1 each task's instruction joined from the data file's lines equals the data file's and the brief's sha256", () => {
     const first = taskOf("screening_first");
     const second = taskOf("screening_second");
-    expect(sha(first.instruction)).toBe(DATA.instruction_first_sha256);
+    expect(sha(first.instruction)).toBe(DATA_NET.instruction_first_sha256);
     expect(sha(second.instruction)).toBe(DATA.instruction_second_sha256);
     expect(sha(first.instruction)).toBe(BRIEF_SHA.screening_first);
     expect(sha(second.instruction)).toBe(BRIEF_SHA.screening_second);
-    expect(first.instruction).toBe(DATA.instruction_first.join(" "));
+    expect(first.instruction).toBe(DATA_NET.instruction_first.join(" "));
+    // INC-1959 (b): what the wide net changed, and nothing else
+    const kept = (DATA.instruction_first as string[]).filter((line) =>
+      DATA_NET.instruction_first.includes(line),
+    );
+    expect(DATA.instruction_first.length - kept.length).toBe(3);
+    expect(DATA_NET.instruction_first.length - kept.length).toBe(6);
+    expect((DATA_NET.instruction_first as string[]).filter((line) => kept.includes(line))).toEqual(
+      kept,
+    );
     expect(second.instruction).toBe(DATA.instruction_second.join(" "));
     // INC-1619: the one sentence stands right after the RULES line and nothing else moved
     expect(
@@ -187,6 +203,7 @@ describe("the two judges as gateway tasks", () => {
       "SCREENING_FIRST_MODEL",
       "SCREENING_SECOND_MODEL",
     ]);
+    expect([first.thinking, second.thinking]).toEqual(["low", undefined]);
     // no preview id; the two judges' fallbacks are two models
     expect(first.model.fallback).not.toMatch(/preview|exp/);
     expect(second.model.fallback).not.toMatch(/preview|exp/);
@@ -496,7 +513,7 @@ describe("a doubted photo in the answer (DEC-611)", () => {
     // the versions the data files' new words moved to (INC-1619: the s2s file's one sentence, 2 → 3;
     // DEC-642 and DEC-643: the 1642 file's two sentences and the price words taken out, 3 → 4)
     const judges = ["screening_first", "screening_second", "screening_appeal"] as const;
-    expect(judges.map((id) => taskOf(id).version)).toEqual([4, 4, 4]);
+    expect(judges.map((id) => taskOf(id).version)).toEqual([5, 5, 5]);
   });
 
   it("SJT-7 a test run's judges are the live judges' own definitions: every property but the id and the feature is the same value (Stage 2 B7)", () => {

@@ -32,7 +32,10 @@ export const ANSWERS_MAX_ITEMS = 40;
 export const PRICE_MAX = 300;
 export const CITY_MAX = 200;
 export const CATEGORY_MAX = 400;
-export const RULE_MAX = 1300;
+/** The names one market, or every market, has for one rule: the table's own limit (screening_policy_names.names). */
+export const NAMES_MAX = 400;
+/** A rule's line: its code, 600 characters refused, 600 allowed, the two lists of names, and the words between. */
+export const RULE_MAX = 2100;
 export const RULES_MAX_ITEMS = 80;
 /** The seller's appeal sentence: the appeal column's own limit (screening_appeals.sentence, 1 to 500). */
 export const APPEAL_MAX = 500;

@@ -59,6 +59,7 @@ export type DoorCodeMap = {
     | "staleJob"
     | "unknownDial";
   readonly admin_ai_features: never;
+  readonly admin_ai_model_prices: never;
   readonly admin_ai_provider_resume: "badValue" | "nothingChanged";
   readonly admin_ai_providers: never;
   readonly admin_ai_spend_days: "badValue";
@@ -609,6 +610,7 @@ export type DoorCodeMap = {
   readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
   readonly admin_set_ai_day_budget: "badValue" | "unknownFeature";
   readonly admin_set_ai_feature: "badValue" | "overBudget" | "unknownFeature";
+  readonly admin_set_ai_model_price: "badValue";
   readonly admin_set_ai_provider: "badValue";
   readonly admin_set_attribute_link_order: "orderMismatch";
   readonly admin_set_card_attributes: "cardLimit" | "rankInherited" | "unknownLink";
@@ -627,7 +629,6 @@ export type DoorCodeMap = {
     | "rootMustBeCountry"
     | "scopedRolesExist"
     | "unknownCountry";
-  readonly admin_set_country_exclusions: "badValue" | "permissionDenied" | "unknownCategory";
   readonly admin_set_country_root_order:
     | "badCountryCode"
     | "badValue"
@@ -690,6 +691,12 @@ export type DoorCodeMap = {
     | "unknownDial"
     | "unknownMarket";
   readonly admin_set_screening_meaning: "badValue" | "noteRequired" | "noteTooLong" | "unknownCode";
+  readonly admin_set_screening_names:
+    | "badValue"
+    | "noteRequired"
+    | "noteTooLong"
+    | "unknownCode"
+    | "unknownMarket";
   readonly admin_set_screening_policy:
     | "badValue"
     | "noteRequired"

@@ -10,8 +10,11 @@ export type StageName = "rules" | "first" | "second" | "appeal" | "apply";
 
 const STAGES: readonly string[] = ["rules", "first", "second", "appeal", "apply"];
 
-/** One line of the rulebook the claim hands the worker for a market: a code, what it refuses and allows. */
-export type PolicyLine = { code: string; refuses: string; allows: string };
+/**
+ * One line of the rulebook the claim hands the worker for a market: a code, what it refuses and allows, and
+ * the names people of that market use for what it refuses (INC-1959 (c); empty when staff entered none).
+ */
+export type PolicyLine = { code: string; refuses: string; allows: string; names: string };
 
 /** A stored object's place, as the claim names it: the partition and the key (never a URL). */
 export type PhotoCard = { partition: string; key: string };
@@ -204,6 +207,7 @@ function parsePolicyLines(value: unknown): readonly PolicyLine[] | null {
       code: entry["code"],
       refuses: text(entry["refuses"]),
       allows: text(entry["allows"]),
+      names: text(entry["names"]),
     });
   }
   return lines;

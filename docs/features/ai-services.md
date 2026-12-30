@@ -31,7 +31,7 @@ Prices are kept in millionths of a dollar (`unit_cost_microusd`) and budgets in 
 ## The doors
 
 - `ai_feature_gate(feature)` — service role only. `{ on, off_reason }`. A feature its budget switched off in an earlier month reads as on: each month's budget starts again.
-- `ai_record_spend(feature, units)` — service role only. Adds one call and its units to today's row at the feature's price, then compares the month's spend with the budget: at 80 % and at 100 % it writes an audit row `ai.budget_alert` (once a level a month); at 100 % it switches the feature off (`ai.budget_off`) — every feature, `photo_screen` included since D184 (bundle 16 turn S1; until then it only alerted). A feature its budget switched off in an earlier month comes back on first (`ai.budget_on`).
+- `ai_record_spend(feature, units, model, input_tokens, cached_tokens, output_tokens, thought_tokens)` — service role only; the last five arguments are optional. Adds one call and its units to today's row at the model's token price when `ai_call_cost` knows it (below, "A model's own price") and at the feature's price when it does not, then compares the month's spend with the budget: at 80 % and at 100 % it writes an audit row `ai.budget_alert` (once a level a month); at 100 % it switches the feature off (`ai.budget_off`) — every feature, `photo_screen` included since D184 (bundle 16 turn S1; until then it only alerted). A feature its budget switched off in an earlier month comes back on first (`ai.budget_on`).
 - `admin_ai_features()` — `services:view`. Every feature with its state, budget, unit and price, and this month's spend, calls and units, today's calls and the month's alert level.
 - `admin_set_ai_feature(feature, enabled, budget_cents, unit_cost_microusd)` — `services:manage` and a fresh second factor. On the shell since F1-6b (`door_context`: caller, deactivation, permission, step-up, the `staff_config` dial; refusals are codes the editor reads through `readRefusal` over `AI_DOOR_REFUSALS` in `ai-refusals.ts`, AIS-5). Refuses `overBudget` (switching on a feature whose month's spend has reached the budget given — raise or clear the budget first), `unknownFeature`, and `badValue:enabled|budget|unitCost`. Writes `ai.feature_set` with the row before and after. Switching off records `off_reason = 'staff'`. Until turn 6 it also refused photo screening off (`screeningStaysOn`); turn 6 removed that refusal.
 - The resource `services` has `view` (no second factor) and `manage` (a second factor). No role is granted them; the super admin holds every permission.
@@ -39,7 +39,7 @@ Prices are kept in millionths of a dollar (`unit_cost_microusd`) and budgets in 
 ## The server (src/server/ai/meter.ts)
 
 - `aiGate(feature, log)` asks the gate. A gate that cannot be read is **off** with the reason `unavailable` (fails closed, F4), and is logged.
-- `recordAiSpend(feature, units, log)` writes the meter after the provider has answered. A failed write is logged on the server-error channel and never fails the caller, who already has the answer that was paid for.
+- `recordAiSpend(feature, units, log, spent)` writes the meter after the provider has answered; `spent` is the model and the provider's token counts, or null. A failed write is logged on the server-error channel and never fails the caller, who already has the answer that was paid for.
 - Fake mode is gated and metered like the provider, so a switch and a budget behave the same on ethio-staging.
 
 What each route does when its feature is off:
@@ -138,3 +138,15 @@ The operator (2026-10-14): "please document or have the documentation in the adm
 - **At its monthly budget** photo screening switches itself off like every other feature (`ai_record_spend`), and staff cannot switch it on again past its budget (`admin_set_ai_feature`: 'overBudget'); raising the budget, or the next month, brings it back. While it is off by budget an upload does what it does when staff switch it off: a draft's or a refused ad's photo is held for staff (stored `unscreened`, no spend), a live ad's waits (`screeningPaused`).
 - **The site's day cap on paid screens:** the upload route counts every paid screen on one site-wide key (`upload:screen`, `PHOTO_SCREENS_PER_DAY_SITE`, 2,000 a UTC day by default — ESTIMATE about $4 a day at $0.002); past it, screening reads as off by budget for the rest of the day (`withSiteCap`). Fake mode spends nothing and is not counted.
 - **Budgets:** no feature has a budget until staff set one in Admin › Services › AI; without one, only the per-seller dials and the site's day cap bound the spend.
+
+## A model's own price (cursor-judges-net, INC-1959 a)
+
+A call costs what its provider says it used, at that model's own price. The budgets, the credit warnings and the AI page's spend read `ai_spend_days` and follow with no change.
+
+- `ai_model_prices` — one row per model and starting day (`starts_on`, UTC): the prices of a million input, cached and output tokens in millionths of a dollar, each 0 or more. A price change is a new dated row. Closed to browser roles. The migration enters the rows of `gemini-3.5-flash-lite` and `gemini-3.8-flash`; every other model keeps its feature's unit price until staff enter one.
+- `ai_call_cost(model, input, cached, output, thought)` — service role only, the one function that prices a call. It reads the model's newest row that starts on or before today (UTC): uncached input at the input price, cached input at the cached price, output and thinking at the output price, rounded up. A cached count above the input reads as the input. NULL with no row, a missing count or a count below 0.
+- `ai_record_spend` adds that cost, or the units at the feature's unit price when it is NULL. A call with only `feature` and `units` still works. `ai_record_call` keeps the four counts and the cost on the call's row (`ai_calls.cost_microusd`, NULL when unknown).
+- `admin_ai_model_prices()` — `services:view`. `{ rows, unpriced }`: every dated row, newest first, and the models of real calls of the last seven days that have no price in force.
+- `admin_set_ai_model_price(model, starts_on, input, cached, output)` — `services:manage`, a fresh second factor and the `staff_config` dial. Enters or changes one dated row. Refuses `badValue:model|startsOn|price`. Writes `ai.model_price` with the new prices and, for a changed row, the old ones.
+- The AI page still shows and edits the unit price, which is now the fallback. No screen calls the two price doors yet.
+- Tests: the migration's proofs (`supabase/migrations/20261230120726_ed6f27eb-6c48-43e9-b44b-212a4b5983a9.sql`), AIG-67, AIM-3 and AMP-1 (`e2e/admin-ai-providers.spec.ts`, on a scratch model).
