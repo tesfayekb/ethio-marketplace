@@ -1,7 +1,7 @@
 # Stage 5, Cursor's lane C5W2 (DEC-861, DEC-878, DEC-949): the last database work of the search — report
 
-Base: b1c7ba58e1858c345d26e058b027e70b5f38df7c · Final commit: 288d3a068 · Brief: docs/governance/briefs/cursor-s5-f.md (sha256 edf6c5ec631c026e6ccd784bdbb8399d48848160439f12feb7599787c9654e47)
-Review: READY · 0 BLOCKER · 0 MAJOR · 8 MINOR · on 288d3a0 · tree e5d86ada9a0b447b8b1913fe7d1bb6cdb847c7b8
+Base: b1c7ba58e1858c345d26e058b027e70b5f38df7c · Final commit: eee59151c · Brief: docs/governance/briefs/cursor-s5-f.md (sha256 edf6c5ec631c026e6ccd784bdbb8399d48848160439f12feb7599787c9654e47)
+Review: READY · 0 BLOCKER · 0 MAJOR · 8 MINOR · on eee5915 · tree 27436345b70e5032d99fe5572a62eaa149820d22
 
 ## 1. Done / not done, by part and step
 
@@ -10,7 +10,11 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 8 MINOR · on 288d3a0 · tree e5d86ada9
   `c5f-2-stop1.patch` (sha256 `4b2bb1849112ebcf058a1cd41d9e016d29c186bac4d8392fe0dafcde52c97908`), with one further migration. The
   ruling is saved as `docs/governance/briefs/cursor-s5-f-ruling-1.md` (sha256
   `b9d3bd5691b8fe105473082384640bd7014ef49e398455104a92b03f9b65dfbf`).
-- Steps 0–3 and ruling 1's steps 1–3: done. Left: ruling 1's steps 4–6.
+- Ruling 1's step 5: done. Stop 2 (staging behind file 4) and stop 3
+  (Lovable's lane on dev shares `docs/features/categories.md`) were each
+  answered `continue`.
+- Ruling 1's step 6 (the brief's STEP 5): the local part is done; CI's run of
+  the final push is read below.
 
 ## 2. Files changed
 
@@ -28,9 +32,14 @@ docs/governance/briefs/cursor-s5-f-ruling-1.md
 docs/governance/briefs/cursor-s5-f.md
 docs/governance/reports/cursor-s5-f.report.md
 docs/governance/reports/cursor-s5-f.stop-1.md
+docs/governance/reports/cursor-s5-f.stop-2.md
+docs/governance/reports/cursor-s5-f.stop-3.md
 e2e/admin-services.spec.ts
 e2e/find-bar.spec.ts
 e2e/find.spec.ts
+e2e/helpers/countries.ts
+e2e/helpers/country-slot.ts
+e2e/helpers/currencies.ts
 e2e/helpers/find-scene.ts
 e2e/search.spec.ts
 roadmap.md
@@ -168,7 +177,10 @@ committed):
 ```
 docs/governance/briefs/cursor-s5-f-ruling-1.md
 docs/governance/briefs/cursor-s5-f.md
+docs/governance/reports/cursor-s5-f.report.md
 docs/governance/reports/cursor-s5-f.stop-1.md
+docs/governance/reports/cursor-s5-f.stop-2.md
+docs/governance/reports/cursor-s5-f.stop-3.md
 scripts/conformance/scan-limits.test.ts
 scripts/conformance/uncalled-writers-allowlist.txt
 scripts/conformance/uncalled-writers.test.ts
@@ -243,26 +255,49 @@ Ruling 1's reach:
   SWJ-4 and SWJ-5 failed on the old job because its read does not fit the new
   mock, so that run proves nothing for them. With the fix all 42 tests of the
   four files passed.
-Pending: this is the interim report that carries the review line for ruling 1's early push.
+- The ids, `mobile-360` and `desktop-1280`, retries 0, against ethio-staging
+  (parity OK, newest file 4): FND-14, FND-15, SRCH-7, SRCH-9, SV-2, SV-4,
+  SV-5. The first run: `1 failed`, `13 passed (1.3m)`. FND-14 on
+  `desktop-1280` failed in its fixture: `[e2e:currency] XKN: duplicate key
+  value violates unique constraint "currencies_pkey"`. `seedCurrency` draws
+  its code through `scratchCountryCode`, which held a code only while a
+  `countries` row held it, and a scratch currency writes none, so the test's
+  second draw could repeat its first. FND-14 is the first test that seeds two
+  currencies in one test. The fix (`eee59151c`): a code this process handed
+  out is not free (`planSlotDraw`), and `destroyCurrency` gives it back;
+  `e2e/find.spec.ts` removes its currencies through `destroyCurrency`. No
+  assertion changed. The run again: `Running 14 tests` … `14 passed (1.7m)`.
+- The OWED RUN, the five specs whole, both projects, retries 0:
+  `Running 148 tests using 2 workers` … `148 passed (14.6m)`.
+- `[ssr-error]` lines in the logs of the green runs: 0 (`rg -c` found none).
+- SRW-6 (`e2e/search.spec.ts:320`) carries `@webkit`; it is not changed here,
+  and ran on the two Chromium projects only.
 - J-audit (e2e changed): FND-14 and FND-15 use their own scratch currencies
   and categories; SRCH-9 counts a random word of its own and removes it in
   `afterEach`, which also removes `qqxvwz`; no `.first()`, wait, skip or raised
   timeout was added.
-- `bun run typecheck` and `bun run lint` passed on `288d3a068`. The touched unit
-  files with every test under `src/server/jobs/`: 16 files, 118 tests passed.
-- `bunx vitest run scripts --maxWorkers=2` on the same content:
+- `bun run typecheck` and `bun run lint` passed on ruling 1's tree and again
+  after the fixture fix. The touched unit files with every test under
+  `src/server/jobs/`: 16 files, 118 tests passed; after the fix,
+  `src/test/country-slot.test.ts` and the two guards that read the e2e
+  helpers' code writes: 10 passed.
+- `bunx vitest run scripts --maxWorkers=2` on ruling 1's tree (the laws ran
+  again inside the checks on `eee59151c`):
 
 ```
  Test Files  238 passed (238)
       Tests  1373 passed | 1 skipped (1374)
 ```
 
-Pending: this is the interim report that carries the review line for ruling 1's early push.
+- `bun run checks` on `eee59151c`:
+  `checks (fast): 28 PASS · 0 FAIL · 1221s — …`
+  `checks: 40 PASS · 0 FAIL · 30 NOT RUN · 1314s`.
+  The 30 NOT RUN are the same steps as in stop 1, for the same reasons.
 
 `bun scripts/brief/check-go.ts docs/governance/briefs/cursor-s5-f.md --at b1c7ba58e`:
 
 ```
-[check-go] at b1c7ba58e1858c345d26e058b027e70b5f38df7c (--at b1c7ba58e): the tree laws and every other COUNT read its snapshot /var/folders/xb/_xhx_v4j7gl2v3y34657ymq00000gn/T/check-go-at-ihIJ1R; a COUNT that is a git read runs in /Users/tesfayemackbookpro/ethio-marketplace; the allowlist and the template are read from /Users/tesfayemackbookpro/ethio-marketplace
+[check-go] at b1c7ba58e1858c345d26e058b027e70b5f38df7c (--at b1c7ba58e): the tree laws and every other COUNT read its snapshot /var/folders/xb/_xhx_v4j7gl2v3y34657ymq00000gn/T/check-go-at-UJssIY; a COUNT that is a git read runs in /Users/tesfayemackbookpro/ethio-marketplace; the allowlist and the template are read from /Users/tesfayemackbookpro/ethio-marketplace
 [check-go] no finding
 ```
 
@@ -365,11 +400,13 @@ EXPLAIN-text guard OK (floor 20261219010000).
 Migration guard OK.
 ```
 
-`bun run db:proof --fresh` on the content of `288d3a068`. The first pass:
-`db:proof PASS — applied 815/815, acceptance check OK (230 write doors), CLI 2.120.0, cold, 259 s`. The last line:
+`bun run db:proof --fresh` passed on ruling 1's tree (stop 2). On `eee59151c`,
+whose migrations are the same, `bun run db:proof` passed again. The first
+pass: `db:proof PASS — applied 815/815, acceptance check OK (230 write doors), CLI 2.120.0, cold, 214 s`.
+The last line:
 
 ```
-db:proof PASS (production-shaped) — applied 815/815, the turn's 4 file(s) applied after the reference rows were planted, acceptance check OK (230 write doors), CLI 2.120.0, cold, 222 s
+db:proof PASS (production-shaped) — applied 815/815, the turn's 4 file(s) applied after the reference rows were planted, acceptance check OK (230 write doors), CLI 2.120.0, cold, 212 s
 ```
 
 ## 10. Departures
@@ -388,7 +425,15 @@ db:proof PASS (production-shaped) — applied 815/815, the turn's 4 file(s) appl
 - `db:proof` and the laws started on the staged tree, before its commit.
 - The OWED RUN runs five specs whole because the brief orders it.
 - Scratch, for the operator to remove: `/tmp/ethio-scratch/cursor-s5-f/`.
-- None other.
+- Stop 2: staging lacked file 4 after three waits. Answered: file 4 applied.
+- Stop 3: Lovable's lane moved dev to `f2973177e` and changed
+  `docs/features/categories.md`. Answered: no merge or rebase; CI judges the
+  merge on the final push.
+- FND-14's fixture defect and its fix (§5), a defect in the test's fixture,
+  which the brief leaves to me.
+- The finding on the 1,000 categories is INC-2046; nothing changed for it.
+- The `continue` answers came in the chat with no sha256, so none was saved
+  as a ruling file.
 
 ## 11. CI
 
@@ -407,7 +452,10 @@ The Base, from `ci-evidence:docs/tracking/ci-status.md` at the turn's start
 Run 52637724906 on `97f0df186`: class (a), `E2E preflight (migration parity,
 staging)` alone, waiting for the three files. Not re-run.
 
-Pending: this is the interim report that carries the review line for ruling 1's early push.
+Run 52668405080 (`09f3f1bab`): class (a), the staging preflight alone, waiting
+for file 4. Not re-run. Run 52675666277 (`7f76fffac`) was cancelled by the
+next push. Run 52676366948 (`32f4bdf0f`): success; the lanes and the bundle
+budget are skipped on the draft.
 
 ## 12. Limits
 
@@ -422,14 +470,13 @@ Pending: this is the interim report that carries the review line for ruling 1's 
 
 ## 13. Findings
 
-None major beyond the task. The eight minor ones:
+None major beyond the task. The minor ones:
 
 - D `src/features/admin-search/words-service.ts:51-59` drops a word's source;
   left to the next Lovable lane.
 - F, in part: the categories are read page by page now, but the task still
   takes 1,000 at most (`src/server/ai/tasks.ts:1301`) and
-  `src/server/ai/template.ts:40` cuts the rest in silence. The catalogue held
-  169 in October.
+  `src/server/ai/template.ts:40` cuts the rest in silence (INC-2046).
 - G a kept search with `any` holds its converted amounts for up to a day
   (ruled).
 - H file 1's proof (d) calls `admin_search_prepare` inside the rollback
@@ -465,6 +512,9 @@ reason its column refused), INC-2043 (a queue that held work it could never
 finish) and INC-2044 (a whole-table read inside a row's test) closed by ruling
 1. INC-2045 (computed bodies outside the uncalled writers' guard) open, on the
 before-launch list.
+
+INC — INC-2046 (the nightly reading takes 1,000 categories at most, and the
+rest are cut in silence) open, on the before-launch list.
 
 register row — the search's row, amended: `search_misses`, the job
 `search-words`.
