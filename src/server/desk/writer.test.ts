@@ -111,6 +111,7 @@ async function runHelp(
     {
       desk_notes: noted ? [{ key: "stays", body: NOTE, country_codes: [], is_on: true }] : [],
       desk_answers: answers,
+      help_topics: [{ key: "t", is_on: true, markets: [] }],
       desk_answer_places: [...new Set(answers.map(({ key }) => key))].map((key) => ({
         key,
         topic: "t",
@@ -252,6 +253,7 @@ describe("DWR — the desk writer", () => {
         answer: "Yes.",
         is_on: true,
       })),
+      help_topics: [{ key: "t", is_on: true, markets: [] }],
       desk_answer_places: ["e2e_read", "e2e_other"].map((key) => ({
         key,
         topic: "t",

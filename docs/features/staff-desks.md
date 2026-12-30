@@ -53,8 +53,9 @@ counts as a try, and the third try ends a reply).
 ## The desk assistant
 
 `src/server/desk/assistant.ts` sorts a new case (`desk_sort`) and, for a signed-in person's `help`
-case, picks one approved answer (`desk_answer`) out of the answers that have a place on the help
-page and are for the case's market or every market, at most 200. A request written from a Help answer
+case, picks one approved answer (`desk_answer`) out of the answers the Help page shows in the case's
+market, at most 200: under a topic that is on and is for that market or every market, the answer's
+place the same (INC-1784; `placed`, which the writer reads too). A request written from a Help answer
 is never answered with that answer (cursor-stage3-x5): the person read it and wrote all the same, so
 its key is left out of what the model chooses from. The words it reads have each link
 replaced by `[link]`. It never writes text of its own. The minute job
@@ -80,8 +81,9 @@ the person's letter and, as numbered sources, in this order:
 
 1. facts of the person's own ads (`desk_writer_facts`: at most ten, the newest first, within 60 days:
    title, state, end day, and the reasons the seller's own page shows);
-2. the staff's notes and the approved answers for the person's market or every market, never the
-   Help answer the request was written from (in the letter's language or the base one);
+2. the staff's notes for the person's market or every market, and the approved answers the Help
+   page shows there, never the Help answer the request was written from (in the letter's language
+   or the base one);
 3. the Guide of the public and member pages, one item for each page;
 4. the legal documents in force (terms, privacy, publishing), the general one and the market's own.
 

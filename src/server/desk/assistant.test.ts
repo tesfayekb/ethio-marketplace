@@ -62,10 +62,13 @@ const sorted = (kind = "help") =>
 const named = (answer: string) => JSON.stringify({ answer });
 
 type Place = { key: string; topic: string | null; markets: string[] };
+type Topic = { key: string; is_on: boolean; markets: string[] };
 
 /** The places each approved answer stands at: under a topic, for every market. */
 const everywhere = (approved: Array<{ key: string }>): Place[] =>
   approved.map((entry) => ({ key: entry.key, topic: "e2e_topic", markets: [] }));
+/** That topic, switched on for every market. */
+const TOPICS: Topic[] = [{ key: "e2e_topic", is_on: true, markets: [] }];
 
 function adminOf(
   rows: Row[],
@@ -73,15 +76,18 @@ function adminOf(
   places: Place[] = everywhere(approved),
   market: string | null = "XZ",
   answerRead: string | null = null,
+  topics: Topic[] = TOPICS,
 ) {
   const calls: Array<{ name: string; args: Record<string, unknown> }> = [];
   const reads: Array<[string, string, unknown]> = [];
   const query = (table: string) => {
     let withTopic = false;
+    let onOnly = false;
     const chain = {
       select: () => chain,
       eq: (column: string, value: unknown) => {
         if (table !== "staff_cases") reads.push([table, column, value]);
+        if (column === "is_on") onOnly = value === true;
         return chain;
       },
       not: (column: string) => {
@@ -90,10 +96,16 @@ function adminOf(
       },
       order: () => chain,
       gt: () => chain,
-      limit: async () =>
-        table === "desk_answer_places"
-          ? { data: places.filter((place) => !withTopic || place.topic !== null), error: null }
-          : { data: approved, error: null },
+      limit: async () => {
+        if (table === "desk_answer_places")
+          return {
+            data: places.filter((place) => !withTopic || place.topic !== null),
+            error: null,
+          };
+        if (table === "help_topics")
+          return { data: topics.filter((topic) => !onOnly || topic.is_on), error: null };
+        return { data: approved, error: null };
+      },
       maybeSingle: async () => ({
         data: { home_country_code: market, question: answerRead },
         error: null,
@@ -160,6 +172,7 @@ describe("DSA — the desk assistant", () => {
       },
     ]);
     expect(fake.reads).toEqual([
+      ["help_topics", "is_on", true],
       ["desk_answers", "language", LANGUAGE],
       ["desk_answers", "is_on", true],
     ]);
@@ -368,5 +381,54 @@ describe("DSA — the desk assistant", () => {
     state.answers = [sorted(), named("none")];
     await deskAssistWork(fake.admin);
     expect(state.markets).toEqual(["XZ", "XZ"]);
+  });
+
+  it("DSA-12 an answer under a switched-off topic is not offered, as Help does not show it: its key does not travel and is refused", async () => {
+    const approved = [...APPROVED, { key: "e2e_shut", question: "What was here?" }];
+    const places: Place[] = [
+      { key: "e2e_renew", topic: "e2e_topic", markets: [] },
+      { key: "e2e_shut", topic: "e2e_off", markets: [] },
+    ];
+    const topics: Topic[] = [...TOPICS, { key: "e2e_off", is_on: false, markets: [] }];
+    const asked = () => adminOf([caseRow()], approved, places, "XZ", null, topics);
+    state.answers = [sorted(), named("e2e_renew")];
+    expect(await deskAssistWork(asked().admin)).toMatchObject({ answered: 1 });
+    expect(handed(1)).toContain("e2e_renew");
+    expect(handed(1)).not.toContain("e2e_shut");
+
+    state.requests = [];
+    state.answers = [sorted(), named("e2e_shut")];
+    const refused = asked();
+    expect(await deskAssistWork(refused.admin)).toEqual({ sorted: 0, answered: 0, failed: 1 });
+    expect(refused.of("desk_assist_record")).toEqual([]);
+  });
+
+  it("DSA-13 an answer under a topic of another market is not offered and one under a topic of the case's market is; with no market only a topic for every market counts", async () => {
+    const approved = ["e2e_here", "e2e_there", "e2e_all"].map((key) => ({
+      key,
+      question: `Question of ${key}?`,
+    }));
+    const places: Place[] = [
+      { key: "e2e_here", topic: "e2e_near", markets: [] },
+      { key: "e2e_there", topic: "e2e_far", markets: [] },
+      { key: "e2e_all", topic: "e2e_topic", markets: [] },
+    ];
+    const topics: Topic[] = [
+      ...TOPICS,
+      { key: "e2e_near", is_on: true, markets: ["XZ"] },
+      { key: "e2e_far", is_on: true, markets: ["XY"] },
+    ];
+    const asked = (market: string | null) =>
+      adminOf([caseRow()], approved, places, market, null, topics);
+    state.answers = [sorted(), named("e2e_here")];
+    expect(await deskAssistWork(asked("XZ").admin)).toMatchObject({ answered: 1 });
+    expect(handed(1)).toContain("e2e_here");
+    expect(handed(1)).toContain("e2e_all");
+    expect(handed(1)).not.toContain("e2e_there");
+
+    state.requests = [];
+    state.answers = [sorted(), named("e2e_all")];
+    expect(await deskAssistWork(asked(null).admin)).toMatchObject({ answered: 1 });
+    expect(handed(1)).not.toMatch(/e2e_here|e2e_there/);
   });
 });

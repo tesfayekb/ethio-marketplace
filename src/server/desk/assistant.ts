@@ -16,8 +16,8 @@ import { forJudge, MARKS } from "@/server/screening/clean";
  * three tries, then left unsorted for a person; none claimed while the feature is off). It sorts a
  * new case (`desk_sort`: kind, language, urgency, a summary) and, for a signed-in person's help
  * case, names ONE approved answer in the letter's language (`desk_answer`) or none: an answer that
- * is on, stands on the Help page under a topic and is for the case's own market or every market. An
- * answer with no topic is for staff and is never handed to the model. Past ANSWERS_MAX answers the
+ * is on and that the Help page shows in the case's market, under a topic that is on there. An answer
+ * with no topic is for staff and is never handed to the model. Past ANSWERS_MAX answers the
  * run sorts its cases, answers none and says so once. The model reads the letter with each link
  * replaced by its mark, our own pages included. The database
  * writes that answer's own text and decides whether it may: this file writes no word to anyone.
@@ -40,8 +40,9 @@ const CaseRow = z.object({
   kinds: z.array(z.string()).min(1),
 });
 const AnswerRow = z.object({ key: z.string(), question: z.string() });
-/** A place's markets; none means every market. */
-const PlaceRow = z.object({ key: z.string(), markets: z.array(z.string()) });
+/** A topic's markets and a place's; none means every market. */
+const TopicRow = z.object({ key: z.string(), markets: z.array(z.string()) });
+const PlaceRow = TopicRow.extend({ topic: z.string() });
 const Asked = z
   .object({ home_country_code: z.string().nullable(), question: z.string().nullable() })
   .nullable();
@@ -69,21 +70,46 @@ export async function caseAsked(
   };
 }
 
+/** Whether what is kept for `markets` (none: every market) is for `market`. */
+export function forMarket(markets: string[], market: string | null): boolean {
+  return markets.length === 0 || (market !== null && markets.includes(market));
+}
+
+/** The topics the Help page shows in a market: switched on, and for every market or for it. */
+async function topicsShown(admin: Admin, market: string | null): Promise<Set<string>> {
+  const rows = await readAllPages(
+    (after, limit) => {
+      const page = admin
+        .from("help_topics")
+        .select("key, markets:country_codes")
+        .eq("is_on", true)
+        .order("key", { ascending: true })
+        .limit(limit);
+      return after === null ? page : page.gt("key", after);
+    },
+    (row) => row.key,
+  );
+  const parsed = z.array(TopicRow).safeParse(rows);
+  if (!parsed.success) throw new Error("help_topics: answer out of shape");
+  return new Set(parsed.data.filter((row) => forMarket(row.markets, market)).map((row) => row.key));
+}
+
 /**
- * The keys that stand on the Help page under a topic, for every market or for the case's own,
- * without the answer the person has read already (cursor-stage3-x5, contract 7): they wrote all
- * the same, so no model is given it back.
+ * The keys the Help page shows in the case's market, as `help_page` chooses them: placed under a
+ * topic that is shown there, the place for every market or for it. Without the answer the person has
+ * read already (cursor-stage3-x5, contract 7): they wrote all the same, so no model is given it back.
  */
 export async function placed(
   admin: Admin,
   market: string | null,
   answerRead: string | null,
 ): Promise<Set<string>> {
+  const topics = await topicsShown(admin, market);
   const rows = await readAllPages(
     (after, limit) => {
       const page = admin
         .from("desk_answer_places")
-        .select("key, markets:country_codes")
+        .select("key, topic, markets:country_codes")
         .not("topic", "is", null)
         .order("key", { ascending: true })
         .limit(limit);
@@ -95,9 +121,7 @@ export async function placed(
   if (!parsed.success) throw new Error("desk_answer_places: answer out of shape");
   return new Set(
     parsed.data
-      .filter(
-        (row) => row.markets.length === 0 || (market !== null && row.markets.includes(market)),
-      )
+      .filter((row) => topics.has(row.topic) && forMarket(row.markets, market))
       .map((row) => row.key)
       .filter((key) => key !== answerRead),
   );
