@@ -90,6 +90,7 @@ const BASE_ROW: LanguageRow = {
   enabledAdmin: true,
   enabledPublic: true,
   sort: 0,
+  countryCodes: [],
   aiApproval: false,
   aiApprovalShutAt: null,
   aiTest: null,

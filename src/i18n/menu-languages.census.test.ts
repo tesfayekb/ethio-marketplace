@@ -9,9 +9,11 @@ import { TREE_SCAN_MS, walkFiles } from "../../scripts/conformance/kit";
  * countries; the menu (src/components/language-switcher.tsx) draws its answer and nothing else.
  * The publication gate and every other reader keep the whole list: a `.map` of it is no
  * narrowing (a market's language options map it whole), and a door's `p_country_codes:` argument
- * is a write, not a read.
+ * is a write, not a read. The staff console's service reads them to show and change them on the
+ * language's own row (LWM part 2); it draws no menu.
  */
 const OWNER = "src/i18n/menu-languages.ts";
+const STAFF = "src/features/admin/translations/translations-service.ts";
 const MENU = "src/components/language-switcher.tsx";
 
 /** The public list filtered, sorted or copied to be changed. */
@@ -26,7 +28,8 @@ function findings(file: string, text: string): string[] {
   const found: string[] = [];
   if (file === OWNER) return found;
   if (NARROWS.test(text)) found.push(`${file}: narrows the public languages`);
-  if (READS_COUNTRIES.test(text)) found.push(`${file}: reads a language's countries`);
+  if (file !== STAFF && READS_COUNTRIES.test(text))
+    found.push(`${file}: reads a language's countries`);
   if (file === MENU) {
     if (DRAWS_LIST.test(text)) found.push(`${file}: draws the public list itself`);
     if (!CALLS_OWNER.test(text)) found.push(`${file}: its rows are not menuLanguages' answer`);
@@ -44,6 +47,7 @@ describe("the language menu's rows (LWM part 3)", () => {
       );
       expect(files).toContain(MENU);
       expect(files).toContain(OWNER);
+      expect(READS_COUNTRIES.test(readFileSync(STAFF, "utf8"))).toBe(true);
       expect(files.flatMap((file) => findings(file, readFileSync(file, "utf8")))).toEqual([]);
     },
     TREE_SCAN_MS,

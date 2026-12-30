@@ -45,7 +45,7 @@ import { Button } from "@/components/ui/button";
 import { CutText } from "@/components/ui/cut-text";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useCountries } from "@/features/admin/users/use-admin-users";
+import { useScopeWords } from "@/features/admin/use-scope-words";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
@@ -60,7 +60,7 @@ import { CategoryImageDialog } from "./category-image-dialog";
 import { ImportCategoriesDialog } from "./category-import-dialog";
 import { CategoryImageError, generateCategoryImage } from "./category-images-service";
 import {
-  CategoryExclusionsDialog,
+  CategoryCountriesDialog,
   CategoryPathsDialog,
   CategoryWindowDialog,
   CategoryEditorDialog,
@@ -193,7 +193,7 @@ export function AdminCategoriesPage() {
    * opened now would compute from the old order or seed the old values.
    */
   const settling = useSettling(ADMIN_CATEGORIES_KEY);
-  const countries = useCountries();
+  const scopeWords = useScopeWords();
   const reorder = useReorderCategories();
   const reactivate = useReactivateCategory();
   const [search, setSearch] = useState("");
@@ -251,7 +251,7 @@ export function AdminCategoriesPage() {
   const mayReorder = mayCall({ door: "admin_reorder_categories" });
   // INC-1310 — each control is switched by the door it calls (DEC-507).
   const mayWindow = mayCall({ door: "admin_set_category_window" });
-  const mayExclusions = mayCall({ door: "admin_set_country_exclusions" });
+  const mayScope = mayCall({ door: "admin_set_category_markets" });
   // PL2 — the attributes dialog lists the attribute library (`admin_list_attributes`, another
   // console's read): the action is drawn only for a viewer who may call both doors.
   const mayAttributes =
@@ -652,11 +652,10 @@ export function AdminCategoriesPage() {
     {
       key: "exclusions",
       header: t("admin.categories.col.exclusions"),
-      // C2-UI-FIX-5 — numeric tail: reference, not an action; a detail column.
+      // C2-UI-FIX-5 — reference, not an action; a detail column.
       priority: ROSTER_COLUMN_PRIORITIES.exclusions,
       size: "text",
-      align: "end",
-      cell: (row) => <span className="block tabular-nums">{row.exclusionCount}</span>,
+      cell: (row) => <CutText text={scopeWords(row.markets)} />,
     },
   ];
 
@@ -680,7 +679,7 @@ export function AdminCategoriesPage() {
         onSelect: fromRow("window"),
       });
     }
-    if (mayExclusions) {
+    if (mayScope) {
       more.push({
         key: "exclusions",
         label: t("admin.categories.action.exclusions"),
@@ -864,7 +863,7 @@ export function AdminCategoriesPage() {
               () => setDialog({ kind: "edit", id: row.id, sub: "window", openedBy: "verb-window" }),
             )
           : null}
-        {mayExclusions
+        {mayScope
           ? verb(
               `category-exclusions-${row.slug}`,
               t("admin.categories.action.exclusions"),
@@ -1202,12 +1201,8 @@ export function AdminCategoriesPage() {
               mode={dialog.kind === "create" ? "create" : "edit"}
               category={dialog.kind === "edit" ? selected : null}
               parents={roster}
-              countries={(countries.data ?? []).map((country) => ({
-                code: country.code,
-                nameEn: country.nameEn,
-              }))}
               guard={guard}
-              mayExclude={mayExclusions}
+              mayScope={mayScope}
               mayPlace={mayReorder}
               verbBar={
                 dialog.kind === "edit" && selected ? editorVerbs(selected, guard) : undefined
@@ -1225,13 +1220,9 @@ export function AdminCategoriesPage() {
             />
           ) : null}
           {selected && dialog.kind === "edit" && dialog.sub === "exclusions" ? (
-            <CategoryExclusionsDialog
+            <CategoryCountriesDialog
               category={selected}
               openedBy="verb-exclusions"
-              countries={(countries.data ?? []).map((country) => ({
-                code: country.code,
-                nameEn: country.nameEn,
-              }))}
               guard={guard}
               onClose={closeSub}
             />

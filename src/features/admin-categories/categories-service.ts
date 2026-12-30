@@ -1,5 +1,6 @@
 import { readFailed } from "@/lib/reader-failure";
 import { answeredId } from "@/lib/answered-id";
+import { readScope, scopeText, type MarketScope } from "@/lib/market-scope";
 import { compareNames } from "@/lib/name-collator";
 import { supabase } from "@/integrations/supabase/client";
 import { PAGE_ROWS, readAllPages } from "@/lib/read-all-pages";
@@ -36,9 +37,8 @@ export interface CategoryRow {
   visibleFrom: string | null;
   visibleUntil: string | null;
   listingCount: number;
-  exclusionCount: number;
-  /** C2b — the exclusion codes themselves, so the dialog pre-ticks (INC-131). */
-  excludedCountryCodes: string[];
+  /** Which countries list it (LWM part 2). */
+  markets: MarketScope;
   /** C2c — false when the category has no image_url: a missing-assets flag. */
   hasImage: boolean;
   /** C3c — how many attribute definitions this category links. */
@@ -85,8 +85,7 @@ export async function listCategoriesPaged(pageRows: number): Promise<CategoryRow
     visibleFrom: row.visible_from ?? null,
     visibleUntil: row.visible_until ?? null,
     listingCount: Number(row.listing_count ?? 0),
-    exclusionCount: Number(row.exclusion_count ?? 0),
-    excludedCountryCodes: (row.excluded_country_codes ?? []) as string[],
+    markets: readScope(row.markets),
     hasImage: row.has_image === true,
     attributeCount: Number(row.attribute_count ?? 0),
     cardAttributeCount: Number(row.card_attribute_count ?? 0),
@@ -166,13 +165,14 @@ export async function setCategoryWindow(input: {
   if (error) throw readFailed(error);
 }
 
-export async function setCountryExclusions(input: {
+/** The category's whole scope, in its one text form; blank is every country. */
+export async function setCategoryMarkets(input: {
   id: string;
-  countryCodes: string[];
+  markets: MarketScope;
 }): Promise<void> {
-  const { error } = await rpc("admin_set_country_exclusions", {
+  const { error } = await rpc("admin_set_category_markets", {
     p_id: input.id,
-    p_country_codes: input.countryCodes,
+    p_markets: scopeText(input.markets),
   });
   if (error) throw readFailed(error);
 }

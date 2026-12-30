@@ -18,6 +18,7 @@ function language(code: string, isBase: boolean): LanguageRow {
     enabledAdmin: true,
     enabledPublic: isBase,
     sort: 0,
+    countryCodes: [],
     aiApproval: false,
     aiApprovalShutAt: null,
     aiTest: null,

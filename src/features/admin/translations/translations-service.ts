@@ -45,6 +45,8 @@ export interface LanguageRow {
   enabledAdmin: boolean;
   enabledPublic: boolean;
   sort: number;
+  /** Where it is spoken (LWM part 2). */
+  countryCodes: string[];
   /**
    * LTR-3 — whether the AI may approve the language's texts (`admin_list_languages` :212), when
    * evidence last closed that switch, and the newest test (:213; null with no run). Required: a
@@ -329,6 +331,7 @@ export async function listLanguages(): Promise<LanguageRow[]> {
     enabledAdmin: row.enabled_admin,
     enabledPublic: row.enabled_public,
     sort: row.sort,
+    countryCodes: row.country_codes ?? [],
     aiApproval: row.ai_approval,
     aiApprovalShutAt: row.ai_approval_shut_at ?? null,
     aiTest: aiTestOf(row.ai_test),
@@ -556,7 +559,7 @@ export async function upsertLanguage(input: {
   nameEn: string;
   nameNative: string;
   rtl: boolean;
-  /** U4j — ISO country codes this language is spoken in; validated server-side. */
+  /** U4j — ISO country codes it is spoken in, judged by the door; absent keeps the stored ones. */
   countryCodes?: string[];
 }): Promise<void> {
   const { data, error } = await supabase.rpc("admin_upsert_language", {
@@ -564,7 +567,7 @@ export async function upsertLanguage(input: {
     p_name_en: input.nameEn,
     p_name_native: input.nameNative,
     p_rtl: input.rtl,
-    p_country_codes: input.countryCodes ?? [],
+    ...(input.countryCodes === undefined ? {} : { p_country_codes: input.countryCodes }),
   });
   if (error) throw readFailed(error);
   requireDone("admin_upsert_language", data);
