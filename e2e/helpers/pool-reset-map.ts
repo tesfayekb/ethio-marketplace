@@ -52,6 +52,8 @@ export const POOL_RESET_TABLES = {
 } as const;
 
 export const POOL_EXEMPT_TABLES = {
+  ai_model_prices:
+    "EXEMPT — updated_by is attribution on a model price row; it goes null with the account (cursor-judges-net)",
   ai_providers:
     "EXEMPT — updated_by is attribution on a provider settings row; it goes null with the account (cursor-stage2-scr)",
   ai_provider_events:

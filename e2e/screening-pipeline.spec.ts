@@ -437,6 +437,8 @@ test.describe("SCREENING PIPELINE — the base (stage 2, part 1)", () => {
         refuses: "",
         allows: "",
         pinned: false,
+        // cursor-judges-net: a market's names for what the code refuses, none yet.
+        names: [],
       },
     ]);
 

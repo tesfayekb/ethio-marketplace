@@ -148,7 +148,6 @@ admin_import_translations | authenticated | restated grant (not a new surface); 
 admin_commit_location_import | authenticated | restated grant (not a new surface); staff bulk door, its own checks, calls the _core (D1 M5b)
 admin_add_category_pointer | authenticated | restated grant (not a new surface); staff door, checks then the staff_config gate, then its _core (D1 M6a)
 admin_create_category | authenticated | restated grant (not a new surface); staff door, checks then the staff_config gate, then its _core (D1 M6a)
-admin_set_country_exclusions | authenticated | restated grant (not a new surface); staff door, checks then the staff_config gate, then its _core (D1 M6a)
 admin_link_attribute | authenticated | admin door; categories:update and a fresh second factor checked inside; restated grant (same surface), D1 M6b-catalogue
 admin_set_country_active | authenticated | admin door; countries:activate and a fresh second factor checked inside; restated grant (same surface), D1 M6b-catalogue
 admin_set_country_root_order | authenticated | admin door; countries:update and a fresh second factor checked inside; restated grant (same surface), D1 M6b-catalogue
@@ -436,3 +435,6 @@ admin_category_word_clear | authenticated | cursor-s5-e: door_context(staff, sea
 category_market_view | anon,authenticated | class: bounded 1; cursor-wider-market-core: public read of the category tree's market view (hidden, also and root order ids of one market); catalogue data, no personal data
 category_compares | anon,authenticated | class: bounded 1; cursor-s5-f: public read of the ids of the categories that offer Compare; catalogue data, no personal data
 category_examples_view | anon,authenticated | class: bounded 1; cursor-wider-market-files: public read of one market's example labels, answered from a held copy (INC-1962); catalogue data, no personal data
+admin_ai_model_prices | authenticated | cursor-judges-net: door_context(staff-reader, services:view); the AI models' prices and the models used with no price; read only
+admin_set_ai_model_price | authenticated | cursor-judges-net: door_context(staff, services:manage, row step-up, staff_config, global); writes one model's price from a date, with one audit row
+admin_set_screening_names | authenticated | cursor-judges-net: door_context(staff, screening:policy, row step-up, staff_config, global); writes one code's names for every market or one, with a reason and one audit row
