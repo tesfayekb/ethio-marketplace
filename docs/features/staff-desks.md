@@ -153,9 +153,11 @@ line break and its answer, or its answer alone. The database decides it when the
 marked by staff, 97 in 100 of them right, and none harmful, all over the reviews of the task versions
 and model now in use. No number of days is asked. Its numbers are in that one function and no dial
 moves them. A new task version or model runs `alone` as `draft` until the bar is met again; kept marks
-count. A `harmful` mark, or a share under 97 in 100 over the last 100 marks, sets every `alone` back to
-`draft` at once. Staff mark with `admin_desk_draft_mark` under `support:work`; one mark for each
-draft, by the first person, never on their own request.
+count. A `harmful` mark sets every `alone` back to `draft` at once, and so does a share under 97 in
+100 of the newest 100 marks of any stamp. That share is read only once there are as many marks as the
+bar's count (`desk_writer_slips`): after a change of the tasks or a model the first marks to return are
+few, and one wrong among them sets nothing back. Staff mark with `admin_desk_draft_mark` under
+`support:work`; one mark for each draft, by the first person, never on their own request.
 
 **To switch it on:** turn the feature `desk_assistant` on for the market; set the level to `draft`;
 add practice questions and mark drafts until `admin_desk_writer` answers `met` (100 marked, 97 in 100
