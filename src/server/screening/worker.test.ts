@@ -34,8 +34,8 @@ import { BATCH, STOP_NEW_AFTER_MS, runScreening } from "./worker";
 
 const VERSION = "c1.f1.s1.abcd1234+p1";
 const POLICY: readonly PolicyLine[] = [
-  { code: "contact_in_text", refuses: "contact details in the text", allows: "" },
-  { code: "child_safety", refuses: "unsafe for children", allows: "" },
+  { code: "contact_in_text", refuses: "contact details in the text", allows: "", names: "" },
+  { code: "child_safety", refuses: "unsafe for children", allows: "", names: "" },
 ];
 
 function judgePart(over: Partial<JudgePart> = {}): JudgePart {
@@ -105,6 +105,8 @@ type Setup = {
   /** The photos reader's answer for a job; a failed read when not given. */
   photos?: (job: ClaimedJob) => PhotosRead;
   second?: boolean;
+  /** The market's own names of what the first rule refuses; none when not given. */
+  names?: string;
   recordRefusal?: (job: string) => string | null;
   applyAnswer?: (job: string) => DoorResult<{ closed: boolean }>;
   claimRefusal?: string;
@@ -142,7 +144,12 @@ function harness(setup: Setup = {}): Harness {
         ok: true,
         value: {
           jobs: batches.shift() ?? [],
-          policies: new Map([[VERSION, POLICY]]),
+          policies: new Map([
+            [
+              VERSION,
+              POLICY.map((line, at) => (at === 0 ? { ...line, names: setup.names ?? "" } : line)),
+            ],
+          ]),
           words: setup.words ?? new Map([[VERSION, []]]),
         },
       };
@@ -267,6 +274,20 @@ describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
     ]);
     expect(h.applied).toEqual(["job-1"]);
     expect(result.clean).toBe(1);
+  });
+
+  it("SJW-14 the market's own names of what a rule refuses reach the first judge's rules and never the second's (INC-1959 c)", async () => {
+    const h = harness({ second: true, names: "scratch name, another name" });
+    await runScreening(h.deps);
+    expect(h.judged).toEqual(["first", "second"]);
+    expect(h.materials[0]?.["rules"]).toEqual([
+      "contact_in_text: contact details in the text Also called: scratch name, another name",
+      "child_safety: unsafe for children",
+    ]);
+    expect(h.materials[1]?.["rules"]).toEqual([
+      "contact_in_text: contact details in the text",
+      "child_safety: unsafe for children",
+    ]);
   });
 
   it("SJW-3 each failure reason of the gateway is recorded as itself, and the job counts as unavailable", async () => {

@@ -166,7 +166,7 @@ async function stage(
   const material =
     pass === "appeal" && job.appeal !== null
       ? appealMaterial(job.judge, policy, job.appeal, shown.labels)
-      : judgeMaterial(job.judge, policy, shown.labels);
+      : judgeMaterial(job.judge, policy, shown.labels, pass === "first");
   const outcome = await judges.call(
     pass,
     material,

@@ -13,6 +13,8 @@ const state = vi.hoisted(() => ({
   spends: [] as string[],
   // Turn 19 — the units each spend recorded, beside its feature.
   spendUnits: [] as number[],
+  spent: [] as unknown[],
+  usage: undefined as unknown,
   requests: [] as RequestInit[],
   status: 200,
   text: '{"imitates":false}',
@@ -28,9 +30,10 @@ vi.mock("./meter", async (original) => {
       if (state.gateThrows) throw new Error("gate read failed");
       return state.gate;
     },
-    recordAiSpend: async (feature: string, units: number) => {
+    recordAiSpend: async (feature: string, units: number, _log: unknown, spent: unknown) => {
       state.spends.push(feature);
       state.spendUnits.push(units);
+      state.spent.push(spent);
     },
   };
 });
@@ -68,6 +71,8 @@ beforeEach(() => {
   state.writes = [];
   state.spends = [];
   state.spendUnits = [];
+  state.spent = [];
+  state.usage = undefined;
   state.requests = [];
   state.status = 200;
   state.text = '{"imitates":false}';
@@ -91,7 +96,10 @@ beforeEach(() => {
     }
     if (state.status >= 400) return new Response(state.errorBody, { status: state.status });
     return new Response(
-      JSON.stringify({ candidates: [{ content: { parts: [{ text: state.text }] } }] }),
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: state.text }] } }],
+        ...(state.usage === undefined ? {} : { usageMetadata: state.usage }),
+      }),
       { status: state.status },
     );
   });
@@ -129,6 +137,71 @@ describe("the one AI call", () => {
     expect(reserve).not.toHaveBeenCalled();
     expect(state.requests).toEqual([]);
     expect(state.spends).toEqual([]);
+  });
+  it("AIG-67 the provider's token counts reach the meter and the audit row; a missing or broken count records none and breaks no answer (INC-1959 a)", async () => {
+    vi.stubEnv("GEMINI_API_KEY", crypto.randomUUID());
+    const model = taskStamp("name_check").model;
+    state.usage = {
+      promptTokenCount: 900,
+      cachedContentTokenCount: 100,
+      candidatesTokenCount: 40,
+      thoughtsTokenCount: 260,
+      totalTokenCount: 1200,
+    };
+    expect(await aiCall("name_check", { alias: "Shop" }, ctx)).toMatchObject({ ok: true });
+    expect(state.spent).toEqual([
+      { model, usage: { input: 900, cached: 100, output: 40, thought: 260 } },
+    ]);
+    expect(state.writes[0]).toMatchObject({
+      p_input_tokens: 900,
+      p_cached_tokens: 100,
+      p_output_tokens: 40,
+      p_thought_tokens: 260,
+    });
+    // an answer that is not usable was billed all the same: its counts are kept
+    state.text = "not json";
+    expect(await aiCall("name_check", { alias: "Shop" }, ctx)).toMatchObject({ ok: false });
+    expect(state.spent[1]).toEqual(state.spent[0]);
+    // no counts, or broken ones: the call is priced at its unit price, and the answer stands
+    state.text = '{"imitates":false}';
+    for (const usage of [undefined, { promptTokenCount: -1 }, { promptTokenCount: "many" }, 7]) {
+      state.usage = usage;
+      expect(await aiCall("name_check", { alias: "Shop" }, ctx)).toMatchObject({ ok: true });
+      expect(state.spent.at(-1)).toBeNull();
+      expect(state.writes.at(-1)).not.toHaveProperty("p_input_tokens");
+    }
+    // a stand-in asks no provider, so it has no counts
+    state.e2e = true;
+    state.fake = true;
+    await aiCall("name_check", { alias: "Shop" }, ctx);
+    expect(state.spent.at(-1)).toBeNull();
+  });
+  it("AIG-68 a task's thinking level and token cap travel to the provider; a task without them sends neither (INC-1959 b)", async () => {
+    vi.stubEnv("GEMINI_API_KEY", crypto.randomUUID());
+    const config = async (id: TaskId) => {
+      await aiCall(id, {}, ctx);
+      const body = JSON.parse(String(state.requests.at(-1)?.body)) as {
+        generationConfig: Record<string, unknown>;
+      };
+      return body.generationConfig;
+    };
+    for (const id of [
+      "screening_first",
+      "screening_test_first",
+      "screening_message_first",
+    ] as const) {
+      const task = AI_TASKS.find((entry) => entry.id === id);
+      expect(task?.thinking, id).toBe("low");
+      expect(await config(id), id).toMatchObject({
+        thinkingConfig: { thinkingLevel: "low" },
+        maxOutputTokens: task?.maxOutputTokens,
+      });
+    }
+    for (const id of ["name_check", "screening_second"] as const) {
+      const sent = await config(id);
+      expect(sent, id).not.toHaveProperty("thinkingConfig");
+      expect(sent, id).not.toHaveProperty("maxOutputTokens");
+    }
   });
   it("AIG-66 a call's own deadline shortens the provider request's and never lengthens it (cursor-stage3-b2, contract 3)", async () => {
     vi.stubEnv("GEMINI_API_KEY", crypto.randomUUID());

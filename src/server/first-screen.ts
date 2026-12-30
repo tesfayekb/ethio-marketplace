@@ -10,6 +10,7 @@ import {
 } from "@/components/shell/location-data";
 import {
   CATEGORY_TREE_PATH,
+  categoryTreePath,
   feedRouteOf,
   isTreePayload,
   parseCategoryTree,
@@ -81,26 +82,67 @@ async function answerOf(
     : null;
 }
 
-/**
- * INC-974 — ONE TREE READ PER REQUEST. The rail's first-paint seed and the feed's
- * /c/<slug> lookup ask the tree route once: the answer is held per Request object
- * (a WeakMap — per-request, never state shared between two visitors) and dropped
- * with the request.
- */
-const treeAnswers = new WeakMap<Request, Promise<Record<string, unknown> | null>>();
+type Answer = Promise<Record<string, unknown> | null>;
 
-function treeAnswerOf(request: Request): Promise<Record<string, unknown> | null> {
-  let held = treeAnswers.get(request);
+/**
+ * INC-974 — ONE READ OF EACH KIND PER REQUEST. The rail's first-paint seed and the feed's
+ * /c/<slug> lookup ask the tree route once, and both ask the open markets once: each answer is
+ * held per Request object (a WeakMap — per-request, never state shared between two visitors) and
+ * dropped with the request.
+ */
+const marketAnswers = new WeakMap<Request, Answer>();
+const treeAnswers = new WeakMap<Request, Map<string, Answer>>();
+
+function marketsAnswerOf(request: Request): Answer {
+  let held = marketAnswers.get(request);
   if (held === undefined) {
-    held = answerOf(categoryTreeGet, new URL(request.url).origin, CATEGORY_TREE_PATH).catch(
-      (error: unknown) => {
-        log.warn("[first-screen]", CATEGORY_TREE_PATH, "was not read:", errorText(error));
-        return null;
-      },
-    );
-    treeAnswers.set(request, held);
+    held = answerOf(openMarketsGet, new URL(request.url).origin, MARKETS_PATH);
+    marketAnswers.set(request, held);
   }
   return held;
+}
+
+/** One market's tree, or every market's (null). */
+function treeAnswerOf(request: Request, market: string | null): Answer {
+  let answers = treeAnswers.get(request);
+  if (answers === undefined) {
+    answers = new Map();
+    treeAnswers.set(request, answers);
+  }
+  const path = categoryTreePath(market);
+  let held = answers.get(path);
+  if (held === undefined) {
+    held = answerOf(categoryTreeGet, new URL(request.url).origin, path).catch((error: unknown) => {
+      log.warn("[first-screen]", path, "was not read:", errorText(error));
+      return null;
+    });
+    answers.set(path, held);
+  }
+  return held;
+}
+
+/**
+ * THE MARKET WHOSE LISTS THIS PAGE OFFERS, as the shell decides it (`marketOfLists`,
+ * location-data.ts): the saved area's country, else the edge's guess when it is an open market,
+ * else none — every market's lists. The markets are asked only when a guess must be judged.
+ */
+async function requestMarket(request: Request, areaCookie: string | null): Promise<string | null> {
+  const savedArea = parseAreaCookie(areaCookie);
+  const everywhere = parseEverywhere(areaCookie);
+  const geoCountry = geoGuess(request).country;
+  const judged = savedArea === null && everywhere === null && geoCountry !== null;
+  const markets = judged
+    ? await marketsAnswerOf(request).catch((error: unknown) => {
+        log.warn("[first-screen]", MARKETS_PATH, "was not read:", errorText(error));
+        return null;
+      })
+    : null;
+  return initialCountries({
+    savedArea,
+    everywhere,
+    geoCountry,
+    markets: markets === null ? [] : parseMarkets(markets),
+  }).initialCountry;
 }
 
 /**
@@ -158,7 +200,10 @@ export function firstRailPayload(payload: unknown, slug: string | null): TreePay
  * E2E switch — with one line. Never throws. The browser's own read fills in the
  * rest; a first-rail seed is never taken for the full tree (category-tree.ts).
  */
-export async function readFirstCategoryTree(request: Request): Promise<CategoryTreeSeed | null> {
+export async function readFirstCategoryTree(
+  request: Request,
+  areaCookie: string | null = null,
+): Promise<CategoryTreeSeed | null> {
   if (isE2E && /(?:^|;\s*)e2e_first_screen=off(?:;|$)/.test(request.headers.get("cookie") ?? "")) {
     return null;
   }
@@ -168,7 +213,8 @@ export async function readFirstCategoryTree(request: Request): Promise<CategoryT
     timer = setTimeout(() => resolve("deadline"), FIRST_TREE_DEADLINE_MS);
   });
   try {
-    const answer = await Promise.race([treeAnswerOf(request), deadline]);
+    const read = requestMarket(request, areaCookie).then((market) => treeAnswerOf(request, market));
+    const answer = await Promise.race([read, deadline]);
     if (answer === "deadline") {
       log.warn("[first-screen] tree deadline passed; the browser reads the tree");
       return null;
@@ -185,6 +231,30 @@ export async function readFirstCategoryTree(request: Request): Promise<CategoryT
   }
 }
 
+/**
+ * The id of the category a /c/<slug> page names, or null: read from the page's own market's tree,
+ * and from every market's when that market does not offer it (the page and its ads stand anyway).
+ */
+async function categoryAt(
+  request: Request,
+  areaCookie: string | null,
+  slug: string,
+): Promise<string | null> {
+  const market = await requestMarket(request, areaCookie);
+  for (const asked of market === null ? [null] : [market, null]) {
+    const answer = await treeAnswerOf(request, asked);
+    if (answer === null) return null;
+    const parsed = parseCategoryTree(answer);
+    if (parsed === null) {
+      log.warn("[first-screen]", CATEGORY_TREE_PATH, "answered a tree that does not parse");
+      return null;
+    }
+    const found = parsed.tree.nodes.find((node) => node.slug === slug);
+    if (found !== undefined) return found.id;
+  }
+  return null;
+}
+
 async function read(request: Request, areaCookie: string | null): Promise<FirstFeedPage | null> {
   const url = new URL(request.url);
   const route = feedRouteOf(url.pathname);
@@ -195,24 +265,13 @@ async function read(request: Request, areaCookie: string | null): Promise<FirstF
   const savedArea = parseAreaCookie(areaCookie);
   const everywhere = parseEverywhere(areaCookie);
   const geo = geoGuess(request);
-  const [markets, categories] = await Promise.all([
-    answerOf(openMarketsGet, url.origin, MARKETS_PATH),
-    route.slug === null ? null : treeAnswerOf(request),
+  const [markets, categoryId] = await Promise.all([
+    marketsAnswerOf(request),
+    route.slug === null ? null : categoryAt(request, areaCookie, route.slug),
   ]);
   if (markets === null) return null;
-  let categoryId: string | null = null;
-  if (route.slug !== null) {
-    if (categories === null) return null;
-    const parsed = parseCategoryTree(categories);
-    if (parsed === null) {
-      log.warn("[first-screen]", CATEGORY_TREE_PATH, "answered a tree that does not parse");
-      return null;
-    }
-    // An unknown slug reads no feed: the page says the category is missing.
-    const found = parsed.tree.nodes.find((node) => node.slug === route.slug);
-    if (found === undefined) return null;
-    categoryId = found.id;
-  }
+  // An unknown slug reads no feed: the page says the category is missing.
+  if (route.slug !== null && categoryId === null) return null;
   const { initialCountry, guessCountry } = initialCountries({
     savedArea,
     everywhere,

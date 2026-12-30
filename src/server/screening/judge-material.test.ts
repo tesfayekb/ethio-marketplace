@@ -2,8 +2,15 @@ import { describe, expect, it } from "vitest";
 import { render } from "@/server/ai/template";
 import { AI_TASKS, taskOf } from "@/server/ai/tasks";
 import { parseClaim, parseJudge, type JudgePart, type PolicyLine } from "./claim-shape";
-import { appealMaterial, doubtedLabels, judgeMaterial } from "./judge-material";
-import { APPEAL_MAX, PHOTOS_MAX, RULES_MAX_ITEMS, photoLabel } from "./judge-fields";
+import { appealMaterial, doubtedLabels, judgeMaterial, ruleLine } from "./judge-material";
+import {
+  APPEAL_MAX,
+  NAMES_MAX,
+  PHOTOS_MAX,
+  RULES_MAX_ITEMS,
+  RULE_MAX,
+  photoLabel,
+} from "./judge-fields";
 
 /**
  * Cursor stage 2, pull request B, part 2 — what a judge is given: the never-given test (SJC-8) and the
@@ -25,11 +32,17 @@ const PLANTED_ETHIOPIC = String.fromCodePoint(0x1228, 0x1230, 0x1238, 0x1240);
 const APPEAL_SENTENCE = "Please read the ad again, it is fine.";
 
 const POLICY: PolicyLine[] = [
-  { code: "contact_in_text", refuses: "A way to reach the seller outside the site.", allows: "" },
+  {
+    code: "contact_in_text",
+    refuses: "A way to reach the seller outside the site.",
+    allows: "",
+    names: "",
+  },
   {
     code: "land_planted",
     refuses: "A sale of land without a title.",
     allows: "A sale of land with a title.",
+    names: "",
   },
 ];
 
@@ -153,6 +166,7 @@ describe("what a judge is given", () => {
       code: `planted_code_${String(index).padStart(2, "0")}`,
       refuses: `Refuses thing number ${index}.`,
       allows: index % 2 === 0 ? `Allows thing number ${index}.` : "",
+      names: "",
     }));
     const drawn = render(taskOf("screening_second"), materialOf(long)).user;
     for (const line of long) expect(drawn, line.code).toContain(`${line.code}: `);
@@ -221,6 +235,32 @@ function judgeOrThrow(photos: unknown): JudgePart {
 }
 
 describe("a doubted photo in the claim (DEC-611)", () => {
+  it("SDM-6 a rule's line carries its market's names only where they are asked for, whole at their limits; a claim without the key reads as none (INC-1959 c)", () => {
+    const line: PolicyLine = { code: "scratch", refuses: "R.", allows: "A.", names: "n1, n2" };
+    expect(ruleLine(line)).toBe("scratch: R. Allowed: A.");
+    expect(ruleLine(line, true)).toBe("scratch: R. Allowed: A. Also called: n1, n2");
+    expect(ruleLine({ ...line, allows: "", names: "" }, true)).toBe("scratch: R.");
+    // the longest line the doors accept is never cut
+    const longest = ruleLine(
+      {
+        code: "c".repeat(41),
+        refuses: "r".repeat(600),
+        allows: "a".repeat(600),
+        names: ["n", "m"].map((letter) => letter.repeat(NAMES_MAX)).join(", "),
+      },
+      true,
+    );
+    expect(longest.length).toBeLessThanOrEqual(RULE_MAX);
+    const claim = (entry: Record<string, unknown>) =>
+      parseClaim({ ok: true, jobs: [], policies: { v: [entry] }, words: { v: [] } })?.policies.get(
+        "v",
+      );
+    expect(claim({ code: "scratch", refuses: "R.", allows: "" })?.[0]?.names).toBe("");
+    expect(claim({ code: "scratch", refuses: "R.", allows: "", names: "n1" })?.[0]?.names).toBe(
+      "n1",
+    );
+  });
+
   it("SDM-1 the claim's photos keep each photo's order, its doubted word and its card; a photo that is not doubted has none", () => {
     const judge = judgeOrThrow([
       photoOf(1),

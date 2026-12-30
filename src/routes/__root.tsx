@@ -151,7 +151,11 @@ const getFirstCategoryTree = createServerFn({ method: "GET" })
     const { log } = await import("../server/log");
     try {
       const { readFirstCategoryTree } = await import("../server/first-screen");
-      return await readFirstCategoryTree(getRequest());
+      const area = getCookie(AREA_COOKIE) ?? null;
+      return await readFirstCategoryTree(
+        getRequest(),
+        area !== null && AREA_SHAPE.test(area) ? area : null,
+      );
     } catch (error: unknown) {
       log.warn("[first-screen] the rail's categories were not handed over:", errorText(error));
       return null;

@@ -1,3 +1,5 @@
+import { tokenArgs, type AiUsage } from "./usage";
+
 /**
  * INC-1618 — what made an answer unusable, one word (the column `ai_calls.unusable_cause`, its CHECK on
  * these four words): `parse` (the text was not JSON), `validate` (the task's own check refused the
@@ -19,6 +21,8 @@ export type AiAuditRow = {
   /** The cause of an `unusableAnswer` outcome; null for every other outcome. */
   unusableCause: UnusableCause | null;
   latencyMs: number;
+  /** What the provider says the call used (INC-1959 (a)); null when it does not say, or was not asked. */
+  usage: AiUsage | null;
   fake: boolean;
 };
 
@@ -45,6 +49,7 @@ export async function recordAiCall(
       ...(row.actorId === null ? {} : { p_actor: row.actorId }),
       ...(row.providerStatus === null ? {} : { p_provider_status: row.providerStatus }),
       ...(row.unusableCause === null ? {} : { p_unusable_cause: row.unusableCause }),
+      ...(row.usage === null ? {} : tokenArgs({ model: row.model, usage: row.usage })),
     });
     if (error) {
       log(`ai audit ${row.task} ${row.outcome}: write failed`);

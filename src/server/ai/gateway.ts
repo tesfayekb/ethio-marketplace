@@ -7,6 +7,7 @@ import { aiGate, recordAiSpend, type AiGate } from "./meter";
 import { geminiImage, geminiText } from "./providers/gemini";
 import { providerSchemaOf } from "./response-schema";
 import { photoroomSegment } from "./providers/photoroom";
+import type { AiUsage } from "./usage";
 import { taskOf, type AiImage, type AiMaterial, type OutputOf, type TaskId } from "./tasks";
 import { render } from "./template";
 
@@ -200,6 +201,8 @@ export async function aiCall<T extends TaskId>(
   let unusableCause: UnusableCause | null = null;
   let fake = false;
   let billed = false;
+  // INC-1959 (a) — what the provider says the answered call used; null when it does not say.
+  let usage: AiUsage | null = null;
   let model = task.model.fallback;
   let rendered: { system: string; user: string } | null = null;
   let sent: readonly AiImage[] = [];
@@ -304,6 +307,7 @@ export async function aiCall<T extends TaskId>(
               timeoutMs: deadlineMs,
               label: `gemini ${task.id}`,
             });
+            if ("usage" in provider) usage = provider.usage;
             if (provider.kind === "image") {
               status = provider.status;
               billed = true;
@@ -335,11 +339,14 @@ export async function aiCall<T extends TaskId>(
               // INC-1002: the provider is asked for exactly the shape the parse reads.
               responseSchema: providerSchemaOf(task.output),
               temperature: task.temperature,
+              thinking: task.thinking,
+              maxOutputTokens: task.maxOutputTokens,
               timeoutMs: deadlineMs,
               label: `gemini ${task.id}`,
               lowDetailAfterFirst: task.images?.lowDetailAfterFirst === true,
               log,
             });
+            if ("usage" in provider) usage = provider.usage;
             if (provider.kind === "text") {
               status = provider.status;
               billed = true;
@@ -399,7 +406,8 @@ export async function aiCall<T extends TaskId>(
   } catch {
     answer = { ok: false, reason: "unavailable" };
   }
-  if (billed) await recordAiSpend(task.feature, units, log);
+  if (billed)
+    await recordAiSpend(task.feature, units, log, usage === null ? null : { model, usage });
   if (inputHash === null) {
     // A gate-off or keyless answer or a throw before the hash still writes its
     // row (the door wants 64 hex); the hash then covers the rendered text alone.
@@ -428,6 +436,7 @@ export async function aiCall<T extends TaskId>(
       // INC-1618: a cause rides only on the outcome it explains, whatever a path set on the way.
       unusableCause: !answer.ok && answer.reason === "unusableAnswer" ? unusableCause : null,
       latencyMs: Math.max(0, Date.now() - started),
+      usage,
       fake,
     },
     log,

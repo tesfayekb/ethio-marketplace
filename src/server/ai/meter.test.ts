@@ -84,10 +84,27 @@ describe("the AI meter (D158)", () => {
     await recordAiSpend("translations", 1234.9, log);
     await recordAiSpend("photo_screen", -3, log);
     await recordAiSpend("writing_helper", Number.NaN, log);
+    await recordAiSpend("screening_first", 1, log, {
+      model: "scratch-model",
+      usage: { input: 3000, cached: 0, output: 60, thought: 240 },
+    });
     expect(calls).toEqual([
       { fn: "ai_record_spend", args: { p_feature: "translations", p_units: 1234 } },
       { fn: "ai_record_spend", args: { p_feature: "photo_screen", p_units: 0 } },
       { fn: "ai_record_spend", args: { p_feature: "writing_helper", p_units: 0 } },
+      // INC-1959 (a): the model and the provider's counts, when it gave them
+      {
+        fn: "ai_record_spend",
+        args: {
+          p_feature: "screening_first",
+          p_units: 1,
+          p_model: "scratch-model",
+          p_input_tokens: 3000,
+          p_cached_tokens: 0,
+          p_output_tokens: 60,
+          p_thought_tokens: 240,
+        },
+      },
     ]);
     expect(log).not.toHaveBeenCalled();
 

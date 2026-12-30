@@ -34,6 +34,12 @@ Photo screening (turn 17, CHANGE 5): `photo_screen` carries today's instruction,
 
 Background removal (turn 17, CHANGE 6): `background_removal` is a `photoroom-segment` task with `noKey: "featureOff"`, empty instruction and fields (no words leave the server), one image (`max 1, maxBytes 4 MB, min 1, all`) and the image output schema; its stand-in is today's fixed 400 × 300 cut-out, moved beside the task. The route keeps its order as the call's reservation — the daily dial, the ids, ownership as the caller, the cover, the ad's two tries — each refusal held in the route's closure and answered as today's Response; the image supplier signs the cover's link and reads it through `readSource` only for a real call.
 
+**What a call used** (INC-1959): both Gemini adapters read the provider's own token counts
+(`usageMetadata`: the prompt's, of which cached, the answer's, the thinking's) through
+`src/server/ai/usage.ts`; the gateway hands them with the model to the meter and to the audit row, and
+the database prices the call from the model's own row (`ai_model_prices`). An answer without counts, a
+broken count and a stand-in have none: the call then costs its feature's unit price. AIG-67, AIM-3.
+
 The existing own-key Gemini text adapter lives in `providers/gemini.ts`, calls `upstream` and sends the secret only in `x-goog-api-key`. One deadline spans the headers and the body read: a deadline passed during the body read is `timeout`; any other thrown read is an answered-but-unusable provider (billed).
 
 ## Audit and retention

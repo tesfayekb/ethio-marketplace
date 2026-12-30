@@ -10,7 +10,10 @@
  *                                      its market (age_check); a feature switched off by
  *                                      last month's budget reads as on again
  *   ai_record_spend(feature, units) — adds one call and its units to today's
- *                                      row, at the feature's unit price; at 80 %
+ *                                      row, at the model's own token prices when
+ *                                      the provider gave its counts and the model
+ *                                      has a price (INC-1959), else at the
+ *                                      feature's unit price; at 80 %
  *                                      and 100 % of a monthly budget it writes an
  *                                      audit row, and at 100 % it switches the
  *                                      feature off — photo screening included
@@ -32,6 +35,7 @@
  */
 
 import { errorText } from "@/lib/error-text";
+import { tokenArgs, type AiSpent } from "./usage";
 
 export const AI_FEATURES = [
   "photo_screen",
@@ -103,14 +107,20 @@ export async function aiGate(
   }
 }
 
-/** Records one call of a feature and its units (characters for translations, else 1). */
-export async function recordAiSpend(feature: AiFeature, units: number, log: Log): Promise<void> {
+/** Records one call of a feature, its units (characters for translations, else 1) and, when known, its tokens. */
+export async function recordAiSpend(
+  feature: AiFeature,
+  units: number,
+  log: Log,
+  spent: AiSpent | null = null,
+): Promise<void> {
   const whole = Number.isFinite(units) && units > 0 ? Math.floor(units) : 0;
   try {
     const client = await admin();
     const { error } = await client.rpc("ai_record_spend", {
       p_feature: feature,
       p_units: whole,
+      ...(spent === null ? {} : { p_model: spent.model, ...tokenArgs(spent) }),
     });
     if (error) log(`ai meter ${feature}: ${error.message}`);
   } catch (error) {

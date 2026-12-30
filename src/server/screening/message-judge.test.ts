@@ -23,8 +23,8 @@ import {
  */
 
 const POLICY: PolicyLine[] = [
-  { code: "scam_planted", refuses: "A message that asks for money first.", allows: "" },
-  { code: "price_missing", refuses: "An ad with no price.", allows: "" },
+  { code: "scam_planted", refuses: "A message that asks for money first.", allows: "", names: "" },
+  { code: "price_missing", refuses: "An ad with no price.", allows: "", names: "" },
 ];
 
 function material(description: string, title = "A red sofa") {
@@ -65,7 +65,9 @@ describe("the judges of a message (MJT-1 to MJT-5)", () => {
       expect(task.temperature).toBe(base.temperature);
       expect(task.fakeFlag).toBe(base.fakeFlag);
       expect(task.judgesPerson).toBe(true);
-      expect(task.version).toBe(2);
+      expect(task.thinking).toBe(base.thinking);
+      expect(task.maxOutputTokens).toBe(base.maxOutputTokens);
+      expect(task.version).toBe(3);
       expect(task.images).toBeUndefined();
       expect(task.instruction).not.toBe(base.instruction);
       expect(task.fake).toBe(messageStandIn);

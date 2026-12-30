@@ -38,10 +38,14 @@ import {
 
 export type JudgeMaterial = Record<string, string | readonly string[]>;
 
-/** One line of the rulebook: the code, a colon, what it refuses and, when it has one, Allowed and what it allows. */
-export function ruleLine(line: PolicyLine): string {
+/**
+ * One line of the rulebook: the code, a colon, what it refuses and, when it has one, Allowed and what it
+ * allows. With `named`, and when the market has some, Also called and the names its people use.
+ */
+export function ruleLine(line: PolicyLine, named = false): string {
   const allowed = line.allows === "" ? "" : ` Allowed: ${line.allows}`;
-  return `${line.code}: ${line.refuses}${allowed}`;
+  const names = named && line.names !== "" ? ` Also called: ${line.names}` : "";
+  return `${line.code}: ${line.refuses}${allowed}${names}`;
 }
 
 /** The price, built by code from the price's own values; its unit text is masked like any person's words. */
@@ -83,15 +87,20 @@ export function doubtedLabels(judge: JudgePart): readonly string[] | null {
 /**
  * The fields of a judge's call. Only the lines of the rulebook that carry a meaning are given (the claim
  * already sends no other), each capped at the field's limit. `photos` are the labels of the images the
- * call carries (`doubtedLabels`); none for the first judge, so its material is what it was.
+ * call carries (`doubtedLabels`); none for the first judge.
+ *
+ * `named` is the first judge's call alone (INC-1959 (c)): it is the cheap reader that missed what it did not
+ * know by its local name, so its rules carry the market's own names. The second judge and the appeal missed
+ * none, and are given the rules without them, so they cost what they did.
  */
 export function judgeMaterial(
   judge: JudgePart,
   policy: readonly PolicyLine[],
   photos: readonly string[] = [],
+  named = false,
 ): JudgeMaterial {
   const fields: JudgeMaterial = {
-    rules: policy.slice(0, RULES_MAX_ITEMS).map((line) => ruleLine(line).slice(0, RULE_MAX)),
+    rules: policy.slice(0, RULES_MAX_ITEMS).map((line) => ruleLine(line, named).slice(0, RULE_MAX)),
     category: forJudge(judge.category.join(" > "), CATEGORY_MAX),
     title: forJudge(judge.title, TITLE_MAX),
     description: forJudge(judge.description, DESCRIPTION_MAX, { lines: true }),
