@@ -12,6 +12,8 @@ const db = vi.hoisted(() => ({
   /** A door's answer, by function name. */
   doors: {} as Record<string, { data?: unknown; error?: Failure | null }>,
   selects: [] as string[],
+  /** Every door asked, with its market. */
+  asked: [] as string[],
 }));
 
 vi.mock("@/integrations/supabase/client", () => {
@@ -38,8 +40,9 @@ vi.mock("@/integrations/supabase/client", () => {
   return {
     supabase: {
       from: builderFor,
-      rpc: (name: string) => {
-        const held = db.doors[name] ?? {};
+      rpc: (name: string, args?: { p_market?: string }) => {
+        db.asked.push(`${name}:${args?.p_market ?? ""}`);
+        const held = db.doors[`${name}:${args?.p_market ?? ""}`] ?? db.doors[name] ?? {};
         return Promise.resolve({ data: held.data ?? null, error: held.error ?? null });
       },
     },
@@ -64,6 +67,8 @@ import {
   readLastListingContact,
   readLastListingPlaces,
   readPlaceText,
+  readPostingSchemaAnswer,
+  readRecentCategories,
   readSellerLine,
   readSellerPlace,
 } from "./posting-service";
@@ -83,6 +88,7 @@ beforeEach(() => {
   db.tables = {};
   db.doors = {};
   db.selects = [];
+  db.asked = [];
   vi.spyOn(console, "error").mockImplementation(() => undefined);
 });
 
@@ -234,5 +240,55 @@ describe("the posting reads throw the typed failure (DEC-429)", () => {
       answered(200, { ok: false, refusals: [{ field: "alias", reason: "rateLimited" }] }),
     );
     expect(await failureOf(() => suggestAliases({}))).toMatchObject({ message: "rateLimited" });
+  });
+});
+
+/** LWM — the form's questions are its market's, and nothing the ad answers is put out of sight. */
+describe("the posting schema by market", () => {
+  const question = (key: string) => ({ attribute_id: `id-${key}`, attr_key: key, name_en: key });
+  const schema = (...keys: string[]) => ({
+    data: { category: null, attributes: keys.map(question), plan: null },
+  });
+  const keysOf = (answer: Awaited<ReturnType<typeof readPostingSchemaAnswer>>) =>
+    answer.schema?.attributes.map((def) => def.attrKey) ?? null;
+
+  it("PSR-6 the market's own questions, one read; an answer to one it does not ask keeps that question", async () => {
+    db.doors = {
+      "get_posting_schema:KE": schema("size", "colour"),
+      "get_posting_schema:": schema("size", "plate", "gone", "colour"),
+    };
+    expect(keysOf(await readPostingSchemaAnswer("c", { market: "KE", held: ["size"] }))).toEqual([
+      "size",
+      "colour",
+    ]);
+    expect(db.asked).toEqual(["get_posting_schema:KE"]);
+    expect(keysOf(await readPostingSchemaAnswer("c", { market: "KE", held: ["plate"] }))).toEqual([
+      "size",
+      "colour",
+      "plate",
+    ]);
+    // Without the whole list an unasked question cannot be told from a removed one: a failed read.
+    db.doors["get_posting_schema:"] = { error: DOWN };
+    const failed = await readPostingSchemaAnswer("c", { market: "KE", held: ["plate"] });
+    expect(failed.schema).toBeNull();
+    expect(failed.failure).toBeInstanceOf(ReaderError);
+  });
+
+  it("PSR-7 a category the market does not offer keeps its whole form; no market asks as before", async () => {
+    db.doors = {
+      "get_posting_schema:KE": { error: { message: "categoryNotInMarket", code: "P0D01" } },
+      "get_posting_schema:": schema("size"),
+      my_recent_categories: { data: { categories: [{ id: "a" }] } },
+    };
+    expect(keysOf(await readPostingSchemaAnswer("c", { market: "KE" }))).toEqual(["size"]);
+    db.asked = [];
+    expect(keysOf(await readPostingSchemaAnswer("c"))).toEqual(["size"]);
+    expect(await readRecentCategories("KE")).toEqual(["a"]);
+    expect(await readRecentCategories(null)).toEqual(["a"]);
+    expect(db.asked).toEqual([
+      "get_posting_schema:",
+      "my_recent_categories:KE",
+      "my_recent_categories:",
+    ]);
   });
 });

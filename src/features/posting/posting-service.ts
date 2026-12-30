@@ -692,9 +692,12 @@ export interface SellerPlace {
  * Bundle 7 D2 — THE CALLER'S RECENT CATEGORIES (my_recent_categories, M10): the
  * ordered ids of the leaves the seller published in, or null on any failure.
  */
-export async function readRecentCategories(): Promise<string[] | null> {
+export async function readRecentCategories(market: string | null): Promise<string[] | null> {
   try {
-    const { data, error } = await supabase.rpc("my_recent_categories");
+    const { data, error } = await supabase.rpc(
+      "my_recent_categories",
+      market === null ? undefined : { p_market: market },
+    );
     if (error) {
       console.error("[recent-categories] read refused", error.message);
       return null;
@@ -932,13 +935,36 @@ export interface PostingSchema {
 }
 
 /**
+ * THE MARKET OF A FORM'S QUESTIONS (lane LWM), and what the ad already answers. A market's list
+ * leaves out the questions it does not ask; an answer the ad holds to one of them keeps its question
+ * on the form, because nothing the seller wrote is ever put out of sight: the door names it, and the
+ * seller clears it.
+ */
+export interface FormLists {
+  market: string | null;
+  /** The keys the ad holds an answer to. */
+  held?: readonly string[];
+}
+const EVERY_MARKET: FormLists = { market: null };
+
+/**
  * D11 — the posting schema for a leaf: the anon-callable public read. Step 1 uses
  * the counts to say what the form will ask for before the seller commits to the
  * category; step 3 builds every control from the definitions.
  * A failure is `null`; the caller shows its own caption rather than a stack.
  */
-export async function readPostingSchema(categoryId: string): Promise<PostingSchema | null> {
-  return (await readPostingSchemaAnswer(categoryId)).schema;
+export async function readPostingSchema(
+  categoryId: string,
+  lists: FormLists = EVERY_MARKET,
+): Promise<PostingSchema | null> {
+  return (await readPostingSchemaAnswer(categoryId, lists)).schema;
+}
+
+interface PostingSchemaAnswer {
+  schema: PostingSchema | null;
+  rateLimited: boolean;
+  until?: string;
+  failure?: ReaderError;
 }
 
 /**
@@ -947,15 +973,52 @@ export async function readPostingSchema(categoryId: string): Promise<PostingSche
  * instead of "could not be loaded", the refusal read by the one reader (`isRateRefusal`).
  * `schema` is null on any failure.
  */
-export async function readPostingSchemaAnswer(categoryId: string): Promise<{
-  schema: PostingSchema | null;
-  rateLimited: boolean;
-  until?: string;
-  failure?: ReaderError;
-}> {
+export async function readPostingSchemaAnswer(
+  categoryId: string,
+  lists: FormLists = EVERY_MARKET,
+): Promise<PostingSchemaAnswer> {
+  const { market, held = [] } = lists;
+  if (market === null) return (await askPostingSchema(categoryId, null)).answer;
+  const own = await askPostingSchema(categoryId, market);
+  // The ad's category is not in this market's list: its form stays whole, and the door says so.
+  if (own.elsewhere) return (await askPostingSchema(categoryId, null)).answer;
+  const schema = own.answer.schema;
+  if (schema === null) return own.answer;
+  const asked = new Set(schema.attributes.map((def) => def.attrKey));
+  if (held.every((key) => asked.has(key))) return own.answer;
+  const whole = (await askPostingSchema(categoryId, null)).answer;
+  // Without the whole list an answer could not be told from a removed one: the read has failed.
+  if (whole.schema === null) return whole;
+  return {
+    schema: {
+      ...schema,
+      attributes: [
+        ...schema.attributes,
+        ...whole.schema.attributes.filter(
+          (def) => !asked.has(def.attrKey) && held.includes(def.attrKey),
+        ),
+      ],
+    },
+    rateLimited: false,
+  };
+}
+
+/** One ask of the door; `elsewhere` when it says the market does not offer the category. */
+async function askPostingSchema(
+  categoryId: string,
+  market: string | null,
+): Promise<{ answer: PostingSchemaAnswer; elsewhere: boolean }> {
   const { data, error } = await supabase.rpc("get_posting_schema", {
     p_category_id: categoryId,
+    ...(market === null ? {} : { p_market: market }),
   });
+  if (error && refusalCode(error) === "categoryNotInMarket") {
+    return { answer: { schema: null, rateLimited: false }, elsewhere: true };
+  }
+  return { answer: schemaAnswerOf(data, error), elsewhere: false };
+}
+
+function schemaAnswerOf(data: unknown, error: { message: string } | null): PostingSchemaAnswer {
   if (error) {
     const rateLimited = isRateRefusal(error);
     if (!rateLimited) {

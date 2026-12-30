@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Sparkles } from "lucide-react";
-import { useEffect, useLayoutEffect, useMemo, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useState, useRef } from "react";
 
 import { useI18n } from "@/i18n";
 
 import { loadAttributeOptions, type AttrOption } from "./attribute-options";
+import { heldChoices } from "./catalog-held-answers";
 import { buildTitle } from "./build-title";
 import { useCatalogScope } from "./catalog-scope";
 import { Field } from "./field";
@@ -154,6 +155,9 @@ export function StepDetails({
   }, [listingId]);
 
   /** Step 12 — option labels for the ranked choice rows the title is built from. */
+  const market = scope.market;
+  const attributesRef = useRef(attributes);
+  attributesRef.current = attributes;
   const [titleOptions, setTitleOptions] = useState<Record<string, AttrOption[]>>({});
   const rankedChoices = useMemo(
     () =>
@@ -168,7 +172,14 @@ export function StepDetails({
     let cancelled = false;
     void Promise.all(
       rankedChoices.map(
-        async (def) => [def.attrKey, await loadAttributeOptions(def.attributeId)] as const,
+        async (def) =>
+          [
+            def.attrKey,
+            await loadAttributeOptions(def.attributeId, {
+              market,
+              held: heldChoices(attributesRef.current[def.attrKey]),
+            }),
+          ] as const,
       ),
     ).then((entries) => {
       if (cancelled) return;
@@ -184,7 +195,7 @@ export function StepDetails({
     return () => {
       cancelled = true;
     };
-  }, [rankedChoices]);
+  }, [rankedChoices, market]);
   const dealSet = useMemo(() => new Set(dealKeys ?? []), [dealKeys]);
   const built = useMemo(
     () =>

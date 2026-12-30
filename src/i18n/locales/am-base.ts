@@ -761,6 +761,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "post.refusal.listingNotFound": "ይህ ማስታወቂያ ከአሁን በኋላ የለም።",
   "post.refusal.photosSoonNotEditable": "ለዚህ ማስታወቂያ ይህ ምርጫ ከአሁን በኋላ ሊቀየር አይችልም።",
   "post.refusal.categoryClosed": "ይህ ምድብ ከአሁን በኋላ ለአዲስ ማስታወቂያዎች ክፍት አይደለም።",
+  "post.refusal.notHere": "በማስታወቂያዎ አገር ውስጥ አይቀርብም። ሌላ ይምረጡ፣ ወይም ያጥፉት።",
   "myListings.refusal.notCopied": "ከዚህ ማስታወቂያ ተመሳሳይ ማስታወቂያ መለጠፍ አይቻልም።",
   "myListings.refusal.notCopiedDraft": "ረቂቅን ተጠቅመው ተመሳሳይ ማስታወቂያ መለጠፍ አይቻልም። መጀመሪያ ይጨርሱት ወይም ይሰርዙት።",
   "myListings.refusal.notEditable": "ይህ ማስታወቂያ ከአሁን በኋላ ሊስተካከል አይችልም።",

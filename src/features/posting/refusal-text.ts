@@ -131,6 +131,10 @@ const DRAFT_REASONS = {
   photosSoonNotEditable: "post.refusal.photosSoonNotEditable",
   categoryNotFound: "post.refusal.categoryClosed",
   categoryInactive: "post.refusal.categoryClosed",
+  // LWM — the draft check judges an ad by the countries of its own places.
+  categoryNotInMarket: "post.refusal.notHere",
+  questionNotInMarket: "post.refusal.notHere",
+  optionNotInMarket: "post.refusal.notHere",
 } as const satisfies Record<string, MessageKey>;
 
 const PHOTO_REASONS = {
@@ -200,7 +204,6 @@ export const DRAFT_REFUSALS = {
     | "get_posting_schema"
     | "my_listing_private";
   generic: {
-    categoryNotInMarket: "met only when a form names a market whose list leaves the category out; its words come with lane LWM's screens (cursor wider-market core)";
     tooManyTries: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
     unknownDial: "met only in a market whose automatic switch is on; its words come with the Stage 2 screens (cursor stage 2 A4)";
   };
@@ -265,6 +268,8 @@ export const DRAFT_REFUSALS = {
     belowModelYear: "formGate";
     aboveModelYear: "formGate";
     optionNotAllowed: "returned";
+    questionNotInMarket: "returned";
+    optionNotInMarket: "returned";
   };
 }>;
 

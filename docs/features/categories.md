@@ -629,7 +629,19 @@ The tree route (`/api/categories/tree?market=`) asks `category_market_view` (hid
 
 **The line of examples** under a category's name: `GET /api/categories/examples?market=` answers `{version, lines}`: for each category that has a line, two to four shown answers of its leading question; a category without one is absent from `lines`. The question is the one `category_example_question` names (steered by `category_attribute_links.example_use`: `lead`, `never` or empty); a catch-all has no line. The examples builder resolves the whole catalogue in one pass and was proven equal to the walk of one category at a time (INC-1966). No screen draws the line yet.
 
-No screen passes a market or holds a scope control yet; a scope is entered by the three import files or the staff doors. Guards: `scripts/conformance/catalogue-readers.test.ts` — every function reading a catalogue table is classed in `catalogue-readers.txt`, a market reader that does not resolve a scope fails (CF-SCOPE-1, CF-SCOPE-2), and no public reader asks a one-category rule over the whole catalogue (CF-SCOPE-3).
+The screens pass the market on screen ("Which tree a screen takes", below); no screen holds a scope control yet: a scope is entered by the three import files or the staff doors. Guards: `scripts/conformance/catalogue-readers.test.ts` — every function reading a catalogue table is classed in `catalogue-readers.txt`, a market reader that does not resolve a scope fails (CF-SCOPE-1, CF-SCOPE-2), and no public reader asks a one-category rule over the whole catalogue (CF-SCOPE-3).
+
+### Which tree a screen takes (lane LWM, part 1)
+
+The browser holds one tree for each market asked and one for every market together (`src/features/categories/category-tree.ts`). The shell names the page's market (`marketOfLists`, `src/components/shell/location-data.ts`): the country on screen, or none. `useCategoryTree` has three kinds of reader, and CTC-1 (`category-tree-readers.census.test.ts`) lists each one:
+
+- a menu (the rail, the phone menu, the search box's matches, the posting form's picker) calls it with nothing, or with the form's `market`, and offers that market's categories;
+- a name (crumbs, a card's picture, a category's own page, a saved search, my ads) passes the ids or slugs already chosen as `named`. When the market's tree lacks one, every market's tree is asked for, and only then: an ad and a category's page exist whatever a market lists;
+- a staff page passes `market: null` and takes every market's.
+
+A page downloads one tree when nothing is missing from it. The page's head preloads the address the shell asks first (`firstReadLinks`, `src/lib/first-reads.ts`): the saved area's market, or every market's when nothing names one. A guessed country waits for the open markets' answer, since it may be a market that is not open. The names in the server's first HTML (`src/server/first-screen.ts`) are still every market's; the market's own read takes their place in the browser. The server's own choice of the market is a later step, and it lands before a scope is entered on a top category.
+
+Tests: CTR-U2 to CTR-U6, CTC-1 to CTC-3, FRL-8.
 
 ## Parent first on a move (the tidy-up round, turn T7; DEC-144 rule 2)
 

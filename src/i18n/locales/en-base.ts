@@ -839,6 +839,7 @@ export const enBase = {
   "post.refusal.listingNotFound": "This ad no longer exists.",
   "post.refusal.photosSoonNotEditable": "This choice can no longer be changed for this ad.",
   "post.refusal.categoryClosed": "This category is no longer open for new ads.",
+  "post.refusal.notHere": "Not offered in your ad's country. Choose another, or clear it.",
   "myListings.refusal.notCopied": "A similar ad cannot be posted from this one.",
   "myListings.refusal.notCopiedDraft":
     "A draft cannot be used to post a similar ad. Finish or delete it first.",

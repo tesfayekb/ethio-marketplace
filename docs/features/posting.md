@@ -1590,8 +1590,19 @@ Tests: `step-who-preferred.test.tsx` BWR-1 to BWR-4; `step-who.test.tsx` BWR-5; 
 
 ## The catalogue by market at posting (cursor wider-market core)
 
-The schema door takes a market: `get_posting_schema(category, market)` refuses `categoryNotInMarket` for a category that market does not offer and asks only that market's questions and options ([categories.md](categories.md), "The catalogue by market"). `my_recent_categories(market)` leaves out categories the market does not offer. No screen passes a market yet.
+The schema door takes a market: `get_posting_schema(category, market)` refuses `categoryNotInMarket` for a category that market does not offer and asks only that market's questions and options ([categories.md](categories.md), "The catalogue by market"). `my_recent_categories(market)` leaves out categories the market does not offer. The screens pass the form's market ("The form's market", below).
 
-The draft check judges an ad by the markets of its PLACES, never one a browser names: the countries of the coverage sent, else of the ad's stored places; with no place no scope applies yet. A choice passes when at least one of those markets offers it. Refusals: `categoryNotInMarket` on `category_id` (detail: the markets), `questionNotInMarket` and `optionNotInMarket` on the question's key. A posted ad keeps its category and the answers it holds through any later scope; a changed category or a new answer is judged as new. The three reasons read as the family's generic words until the screens' lane words them.
+The draft check judges an ad by the markets of its PLACES, never one a browser names: the countries of the coverage sent, else of the ad's stored places; with no place no scope applies yet. A choice passes when at least one of those markets offers it. Refusals: `categoryNotInMarket` on `category_id` (detail: the markets), `questionNotInMarket` and `optionNotInMarket` on the question's key. A posted ad keeps its category and the answers it holds through any later scope; a changed category or a new answer is judged as new. The three reasons read as one sentence (`post.refusal.notHere`); the red summary names the category or the question and leads to its step.
 
 Tests: `e2e/posting-routes-catalog.spec.ts` CMS-1 to CMS-5.
+
+### The form's market (lane LWM, part 1)
+
+One function names the country a form posts to, `postingMarket` (`src/features/posting/form-market.ts`): the ad's own first place; the country chosen on the category step; an invite's place; the seller's saved shop or last ad; the area saved on the site; the connection's guess; the confirmed home country. The first that is an open market decides (the ad's own place counts as it stands). It gives the `{country}` of every text and the market of every list: the category picker, its finder, the used-before row, the line of examples, the questions and the choices. No market means the lists of every market.
+
+- `useFormMarket` reads a source only when none before it has decided. While it reads, the lists are the page's own market's, so the category step never waits for its first list. A source that cannot be read is said on the category step with Retry.
+- The category step says "Posting in <country>" with Change (`posting-market-line.tsx`). The choice is kept in this browser for that draft (`ethio.post.market`); a place chosen later outranks it.
+- The place step opens in the same market and takes the answers the form has already read (`place-sources.ts`).
+- Nothing the seller wrote is removed or hidden by a market. An answer to a question the market does not ask keeps its question on the form (`readPostingSchemaAnswer`, `held`), a chosen option the market does not offer stays in its list (`loadAttributeOptions`, `held`), and a category the market does not offer keeps its whole form. The door refuses them, and the seller clears or changes them.
+
+Tests: FMK-1 to FMK-9, PLS-1, PLS-2, PMK-1 to PMK-6, CXL-1 to CXL-3, PSR-6, PSR-7, UFO-8 to UFO-10, PMR-1.
