@@ -7,6 +7,7 @@
  * breadcrumb's home is the FIRST pointer — the primary one.
  */
 import { cleanup, renderHook, waitFor } from "@testing-library/react";
+import { createElement, type ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -18,6 +19,7 @@ import {
   pathOf,
   rootsOf,
   useCategoryTree,
+  CategoryMarketContext,
   type CategoryNode,
 } from "./category-tree";
 
@@ -133,6 +135,77 @@ describe("the page's held category tree", () => {
     await waitFor(() => expect(second.result.current.isLoading).toBe(false));
     expect(first.result.current.tree).toBe(held);
     expect(second.result.current.tree).toBe(held);
+  });
+
+  /** The tree route by address: each market's ids, "" for every market's. */
+  function serve(byMarket: Record<string, string[]>) {
+    const asked: string[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input), "http://x");
+        asked.push(`${url.pathname}${url.search}`);
+        const market = url.searchParams.get("market") ?? "";
+        return answer(`v-${market}`, byMarket[market] ?? []);
+      }),
+    );
+    return asked;
+  }
+  const inMarket =
+    (market: string | null | undefined) =>
+    ({ children }: { children?: ReactNode }) =>
+      createElement(CategoryMarketContext.Provider, { value: market }, children);
+
+  it("CTR-U2 a menu offers the page's own market's tree and asks for no other", async () => {
+    const asked = serve({ "": ["A", "B"], KE: ["A"] });
+    const menu = renderHook(() => useCategoryTree(), { wrapper: inMarket("KE") });
+    await waitFor(() => expect(menu.result.current.isLoading).toBe(false));
+    expect(menu.result.current.tree.nodes.map((row) => row.id)).toEqual(["A"]);
+    const name = renderHook(() => useCategoryTree({ named: ["A", null] }), {
+      wrapper: inMarket("KE"),
+    });
+    await waitFor(() => expect(asked).toHaveLength(2));
+    expect(name.result.current.tree.byId.has("A")).toBe(true);
+    expect(new Set(asked)).toEqual(new Set(["/api/categories/tree?market=KE"]));
+  });
+
+  it("CTR-U3 a category the market does not offer is still named, by its id or its slug, from every market's tree", async () => {
+    const asked = serve({ "": ["A", "B"], KE: ["A"] });
+    const name = renderHook(() => useCategoryTree({ named: ["B"] }), { wrapper: inMarket("KE") });
+    await waitFor(() => expect(name.result.current.tree.byId.has("B")).toBe(true));
+    expect(name.result.current.isLoading).toBe(false);
+    expect(asked).toEqual(["/api/categories/tree?market=KE", "/api/categories/tree"]);
+    const menu = renderHook(() => useCategoryTree(), { wrapper: inMarket("KE") });
+    expect(menu.result.current.tree.byId.has("B")).toBe(false);
+  });
+
+  it("CTR-U4 a staff page takes every market's tree whatever the page's market is", async () => {
+    const asked = serve({ "": ["A", "B"], KE: ["A"] });
+    const staff = renderHook(() => useCategoryTree({ market: null }), { wrapper: inMarket("KE") });
+    await waitFor(() => expect(staff.result.current.tree.byId.has("B")).toBe(true));
+    expect(asked).toEqual(["/api/categories/tree"]);
+  });
+
+  it("CTR-U5 while the market is not known nothing is asked and the reader waits", async () => {
+    const asked = serve({ "": ["A"] });
+    const menu = renderHook(() => useCategoryTree(), { wrapper: inMarket(undefined) });
+    await Promise.resolve();
+    expect(menu.result.current.isLoading).toBe(true);
+    expect(asked).toEqual([]);
+  });
+
+  it("CTR-U6 a failed read of every market's tree is a failure of the name, not a missing category", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        if (!String(input).includes("market=")) throw new TypeError("Failed to fetch");
+        return answer("v", ["A"]);
+      }),
+    );
+    const name = renderHook(() => useCategoryTree({ named: ["B"] }), { wrapper: inMarket("KE") });
+    await waitFor(() => expect(name.result.current.error).toBe(true));
+    expect(name.result.current.failure).not.toBeNull();
+    expect(name.result.current.tree.byId.has("A")).toBe(true);
   });
 });
 

@@ -14,7 +14,7 @@ import { entityName } from "@/i18n/entity";
 
 /** Only loaded on a public ad's page; the existing shared tree owns category paths. */
 export function AdCrumbs({ title, categoryId }: { title: string; categoryId: string | null }) {
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ named: [categoryId] });
   const { entities } = useI18n();
   const path = categoryId === null ? [] : pathOf(tree, categoryId);
   return (

@@ -76,3 +76,52 @@ describe("INC-1356 the field-choices reader keeps what failed", () => {
     expect(kept.ok ? null : kept.held?.map((option) => option.value)).toEqual(["petrol"]);
   });
 });
+
+/** LWM — a question's choices are its market's; a choice the ad already holds stays, with its words. */
+describe("the choices by market", () => {
+  function serve(wholeStatus = 200) {
+    const asked: string[] = [];
+    const option = (value: string) => ({ value, label_en: value.toUpperCase() });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (input: RequestInfo | URL) => {
+        const url = new URL(String(input), "http://x");
+        asked.push(url.search);
+        if (url.search === "") {
+          return wholeStatus === 200
+            ? json({ version: "v", options: [option("a"), option("b")] }, 200)
+            : json({ error: "internal error" }, wholeStatus);
+        }
+        return json({ version: "v", options: [option("a")], retired: [option("old")] }, 200);
+      }),
+    );
+    return asked;
+  }
+  const valuesOf = (read: Awaited<ReturnType<typeof loadAttributeOptions>>) =>
+    read.ok ? read.options.map((option) => option.value) : null;
+
+  it("UFO-8 the market's list alone while the ad holds one of it, a switched-off one or a written one", async () => {
+    const asked = serve();
+    for (const held of [[], ["a"], ["old"], ["other"]]) {
+      expect(valuesOf(await loadAttributeOptions("a1", { market: "KE", held }))).toEqual(["a"]);
+    }
+    expect(asked).toEqual(["?market=KE"]);
+    expect(valuesOf(await loadAttributeOptions("a1"))).toEqual(["a", "b"]);
+  });
+
+  it("UFO-9 a held choice the market does not offer is listed with its words", async () => {
+    serve();
+    const read = await loadAttributeOptions("a1", { market: "KE", held: ["b"] });
+    expect(valuesOf(read)).toEqual(["a", "b"]);
+    expect(read.ok && read.options[1]?.labelEn).toBe("B");
+  });
+
+  it("UFO-10 when every market's list cannot be read a judge gets the failure, a screen the market's list", async () => {
+    serve(500);
+    const judge = await loadAttributeOptions("a1", { market: "KE", held: ["b"], freshOnly: true });
+    expect(classOf(judge)).toBe("server");
+    expect(valuesOf(await loadAttributeOptions("a1", { market: "KE", held: ["b"] }))).toEqual([
+      "a",
+    ]);
+  });
+});

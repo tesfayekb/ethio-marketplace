@@ -130,7 +130,7 @@ export function AdminListingsPage() {
   const navigate = useNavigate();
   const section = sectionById("listings");
   const markets = useOpenMarkets();
-  const categoryTree = useCategoryTree();
+  const categoryTree = useCategoryTree({ market: null });
   const { tree } = categoryTree;
   const paging = useKeptPage("ethio.admin.listings.pageSize");
   const [hidden, toggleColumn] = useHiddenColumns(TABLE_ID);

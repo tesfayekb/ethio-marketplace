@@ -53,7 +53,7 @@ const LINES_SHOWN = 20;
 export function WordsSection({ guard, mayWrite, settling, onDone }: BlockProps) {
   const { t, tv, language, entities } = useI18n();
   const languageName = useLanguageName();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ market: null });
   const kept = useKeptPage("ethio.admin.search.words.pageSize");
   const [typed, setTyped] = useState("");
   const word = useDeferredValue(typed.trim());

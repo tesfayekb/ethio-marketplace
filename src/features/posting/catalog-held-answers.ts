@@ -130,3 +130,12 @@ export function dropRefusedAnswers(
   }
   return out;
 }
+
+/** The choices an answer holds, as values: one, several, or an "other" with its written text. */
+export function heldChoices(answer: unknown): string[] {
+  return (Array.isArray(answer) ? answer : [answer]).flatMap((entry: unknown) => {
+    const value =
+      entry !== null && typeof entry === "object" ? (entry as { value?: unknown }).value : entry;
+    return typeof value === "string" && value !== "" ? [value] : [];
+  });
+}

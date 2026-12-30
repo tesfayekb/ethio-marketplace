@@ -28,6 +28,7 @@ import {
   readEverywhere,
   writeEverywhereCookie,
   type GuessFacts,
+  marketOfLists,
   parseAreaCookie,
   pathToNode,
   readAreaCookie,
@@ -55,7 +56,11 @@ import {
   type SessionEndEvent,
 } from "@/features/auth/session-end";
 import { useAuth } from "@/features/auth/use-auth";
-import { feedRouteOf, useCategoryTree } from "@/features/categories/category-tree";
+import {
+  CategoryMarketContext,
+  feedRouteOf,
+  useCategoryTree,
+} from "@/features/categories/category-tree";
 import type { AuthUser } from "@/features/auth/types";
 import { ADMIN_PANEL_PERMISSION } from "@/features/permissions/service";
 import { usePermissions } from "@/features/permissions/usePermissions";
@@ -243,6 +248,14 @@ export function AppShell({ children }: { children: ReactNode }) {
   });
   /** The country whose tree the picker reads; the module cache shares the fetch. */
   const treeCountry = locationCountry ?? initialCountry;
+  /** LWM — the market whose categories every menu on the page offers (CategoryMarketContext). */
+  const listsMarket = marketOfLists({
+    country: treeCountry,
+    marketsLoading,
+    savedArea,
+    everywhere,
+    geoCountry,
+  });
   // L5A2 — the viewing market's own currency, as the open markets' read answered it.
   const marketCurrency = markets.find((market) => market.code === treeCountry)?.currency ?? null;
   const {
@@ -575,7 +588,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     tree: categoryTree,
     isLoading: categoriesLoading,
     error: categoryTreeError,
-  } = useCategoryTree();
+  } = useCategoryTree({ market: listsMarket, named: [selectedCategorySlug] });
   const selectedCategoryNode = selectedCategorySlug
     ? (categoryTree.nodes.find((node) => node.slug === selectedCategorySlug) ?? null)
     : null;
@@ -994,7 +1007,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   ]);
 
   return (
-    <ShellContext.Provider value={value}>
+    <ShellValues value={value} listsMarket={listsMarket}>
       {user !== null && !signingOut ? <PermissionsLoader onChange={applyPermissions} /> : null}
       {/* U3 / DEC-016 — an active impersonation is ALWAYS visible to staff, on
           every page, for as long as the 15-minute box is open; DEC-372 — only
@@ -1221,7 +1234,24 @@ export function AppShell({ children }: { children: ReactNode }) {
           <AppFooter />
         </div>
       </div>
-    </ShellContext.Provider>
+    </ShellValues>
+  );
+}
+
+/** What the shell hands to every page under it: its own facts, and the market whose lists they offer. */
+function ShellValues({
+  value,
+  listsMarket,
+  children,
+}: {
+  value: ShellValue;
+  listsMarket: string | null | undefined;
+  children: ReactNode;
+}) {
+  return (
+    <CategoryMarketContext.Provider value={listsMarket}>
+      <ShellContext.Provider value={value}>{children}</ShellContext.Provider>
+    </CategoryMarketContext.Provider>
   );
 }
 

@@ -110,7 +110,7 @@ export function SearchLines({
   save?: ReactNode;
 }) {
   const { t, tv, entities } = useI18n();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ named: [categoryId, ...foundIn] });
   const lost = none && categoryId === null;
   // The ads on the list name their own categories; the words may name others, whose ads are farther out.
   const short =

@@ -45,10 +45,12 @@ export async function findLeaves(
   lang: string,
   signal: AbortSignal,
   typed?: TypedLook,
+  /** The posting form's market: its own everyday words answer beside every market's. */
+  market: string | null = typed?.market ?? null,
 ): Promise<FinderHit[]> {
   const params = new URLSearchParams({ q: term, lang });
   if (typed !== undefined) params.set("for", "typing");
-  if (typed !== undefined && typed.market !== null) params.set("market", typed.market);
+  if (market !== null) params.set("market", market);
   const answer = await callRoute(`/api/catalog/find?${params.toString()}`, {
     auth: "none",
     signal,

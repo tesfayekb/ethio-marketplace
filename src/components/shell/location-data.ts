@@ -557,6 +557,27 @@ export function initialCountries(input: {
   return { initialCountry: savedArea?.country ?? guessCountry, guessCountry };
 }
 
+/**
+ * THE MARKET WHOSE LISTS THE PAGE OFFERS (lane LWM): the country on screen, null for every market,
+ * undefined while it is not known. Before the markets have answered it is the saved area's country;
+ * a guessed country waits for them, since a market that is not open offers no lists of its own; with
+ * neither it is every market's. So the page asks for one tree, and the first ask is the right one.
+ */
+export function marketOfLists(input: {
+  /** The country on screen once the markets have answered: the pick, else `initialCountries`'. */
+  country: string | null;
+  marketsLoading: boolean;
+  savedArea: SavedArea | null;
+  everywhere: { at: number } | null;
+  /** The country the edge guessed, not yet judged against the open markets; null for no guess. */
+  geoCountry: string | null;
+}): string | null | undefined {
+  const { country, savedArea } = input;
+  if (!input.marketsLoading || country !== null) return country;
+  if (savedArea !== null) return savedArea.country;
+  return input.everywhere === null && input.geoCountry !== null ? undefined : null;
+}
+
 /** The first place the shell shows, or none (no market, a failed or empty tree, no anchor). */
 export type InitialArea =
   | { kind: "none" }

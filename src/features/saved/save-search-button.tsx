@@ -48,7 +48,7 @@ export function SaveSearchButton({
 }) {
   const { t, entities } = useI18n();
   const { user, authLoading } = useShell();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ named: [categoryId] });
   const navigate = useNavigate();
   const [opened, setOpened] = useState(0);
   const [open, setOpen] = useState(false);

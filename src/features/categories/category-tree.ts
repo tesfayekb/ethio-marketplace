@@ -104,8 +104,26 @@ interface Held {
   version: string;
 }
 
-let cache: Held | null = null;
-let inFlight: Promise<CategoryTree> | null = null;
+/**
+ * THE TREE BY MARKET (lane LWM; the operator's rule of 23 Dec: the lists a person is offered follow
+ * the place looked at). One held tree and one request in flight for each market asked, and one for
+ * every market together (the key ""). A page asks for its own market's tree and for no other, unless
+ * a category it must name is not in it (`named`, below).
+ */
+interface MarketStore {
+  held: Held | null;
+  inFlight: Promise<CategoryTree> | null;
+}
+const stores = new Map<string, MarketStore>();
+function storeOf(market: string | null): MarketStore {
+  const key = market ?? "";
+  let store = stores.get(key);
+  if (store === undefined) {
+    store = { held: null, inFlight: null };
+    stores.set(key, store);
+  }
+  return store;
+}
 const readers = new Set<() => void>();
 
 function subscribe(reader: () => void): () => void {
@@ -117,8 +135,7 @@ function subscribe(reader: () => void): () => void {
 
 /** Tests reset the module between cases; nothing in the app calls this. */
 export function forgetCategoryTree(): void {
-  cache = null;
-  inFlight = null;
+  stores.clear();
 }
 
 /**
@@ -275,7 +292,7 @@ export interface TreePayload {
  * roots and the selected category's path, images left out). It reaches the hook
  * through the root's loader data and this context — per request on the server,
  * never module state. A `first-rail` seed draws names but is never the held
- * tree: `cache` is written only by the browser's own read, which still runs.
+ * tree: a store is written only by the browser's own read, which still runs.
  */
 export type TreeSeedShape = "first-rail" | "full";
 export interface CategoryTreeSeed {
@@ -284,6 +301,13 @@ export interface CategoryTreeSeed {
   payload: TreePayload;
 }
 export const CategoryTreeSeedContext = createContext<CategoryTreeSeed | null>(null);
+
+/**
+ * THE MARKET WHOSE LISTS THE PAGE OFFERS: the shell's own country (app-shell.tsx). `null` is every
+ * market's lists; `undefined` is a market not known yet, and its readers wait. Outside the shell
+ * (a component test) it is null.
+ */
+export const CategoryMarketContext = createContext<string | null | undefined>(null);
 
 /** One parse per seed object (the seed lives as long as its request or page). */
 const seededTrees = new WeakMap<CategoryTreeSeed, CategoryTree | null>();
@@ -307,6 +331,11 @@ export function isTreePayload(payload: unknown): payload is TreePayload {
 /** The tree's read (D234 S4: the page's head preloads this same address, src/lib/first-reads.ts). */
 export const CATEGORY_TREE_PATH = "/api/categories/tree";
 
+/** The tree's address for one market, or for every market: the one builder for the read, the server's first page and the preload. */
+export function categoryTreePath(market: string | null): `/api/${string}` {
+  return market === null ? CATEGORY_TREE_PATH : `${CATEGORY_TREE_PATH}?market=${market}`;
+}
+
 /**
  * U0l (INC-073) — the listings pages are "/" and "/c/<slug>": null for any other
  * page, else the category's slug (null on "/"). The shell and the server's first
@@ -324,8 +353,10 @@ export function feedRouteOf(pathname: string): { slug: string | null } | null {
  * `cache: "no-cache"` revalidates with the origin rather than serving whatever
  * the browser still holds — the stale seam this incident was about.
  */
-export async function readCategoryTree(): Promise<{ tree: CategoryTree; version: string }> {
-  const answer = await callRoute(CATEGORY_TREE_PATH, { auth: "none", cache: "no-cache" });
+export async function readCategoryTree(
+  market: string | null = null,
+): Promise<{ tree: CategoryTree; version: string }> {
+  const answer = await callRoute(categoryTreePath(market), { auth: "none", cache: "no-cache" });
   // Law F4 — a failed read is a failure, never an empty tree that reads as
   // "there are no categories". The caller renders the error state.
   if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(answer);
@@ -365,24 +396,22 @@ export function parseCategoryTree(
  * the one request in flight — and an UNMOVED version keeps the same tree object,
  * so a consumer's identity checks do not fire (I3) and the ask costs a 304.
  */
-export function loadCategoryTree(): Promise<CategoryTree> {
-  inFlight ??= readCategoryTree().then(
+export function loadCategoryTree(market: string | null = null): Promise<CategoryTree> {
+  const store = storeOf(market);
+  store.inFlight ??= readCategoryTree(market).then(
     ({ tree, version }) => {
-      const previous = cache;
-      const settled = previous !== null && previous.version === version ? previous.tree : tree;
-      cache = { tree: settled, version };
-      inFlight = null;
-      if (previous?.tree !== settled) {
-        for (const reader of readers) reader();
-      }
-      return settled;
+      store.inFlight = null;
+      if (store.held !== null && store.held.version === version) return store.held.tree;
+      store.held = { tree, version };
+      for (const reader of readers) reader();
+      return tree;
     },
     (error: unknown) => {
-      inFlight = null;
+      store.inFlight = null;
       throw error;
     },
   );
-  return inFlight;
+  return store.inFlight;
 }
 
 /** The roots: a category no active pointer names as a child. */
@@ -479,68 +508,82 @@ export interface UseCategoryTreeResult {
   firstRail?: boolean;
 }
 
+/** One market's tree as one reader sees it; `ask` false reads nothing and says nothing. */
+function useMarketTree(market: string | null | undefined, ask: boolean): UseCategoryTreeResult {
+  const seed = useContext(CategoryTreeSeedContext);
+  const key = market ?? "";
+  // The server's first names are every market's; the market's own read takes their place.
+  const seeded = seededTree(seed);
+  const held = useSyncExternalStore(
+    subscribe,
+    () => (market === undefined ? null : (stores.get(key)?.held ?? null)),
+    () => null,
+  );
+  const [failed, setFailed] = useState<{ key: string; reason: unknown } | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const retry = useCallback(() => setAttempt((n) => n + 1), []);
+
+  useEffect(() => {
+    if (market === undefined || !ask) return;
+    let cancelled = false;
+    setFailed(null);
+    loadCategoryTree(market).catch((reason: unknown) => {
+      // CONTAINMENT (INC-031): the surface degrades to a visible error state
+      // rather than throwing through the shell-wrapped root. A held tree is
+      // kept — a failed revalidation never empties a screen that had rows.
+      if (!cancelled) setFailed({ key: market ?? "", reason });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [market, ask, attempt]);
+
+  const error = held === null && failed !== null && failed.key === key;
+  return {
+    tree: held?.tree ?? seeded ?? EMPTY_TREE,
+    isLoading: ask && held === null && !error && !(seed?.seed === "full" && seeded !== null),
+    error,
+    failure: error ? failed.reason : null,
+    retry,
+    firstRail: held === null && seeded !== null,
+  };
+}
+
+/** Which tree a reader takes (scripts/conformance/category-tree-readers.test.ts names the kinds). */
+export interface TreeScope {
+  /** A market of the reader's own: the posting form's, or null (every market) on a staff page. Left out: the page's. */
+  market?: string | null | undefined;
+  /**
+   * Ids or slugs of categories ALREADY CHOSEN, which the reader must name. An ad and a category's page
+   * exist whatever a market offers, so when the market's tree lacks one of them the reader gets every
+   * market's tree, asked for only then.
+   */
+  named?: readonly (string | null | undefined)[];
+}
+
+const lacks = (tree: CategoryTree, named: TreeScope["named"]): boolean =>
+  (named ?? []).some(
+    (key) => key && !tree.byId.has(key) && !tree.nodes.some((node) => node.slug === key),
+  );
+
 /**
  * The shared hook. Both the feed's rail and the wizard's step 1 mount this.
  *
  * INC-263 — EVERY MOUNT ASKS. The held tree renders at once so nothing flashes,
  * but the read still runs: that is what makes an import visible without closing
- * the tab. A revalidation that finds the version unmoved hands back the SAME
- * object, so this sets state to a value React treats as unchanged.
- * INC-788 — one held tree for the whole page: every mount asks, and the answer reaches every reader at once, so two readers never show two versions.
+ * the tab. A revalidation that finds the version unmoved keeps the SAME held
+ * object, so nothing re-renders.
+ * INC-788 — one held tree for a market for the whole page: every mount asks, and the answer reaches every reader at once, so two readers never show two versions.
  */
-export function useCategoryTree(): UseCategoryTreeResult {
-  const seed = useContext(CategoryTreeSeedContext);
-  const seeded = seededTree(seed);
-  const tree = useSyncExternalStore(
-    subscribe,
-    () => cache?.tree ?? seeded ?? EMPTY_TREE,
-    () => seeded ?? EMPTY_TREE,
-  );
-  const [isLoading, setIsLoading] = useState(
-    cache === null && !(seed?.seed === "full" && seeded !== null),
-  );
-  const [error, setError] = useState(false);
-  const [failure, setFailure] = useState<unknown>(null);
-  const [attempt, setAttempt] = useState(0);
-  const retry = useCallback(() => setAttempt((n) => n + 1), []);
-
-  useEffect(() => {
-    let cancelled = false;
-    if (cache === null) setIsLoading(true);
-    setError(false);
-    setFailure(null);
-
-    void loadCategoryTree().then(
-      () => {
-        if (cancelled) return;
-        setIsLoading(false);
-      },
-      (reason: unknown) => {
-        // CONTAINMENT (INC-031): the surface degrades to a visible error state
-        // rather than throwing through the shell-wrapped root. A held tree is
-        // kept — a failed revalidation never empties a screen that had rows.
-        if (cancelled) return;
-        if (cache === null) {
-          setError(true);
-          setFailure(reason);
-        }
-        setIsLoading(false);
-      },
-    );
-
-    return () => {
-      cancelled = true;
-    };
-  }, [attempt]);
-
-  return {
-    tree,
-    isLoading,
-    error,
-    failure,
-    retry,
-    firstRail: cache === null && seeded !== null,
-  };
+export function useCategoryTree(scope?: TreeScope): UseCategoryTreeResult {
+  const page = useContext(CategoryMarketContext);
+  const market = scope !== undefined && "market" in scope ? scope.market : page;
+  const own = useMarketTree(market, true);
+  const missing = !!market && !own.isLoading && !own.error && lacks(own.tree, scope?.named);
+  const whole = useMarketTree(null, missing);
+  if (!missing) return own;
+  // Every market's tree, or the market's own while it is asked for: the names it holds stay drawn.
+  return whole.isLoading || whole.error ? { ...whole, tree: own.tree } : whole;
 }
 
 /**

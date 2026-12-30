@@ -17,7 +17,7 @@ import type { ProductRow } from "./monetisation-service";
 export function useMonetisationNames(products: ProductRow[]) {
   const { t, language, entities } = useI18n();
   const markets = useOpenMarkets();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ market: null });
 
   const marketName = (code: string | null, every: "everyMarket" | "countryAny") => {
     if (code === null) {

@@ -11,7 +11,7 @@ import { formatCountryName } from "@/lib/reader-locale";
  */
 export function useChannelNames() {
   const { t, language, entities } = useI18n();
-  const { tree } = useCategoryTree();
+  const { tree } = useCategoryTree({ market: null });
   const marketName = (code: string) => formatCountryName(code, language);
   const categoryName = (id: string | null) => {
     if (id === null) return t("admin.channels.allCategories");
