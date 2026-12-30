@@ -739,8 +739,9 @@ test.afterEach(async () => {
       page.getByTestId("category-create-visible-from").fill(fromLocal),
     );
     await step("CT-17 ET exclusion", async () => {
-      await chooseInList(page, "category-create-exclusion", "ET", { multiple: true });
-      await expect(page.getByTestId("category-create-exclusion-ET")).toHaveAttribute(
+      await page.getByTestId("category-create-markets-mode").selectOption("except");
+      await chooseInList(page, "category-create-markets-codes", "ET", { multiple: true });
+      await expect(page.getByTestId("category-create-markets-codes-ET")).toHaveAttribute(
         "aria-selected",
         "true",
       );

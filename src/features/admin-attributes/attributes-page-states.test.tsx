@@ -96,6 +96,7 @@ const row: AttributeRow = {
   format: null,
   preset: null,
   maxLength: null,
+  markets: { mode: "every" },
 };
 const category: CategoryRow = {
   id: "cat-1",
@@ -134,6 +135,9 @@ const effective: EffectiveLink = {
   allowedOptions: null,
   defaultValue: null,
   visibleWhen: null,
+  markets: { mode: "every" },
+  questionMarkets: { mode: "every" },
+  exampleUse: "",
   inherited: false,
   originId: category.id,
   originSlug: category.slug,

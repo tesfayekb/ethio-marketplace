@@ -8,6 +8,7 @@ import {
   signInJobSuperAdmin,
 } from "./helpers/ui";
 import { adminClient } from "./helpers/users";
+import { chooseInList } from "./helpers/filters";
 import { stripScratchRows } from "./helpers/exports";
 import {
   rand,
@@ -923,6 +924,31 @@ test.describe("C3 attributes console", () => {
     await page.unroute("**/rest/v1/rpc/admin_update_attribute_link");
     // DB TRUTH (J4): the refusal wrote nothing.
     expect(await allowedOf(), "AT-59 a refused write changed the stored cell").toEqual([values[0]]);
+
+    // 4 — LWM part 2: the link's own countries and its say in the category's line of examples.
+    const link = async () => {
+      const { data, error } = await adminClient()
+        .from("category_attribute_links")
+        .select("id, market_scope, example_use")
+        .eq("category_id", String(scratch?.id))
+        .single();
+      if (error) throw new Error(`AT-59 the link read failed: ${error.message}`);
+      return data;
+    };
+    const markets = `link-markets-${(await link()).id}`;
+    await page.getByTestId(`${markets}-mode`).selectOption("only");
+    const saveMarkets = page.getByTestId(`category-attribute-save-markets-${key}`);
+    await expect(saveMarkets, "AT-59 Save was offered with no country chosen").toBeDisabled();
+    await chooseInList(page, `${markets}-codes`, "ET", { multiple: true });
+    await saveMarkets.click();
+    await stepUpIfPrompted(page, secret);
+    await expect
+      .poll(async () => (await link()).market_scope, { timeout: 20_000 })
+      .toEqual({ only: ["ET"] });
+    await page.getByTestId(`category-attribute-example-use-${key}`).selectOption("lead");
+    await page.getByTestId(`category-attribute-save-examples-${key}`).click();
+    await stepUpIfPrompted(page, secret);
+    await expect.poll(async () => (await link()).example_use, { timeout: 20_000 }).toBe("lead");
   });
 
   /**

@@ -1917,6 +1917,8 @@ export const enAdmin = {
   /* INC-195 — blank option rows are refused here, before the door. */
   "admin.attributes.options.blankRows.one": "{count} option has no value — fill or remove it",
   "admin.attributes.options.blankRows.other": "{count} options have no value — fill or remove them",
+  "admin.attributes.options.countries": "Countries offered this answer",
+  "admin.attributes.options.countriesBlank": "Choose at least one country for: {list}",
   /* C3-UX-9 — only co-linked definitions can carry a bound or a restriction. */
   "admin.attributes.options.boundsNoTargets":
     "No number attribute is used alongside this one, so there is nothing to limit.",
@@ -2475,6 +2477,12 @@ export const enAdmin = {
   "admin.attributes.link.visibleWhen": "Show when",
   "admin.attributes.link.saveFailed": "That change was not saved. Try again.",
   "admin.attributes.link.alwaysVisible": "Always visible",
+  "admin.attributes.link.markets": "Countries asked here",
+  "admin.attributes.link.questionMarkets": "The question itself: {scope}",
+  "admin.attributes.link.exampleUse": "Examples under the category name",
+  "admin.attributes.link.exampleAuto": "Chosen by the site",
+  "admin.attributes.link.exampleLead": "Use these answers",
+  "admin.attributes.link.exampleNever": "Never use these answers",
   "admin.packages.col.days": "Days",
   "admin.packages.col.enabled": "On",
   "admin.packages.col.selfServe": "Self-serve",

@@ -18,7 +18,9 @@ import { CategoryModal } from "@/components/ui/category-modal";
 import { useAdminCategories } from "@/features/admin-categories/use-categories";
 import { optionBelongsToParent } from "@/features/posting/reset-scope";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { MarketScopeField } from "@/features/admin/market-scope-field";
 import { useI18n, type MessageKey } from "@/i18n";
+import { EVERY_MARKET, scopeIncomplete, type MarketScope } from "@/lib/market-scope";
 import { readRefusal } from "@/lib/refusal";
 
 import {
@@ -168,6 +170,7 @@ export function AttributeEditorDialog({
   const refusals = attributeRefusals(gate, parsed);
   const refusalOf = (field: AttributeFormField) => refusals[field] ?? null;
 
+  const [markets, setMarkets] = useState<MarketScope>(attribute?.markets ?? EVERY_MARKET);
   const [helpText, setHelpText] = useState(attribute?.helpTextEn ?? "");
   /**
    * DEC-050 L3a — the v2 cells. A group is UNMOUNTED for the wrong type and its
@@ -259,6 +262,8 @@ export function AttributeEditorDialog({
     ? optionRows.filter((option) => option.value.trim() === "").length
     : 0;
   const [blankCount, setBlankCount] = useState(0);
+  /** LWM part 2 — answers whose country choice names no country; a filtered row counts too. */
+  const [unscoped, setUnscoped] = useState<string[]>([]);
   /**
    * Bundle 7's named item (block S56) — the values this save removes from the
    * stored options, and how many listings hold one. A stored row is locked (it
@@ -287,6 +292,11 @@ export function AttributeEditorDialog({
       setBlankCount(blankRows);
       return;
     }
+    const open = typeHasOptions(attrType)
+      ? composed.filter((option) => scopeIncomplete(option.markets ?? EVERY_MARKET))
+      : [];
+    setUnscoped(open.map((option) => option.value));
+    if (open.length > 0) return;
     // DEC-339 — a blank key or name is the gate's, refused under its own Field.
     if (!gate.try()) return;
     // The one parser: blank is null to the door; an unreadable answer is refused here.
@@ -318,6 +328,7 @@ export function AttributeEditorDialog({
           format: isNumber ? text(numberFields.format) : null,
           preset: isText ? presetToken(textFields) : null,
           maxLength: isText ? numbers.maxLength : null,
+          markets,
         });
         onClose();
       } catch (error) {
@@ -475,8 +486,10 @@ export function AttributeEditorDialog({
               parentValues={parentValues}
               dependent={dependent}
               blankCount={blankCount}
+              unscoped={unscoped}
               onChange={(next) => {
                 setBlankCount(0);
+                setUnscoped([]);
                 setOptionRows(next);
               }}
             />
@@ -550,6 +563,13 @@ export function AttributeEditorDialog({
         />
       ) : null}
 
+      <MarketScopeField
+        id="attribute-markets"
+        value={markets}
+        onChange={setMarkets}
+        gate={gate}
+        family={ATTRIBUTE_REFUSALS}
+      />
       <Field
         id="attribute-help"
         label={t("admin.attributes.field.help")}

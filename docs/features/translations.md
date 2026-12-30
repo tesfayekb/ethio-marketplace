@@ -665,7 +665,9 @@ a language the console offers is one the AI can actually fill. Picking an entry
 fills the code and English name, derives the native name with
 `Intl.DisplayNames` and the RTL flag from the script list — both editable.
 Countries come from the `countries` reference table into
-`languages.country_codes`, validated against `public.countries` by trigger.
+`languages.country_codes`, validated against `public.countries` by trigger; the row's three dots
+change them later (`language-countries-dialog.tsx`, LWM part 2), and a save that names no
+countries leaves the stored ones alone.
 Fence codes (`zx*`) are never offered. "Not listed — enter manually" reveals
 the original free-text form: the guide is help, never a wall. A failed provider
 list is SAID (F4), with the manual form as the way through.

@@ -1,4 +1,11 @@
 import { readFailed } from "@/lib/reader-failure";
+import {
+  readScope,
+  readScopeObject,
+  scopeObject,
+  scopeText,
+  type MarketScope,
+} from "@/lib/market-scope";
 import { compareCodes } from "@/lib/reader-locale";
 import { supabase } from "@/integrations/supabase/client";
 import { shapeCondition, type VisibleWhen } from "@/features/posting/visible-when";
@@ -62,6 +69,8 @@ export interface AttributeOption {
    * Written only when non-empty; the door judges target, co-linkage and values.
    */
   allowed?: Record<string, string[]>;
+  /** LWM part 2 — which countries are offered this answer; absent is every country, as stored. */
+  markets?: MarketScope;
 }
 
 export function optionValues(options: AttributeOption[]): string[] {
@@ -118,6 +127,8 @@ export interface AttributeRow {
   format: string | null;
   preset: string | null;
   maxLength: number | null;
+  /** LWM part 2 — which countries are asked the question. */
+  markets: MarketScope;
 }
 
 /**
@@ -171,6 +182,8 @@ function toOptionList(raw: unknown): AttributeOption[] {
           }
           option.allowed = read;
         }
+        const markets = readScopeObject(record["markets"]);
+        if (markets.mode !== "every") option.markets = markets;
         return option;
       }
       return { value: "", labelEn: "", labelAm: "", parent: "" };
@@ -208,6 +221,7 @@ export async function listAttributes(): Promise<AttributeRow[]> {
     preset: row.preset ?? null,
     maxLength:
       row.max_length === null || row.max_length === undefined ? null : Number(row.max_length),
+    markets: readScope(row.markets),
   }));
 }
 
@@ -259,6 +273,7 @@ export interface UpsertAttributeInput {
   format: string | null;
   preset: string | null;
   maxLength: number | null;
+  markets: MarketScope;
 }
 
 /**
@@ -288,6 +303,8 @@ export function toOptionsJson(options: AttributeOption[]): unknown[] {
     /* DEC-057 — `allowed` is written only when it constrains something. */
     const allowed = Object.entries(option.allowed ?? {}).filter(([, values]) => values.length > 0);
     if (allowed.length > 0) record["allowed"] = Object.fromEntries(allowed);
+    /* The door keeps a stored answer's countries when a record names none (INC-1965): null clears. */
+    if (option.markets !== undefined) record["markets"] = scopeObject(option.markets);
     return record;
   });
 }
@@ -313,6 +330,7 @@ export async function upsertAttribute(input: UpsertAttributeInput): Promise<stri
     p_format: input.format,
     p_preset: input.preset,
     p_max_length: input.maxLength,
+    p_markets: scopeText(input.markets),
   });
   if (error) throw readFailed(error);
   return answeredId("admin_upsert_attribute", data);
@@ -369,6 +387,17 @@ export interface AttributeLink {
   allowedOptions: string[] | null;
   defaultValue: unknown | null;
   visibleWhen: VisibleWhen | null;
+  /** LWM part 2 — the link's own countries, the question's, and its say in the line of examples. */
+  markets: MarketScope;
+  questionMarkets: MarketScope;
+  exampleUse: ExampleUse;
+}
+
+/** Whether the category's line of examples is taken from this question; "" leaves it to the site. */
+export type ExampleUse = "" | "lead" | "never";
+
+function exampleUseOf(value: string | null): ExampleUse {
+  return value === "lead" || value === "never" ? value : "";
 }
 
 export type { VisibleWhen };
@@ -417,6 +446,9 @@ export async function listCategoryLinks(
       allowedOptions: row.allowed_options ?? null,
       defaultValue: row.default_value ?? null,
       visibleWhen: shapeCondition(row.visible_when),
+      markets: readScope(row.markets),
+      questionMarkets: readScope(row.question_markets),
+      exampleUse: exampleUseOf(row.example_use),
     };
   });
 }
@@ -461,6 +493,8 @@ export async function updateAttributeLink(input: {
   defaultValue?: unknown;
   visibleWhen?: VisibleWhen;
   clearCells?: LinkCellName[];
+  markets?: MarketScope;
+  exampleUse?: ExampleUse;
 }): Promise<void> {
   const { error } = await rpc("admin_update_attribute_link", {
     p_link_id: input.linkId,
@@ -470,6 +504,9 @@ export async function updateAttributeLink(input: {
     p_default_value: (input.defaultValue ?? null) as Json,
     p_visible_when: (input.visibleWhen ?? null) as Json,
     p_clear_cells: input.clearCells ?? null,
+    // absent keeps what is stored; a blank text clears it
+    p_markets: input.markets === undefined ? null : scopeText(input.markets),
+    p_example_use: input.exampleUse ?? null,
   });
   if (error) throw readFailed(error);
 }
@@ -686,6 +723,9 @@ export async function listEffectiveCategoryLinks(
       allowedOptions: row.allowed_options ?? null,
       defaultValue: row.default_value ?? null,
       visibleWhen: shapeCondition(row.visible_when),
+      markets: readScope(row.markets),
+      questionMarkets: readScope(row.question_markets),
+      exampleUse: exampleUseOf(row.example_use),
       inherited: row.inherited === true,
       originId: row.origin_id,
       originSlug: row.origin_slug,

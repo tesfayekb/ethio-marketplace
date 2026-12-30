@@ -27,6 +27,7 @@ import {
   readCategory,
 } from "./helpers/categories";
 import { isCardTwin } from "./helpers/layout";
+import { chooseInList } from "./helpers/filters";
 import {
   TWIN_BOUNDARY,
   librarySurface,
@@ -196,6 +197,37 @@ test.describe("C3 attributes console", () => {
         message: await dialogDump(page, "AT-2 rename never landed"),
       })
       .toBe(`${key} renamed`);
+
+    // LWM part 2 — the question is kept from one country and one answer for one, in one save.
+    await test.step("AT-2 the countries of the question and of an answer", async () => {
+      await expect(page.getByTestId("attribute-edit-dialog")).toHaveCount(0);
+      await attributeEdit(page, key).click();
+      await page.getByTestId("attribute-markets-mode").selectOption("except");
+      await chooseInList(page, "attribute-markets-codes", "US", { multiple: true });
+      await page.getByTestId("option-markets-0-mode").selectOption("only");
+      await chooseInList(page, "option-markets-0-codes", "ET", { multiple: true });
+      await page.getByTestId("attribute-edit-submit").click();
+      await stepUpIfPrompted(page, secret);
+    });
+    const stored = async () => {
+      const { data, error } = await adminClient()
+        .from("attributes")
+        .select("market_scope, options")
+        .eq("attr_key", key)
+        .single();
+      if (error) throw new Error(`AT-2 the scope read failed: ${error.message}`);
+      return data;
+    };
+    await expect
+      .poll(async () => (await stored()).market_scope, {
+        timeout: 20000,
+        message: await dialogDump(page, "AT-2 the countries never landed"),
+      })
+      .toEqual({ except: ["US"] });
+    expect((await stored()).options).toEqual([
+      { value: "Alpha", label_en: "", label_am: "", parent: "", markets: { only: ["ET"] } },
+      { value: "Beta", label_en: "", label_am: "", parent: "" },
+    ]);
   });
 
   test("AT-3 link manager: an attribute is linked to a scratch category and unlinked", async ({

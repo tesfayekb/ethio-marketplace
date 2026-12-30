@@ -1799,6 +1799,8 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   /* INC-195 — ዋጋ የሌላቸው የአማራጭ መስመሮች ከበሩ በፊት እዚህ ይከለከላሉ። */
   "admin.attributes.options.blankRows.one": "{count} አማራጭ ዋጋ የለውም — ይሙሉት ወይም ያስወግዱት",
   "admin.attributes.options.blankRows.other": "{count} አማራጮች ዋጋ የላቸውም — ይሙሉ ወይም ያስወግዱ",
+  "admin.attributes.options.countries": "ይህ መልስ የሚቀርብባቸው አገሮች",
+  "admin.attributes.options.countriesBlank": "ለእነዚህ ቢያንስ አንድ አገር ይምረጡ፦ {list}",
   /* C3-UX-9 — ገደብ ወይም ክልከላ መያዝ የሚችሉት አብረው የሚሠሩ ባህርያት ብቻ ናቸው። */
   "admin.attributes.options.boundsNoTargets":
     "ከዚህ ጋር አብሮ የሚሠራ የቁጥር ባህርይ የለም፤ ስለዚህ የሚገደብ ምንም አይኖርም።",
@@ -2303,6 +2305,12 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.attributes.link.visibleWhen": "የሚታይበት ጊዜ",
   "admin.attributes.link.saveFailed": "ይህ ለውጥ አልተቀመጠም። እንደገና ይሞክሩ።",
   "admin.attributes.link.alwaysVisible": "ሁልጊዜ ይታይ",
+  "admin.attributes.link.markets": "እዚህ የሚጠየቅባቸው አገሮች",
+  "admin.attributes.link.questionMarkets": "ጥያቄው ራሱ፦ {scope}",
+  "admin.attributes.link.exampleUse": "በምድቡ ስም ስር የሚታዩ ምሳሌዎች",
+  "admin.attributes.link.exampleAuto": "በጣቢያው የሚመረጥ",
+  "admin.attributes.link.exampleLead": "እነዚህን መልሶች ተጠቀም",
+  "admin.attributes.link.exampleNever": "እነዚህን መልሶች ፈጽሞ አትጠቀም",
   "admin.packages.col.days": "ቀናት",
   "admin.packages.col.enabled": "በርቷል",
   "admin.packages.col.selfServe": "በሻጭ የሚተገበር",

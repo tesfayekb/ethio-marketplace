@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { MarketScopeField } from "@/features/admin/market-scope-field";
 import { useI18n } from "@/i18n";
+import { EVERY_MARKET } from "@/lib/market-scope";
 
 import { ATTRIBUTE_REFUSALS } from "../attribute-refusals";
 import type { AttributeOption } from "../attributes-service";
@@ -205,6 +207,14 @@ export function OptionRow({
           </Button>
         )}
       </div>
+
+      <MarketScopeField
+        id={`option-markets-${index}`}
+        label={t("admin.attributes.options.countries")}
+        value={option.markets ?? EVERY_MARKET}
+        onChange={(markets) => patch({ markets })}
+        family={ATTRIBUTE_REFUSALS}
+      />
 
       <div data-testid="option-aliases" className="min-w-0 space-y-2">
         <p className="text-xs text-muted-foreground">{t("admin.attributes.options.aliasesHelp")}</p>

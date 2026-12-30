@@ -20,13 +20,13 @@ Images: every node carries thumbnail / card 512 / large 1200×630; the card imag
 - **Create** — `admin_create_category` (English name, icon, optional parent, accepts-listings,
   and — C5k, inline create — price-enabled, expiry days and the visibility window;
   every new parameter is optional and defaults to the pre-C5k behavior, the slug
-  stays server-derived). Countries/exclusions remain an editor verb: they need the
-  row to exist, and the create dialog says so in a translated caption.
+  stays server-derived). Its countries are chosen in the same dialog and written once the row
+  exists.
   Create and edit render ONE shared field set (`category-form-fields.tsx`); the
   create-side icon is still suggested silently and only names itself behind Change.
 - **Edit** — `admin_update_category` (name, icon, display order, listing expiry, accepts-listings, price field).
 - **Visibility window** — `admin_set_category_window`; an empty date removes that bound. Times are UTC.
-- **Country exclusions** — `admin_set_country_exclusions` writes the category's `except` list and refuses a category whose scope is an `only` list. The roster RPC returns `excluded_country_codes`, so the dialog PRE-TICKS the current set and still submits a full replacement.
+- **Countries** — `admin_set_category_markets` writes the category's whole scope in its one text form (LWM part 2). The roster RPC returns `markets`; the dialog opens on it and submits a full replacement through the one control of a scope, `MarketScopeField` (`src/features/admin/market-scope-field.tsx`): every country, only these (and who lists it after their own), or every one except these.
 - **Restructure** — `admin_reorder_categories` (move up/down within siblings) and the **Browse paths** dialog: `admin_list_category_pointers` lists every pointer whose child is this category (parent name/slug, pointer id, order) and `admin_add_category_pointer` / `admin_move_category_pointer` / `admin_remove_category_pointer` write through step-up.
 - **Retire** — `admin_retire_category` with a required reassignment target; catch-alls and already-retired nodes are refused.
 
@@ -316,11 +316,11 @@ The console has ONE write surface: `CategoryEditorDialog`, rendered with
 `mode="create"` or `mode="edit"` (testid `category-edit-dialog` in both, so a
 transition is observable as the same surface). Create-mode shows the shared
 Details fields (name, slug preview, icon, parent, expiry, accepts-listings,
-price, visibility window) plus the inline Countries multi-select and the
+price, visibility window) plus the inline Countries choice and the
 Position select; lifecycle verbs (Retire/Reactivate/Delete/Move/Add
 pointer/Browse paths) and the Image surface are hidden until the row exists.
 Save creates via `admin_create_category`, then CHAINS
-`admin_set_country_exclusions` (when codes were picked) and
+`admin_set_category_markets` (when it is not for every country) and
 `admin_reorder_categories` (when a position was chosen — the create RPC always
 appends, so placement is a post-create reorder; no RPC change), and the SAME
 open dialog transitions in place to edit-mode bound to the new id with the

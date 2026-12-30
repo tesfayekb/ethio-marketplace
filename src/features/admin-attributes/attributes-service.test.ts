@@ -4,7 +4,12 @@ const door = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/lib/supabase-door", () => ({ rpc: door.rpc }));
 
 import { ReaderError } from "@/lib/reader-failure";
-import { linkAttribute, updateAttributeLink, unlinkAttribute } from "./attributes-service";
+import {
+  linkAttribute,
+  toOptionsJson,
+  unlinkAttribute,
+  updateAttributeLink,
+} from "./attributes-service";
 
 describe("the attribute doors' answers and arguments (F1-4a, INC-942)", () => {
   it("ATS-1 a link answers the door's id and sends an absent cell as NULL, never a cast", async () => {
@@ -51,10 +56,33 @@ describe("the attribute doors' answers and arguments (F1-4a, INC-942)", () => {
       p_default_value: null,
       p_visible_when: null,
       p_clear_cells: null,
+      p_markets: null,
+      p_example_use: null,
     });
     const refusal = { message: "unknownLink", code: "P0D01", details: "", hint: "" };
     door.rpc.mockResolvedValueOnce({ data: null, error: refusal });
     await expectTypedRefusal(updateAttributeLink({ linkId: "l-1" }), refusal);
+  });
+});
+
+describe("the countries travel to the doors (LWM part 2)", () => {
+  it("ATS-3 a link's scope goes as its text, blank to clear; an answer names its own only once chosen", async () => {
+    door.rpc.mockResolvedValue({ data: { ok: true }, error: null });
+    await updateAttributeLink({
+      linkId: "l-1",
+      markets: { mode: "only", codes: ["AA"], also: ["BB"] },
+    });
+    expect(door.rpc.mock.lastCall?.[1]).toMatchObject({ p_markets: "only=AA&also=BB" });
+    await updateAttributeLink({ linkId: "l-1", markets: { mode: "every" }, exampleUse: "" });
+    expect(door.rpc.mock.lastCall?.[1]).toMatchObject({ p_markets: "", p_example_use: "" });
+    const option = { value: "a", labelEn: "A", labelAm: "", parent: "" };
+    expect(toOptionsJson([option])[0]).not.toHaveProperty("markets");
+    expect(toOptionsJson([{ ...option, markets: { mode: "every" } }])[0]).toMatchObject({
+      markets: null,
+    });
+    expect(
+      toOptionsJson([{ ...option, markets: { mode: "except", codes: ["BB", "AA"] } }])[0],
+    ).toMatchObject({ markets: { except: ["AA", "BB"] } });
   });
 });
 

@@ -6,6 +6,7 @@ import { signInStaff } from "./helpers/staff-factor";
 import { inBrowserClient } from "./helpers/browser-client";
 import { chooseFilter, chooseInList } from "./helpers/filters";
 import { isCardTwin } from "./helpers/layout";
+import { pageDoor } from "./helpers/door-callers";
 import { withinPreviewBudget } from "./helpers/rate-window";
 
 import { en } from "../src/i18n/locales/en";
@@ -336,7 +337,7 @@ test.describe("C2 categories console", () => {
     await expect(line.getByText(en["admin.categories.badge.active"])).toHaveCount(0);
   });
 
-  test("CT-5 exclusions: saving a country set writes the category's except list", async ({
+  test("CT-5 countries: a category is left out of one country, then kept for it and also listed in another", async ({
     page,
   }) => {
     bandOnly(page, "any");
@@ -346,8 +347,9 @@ test.describe("C2 categories console", () => {
     scratchCategories.push(slug);
     await openEditor(page, slug);
     await action(page, slug, "exclusions").click();
-    await chooseInList(page, "category-exclusion", "ET", { multiple: true });
-    await expect(page.getByTestId("category-exclusion-ET")).toHaveAttribute(
+    await page.getByTestId("category-markets-mode").selectOption("except");
+    await chooseInList(page, "category-markets-codes", "ET", { multiple: true });
+    await expect(page.getByTestId("category-markets-codes-ET")).toHaveAttribute(
       "aria-selected",
       "true",
     );
@@ -355,20 +357,35 @@ test.describe("C2 categories console", () => {
     await stepUpIfPrompted(page, secret);
 
     const id = (await readCategory(slug))?.id;
-    await expect
-      .poll(
-        async () => {
-          const { data, error } = await adminClient()
-            .from("categories")
-            .select("market_scope")
-            .eq("id", id!)
-            .single();
-          if (error) throw new Error(`CT-5 the scope read failed: ${error.message}`);
-          return data.market_scope;
-        },
-        { timeout: 20000 },
-      )
-      .toEqual({ except: ["ET"] });
+    const scope = async () => {
+      const { data, error } = await adminClient()
+        .from("categories")
+        .select("market_scope")
+        .eq("id", id!)
+        .single();
+      if (error) throw new Error(`CT-5 the scope read failed: ${error.message}`);
+      return data.market_scope;
+    };
+    await expect.poll(scope, { timeout: 20000 }).toEqual({ except: ["ET"] });
+
+    // The dialog closes onto the editor; opened again it holds what was saved.
+    await expect(page.getByTestId("category-exclusions-dialog")).toHaveCount(0);
+    await action(page, slug, "exclusions").click();
+    await expect(page.getByTestId("category-markets-mode")).toHaveValue("except");
+    await page.getByTestId("category-markets-mode").selectOption("only");
+    await chooseInList(page, "category-markets-also", "US", { multiple: true });
+    await page.getByTestId("category-exclusions-submit").click();
+    await stepUpIfPrompted(page, secret);
+    await expect.poll(scope, { timeout: 20000 }).toEqual({ only: ["ET"], also: ["US"] });
+
+    // A staff page opened before this version still saves through the older door: it knows no
+    // "only", so it is refused and the stored choice stands (INC-1969 drops the door).
+    const older = await pageDoor(page, "admin_set_country_exclusions", {
+      p_id: id,
+      p_country_codes: ["US"],
+    });
+    expect(older.error).toBe("badValue:market_scope");
+    expect(await scope()).toEqual({ only: ["ET"], also: ["US"] });
   });
 
   test("CT-6 retirement: a retired category leaves the active tree and keeps its listings home", async ({

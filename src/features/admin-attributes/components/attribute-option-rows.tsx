@@ -35,6 +35,7 @@ export function AttributeOptionRows({
   parentValues,
   dependent,
   blankCount,
+  unscoped,
   onChange,
 }: {
   rows: AttributeOption[];
@@ -49,6 +50,8 @@ export function AttributeOptionRows({
    * rows it is about, and the door was never called.
    */
   blankCount: number;
+  /** LWM part 2 — the answers a Save refused because their country choice names no country. */
+  unscoped: readonly string[];
   onChange: (next: AttributeOption[]) => void;
 }) {
   const { t, tv } = useI18n();
@@ -219,6 +222,11 @@ export function AttributeOptionRows({
       {blankCount > 0 ? (
         <p role="alert" className="text-sm text-destructive" data-testid="option-blank-message">
           {tv("admin.attributes.options.blankRows", { count: blankCount })}
+        </p>
+      ) : null}
+      {unscoped.length > 0 ? (
+        <p role="alert" className="text-sm text-destructive" data-testid="option-markets-message">
+          {tv("admin.attributes.options.countriesBlank", { list: unscoped.join(", ") })}
         </p>
       ) : null}
     </div>
