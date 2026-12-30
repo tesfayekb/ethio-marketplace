@@ -1109,6 +1109,12 @@ export type DraftRow = DraftBody &
     /** The note of a Wrong or a Harmful mark. */
     note: string | null;
     at: string;
+    /** The text is an approved Help answer's own words (lovable-lx10). */
+    ownWords: boolean;
+    /** The mark shown came back by itself: the same answer was drafted again. */
+    kept: boolean;
+    /** When the AI sent it with no person; null when it did not. */
+    autoSent: string | null;
   }>;
 
 /** `mark`: none (ready and not marked yet), right, wrong, harmful, or null for every draft. */
@@ -1141,6 +1147,9 @@ export async function fetchDrafts(
       used: nstr(row["used"], door),
       note: nstr(row["note"], door),
       at: str(row["at"], door),
+      ownWords: bool(row["own_words"], door),
+      kept: bool(row["kept"], door),
+      autoSent: nstr(row["auto_sent"], door),
     }),
     (last) => `${last.at}|${last.id}`,
   );

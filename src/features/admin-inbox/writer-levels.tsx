@@ -91,7 +91,7 @@ export function WriterLevels({ guard }: { guard: GuardFn }) {
         const refusal = inboxRefusal(error, WRITER_REFUSALS, t, language);
         if (refusal.code === "barNotMet") {
           // Which number is missing, from the read in hand.
-          const missing = barMissing(state, Date.now());
+          const missing = barMissing(state);
           setProblem(tv(missing.key, offered(missing.values)));
         } else setProblem(refusal.words);
         if (refusal.code === "nothingChanged" || refusal.code === "barNotMet")
@@ -284,10 +284,10 @@ export function WriterLevels({ guard }: { guard: GuardFn }) {
   );
 }
 
-/** The progress: the bar for the answers checked, then the four numbers in one line. */
+/** The progress: the bar for the answers checked, then the three numbers in one line. */
 function WriterProgressLine({ state }: { state: WriterState }) {
   const { t, tv, language } = useI18n();
-  const progress = progressOf(state, Date.now());
+  const progress = progressOf(state);
   const n = (value: number) => formatNumber(value, language);
   const checked = tv("admin.inbox.drafts.alone.checked", {
     checked: n(progress.checked),
@@ -308,12 +308,6 @@ function WriterProgressLine({ state }: { state: WriterState }) {
         </li>
         <li data-testid="inbox-writer-harmful">
           {tv("admin.inbox.drafts.alone.harmful", { count: n(progress.harmful) })}
-        </li>
-        <li data-testid="inbox-writer-days">
-          {tv("admin.inbox.drafts.alone.days", {
-            days: n(progress.days),
-            needed: n(progress.daysNeeded),
-          })}
         </li>
       </ul>
       {state.met ? (

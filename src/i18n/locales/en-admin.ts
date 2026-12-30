@@ -3830,6 +3830,8 @@ export const enAdmin = {
   "admin.inbox.answers.error.taken":
     "This question is on the list already. Change its answer there.",
   "admin.inbox.answers.error.answer": "Write an answer of 1 to 2000 characters.",
+  "admin.inbox.answers.names":
+    "Not a word on the site: {names}. Put only the exact name of a menu item, button or link in quotation marks.",
   "admin.inbox.answers.view.answers": "Answers",
   "admin.inbox.answers.view.topics": "Topics",
   "admin.inbox.answers.col.topic": "Topic",
@@ -3996,7 +3998,6 @@ export const enAdmin = {
   "admin.inbox.drafts.alone.right": "{right} in 100 right ({needed} needed)",
   "admin.inbox.drafts.alone.rightNone": "None checked yet ({needed} in 100 right needed)",
   "admin.inbox.drafts.alone.harmful": "{count} harmful",
-  "admin.inbox.drafts.alone.days": "{days} of {needed} days since the first check",
   "admin.inbox.drafts.alone.met": "Enough answers are checked.",
   "admin.inbox.drafts.alone.read": "The progress could not be read.",
   "admin.inbox.drafts.alone.feature": "The AI feature “{feature}” must be on too.",
@@ -4006,6 +4007,8 @@ export const enAdmin = {
   "admin.inbox.drafts.runs.waiting": "Drafts until enough answers are checked",
   "admin.inbox.drafts.levels.caption": "Levels",
   "admin.inbox.drafts.col.market": "Market",
+  "admin.inbox.drafts.col.asked": "The person asked",
+  "admin.inbox.drafts.col.drafted": "The answer drafted",
   "admin.inbox.drafts.col.level": "Level",
   "admin.inbox.drafts.col.runs": "Holds now",
   "admin.inbox.drafts.level.change": "Change level",
@@ -4016,8 +4019,6 @@ export const enAdmin = {
   "admin.inbox.drafts.bar.reviews":
     "Answers alone needs {needed} checked answers; {checked} are checked.",
   "admin.inbox.drafts.bar.right": "Answers alone needs {needed} in 100 right; {right} in 100 are.",
-  "admin.inbox.drafts.bar.days":
-    "Answers alone needs {needed} days of checking; {days} have passed.",
   "admin.inbox.drafts.bar.harmful":
     "Answers alone is closed while an answer is marked harmful; {count} are.",
   "admin.inbox.drafts.bar.other": "Not enough answers are checked yet for Answers alone.",
@@ -4032,8 +4033,13 @@ export const enAdmin = {
   "admin.inbox.drafts.col.used": "Used",
   "admin.inbox.drafts.used.sent": "Sent as it was",
   "admin.inbox.drafts.used.edited": "Sent edited",
+  "admin.inbox.drafts.used.alone": "Sent by the AI alone",
   "admin.inbox.drafts.used.none": "Not sent by staff",
   "admin.inbox.drafts.col.mark": "Mark",
+  "admin.inbox.drafts.kept": "Kept from before",
+  "admin.inbox.drafts.keptWhy": "Your mark was kept: the AI gave the same answer again.",
+  "admin.inbox.drafts.ownWords": "A Help answer, word for word.",
+  "admin.inbox.drafts.written": "Written by the AI. Only a person sends it.",
   "admin.inbox.drafts.open": "Open answer",
   "admin.inbox.drafts.request": "Open request",
   "admin.inbox.drafts.note": "Note:",

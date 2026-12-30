@@ -4,6 +4,7 @@ import { ChevronDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { helpStep } from "@/lib/help-step";
 
+import { AnswerText } from "./answer-text";
 import { contactAddress } from "./contact-address";
 import { ContactAsk } from "./contact-ask";
 import type { HelpAnswer } from "./contact-service";
@@ -78,7 +79,7 @@ export function CommonQuestions({
                   lang={row.language}
                   className="text-sm break-words whitespace-pre-wrap text-foreground"
                 >
-                  {row.answer}
+                  <AnswerText text={row.answer} />
                 </p>
                 {step === null ? null : step.kind === "link" ? (
                   <Button asChild size="touch" variant="outline">

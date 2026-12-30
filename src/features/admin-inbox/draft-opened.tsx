@@ -10,10 +10,12 @@ import type { DraftRow } from "./inbox-service";
 const LINK = "inline-flex min-h-11 items-center text-primary underline";
 
 /**
- * lovable-lx7 (item 2b) — ONE DRAFTED ANSWER OPENED IN ITS ROW: the whole question and the whole
- * answer as plain text, where the answer's words came from, the note of a Wrong or a Harmful
- * mark, a link to the request it answers (a practice question has none; drawn for a reader who
- * may open the requests) and the three marks.
+ * lovable-lx7 (item 2b), lovable-lx10 — ONE DRAFTED ANSWER OPENED IN ITS ROW: what the person
+ * asked and the whole answer drafted, each under its own name and as plain text; whether the
+ * answer is a Help answer word for word or the AI's own writing; where its words came from; a
+ * mark that came back by itself; the note of a Wrong or a Harmful mark; a link to the request it
+ * answers (a practice question has none; drawn for a reader who may open the requests) and the
+ * three marks.
  */
 export function DraftOpened({
   row,
@@ -32,7 +34,7 @@ export function DraftOpened({
   return (
     <div className="min-w-0 space-y-3">
       <div className="min-w-0 space-y-1">
-        <p className="text-sm font-medium">{t("admin.inbox.answers.col.question")}</p>
+        <p className="text-sm font-medium">{t("admin.inbox.drafts.col.asked")}</p>
         <p
           data-testid={`inbox-draft-question-${row.id}`}
           className="min-w-0 whitespace-pre-wrap break-words text-sm"
@@ -41,7 +43,7 @@ export function DraftOpened({
         </p>
       </div>
       <div className="min-w-0 space-y-1">
-        <p className="text-sm font-medium">{t("admin.inbox.answers.col.answer")}</p>
+        <p className="text-sm font-medium">{t("admin.inbox.drafts.col.drafted")}</p>
         <DraftStateLine draft={row} testid={`inbox-draft-state-${row.id}`} />
         {row.state === "ready" && row.text !== null ? (
           <p
@@ -51,8 +53,24 @@ export function DraftOpened({
             {row.text}
           </p>
         ) : null}
+        {row.state === "ready" && row.text !== null ? (
+          <p
+            data-testid={`inbox-draft-own-${row.id}`}
+            className="min-w-0 break-words text-sm text-muted-foreground"
+          >
+            {t(row.ownWords ? "admin.inbox.drafts.ownWords" : "admin.inbox.drafts.written")}
+          </p>
+        ) : null}
       </div>
       <DraftSources sources={row.sources} testid={`inbox-draft-sources-${row.id}`} />
+      {row.kept ? (
+        <p
+          data-testid={`inbox-draft-kept-${row.id}`}
+          className="min-w-0 break-words text-sm text-muted-foreground"
+        >
+          {t("admin.inbox.drafts.keptWhy")}
+        </p>
+      ) : null}
       {row.note === null ? null : (
         <p
           data-testid={`inbox-draft-note-${row.id}`}
