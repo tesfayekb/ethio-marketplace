@@ -7,6 +7,7 @@ import {
   categoryWalks,
   classFindings,
   classLines,
+  entersScope,
   namesScope,
   publicReaders,
   sourceNames,
@@ -121,7 +122,7 @@ describe("the catalogue by market (cursor wider-market core)", () => {
   );
 
   it(
-    "CF-SCOPE-2 a scope is read by the resolver alone, src/ names none",
+    "CF-SCOPE-2 a scope is read by the resolver alone, src/ names none outside the staff consoles",
     () => {
       expect(bareScopeReads(tree())).toEqual([]);
       expect(sourceNames(ROOT)).toEqual([]);
@@ -198,6 +199,18 @@ describe("the catalogue by market (cursor wider-market core)", () => {
       expect(names("const only = option.markets;")).toBe(true);
       expect(names("type O = { label_en: string; markets?: J };")).toBe(true);
       expect(names("const n = markets.markets.length; // market_scope")).toBe(false);
+      // The staff consoles enter a scope; a visitor's screen, a route and a namesake do not.
+      expect(
+        [
+          "src/lib/market-scope.ts",
+          "src/features/admin/market-scope-field.tsx",
+          "src/features/admin-attributes/attributes-service.ts",
+          "src/features/posting/wizard.tsx",
+          "src/features/administered/a.ts",
+          "src/routes/api/categories.tree.ts",
+          "src/lib/market-scope-view.ts",
+        ].map(entersScope),
+      ).toEqual([true, true, true, false, false, false, false]);
     },
     TREE_SCAN_MS,
   );

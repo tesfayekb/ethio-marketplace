@@ -6,7 +6,10 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
-import { useI18n } from "@/i18n";
+import { MarketScopeField } from "@/features/admin/market-scope-field";
+import { useScopeWords } from "@/features/admin/use-scope-words";
+import { useI18n, type MessageKey } from "@/i18n";
+import { scopeIncomplete, scopeText, type MarketScope } from "@/lib/market-scope";
 import type { Refusal } from "@/lib/refusal";
 
 import { readLinkDefault } from "../attribute-form-values";
@@ -15,6 +18,7 @@ import { ATTRIBUTE_REFUSALS } from "../attribute-refusals";
 import {
   optionLabel,
   type AttributeLink,
+  type ExampleUse,
   type LinkCellName,
   type VisibleWhen,
 } from "../attributes-service";
@@ -28,7 +32,7 @@ function defaultText(value: unknown): string {
 }
 
 /**
- * U6-C1-R3b-3a STEP 3 — THE THREE CELLS SAY WHERE THEY STAND.
+ * U6-C1-R3b-3a STEP 3 — EVERY CELL SAYS WHERE IT STANDS.
  *
  * A Save that is always enabled teaches nobody whether anything is pending, and a
  * write that vanishes teaches nobody whether it landed. So each cell carries its
@@ -39,14 +43,30 @@ function defaultText(value: unknown): string {
  */
 type CellState = "idle" | "saving" | "saved" | "error";
 
-const CELLS = ["allowed", "default", "condition"] as const;
+const CELLS = ["allowed", "default", "condition", "markets", "examples"] as const;
 type Cell = (typeof CELLS)[number];
 
 const IDLE_STATES: Record<Cell, CellState> = {
   allowed: "idle",
   default: "idle",
   condition: "idle",
+  markets: "idle",
+  examples: "idle",
 };
+
+const NO_WORDS: Record<Cell, string | null> = {
+  allowed: null,
+  default: null,
+  condition: null,
+  markets: null,
+  examples: null,
+};
+
+const EXAMPLE_USES = [
+  ["", "admin.attributes.link.exampleAuto"],
+  ["lead", "admin.attributes.link.exampleLead"],
+  ["never", "admin.attributes.link.exampleNever"],
+] as const satisfies ReadonlyArray<readonly [ExampleUse, MessageKey]>;
 
 function stamp(value: unknown): string {
   return JSON.stringify(value ?? null);
@@ -68,15 +88,16 @@ export function AttributeLinkCells({
     defaultValue?: unknown;
     visibleWhen?: VisibleWhen;
     clearCells?: LinkCellName[];
+    markets?: MarketScope;
+    exampleUse?: ExampleUse;
   }) => Promise<true | string | null>;
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   /** D50 — each cell's last refusal, in its code's words. */
-  const [words, setWords] = useState<Record<Cell, string | null>>({
-    allowed: null,
-    default: null,
-    condition: null,
-  });
+  const [words, setWords] = useState<Record<Cell, string | null>>(NO_WORDS);
+  const scopeWords = useScopeWords();
+  const [markets, setMarkets] = useState<MarketScope>(row.markets);
+  const [exampleUse, setExampleUse] = useState<ExampleUse>(row.exampleUse);
   const [allowed, setAllowed] = useState<string[]>(row.allowedOptions ?? []);
   const [defaultValue, setDefaultValue] = useState(defaultText(row.defaultValue));
   const [conditionKey, setConditionKey] = useState(row.visibleWhen?.key ?? "");
@@ -96,6 +117,8 @@ export function AttributeLinkCells({
     allowed: stamp([...(row.allowedOptions ?? [])].sort()),
     default: defaultText(row.defaultValue),
     condition: stamp(row.visibleWhen),
+    markets: scopeText(row.markets),
+    examples: row.exampleUse,
   });
 
   useEffect(() => {
@@ -105,11 +128,15 @@ export function AttributeLinkCells({
     setConditionValues(row.visibleWhen?.in ?? []);
     setAndKey(row.visibleWhen?.and?.key ?? "");
     setAndValues(row.visibleWhen?.and?.in ?? []);
+    setMarkets(row.markets);
+    setExampleUse(row.exampleUse);
     setDefaultRefusal(null);
     setBaseline({
       allowed: stamp([...(row.allowedOptions ?? [])].sort()),
       default: defaultText(row.defaultValue),
       condition: stamp(row.visibleWhen),
+      markets: scopeText(row.markets),
+      examples: row.exampleUse,
     });
   }, [row]);
 
@@ -140,6 +167,8 @@ export function AttributeLinkCells({
     allowed: stamp([...allowed].sort()) !== baseline.allowed,
     default: defaultValue !== baseline.default,
     condition: stamp(conditionNow) !== baseline.condition,
+    markets: !scopeIncomplete(markets) && scopeText(markets) !== baseline.markets,
+    examples: exampleUse !== baseline.examples,
   };
 
   const save = (
@@ -156,7 +185,7 @@ export function AttributeLinkCells({
     });
   };
 
-  /** One caption for all three cells, so no cell can report differently. */
+  /** One caption for every cell, so no cell can report differently. */
   const caption = (cell: Cell) =>
     states[cell] === "saved" && !dirty[cell] ? (
       <span
@@ -446,6 +475,77 @@ export function AttributeLinkCells({
         </Button>
         {caption("condition")}
       </fieldset>
+
+      <div className="min-w-0 space-y-1">
+        <MarketScopeField
+          id={`link-markets-${row.linkId}`}
+          label={t("admin.attributes.link.markets")}
+          value={markets}
+          onChange={setMarkets}
+          family={ATTRIBUTE_REFUSALS}
+        />
+        {row.questionMarkets.mode === "every" ? null : (
+          <p
+            data-testid={`category-attribute-question-markets-${row.attrKey}`}
+            className="min-w-0 break-words text-xs text-muted-foreground"
+          >
+            {tv("admin.attributes.link.questionMarkets", {
+              scope: scopeWords(row.questionMarkets),
+            })}
+          </p>
+        )}
+        <Button
+          type="button"
+          variant="outline"
+          size="touch"
+          data-testid={`category-attribute-save-markets-${row.attrKey}`}
+          disabled={!dirty.markets || states.markets === "saving"}
+          onClick={() => save("markets", { markets }, { markets: scopeText(markets) })}
+        >
+          {t("common.save")}
+        </Button>
+        {caption("markets")}
+      </div>
+
+      <div className="min-w-0 space-y-1">
+        <Field
+          id={`example-use-${row.linkId}`}
+          label={t("admin.attributes.link.exampleUse")}
+          required={false}
+          refusal={null}
+          family={ATTRIBUTE_REFUSALS}
+        >
+          {(control) => (
+            <NativeSelect
+              {...control}
+              data-testid={`category-attribute-example-use-${row.attrKey}`}
+              className="w-full"
+              value={exampleUse}
+              onChange={(event) => {
+                const chosen = EXAMPLE_USES.find(([use]) => use === event.target.value);
+                if (chosen !== undefined) setExampleUse(chosen[0]);
+              }}
+            >
+              {EXAMPLE_USES.map(([use, words]) => (
+                <option key={use} value={use}>
+                  {t(words)}
+                </option>
+              ))}
+            </NativeSelect>
+          )}
+        </Field>
+        <Button
+          type="button"
+          variant="outline"
+          size="touch"
+          data-testid={`category-attribute-save-examples-${row.attrKey}`}
+          disabled={!dirty.examples || states.examples === "saving"}
+          onClick={() => save("examples", { exampleUse }, { examples: exampleUse })}
+        >
+          {t("common.save")}
+        </Button>
+        {caption("examples")}
+      </div>
     </div>
   );
 }

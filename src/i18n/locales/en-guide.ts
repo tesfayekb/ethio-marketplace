@@ -465,7 +465,7 @@ export const enGuide = {
     "Catch-all; whether it accepts ads, asks a price or has a show window; amber warnings for a missing picture or icon and for fewer than two card attributes.",
   "admin.categories.guide.col.order": "Its place among its siblings.",
   "admin.categories.guide.col.listings": "How many ads it holds.",
-  "admin.categories.guide.col.exclusions": "In how many countries it is hidden.",
+  "admin.categories.guide.col.exclusions": "The countries that list it.",
   "admin.categories.guide.how":
     "Create category adds a node. The row opens the editor: Edit changes its name, icon, listing lifetime and whether it accepts ads and asks a price; Visibility sets the days it is shown; Image generates and accepts its picture; Add pointer shows it under another parent too; Countries hides it in chosen countries; Attributes picks the questions its ads ask. Move up and down reorder siblings. Retire takes a category out of use — if it holds live ads you choose where they go; Reactivate brings it back; Delete (red) removes a retired one only. Generate missing asks the AI for the pictures the shown rows lack; Import and Export carry the tree as a file. Changes ask for your second factor.",
   "admin.categories.guide.next": "Define the questions categories ask.",

@@ -2,14 +2,15 @@ import { type ReactNode } from "react";
 
 import { controlClass } from "@/components/forms/control-class";
 import { Field } from "@/components/forms/field";
-import { FieldSelect } from "@/components/forms/field-select";
 import type { FormGate } from "@/components/forms/use-form-gate";
 import { categoryGlyph, isKnownCategoryIcon } from "@/components/shell/category-glyphs";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { MarketScopeField } from "@/features/admin/market-scope-field";
 import { useI18n } from "@/i18n";
+import type { MarketScope } from "@/lib/market-scope";
 
 import { activeParentOptions, deriveSlugPreview, type CategoryNode } from "./categories-service";
 import type { CategoryFormRefusals } from "./category-form-values";
@@ -48,8 +49,8 @@ export interface CategoryFormValues {
   /** `datetime-local` strings; "" removes that bound. */
   visibleFrom: string;
   visibleUntil: string;
-  /** C5l — create only: the inline Countries selection (excluded codes). */
-  excludedCodes: string[];
+  /** C5l — create only: the inline Countries choice. */
+  markets: MarketScope;
   /** C5l — create only: "" = "At the end"; otherwise the sibling id to precede. */
   positionBefore: string;
 }
@@ -77,7 +78,7 @@ export function CategoryFormFields({
   onIconOpen,
   onNameBlur,
   iconFallback,
-  countries,
+  mayScope = false,
   positionOptions,
   positionEndLabel,
   positionCaption,
@@ -97,7 +98,7 @@ export function CategoryFormFields({
   /** Create only (bundle 2 step 18): the suggestion fell back to the default. */
   iconFallback?: boolean;
   /** Create only (C5l): the inline Countries multi-select's options. */
-  countries?: { code: string; nameEn: string }[];
+  mayScope?: boolean;
   /** Create only (C5m): ACTIVE siblings of the chosen parent, in roster order. */
   positionOptions?: { id: string; label: string }[];
   /** Create only (C5m): "At the end (position N+1)". */
@@ -367,29 +368,15 @@ export function CategoryFormFields({
               />
             )}
           </Field>
-          {countries !== undefined ? (
-            /* C5l PART A — INLINE COUNTRIES: the same exclusion set the editor's
-               Countries verb manages, chained after the create call. */
-            <FieldSelect
-              id="category-create-exclusion"
-              field="excludedCodes"
-              label={t("admin.categories.create.countries")}
-              required={false}
-              hint={
-                <p className="min-w-0 break-words text-xs text-muted-foreground">
-                  {t("admin.categories.create.countriesHint")}
-                </p>
-              }
-              refusal={refusalOf("excludedCodes")}
-              family={CATEGORY_REFUSALS}
+          {mayScope ? (
+            /* C5l PART A — INLINE COUNTRIES: the scope the editor's Countries verb manages, chained
+               after the create call. */
+            <MarketScopeField
+              id="category-create-markets"
+              value={values.markets}
+              onChange={(markets) => onChange({ markets })}
               gate={gate}
-              multiple
-              options={countries.map((country) => ({
-                value: country.code,
-                label: `${country.code} — ${country.nameEn}`,
-              }))}
-              value={values.excludedCodes}
-              onChange={(excludedCodes) => onChange({ excludedCodes })}
+              family={CATEGORY_REFUSALS}
             />
           ) : null}
         </>

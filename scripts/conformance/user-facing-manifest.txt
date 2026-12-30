@@ -763,6 +763,7 @@ A13.11 | - | The newest test's state (none, running done of total, passed, faile
 A13.12 | - | Start test with its confirmation (what a test does; a running test is abandoned), the loop's progress, leaving the page stops it (language-ai-confirm.tsx, use-language-test.ts)
 A13.13 | - | Continue test for a running or refused run; each refused call said at its row (rateLimited with when, unknownRun, runAbandoned, featureOff, providerUnavailable, reviewUnavailable, sampleTooSmall)
 A13.14 | - | The public switch of a language not yet public while its count is read: disabled, its line says Loading… (`lang-public-gate-<code>`); once the count answers, enabled when complete or disabled with the gate's words; a failed count read stays as INC-1591 left it
+A13.15 | LNC-1,LNC-2 | Countries in a language's three dots (not the base language's): `lang-countries-dialog` opens on the stored list, saves the new one with the language's other cells, a refused save says so and stays
 screen A14 | /admin/translations/$lang | Screen A14 — one language: `admin.translations_.$lang.tsx` → strings-page.tsx (P), data-scope.tsx
 A14.1 | TR-14,TR-21,TR-39,TR-5 | Interface / Data scope; status, flagged and orphaned filters; search; Columns; rows (P:68-485, :624-628)
 A14.2 | TR-4 | Not assigned to this language: notice `admin.translations.editor.notAssigned` (P:278-282)
@@ -823,7 +824,7 @@ A18.1 | CT-2,CT-9a | Roster rows `category-row-*`, actions `category-actions-*` 
 A18.2 | CT-11,CT-2,CT-31,TPB-2 | Search, subtree, missing-assets filter, chips (CP:211-225, :1100-1162)
 A18.3 | - | Columns, pagination, page size (CP:1151-1183)
 A18.4 | CT-17,CT-3 | Add / edit / save (CD:277-395; category-form-fields.tsx:124-390); `admin_create_category` M220:89 (core refusals M220:29-74), `admin_update_category` M214:86
-A18.5 | CT-16,CT-4 | Visibility window, country exclusions (CD:495-604); M216:166, M221:75
+A18.5 | CT-16,CT-4,CT-5,KFC-8,KFC-9,KFC-10,KFC-11 | Visibility window; the countries dialog: every country, only these and who also lists it, every one except these; a choice with no country refused under its list; the door's refusal in the countries' own words (`admin_set_category_markets`)
 A18.6 | CT-15, CT-44 | Move up / down (CP:702-727); `admin_reorder_categories` M216:111
 A18.7 | CT-14,CT-39,CT-44 | Parent paths, add pointer, primary, move/remove pointer (CD:777-988); M220:137, M221:95 (`unknownPointer` :110, `parentInactive` :113), M217:95/146
 A18.8 | CT-12,CT-40,CT-43,CT-6 | Retire / reactivate / delete with typed slug (CD:677-731, :1083); M214:149, M215:144/94
@@ -841,13 +842,13 @@ A19.1 | AT-17,AT-9 | Library rows, options, coverage, used by, inherited (AP:245
 A19.2 | AT-48 | Coverage column; `admin_attribute_option_coverage` M232:171
 A19.3 | - | Search, category filter, clear (AP:578-620)
 A19.4 | AT-79 | Columns, pagination (AP:95-105, :620-650)
-A19.5 | AT-2,AT-31,AT-81 | Add / edit definition (AD:330-442, :568-591); `admin_upsert_attribute` M223:39, 17 refusals :62-205
+A19.5 | AT-2,AT-31,AT-81,KFA-8,KFA-9 | Add / edit definition (AD:330-442, :568-591); `admin_upsert_attribute` M223:39, 17 refusals :62-205; the countries of the question and of each answer, a choice with no country refused where it stands
 A19.6 | - | Number / text fields, presets (attribute-v2-fields.tsx:60-340)
 A19.7 | AT-31,AT-33 | Options, dependencies, bounds, allowed values (attribute-option-rows.tsx:119-183; attribute-option-row.tsx:87-319; attribute-allowed-values.tsx:78-179)
 A19.8 | AT-8 | Assign to category (AD:961-1012); `admin_link_attribute` M224:37 (`unknownCategory` :52, `unknownAttribute` :55/:70, `alreadyLinked` :59, `badAllowedOption` :67, `badDefault` :68, `badVisibleWhen` :69, `priceBasisDuplicate` :80)
 A19.9 | AT-11,AT-73 | Remove from category (AD:1081-1146); `admin_unlink_attribute` M226:87 (`unknownLink` :99, `unlinkHasDependents` :109)
 A19.10 | AT-5,AT-74 | Delete, merge (AD:673-718, :786-887); M226:39 (`unknownAttribute` :51, `confirmMismatch` :55, `deleteHasDependents` :62, `deleteHasLinks` :68); M227:130 (`mergeAcrossDependency` :151, `mergeHasHolders` :158)
-A19.11 | AT-59,AT-76b,LK-6 | Link cells: allowed, default, visible-when, card / fact ranks, order (attribute-link-cells.tsx:173-433); M225:36 (`badClearCell` :65, `unknownLink` :71, `badAllowedOption` :91, `badDefault` :92, `badVisibleWhen` :93, `unknownAttribute` :94); M228:112/40/168 (`factLimit` :128, `cardLimit` :59, `rankInherited` :76, `unknownLink` :67/:136, `orderMismatch` :190)
+A19.11 | AT-59,AT-76b,LK-6,KFA-10 | Link cells: allowed, default, visible-when, the link's countries (the question's own said beside them), its say in the examples, card / fact ranks, order (attribute-link-cells.tsx:173-433); M225:36 (`badClearCell` :65, `unknownLink` :71, `badAllowedOption` :91, `badDefault` :92, `badVisibleWhen` :93, `unknownAttribute` :94); M228:112/40/168 (`factLimit` :128, `cardLimit` :59, `rankInherited` :76, `unknownLink` :67/:136, `orderMismatch` :190)
 A19.12 | AT-21,AT-40 | Import: definitions and links files, preview, confirm, undo (attributes import-dialog.tsx:147-193); M232:201; M229:39 (`importRunning` :70); M230:40 (`required` :60, `unknownBatch` :65)
 A19.13 | AT-15 | Export (two files) (AP:208-237); M232:237; export.ts:43-44 (`forbidden`, `unknownCategory`)
 A19.14 | - | Loading / empty / failed (AP:548-566); link manager (category-attributes-dialog.tsx:278-286)

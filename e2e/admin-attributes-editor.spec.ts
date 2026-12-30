@@ -897,8 +897,9 @@ test.describe("C3 attributes console", () => {
     const { code } = market;
     const key = `e2e_attr_${rand()}`;
     singleAttributes.push({ key });
-    // What the editor's screen does not hold on an answer.
-    const unseen = { facts: { e2e_fact: "x" }, swatch: "#112233", markets: { only: [code] } };
+    // What the editor's screen does not hold on an answer; its countries the screen holds (LWM part 2).
+    const unseen = { facts: { e2e_fact: "x" }, swatch: "#112233" };
+    const markets = { only: [code] };
     const { error } = await adminClient()
       .from("attributes")
       .insert({
@@ -906,15 +907,15 @@ test.describe("C3 attributes console", () => {
         name_en: key,
         attr_type: "single_select",
         options: [
-          { value: "alpha", label_en: "Alpha", label_am: "Alpha am", ...unseen },
+          { value: "alpha", label_en: "Alpha", label_am: "Alpha am", ...unseen, markets },
           { value: "beta", label_en: "Beta", label_am: "Beta am" },
         ],
       });
     if (error) throw new Error(`IMK-7 seed failed: ${error.message}`);
 
     await openDefinitionEditor(page, key, "IMK-7");
-    // The control: what the screen sends names none of the three keys, so it
-    // is the door that keeps them.
+    // The control: what the screen sends names neither unseen key, so it is the
+    // door that keeps them; the countries travel as they are stored.
     const sent: { p_options: Record<string, unknown>[] }[] = [];
     page.on("request", (request) => {
       const door = new URL(request.url()).pathname.endsWith("/rpc/admin_upsert_attribute");
@@ -933,8 +934,13 @@ test.describe("C3 attributes console", () => {
     expect(stored?.name_en).toBe(`${key} renamed`);
     const answers = stored?.options as Record<string, unknown>[];
     expect(
-      answers.map(({ value, facts, swatch, markets }) => ({ value, facts, swatch, markets })),
-    ).toEqual([{ value: "alpha", ...unseen }, { value: "beta" }]);
+      answers.map((answer) => ({
+        value: answer["value"],
+        facts: answer["facts"],
+        swatch: answer["swatch"],
+        markets: answer["markets"],
+      })),
+    ).toEqual([{ value: "alpha", ...unseen, markets }, { value: "beta" }]);
 
     expect(sent.length, "IMK-7: the console sent no save").toBeGreaterThan(0);
     const records = sent.flatMap((body) => body.p_options);
@@ -942,6 +948,7 @@ test.describe("C3 attributes console", () => {
     expect(
       records.flatMap((record) => Object.keys(record).filter((name) => name in unseen)),
     ).toEqual([]);
+    expect(records.map((record) => record["markets"])).toEqual([markets, undefined]);
   });
 
   /**

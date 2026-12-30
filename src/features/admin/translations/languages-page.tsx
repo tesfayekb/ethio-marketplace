@@ -5,7 +5,7 @@ import { useFormGate } from "@/components/forms/use-form-gate";
 import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { compareCodes } from "@/lib/reader-locale";
 import { useNavigate } from "@tanstack/react-router";
-import { ArrowDown, ArrowUp, Languages } from "lucide-react";
+import { ArrowDown, ArrowUp, Globe, Languages } from "lucide-react";
 import { useCallback, useState } from "react";
 
 import { ColumnsButton } from "@/components/shell/columns-button";
@@ -25,7 +25,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
-import { useCountries } from "@/features/admin/users/use-admin-users";
+import { useCountryChoices } from "@/features/admin/use-country-choices";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { shippedCatalogues, useI18n } from "@/i18n";
@@ -33,6 +33,7 @@ import type { MessageKey } from "@/i18n/types";
 import type { DoorFamily } from "@/lib/door-family";
 
 import { DeleteLanguageDialog } from "./delete-language-dialog";
+import { LanguageCountriesDialog } from "./language-countries-dialog";
 import { LanguageAiCell } from "./language-ai-cell";
 import { LanguageAiConfirm } from "./language-ai-confirm";
 import { setLanguageAiApproval, TEST_ROUTE } from "./language-ai-service";
@@ -273,6 +274,7 @@ function LanguagesTable({
    * anything it drew) leaves the roster when the list re-reads.
    */
   const [deleting, setDeleting] = useState<LanguageRow | null>(null);
+  const [placing, setPlacing] = useState<LanguageRow | null>(null);
   const [deleteSummary, setDeleteSummary] = useState<string | null>(null);
   /**
    * Bundle 11 G3a (D128; the operator's walk, 2026-10-11) — Columns and the
@@ -290,6 +292,7 @@ function LanguagesTable({
   const { mayCall } = useMayCall();
   const mayApprove = mayCall({ door: "admin_set_language_ai_approval" });
   const mayTest = mayCall({ route: TEST_ROUTE, method: "POST" });
+  const mayPlace = mayCall({ door: "admin_upsert_language" });
   const languageTest = useLanguageTest({ guard, onEnded: readListAgain });
   const [confirmTest, setConfirmTest] = useState<LanguageRow | null>(null);
   const [aiSwitch, setAiSwitch] = useState<{ lang: string; failure: unknown } | null>(null);
@@ -807,7 +810,19 @@ function LanguagesTable({
                     }
                   : undefined
               }
-              more={mayOrder ? moveItems(row) : undefined}
+              more={[
+                ...(mayPlace
+                  ? [
+                      {
+                        key: "countries",
+                        label: t("admin.translations.add.countries"),
+                        icon: <Globe />,
+                        onSelect: () => setPlacing(row),
+                      },
+                    ]
+                  : []),
+                ...(mayOrder ? moveItems(row) : []),
+              ]}
             />
           )
         }
@@ -828,6 +843,14 @@ function LanguagesTable({
           guard={guard}
           onClose={() => setDeleting(null)}
           onDeleted={setDeleteSummary}
+        />
+      ) : null}
+      {placing !== null ? (
+        <LanguageCountriesDialog
+          key={placing.code}
+          row={placing}
+          guard={guard}
+          onClose={() => setPlacing(null)}
         />
       ) : null}
       {deleteSummary ? (
@@ -947,7 +970,7 @@ function AddLanguageCard({ guard }: { guard: GuardFn }) {
   const { mayCall } = useMayCall();
   const mayPick = mayCall({ route: "/api/translate", method: "GET" });
   const upsert = useUpsertLanguage();
-  const countries = useCountries();
+  const countries = useCountryChoices();
   const [manual, setManual] = useState(false);
   const [picked, setPicked] = useState<ProviderLanguage | null>(null);
   const [code, setCode] = useState("");
@@ -1164,6 +1187,7 @@ function AddLanguageCard({ guard }: { guard: GuardFn }) {
             )}
           </Field>
           <FieldSelect
+            {...countries}
             id="translations-add-country"
             field="countryCodes"
             label={t("admin.translations.add.countries")}
@@ -1176,19 +1200,8 @@ function AddLanguageCard({ guard }: { guard: GuardFn }) {
               </p>
             }
             multiple
-            options={(countries.data ?? []).map((country) => ({
-              value: country.code,
-              label: `${country.nameEn} (${country.code})`,
-            }))}
             value={countryCodes}
             onChange={(next) => setCountryCodes([...next].sort())}
-            read={{
-              isLoading: countries.isLoading,
-              error: countries.error,
-              onRetry: () => void countries.refetch(),
-            }}
-            loadingLabel={t("admin.translations.add.countriesLoading")}
-            subject={t("admin.countries.error")}
           />
         </>
       ) : null}

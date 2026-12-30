@@ -26,7 +26,6 @@ src/features/posting/step-specifications.tsx (1) | the options trigger's own wor
 src/features/admin-attributes/attributes-page.tsx (1) | a table cell's own words for a read not answered (D49), keyed by its text in the failure-notice census (FNC-4b) | DEC-510
 src/features/admin/translations/delete-language-dialog.tsx (1) | the counts sentence's own words while its preview reads, inline in a paragraph | DEC-510
 src/features/admin/translations/language-picker.tsx (1) | a select field's placeholder while its choices load (FieldSelect's loadingLabel) | DEC-510
-src/features/admin/translations/languages-page.tsx (1) | a select field's placeholder while its choices load (FieldSelect's loadingLabel) | DEC-510
 src/features/admin/translations/translator-card.tsx (1) | a select field's placeholder while its choices load (FieldSelect's loadingLabel) | DEC-510
 src/features/auth/mfa/staff-factor-gate.tsx (1) | Cursor's file (src/features/auth): moved in Cursor's lane | DEC-510
 src/routes/admin.tsx (1) | Cursor's file (src/routes/admin.tsx): moved in Cursor's lane | DEC-510

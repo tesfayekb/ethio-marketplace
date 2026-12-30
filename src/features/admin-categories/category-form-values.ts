@@ -1,4 +1,5 @@
 import type { FormGate } from "@/components/forms/use-form-gate";
+import { EVERY_MARKET } from "@/lib/market-scope";
 import { parseNumber } from "@/lib/parse-input";
 import type { Refusal } from "@/lib/refusal";
 
@@ -14,7 +15,7 @@ export function emptyCategoryForm(): CategoryFormValues {
     expiryDays: "",
     visibleFrom: "",
     visibleUntil: "",
-    excludedCodes: [],
+    markets: EVERY_MARKET,
     positionBefore: "",
   };
 }
@@ -59,6 +60,6 @@ const EMPTY_VALUES: Record<keyof CategoryFormValues, true> = {
   expiryDays: true,
   visibleFrom: true,
   visibleUntil: true,
-  excludedCodes: true,
+  markets: true,
   positionBefore: true,
 };

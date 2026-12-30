@@ -1,7 +1,8 @@
 import { useState } from "react";
 
 import { noteFailure } from "@/components/shell/failure-reason";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
+import { badValueWords } from "@/lib/bad-value-words";
 import { PARSE_INVALID_KEY } from "@/lib/parse-input";
 import type { DoorFamily } from "@/lib/door-family";
 import { readRefusal, refusalText } from "@/lib/refusal";
@@ -18,7 +19,7 @@ type CategoryDeclaration = {
     | "admin_create_category"
     | "admin_update_category"
     | "admin_set_category_window"
-    | "admin_set_country_exclusions"
+    | "admin_set_category_markets"
     | "admin_retire_category"
     | "admin_reactivate_category"
     | "admin_delete_category"
@@ -61,7 +62,7 @@ export const CATEGORY_REFUSALS = {
     unknownCategory: "admin.categories.error.unknownCategory",
     unknownPointer: "admin.categories.error.unknownPointer",
     parentInactive: "admin.categories.error.parentInactive",
-    // INC-1307 — the owed words (badValue reaches this console only as badValue:visible_until).
+    // INC-1307 — the owed words (badValue:visible_until; a scope's is read through CATEGORY_BAD_VALUES).
     slugTaken: "admin.categories.error.slugTaken",
     reassignTargetInvalid: "admin.categories.error.reassignTargetInvalid",
     badValue: "admin.categories.error.windowOrder",
@@ -85,6 +86,11 @@ export const CATEGORY_ICON_REFUSALS = {
   words: { ...CATEGORY_REFUSALS.words, featureOff: "admin.categories.error.iconFeatureOff" },
 } as const satisfies DoorFamily<CategoryDeclaration>;
 
+/** A refused scope's own words: the window's stand for any other value (LWM part 2). */
+const CATEGORY_BAD_VALUES = {
+  market_scope: "admin.markets.error.refused",
+} as const satisfies Record<string, MessageKey>;
+
 /**
  * A categories screen's refusal state: `fail` reads a door's refusal through the one reader, with
  * this family's words and the catalogue's own check for a key another table's trigger still
@@ -96,7 +102,10 @@ export function useCategoryRefusal() {
   const fail = (error: unknown) => {
     const read = readRefusal(error, CATEGORY_REFUSALS, has);
     if (read.branch === "generic") noteFailure("[categories] unmapped refusal", error);
-    setMessage(read.silent ? null : refusalText(read, t, undefined, language));
+    const scoped = badValueWords(error, CATEGORY_BAD_VALUES);
+    setMessage(
+      read.silent ? null : scoped === null ? refusalText(read, t, undefined, language) : t(scoped),
+    );
   };
   return { message, setMessage, fail };
 }

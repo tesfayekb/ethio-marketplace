@@ -241,11 +241,19 @@ export function namesScope(file: string, text: string): boolean {
   );
 }
 
-/** CF-SCOPE-2 over `src/`: the files that name a scope cell. */
+/**
+ * Where a scope is entered, not resolved (LWM part 2): the staff consoles and their one reader and
+ * writer of its text. A visitor's screen or a route that names the cell would judge it itself.
+ */
+export function entersScope(rel: string): boolean {
+  return /^src\/(?:lib\/market-scope(?:\.test)?\.ts$|features\/admin(?:-[a-z]+)?\/)/.test(rel);
+}
+
+/** CF-SCOPE-2 over `src/`: the files that name a scope cell and do not enter it. */
 export function sourceNames(root: string): string[] {
   return walkFiles([`${root}/src`], { ext: ["ts", "tsx"] })
     .map((file) => ({ file, rel: file.slice(root.length + 1) }))
-    .filter(({ rel }) => rel !== GENERATED_TYPES)
+    .filter(({ rel }) => rel !== GENERATED_TYPES && !entersScope(rel))
     .filter(({ file }) => namesScope(file, readFileSync(file, "utf8")))
     .map(({ rel }) => rel)
     .sort();

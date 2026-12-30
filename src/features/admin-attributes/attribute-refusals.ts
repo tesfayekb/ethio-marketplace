@@ -58,6 +58,8 @@ export const ATTRIBUTE_REFUSALS = {
     badVisibleWhen: "admin.attributes.error.badVisibleWhen",
     priceBasisDuplicate: "admin.attributes.error.priceBasisDuplicate",
     badClearCell: "admin.attributes.error.badClearCell",
+    /** LWM part 2 — a scope the door refused (`badValue:markets`, or an answer's `market_scope`). */
+    badValue: "admin.markets.error.refused",
   },
   generic: "admin.attributes.error.saveFailed",
 } as const satisfies DoorFamily<{
@@ -77,7 +79,6 @@ export const ATTRIBUTE_REFUSALS = {
   also: { badType: "parser" };
   unreachable: {
     unknownBatch: "handled elsewhere: the import dialog words it with its shared import words";
-    badValue: "the commit saves only the pair language's label of the row just written";
     baseLocked: "the commit saves only the pair language's label of the row just written";
     unknownEntity: "the commit saves only the pair language's label of the row just written";
   };

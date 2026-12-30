@@ -7,7 +7,7 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 
 const create = vi.fn((_input: unknown) => Promise.resolve("new-id"));
-const exclusions = vi.fn((_input: unknown) => Promise.resolve());
+const markets = vi.fn((_input: unknown) => Promise.resolve());
 const update = vi.fn((_input: unknown) => Promise.resolve());
 const retire = vi.fn((_input: unknown) => Promise.resolve());
 const addPointer = vi.fn((_input: unknown) => Promise.resolve());
@@ -28,11 +28,22 @@ vi.mock("./category-image-dialog", () => ({ CategoryImagePanel: () => null }));
 vi.mock("./category-images-service", () => ({
   suggestCategoryIcon: (input: unknown) => suggest(input),
 }));
+vi.mock("@/features/admin/users/use-admin-users", () => ({
+  useCountries: () => ({
+    data: [
+      { code: "AA", nameEn: "Scratch A" },
+      { code: "BB", nameEn: "Scratch B" },
+    ],
+    error: null,
+    isLoading: false,
+    refetch: vi.fn(),
+  }),
+}));
 vi.mock("./use-categories", () => ({
   ADMIN_CATEGORIES_KEY: ["admin-categories"],
   useCreateCategory: () => idle(create),
   useUpdateCategory: () => idle(update),
-  useSetCountryExclusions: () => idle(exclusions),
+  useSetCategoryMarkets: () => idle(markets),
   useReorderCategories: () => idle(() => Promise.resolve()),
   useRetireCategory: () => idle(retire),
   useAddCategoryPointer: () => idle(addPointer),
@@ -48,7 +59,7 @@ import type { CategoryNode } from "./categories-service";
 import {
   AddPointerDialog,
   CategoryEditorDialog,
-  CategoryExclusionsDialog,
+  CategoryCountriesDialog,
   CategoryPathsDialog,
   DeleteCategoryDialog,
   RetireCategoryDialog,
@@ -72,8 +83,7 @@ function node(id: string, extra: Partial<CategoryNode> = {}): CategoryNode {
     visibleFrom: null,
     visibleUntil: null,
     listingCount: 0,
-    exclusionCount: 0,
-    excludedCountryCodes: [],
+    markets: { mode: "every" },
     hasImage: false,
     attributeCount: 0,
     cardAttributeCount: 0,
@@ -92,9 +102,8 @@ function mountEditor(category: CategoryNode | null) {
       mode={category === null ? "create" : "edit"}
       category={category}
       parents={[]}
-      countries={[]}
       guard={guard}
-      mayExclude
+      mayScope
       mayPlace
       openedBy="test"
       onClose={() => {}}
@@ -103,7 +112,7 @@ function mountEditor(category: CategoryNode | null) {
 }
 
 beforeEach(() => {
-  for (const fn of [create, update, retire, addPointer, remove, exclusions]) fn.mockClear();
+  for (const fn of [create, update, retire, addPointer, remove, markets]) fn.mockClear();
 });
 
 describe("the categories console's forms on the one Field (L4, DEC-339)", () => {
@@ -227,44 +236,39 @@ describe("the categories console's forms on the one Field (L4, DEC-339)", () => 
   });
 });
 
-it("KFC-7 new-category countries use one select and send the same chained exclusions", async () => {
-  render(
-    <CategoryEditorDialog
-      mode="create"
-      category={null}
-      parents={[]}
-      countries={[{ code: "AA", nameEn: "Scratch country" }]}
-      guard={guard}
-      mayExclude
-      mayPlace
-      openedBy="test"
-      onClose={() => {}}
-    />,
-  );
+/** Chooses a scope in the one control, as a person does. */
+async function chooseScope(id: string, mode: string, ...codes: string[]) {
+  fireEvent.change(await waitFor(() => screen.getByTestId(`${id}-mode`)), {
+    target: { value: mode },
+  });
+  if (codes.length === 0) return;
+  fireEvent.click(screen.getByTestId(`${id}-codes`));
+  for (const code of codes) fireEvent.click(screen.getByTestId(`${id}-codes-${code}`));
+}
+
+it("KFC-7 a new category's countries are sent after it, as the one scope", async () => {
+  mountEditor(null);
   fireEvent.change(await waitFor(() => screen.getByTestId("category-create-name")), {
     target: { value: "Scratch category" },
   });
-  fireEvent.click(screen.getByTestId("category-create-exclusion"));
-  fireEvent.click(screen.getByTestId("category-create-exclusion-AA"));
-  expect(screen.getByTestId("category-create-exclusion-AA")).toHaveAttribute(
-    "aria-selected",
-    "true",
-  );
+  await chooseScope("category-create-markets", "except", "AA");
   fireEvent.click(screen.getByTestId("category-create-submit"));
   await waitFor(() =>
-    expect(exclusions).toHaveBeenCalledWith({ id: "new-id", countryCodes: ["AA"] }),
+    expect(markets).toHaveBeenCalledWith({
+      id: "new-id",
+      markets: { mode: "except", codes: ["AA"] },
+    }),
   );
 });
 it("KFC-7b the create form draws Countries and Position only for the doors they chain (INC-1310)", async () => {
-  const draw = (mayExclude: boolean, mayPlace: boolean) =>
+  const draw = (mayScope: boolean, mayPlace: boolean) =>
     render(
       <CategoryEditorDialog
         mode="create"
         category={null}
         parents={[]}
-        countries={[{ code: "AA", nameEn: "Scratch country" }]}
         guard={guard}
-        mayExclude={mayExclude}
+        mayScope={mayScope}
         mayPlace={mayPlace}
         openedBy="test"
         onClose={() => {}}
@@ -272,33 +276,78 @@ it("KFC-7b the create form draws Countries and Position only for the doors they 
     );
   const first = draw(false, false);
   await waitFor(() => screen.getByTestId("category-create-name"));
-  expect(screen.queryByTestId("category-create-exclusion")).toBeNull();
+  expect(screen.queryByTestId("category-create-markets")).toBeNull();
   expect(screen.queryByTestId("category-create-position")).toBeNull();
   first.unmount();
   draw(true, true);
   await waitFor(() => screen.getByTestId("category-create-name"));
-  expect(screen.getByTestId("category-create-exclusion")).toBeTruthy();
+  expect(screen.getByTestId("category-create-markets")).toBeTruthy();
   expect(screen.getByTestId("category-create-position")).toBeTruthy();
 });
-it("KFC-8 Countries select preserves the stored set and sends the replacement set", async () => {
+/** The countries dialog over one stored scope. */
+function mountCountries(stored: CategoryNode["markets"]) {
   render(
-    <CategoryExclusionsDialog
-      category={node("cat-a", { excludedCountryCodes: ["AA"] })}
-      countries={[
-        { code: "AA", nameEn: "Scratch A" },
-        { code: "BB", nameEn: "Scratch B" },
-      ]}
+    <CategoryCountriesDialog
+      category={node("cat-a", { markets: stored })}
       guard={guard}
       openedBy="test"
       onClose={() => {}}
     />,
   );
-  fireEvent.click(await waitFor(() => screen.getByTestId("category-exclusion")));
-  expect(screen.getByTestId("category-exclusion-AA")).toHaveAttribute("aria-selected", "true");
-  fireEvent.click(screen.getByTestId("category-exclusion-BB"));
+}
+
+it("KFC-8 the countries dialog opens on the stored scope and sends the whole of the new one", async () => {
+  mountCountries({ mode: "except", codes: ["AA"] });
+  expect(await waitFor(() => screen.getByTestId("category-markets-mode"))).toHaveValue("except");
+  fireEvent.click(screen.getByTestId("category-markets-codes"));
+  expect(screen.getByTestId("category-markets-codes-AA")).toHaveAttribute("aria-selected", "true");
+  fireEvent.click(screen.getByTestId("category-markets-codes-BB"));
   fireEvent.click(screen.getByTestId("category-exclusions-submit"));
   await waitFor(() =>
-    expect(exclusions).toHaveBeenCalledWith({ id: "cat-a", countryCodes: ["AA", "BB"] }),
+    expect(markets).toHaveBeenCalledWith({
+      id: "cat-a",
+      markets: { mode: "except", codes: ["AA", "BB"] },
+    }),
+  );
+});
+
+it("KFC-9 a category kept for one country can also be listed in another, and opened to all again", async () => {
+  mountCountries({ mode: "every" });
+  await chooseScope("category-markets", "only", "AA");
+  fireEvent.click(screen.getByTestId("category-markets-also"));
+  expect(screen.queryByTestId("category-markets-also-AA")).toBeNull();
+  fireEvent.click(screen.getByTestId("category-markets-also-BB"));
+  fireEvent.click(screen.getByTestId("category-exclusions-submit"));
+  await waitFor(() =>
+    expect(markets).toHaveBeenLastCalledWith({
+      id: "cat-a",
+      markets: { mode: "only", codes: ["AA"], also: ["BB"] },
+    }),
+  );
+  await chooseScope("category-markets", "every");
+  fireEvent.click(screen.getByTestId("category-exclusions-submit"));
+  await waitFor(() =>
+    expect(markets).toHaveBeenLastCalledWith({ id: "cat-a", markets: { mode: "every" } }),
+  );
+});
+
+it("KFC-10 a choice between countries that names none is refused under the list; nothing is sent", async () => {
+  mountCountries({ mode: "every" });
+  await chooseScope("category-markets", "only");
+  fireEvent.click(screen.getByTestId("category-exclusions-submit"));
+  await waitFor(() => expect(refusalOf("category-markets-codes")).not.toBeNull());
+  expect(refusalOf("category-markets-codes")?.textContent).toBe("post.refusal.required");
+  expect(markets).not.toHaveBeenCalled();
+});
+
+it("KFC-11 a scope the door refuses is said in the countries' own words, not the window's", async () => {
+  markets.mockRejectedValueOnce(new Error("badValue:market_scope"));
+  mountCountries({ mode: "except", codes: ["AA"] });
+  fireEvent.click(await waitFor(() => screen.getByTestId("category-exclusions-submit")));
+  await waitFor(() =>
+    expect(screen.getByTestId("category-dialog-error")).toHaveTextContent(
+      "admin.markets.error.refused",
+    ),
   );
 });
 

@@ -96,6 +96,7 @@ const row: AttributeRow = {
   format: null,
   preset: null,
   maxLength: null,
+  markets: { mode: "every" },
 };
 const category: CategoryRow = {
   id: "cat-1",
@@ -112,8 +113,7 @@ const category: CategoryRow = {
   visibleFrom: null,
   visibleUntil: null,
   listingCount: 0,
-  exclusionCount: 0,
-  excludedCountryCodes: [],
+  markets: { mode: "every" },
   hasImage: true,
   attributeCount: 0,
   cardAttributeCount: 0,
@@ -135,6 +135,9 @@ const effective: EffectiveLink = {
   allowedOptions: null,
   defaultValue: null,
   visibleWhen: null,
+  markets: { mode: "every" },
+  questionMarkets: { mode: "every" },
+  exampleUse: "",
   inherited: false,
   originId: category.id,
   originSlug: category.slug,

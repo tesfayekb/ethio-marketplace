@@ -27,7 +27,7 @@ const FAMILIES: readonly Family[] = [
   { prefix: "admin.ai.log.outcome.", builder: "src/features/admin-ai/ai-calls.tsx:52" },
   {
     prefix: "admin.attributes.type.",
-    builder: "src/features/admin-attributes/attribute-dialogs.tsx:423",
+    builder: "src/features/admin-attributes/attribute-dialogs.tsx:434",
   },
   {
     prefix: "admin.attributes.format.",

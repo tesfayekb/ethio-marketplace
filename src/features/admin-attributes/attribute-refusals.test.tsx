@@ -66,6 +66,7 @@ describe("the attribute library's refusals (F1-4a, DEC-333)", () => {
       ["badVisibleWhen", "admin.attributes.error.badVisibleWhen"],
       ["priceBasisDuplicate", "admin.attributes.error.priceBasisDuplicate"],
       ["badClearCell", "admin.attributes.error.badClearCell"],
+      ["badValue", "admin.markets.error.refused"],
     ];
     expect(Object.keys(ATTRIBUTE_REFUSALS.words).sort()).toEqual(
       words.map(([code]) => code).sort(),

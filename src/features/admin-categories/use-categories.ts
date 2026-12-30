@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
+import type { MarketScope } from "@/lib/market-scope";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
 import {
@@ -16,7 +17,7 @@ import {
   reorderCategories,
   retireCategory,
   setCategoryWindow,
-  setCountryExclusions,
+  setCategoryMarkets,
   updateCategory,
   type CreateCategoryInput,
   type UpdateCategoryInput,
@@ -71,10 +72,10 @@ export function useSetCategoryWindow() {
   });
 }
 
-export function useSetCountryExclusions() {
+export function useSetCategoryMarkets() {
   const invalidate = useInvalidateCategories();
   return useMutation({
-    mutationFn: (input: { id: string; countryCodes: string[] }) => setCountryExclusions(input),
+    mutationFn: (input: { id: string; markets: MarketScope }) => setCategoryMarkets(input),
     onSettled: invalidate,
   });
 }

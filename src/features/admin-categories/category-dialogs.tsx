@@ -5,7 +5,6 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { controlClass } from "@/components/forms/control-class";
 import { Field } from "@/components/forms/field";
-import { FieldSelect } from "@/components/forms/field-select";
 import { useFormGate } from "@/components/forms/use-form-gate";
 import { CategoryModal } from "@/components/ui/category-modal";
 import { Badge } from "@/components/ui/badge";
@@ -14,8 +13,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
+import { MarketScopeField } from "@/features/admin/market-scope-field";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useI18n } from "@/i18n";
+import type { MarketScope } from "@/lib/market-scope";
 import { refusalCode } from "@/lib/refusal";
 import { useSettling } from "@/lib/use-settling";
 
@@ -47,7 +48,7 @@ import {
   useReorderCategories,
   useRetireCategory,
   useSetCategoryWindow,
-  useSetCountryExclusions,
+  useSetCategoryMarkets,
   useUpdateCategory,
 } from "./use-categories";
 
@@ -80,7 +81,7 @@ function CategoryDialogAlert({ message }: { message: string | null }) {
  * The console has a SINGLE write surface. `mode="create"` renders the same
  * shell and the same shared Details fields (plus Countries and Position);
  * lifecycle verbs and the Image surface are hidden until the row exists.
- * Saving runs the create RPC, chains the exclusions and the position
+ * Saving runs the create RPC, chains the countries and the position
  * placement, and then transitions THIS OPEN DIALOG in place to edit-mode bound
  * to the new id, Image surface in front — no close, no reopen, no second
  * component (the standalone create dialog is deleted).
@@ -93,9 +94,8 @@ export function CategoryEditorDialog({
   mode,
   category,
   parents,
-  countries,
   guard,
-  mayExclude,
+  mayScope,
   mayPlace,
   verbBar,
   openedBy,
@@ -105,11 +105,10 @@ export function CategoryEditorDialog({
   /** Edit-mode: the LIVE roster row (INC-142). Null in create-mode. */
   category: CategoryRow | null;
   parents: CategoryNode[];
-  countries: { code: string; nameEn: string }[];
   guard: GuardFn;
-  /** INC-1310 — Create's Countries field chains `admin_set_country_exclusions`: drawn only when
+  /** INC-1310 — Create's Countries field chains `admin_set_category_markets`: drawn only when
    * that door may be called. */
-  mayExclude: boolean;
+  mayScope: boolean;
   /** INC-1310 — Create's Position field chains `admin_reorder_categories`: drawn only when that
    * door may be called. */
   mayPlace: boolean;
@@ -121,7 +120,7 @@ export function CategoryEditorDialog({
   const { t, tv } = useI18n();
   const create = useCreateCategory();
   const update = useUpdateCategory();
-  const setExclusions = useSetCountryExclusions();
+  const setMarkets = useSetCategoryMarkets();
   const reorder = useReorderCategories();
   /**
    * INC-558's class (turn G3c) — the editor's verb bar can move this category;
@@ -227,8 +226,8 @@ export function CategoryEditorDialog({
       // The row exists from here on — a chained failure can never lose it.
       setCreatedId(id);
       try {
-        if (form.excludedCodes.length > 0) {
-          await setExclusions.mutateAsync({ id, countryCodes: form.excludedCodes });
+        if (form.markets.mode !== "every") {
+          await setMarkets.mutateAsync({ id, markets: form.markets });
         }
         if (form.positionBefore !== "") {
           const ordered = parents
@@ -333,7 +332,7 @@ export function CategoryEditorDialog({
             onIconOpen={() => setIconOpen(true)}
             onNameBlur={requestSuggestion}
             iconFallback={iconFallback}
-            countries={mayExclude ? countries : undefined}
+            mayScope={mayScope}
             positionOptions={mayPlace ? positionOptions : undefined}
             positionEndLabel={positionEndLabel}
             positionCaption={positionCaption}
@@ -568,31 +567,31 @@ export function CategoryWindowDialog({
   );
 }
 
-/* ----------------------------- exclusions -------------------------------- */
+/* ------------------------------ countries -------------------------------- */
 
-export function CategoryExclusionsDialog({
+export function CategoryCountriesDialog({
   category,
-  countries,
   guard,
   openedBy,
   onClose,
 }: {
   category: CategoryRow;
-  countries: { code: string; nameEn: string }[];
   guard: GuardFn;
   openedBy: string;
   onClose: () => void;
 }) {
   const { t } = useI18n();
-  const setExclusions = useSetCountryExclusions();
+  const setMarkets = useSetCategoryMarkets();
   const { message, setMessage, fail } = useCategoryRefusal();
-  const [codes, setCodes] = useState<string[]>(category.excludedCountryCodes);
+  const [markets, setChoice] = useState<MarketScope>(category.markets);
+  const gate = useFormGate();
 
   const submit = () => {
     setMessage(null);
+    if (!gate.try()) return;
     void guard(async () => {
       try {
-        await setExclusions.mutateAsync({ id: category.id, countryCodes: codes });
+        await setMarkets.mutateAsync({ id: category.id, markets });
         onClose();
       } catch (error) {
         fail(error);
@@ -613,28 +612,17 @@ export function CategoryExclusionsDialog({
         <DialogActions
           onCancel={onClose}
           onSubmit={submit}
-          busy={setExclusions.isPending}
+          busy={setMarkets.isPending}
           submitTestId="category-exclusions-submit"
         />
       }
     >
-      <p data-testid="category-exclusions-current" className="text-sm text-foreground">
-        {`${t("admin.categories.exclusions.current")}: ${category.exclusionCount}`}
-      </p>
-      <FieldSelect
-        id="category-exclusion"
-        field="excludedCodes"
-        label={t("admin.categories.create.countries")}
-        required={false}
-        refusal={null}
+      <MarketScopeField
+        id="category-markets"
+        value={markets}
+        onChange={setChoice}
+        gate={gate}
         family={CATEGORY_REFUSALS}
-        multiple
-        options={countries.map((country) => ({
-          value: country.code,
-          label: `${country.code} — ${country.nameEn}`,
-        }))}
-        value={codes}
-        onChange={setCodes}
       />
       <CategoryDialogAlert message={message} />
     </CategoryModal>
