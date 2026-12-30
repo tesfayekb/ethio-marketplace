@@ -2,8 +2,8 @@ import { shapeAttrOption } from "@/features/posting/attribute-options";
 import { shapeDeal, shapePostingSchema } from "@/features/posting/schema-shape";
 import { readPin } from "@/features/posting/map/pin";
 import type { ListingDetailView } from "@/features/posting/preview/listing-detail";
+import { storedUnitNoun } from "@/features/posting/price-line";
 import { ribbonOf, type FeedSoldWord } from "@/features/feed/feed-page";
-import { catalogText } from "@/i18n/entity";
 import { tierOf } from "@/components/marketplace/card-tier";
 import { levelNameOf, parseDocumentLevel } from "@/features/levels/level-fields";
 
@@ -135,11 +135,15 @@ export function adPageLevelName(doc: PublicListingDoc, language: string): string
 
 /** ONE mapping onto the same detail used by seller and staff previews. Ribbon is a key until the caller translates it. */
 export function adPageView(doc: PublicListingDoc, language: string): ListingDetailView {
+  // INC-2048 — the unit's noun through the one reader the cards use: a label such as "Per Hour"
+  // carries its own preposition, and the price line adds one.
   const label = doc.price.unit_label;
-  const basisLabel =
-    doc.price.unit === "other"
-      ? doc.price.unit_text
-      : catalogText(label?.en, label?.am, language) || null;
+  const basisLabel = storedUnitNoun(
+    doc.price.unit,
+    doc.price.unit_text,
+    doc.price.unit === null || label === null ? null : { [doc.price.unit]: label },
+    language,
+  );
   const tier = tierOf(doc.tier);
   const level = parseDocumentLevel(doc.level);
   return {
