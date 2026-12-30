@@ -17,7 +17,7 @@ import { lastDeclarations, sqlCodeOf } from "./migration-reader";
  * Cursor stage 3 x4 (contract 10) — THE DESK WRITER'S GUARDS.
  * CF-DWR-1: the two page lists cover every page of the Guide, and no refused page reaches a source.
  * CF-DWR-2: no function a member or a visitor may execute reads the drafts, notes or proposals.
- * CF-DWR-3: the bar's three numbers stand in `desk_writer_bar`, and no other function holds them.
+ * CF-DWR-3: the bar's two numbers stand in `desk_writer_bar`, and no other function holds them.
  * CF-DWR-4: the sources of the writer's calls are built by `writerSources` alone.
  * CF-DWR-5 (cursor-stage3-x5): the check's answer has its three keys and the writer hands over on
  * each `no`.
@@ -87,15 +87,15 @@ export function memberReaders(doors: readonly Door[], bodies: Bodies): string[] 
 }
 
 export const BAR_FUNCTION = "desk_writer_bar";
-const BAR_NUMBERS = ["200", "97", "14"];
+const BAR_NUMBERS = ["100", "97"];
 const BAR_SUBJECT = /\bdesk_(?:drafts|writer_levels)\b|\bdesk_writer_bar\b/;
-/** A page's size and a text's length bound are no reading of the bar. */
+/** A page's size, a text's length bound and a list's size are no reading of the bar. */
 const BOUNDS =
-  /\bLIMIT\s+\d+|\bchar_length\s*\([^()]*\)\s*(?:NOT\s+)?(?:BETWEEN\s+\d+\s+AND\s+\d+|[<>=]+\s*\d+)/gi;
+  /\bLIMIT\s+\d+|\b(?:char|jsonb_array)_length\s*\([^()]*\)\s*(?:NOT\s+)?(?:BETWEEN\s+\d+\s+AND\s+\d+|[<>=]+\s*\d+)/gi;
 const numberIn = (code: string, number: string) =>
   pattern`(?<![\\w.'])${number}(?![\\w'])`.test(code.replace(BOUNDS, " "));
 
-/** A bar function without its three numbers, and any other function over the drafts holding one. */
+/** A bar function without its two numbers, and any other function over the drafts holding one. */
 export function barFindings(bodies: Bodies): string[] {
   const found: string[] = [];
   const bar = sqlCodeOf(bodies.get(BAR_FUNCTION)?.body ?? "");

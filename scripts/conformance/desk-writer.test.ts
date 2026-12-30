@@ -63,15 +63,15 @@ describe("CF-DWR — the desk writer's guards", () => {
   );
 
   it(
-    "CF-DWR-3 the bar's three numbers stand in its one function and no other function over the drafts holds one; a planted second reader is found",
+    "CF-DWR-3 the bar's two numbers stand in its one function and no other function over the drafts holds one; a planted second reader is found",
     () => {
       const bodies = bodiesOf(root);
       expect(barFindings(bodies)).toEqual([]);
       const planted = new Map(bodies);
       planted.set("second_bar", {
-        body: "SELECT count(*) >= 200 FROM public.desk_drafts WHERE mark IS NOT NULL;",
+        body: "SELECT count(*) >= 100 FROM public.desk_drafts WHERE mark IS NOT NULL;",
       });
-      expect(barFindings(planted)).toEqual(["second_bar: holds 200"]);
+      expect(barFindings(planted)).toEqual(["second_bar: holds 100"]);
     },
     TREE_SCAN_MS,
   );
