@@ -39,12 +39,21 @@ Background removal (turn 17, CHANGE 6): `background_removal` is a `photoroom-seg
 `src/server/ai/usage.ts`; the gateway hands them with the model to the meter and to the audit row, and
 the database prices the call from the model's own row (`ai_model_prices`). An answer without counts, a
 broken count and a stand-in have none: the call then costs its feature's unit price. AIG-67, AIM-3.
+`ai_calls` keeps the counts (`input_tokens`, `cached_tokens`, `output_tokens`, `thought_tokens`) and
+`cost_microusd`, the cost `ai_call_cost` gave when the row was written; `ai_record_call` takes the counts
+as four trailing `DEFAULT NULL` arguments. The prices and their doors are in
+[AI services](ai-services.md).
+
+**Thinking and the answer's bound** (INC-1959 b): a text task may set `thinking` (the provider's
+thinking level) and `maxOutputTokens` (the most one answer and its thinking may take). A task without
+them sends neither. Both are part of the task's words, so a change raises its version (GWC-16). An
+answer the bound cuts is not JSON and reads as unusable. AIG-68.
 
 The existing own-key Gemini text adapter lives in `providers/gemini.ts`, calls `upstream` and sends the secret only in `x-goog-api-key`. One deadline spans the headers and the body read: a deadline passed during the body read is `timeout`; any other thrown read is an answered-but-unusable provider (billed).
 
 ## Audit and retention
 
-`audit.ts` awaits service-only `ai_record_call` before returning. `ai_calls` records feature, task/version, model, actor UUID or NULL, the SHA-256 input hash, outcome, provider status or NULL, latency and fake status, and for an `unusableAnswer` the cause that made it unusable in `unusable_cause` (`parse`, `validate`, `schema` or `provider`; NULL for every other outcome; a CHECK on the four words; `ai_record_call` takes it as its trailing `p_unusable_cause`, `DEFAULT NULL`, INC-1618; the migration `supabase/migrations/20261214124725_288d6b58-6f74-4cf5-92d6-405cc4797774.sql`). The gateway sets the cause at each place it makes an answer unusable (`aiCall`: the provider's answer with nothing usable in it, text that is not JSON, the task's own `validate` refusing, the schema refusing), `audit.ts` holds the four words (`UNUSABLE_CAUSES`) and sends the cause only with the outcome `unusableAnswer`; AIG-60…65 hold each path and the words' match with the CHECK. No prompt, material, provider body or key is stored. The hash covers the task id and version, the rendered text, the material itself as key-sorted JSON, and each sent image's length and SHA-256 (Foundations turn A1, INC-887), so a field-less task such as translation hashes what it was asked.
+`audit.ts` awaits service-only `ai_record_call` before returning. `ai_calls` records feature, task/version, model, actor UUID or NULL, the SHA-256 input hash, outcome, provider status or NULL, latency and fake status, and for an `unusableAnswer` the cause that made it unusable in `unusable_cause` (`parse`, `validate`, `schema` or `provider`; NULL for every other outcome; a CHECK on the four words; `ai_record_call` takes it as `p_unusable_cause`, `DEFAULT NULL`, INC-1618; the migration `supabase/migrations/20261214124725_288d6b58-6f74-4cf5-92d6-405cc4797774.sql`). The gateway sets the cause at each place it makes an answer unusable (`aiCall`: the provider's answer with nothing usable in it, text that is not JSON, the task's own `validate` refusing, the schema refusing), `audit.ts` holds the four words (`UNUSABLE_CAUSES`) and sends the cause only with the outcome `unusableAnswer`; AIG-60…65 hold each path and the words' match with the CHECK. No prompt, material, provider body or key is stored. The hash covers the task id and version, the rendered text, the material itself as key-sorted JSON, and each sent image's length and SHA-256 (Foundations turn A1, INC-887), so a field-less task such as translation hashes what it was asked.
 
 An audit failure logs once (F4). Foundations turn A1 (INC-952, DEC-280) adds the person-mark: every task in `tasks.ts` declares `judgesPerson`, literally true or false (GWC-10). `name_check`, `writing_helper` (the assist's screening) and `photo_screen` are marked. `photo_screen` is marked by the supervisor's ruling, beyond DEC-280's two named examples, because a photo verdict holds or refuses a person's ad; the operator may overrule. For a marked task whose row cannot be written, the gateway answers `unavailable`, never the verdict, and each caller takes its existing path:
 
