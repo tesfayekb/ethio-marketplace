@@ -23,6 +23,8 @@ import { lastDeclarations, sqlCodeOf } from "./migration-reader";
  * each `no`.
  * CF-DWR-6 (cursor-stage3-x6): the text recorded for a named whole Help answer is that source's
  * own words, never the model's.
+ * CF-DWR-7 (cursor-stage3-x7): `desk_write_record` writes the letter to the person only past a
+ * refusal that reads the draft's `own_words`.
  */
 
 /** The pages no list may allow, whatever else changes. */
@@ -109,6 +111,41 @@ export function barFindings(bodies: Bodies): string[] {
       if (numberIn(code, number)) found.push(`${name}: holds ${number}`);
   }
   return found;
+}
+
+export const RECORD_FUNCTION = "desk_write_record";
+const OWN_WORDS = "NOT v_draft.own_words";
+/** An `IF … THEN RETURN …; END IF;`: what stands after it is reached only past its condition. */
+const REFUSAL = /\bIF\b((?:(?!\bIF\b)[^;])*?)\bTHEN\s+RETURN\b[^;]*;\s*END\s+IF\b/gi;
+
+/** The terms of a condition joined by `OR` outside every parenthesis. */
+function sqlAlternatives(condition: string): string[] {
+  const terms = [""];
+  let depth = 0;
+  for (const part of condition.split(/(\(|\)|\bOR\b)/i)) {
+    if (part === "(") depth += 1;
+    if (part === ")") depth -= 1;
+    if (depth === 0 && /^OR$/i.test(part)) terms.push("");
+    else terms[terms.length - 1] += part;
+  }
+  return terms.map((term) => term.replace(/\s+/g, " ").trim());
+}
+
+/**
+ * CF-DWR-7: the record's letter to the person without, before it and inside no other `IF`, a refusal
+ * one of whose own `OR` terms is that the draft's words are not an approved answer's own.
+ */
+export function letterFindings(bodies: Bodies): string[] {
+  const code = sqlCodeOf(bodies.get(RECORD_FUNCTION)?.body ?? "").replace(/'[^'\n]*'/g, "''");
+  const letter = code.search(/\bcase_letter_write\s*\(/i);
+  if (letter < 0) return [`${RECORD_FUNCTION}: no letter found`];
+  const guarded = [...code.slice(0, letter).matchAll(REFUSAL)].some((refusal) => {
+    const before = code.slice(0, refusal.index);
+    const open = before.match(/(?<!\bEND\s+)\bIF\b/gi)?.length ?? 0;
+    const closed = before.match(/\bEND\s+IF\b/gi)?.length ?? 0;
+    return open === closed && sqlAlternatives(refusal[1] ?? "").includes(OWN_WORDS);
+  });
+  return guarded ? [] : [`${RECORD_FUNCTION}: the letter is written whatever own_words says`];
 }
 
 export const WRITER_FILE = "src/server/desk/writer.ts";

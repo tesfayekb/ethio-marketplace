@@ -11,7 +11,9 @@ import {
   checkFindings,
   doorsOf,
   guideFindings,
+  letterFindings,
   memberReaders,
+  RECORD_FUNCTION,
   sourceFiles,
   sourceFindings,
   wholeFindings,
@@ -136,4 +138,34 @@ describe("CF-DWR — the desk writer's guards", () => {
       "branch: an end is recorded before it",
     ]);
   });
+
+  it(
+    "CF-DWR-7 the record writes the person's letter only past a refusal that reads the draft's own_words; a planted body with no such condition, one that joins it by AND, one that refuses inside another branch and one that writes first are refused",
+    () => {
+      const bodies = bodiesOf(root);
+      expect(letterFindings(bodies)).toEqual([]);
+      const body = bodies.get(RECORD_FUNCTION)?.body ?? "";
+      const plant = (from: string | RegExp, to: string) => {
+        const planted = body.replace(from, to);
+        expect(planted).not.toBe(body);
+        return letterFindings(new Map([[RECORD_FUNCTION, { body: planted }]]));
+      };
+      const refused = [`${RECORD_FUNCTION}: the letter is written whatever own_words says`];
+      expect(plant("OR NOT v_draft.own_words", "")).toEqual(refused);
+      expect(plant("OR NOT v_draft.own_words", "AND NOT v_draft.own_words")).toEqual(refused);
+      expect(
+        plant(
+          /IF v_draft\.case_id IS NULL[\s\S]*?END IF;/,
+          "IF v_draft.tries > 1 THEN\n$&\nEND IF;",
+        ),
+      ).toEqual(refused);
+      expect(
+        plant(
+          "IF v_draft.case_id IS NULL",
+          "PERFORM public.case_letter_write(v_draft.case_id);\n$&",
+        ),
+      ).toEqual(refused);
+    },
+    TREE_SCAN_MS,
+  );
 });
