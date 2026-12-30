@@ -692,7 +692,7 @@ export interface SellerPlace {
  * Bundle 7 D2 — THE CALLER'S RECENT CATEGORIES (my_recent_categories, M10): the
  * ordered ids of the leaves the seller published in, or null on any failure.
  */
-export async function readRecentCategories(market: string | null): Promise<string[] | null> {
+export async function readRecentCategories(market: string | null = null): Promise<string[] | null> {
   try {
     const { data, error } = await supabase.rpc(
       "my_recent_categories",

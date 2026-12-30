@@ -155,7 +155,10 @@ export function StepDetails({
   }, [listingId]);
 
   /** Step 12 — option labels for the ranked choice rows the title is built from. */
-  const market = scope.market;
+  const market =
+    "market" in scope && (typeof scope.market === "string" || scope.market === null)
+      ? scope.market
+      : null;
   const attributesRef = useRef(attributes);
   attributesRef.current = attributes;
   const [titleOptions, setTitleOptions] = useState<Record<string, AttrOption[]>>({});
