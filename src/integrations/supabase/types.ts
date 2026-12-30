@@ -1973,15 +1973,23 @@ export type Database = {
           case_seq: number | null
           claim: string | null
           created_at: string
+          held_body: string | null
+          held_mark: string | null
+          held_marked_by: string | null
+          held_note: string | null
+          held_own_words: boolean
+          held_sources: Json | null
           home_country_code: string | null
           id: string
           language: string | null
           lease: string | null
           letter_seq: number | null
           mark: string | null
+          mark_kept: boolean
           marked_at: string | null
           marked_by: string | null
           note: string | null
+          own_words: boolean
           question: string | null
           sources: Json
           stamp: string | null
@@ -1998,15 +2006,23 @@ export type Database = {
           case_seq?: number | null
           claim?: string | null
           created_at?: string
+          held_body?: string | null
+          held_mark?: string | null
+          held_marked_by?: string | null
+          held_note?: string | null
+          held_own_words?: boolean
+          held_sources?: Json | null
           home_country_code?: string | null
           id?: string
           language?: string | null
           lease?: string | null
           letter_seq?: number | null
           mark?: string | null
+          mark_kept?: boolean
           marked_at?: string | null
           marked_by?: string | null
           note?: string | null
+          own_words?: boolean
           question?: string | null
           sources?: Json
           stamp?: string | null
@@ -2023,15 +2039,23 @@ export type Database = {
           case_seq?: number | null
           claim?: string | null
           created_at?: string
+          held_body?: string | null
+          held_mark?: string | null
+          held_marked_by?: string | null
+          held_note?: string | null
+          held_own_words?: boolean
+          held_sources?: Json | null
           home_country_code?: string | null
           id?: string
           language?: string | null
           lease?: string | null
           letter_seq?: number | null
           mark?: string | null
+          mark_kept?: boolean
           marked_at?: string | null
           marked_by?: string | null
           note?: string | null
+          own_words?: boolean
           question?: string | null
           sources?: Json
           stamp?: string | null
@@ -2048,6 +2072,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "staff_cases"
             referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "desk_drafts_held_marked_by_fkey"
+            columns: ["held_marked_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
           },
           {
             foreignKeyName: "desk_drafts_marked_by_fkey"
@@ -12122,6 +12153,10 @@ export type Database = {
           p_question?: string
         }
         Returns: string
+      }
+      desk_own_words: {
+        Args: { p_body: string; p_sources: Json }
+        Returns: boolean
       }
       desk_write_claim: {
         Args: { p_limit: number; p_stamp: string }
