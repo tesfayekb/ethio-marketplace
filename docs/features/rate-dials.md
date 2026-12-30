@@ -60,3 +60,19 @@ passed as "3600 seconds" counts in the same bucket as the "1 hour" it replaced:
 `catalogFind` is the one door-counted entry: the app hands its limit to
 `catalog_search`, whose `consume_catalog_find_rate` counts under its own action
 (`catalog_find`) and its own one-hour window.
+
+## Who reached a limit (Stage 5, lane R5D, DEC-880)
+
+`limits_reached_read(p_limits, p_hours)` (service role only) answers, for each limit counted in
+`rate_limits` whose window is a day or shorter: `keys` (how many keys were counted in a window open
+inside the last `p_hours`), `reached` (how many reached the limit), `over` (how many went past it,
+so were refused at least once), `busiest` (the highest count), with the `limit` and its `window`.
+It answers counts only; no key leaves it. A longer window is a budget, not a rate, and is not read.
+
+- The registry's dials are handed in by the server with the deploy's own numbers
+  (`registryLimits`, `src/server/limits-reached.ts`: `dialLimit`, so an env override is read as the
+  limit it is). A door's dial that the registry does not name is read from `rate_dials`.
+- `GET /api/admin/operations/limits?hours=24` (`operations:view`; `hours` 1 to 744) answers
+  `{ hours, limits }` for the Operations page; a failed read is a server error, never an empty list.
+- `rate_limits_window_start_idx` is the index the reader and the daily prune read by.
+- Tests: LRR-1 to LRR-5, OPL-1 to OPL-5, PM-4 (the route as each caller, on one scratch count).

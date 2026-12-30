@@ -47,3 +47,9 @@ serves both. Every menu mark is raised, failed or absent (`NavAlertStates`); a f
 the grey marker `rail-alert-failed` with `data-failure-reason` and the words
 `admin.nav.alert.failed`, never "no alert". Below 768 the ☰ carries the marks
 (`menu-alert`, `menu-alert-failed`), its words as its description.
+
+## The limits reached (Stage 5, lane R5D)
+
+`GET /api/admin/operations/limits` answers, per limit, how many keys were counted in the last day,
+how many reached the limit and how many went past it (`docs/features/rate-dials.md`, "Who reached a
+limit"). The route is built; the page's own line for it is the Lovable lane that follows.

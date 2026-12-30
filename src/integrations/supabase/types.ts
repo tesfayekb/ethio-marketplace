@@ -12606,7 +12606,7 @@ export type Database = {
         Returns: boolean
       }
       find_passing: { Args: { p_f: Json; p_ids: string[] }; Returns: string[] }
-      find_refresh_run: { Args: { p_only?: string[] }; Returns: number }
+      find_refresh_run: { Args: { p_only?: string[] }; Returns: Json }
       find_scope: {
         Args: { p_category_id: string; p_location_id: string }
         Returns: Record<string, unknown>
@@ -12918,6 +12918,10 @@ export type Database = {
         Returns: Json
       }
       like_contains: { Args: { p: string }; Returns: string }
+      limits_reached_read: {
+        Args: { p_hours?: number; p_limits: Json }
+        Returns: Json
+      }
       link_is_ours: { Args: { p_link: string }; Returns: boolean }
       listing_caps: {
         Args: { p_country?: string; p_listing: string }

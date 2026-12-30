@@ -164,6 +164,7 @@ export const FIND_SHAPE_NAMES = [
   "three filters",
   "number range",
   "price range, across currencies",
+  "price range, every currency",
   "sort best",
   "sort new",
   "sort price low",
@@ -879,6 +880,8 @@ function findPlan(seeded: Seeded): Record<FindShapeName, [string | null, string 
     ],
     "number range": [top, anchor, { f: [{ k: size, min: 100, max: 200 }] }],
     "price range, across currencies": [null, null, { price }],
+    // INC-2030: the same amounts asked of every ad at the applied rates, whatever it is priced in
+    "price range, every currency": [null, null, { price: { ...price, any: true } }],
     "sort best": [null, null, { sort: "best" }],
     "sort new": [null, null, { sort: "new" }],
     "sort price low": [null, null, { sort: "price_asc" }],
