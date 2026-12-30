@@ -283,7 +283,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "find.price": "ዋጋ",
   "find.currency": "ገንዘብ",
   "find.currency.all": "ሁሉም ገንዘቦች",
-  "find.price.choose": "በዋጋ ለማጣራት ገንዘብ ይምረጡ።",
+  "find.price.anyNote": "ሌሎች ገንዘቦች በይፋዊ የምንዛሪ ተመን",
   "find.period": "የክፍያ ጊዜ",
   "find.range.min": "ዝቅተኛ",
   "find.range.max": "ከፍተኛ",

@@ -378,7 +378,8 @@ describe("the page's own number filters (L5A1)", () => {
           ],
           currencyName: "Currency",
           allCurrencies: "All currencies",
-          chooseCurrency: "Choose a currency to filter by price.",
+          anyCurrency: "XTS",
+          anyNote: "Other currencies at the official rate",
           kept: false,
           value: price,
           onChange: setPrice,
@@ -453,14 +454,15 @@ describe("the page's own number filters (L5A1)", () => {
     expect(tableFilterChips(hook.result.current.filters)).toEqual([]);
   });
 
-  it("FPRC-7 a currency alone is a chip named as the list names it; every currency is no chip, whatever stands in the boxes", () => {
+  it("FPRC-7 a currency alone is a chip named as the list names it; every currency alone is no chip, and an amount under it is one, in the unit it is read in", () => {
     const hook = renderHook(() => useNumbers(() => {}));
     const labels = () => tableFilterChips(hook.result.current.filters).map((chip) => chip.label);
     act(() => price(hook.result.current.filters).onChange({ min: "", max: "", currency: "USD" }));
     expect(labels()).toEqual(["USD"]);
     act(() => tableFilterChips(hook.result.current.filters)[0]?.onRemove());
     expect(price(hook.result.current.filters).value).toEqual({ min: "", max: "", currency: "" });
-    act(() => price(hook.result.current.filters).onChange({ min: "5", max: "", currency: "" }));
     expect(labels()).toEqual([]);
+    act(() => price(hook.result.current.filters).onChange({ min: "5", max: "", currency: "" }));
+    expect(labels()).toEqual(["Price|5||XTS"]);
   });
 });

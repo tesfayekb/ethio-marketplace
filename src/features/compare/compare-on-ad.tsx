@@ -8,10 +8,12 @@ import { cn } from "@/lib/utils";
 import { say, useChoosing } from "./choosing-state";
 import { CompareBar } from "./compare-bar";
 import { tickAd, useCompareList } from "./compare-list";
+import { useOffersCompare } from "./use-offers-compare";
 
 /**
  * STAGE 5, LANE L5K — COMPARE ON AN AD'S PAGE: Add to compare beside Save and Share, pressed again
  * to take it out; while the list holds an ad of this category, the bar at the foot opens it.
+ * An ad of a category that offers no Compare draws nothing of it.
  */
 export function CompareOnAd({
   publicId,
@@ -24,10 +26,12 @@ export function CompareOnAd({
 }) {
   const { t } = useI18n();
   const held = useCompareList();
+  const offered = useOffersCompare([category])(category);
   const { said } = useChoosing();
   useEffect(() => () => say(null), [publicId]);
   const picked = held.ads.includes(publicId);
   const refused = held.ads.length > 0 && held.category !== category;
+  if (!offered) return null;
   return (
     <>
       <Button

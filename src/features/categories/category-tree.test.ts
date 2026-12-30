@@ -16,6 +16,7 @@ import {
   feedRouteOf,
   forgetCategoryTree,
   isPostable,
+  parseCategoryTree,
   pathOf,
   rootsOf,
   useCategoryTree,
@@ -58,6 +59,29 @@ const pointers = [
 ];
 
 const tree = buildTree(rows, pointers);
+
+it("CTREE-C1 a node carries the catalogue's Compare switch only where the route laid it (DEC-878)", () => {
+  const row = (id: string, more: { compare?: true } = {}) => ({
+    id,
+    name_en: id,
+    name_am: null,
+    slug: id,
+    icon: null,
+    allow_listings: true,
+    is_catchall: false,
+    image_url: null,
+    image_thumb_url: null,
+    display_order: 1,
+    ...more,
+  });
+  const read = parseCategoryTree({
+    version: "1",
+    nodes: [row("cars", { compare: true }), row("art")],
+    pointers: [],
+  });
+  expect(read?.tree.byId.get("cars")?.compare).toBe(true);
+  expect(read?.tree.byId.get("art")).not.toHaveProperty("compare");
+});
 
 describe("the page's held category tree", () => {
   beforeEach(() => forgetCategoryTree());

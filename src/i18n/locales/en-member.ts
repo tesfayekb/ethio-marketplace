@@ -290,7 +290,7 @@ export const enMember = {
   "find.price": "Price",
   "find.currency": "Currency",
   "find.currency.all": "All currencies",
-  "find.price.choose": "Choose a currency to filter by price.",
+  "find.price.anyNote": "Other currencies at the official rate",
   "find.period": "Price period",
   "find.range.min": "Lowest",
   "find.range.max": "Highest",

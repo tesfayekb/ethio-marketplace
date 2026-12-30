@@ -480,7 +480,7 @@ describe("the find bar on a list page (L5A2)", () => {
     expect(screen.queryByTestId("find-count")).toBeNull();
   });
 
-  it("FWIR-17 the price starts from every currency and asks nothing; the viewing market's own is the first to choose, then the answer's; until one is chosen a sentence stands for the amounts, in both languages uf:S1.31", async () => {
+  it("FWIR-17 the price starts from every currency and asks nothing; the viewing market's own is the first to choose, then the answer's; the amounts stand under it with the rate's note, in both languages uf:S1.31", async () => {
     const open = async () => {
       fireEvent.click(screen.getByTestId("find-filters"));
       const opened = await screen.findByTestId("find-filter-sheet-panel");
@@ -489,10 +489,9 @@ describe("the find bar on a list page (L5A2)", () => {
     };
     const view = render(<Page />);
     const sheet = await open();
-    expect(within(sheet).getByTestId("find-price-choose")).toHaveTextContent(
-      en["find.price.choose"],
-    );
-    expect(within(sheet).queryByRole("textbox", { name: "Price: lowest" })).toBeNull();
+    expect(within(sheet).getByTestId("find-price-any")).toHaveTextContent(en["find.price.anyNote"]);
+    expect(within(sheet).getByTestId("find-price-unit")).toHaveTextContent("XTS");
+    expect(within(sheet).getByRole("textbox", { name: "Price: lowest" })).toHaveValue("");
     fireEvent.click(within(sheet).getByRole("combobox", { name: "Currency" }));
     await screen.findAllByRole("option");
     const names = screen.getAllByRole("option").map((option) => option.textContent ?? "");
@@ -502,8 +501,8 @@ describe("the find bar on a list page (L5A2)", () => {
     site.language = "am";
     render(<Page />);
     const amharic = await open();
-    expect(within(amharic).getByTestId("find-price-choose")).toHaveTextContent(
-      am["find.price.choose"],
+    expect(within(amharic).getByTestId("find-price-any")).toHaveTextContent(
+      am["find.price.anyNote"],
     );
     expect(within(amharic).getByTestId("find-price-currency")).toHaveTextContent(
       am["find.currency.all"],

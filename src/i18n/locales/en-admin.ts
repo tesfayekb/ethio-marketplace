@@ -3470,6 +3470,7 @@ export const enAdmin = {
   "admin.search.words.col.fit": "Fit",
   "admin.search.words.col.language": "Language",
   "admin.search.words.col.market": "Country",
+  "admin.search.words.byAi": "Found by AI",
   "admin.search.words.fit.main": "Means this",
   "admin.search.words.fit.also": "May mean this",
   "admin.search.words.market.every": "Every country",

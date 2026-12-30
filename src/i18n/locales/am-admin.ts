@@ -3244,6 +3244,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.search.words.col.fit": "ተስማሚነት",
   "admin.search.words.col.language": "ቋንቋ",
   "admin.search.words.col.market": "ሀገር",
+  "admin.search.words.byAi": "በAI የተገኘ",
   "admin.search.words.fit.main": "ይህንን ማለት ነው",
   "admin.search.words.fit.also": "ይህንን ማለት ሊሆን ይችላል",
   "admin.search.words.market.every": "ሁሉም ሀገራት",

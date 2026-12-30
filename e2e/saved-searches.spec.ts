@@ -16,6 +16,7 @@ import {
   gotoReady,
   layoutBoxes,
   signInViaSession,
+  stillPage,
   waitForHydration,
 } from "./helpers/ui";
 import { adminClient, createUser, leaseUser, type TestUser } from "./helpers/users";
@@ -811,6 +812,30 @@ test.describe("Compare (lane L5K)", () => {
     await expect.poll(() => addressOf(page)).toBe(comparison([one, two]));
     await page.getByTestId("compare-back").click();
     await expect.poll(() => new URL(page.url()).pathname).toBe("/account/saved");
+  });
+
+  test("CPR-5 a category of one filter offers no Compare, on its list and on its ad's page, while one of three does (DEC-878) uf:S1.61 uf:S2.48", async ({
+    page,
+  }) => {
+    const [bare, full] = [await scene(["boolean"]), await scene(THREE)];
+    const id = await ad(bare);
+    const one = await publicAd(full, "a", 1);
+    await gotoReady(page, one.path);
+    await expect(page.getByTestId("compare-add")).toBeVisible();
+    await gotoReady(page, `/c/${full.slug}`);
+    await expect(page.getByTestId("compare-choose")).toBeVisible();
+    await meterFinds(page, bare);
+    await gotoReady(page, `/c/${bare.slug}`);
+    const card = page.locator(`[data-testid="listing-card"][data-listing="${id}"]`);
+    await expect(card).toBeVisible();
+    // what would have come after the paint has come
+    await stillPage(card, { what: "CPR-5's list" });
+    await expect(page.getByTestId("compare-choose")).toHaveCount(0);
+    await card.getByTestId("listing-card-link").click();
+    const share = page.getByTestId("listing-share-open");
+    await expect(share).toBeVisible();
+    await stillPage(share, { what: "CPR-5's ad" });
+    await expect(page.getByTestId("compare-add")).toHaveCount(0);
   });
 
   test("CPR-4 a search's tools stand in one row on a phone and on a wide screen, each named; a kept search says so uf:S1.23 uf:S1.55 uf:S1.59 uf:S1.61", async ({

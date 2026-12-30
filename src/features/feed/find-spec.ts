@@ -11,7 +11,7 @@ import {
 /**
  * L5A1 — A FIND: what a buyer asked a list of ads for, and its one address form. The address names:
  * `q` (trimmed, cut at 80 characters), `sort` (left out when best), `here=1`, `photos=1`, `pmin`,
- * `pmax`, `cur`, `per`, and `f` (src/lib/filter-param.ts). The address is untrusted: `parseFind`
+ * `pmax`, `cur`, `pany=1`, `per`, and `f` (src/lib/filter-param.ts). The address is untrusted: `parseFind`
  * never throws, keeps what parses, drops the rest and names each dropped part.
  *
  * L5A2 (ruling 1, decision 8) — WHAT PARSES IS WHAT THE SERVER TAKES (`FIND_PARAMS`,
@@ -29,8 +29,11 @@ export type FindSpec = {
   sort: FindSort;
   here: boolean;
   photos: boolean;
-  /** The ads priced in one currency, and an amount in it when one is asked (DEC-944). */
-  price?: { min?: number; max?: number; currency: string; period?: string };
+  /**
+   * The ads priced in one currency, and an amount in it when one is asked (DEC-944); with `any`, an
+   * amount read in that currency and asked of every ad, whatever it is priced in (INC-2030).
+   */
+  price?: { min?: number; max?: number; currency: string; any?: true; period?: string };
   filters: readonly FindFilter[];
 };
 
@@ -47,6 +50,7 @@ export const FIND_NAMES: readonly string[] = [
   "pmin",
   "pmax",
   "cur",
+  "pany",
   "per",
   "f",
 ];
@@ -111,23 +115,28 @@ export function parseFind(search: Record<string, unknown>): { spec: FindSpec; dr
     max = undefined;
   }
   const curText = read("cur")?.toUpperCase() ?? null;
+  const any = flag("pany");
   const perText = read("per");
   let price: FindSpec["price"];
   // DEC-944: a currency asks for the ads priced in it, with an amount or alone; an amount and a
-  // period with no currency say nothing here, and are dropped by name.
-  if (curText !== null && CURRENCY_CODE.test(curText)) {
+  // period with no currency say nothing here, and are dropped by name. Every currency asks by an
+  // amount alone: with none, `pany` and what stands beside it say nothing (find_normalise's rule).
+  const bounded = min !== undefined || max !== undefined;
+  if (curText !== null && CURRENCY_CODE.test(curText) && (!any || bounded)) {
     const period = perText !== null && FIND_PERIODS.includes(perText) ? perText : undefined;
     if (perText !== null && period === undefined) dropped.push("per");
     price = {
       ...(min === undefined ? {} : { min }),
       ...(max === undefined ? {} : { max }),
       currency: curText,
+      ...(any ? { any } : {}),
       ...(period === undefined ? {} : { period }),
     };
   } else {
     if (min !== undefined) dropped.push("pmin");
     if (max !== undefined) dropped.push("pmax");
     if (curText !== null) dropped.push("cur");
+    if (any) dropped.push("pany");
     if (perText !== null) dropped.push("per");
   }
 
@@ -160,13 +169,18 @@ export function findSearch(spec: FindSpec): Record<string, string> {
   if (spec.photos) out["photos"] = "1";
   const price = spec.price;
   const currency = price?.currency.toUpperCase() ?? "";
-  if (price !== undefined && CURRENCY_CODE.test(currency)) {
-    const min = price.min === undefined ? null : amountText(price.min);
-    const max = price.max === undefined ? null : amountText(price.max);
-    const ordered = price.min === undefined || price.max === undefined || price.min <= price.max;
-    if (ordered && min !== null) out["pmin"] = min;
-    if (ordered && max !== null) out["pmax"] = max;
+  const ordered = price?.min === undefined || price.max === undefined || price.min <= price.max;
+  const min = !ordered || price?.min === undefined ? null : amountText(price.min);
+  const max = !ordered || price?.max === undefined ? null : amountText(price.max);
+  if (
+    price !== undefined &&
+    CURRENCY_CODE.test(currency) &&
+    (price.any !== true || min !== null || max !== null)
+  ) {
+    if (min !== null) out["pmin"] = min;
+    if (max !== null) out["pmax"] = max;
     out["cur"] = currency;
+    if (price.any === true) out["pany"] = "1";
     if (price.period !== undefined && FIND_PERIODS.includes(price.period))
       out["per"] = price.period;
   }

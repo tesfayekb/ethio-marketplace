@@ -507,7 +507,7 @@ Bundle 21: one ☰ per width in the top-left corner (D115, D117), the logo after
 
 ## Cut names
 
-D104: `CutText` is one inline grid holding three overlapping cells: one visible element with the whole name (so the accessible name and textContent stay whole and are read once) that ellipsizes when cut, and two unpainted, `aria-hidden` size-setters whose CSS-generated content sets the column's smallest width (the first five graphemes and "…"; shorter names stay whole) and widest width (the whole name, breakable anywhere). D105: `useLabelRoom` measures only the row after layout; when names need the room, a row's optional parts step aside in order — first its visible caption (`sr-only`), then its arrows (`hidden`, the location row's `[data-row-arrow]`) — and return when space comes back; the admin/dev census is deferred to Part D's shared table/card blocks.
+D104: `CutText` is one inline grid holding three overlapping cells: one visible element with the whole name (so the accessible name and textContent stay whole and are read once) that ellipsizes when cut, and two unpainted, `aria-hidden` size-setters whose CSS-generated content sets the column's smallest width (the first five graphemes and "…"; a name of at most seven stays whole, for its short form can be drawn wider than it — INC-2040) and widest width (the whole name, breakable anywhere). D105: `useLabelRoom` measures only the row after layout; when names need the room, a row's optional parts step aside in order — first its visible caption (`sr-only`), then its arrows (`hidden`, the location row's `[data-row-arrow]`) — and return when space comes back; the admin/dev census is deferred to Part D's shared table/card blocks.
 
 ## Focus ring
 

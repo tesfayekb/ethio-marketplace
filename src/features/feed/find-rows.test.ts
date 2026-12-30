@@ -51,7 +51,7 @@ const WORDS: FindRowsInput["labels"] = {
   price: "Price",
   currency: "Currency",
   allCurrencies: "All currencies",
-  chooseCurrency: "Choose a currency to filter by price.",
+  anyNote: "Other currencies at the official rate",
   currencyText: (code) => `${code} named`,
   period: "Price period",
   photos: "With photos only",
@@ -298,7 +298,8 @@ describe("the panel's rows and its draft (L5A2)", () => {
         { value: "XXA", label: "XXA named" },
       ],
       allCurrencies: "All currencies",
-      chooseCurrency: "Choose a currency to filter by price.",
+      anyCurrency: "XTS",
+      anyNote: "Other currencies at the official rate",
       // None chosen is every currency (DEC-944).
       value: { min: "", max: "", currency: "" },
     });
@@ -330,14 +331,34 @@ describe("the panel's rows and its draft (L5A2)", () => {
     expect(shared.onFind).toHaveBeenLastCalledWith(EMPTY_FIND);
   });
 
-  it("FWIR-52 a currency chosen alone is a find of its own, amounts that do not read leave it standing, and every currency asks nothing (DEC-944)", () => {
+  it("FWIR-52 a currency chosen alone is a find of its own, amounts that do not read leave it standing, and every currency alone asks nothing (DEC-944)", () => {
     const { parts, onFind } = rowsOf();
     parts.price?.onChange({ min: "", max: "", currency: "XTS" });
     expect(onFind).toHaveBeenLastCalledWith({ ...EMPTY_FIND, price: { currency: "XTS" } });
     parts.price?.onChange({ min: "9", max: "1", currency: "XTS" });
     expect(onFind).toHaveBeenLastCalledWith({ ...EMPTY_FIND, price: { currency: "XTS" } });
-    parts.price?.onChange({ min: "5", max: "9", currency: "" });
+    parts.price?.onChange({ min: "", max: "", currency: "" });
     expect(onFind).toHaveBeenLastCalledWith(EMPTY_FIND);
+    parts.price?.onChange({ min: "9", max: "1", currency: "" });
+    expect(onFind).toHaveBeenLastCalledWith(EMPTY_FIND);
+  });
+
+  it("FWIR-58 an amount under every currency is read in the viewing market's own and asked of every ad; the address's reading currency holds, and its row stands on every currency (L5N, INC-2030)", () => {
+    const { parts, onFind } = rowsOf({ marketCurrency: "XBA" });
+    parts.price?.onChange({ min: "", max: "9", currency: "" });
+    const find: FindSpec = { ...EMPTY_FIND, price: { max: 9, currency: "XBA", any: true } };
+    expect(onFind).toHaveBeenLastCalledWith(find);
+    // The same address opened from another market.
+    const shared = rowsOf({ marketCurrency: "XXA", find });
+    expect(shared.parts.price?.value).toEqual({ min: "", max: "9", currency: "" });
+    expect(shared.parts.price?.anyCurrency).toBe("XBA");
+    const draft = findDraft(shared.parts);
+    expect(findOfDraft(draft, shared.parts, find)).toEqual(find);
+    shared.parts.price?.onChange({ min: "", max: "9", currency: "XXA" });
+    expect(shared.onFind).toHaveBeenLastCalledWith({
+      ...EMPTY_FIND,
+      price: { max: 9, currency: "XXA" },
+    });
   });
 
   it("FWIR-9 the period select is offered only when the answer leaves the period open, and only then is a period the find's", () => {

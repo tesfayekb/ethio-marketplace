@@ -154,9 +154,11 @@ What a buyer asks for is read in one place and judged in one place:
   amounts are read in that currency and asked of every ad, turned at its applied rate; a currency with no rate answers
   `noRate`. A period is any of the six an ad may hold (INC-1945). `find_filters` answers `price.currencies`: the
   currencies a shown ad is priced in and the open markets' own, in the curated order (`currencies.display_order`).
-- On the page the price starts from every currency, the viewing market's own is the first to choose, and the amounts
-  are asked once a currency is chosen (`filter-price.tsx`, `find-rows.ts`). An amount over every currency waits for
-  the first day's rates.
+- On the page the price starts from every currency and the viewing market's own is the first to choose. While every
+  currency stands, an amount is read in the viewing market's own and asked of every ad (`pany=1` beside `cur`,
+  lane L5N), and a line under it says that the official rate sets the others beside it (DEC-874); the address keeps
+  the currency it was read in, wherever it is opened. An amount asks; every currency or a period alone does not
+  (`filter-price.tsx`, `find-rows.ts`, `find-spec.ts`).
 - Prices compare across currencies through `fx_rate` (the service's daily rate, staff's hand rate wins), applied by
   the job `fx-apply`; `fx_table()` publishes the rates, and the staff doors `admin_fx_rates`,
   `admin_fx_hand_set` and `admin_fx_hand_clear` read and set them.

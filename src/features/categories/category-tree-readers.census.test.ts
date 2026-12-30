@@ -38,6 +38,7 @@ const TREE_READERS: Readonly<Record<string, readonly Kind[]>> = {
   "src/features/admin-screening/screening-page.tsx": [STAFF],
   "src/features/admin-search/words-section.tsx": [STAFF],
   "src/features/compare/compare-page.tsx": [NAME],
+  "src/features/compare/use-offers-compare.ts": [NAME],
   "src/features/feed/use-feed.ts": [MENU],
   "src/features/my-listings/my-listing-page.tsx": [NAME],
   "src/features/my-listings/my-listings-page.tsx": [MENU, NAME],

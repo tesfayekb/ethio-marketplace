@@ -31,6 +31,15 @@ describe("CutText", () => {
     expect(floor?.getAttribute("data-floor")).toBe("Cooke\u2026");
   });
 
+  it("INC-2040 a name one or two letters over the limit is its own floor: its short form can be wider than the whole of it", () => {
+    for (const [name, floor] of [
+      ["doctor", "doctor"],
+      ["doctors", "doctors"],
+      ["plumbers", "plumb\u2026"],
+    ] as const)
+      expect(parts(name).floor?.getAttribute("data-floor"), name).toBe(floor);
+  });
+
   it("floors an Ethiopic name at five graphemes", () => {
     const name = am["location.rowLabel"];
     const { floor } = parts(name);

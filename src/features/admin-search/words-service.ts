@@ -20,6 +20,8 @@ export interface CategoryWord {
   /** The one country the word means this in, or null for every country. */
   market: string | null;
   note: string | null;
+  /** The nightly reading of the words nobody could find filed it (the job `search-words`), not a person. */
+  byAi: boolean;
 }
 
 /** Where a page of words ended, as the door handed it. */
@@ -56,6 +58,7 @@ export function categoryWordsOf(data: unknown): CategoryWords {
       fit: fitOf(read.text(row, "fit")),
       market: read.textOrNull(row, "market"),
       note: read.textOrNull(row, "note"),
+      byAi: read.text(row, "source") === "ai",
     })),
     next: cursor === null ? null : { w: read.text(cursor, "w"), i: read.text(cursor, "i") },
   };

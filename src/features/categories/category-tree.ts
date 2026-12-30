@@ -59,6 +59,8 @@ export interface CategoryNode {
   imageUrl: string | null;
   imageThumbUrl: string | null;
   displayOrder: number;
+  /** DEC-878 — its ads may be set side by side; absent: no Compare. */
+  compare?: true;
 }
 
 export interface CategoryTree {
@@ -276,6 +278,7 @@ export interface TreePayload {
     image_url: string | null;
     image_thumb_url: string | null;
     display_order: number;
+    compare?: true;
   }[];
   pointers: {
     child_id: string;
@@ -387,6 +390,7 @@ export function parseCategoryTree(
     imageUrl: row.image_url,
     imageThumbUrl: row.image_thumb_url,
     displayOrder: row.display_order,
+    ...(row.compare === true ? { compare: true as const } : {}),
   }));
   return { tree: buildTree(rows, payload.pointers), version: payload.version };
 }
