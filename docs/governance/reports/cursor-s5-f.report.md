@@ -13,8 +13,8 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 8 MINOR · on eee5915 · tree 27436345b
 - Ruling 1's step 5: done. Stop 2 (staging behind file 4) and stop 3
   (Lovable's lane on dev shares `docs/features/categories.md`) were each
   answered `continue`.
-- Ruling 1's step 6 (the brief's STEP 5): the local part is done; CI's run of
-  the final push is read below.
+- Ruling 1's step 6 (the brief's STEP 5): done. CI run 52685041568 on the
+  final push passed every job. Nothing is left.
 
 ## 2. Files changed
 
@@ -456,6 +456,26 @@ Run 52668405080 (`09f3f1bab`): class (a), the staging preflight alone, waiting
 for file 4. Not re-run. Run 52675666277 (`7f76fffac`) was cancelled by the
 next push. Run 52676366948 (`32f4bdf0f`): success; the lanes and the bundle
 budget are skipped on the draft.
+
+The final push, `ci-evidence:docs/tracking/branches/cursor/s5-f/ci-status.md`
+(its commit is the pull request's head, `130a854fd`):
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `130a854fd8f9f0761bfc09972992fa801efa0cb7` (short `130a854`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-30T05:40:43Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52685041568
+```
+
+It ran on the merge with dev `f2973177e` (commit `523d61c2e`), lanes
+included: every job passed. Component tests: 1224 files, 9065 tests passed.
+The E2E run passed with 0 flaky; the repeat lane repeated 32 tests, the
+directly changed specs 3 of 4. The server-error census lists 4 messages off
+the allowlist, all `screening-start … refused transport`, beside posting and
+screening tests; none names a path this turn changed. The bundle budget:
+`JS: 223.5 KiB / 224 KiB — ok`, `Bundle budget OK`. Nothing was re-run.
 
 ## 12. Limits
 
