@@ -970,6 +970,9 @@ A30.7 | OPS-J1 | Jobs table (`admin.operations.jobs.title`): one row per job, it
 A30.8 | OPS-J2,OPS-J3,OPS-J4,OPS-J11 | Jobs table loading; its read failing alone or out of shape (`admin.operations.jobs.error`, Retry); an answered empty list (`admin.operations.jobs.empty`), never for a read that did not run
 A30.9 | OPS-J5,OPS-J6,OPS-J7,OPS-J8,OPS-J10 | Resume on a paused row, only with `services:manage`: `admin_job_resume` then `admin.operations.jobs.resume.done` or `.notPaused`; a refusal's words
 A30.10 | OPS-P11,OPS-J9 | Amharic: the section's, the pauses' and the jobs' words from the catalogue
+A30.11 | OPS-L1,OPS-L7 | Limits table (`admin.operations.limits.title`, lane L5R): its note for the last 24 hours (`admin.operations.limits.note`); one row per limit in the route's order, its stored name, what it allows (`admin.operations.limits.allowed` with the window in days, hours, minutes or seconds), the counted, the reached and the highest count; the route's `over` is not drawn (INC-2050)
+A30.12 | OPS-L2,OPS-L3,OPS-L4,OPS-L5 | Limits table loading; its read failing alone or out of shape (`admin.operations.limits.error`, Retry); an answered empty list (`admin.operations.limits.empty`), never for a read that did not run; without `operations:view` no read is made
+A30.13 | OPS-L6 | Amharic: the limits' heading, a column and what a limit allows from the catalogue
 
 screen A31 | /admin/safety | Screen A31 — AI and safety, Overview: `admin.safety.tsx` → admin-safety/overview-page.tsx (Stage 2 screens, part A, turn 1)
 A31.1 | SAF-M1 | Menu entry `admin.section.safety.title` "AI and safety" under Services, gated by `admin_screening_overview` (sections.ts)

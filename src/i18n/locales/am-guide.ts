@@ -594,6 +594,17 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.operations.jobs.guide.how":
     "እዚህ ሥራ አይጨመርም፣ አይወገድምም፤ ሥራዎቹ የጣቢያው አካል ናቸው። የሰው ሰራሽ አስተውሎትን የሚጠቀም ሥራ አቅራቢው ሲመልሰው ራሱን ያቆማል — ክሬዲቱ ሲያልቅ፣ ጥያቄውን ሳይቀበል ሲቀር ወይም እንድንቀንስ ሲጠይቅ። «ቀጥል» ሥራው በሚቀጥለው ዙሩ እንደገና እንዲሠራ ያደርጋል፤ የማረጋገጫ ኮድዎን ይጠይቃል። «ዘግይቷል» እና «ተልኳል፤ መልስ አልተገኘም» እዚህ አይስተካከሉም፤ በጣቢያው ራሱ ላይ ያለ ችግርን ያመለክታሉ።",
   "admin.operations.jobs.guide.next": "የእያንዳንዱን የሰው ሰራሽ አስተውሎት አገልግሎት ማብሪያ፣ በጀት እና ወጪ ይመልከቱ።",
+  "admin.operations.limits.guide.what":
+    "ጣቢያው ባለፈው ቀን የቆጠረው እያንዳንዱ ገደብ — ለምሳሌ አንድ ጎብኚ ስንት ጊዜ መፈለግ ወይም አንድ መለያ ስንት ጊዜ መለጠፍ እንደሚችል — እና ሙሉ ፈቃዱን የተጠቀሙ ጎብኚዎች ወይም መለያዎች ብዛት።",
+  "admin.operations.limits.guide.col.limit": "የገደቡ ስም፣ ጣቢያው እንደሚያስቀምጠው።",
+  "admin.operations.limits.guide.col.allowed":
+    "አንድ ጎብኚ ወይም መለያ ስንት ጊዜ ማድረግ እንደሚችል እና በምን ያህል ጊዜ ውስጥ።",
+  "admin.operations.limits.guide.col.keys": "ገደቡ የቆጠራቸው ጎብኚዎች ወይም መለያዎች ብዛት።",
+  "admin.operations.limits.guide.col.reached": "ከእነሱ ውስጥ ሙሉ ፈቃዱን የተጠቀሙት ብዛት፤ ቀጣዩ ሙከራቸው ተከልክሏል።",
+  "admin.operations.limits.guide.col.busiest": "ከእነሱ አንዱ የተቆጠረበት ከፍተኛ ቁጥር።",
+  "admin.operations.limits.guide.how":
+    "እዚህ ምንም አይቀናበርም። ብዙ ሰዎች የሚደርሱበት ገደብ ለትክክለኛ አጠቃቀም በጣም ዝቅ ያለ ሊሆን ይችላል፣ ወይም አንድ ሰው ጣቢያውን እየሞከረ ሊሆን ይችላል፤ ማንም የማይደርስበት ገደብ ሥራውን በጸጥታ እየሠራ ነው።",
+  "admin.operations.limits.guide.next": "ጣቢያው እና የሰዎች አሳሾች ያሳወቋቸውን ስህተቶች ይመልከቱ።",
   "admin.safety.overview.failed.guide.what": "የመጨረሻ ሙከራቸው ያልተሳካ የራስ-ሰር ምርመራ ሥራዎች፣ አዳዲሶቹ መጀመሪያ።",
   "admin.safety.overview.failed.guide.col.stage": "ሥራው ያልተሳካበት የምርመራ ደረጃ።",
   "admin.safety.overview.failed.guide.col.failure": "የተመዘገበው ምክንያት፤ ወይም “ምክንያት አልተመዘገበም”።",

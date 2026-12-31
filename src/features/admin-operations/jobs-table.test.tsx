@@ -41,6 +41,7 @@ vi.mock("@/features/auth/mfa/step-up-gate", () => ({
 }));
 // The pauses block has its own tests (pauses-block.test.tsx); only the jobs are under test here.
 vi.mock("./pauses-block", () => ({ PausesBlock: () => null }));
+vi.mock("./limits-table", () => ({ LimitsTable: () => null }));
 
 import { AdminOperationsPage } from "./operations-page";
 

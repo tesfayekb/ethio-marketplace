@@ -360,6 +360,7 @@ describe("CF-GUIDE-1 — every admin block explains itself (D313)", () => {
         "admin.notices.channels",
         "admin.notices.kinds",
         "admin.operations.jobs",
+        "admin.operations.limits",
         "admin.rates",
         "admin.roles",
         "admin.safety.agePhrases",
