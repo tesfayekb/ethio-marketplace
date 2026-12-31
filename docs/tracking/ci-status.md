@@ -1,31 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `b4cf1f530b5d5ced49368e08f50aab9ed6c6631e` (short `b4cf1f5`)
+- Commit: `aa3d79a044be6f8fe7e318ef5425f7275c6e9d92` (short `aa3d79a`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2026-12-31T12:22:56Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52962262130
-- Lanes: skipped — the code tree was proven by run 52952605013 (pull_request, lovable/next, head ca3b93e)
+- Completed (UTC): 2026-12-31T15:02:36Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52984801351
+- Lanes: skipped — the code tree was proven by run 52978978347 (pull_request, lovable/next, head e2d54b8)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Import gate guard (with self-test) | success |
-| Build, typecheck, lint | success |
-| Semgrep (enforcing on ERROR) | success |
-| Migration linter (with self-test) | success |
-| Scope (docs-only push, DEC-365) | success |
+| Changed test files, each alone | success |
 | i18n used-on map is fresh (U4i ②) | success |
 | Component tests | success |
-| Listing-write seam guard (with self-test) | success |
 | Lovable branch guard ran (INC-1460) | success |
-| Changed test files, each alone | success |
+| Scope (docs-only push, DEC-365) | success |
+| Build, typecheck, lint | success |
 | Gitleaks secrets scan | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Semgrep (enforcing on ERROR) | success |
+| Migration linter (with self-test) | success |
 | Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Hardcoded string scan (enforcing) | success |
+| Listing-write seam guard (with self-test) | success |
 | Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Import gate guard (with self-test) | success |
 | E2E preflight (migration parity, staging) | success |
+| Hardcoded string scan (enforcing) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
 | Red law: no third push after two reds (INC-1681) | skipped |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped (proven tree) |
