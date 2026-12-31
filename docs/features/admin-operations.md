@@ -53,5 +53,13 @@ the grey marker `rail-alert-failed` with `data-failure-reason` and the words
 `GET /api/admin/operations/limits` answers, per limit, how many keys were counted in the last day,
 how many reached the limit and how many went past it (`docs/features/rate-dials.md`, "Who reached a
 limit"). For a limit a door spends inside the database "went past it" stays 0, so the page's line
-leads with the keys that reached the limit. The route is built; the page's own line for it is the
-Lovable lane that follows.
+leads with the keys that reached the limit.
+
+The page's third block (lane L5R, `src/features/admin-operations/limits-table.tsx`, read by
+`limits-query.ts` through the route client) draws one row per limit in the route's order: the
+limit's name as it is stored, what it allows (the count and the window in its largest whole unit),
+how many visitors or accounts were counted, how many reached the limit, and the highest count. The
+route's `over` is not drawn (INC-2050). It reads only for a caller with `operations:view`, fails
+alone with Retry, and names nobody. A limit is shown by its stored name; plain names for every
+limit are not built. Tests OPS-L1 to OPS-L7 (`limits-table.test.tsx`); rows A30.11 to A30.13 of
+the user-facing list.

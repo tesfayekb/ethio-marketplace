@@ -678,6 +678,18 @@ export const enGuide = {
   "admin.operations.jobs.guide.how":
     "No job is added or removed here: the jobs are part of the site. A job that uses AI pauses itself when the AI provider turns it away — its credits ran out, it refused the request or it asked us to slow down. Resume lets the job run again at its next turn and asks for your second factor. Late and Sent, not answered cannot be set right here: they point to a fault in the site itself.",
   "admin.operations.jobs.guide.next": "See each AI service's switch, budget and spending.",
+  "admin.operations.limits.guide.what":
+    "Every limit the site counted in the last day, such as how often one visitor may search or one account may post, with how many visitors or accounts used all of it.",
+  "admin.operations.limits.guide.col.limit": "The limit's name as the site stores it.",
+  "admin.operations.limits.guide.col.allowed":
+    "How many times one visitor or account may do it, and in how long.",
+  "admin.operations.limits.guide.col.keys": "How many visitors or accounts the limit counted.",
+  "admin.operations.limits.guide.col.reached":
+    "How many of them used the whole allowance, so their next try was turned away.",
+  "admin.operations.limits.guide.col.busiest": "The most any one of them was counted.",
+  "admin.operations.limits.guide.how":
+    "Nothing is set here. A limit that many people reach may be too low for honest use, or someone may be testing the site; a limit nobody reaches is doing its work quietly.",
+  "admin.operations.limits.guide.next": "See the errors the site and people's browsers reported.",
   "admin.safety.overview.failed.guide.what":
     "Automatic screening jobs whose last try failed, newest first.",
   "admin.safety.overview.failed.guide.col.stage": "The pipeline stage where the job failed.",
