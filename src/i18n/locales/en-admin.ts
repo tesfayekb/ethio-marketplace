@@ -2839,12 +2839,6 @@ export const enAdmin = {
   "admin.factorCode.body": "Enter the code from your authenticator app to open staff screens.",
   "admin.factorReadFailed":
     "We couldn't check your two-factor authentication. Refresh the page to try again.",
-  "mfa.stepUpTitle": "Two-factor verification required",
-  "mfa.stepUpBody":
-    "This action requires two-factor verification. Enter the current code from your authenticator app.",
-  "mfa.stepUpConfirm": "Verify and continue",
-  "mfa.stepUpNoFactorTitle": "Set up two-factor authentication first",
-  "mfa.stepUpGoToSettings": "Go to settings",
   "impersonation.viewAs": "View as (impersonate)",
   "impersonation.reasonLabel": "Reason for viewing as this account",
   "impersonation.reasonPlaceholder": "Help request reference",

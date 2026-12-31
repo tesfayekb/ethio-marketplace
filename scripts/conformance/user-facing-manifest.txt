@@ -1203,6 +1203,7 @@ S29.7 | - | Managers and agents see no owner actions; messages link and confirme
 S29.8 | - | Shop family exact refusal words and Settings for two-step requirement
 S29.9 | - | Role change and removal with confirmation; cancellation sends nothing
 S29.10 | - | A row of the shop's history the staff made (`by_staff`) says "ethio.com staff" in place of the person, whose name is never sent; an ordinary row keeps its person, and one whose person is gone "Someone who left" (lovable-lx6 item 8)
+S29.11 | - | A door refused for the second step of this sign-in (`twoStepRequired:session`): "Enter the code from your authenticator app to go on." with Enter code `shop-step-up`; its press fetches the step, which asks through the one step-up gate (its dialog `step-up-modal`) and then does again what was refused; while it asks the button is disabled; cancelled, nothing is done and the line stays; a code that cannot be asked sends the act to its door again; the history list has the same step (lovable-lsec3)
 
 screen A48 | /admin/search | Screen A48 — Search (lane L5B2): `src/routes/admin.search.tsx`, `src/features/admin-search/`
 A48.1 | ASW-1,ASW-2,ASP-1,ASP-3 | Menu row Search in the group Catalog, after Images, gated by `admin_search_rules` (sections.ts); the title, five blocks with Columns, page size, pages and Guide; loading; a failed or malformed read is its own block's failure with Retry and the other read's blocks stand; empty lists say so

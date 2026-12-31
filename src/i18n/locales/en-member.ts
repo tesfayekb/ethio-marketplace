@@ -75,6 +75,8 @@ export const enMember = {
   "shop.refused.twoStepRequired": "Turn on two-factor authentication first.",
   "shop.refused.memberTwoStep":
     "{name} must turn on two-factor authentication before they can be a manager.",
+  "shop.refused.sessionTwoStep": "Enter the code from your authenticator app to go on.",
+  "shop.refused.enterCode": "Enter code",
   "shop.refused.codeUnknown": "This code is unknown, used or expired. Ask for a new code.",
   "shop.refused.membersFull": "The shop has no room for another person.",
   "shop.refused.ownerStays": "The owner must stay in the shop.",
@@ -344,6 +346,12 @@ export const enMember = {
   "mfa.removeConfirm": "Enter the current code from your app to remove this authenticator.",
   "mfa.removeConfirmYes": "Yes, remove it",
   "mfa.removed": "Your authenticator has been removed.",
+  "mfa.stepUpTitle": "Two-factor verification required",
+  "mfa.stepUpBody":
+    "This action requires two-factor verification. Enter the current code from your authenticator app.",
+  "mfa.stepUpConfirm": "Verify and continue",
+  "mfa.stepUpNoFactorTitle": "Set up two-factor authentication first",
+  "mfa.stepUpGoToSettings": "Go to settings",
   "mfa.stepUpNoFactorBody":
     "This action requires two-factor verification, and this account has no authenticator app yet.",
   "common.save": "Save",
@@ -1231,6 +1239,7 @@ export const enMember = {
   "messages.sent.delivered": "Your message was sent.",
   "messages.sent.pending": "Your message was sent. The seller sees it after a short safety check.",
   "messages.sent.hidden": "Your message was not delivered.",
+  "messages.sent.releasedUndelivered": "It broke no rule, but it could not be delivered.",
   "messages.ask.who": "Who sees this?",
   "messages.ask.private": "Private message",
   "messages.ask.privateHelp": "Only the seller sees it.",

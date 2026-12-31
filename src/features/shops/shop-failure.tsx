@@ -1,9 +1,11 @@
 import { Link } from "@tanstack/react-router";
+import { Suspense, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ActionFailure } from "@/features/messages/action-failure";
 import { useI18n } from "@/i18n";
 import { readRefusal, refusalCode } from "@/lib/refusal";
 import { SHOP_REFUSALS } from "./shop-refusals";
+import { LazyShopStepUp } from "./shop-step-up-lazy";
 const LINK =
   "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4";
 export function ShopFailure({
@@ -18,14 +20,43 @@ export function ShopFailure({
   testid?: string;
 }) {
   const { t, tv } = useI18n();
-  if (
-    refusalCode(failure) === "twoStepRequired" &&
-    readRefusal(failure, SHOP_REFUSALS).tail === "member"
-  )
+  // the code step is asked for: its part is fetched then, and draws on the top layer alone
+  const [asking, setAsking] = useState(false);
+  // whose second step is owed: the person added (`member`), or this sign-in's own (`session`)
+  const owed =
+    refusalCode(failure) === "twoStepRequired"
+      ? readRefusal(failure, SHOP_REFUSALS).tail
+      : undefined;
+  if (owed === "member")
     return (
       <p role="alert" data-testid={testid} className="text-sm text-destructive">
         {tv("shop.refused.memberTwoStep", { name: name ?? t("shop.person.left") })}
       </p>
+    );
+  if (owed === "session")
+    return (
+      <div
+        role="alert"
+        data-testid={testid}
+        data-code="twoStepRequired"
+        className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 text-sm text-destructive"
+      >
+        <span className="min-w-0 break-words">{t("shop.refused.sessionTwoStep")}</span>
+        <Button
+          variant="outline"
+          size="touch"
+          data-testid="shop-step-up"
+          disabled={asking}
+          onClick={() => setAsking(true)}
+        >
+          {t("shop.refused.enterCode")}
+        </Button>
+        {asking ? (
+          <Suspense fallback={null}>
+            <LazyShopStepUp again={onRetry} onClose={() => setAsking(false)} />
+          </Suspense>
+        ) : null}
+      </div>
     );
   const reread = (
     <Button variant="outline" size="touch" onClick={onRetry} data-testid="shop-reread">

@@ -7,6 +7,7 @@ import { useI18n } from "@/i18n";
 import { offered } from "@/i18n/read-with-values";
 import { formatDate } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
+import { ShopFailure } from "./shop-failure";
 import { readShopActivity, SHOPS_KEY } from "./shops-service";
 import { SHOP_ACTIVITY_WORDS, SHOP_ROLES, shopWord } from "./shop-values";
 export function ShopActivityList({ shop }: { shop: string }) {
@@ -19,7 +20,7 @@ export function ShopActivityList({ shop }: { shop: string }) {
       {list.loading ? (
         <LoadingState label={t("common.loading")} />
       ) : list.error !== undefined ? (
-        <FailureNotice error={list.error} onRetry={list.onRetry} testid="shop-activity-failed" />
+        <ShopFailure failure={list.error} onRetry={list.onRetry} testid="shop-activity-failed" />
       ) : list.items.length === 0 ? (
         <p>{t("shop.activity.empty")}</p>
       ) : (
