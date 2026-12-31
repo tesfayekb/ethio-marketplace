@@ -1,74 +1,74 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52897964069
-- Commit: `0dcfd8de7ca90aa51e663fb9c4f24a4c666a7414`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52917912413
+- Commit: `0a121a14c084d3f8f5df34d6c1258a7df51ed60a`
 - Attempt: 1
-- Written (UTC): 2026-12-31T04:22:53.971Z
+- Written (UTC): 2026-12-31T07:06:56.268Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
 No warning step ran in this run.
 
-## Dependency vulnerability audit (enforcing on high/critical) — failure
+## Red law: no third push after two reds (INC-1681) — failure
 
 ### Evidence lines
 
 ```text
-##[error]High or critical vulnerabilities reported by 'bun audit'.
+##[error]2 red pushes since d48854e (run 52897964069 on 0dcfd8d, run 52895266489 on 27d509e); rule 00, THE RED LAW (2): a second red push is a STOP; push a stop report, never a third fix
 ##[error]Process completed with exit code 1.
 ```
 
 ### Tail (last 60 lines)
 
 ```text
-+ input-otp@1.4.2
-+ jpeg-js@0.4.4
-+ leaflet@1.9.4
-+ libphonenumber-js@1.11.18
-+ lucide-react@0.575.0
-+ pngjs@7.0.0
-+ qrcode-generator@2.0.4
-+ react@19.2.5
-+ react-day-picker@9.14.0
-+ react-dom@19.2.5
-+ sonner@2.0.7
-+ tailwind-merge@3.5.0
-+ tailwindcss@4.2.4
-+ tw-animate-css@1.4.0
-+ vaul@1.1.2
-+ vite-tsconfig-paths@6.1.1
-+ zod@4.6.7
 
-488 packages installed [1.56s]
-##[group]Run bash scripts/audit-gate.sh
-[36;1mbash scripts/audit-gate.sh[0m
-shell: /usr/bin/bash -e {0}
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+HEAD is now at 0a121a14c Merge branch 'dev' into cursor/s5-g
 ##[endgroup]
-##[warning]GHSA-fc5q-39xc-vjpf is held out of the audit until 2027-01-31 (DEC-531, build-only picomatch): picomatch <= 4.0.7: ReDoS through single-branch repeated extglobs; no patched version; a build and test tool only, reading patterns the repository writes
-[0.02ms] ".env"
-[0m[1mbun audit [0m[2mv1.3.14 (0d9b296a)[0m
-ws  >=8.0.0 <8.23.2
-  @lovable.dev/vite-tanstack-config › @tanstack/devtools-vite › @tanstack/devtools-event-bus › ws
-  high: ws: Memory exhaustion DoS via retained backing buffers - https://github.com/advisories/GHSA-rx28-c24h-x234
-  high: ws: DoS via uncaught TypeError when parsing WebSocket frames - https://github.com/advisories/GHSA-w7p6-25gg-jppr
-  high: ws: DoS via unaborted decompression after payload limit exceeded - https://github.com/advisories/GHSA-8862-65x6-997w
-  high: ws: DoS via event loop blocking when parsing WebSocket frames - https://github.com/advisories/GHSA-25qv-j4h4-x525
-
-4 vulnerabilities (4 high)
-
-To update all dependencies to the latest compatible versions:
-  bun update
-
-To update all dependencies to the latest versions (including breaking changes):
-  bun update --latest
-
-##[error]High or critical vulnerabilities reported by 'bun audit'.
-Review docs/features/dependency-audit.md, then remediate or record a ruling.
+[command]/usr/bin/git log -1 --format=%H
+0a121a14c084d3f8f5df34d6c1258a7df51ed60a
+##[group]Run oven-sh/setup-bun@v2
+with:
+  bun-version: 1.3.14
+  no-cache: false
+  token: ***
+##[endgroup]
+Cache hit for: bun-fR4r1tsFeXfPQkusQwkKD2kGnsE=
+Received 33843767 of 33843767 (100.0%), 33.1 MBs/sec
+Cache Size: ~32 MB (33843767 B)
+[command]/usr/bin/tar -xf /home/runner/work/_temp/62f65ecd-85b6-40b6-9607-9030450f76b4/cache.tzst -P -C /home/runner/work/ethio-marketplace/ethio-marketplace --use-compress-program unzstd
+Cache restored successfully
+[command]/home/runner/.bun/bin/bun --revision
+1.3.14+0d9b296af
+Using a cached version of Bun: 1.3.14+0d9b296af
+##[group]Run git worktree add --detach "$RUNNER_TEMP/red-law-base" "origin/$BASE_REF"
+[36;1mgit worktree add --detach "$RUNNER_TEMP/red-law-base" "origin/$BASE_REF"[0m
+shell: /usr/bin/bash -e {0}
+env:
+  BASE_REF: dev
+##[endgroup]
+Preparing worktree (detached HEAD 99da02fa0)
+HEAD is now at 99da02fa0 Merge pull request #300 from tesfayekb/cursor/audit-ws
+##[group]Run bun scripts/ci/check-red-law.ts
+[36;1mbun scripts/ci/check-red-law.ts[0m
+shell: /usr/bin/bash -e {0}
+env:
+  GH_TOKEN: ***
+  REPO: tesfayekb/ethio-marketplace
+  EVENT_NAME: pull_request
+  HEAD_REF: cursor/s5-g
+  HEAD_SHA: 0a121a14c084d3f8f5df34d6c1258a7df51ed60a
+  BASE_REF: dev
+##[endgroup]
+##[error]2 red pushes since d48854e (run 52897964069 on 0dcfd8d, run 52895266489 on 27d509e); rule 00, THE RED LAW (2): a second red push is a STOP; push a stop report, never a third fix
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/888c04a5-9f03-4ce3-94b7-6870840f0f26' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/bd8a6fe0-9a42-4363-bd45-b7839953d1c5' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
