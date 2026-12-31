@@ -17,8 +17,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231130600') THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the mark 20261231130600 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231170000') THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: this file is already applied (mark 20261231170000)';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231180000') THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: this file is already applied (mark 20261231180000)';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.message_frozen(uuid)'))
      IS DISTINCT FROM 'a41c8375be577ec0bae917916c45f76e' THEN
@@ -384,37 +384,15 @@ BEGIN
                                 FROM public.standing_strikes s WHERE s.person_id IN (v_a, v_b, v_m));
     v_got := v_got || ' ' || public.standing_strike_waits('review', v_held)::text;
     IF v_got IS DISTINCT FROM 'true true true true 8 false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (undecided): %', v_got; END IF;
-    -- (b) decided by a person: an ad approved and an ad refused; a message released and a message refused; a question each way
+    -- (b) one of each decided by a person, the others still waiting
     PERFORM set_config('request.jwt.claims', v_staff, true);
     v_ans := public.admin_decide_exception(v_held, 'release', 'The proof releases');
     v_got := coalesce(v_ans ->> 'status', v_ans::text);
-    v_ans := public.admin_decide_exception(v_held2, 'refuse', 'The proof refuses');
-    v_got := v_got || ' ' || coalesce(v_ans ->> 'status', v_ans::text);
     PERFORM set_config('request.jwt.claims', '{}', true);
     PERFORM public.message_person_decide(v_msg, 'refuse', 'child_safety', v_s);
-    PERFORM public.message_person_decide(v_msg2, 'pass', NULL, v_s);
     PERFORM public.screening_person_verdict('question', v_q, 'refuse', v_s);
-    PERFORM public.screening_person_verdict('question', v_q2, 'pass', v_s);
-    v_got := v_got || ' ' || (SELECT string_agg(public.standing_strike_waits(s.item_kind, s.item_id)::text, ',' ORDER BY x.at)
-                                FROM unnest(ARRAY[v_held, v_held2, v_msg, v_msg2, v_q, v_q2]) WITH ORDINALITY x (id, at)
-                                JOIN public.standing_strikes s ON s.item_id = x.id);
-    v_got := v_got || ' ' || (SELECT count(*)::text FROM public.standing_strikes s
-                                WHERE s.item_id IN (v_held, v_held2, v_msg, v_msg2, v_q, v_q2) AND s.lifted_at IS NULL AND s.overturned_at IS NULL);
-    IF v_got IS DISTINCT FROM 'active rejected false,false,false,false,false,false 6' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (decided): %', v_got; END IF;
-    -- (c) a removed item while nobody decided it: stopped. The third ad comes now, when the market's free places allow it
-    INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status, screening, price_mode, price_amount, price_currency)
-    VALUES (v_gone, v_a, v_cat, v_city, v_tag || ' held', 'scratch description', v_code, 'held', '{"severe": true}'::jsonb, 'fixed', 100, v_cur);
-    INSERT INTO public.listing_locations (listing_id, location_id, position) VALUES (v_gone, v_city, 1);
-    INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, home_country_code)
-    VALUES (v_a, 'posting', 'listing', v_gone, 'child_safety', true, 1, v_code);
-    DELETE FROM public.listings WHERE id = v_gone AND title LIKE 'e2e-mig-%';
-    DELETE FROM public.messages WHERE id = v_msg3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
-    DELETE FROM public.listing_questions WHERE id = v_q3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_m AND u.email LIKE 'e2e-mig-%');
-    v_got := public.standing_strike_waits('listing', v_gone)::text || ' ' || public.standing_strike_waits('message', v_msg3)::text
-             || ' ' || public.standing_strike_waits('question', v_q3)::text;
-    v_got := v_got || ' ' || public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
-    IF v_got IS DISTINCT FROM 'true true true true true true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (gone): %', v_got; END IF;
-    -- (d) the equality with file 1's rule of what it lifts, the gone items apart: file 1 lifted those, and they wait
+    -- the equality with file 1's rule of what it lifts, read while decided and waiting items stand together. An item that is gone
+    -- is the one difference (c): file 1 lifted its strike, and here it waits
     WITH due AS (
       SELECT s.id FROM public.standing_strikes s
        WHERE s.person_id IN (v_a, v_b, v_m) AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL
@@ -433,11 +411,38 @@ BEGIN
                                                           ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false))
            ELSE false END
     )
-    SELECT count(*)::text || ' ' || bool_and((s.id IN (SELECT d.id FROM due d))
-             = (NOT public.standing_strike_waits(s.item_kind, s.item_id) OR s.item_id IN (v_gone, v_msg3, v_q3)))::text
+    SELECT count(*)::text || ' ' || count(*) FILTER (WHERE s.id IN (SELECT d.id FROM due d))::text || ' '
+           || bool_and((s.id IN (SELECT d.id FROM due d)) = (NOT public.standing_strike_waits(s.item_kind, s.item_id)))::text
       INTO v_same FROM public.standing_strikes s
      WHERE s.person_id IN (v_a, v_b, v_m) AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL;
-    IF v_same IS DISTINCT FROM '9 true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (equality with file 1): %', v_same; END IF;
+    IF v_same IS DISTINCT FROM '8 3 true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (equality with file 1): %', v_same; END IF;
+    -- the rest decided: a person's decision ends each stop, and the person whose strikes are all decided is stopped no more
+    PERFORM set_config('request.jwt.claims', v_staff, true);
+    v_ans := public.admin_decide_exception(v_held2, 'refuse', 'The proof refuses');
+    v_got := v_got || ' ' || coalesce(v_ans ->> 'status', v_ans::text);
+    PERFORM set_config('request.jwt.claims', '{}', true);
+    PERFORM public.message_person_decide(v_msg2, 'pass', NULL, v_s);
+    PERFORM public.screening_person_verdict('question', v_q2, 'pass', v_s);
+    v_got := v_got || ' ' || (SELECT string_agg(public.standing_strike_waits(s.item_kind, s.item_id)::text, ',' ORDER BY x.at)
+                                FROM unnest(ARRAY[v_held, v_held2, v_msg, v_msg2, v_q, v_q2]) WITH ORDINALITY x (id, at)
+                                JOIN public.standing_strikes s ON s.item_id = x.id);
+    v_got := v_got || ' ' || (SELECT count(*)::text FROM public.standing_strikes s
+                                WHERE s.item_id IN (v_held, v_held2, v_msg, v_msg2, v_q, v_q2) AND s.lifted_at IS NULL AND s.overturned_at IS NULL);
+    v_got := v_got || ' ' || public.message_frozen(v_a)::text;
+    IF v_got IS DISTINCT FROM 'active rejected false,false,false,false,false,false 6 false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (decided): %', v_got; END IF;
+    -- (c) a removed item while nobody decided it: stopped. The third ad comes now, when the market's free places allow it
+    INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status, screening, price_mode, price_amount, price_currency)
+    VALUES (v_gone, v_a, v_cat, v_city, v_tag || ' held', 'scratch description', v_code, 'held', '{"severe": true}'::jsonb, 'fixed', 100, v_cur);
+    INSERT INTO public.listing_locations (listing_id, location_id, position) VALUES (v_gone, v_city, 1);
+    INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, home_country_code)
+    VALUES (v_a, 'posting', 'listing', v_gone, 'child_safety', true, 1, v_code);
+    DELETE FROM public.listings WHERE id = v_gone AND title LIKE 'e2e-mig-%';
+    DELETE FROM public.messages WHERE id = v_msg3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    DELETE FROM public.listing_questions WHERE id = v_q3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_m AND u.email LIKE 'e2e-mig-%');
+    v_got := public.standing_strike_waits('listing', v_gone)::text || ' ' || public.standing_strike_waits('message', v_msg3)::text
+             || ' ' || public.standing_strike_waits('question', v_q3)::text;
+    v_got := v_got || ' ' || public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
+    IF v_got IS DISTINCT FROM 'true true true true true true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (gone): %', v_got; END IF;
     -- (e) a lifted severe strike stops nobody, and nor does a strike that is not severe
     DELETE FROM public.standing_strikes WHERE person_id IN (v_a, v_b, v_m)
        AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_a AND u.email LIKE 'e2e-mig-%');
@@ -486,6 +491,8 @@ DECLARE
   v_n      integer := 0;
   v_conv   uuid;
   v_msg    uuid;
+  v_msg2   uuid;
+  v_quote  text;
   v_check  uuid;
   v_claim  uuid := gen_random_uuid();
 BEGIN
@@ -563,34 +570,56 @@ BEGIN
       IF v_said IS DISTINCT FROM v_row.holds THEN v_bad := v_bad || ' [' || v_row.words || ']=' || coalesce(v_said::text, 'null'); END IF;
     END LOOP;
     IF v_n < 5 OR v_bad <> '' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (fixture words): % rows, wrong:%', v_n, v_bad; END IF;
+    -- the person's other message of the conversation that holds the quote counts, as minor_quote_ok reads it; so do an ad's words
+    v_msg2 := (public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'Scratch other words') ->> 'message')::uuid;
+    UPDATE public.messages SET body = 'I am 15 minutes away'
+     WHERE id = v_msg AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    v_got := public.minor_quote_said(v_b, 'I am 15', 'ownAge', v_code, 'message', v_msg, ARRAY['i am {n}'], 18)::text;
+    UPDATE public.messages SET body = 'I am 15.'
+     WHERE id = v_msg2 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    v_got := v_got || ' ' || public.minor_quote_said(v_b, 'I am 15', 'ownAge', v_code, 'message', v_msg, ARRAY['i am {n}'], 18)::text;
+    UPDATE public.listings SET description = 'I am 15 minutes away' WHERE id = v_ad AND title LIKE 'e2e-mig-%';
+    v_got := v_got || ' ' || public.minor_quote_said(v_a, 'I am 15', 'ownAge', v_code, 'listing', v_ad, ARRAY['i am {n}'], 18)::text;
+    UPDATE public.listings SET description = 'I am 15.' WHERE id = v_ad AND title LIKE 'e2e-mig-%';
+    v_got := v_got || ' ' || public.minor_quote_said(v_a, 'I am 15', 'ownAge', v_code, 'listing', v_ad, ARRAY['i am {n}'], 18)::text;
+    IF v_got IS DISTINCT FROM 'false true false true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (where the words are): %', v_got; END IF;
+    UPDATE public.messages SET body = 'Scratch other words'
+     WHERE id = v_msg2 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     -- (b) the two writers: the scratch market's own switches of the age check and of the AI's under-18 decision
     INSERT INTO public.ai_feature_markets (feature, country_code, enabled) VALUES ('age_check', v_code, true);
     INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
     SELECT d.dial, v_code, 1, d.floor, d.ceiling, d.is_switch, d.sealed FROM public.screening_dials d
      WHERE d.dial = 'auto_decide.minor' AND d.country_code IS NULL
     ON CONFLICT (dial, country_code) DO UPDATE SET value = 1;
-    UPDATE public.messages SET body = 'I am 15 minutes away'
+    -- a phrase no seeded row holds, ending at its number, and the scratch market's own adult age: no answer below is a real row's
+    INSERT INTO public.age_phrases (language, kind, form, country_code) VALUES (public.language_code('base'), 'age', v_tag || ' age {n}', v_code);
+    INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, is_switch, sealed)
+    SELECT d.dial, v_code, 18, d.floor, d.ceiling, d.is_switch, d.sealed FROM public.screening_dials d
+     WHERE d.dial = 'standing_min_age' AND d.country_code IS NULL
+    ON CONFLICT (dial, country_code) DO UPDATE SET value = 18;
+    v_quote := v_tag || ' age 15';
+    UPDATE public.messages SET body = v_quote || ' minutes away'
      WHERE id = v_msg AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     INSERT INTO public.age_checks (source, person_id, item_kind, item_id, text_hash, home_country_code, state, claim, lease_until)
     VALUES ('words', v_b, 'message', v_msg, repeat('a', 64), v_code, 'waiting', v_claim, now() + interval '1 minute') RETURNING id INTO v_check;
     -- each write and each read in its own statement: a read inside the writing statement sees the rows as they stood before it
-    v_got := public.minor_check_record(v_check, v_claim, 'pause', 'I am 15', 'ownAge', 'Says 15', 'v1', 'm1');
+    v_got := public.minor_check_record(v_check, v_claim, 'pause', v_quote, 'ownAge', 'Says 15', 'v1', 'm1');
     v_got := v_got || ' ' || public.minor_paused(v_b)::text;
     INSERT INTO public.age_checks (source, person_id, item_kind, item_id, text_hash, home_country_code, state, ai_reason, ai_quote)
-    VALUES ('words', v_b, 'message', v_msg, repeat('b', 64), v_code, 'waiting', 'ownAge', 'I am 15') RETURNING id INTO v_check;
-    v_got := v_got || ' ' || coalesce(public.minor_pause_write(v_check, 'I am 15', NULL, NULL)::text, 'none');
+    VALUES ('words', v_b, 'message', v_msg, repeat('b', 64), v_code, 'waiting', 'ownAge', v_quote) RETURNING id INTO v_check;
+    v_got := v_got || ' ' || coalesce(public.minor_pause_write(v_check, v_quote, NULL, NULL)::text, 'none');
     v_got := v_got || ' ' || (SELECT k.state FROM public.age_checks k WHERE k.id = v_check) || ' ' || public.minor_paused(v_b)::text;
     -- a staff member's pause keeps today's rule
     INSERT INTO public.age_checks (source, person_id, item_kind, item_id, text_hash, home_country_code, state)
     VALUES ('words', v_b, 'message', v_msg, repeat('c', 64), v_code, 'waiting') RETURNING id INTO v_check;
-    v_got := v_got || ' ' || (public.minor_pause_write(v_check, 'I am 15', v_s, 'The proof pauses') IS NOT NULL)::text;
+    v_got := v_got || ' ' || (public.minor_pause_write(v_check, v_quote, v_s, 'The proof pauses') IS NOT NULL)::text;
     DELETE FROM public.minor_pauses WHERE person_id = v_b
        AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
-    UPDATE public.messages SET body = 'I am 15.'
+    UPDATE public.messages SET body = v_quote || '.'
      WHERE id = v_msg AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     INSERT INTO public.age_checks (source, person_id, item_kind, item_id, text_hash, home_country_code, state, claim, lease_until)
     VALUES ('words', v_b, 'message', v_msg, repeat('d', 64), v_code, 'waiting', v_claim, now() + interval '1 minute') RETURNING id INTO v_check;
-    v_got := v_got || ' ' || public.minor_check_record(v_check, v_claim, 'pause', 'I am 15', 'ownAge', 'Says 15', 'v1', 'm1');
+    v_got := v_got || ' ' || public.minor_check_record(v_check, v_claim, 'pause', v_quote, 'ownAge', 'Says 15', 'v1', 'm1');
     v_got := v_got || ' ' || public.minor_paused(v_b)::text;
     IF v_got IS DISTINCT FROM 'person false none person false true paused true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (writers): %', v_got; END IF;
     RAISE EXCEPTION 'cursor-stage3-sec1-proof-ok';
@@ -604,4 +633,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20261231170000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261231180000') ON CONFLICT DO NOTHING;
