@@ -32,3 +32,12 @@ The marketplace landing must consume the returned `leaf_id` plus `matches` attri
 - A search makes one database call, `catalog_search` (rate check, version, rows), and never rebuilds the index.
 - The category and attribute import routes call `catalog_find_refresh(false)` once after a commit or undo returns. Admin category and attribute saves and entity-translation approvals are browser calls; the hourly sweep catches them up.
 - While the finder has not answered for the current term, the category step shows the searching row, never "Nothing matched".
+
+## A category removed while the rebuild runs (INC-1787, Stage 5 lane R5D)
+
+The statement of `catalog_find_refresh` that writes a mark for each category takes the key-share
+lock on the category as it reads it (`FOR KEY SHARE OF c`), the lock the mark's own foreign key
+takes. A category another session removes while the rebuild runs is then left out; before, the
+rebuild failed whole on `catalog_find_marks_category_id_fkey`. Shown with two sessions on a local
+copy (the removal held open, the rebuild started, the removal committed): the old body fails, the
+new one answers. One session cannot show it, so the file's proof pins the body by its md5.

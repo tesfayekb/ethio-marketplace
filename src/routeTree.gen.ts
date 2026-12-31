@@ -151,6 +151,7 @@ import { Route as ApiAdminCategoriesImportRouteImport } from './routes/api/admin
 import { Route as ApiAdminCategoriesSuggestIconRouteImport } from './routes/api/admin/categories/suggest-icon'
 import { Route as ApiAdminLocationsExportRouteImport } from './routes/api/admin/locations/export'
 import { Route as ApiAdminLocationsImportRouteImport } from './routes/api/admin/locations/import'
+import { Route as ApiAdminOperationsLimitsRouteImport } from './routes/api/admin/operations/limits'
 import { Route as ApiAdminSiteChannelsCheckRouteImport } from './routes/api/admin/site-channels/check'
 import { Route as ApiAdminTranslationsImportRouteImport } from './routes/api/admin/translations/import'
 import { Route as ApiAttributesIdOptionsRouteImport } from './routes/api/attributes.$id.options'
@@ -876,6 +877,12 @@ const ApiAdminLocationsImportRoute = ApiAdminLocationsImportRouteImport.update({
   path: '/api/admin/locations/import',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiAdminOperationsLimitsRoute =
+  ApiAdminOperationsLimitsRouteImport.update({
+    id: '/api/admin/operations/limits',
+    path: '/api/admin/operations/limits',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAdminSiteChannelsCheckRoute =
   ApiAdminSiteChannelsCheckRouteImport.update({
     id: '/api/admin/site-channels/check',
@@ -1052,6 +1059,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/categories/suggest-icon': typeof ApiAdminCategoriesSuggestIconRoute
   '/api/admin/locations/export': typeof ApiAdminLocationsExportRoute
   '/api/admin/locations/import': typeof ApiAdminLocationsImportRoute
+  '/api/admin/operations/limits': typeof ApiAdminOperationsLimitsRoute
   '/api/admin/site-channels/check': typeof ApiAdminSiteChannelsCheckRoute
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
@@ -1201,6 +1209,7 @@ export interface FileRoutesByTo {
   '/api/admin/categories/suggest-icon': typeof ApiAdminCategoriesSuggestIconRoute
   '/api/admin/locations/export': typeof ApiAdminLocationsExportRoute
   '/api/admin/locations/import': typeof ApiAdminLocationsImportRoute
+  '/api/admin/operations/limits': typeof ApiAdminOperationsLimitsRoute
   '/api/admin/site-channels/check': typeof ApiAdminSiteChannelsCheckRoute
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
@@ -1352,6 +1361,7 @@ export interface FileRoutesById {
   '/api/admin/categories/suggest-icon': typeof ApiAdminCategoriesSuggestIconRoute
   '/api/admin/locations/export': typeof ApiAdminLocationsExportRoute
   '/api/admin/locations/import': typeof ApiAdminLocationsImportRoute
+  '/api/admin/operations/limits': typeof ApiAdminOperationsLimitsRoute
   '/api/admin/site-channels/check': typeof ApiAdminSiteChannelsCheckRoute
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
@@ -1504,6 +1514,7 @@ export interface FileRouteTypes {
     | '/api/admin/categories/suggest-icon'
     | '/api/admin/locations/export'
     | '/api/admin/locations/import'
+    | '/api/admin/operations/limits'
     | '/api/admin/site-channels/check'
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
@@ -1653,6 +1664,7 @@ export interface FileRouteTypes {
     | '/api/admin/categories/suggest-icon'
     | '/api/admin/locations/export'
     | '/api/admin/locations/import'
+    | '/api/admin/operations/limits'
     | '/api/admin/site-channels/check'
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
@@ -1803,6 +1815,7 @@ export interface FileRouteTypes {
     | '/api/admin/categories/suggest-icon'
     | '/api/admin/locations/export'
     | '/api/admin/locations/import'
+    | '/api/admin/operations/limits'
     | '/api/admin/site-channels/check'
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
@@ -1897,6 +1910,7 @@ export interface RootRouteChildren {
   ApiAdminCategoriesSuggestIconRoute: typeof ApiAdminCategoriesSuggestIconRoute
   ApiAdminLocationsExportRoute: typeof ApiAdminLocationsExportRoute
   ApiAdminLocationsImportRoute: typeof ApiAdminLocationsImportRoute
+  ApiAdminOperationsLimitsRoute: typeof ApiAdminOperationsLimitsRoute
   ApiAdminSiteChannelsCheckRoute: typeof ApiAdminSiteChannelsCheckRoute
   ApiAdminTranslationsImportRoute: typeof ApiAdminTranslationsImportRoute
   ApiAttributesIdOptionsRoute: typeof ApiAttributesIdOptionsRoute
@@ -2900,6 +2914,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminLocationsImportRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/operations/limits': {
+      id: '/api/admin/operations/limits'
+      path: '/api/admin/operations/limits'
+      fullPath: '/api/admin/operations/limits'
+      preLoaderRoute: typeof ApiAdminOperationsLimitsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/site-channels/check': {
       id: '/api/admin/site-channels/check'
       path: '/api/admin/site-channels/check'
@@ -3192,6 +3213,7 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminCategoriesSuggestIconRoute: ApiAdminCategoriesSuggestIconRoute,
   ApiAdminLocationsExportRoute: ApiAdminLocationsExportRoute,
   ApiAdminLocationsImportRoute: ApiAdminLocationsImportRoute,
+  ApiAdminOperationsLimitsRoute: ApiAdminOperationsLimitsRoute,
   ApiAdminSiteChannelsCheckRoute: ApiAdminSiteChannelsCheckRoute,
   ApiAdminTranslationsImportRoute: ApiAdminTranslationsImportRoute,
   ApiAttributesIdOptionsRoute: ApiAttributesIdOptionsRoute,
