@@ -1,10 +1,11 @@
 -- e2e-areas: messages, admin-screening, admin-listings, my-listings
--- cursor-stage3-sec1, file 8 (docs/governance/briefs/cursor-stage3-sec1-ruling-1.md, points 2 and 3): A SEVERE STRIKE STOPS
--- WHILE ITS ITEM WAITS FOR A PERSON; AN AI'S QUOTE IS READ IN THE PERSON'S OWN WORDS.
---   1. standing_strike_waits(kind, item): true while no person has decided the struck item (an ad held with the severe mark; a
---      message, or a question with a part, hidden by a hold no person placed), and true when the item is gone (DEC-454: the stop
---      holds until a person decides). Service-only.
---   2. message_frozen: its severe strike branch reads a strike that is neither overturned nor lifted and whose item still waits.
+-- cursor-stage3-sec1, file 8 (docs/governance/briefs/cursor-stage3-sec1-ruling-2.md, points 1 to 3): THE SEVERE STRIKE HOLDS
+-- THE RECORD OF A PERSON'S DECISION; AN AI'S QUOTE IS READ IN THE PERSON'S OWN WORDS.
+--   1. standing_apply: standing_strikes.lifted_at is written when the item's newest decided verdict is a person's, on each of
+--      its three roads (a lifted hide; a refusal of an item that holds a strike; a new strike, born lifted). The stop is read
+--      from the strike alone: a judge's later verdict, a change of the item and its removal write nothing (DEC-454).
+--   2. screening_person_verdict: a person's release or refusal hands the item's severe strike to standing_apply. A hold
+--      decides nothing. Service-only, as before.
 --   3. minor_quote_said(person, quote, reason, country, kind, item): the quote states the age or school (minor_quote_states) and so
 --      does one of the person's own texts that holds it, among the item's words and the person's messages of its conversation
 --      (DEC-725). The two last arguments, forms and adult age, are for the proof; the callers pass none. Service-only.
@@ -17,12 +18,16 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231130600') THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the mark 20261231130600 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231180000') THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: this file is already applied (mark 20261231180000)';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231220000') THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: this file is already applied (mark 20261231220000)';
   END IF;
-  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.message_frozen(uuid)'))
-     IS DISTINCT FROM 'a41c8375be577ec0bae917916c45f76e' THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: message_frozen';
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.standing_apply(uuid,text,text,uuid,text,timestamptz)'))
+     IS DISTINCT FROM 'fe154b7fcee9c30795389774d114530c' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: standing_apply';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.screening_person_verdict(text,uuid,text,uuid,jsonb)'))
+     IS DISTINCT FROM 'b3f4f8eb9f9f161ba47c4348d94e6723' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: screening_person_verdict';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.minor_check_record(uuid,uuid,text,text,text,text,text,text)'))
      IS DISTINCT FROM 'ff77ef5798fa76b1666b3021104beeaa' THEN
@@ -32,83 +37,185 @@ BEGIN
      IS DISTINCT FROM '30f1f0d0bbd8be8e2c7a5617ca4df0d9' THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: minor_pause_write';
   END IF;
-  IF to_regprocedure('public.standing_strike_waits(text,uuid)') IS NOT NULL
-     OR to_regprocedure('public.minor_quote_said(uuid,text,text,text,text,uuid,text[],numeric)') IS NOT NULL THEN
+  IF to_regprocedure('public.minor_quote_said(uuid,text,text,text,text,uuid,text[],numeric)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: a function this file creates already exists';
   END IF;
 END
 $precheck$;
 -- <<< END PRE-CHECK
 
--- ------------------------------------------------------------ 1. whether a struck item still waits for a person
-CREATE FUNCTION public.standing_strike_waits(p_kind text, p_item uuid)
-RETURNS boolean
-LANGUAGE sql
-STABLE
+-- ------------------------------------------------------------ 1. the ladder writes a person's decision on the strike
+CREATE OR REPLACE FUNCTION public.standing_apply(p_person uuid, p_track text, p_cause_kind text, p_cause_item uuid, p_code text, p_at timestamptz DEFAULT NULL)
+RETURNS text
+LANGUAGE plpgsql
+VOLATILE
 SECURITY DEFINER
 SET search_path = public
-AS $waits$
-  -- DEC-454: "the ad is hidden and kept, the account cannot post, until a person decides". An item that is gone was decided by nobody
-  SELECT CASE p_kind
-    WHEN 'listing' THEN NOT EXISTS (SELECT 1 FROM public.listings l WHERE l.id = p_item)
-      OR EXISTS (SELECT 1 FROM public.listings l
-                  WHERE l.id = p_item AND l.status = 'held' AND coalesce(l.screening ->> 'severe', 'false') = 'true')
-    WHEN 'message' THEN NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.id = p_item)
-      OR EXISTS (SELECT 1 FROM public.messages m
-                  WHERE m.id = p_item AND m.state = 'hidden'
-                    AND coalesce((SELECT v.decision = 'hold' AND v.pass <> 'person' FROM public.screening_verdicts v
-                                   WHERE v.item_kind = 'message' AND v.item_id = m.id AND v.decision IS NOT NULL
-                                   ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false))
-    WHEN 'question' THEN NOT EXISTS (SELECT 1 FROM public.listing_questions q WHERE q.id = p_item)
-      OR EXISTS (SELECT 1 FROM public.listing_questions q
-                  WHERE q.id = p_item AND (q.state = 'hidden' OR coalesce(q.answer_state, '') = 'hidden')
-                    AND coalesce((SELECT v.decision = 'hold' AND v.pass <> 'person' FROM public.screening_verdicts v
-                                   WHERE v.item_kind = 'question' AND v.item_id = q.id AND v.decision IS NOT NULL
-                                   ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false))
-    ELSE false
-  END
-$waits$;
-COMMENT ON FUNCTION public.standing_strike_waits(text, uuid) IS
-  'cursor-stage3-sec1 (ruling 1, DEC-454): whether a struck item still waits for a person''s decision, or is gone.';
-REVOKE ALL ON FUNCTION public.standing_strike_waits(text, uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.standing_strike_waits(text, uuid) TO service_role;
+AS $apply$
+DECLARE
+  v_at      timestamptz := coalesce(p_at, now());
+  v_window  numeric;
+  v_days2   numeric;
+  v_days3   numeric;
+  v_country character(2);
+  v_strike  public.standing_strikes%ROWTYPE;
+  v_severe  boolean;
+  v_step    integer;
+  v_limit   uuid;
+  v_shop    uuid;
+  v_case    uuid;
+  v_person  boolean;
+BEGIN
+  IF p_person IS NULL OR p_track IS NULL OR p_track NOT IN ('posting', 'messaging') OR p_cause_kind IS NULL OR p_cause_item IS NULL THEN
+    RETURN 'badValue';
+  END IF;
+  -- one person's ladder moves one strike at a time
+  PERFORM 1 FROM public.profiles pr WHERE pr.user_id = p_person FOR UPDATE;
+  IF NOT FOUND THEN
+    RETURN 'badValue';
+  END IF;
+  -- cursor-stage3-sec1 (ruling 2): the one test of every road below: the item's newest decided verdict is a person's
+  v_person := coalesce((SELECT v.pass = 'person' FROM public.screening_verdicts v
+                         WHERE v.item_kind = p_cause_kind AND v.item_id = p_cause_item AND v.decision IS NOT NULL
+                         ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false);
+  IF p_code IS NULL THEN
+    -- the item's hide lifted (its appeal overturned it): its strike ends with its limit; a severe one never does (DEC-447)
+    UPDATE public.standing_strikes s SET overturned_at = v_at
+     WHERE s.item_kind = p_cause_kind AND s.item_id = p_cause_item AND s.person_id = p_person AND s.overturned_at IS NULL AND NOT s.severe
+    RETURNING * INTO v_strike;
+    IF NOT FOUND THEN
+      -- cursor-stage3-sec1 (contract 5, ruling 2): a severe strike is never overturned (DEC-447); a person's decision on its item
+      -- is written on it and ends its stop (DEC-454), never a judge's
+      SELECT s.* INTO v_strike FROM public.standing_strikes s
+       WHERE s.item_kind = p_cause_kind AND s.item_id = p_cause_item AND s.person_id = p_person AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL;
+      IF NOT FOUND OR NOT v_person THEN
+        RETURN 'unchanged';
+      END IF;
+      UPDATE public.standing_strikes s SET lifted_at = v_at WHERE s.id = v_strike.id;
+      RETURN 'lifted';
+    END IF;
+    -- cursor-stage3-sec1 (contract 7): a track a person closed for good opens again only under a staff session that holds the standing permission
+    UPDATE public.standing_limits lm SET ended_at = v_at
+     WHERE lm.strike_id = v_strike.id AND lm.ended_at IS NULL AND (NOT lm.for_good OR public.standing_decider_session(p_person, v_strike.home_country_code));
+    RETURN 'overturned';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.standing_strikes s WHERE s.item_kind = p_cause_kind AND s.item_id = p_cause_item) THEN
+    -- cursor-stage3-sec1 (ruling 2): a person's refusal of an item that holds a severe strike is written on it
+    IF v_person THEN
+      UPDATE public.standing_strikes s SET lifted_at = v_at
+       WHERE s.item_kind = p_cause_kind AND s.item_id = p_cause_item AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL;
+    END IF;
+    RETURN 'unchanged';
+  END IF;
+  -- cursor-stage3-x3 (contract 10): the ladder of the person's own market
+  SELECT d.home_country_code INTO v_country FROM public.user_directory d WHERE d.user_id = p_person;
+  v_window := public.dial_in_market('standing_window_days', v_country);
+  v_days2 := public.dial_in_market('standing_limit_days_2', v_country);
+  v_days3 := public.dial_in_market('standing_limit_days_3', v_country);
+  -- cursor-stage3-sec1 (contract 7): a code is severe only while its policy row is active for the person's market
+  v_severe := EXISTS (SELECT 1 FROM public.screening_policy p
+                       WHERE p.code = p_code AND p.kind = 'severe' AND p.active AND (p.country_code IS NULL OR p.country_code = v_country));
+  -- the step: this strike's place among the person's strikes on the track within the window
+  v_step := least(4, 1 + (SELECT count(*) FROM public.standing_strikes s
+                           WHERE s.person_id = p_person AND s.track = p_track AND s.overturned_at IS NULL
+                             AND s.created_at <= v_at AND s.created_at > v_at - make_interval(days => v_window::integer)))::integer;
+  -- cursor-stage3-x2 (contract 9): the shop the words were written for; the strike stays the writer's own
+  v_shop := CASE p_cause_kind WHEN 'message' THEN (SELECT m.shop_id FROM public.messages m WHERE m.id = p_cause_item)
+                              WHEN 'question' THEN (SELECT q.shop_id FROM public.listing_questions q WHERE q.id = p_cause_item AND q.asker_id <> p_person) END;
+  -- cursor-stage3-sec1 (ruling 2): a severe strike born of a person's own refusal is born lifted
+  INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, shop_id, home_country_code, created_at, lifted_at)
+  VALUES (p_person, p_track, p_cause_kind, p_cause_item, p_code, v_severe, v_step, v_shop, v_country, v_at,
+          CASE WHEN v_severe AND v_person THEN v_at END)
+  RETURNING * INTO v_strike;
+  PERFORM public.notify_emit('standing.strike', p_person, NULL, 'strike:' || v_strike.id::text,
+                             jsonb_build_object('kind', p_track, 'level', v_step::text));
+  -- contract 10: the shop's owner and managers hear too, once each; the writer has the notice above. Their notice carries no step of the writer's
+  IF v_shop IS NOT NULL THEN
+    PERFORM public.notify_emit('shop.strike', w.id, NULL, 'strike:' || v_strike.id::text, jsonb_build_object('shop', v_shop::text)
+              || CASE WHEN p_cause_kind = 'message' THEN jsonb_build_object('conversation', (SELECT m.conversation_id::text FROM public.messages m WHERE m.id = p_cause_item))
+                      ELSE jsonb_build_object('question', p_cause_item::text) END)
+       FROM public.notice_people('shop.strike', NULL, v_shop) w(id) WHERE w.id <> p_person;
+  END IF;
+  IF v_severe THEN
+    -- the stop is this strike, read by message_frozen and the posting gate (DEC-454), until a person decides its item
+    RETURN 'frozen';
+  END IF;
+  -- cursor-stage3-sec1 (contract 7): at step 4, and at every later strike while the case is open, the track is limited until the case
+  -- closes: the limit names its case, and standing_limit_live holds it while that case is open
+  SELECT c.id INTO v_case FROM public.staff_cases c WHERE c.kind = 'strikes' AND c.person_id = p_person AND c.track = p_track AND c.state <> 'closed';
+  IF v_step = 4 OR v_case IS NOT NULL THEN
+    IF v_case IS NULL THEN
+      -- a person decides what follows (Decision 1): one open case per person and track
+      INSERT INTO public.staff_cases (kind, person_id, track, strike_id, state, home_country_code)
+      VALUES ('strikes', p_person, p_track, v_strike.id, 'open', v_country)
+      ON CONFLICT DO NOTHING;
+      SELECT c.id INTO v_case FROM public.staff_cases c WHERE c.kind = 'strikes' AND c.person_id = p_person AND c.track = p_track AND c.state <> 'closed';
+    END IF;
+    INSERT INTO public.standing_limits (person_id, track, strike_id, ends_at, case_id, home_country_code, created_at)
+    VALUES (p_person, p_track, v_strike.id, v_at + make_interval(days => v_days3::integer), v_case, v_country, v_at)
+    RETURNING id INTO v_limit;
+    PERFORM public.notify_emit('standing.limit', p_person, NULL, 'limit:' || v_limit::text,
+                               jsonb_build_object('kind', p_track, 'level', v_step::text));
+    RETURN 'case';
+  END IF;
+  IF v_step IN (2, 3) THEN
+    INSERT INTO public.standing_limits (person_id, track, strike_id, ends_at, home_country_code, created_at)
+    VALUES (p_person, p_track, v_strike.id,
+            v_at + make_interval(days => (CASE WHEN v_step = 2 THEN v_days2 ELSE v_days3 END)::integer), v_country, v_at)
+    RETURNING id INTO v_limit;
+    PERFORM public.notify_emit('standing.limit', p_person, NULL, 'limit:' || v_limit::text,
+                               jsonb_build_object('kind', p_track, 'level', v_step::text));
+    RETURN 'limited';
+  END IF;
+  RETURN 'warned';
+END
+$apply$;
+REVOKE ALL ON FUNCTION public.standing_apply(uuid, text, text, uuid, text, timestamptz) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.standing_apply(uuid, text, text, uuid, text, timestamptz) TO service_role;
 
--- ------------------------------------------------------------ 2. the stop
-CREATE OR REPLACE FUNCTION public.message_frozen(p_sender uuid)
-RETURNS boolean
-LANGUAGE sql
-STABLE
-SECURITY DEFINER
+-- ------------------------------------------------------------ 2. a person's verdict reaches the ladder
+CREATE OR REPLACE FUNCTION public.screening_person_verdict(p_kind text, p_item uuid, p_decision text, p_reviewer uuid, p_codes jsonb DEFAULT '[]'::jsonb)
+RETURNS uuid
+LANGUAGE plpgsql
+VOLATILE SECURITY DEFINER
 SET search_path = public
-AS $frozen$
-  -- DEC-454: the state the posting gate reads (screening_posting_gate's own test: an ad of the person held with the severe mark, in a market
-  -- whose switch is on), or a message of the person hidden by a hold that no later decision on it has replaced
-  -- INC-1642 (DEC-642 (4)): a hold stops its sender when a person placed it or when it names a severe code, read as the routing core reads it
-  -- (this verdict or an earlier pass of the same job and content); the judges' hold that names no rule hides the message and stops no one
-  SELECT EXISTS (SELECT 1 FROM public.listings l
-                  WHERE l.seller_id = p_sender AND l.status = 'held'
-                    AND coalesce(l.screening->>'severe','false') = 'true'
-                    AND public.screening_dial('auto_decide.listing', l.home_country_code) <> 0)
-      OR EXISTS (SELECT 1 FROM public.messages m
-                  CROSS JOIN LATERAL (SELECT v.decision, v.pass, v.codes, v.job_id, v.fingerprint FROM public.screening_verdicts v
-                                       WHERE v.item_kind = 'message' AND v.item_id = m.id AND v.decision IS NOT NULL
-                                       ORDER BY v.created_at DESC, v.id DESC LIMIT 1) nv
-                  WHERE m.sender_id = p_sender AND m.state = 'hidden' AND nv.decision = 'hold'
-                    AND (nv.pass = 'person'
-                         OR EXISTS (SELECT 1 FROM public.screening_policy p
-                                     WHERE p.kind = 'severe' AND p.active AND (p.country_code IS NULL OR p.country_code = m.country_code)
-                                       AND (EXISTS (SELECT 1 FROM jsonb_array_elements(nv.codes) c WHERE c ->> 'code' = p.code)
-                                            OR EXISTS (SELECT 1 FROM public.screening_verdicts e, jsonb_array_elements(e.codes) c
-                                                        WHERE e.job_id = nv.job_id AND e.fingerprint = nv.fingerprint AND c ->> 'code' = p.code)))))
-      -- cursor-stage3-sec1 (contract 5, ruling 1): or a severe strike no staff decision has lifted, while its item waits for a person
-      OR EXISTS (SELECT 1 FROM public.standing_strikes s
-                  WHERE s.person_id = p_sender AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL
-                    AND public.standing_strike_waits(s.item_kind, s.item_id))
-      -- cursor-stage3-x2 (contract 11): or a pause by the under-18 rule
-      OR public.minor_paused(p_sender)
-$frozen$;
-REVOKE ALL ON FUNCTION public.message_frozen(uuid) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.message_frozen(uuid) TO service_role;
+AS $function$
+DECLARE
+  v_fp  text;
+  v_job uuid;
+  v_id  uuid;
+BEGIN
+  -- cursor-stage3-b2: a person decides a message as an ad (a message's verdict names no ad); cursor-stage3-x1: a question too
+  IF p_kind IS NULL OR p_kind NOT IN ('listing', 'message', 'question') THEN
+    PERFORM public.door_refuse('badValue', 'kind');
+  END IF;
+  IF p_decision IS NULL OR p_decision NOT IN ('pass', 'reduce', 'refuse', 'hold') THEN
+    PERFORM public.door_refuse('badValue', 'decision');
+  END IF;
+  v_fp := public.screening_fingerprint(p_kind, p_item);
+  IF v_fp IS NULL THEN
+    PERFORM public.door_refuse('badValue', 'item');
+  END IF;
+  SELECT j.id INTO v_job FROM public.screening_jobs j
+   WHERE j.item_kind = p_kind AND j.item_id = p_item AND j.state IN ('queued', 'claimed') FOR UPDATE;
+  INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, job_id, pass, fingerprint, decision, codes, rules_version, reviewer, created_at)
+  VALUES (p_kind, p_item, CASE WHEN p_kind = 'listing' THEN p_item END, v_job, 'person', v_fp, p_decision, coalesce(p_codes, '[]'::jsonb), 'person', p_reviewer, clock_timestamp())
+  RETURNING id INTO v_id;
+  IF v_job IS NOT NULL THEN
+    UPDATE public.screening_jobs j SET state = 'done', outcome = 'superseded', lease_until = NULL WHERE j.id = v_job;
+  END IF;
+  -- cursor-stage3-sec1 (ruling 2, DEC-454): a person's release or refusal reaches the ladder, which writes it on the item's
+  -- severe strike; a hold decides nothing
+  IF p_decision <> 'hold' THEN
+    PERFORM public.standing_apply(s.person_id, s.track, p_kind, p_item, NULL)
+       FROM public.standing_strikes s
+      WHERE s.item_kind = p_kind AND s.item_id = p_item AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL;
+  END IF;
+  RETURN v_id;
+END
+$function$;
+REVOKE ALL ON FUNCTION public.screening_person_verdict(text, uuid, text, uuid, jsonb) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.screening_person_verdict(text, uuid, text, uuid, jsonb) TO service_role;
 
 -- ------------------------------------------------------------ 3. the quote, in the person's own words
 CREATE FUNCTION public.minor_quote_said(p_person uuid, p_quote text, p_reason text, p_country text, p_kind text, p_item uuid,
@@ -234,9 +341,13 @@ GRANT EXECUTE ON FUNCTION public.minor_pause_write(uuid, text, uuid, text) TO se
 -- ------------------------------------------------------------ 5. post-check
 DO $postcheck$
 BEGIN
-  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.message_frozen(uuid)'))
-     IS DISTINCT FROM '3ba33807d7a0ac24c34ce635dcdcf546' THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: message_frozen';
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.standing_apply(uuid,text,text,uuid,text,timestamptz)'))
+     IS DISTINCT FROM '0d617c25166c6b44fd7864193399f8b1' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: standing_apply';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.screening_person_verdict(text,uuid,text,uuid,jsonb)'))
+     IS DISTINCT FROM 'ce30013324997be9a1110014983cfe24' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: screening_person_verdict';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.minor_check_record(uuid,uuid,text,text,text,text,text,text)'))
      IS DISTINCT FROM '1e87d60327200ce1dc9baae576355ac1' THEN
@@ -246,11 +357,13 @@ BEGIN
      IS DISTINCT FROM '71cfc9e43b3d900b3e03a6175ad6ccff' THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: minor_pause_write';
   END IF;
-  IF has_function_privilege('anon', 'public.standing_strike_waits(text,uuid)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.standing_strike_waits(text,uuid)', 'EXECUTE')
+  IF has_function_privilege('anon', 'public.standing_apply(uuid,text,text,uuid,text,timestamptz)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.standing_apply(uuid,text,text,uuid,text,timestamptz)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.screening_person_verdict(text,uuid,text,uuid,jsonb)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.screening_person_verdict(text,uuid,text,uuid,jsonb)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.minor_quote_said(uuid,text,text,text,text,uuid,text[],numeric)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.minor_quote_said(uuid,text,text,text,text,uuid,text[],numeric)', 'EXECUTE') THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: a new function is open to a browser role';
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: a service function is open to a browser role';
   END IF;
 END
 $postcheck$;
@@ -276,17 +389,24 @@ DECLARE
   v_pub    text;
   v_got    text;
   v_ans    jsonb;
-  v_held   uuid := gen_random_uuid();
-  v_held2  uuid := gen_random_uuid();
-  v_gone   uuid := gen_random_uuid();
-  v_conv   uuid;
-  v_msg    uuid;
-  v_msg2   uuid;
-  v_msg3   uuid;
-  v_q      uuid := gen_random_uuid();
+  v_h1     uuid := gen_random_uuid();
+  v_h2     uuid := gen_random_uuid();
+  v_h3     uuid := gen_random_uuid();
+  v_q1     uuid := gen_random_uuid();
   v_q2     uuid := gen_random_uuid();
   v_q3     uuid := gen_random_uuid();
-  v_same   text;
+  v_q4     uuid := gen_random_uuid();
+  v_r1     uuid := gen_random_uuid();
+  v_r2     uuid := gen_random_uuid();
+  v_r3     uuid := gen_random_uuid();
+  v_r4     uuid := gen_random_uuid();
+  v_conv   uuid;
+  v_m1     uuid;
+  v_m2     uuid;
+  v_m3     uuid;
+  v_m4     uuid;
+  v_ap1    uuid;
+  v_ap2    uuid;
 BEGIN
   BEGIN
     v_tag := 'e2e-mig-sec1-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijkmnopr');
@@ -351,106 +471,126 @@ BEGIN
     SELECT d.dial, v_code, 0, d.floor, d.ceiling, d.is_switch, d.sealed FROM public.screening_dials d
      WHERE d.dial = 'auto_decide.listing' AND d.country_code IS NULL
     ON CONFLICT (dial, country_code) DO UPDATE SET value = 0;
-    -- the reviewer holds no standing permission here: a stop ends by the person's decision, with no lift
+    -- the reviewer holds no standing permission: a stop ends by the person's decision alone
     DELETE FROM public.role_permissions rp USING public.roles o, public.permissions p, public.resources r
      WHERE rp.role_id = o.id AND rp.permission_id = p.id AND p.resource_id = r.id AND r.name = 'standing' AND p.action = 'decide'
        AND o.name = v_tag || '-all' AND o.name LIKE 'e2e-mig-%';
-    -- (a) held and undecided, an ad, a message and a question each: stopped
+    -- (a) held by a judge with a severe code and undecided, an ad, a message and a question each: stopped
     INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status, screening, price_mode, price_amount, price_currency)
     SELECT x.id, v_a, v_cat, v_city, v_tag || ' held', 'scratch description', v_code, 'held', '{"severe": true}'::jsonb, 'fixed', 100, v_cur
-      FROM unnest(ARRAY[v_held, v_held2]) x (id);
-    INSERT INTO public.listing_locations (listing_id, location_id, position) SELECT x.id, v_city, 1 FROM unnest(ARRAY[v_held, v_held2]) x (id);
+      FROM unnest(ARRAY[v_h1, v_h2]) x (id);
+    INSERT INTO public.listing_locations (listing_id, location_id, position) SELECT x.id, v_city, 1 FROM unnest(ARRAY[v_h1, v_h2]) x (id);
     v_ans := public.message_store(v_b, v_pub, NULL, gen_random_uuid(), 'Scratch words one');
     v_conv := (v_ans ->> 'conversation')::uuid;
-    v_msg := (v_ans ->> 'message')::uuid;
-    v_msg2 := (public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'Scratch words two') ->> 'message')::uuid;
-    v_msg3 := (public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'Scratch words three') ->> 'message')::uuid;
+    v_m1 := (v_ans ->> 'message')::uuid;
+    v_m2 := (public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'Scratch words two') ->> 'message')::uuid;
+    v_m3 := (public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'Scratch words three') ->> 'message')::uuid;
+    v_m4 := (public.message_store(v_b, NULL, v_conv, gen_random_uuid(), 'Scratch words four') ->> 'message')::uuid;
     INSERT INTO public.listing_questions (id, listing_id, asker_id, body, state, judged_at, country_code)
-    SELECT x.id, v_ad, v_m, 'Scratch question', 'passed', now(), v_code FROM unnest(ARRAY[v_q, v_q2, v_q3]) x (id);
+    SELECT x.id, v_ad, v_m, 'Scratch question', 'passed', now(), v_code FROM unnest(ARRAY[v_q1, v_q2, v_q3, v_q4]) x (id);
     UPDATE public.listing_questions SET state = 'hidden'
-     WHERE id IN (v_q, v_q2, v_q3) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_m AND u.email LIKE 'e2e-mig-%');
+     WHERE id IN (v_q1, v_q2, v_q3) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_m AND u.email LIKE 'e2e-mig-%');
     UPDATE public.messages SET state = 'hidden', hidden_at = now(), hidden_code = 'child_safety', judged_at = now()
-     WHERE id IN (v_msg, v_msg2, v_msg3) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+     WHERE id IN (v_m1, v_m2) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version, created_at)
     SELECT x.kind, x.id, 'second', public.screening_fingerprint(x.kind, x.id), 'hold', '[{"code": "child_safety", "box": "description", "evidence": ""}]'::jsonb, 'e2e-mig', now() - interval '1 minute'
-      FROM (VALUES ('message', v_msg), ('message', v_msg2), ('message', v_msg3), ('question', v_q), ('question', v_q2), ('question', v_q3)) x (kind, id);
+      FROM (VALUES ('message', v_m1), ('message', v_m2), ('question', v_q1), ('question', v_q2), ('question', v_q3)) x (kind, id);
     INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, home_country_code)
     SELECT x.person, x.track, x.kind, x.id, 'child_safety', true, 1, v_code
-      FROM (VALUES (v_a, 'posting', 'listing', v_held), (v_a, 'posting', 'listing', v_held2),
-                   (v_b, 'messaging', 'message', v_msg), (v_b, 'messaging', 'message', v_msg2), (v_b, 'messaging', 'message', v_msg3),
-                   (v_m, 'messaging', 'question', v_q), (v_m, 'messaging', 'question', v_q2), (v_m, 'messaging', 'question', v_q3)) x (person, track, kind, id);
+      FROM (VALUES (v_a, 'posting', 'listing', v_h1), (v_a, 'posting', 'listing', v_h2), (v_b, 'messaging', 'message', v_m1),
+                   (v_b, 'messaging', 'message', v_m2), (v_m, 'messaging', 'question', v_q1), (v_m, 'messaging', 'question', v_q2)) x (person, track, kind, id);
     v_got := public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
-    v_got := v_got || ' ' || (SELECT bool_and(public.standing_strike_waits(s.item_kind, s.item_id))::text || ' ' || count(*)::text
-                                FROM public.standing_strikes s WHERE s.person_id IN (v_a, v_b, v_m));
-    v_got := v_got || ' ' || public.standing_strike_waits('review', v_held)::text;
-    IF v_got IS DISTINCT FROM 'true true true true 8 false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (undecided): %', v_got; END IF;
-    -- (b) one of each decided by a person, the others still waiting
+    IF v_got IS DISTINCT FROM 'true true true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (undecided): %', v_got; END IF;
+    -- (b) a judge's pass of an appeal on it: still stopped, and the ladder answers unchanged
+    INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, pass, fingerprint, decision, codes, rules_version)
+    SELECT x.kind, x.id, x.ad, 'appeal', public.screening_fingerprint(x.kind, x.id), 'pass', '[]'::jsonb, 'e2e-mig'
+      FROM (VALUES ('listing', v_h2, v_h2), ('message', v_m2, NULL), ('question', v_q2, NULL)) x (kind, id, ad);
+    v_got := public.standing_apply(v_a, 'posting', 'listing', v_h2, NULL) || ' ' || public.standing_apply(v_b, 'messaging', 'message', v_m2, NULL)
+             || ' ' || public.standing_apply(v_m, 'messaging', 'question', v_q2, NULL);
+    v_got := v_got || ' ' || (SELECT bool_and(s.lifted_at IS NULL)::text FROM public.standing_strikes s WHERE s.item_id IN (v_h2, v_m2, v_q2));
+    v_got := v_got || ' ' || public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
+    IF v_got IS DISTINCT FROM 'unchanged unchanged unchanged true true true true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (judge pass): %', v_got; END IF;
+    -- (c) released by a person, and refused by a person, each by the road that carries it
     PERFORM set_config('request.jwt.claims', v_staff, true);
-    v_ans := public.admin_decide_exception(v_held, 'release', 'The proof releases');
+    v_ans := public.admin_decide_exception(v_h1, 'release', 'The proof releases');
     v_got := coalesce(v_ans ->> 'status', v_ans::text);
-    PERFORM set_config('request.jwt.claims', '{}', true);
-    PERFORM public.message_person_decide(v_msg, 'refuse', 'child_safety', v_s);
-    PERFORM public.screening_person_verdict('question', v_q, 'refuse', v_s);
-    -- the equality with file 1's rule of what it lifts, read while decided and waiting items stand together. An item that is gone
-    -- is the one difference (c): file 1 lifted its strike, and here it waits
-    WITH due AS (
-      SELECT s.id FROM public.standing_strikes s
-       WHERE s.person_id IN (v_a, v_b, v_m) AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL
-         AND NOT CASE s.item_kind
-           WHEN 'listing' THEN EXISTS (SELECT 1 FROM public.listings l
-                                        WHERE l.id = s.item_id AND l.status = 'held' AND coalesce(l.screening ->> 'severe', 'false') = 'true')
-           WHEN 'message' THEN EXISTS (SELECT 1 FROM public.messages m
-                                        WHERE m.id = s.item_id AND m.state = 'hidden'
-                                          AND coalesce((SELECT v.decision = 'hold' AND v.pass <> 'person' FROM public.screening_verdicts v
-                                                         WHERE v.item_kind = 'message' AND v.item_id = m.id AND v.decision IS NOT NULL
-                                                         ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false))
-           WHEN 'question' THEN EXISTS (SELECT 1 FROM public.listing_questions q
-                                         WHERE q.id = s.item_id AND (q.state = 'hidden' OR coalesce(q.answer_state, '') = 'hidden')
-                                           AND coalesce((SELECT v.decision = 'hold' AND v.pass <> 'person' FROM public.screening_verdicts v
-                                                          WHERE v.item_kind = 'question' AND v.item_id = q.id AND v.decision IS NOT NULL
-                                                          ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false))
-           ELSE false END
-    )
-    SELECT count(*)::text || ' ' || count(*) FILTER (WHERE s.id IN (SELECT d.id FROM due d))::text || ' '
-           || bool_and((s.id IN (SELECT d.id FROM due d)) = (NOT public.standing_strike_waits(s.item_kind, s.item_id)))::text
-      INTO v_same FROM public.standing_strikes s
-     WHERE s.person_id IN (v_a, v_b, v_m) AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL;
-    IF v_same IS DISTINCT FROM '8 3 true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (equality with file 1): %', v_same; END IF;
-    -- the rest decided: a person's decision ends each stop, and the person whose strikes are all decided is stopped no more
-    PERFORM set_config('request.jwt.claims', v_staff, true);
-    v_ans := public.admin_decide_exception(v_held2, 'refuse', 'The proof refuses');
+    v_ans := public.admin_decide_exception(v_h2, 'refuse', 'The proof refuses');
     v_got := v_got || ' ' || coalesce(v_ans ->> 'status', v_ans::text);
     PERFORM set_config('request.jwt.claims', '{}', true);
-    PERFORM public.message_person_decide(v_msg2, 'pass', NULL, v_s);
-    PERFORM public.screening_person_verdict('question', v_q2, 'pass', v_s);
-    v_got := v_got || ' ' || (SELECT string_agg(public.standing_strike_waits(s.item_kind, s.item_id)::text, ',' ORDER BY x.at)
-                                FROM unnest(ARRAY[v_held, v_held2, v_msg, v_msg2, v_q, v_q2]) WITH ORDINALITY x (id, at)
+    INSERT INTO public.screening_appeals (item_kind, item_id, verdict_id, appellant_id, home_country_code, sentence, level)
+    SELECT 'question', v.item_id, v.id, v_m, v_code, 'Scratch sentence', 2 FROM public.screening_verdicts v
+     WHERE v.item_kind = 'question' AND v.item_id IN (v_q1, v_q2) AND v.decision = 'hold';
+    SELECT a.id INTO v_ap1 FROM public.screening_appeals a WHERE a.item_id = v_q1;
+    SELECT a.id INTO v_ap2 FROM public.screening_appeals a WHERE a.item_id = v_q2;
+    PERFORM public.message_person_decide(v_m1, 'pass', NULL, v_s);
+    PERFORM public.message_person_decide(v_m2, 'refuse', 'child_safety', v_s);
+    PERFORM public.appeal_person_apply(v_ap1, 'overturned', v_s);
+    PERFORM public.appeal_person_apply(v_ap2, 'upheld', v_s);
+    v_got := v_got || ' ' || (SELECT string_agg((s.lifted_at IS NOT NULL)::text, ',' ORDER BY x.at)
+                                FROM unnest(ARRAY[v_h1, v_h2, v_m1, v_m2, v_q1, v_q2]) WITH ORDINALITY x (id, at)
                                 JOIN public.standing_strikes s ON s.item_id = x.id);
-    v_got := v_got || ' ' || (SELECT count(*)::text FROM public.standing_strikes s
-                                WHERE s.item_id IN (v_held, v_held2, v_msg, v_msg2, v_q, v_q2) AND s.lifted_at IS NULL AND s.overturned_at IS NULL);
-    v_got := v_got || ' ' || public.message_frozen(v_a)::text;
-    IF v_got IS DISTINCT FROM 'active rejected false,false,false,false,false,false 6 false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (decided): %', v_got; END IF;
-    -- (c) a removed item while nobody decided it: stopped. The third ad comes now, when the market's free places allow it
-    INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status, screening, price_mode, price_amount, price_currency)
-    VALUES (v_gone, v_a, v_cat, v_city, v_tag || ' held', 'scratch description', v_code, 'held', '{"severe": true}'::jsonb, 'fixed', 100, v_cur);
-    INSERT INTO public.listing_locations (listing_id, location_id, position) VALUES (v_gone, v_city, 1);
-    INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, home_country_code)
-    VALUES (v_a, 'posting', 'listing', v_gone, 'child_safety', true, 1, v_code);
-    DELETE FROM public.listings WHERE id = v_gone AND title LIKE 'e2e-mig-%';
-    DELETE FROM public.messages WHERE id = v_msg3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
-    DELETE FROM public.listing_questions WHERE id = v_q3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_m AND u.email LIKE 'e2e-mig-%');
-    v_got := public.standing_strike_waits('listing', v_gone)::text || ' ' || public.standing_strike_waits('message', v_msg3)::text
-             || ' ' || public.standing_strike_waits('question', v_q3)::text;
     v_got := v_got || ' ' || public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
-    IF v_got IS DISTINCT FROM 'true true true true true true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (gone): %', v_got; END IF;
-    -- (e) a lifted severe strike stops nobody, and nor does a strike that is not severe
-    DELETE FROM public.standing_strikes WHERE person_id IN (v_a, v_b, v_m)
-       AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_a AND u.email LIKE 'e2e-mig-%');
-    INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, home_country_code, lifted_at)
-    VALUES (v_b, 'messaging', 'message', gen_random_uuid(), 'child_safety', true, 1, v_code, now()),
-           (v_m, 'messaging', 'message', gen_random_uuid(), 'spam', false, 1, v_code, NULL);
-    v_got := public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
-    IF v_got IS DISTINCT FROM 'false false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (lifted, not severe): %', v_got; END IF;
+    IF v_got IS DISTINCT FROM 'active rejected true,true,true,true,true,true false false false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (decided): %', v_got; END IF;
+    -- (d) a decided item's row removed: the stop stays ended. The appeals' jobs go first: in one transaction a job changed twice
+    -- has its keys checked again while the row's own cascade is removing its appeal
+    DELETE FROM public.screening_jobs WHERE item_id IN (v_m1, v_m2, v_q1, v_q2) AND item_id <> v_ad;
+    DELETE FROM public.listings WHERE id IN (v_h1, v_h2) AND title LIKE 'e2e-mig-%';
+    DELETE FROM public.messages WHERE id IN (v_m1, v_m2) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    DELETE FROM public.listing_questions WHERE id IN (v_q1, v_q2) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_m AND u.email LIKE 'e2e-mig-%');
+    v_got := public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
+    IF v_got IS DISTINCT FROM 'false false false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (decided, gone): %', v_got; END IF;
+    -- (e) undecided again, the third ad now that the market's free places allow it. On the question a judge's later pass on its
+    -- other part, and a person's hold, decide nothing
+    INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status, screening, price_mode, price_amount, price_currency)
+    VALUES (v_h3, v_a, v_cat, v_city, v_tag || ' held', 'scratch description', v_code, 'held', '{"severe": true}'::jsonb, 'fixed', 100, v_cur);
+    INSERT INTO public.listing_locations (listing_id, location_id, position) VALUES (v_h3, v_city, 1);
+    INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, home_country_code)
+    VALUES (v_a, 'posting', 'listing', v_h3, 'child_safety', true, 1, v_code), (v_b, 'messaging', 'message', v_m3, 'child_safety', true, 1, v_code),
+           (v_m, 'messaging', 'question', v_q3, 'child_safety', true, 1, v_code);
+    INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version)
+    VALUES ('question', v_q3, 'second', public.screening_fingerprint('question', v_q3), 'pass', '[]'::jsonb, 'e2e-mig');
+    UPDATE public.messages SET state = 'hidden', hidden_at = now(), hidden_code = 'child_safety', judged_at = now()
+     WHERE id = v_m3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version)
+    VALUES ('message', v_m3, 'second', public.screening_fingerprint('message', v_m3), 'hold', '[{"code": "child_safety", "box": "description", "evidence": ""}]'::jsonb, 'e2e-mig');
+    v_got := public.standing_apply(v_m, 'messaging', 'question', v_q3, NULL);
+    PERFORM public.screening_person_verdict('question', v_q3, 'hold', v_s);
+    v_got := v_got || ' ' || (SELECT bool_and(s.lifted_at IS NULL)::text FROM public.standing_strikes s WHERE s.item_id IN (v_h3, v_m3, v_q3));
+    v_got := v_got || ' ' || public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
+    -- the rows removed while undecided, by the proof's own delete: still stopped
+    DELETE FROM public.listings WHERE id = v_h3 AND title LIKE 'e2e-mig-%';
+    DELETE FROM public.messages WHERE id = v_m3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+    DELETE FROM public.listing_questions WHERE id = v_q3 AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_m AND u.email LIKE 'e2e-mig-%');
+    v_got := v_got || ' ' || public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
+    IF v_got IS DISTINCT FROM 'unchanged true true true true true true true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (undecided, gone): %', v_got; END IF;
+    -- (f) a severe strike born of a person's own refusal is born lifted, by the message's and the question's writers
+    PERFORM public.message_person_decide(v_m4, 'refuse', 'child_safety', v_s);
+    v_got := public.question_person_hide(v_q4, 'child_safety', v_s)::text;
+    v_got := v_got || ' ' || (SELECT string_agg(s.severe::text || ':' || (s.lifted_at IS NOT NULL)::text, ',' ORDER BY x.at)
+                                FROM unnest(ARRAY[v_m4, v_q4]) WITH ORDINALITY x (id, at) JOIN public.standing_strikes s ON s.item_id = x.id);
+    IF v_got IS DISTINCT FROM 'true true:true,true:true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (born of a refusal): %', v_got; END IF;
+    -- (g) the ladder's three roads, each by itself, on items of its own
+    INSERT INTO public.standing_strikes (person_id, track, item_kind, item_id, code, severe, step, home_country_code)
+    VALUES (v_b, 'messaging', 'message', v_r1, 'child_safety', true, 1, v_code), (v_b, 'messaging', 'message', v_r3, 'child_safety', true, 1, v_code);
+    INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version)
+    VALUES ('message', v_r1, 'second', repeat('a', 64), 'hold', '[]'::jsonb, 'e2e-mig');
+    v_got := public.standing_apply(v_b, 'messaging', 'message', v_r1, 'child_safety');
+    v_got := v_got || ' ' || (SELECT (s.lifted_at IS NOT NULL)::text FROM public.standing_strikes s WHERE s.item_id = v_r1);
+    INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version, reviewer, created_at)
+    SELECT 'message', x.id, 'person', repeat('a', 64), 'refuse', '[]'::jsonb, 'person', v_s, clock_timestamp() FROM unnest(ARRAY[v_r1, v_r2, v_r3]) x (id);
+    v_got := v_got || ' ' || public.standing_apply(v_b, 'messaging', 'message', v_r1, 'child_safety');
+    v_got := v_got || ' ' || public.standing_apply(v_b, 'messaging', 'message', v_r2, 'child_safety');
+    v_got := v_got || ' ' || public.standing_apply(v_b, 'messaging', 'message', v_r3, NULL);
+    v_got := v_got || ' ' || (SELECT bool_and(s.lifted_at IS NOT NULL)::text || ' ' || count(*)::text
+                                FROM public.standing_strikes s WHERE s.item_id IN (v_r1, v_r2, v_r3));
+    -- a strike that is not severe: overturned by a lifted hide as before, whoever decided the item
+    v_got := v_got || ' ' || public.standing_apply(v_s, 'messaging', 'message', v_r4, 'spam');
+    v_got := v_got || ' ' || public.standing_apply(v_s, 'messaging', 'message', v_r4, NULL);
+    v_got := v_got || ' ' || (SELECT (s.overturned_at IS NOT NULL)::text || ' ' || (s.lifted_at IS NULL)::text
+                                FROM public.standing_strikes s WHERE s.item_id = v_r4);
+    IF v_got IS DISTINCT FROM 'unchanged false unchanged frozen lifted true 3 warned overturned true true' THEN
+      RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (roads): %', v_got;
+    END IF;
     RAISE EXCEPTION 'cursor-stage3-sec1-proof-ok';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'cursor-stage3-sec1-proof-ok' THEN RAISE; END IF;
@@ -633,4 +773,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20261231180000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261231220000') ON CONFLICT DO NOTHING;
