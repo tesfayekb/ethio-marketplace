@@ -12,6 +12,7 @@ vi.mock("./messages-service", async (original) => ({
 
 import { CONVERSATION_A } from "./message-fixture";
 import type { ConversationMessage, ConversationRead } from "./messages-service";
+import { POLL_STEPS_MS, QUIET_READS_PER_STEP } from "./poll-pace";
 import { POLL_MS, useConversationPoll } from "./use-conversation-poll";
 
 const theirs = (seq: number): ConversationMessage => ({
@@ -45,6 +46,7 @@ function show(visible: boolean) {
 }
 const settle = () => act(async () => void (await vi.advanceTimersByTimeAsync(0)));
 const tick = () => act(async () => void (await vi.advanceTimersByTimeAsync(POLL_MS)));
+const wait = (ms: number) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -194,5 +196,52 @@ describe("the conversation's poll (LX1 part 1, INC-1689)", () => {
     await settle();
     expect(service.readMessages).toHaveBeenLastCalledWith(CONVERSATION_A, 100);
     expect(result.current.messages).toHaveLength(101);
+  });
+
+  it("MPOL-9 a quiet conversation is asked more slowly, step by step, and a new message brings the quick pace back (INC-1790)", async () => {
+    service.readMessages.mockResolvedValue(read([]));
+    service.readMessages.mockResolvedValueOnce(read([theirs(1)]));
+    renderHook(() => useConversationPoll(CONVERSATION_A));
+    await settle();
+    expect(service.readMessages).toHaveBeenCalledTimes(1);
+    // the quick step: one read at each tick while fewer than a step's quiet reads were made
+    for (let n = 0; n < QUIET_READS_PER_STEP; n += 1) await tick();
+    expect(service.readMessages).toHaveBeenCalledTimes(1 + QUIET_READS_PER_STEP);
+    // now the second step: a quick tick asks nothing, the step's own wait asks once
+    await tick();
+    expect(service.readMessages).toHaveBeenCalledTimes(1 + QUIET_READS_PER_STEP);
+    await wait(POLL_STEPS_MS[1] - POLL_MS);
+    expect(service.readMessages).toHaveBeenCalledTimes(2 + QUIET_READS_PER_STEP);
+    // a message arrives at the next slow read: the pace after it is the quick one again
+    service.readMessages.mockResolvedValueOnce(read([theirs(2)]));
+    await wait(POLL_STEPS_MS[1]);
+    expect(service.readMessages).toHaveBeenCalledTimes(3 + QUIET_READS_PER_STEP);
+    await tick();
+    expect(service.readMessages).toHaveBeenCalledTimes(4 + QUIET_READS_PER_STEP);
+  });
+
+  it("MPOL-10 a key press or a tap at a slowed conversation asks at once; at the quick pace it asks nothing (INC-1790)", async () => {
+    service.readMessages.mockResolvedValue(read([]));
+    renderHook(() => useConversationPoll(CONVERSATION_A));
+    await settle();
+    const first = service.readMessages.mock.calls.length;
+    act(() => void document.dispatchEvent(new Event("keydown")));
+    await settle();
+    expect(service.readMessages).toHaveBeenCalledTimes(first);
+    for (let n = 0; n < QUIET_READS_PER_STEP; n += 1) await tick();
+    const slowed = service.readMessages.mock.calls.length;
+    act(() => void document.dispatchEvent(new Event("pointerdown")));
+    await settle();
+    expect(service.readMessages).toHaveBeenCalledTimes(slowed + 1);
+    // the quick pace is back: the next quick tick asks again
+    await tick();
+    expect(service.readMessages).toHaveBeenCalledTimes(slowed + 2);
+    // hidden, a key press asks nothing
+    for (let n = 0; n < QUIET_READS_PER_STEP; n += 1) await tick();
+    show(false);
+    const hidden = service.readMessages.mock.calls.length;
+    act(() => void document.dispatchEvent(new Event("keydown")));
+    await settle();
+    expect(service.readMessages).toHaveBeenCalledTimes(hidden);
   });
 });

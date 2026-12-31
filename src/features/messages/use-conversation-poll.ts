@@ -10,9 +10,10 @@ import {
   type ConversationHead,
   type ConversationMessage,
 } from "./messages-service";
+import { POLL_STEPS_MS, QUIET_READS_PER_STEP, pollPace } from "./poll-pace";
 
-/** The poll's pace while the page is visible. */
-export const POLL_MS = 5_000;
+/** The poll's quickest pace, while the conversation moves (poll-pace.ts holds every step). */
+export const POLL_MS = POLL_STEPS_MS[0];
 
 const NO_MESSAGES: readonly ConversationMessage[] = [];
 
@@ -82,9 +83,11 @@ const isVisible = () => document.visibilityState === "visible";
 
 /**
  * LX1 part 1 (INC-1689) — ONE CONVERSATION'S MESSAGES, READ AND POLLED. The first read draws the
- * conversation; then every POLL_MS while the page is visible the messages after the last sequence
- * number are asked (from my oldest message still waiting for its check, so its state follows).
- * Hidden, nothing is asked; shown again, one read at once. A refusal stops the poll until Retry; a
+ * conversation; then, while the page is visible, the messages after the last sequence number are
+ * asked (from my oldest message still waiting for its check, so its state follows) at the pace
+ * `pollPace` gives: quickly while messages come, more slowly the longer none comes (INC-1790).
+ * Hidden, nothing is asked; shown again, one read at once and the quick pace. A key press or a
+ * tap on a slowed conversation does the same. A refusal stops the poll until Retry; a
  * read that could not reach the server is said and asked again at the next tick. The conversation
  * is marked seen once for each newest message of the other person drawn while the page is
  * visible; a refused mark is logged and changes nothing on the page.
@@ -99,6 +102,7 @@ export function useConversationPoll(conversation: string, onSeen?: () => void) {
     stopped: false,
     alive: false,
     marked: 0,
+    quiet: 0,
     timer: undefined as number | undefined,
   });
   const seen = useRef(onSeen);
@@ -114,10 +118,12 @@ export function useConversationPoll(conversation: string, onSeen?: () => void) {
     h.busy = true;
     try {
       let after = afterOf(h.messages);
+      let got = 0;
       for (;;) {
         const answer = await readMessages(conversation, after);
         if (!h.alive) return;
         h.messages = merged(h.messages, answer.messages);
+        got += answer.messages.length;
         setState({
           status: "ready",
           messages: h.messages,
@@ -133,6 +139,8 @@ export function useConversationPoll(conversation: string, onSeen?: () => void) {
         if (answer.messages.length < MESSAGE_PAGE || last === undefined) break;
         after = last.seq;
       }
+      // A read that brought nothing slows the next one; any message brings the quick pace back.
+      h.quiet = got > 0 ? 0 : h.quiet + 1;
     } catch (error) {
       if (!h.alive) return;
       // A refusal (the conversation is gone, the session ended) is the same at every tick.
@@ -159,7 +167,7 @@ export function useConversationPoll(conversation: string, onSeen?: () => void) {
     if (!h.alive || h.stopped || !isVisible()) return;
     h.timer = window.setTimeout(() => {
       void read().then(schedule);
-    }, POLL_MS);
+    }, pollPace(h.quiet));
   }, [read]);
 
   useEffect(() => {
@@ -168,15 +176,27 @@ export function useConversationPoll(conversation: string, onSeen?: () => void) {
     const onVisibility = () => {
       window.clearTimeout(h.timer);
       if (!isVisible()) return;
+      h.quiet = 0;
       setShown((n) => n + 1);
+      void read().then(schedule);
+    };
+    // A person at a slowed conversation is asked for at once; at the quick pace nothing changes.
+    const onActive = () => {
+      if (h.quiet < QUIET_READS_PER_STEP || !isVisible()) return;
+      h.quiet = 0;
+      window.clearTimeout(h.timer);
       void read().then(schedule);
     };
     void read().then(schedule);
     document.addEventListener("visibilitychange", onVisibility);
+    document.addEventListener("keydown", onActive);
+    document.addEventListener("pointerdown", onActive);
     return () => {
       h.alive = false;
       window.clearTimeout(h.timer);
       document.removeEventListener("visibilitychange", onVisibility);
+      document.removeEventListener("keydown", onActive);
+      document.removeEventListener("pointerdown", onActive);
     };
   }, [read, schedule]);
 

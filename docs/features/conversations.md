@@ -274,9 +274,14 @@ with no link otherwise), the note above the first message, the messages oldest f
 line between days, and the composer. `open: false` draws no composer and one closed line with
 "View ad"; `blocked_by_me` its own line; the exact reason shows only on a refused send. A failed
 send keeps its words, and the same words sent again carry the same client id.
-`use-conversation-poll.ts` reads every 5 seconds while the page is visible (from the caller's
-oldest message still pending, so its state follows), nothing while hidden and once when shown
-again; a refusal stops it until Retry. The conversation is marked seen once per newest delivered
+`use-conversation-poll.ts` reads while the page is visible (from the caller's oldest message
+still pending, so its state follows) at the pace `pollPace` gives (`poll-pace.ts`, INC-1790):
+every 5 seconds while messages come; after six reads in a row that brought nothing every 15
+seconds, after six more every 60 seconds. Any message, a key press, a tap or the page shown again
+brings the 5 seconds back, and a slowed conversation is read at once. Nothing is read while
+hidden; a refusal stops it until Retry. The census `poll-pace.census.test.ts` refuses a timer in
+the feature that sets its own wait. The panels' unseen counts (`use-unseen-notices.ts`) are read
+once more when the page comes back into view with counts older than a minute. The conversation is marked seen once per newest delivered
 message of the other person drawn while visible; a refused mark is logged and changes nothing.
 
 Not drawn yet: the ad page's "Message seller" button and sheet (part 2, once a door says whether

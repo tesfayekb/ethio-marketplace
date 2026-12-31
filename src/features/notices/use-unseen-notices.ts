@@ -79,14 +79,17 @@ export function unseenMark(
 /**
  * LB (item 4), Stage 3 (LS3A, DEC-659) — THE ONE UNSEEN READ for each panel's dot, its Notifications
  * row and the tab's title (the sum of the panels' counts). One query on the unseen key, once per
- * session (no refetch on focus; the seen mark,
- * useMarkSeenOnce, refreshes it), only for a signed-in person and only after the first paint. The
+ * session (the seen mark, useMarkSeenOnce, refreshes it, and so does the page coming back into view
+ * with counts older than UNSEEN_AWAY_MS, INC-1790), only for a signed-in person and only after the first paint. The
  * service arrives on demand; a failed download raises the shell's one notice, while a failed read
  * is logged and its FailedMark says so on each panel's name and row. The header draws
  * `UnseenNoticesRead` once; the readers take the read's state through `useUnseenNotices`. The
  * census (unseen-reader.census.test.ts)
  * refuses a `readUnseen` call anywhere else.
  */
+/** How old the counts may be before the page's return to view asks them again. */
+export const UNSEEN_AWAY_MS = 60_000;
+
 function UnseenQuery(): null {
   const { language } = useI18n();
   const [painted, setPainted] = useState(false);
@@ -94,8 +97,9 @@ function UnseenQuery(): null {
   const query = useQuery({
     queryKey: UNSEEN_NOTICES_KEY,
     enabled: painted,
-    staleTime: Infinity,
-    refetchOnWindowFocus: false,
+    // INC-1790: back in view (or online again) with counts older than UNSEEN_AWAY_MS, they are asked
+    // once more; never on a timer, so a page left in the background asks nothing.
+    staleTime: UNSEEN_AWAY_MS,
     retry: false,
     queryFn: async () => {
       let readUnseen: typeof import("./notices-service").readUnseen;
