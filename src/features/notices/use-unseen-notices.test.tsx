@@ -35,7 +35,7 @@ vi.mock("@/lib/load-once", () => ({
   loadOnce: () => ({ ready: () => null, load: () => state.load() }),
 }));
 
-const { UnseenNoticesRead, panelUnseen, unseenMark, useUnseenNotices } =
+const { UNSEEN_AWAY_MS, UnseenNoticesRead, panelUnseen, unseenMark, useUnseenNotices } =
   await import("./use-unseen-notices");
 const { UNSEEN_NOTICES_KEY } = await import("./notice-keys");
 
@@ -292,6 +292,54 @@ describe("useUnseenNotices (LB item 4)", () => {
     );
     await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("1/2/null"));
     expect(titleMark()).toBe("(10) ");
+  });
+
+  it("UUN-13 back in view with counts older than the away time they are asked once more; fresher counts and a page left hidden ask nothing (INC-1790)", async () => {
+    const view = (visible: boolean) => {
+      Object.defineProperty(document, "visibilityState", {
+        configurable: true,
+        get: () => (visible ? "visible" : "hidden"),
+      });
+      document.dispatchEvent(new Event("visibilitychange", { bubbles: true }));
+    };
+    const clock = vi.spyOn(Date, "now");
+    const start = 1_800_000_000_000;
+    clock.mockReturnValue(start);
+    state.readUnseen.mockResolvedValueOnce({ account: 1, selling: 0, admin: null, messages: NONE });
+    render(
+      wrap(
+        <>
+          <UnseenNoticesRead />
+          <Probe id="a" />
+        </>,
+      ),
+    );
+    await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("1/0/null"));
+    expect(state.readUnseen).toHaveBeenCalledTimes(1);
+    try {
+      // back with fresh counts: nothing is asked
+      act(() => view(false));
+      clock.mockReturnValue(start + UNSEEN_AWAY_MS - 1);
+      act(() => view(true));
+      await act(async () => void (await Promise.resolve()));
+      expect(state.readUnseen).toHaveBeenCalledTimes(1);
+      // hidden past the away time: nothing while hidden, one read on the return
+      act(() => view(false));
+      clock.mockReturnValue(start + 3 * UNSEEN_AWAY_MS);
+      await act(async () => void (await Promise.resolve()));
+      expect(state.readUnseen).toHaveBeenCalledTimes(1);
+      state.readUnseen.mockResolvedValueOnce({
+        account: 1,
+        selling: 2,
+        admin: null,
+        messages: NONE,
+      });
+      act(() => view(true));
+      await waitFor(() => expect(screen.getByTestId("a").textContent).toBe("1/2/null"));
+      expect(state.readUnseen).toHaveBeenCalledTimes(2);
+    } finally {
+      view(true);
+    }
   });
 
   it("UUN-6 the one form: nothing at 0, 1 and 99 as read, 99+ at 100, in the reader's numerals", () => {
