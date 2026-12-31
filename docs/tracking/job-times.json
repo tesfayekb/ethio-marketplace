@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 52922957540,
+      "seconds": {
+        "Lovable branch guard ran (INC-1460)": 8,
+        "Migration linter (with self-test)": 82,
+        "Gitleaks secrets scan": 12,
+        "Component tests": 601,
+        "E2E preflight (migration parity, staging)": 17,
+        "Dependency vulnerability audit (enforcing on high/critical)": 14,
+        "Scope (docs-only push, DEC-365)": 10,
+        "Hardcoded string scan (enforcing)": 7,
+        "Listing-write seam guard (with self-test)": 7,
+        "i18n used-on map is fresh (U4i ②)": 29,
+        "Import gate guard (with self-test)": 8,
+        "Build, typecheck, lint": 235,
+        "Semgrep (enforcing on ERROR)": 318,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 12,
+        "Changed test files, each alone": 21,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
+        "E2E (Playwright, ethio-staging)": 11,
+        "Promote to main (fast-forward on green)": 15
+      }
+    },
+    {
       "run": 52914364715,
       "seconds": {
         "Component tests": 701,
@@ -89,29 +112,6 @@
         "Import gate guard (with self-test)": 11,
         "Semgrep (enforcing on ERROR)": 207,
         "E2E (Playwright, ethio-staging)": 10,
-        "Promote to main (fast-forward on green)": 11
-      }
-    },
-    {
-      "run": 52740673302,
-      "seconds": {
-        "Lovable branch guard ran (INC-1460)": 9,
-        "Import gate guard (with self-test)": 10,
-        "Listing-write seam guard (with self-test)": 13,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 11,
-        "E2E preflight (migration parity, staging)": 13,
-        "Component tests": 859,
-        "Dependency vulnerability audit (enforcing on high/critical)": 10,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
-        "i18n used-on map is fresh (U4i ②)": 28,
-        "Scope (docs-only push, DEC-365)": 11,
-        "Changed test files, each alone": 28,
-        "Semgrep (enforcing on ERROR)": 286,
-        "Build, typecheck, lint": 157,
-        "Gitleaks secrets scan": 9,
-        "Hardcoded string scan (enforcing)": 6,
-        "Migration linter (with self-test)": 81,
-        "E2E (Playwright, ethio-staging)": 16,
         "Promote to main (fast-forward on green)": 11
       }
     }
