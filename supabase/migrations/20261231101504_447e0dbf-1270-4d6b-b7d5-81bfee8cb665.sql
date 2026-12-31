@@ -9,6 +9,7 @@
 --      delivered only while its sender may write here, else it stays hidden under releasedUndelivered (contract 9).
 --   5. screening_appeal_close_core: such a message's appeal may be overturned.
 --   6. message_decision_undo answers the message's state as it stands.
+--   7. appeal_decision_undo: a grant left undelivered is undone like a delivered one.
 -- message_fallback is unchanged: with screening_apply it is the only writer of a message's state (CF-MSG-5).
 -- Chained after the mark 20261231130300; its own mark is the last line. Proofs on scratch rows only, under a sentinel rollback.
 
@@ -32,6 +33,10 @@ BEGIN
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.message_decision_undo(uuid,uuid,text)'))
      IS DISTINCT FROM '765092c0612f19e9f2d2e10ade49a86f' THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 5: the live body is not the one this file redeclares: message_decision_undo';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.appeal_decision_undo(uuid,uuid)'))
+     IS DISTINCT FROM '07616c846327bc41d841f39c43f8586e' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 5: the live body is not the one this file redeclares: appeal_decision_undo';
   END IF;
   IF to_regprocedure('public.message_release_refusal(uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 5: a function this file creates already exists';
@@ -645,6 +650,98 @@ END
 $undo$;
 REVOKE ALL ON FUNCTION public.message_decision_undo(uuid, uuid, text) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.message_decision_undo(uuid, uuid, text) TO service_role;
+CREATE OR REPLACE FUNCTION public.appeal_decision_undo(p_appeal uuid, p_reviewer uuid)
+RETURNS text
+LANGUAGE plpgsql
+VOLATILE
+SECURITY DEFINER
+SET search_path = public
+AS $body$
+DECLARE
+  v_a      public.screening_appeals%ROWTYPE;
+  v_code   text;
+  v_done   boolean := true;
+  v_status text;
+BEGIN
+  SELECT * INTO v_a FROM public.screening_appeals a WHERE a.id = p_appeal AND a.level = 1 AND a.state <> 'open';
+  IF NOT FOUND THEN
+    RETURN 'unchanged';
+  END IF;
+  -- the rows in the one order every holder takes them (DEC-566): the ad, then its appeals
+  PERFORM 1 FROM public.listings l
+    WHERE l.id = CASE v_a.item_kind WHEN 'listing' THEN v_a.item_id
+                   WHEN 'question' THEN (SELECT q.listing_id FROM public.listing_questions q WHERE q.id = v_a.item_id)
+                   ELSE (SELECT c.listing_id FROM public.messages m JOIN public.conversations c ON c.id = m.conversation_id WHERE m.id = v_a.item_id) END FOR UPDATE;
+  PERFORM 1 FROM public.screening_appeals a WHERE a.verdict_id = v_a.verdict_id ORDER BY a.level FOR UPDATE;
+  IF public.screening_severe_stop(v_a.item_kind, v_a.item_id, v_a.home_country_code) THEN
+    RETURN 'severe';
+  END IF;
+  IF EXISTS (SELECT 1 FROM public.screening_appeals a WHERE a.verdict_id = v_a.verdict_id AND a.level = 2 AND a.state <> 'open')
+     OR coalesce((SELECT v.pass = 'person' FROM public.screening_verdicts v WHERE v.item_kind = v_a.item_kind AND v.item_id = v_a.item_id AND v.decision IS NOT NULL
+                   ORDER BY v.created_at DESC, v.id DESC LIMIT 1), false) THEN
+    RETURN 'person';
+  END IF;
+  -- the ad or the question has other words now than the ones the appeal was about: its answer says nothing of them (a message's words never change)
+  IF v_a.item_kind <> 'message'
+     AND (SELECT v.fingerprint FROM public.screening_verdicts v WHERE v.id = v_a.verdict_id) IS DISTINCT FROM public.screening_fingerprint(v_a.item_kind, v_a.item_id) THEN
+    RETURN 'unchanged';
+  END IF;
+  SELECT l.status INTO v_status FROM public.listings l WHERE v_a.item_kind = 'listing' AND l.id = v_a.item_id;
+
+  IF v_a.state = 'upheld' THEN
+    -- wrongly kept: the second level, opened if it was not, is granted; its own triggers end the strike and tell the person
+    IF NOT public.screening_item_refused(v_a.item_kind, v_a.item_id) THEN
+      RETURN 'unchanged';
+    END IF;
+    IF v_a.item_kind = 'listing' AND NOT (SELECT s.allowed FROM public.has_permission_scoped(p_reviewer, 'screening', 'decide', v_a.home_country_code, 'match') s) THEN
+      PERFORM public.door_refuse('permissionDenied');
+    END IF;
+    INSERT INTO public.screening_appeals (item_kind, item_id, listing_id, verdict_id, appellant_id, home_country_code, sentence, level)
+    VALUES (v_a.item_kind, v_a.item_id, v_a.listing_id, v_a.verdict_id, v_a.appellant_id, v_a.home_country_code, v_a.sentence, 2)
+    ON CONFLICT (verdict_id, level) DO NOTHING;
+    IF v_a.item_kind = 'listing' THEN
+      PERFORM public.transition_listing_core(v_a.item_id, 'active');
+    ELSE
+      PERFORM public.appeal_person_apply((SELECT a.id FROM public.screening_appeals a WHERE a.verdict_id = v_a.verdict_id AND a.level = 2), 'overturned', p_reviewer);
+    END IF;
+    RETURN 'granted';
+  END IF;
+
+  -- wrongly granted: refused again by the rule it was struck for, else the one its refusal named, and its strike put back
+  v_code := coalesce(
+    (SELECT s.code FROM public.standing_strikes s WHERE s.item_kind = v_a.item_kind AND s.item_id = v_a.item_id),
+    (SELECT e ->> 'code' FROM public.screening_verdicts v, jsonb_array_elements(v.codes) e JOIN public.screening_policy p ON p.code = e ->> 'code'
+      WHERE v.id = v_a.verdict_id AND p.kind = 'rule' LIMIT 1),
+    (SELECT r.code FROM public.report_reasons r WHERE r.reason = 'other'));
+  IF v_a.item_kind = 'listing' THEN
+    IF v_status IS NULL OR v_status NOT IN ('active', 'reduced') THEN
+      RETURN 'unchanged';
+    END IF;
+    IF NOT (SELECT s.allowed FROM public.has_permission_scoped(p_reviewer, 'listings', 'review', v_a.home_country_code, 'match') s) THEN
+      PERFORM public.door_refuse('permissionDenied');
+    END IF;
+    -- by the state law's own two moves; the person's verdict and the seller's notice are written there
+    PERFORM public.transition_listing_core(v_a.item_id, 'screening');
+    PERFORM public.transition_listing_core(v_a.item_id, 'rejected');
+  ELSIF v_a.item_kind = 'message' THEN
+    -- cursor-stage3-sec1 (contract 9): a grant whose release the gate stopped is undone too: the rule hides the message again
+    IF NOT EXISTS (SELECT 1 FROM public.messages m WHERE m.id = v_a.item_id
+                    AND (m.state = 'delivered' OR (m.state = 'hidden' AND m.hidden_code = 'releasedUndelivered'))) THEN
+      RETURN 'unchanged';
+    END IF;
+    PERFORM public.message_person_decide(v_a.item_id, 'refuse', v_code, p_reviewer);
+  ELSE
+    v_done := public.question_person_hide(v_a.item_id, v_code, p_reviewer);
+  END IF;
+  IF NOT v_done THEN
+    RETURN 'unchanged';
+  END IF;
+  PERFORM public.standing_restore(v_a.item_kind, v_a.item_id);
+  RETURN 'refused';
+END
+$body$;
+REVOKE ALL ON FUNCTION public.appeal_decision_undo(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.appeal_decision_undo(uuid, uuid) TO service_role;
 
 -- ------------------------------------------------------------ 7. post-check
 DO $postcheck$
@@ -660,6 +757,10 @@ BEGIN
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.message_decision_undo(uuid,uuid,text)'))
      IS DISTINCT FROM 'cb5896308c4f9820fcd4d07ef2f7e8b8' THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 5: the new body is not the one written: message_decision_undo';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.appeal_decision_undo(uuid,uuid)'))
+     IS DISTINCT FROM 'aa9ded2e233362b0a430f48c1f521947' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 5: the new body is not the one written: appeal_decision_undo';
   END IF;
   IF has_function_privilege('authenticated', 'public.message_release_refusal(uuid)', 'EXECUTE') THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 5: the release reader is open to a browser role';
@@ -695,6 +796,7 @@ DECLARE
   v_msgs   uuid[] := ARRAY[]::uuid[];
   v_i      integer;
   v_ap     uuid;
+  v_ap1    uuid;
   v_vid    uuid;
   v_n      bigint;
   v_case   record;
@@ -841,6 +943,7 @@ BEGIN
     INSERT INTO public.screening_verdicts (item_kind, item_id, job_id, pass, fingerprint, decision, codes, rules_version, created_at)
     VALUES ('message', v_msgs[5], v_job, 'appeal', public.screening_fingerprint('message', v_msgs[5]), 'pass', '[]'::jsonb, 'e2e-mig', clock_timestamp());
     PERFORM public.screening_apply(v_job, v_tok);
+    v_ap1 := v_ap;
     v_got := (SELECT m.state || '/' || m.hidden_code FROM public.messages m WHERE m.id = v_msgs[5])
              || ' ' || (SELECT a.state FROM public.screening_appeals a WHERE a.id = v_ap)
              || ' ' || (SELECT (s.overturned_at IS NOT NULL)::text FROM public.standing_strikes s WHERE s.item_id = v_msgs[5]);
@@ -869,6 +972,13 @@ BEGIN
     PERFORM public.message_person_decide(v_msgs[3], 'pass', NULL, v_s);
     v_got := (SELECT m.state || ' ' || coalesce(m.hidden_code, 'none') FROM public.messages m WHERE m.id = v_msgs[3]);
     IF v_got IS DISTINCT FROM 'delivered none' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 5 proof (release): %', v_got; END IF;
+    -- the AI's grant that delivered nothing is undone: the rule hides the message again and its strike stands
+    PERFORM set_config('request.jwt.claims', v_staff, true);
+    v_got := public.appeal_decision_undo(v_ap1, v_s);
+    PERFORM set_config('request.jwt.claims', '{}', true);
+    v_got := v_got || ' ' || (SELECT m.state || '/' || m.hidden_code FROM public.messages m WHERE m.id = v_msgs[5])
+             || ' ' || (SELECT (s.overturned_at IS NULL)::text FROM public.standing_strikes s WHERE s.item_id = v_msgs[5]);
+    IF v_got IS DISTINCT FROM 'refused hidden/spam true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 5 proof (undelivered grant undone): %', v_got; END IF;
     RAISE EXCEPTION 'cursor-stage3-sec1-proof-ok';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'cursor-stage3-sec1-proof-ok' THEN RAISE; END IF;

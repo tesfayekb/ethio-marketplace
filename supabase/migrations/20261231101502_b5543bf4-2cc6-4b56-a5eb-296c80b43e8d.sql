@@ -687,13 +687,6 @@ BEGIN
                         OR (v_row.status = 'rejected' AND p_new_status = 'active')) THEN
     v_answer := public.screening_person_verdict('listing', p_listing_id, public.screening_status_decision(p_new_status), v_uid);
   END IF;
-  -- cursor-stage3-sec1 (contract 5): a staff move that makes the ad live again lifts its severe strike's stop, when the caller
-  -- holds the standing permission (standing_apply judges that)
-  IF NOT v_service AND p_new_status IN ('active', 'reduced')
-     AND EXISTS (SELECT 1 FROM public.standing_strikes s
-                  WHERE s.item_kind = 'listing' AND s.item_id = p_listing_id AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL) THEN
-    PERFORM public.standing_apply(v_row.seller_id, 'posting', 'listing', p_listing_id, NULL);
-  END IF;
   -- Stage 2 (A4) — the overturn closes every open appeal of the ad, through the one writer of an appeal's state; for the service role the
   -- answer is the verdict the gate just read.
   IF v_row.status = 'rejected' AND p_new_status = 'active' THEN
@@ -706,6 +699,13 @@ BEGIN
     FOR v_appeal IN SELECT a.id FROM public.screening_appeals a WHERE a.listing_id = p_listing_id AND a.state = 'open' ORDER BY a.level, a.id LOOP
       PERFORM public.screening_appeal_close_core(v_appeal, 'overturned', v_answer);
     END LOOP;
+  END IF;
+  -- cursor-stage3-sec1 (contract 5): a staff move that makes the ad live again lifts its severe strike's stop, when the caller
+  -- holds the standing permission (standing_apply judges that)
+  IF NOT v_service AND p_new_status IN ('active', 'reduced')
+     AND EXISTS (SELECT 1 FROM public.standing_strikes s
+                  WHERE s.item_kind = 'listing' AND s.item_id = p_listing_id AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL) THEN
+    PERFORM public.standing_apply(v_row.seller_id, 'posting', 'listing', p_listing_id, NULL);
   END IF;
 
   INSERT INTO public.listing_revisions (listing_id, seller_id, kind, before, after, actor)
@@ -747,7 +747,7 @@ BEGIN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 3: the new body is not the one written: appeal_judged_kept';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.transition_listing_core(uuid,text)'))
-     IS DISTINCT FROM '27c3056bcdf695dbbfa8b7636151f386' THEN
+     IS DISTINCT FROM '0a51b47f58c4328b3b76c59acca1ea87' THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 3: the new body is not the one written: transition_listing_core';
   END IF;
 END
