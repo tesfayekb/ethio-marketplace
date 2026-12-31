@@ -8,7 +8,7 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 0 MINOR · on ce4ae37 · tree 45b8e997b
 - Step 0 (the lane): done.
 - Step 1 (the census, then the change): done.
 - Step 2 (the proofs): done.
-- Step 3 (self-review, push, pull request, CI, report): the self-review is done; CI is in section 11.
+- Step 3 (self-review, push, pull request, CI, report): done; [#300](https://github.com/tesfayekb/ethio-marketplace/pull/300), CI in section 11.
 - Not done: nothing.
 
 ## 2. Files changed
@@ -103,6 +103,7 @@ None; the diff of section 2 holds no file under `supabase/`.
 - The brief's MODEL line names Claude Sonnet 5.5; this turn ran on Claude Sonnet 5.6.
 - The turn ran in the main checkout, not in a separate worktree. It stood clean on `cursor/s5-g` and was switched to `cursor/audit-ws`.
 - Step 3 says to mark the pull request ready before the push. No pull request existed, so it is opened, not as a draft, right after the push.
+- The report's push was first typed as a bare `git push`. The hook refused it (rule 50, a push names the lane's branch) and nothing in that command ran. It was sent in rule 00's form, `git push -u origin cursor/audit-ws`.
 - No STOP and no ruling.
 
 ## 11. CI
@@ -117,7 +118,17 @@ The base's CI, the first six lines of the root `ci-status.md`; the commit it nam
 - Completed (UTC): 2026-12-30T21:23:34Z
 ```
 
-This pull request's runs: not yet run at the time of this commit.
+This pull request's last code commit is ce4ae37f1; its one run was on the pushed head 683a7d89e, which adds only this report (run 52907635199). `gh pr checks 300` answered exit 0: every job `pass`, and two `skipping` (Promote to main; Lovable branch guard, DEC-413). No red, no re-run. "Dependency vulnerability audit" passed. The first six lines of `branches/cursor/audit-ws/ci-status.md`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `683a7d89ea1786c8bec94e623f8c35d233dc5b03` (short `683a7d8`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2026-12-31T05:42:22Z
+```
+
+The run's E2E evidence: passed; flaky (passed on retry) 0; accessibility 212 of 212 page checks clean; server errors 82 lines, 31 messages, 4 off the allowlist (section 13).
 
 ## 12. Limits
 
@@ -128,13 +139,16 @@ This pull request's runs: not yet run at the time of this commit.
 
 ## 13. Findings
 
-None. Read: the census of section 4, the audit gate's output, the root CI files for the base and the flake ledger's last seven days. The ids there with three or more lines each have an incident: OFF-1 (INC-1601), HM-2 and HM-3 (INC-1118).
+One, older than this change and outside its scope. The server-error census still lists four `screening-start screening job … refused transport` messages off the allowlist (stages rules, first, second, apply: 9, 7, 3 and 1 lines), written at `src/server/screening/worker.ts:47`. The run that proved the base tree (52816387226, `lovable/next`) lists the same four with 7, 4, 4 and 2 lines. The record that names these lines, INC-1599 (`docs/tracking/incidental-findings.md:10771`), is marked FIXED for its lock order; the lines have not stopped.
+
+Also read: the flake ledger's last seven days. The ids there with three or more lines each have an incident: OFF-1 (INC-1601), HM-2 and HM-3 (INC-1118).
 
 ## 14. Records
 
 - `DEC — DEC-755`
 - `INC — INC-1791 closed by this task`
+- `INC — the server-error census still lists four "screening-start screening job … refused transport" messages (src/server/screening/worker.ts:47) after INC-1599 was marked FIXED; seen in runs 52816387226 and 52907635199`
 - `changelog — ws 8.23.4 for the advisories GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (a development tool; the override's floor and the lockfile)`
 - `register row — none`
 - `roadmap — none`
-- `slip — none`
+- `slip — a bare "git push" was typed for the report commit; the hook refused it and the push was re-typed naming the branch`
