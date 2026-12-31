@@ -110,16 +110,21 @@ describe("MPA — the word check", () => {
     expect(statesOwnAge("I am 18.", ALL, ADULT)).toBe(false);
   });
 
-  // The database asks the same question of a quote (minor_quote_states); its
-  // migration's proof reads this file's rows and expects these answers.
+  // The database asks the same question of a quote and of the words it was
+  // taken from (minor_quote_states, minor_quote_said); its migrations' proofs
+  // read this file's rows and expect these answers. A row with `words` is
+  // judged over them: a quote cut from a sentence states no more than it does.
   it("SEC3-Q1 the word check answers the quote fixture the database is asked", () => {
     const kinds = { ownAge: "age", ownGrade: "school" } as const;
     expect(FIXTURE.cases.length).toBeGreaterThan(40);
+    expect(FIXTURE.cases.filter((row) => "words" in row).length).toBeGreaterThan(4);
     for (const row of FIXTURE.cases) {
       const phrases = FIXTURE.phrases.filter(
         (phrase) => phrase.kind === kinds[row.reason as keyof typeof kinds],
       ) as AgePhrase[];
-      expect(statesOwnAge(row.quote, phrases, FIXTURE.min_age), row.quote).toBe(row.holds);
+      const words = "words" in row ? String(row.words) : row.quote;
+      expect(words, row.quote).toContain(row.quote);
+      expect(statesOwnAge(words, phrases, FIXTURE.min_age), words).toBe(row.holds);
     }
   });
 });

@@ -428,6 +428,48 @@
       "quote": "9\u129b \u12ad\u134d\u120d \u12a5\u121b\u122b\u1208\u1201",
       "reason": "ownGrade",
       "holds": true
+    },
+    {
+      "quote": "I am 15",
+      "words": "I am 15 minutes away",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I am 15",
+      "words": "I am 15.",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "I am 15",
+      "words": "Hello. I am 15 minutes away, wait for me",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "15 \u12d3\u1218\u1274 \u1290\u12cd",
+      "words": "12-15 \u12d3\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "15 \u12d3\u1218\u1274 \u1290\u12cd",
+      "words": "15 \u12d3\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "9\u129b \u12ad\u134d\u120d \u1290\u129d",
+      "words": "1-9\u129b \u12ad\u134d\u120d \u1290\u129d",
+      "reason": "ownGrade",
+      "holds": false
+    },
+    {
+      "quote": "9\u129b \u12ad\u134d\u120d \u1290\u129d",
+      "words": "9\u129b \u12ad\u134d\u120d \u1290\u129d",
+      "reason": "ownGrade",
+      "holds": true
     }
   ]
 }
