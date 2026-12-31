@@ -48,6 +48,7 @@ import {
   setSafetyDial,
   setSafetyPolicy,
   setScreeningMeaning,
+  setScreeningNames,
   stopScreening,
   screeningWordsOf,
   setScreeningWord,
@@ -215,6 +216,7 @@ describe("SAF-S the area's service", () => {
         refuses: "",
         allows: "",
         pinned: true,
+        names: [],
       },
       {
         code: "scratch_rule",
@@ -224,6 +226,10 @@ describe("SAF-S the area's service", () => {
         refuses: "Refused",
         allows: "Allowed",
         pinned: false,
+        names: [
+          { country: null, names: "one, two" },
+          { country: "ZZ", names: "three" },
+        ],
       },
     ];
     expect(safetyPolicyOf(entries)).toEqual(entries);
@@ -241,9 +247,27 @@ describe("SAF-S the area's service", () => {
       [{ ...entries[0], allows: 3 }],
       [{ ...entries[0], pinned: undefined }],
       [{ ...entries[0], pinned: "true" }],
+      [{ ...entries[0], names: undefined }],
+      [{ ...entries[0], names: [{ country: 2, names: "one" }] }],
+      [{ ...entries[0], names: [{ country: null }] }],
     ]) {
       expect(() => safetyPolicyOf(bad)).toThrow(ReaderError);
     }
+  });
+
+  it("SAF-S8c the names writer sends one rule, its market, its names and the reason, and accepts only the same code back", async () => {
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "scratch_rule" }, error: null });
+    await setScreeningNames({ code: "scratch_rule", country: "ZZ", names: "one", reason: "why" });
+    expect(state.rpc).toHaveBeenCalledWith("admin_set_screening_names", {
+      p_code: "scratch_rule",
+      p_country: "ZZ",
+      p_names: "one",
+      p_reason: "why",
+    });
+    state.rpc.mockResolvedValueOnce({ data: { ok: true, code: "other" }, error: null });
+    await expect(
+      setScreeningNames({ code: "scratch_rule", country: null, names: "", reason: "why" }),
+    ).rejects.toBeInstanceOf(ReaderError);
   });
 
   it("SAF-S8b the meaning writer sends the code, both texts and the reason, and accepts only the same code back", async () => {

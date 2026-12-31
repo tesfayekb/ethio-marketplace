@@ -1042,9 +1042,11 @@ export const enAdmin = {
   "admin.translations.add.manual": "Enter manually",
   "admin.translations.add.fromList": "Choose from list",
   "admin.translations.add.countries": "Countries where it is spoken",
-  "admin.translations.add.countriesHint": "Optional. Used to target the language by country.",
+  "admin.translations.add.countriesHint":
+    "Optional. Only people looking at these countries see this language in the menu.",
   "admin.translations.add.countriesLoading": "Loading countries…",
-  "admin.translations.countries.hint": "People in these countries are offered this language first.",
+  "admin.translations.countries.hint":
+    "Only people looking at these countries see this language in the menu. Leave the list empty to offer it everywhere.",
   "admin.markets.label": "Countries",
   "admin.markets.every": "Every country",
   "admin.markets.only": "Only these countries",
@@ -3296,6 +3298,23 @@ export const enAdmin = {
     "Use at most 600 characters on one line, then save again.",
   "admin.safety.meaning.error.badAllows":
     "Use at most 600 characters on one line, and say what it refuses first, then save again.",
+  "admin.safety.names.open": "Local names",
+  "admin.safety.names.title": "Names people use",
+  "admin.safety.names.body":
+    "What people in a market call the things each rule refuses. The first AI reads them as examples.",
+  "admin.safety.names.list": "Names, one line for each rule",
+  "admin.safety.names.listHint":
+    "The rule's code, a colon, then the names with commas. A rule with no line keeps no names here.",
+  "admin.safety.names.save": "Save names",
+  "admin.safety.names.done": "Names saved.",
+  "admin.safety.names.same": "Nothing to save: the names are the same.",
+  "admin.safety.names.savedSome": "Saved so far: {count}. Save again for the rest.",
+  "admin.safety.names.error.line":
+    "Line {line}: start with a code from the list, then a colon and the names.",
+  "admin.safety.names.error.twice": "Line {line}: this rule already has a line.",
+  "admin.safety.names.error.long": "Line {line}: use at most {max} characters for one rule.",
+  "admin.safety.names.error.listChanged":
+    "The rules or markets have changed. Close this and open it again.",
   "admin.safety.policy.codeHint":
     "Start with a lowercase letter; then use lowercase letters, digits or underscores. 2 to 41 characters.",
   "admin.safety.policy.kind.severe": "Severe",

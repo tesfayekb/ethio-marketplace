@@ -516,7 +516,8 @@ export interface UseCategoryTreeResult {
 function useMarketTree(market: string | null | undefined, ask: boolean): UseCategoryTreeResult {
   const seed = useContext(CategoryTreeSeedContext);
   const key = market ?? "";
-  // The server's first names are every market's; the market's own read takes their place.
+  // The server's first names are the page's own market's, or every market's when it has none
+  // (src/server/first-screen.ts); this market's own read takes their place.
   const seeded = seededTree(seed);
   const held = useSyncExternalStore(
     subscribe,

@@ -990,9 +990,10 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.translations.add.manual": "በእጅ ያስገቡ",
   "admin.translations.add.fromList": "ከዝርዝሩ ይምረጡ",
   "admin.translations.add.countries": "የሚነገርባቸው አገሮች",
-  "admin.translations.add.countriesHint": "አማራጭ። ቋንቋውን በአገር ለማነጣጠር ይጠቅማል።",
+  "admin.translations.add.countriesHint": "አማራጭ። እነዚህን አገሮች የሚመለከቱ ሰዎች ብቻ ይህን ቋንቋ በምናሌው ያያሉ።",
   "admin.translations.add.countriesLoading": "አገሮች እየተጫኑ ነው…",
-  "admin.translations.countries.hint": "በእነዚህ አገሮች ላሉ ሰዎች ይህ ቋንቋ በቅድሚያ ይቀርባል።",
+  "admin.translations.countries.hint":
+    "እነዚህን አገሮች የሚመለከቱ ሰዎች ብቻ ይህን ቋንቋ በምናሌው ያያሉ። በሁሉም ቦታ እንዲቀርብ ዝርዝሩን ባዶ ይተዉት።",
   "admin.markets.label": "አገሮች",
   "admin.markets.every": "ሁሉም አገሮች",
   "admin.markets.only": "እነዚህ አገሮች ብቻ",
@@ -3080,6 +3081,22 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.safety.meaning.error.badRefuses": "በአንድ መስመር ቢበዛ 600 ቁምፊዎችን ይጠቀሙ፣ ከዚያ እንደገና ያስቀምጡ።",
   "admin.safety.meaning.error.badAllows":
     "በአንድ መስመር ቢበዛ 600 ቁምፊዎችን ይጠቀሙ፣ መጀመሪያ የሚከለክለውን ይጻፉ፣ ከዚያ እንደገና ያስቀምጡ።",
+  "admin.safety.names.open": "የአካባቢ ስሞች",
+  "admin.safety.names.title": "ሰዎች የሚጠቀሙባቸው ስሞች",
+  "admin.safety.names.body":
+    "በአንድ ገበያ ሰዎች እያንዳንዱ ደንብ የሚከለክላቸውን ነገሮች የሚጠሩባቸው ስሞች። የመጀመሪያው AI እንደ ምሳሌ ያነባቸዋል።",
+  "admin.safety.names.list": "ስሞች፣ ለእያንዳንዱ ደንብ አንድ መስመር",
+  "admin.safety.names.listHint":
+    "የደንቡ ኮድ፣ ሁለት ነጥብ (:)፣ ከዚያ ስሞቹ በኮማ ተለይተው። መስመር የሌለው ደንብ እዚህ ስም አይኖረውም።",
+  "admin.safety.names.save": "ስሞቹን አስቀምጥ",
+  "admin.safety.names.done": "ስሞቹ ተቀምጠዋል።",
+  "admin.safety.names.same": "የሚቀመጥ ነገር የለም፦ ስሞቹ አልተለወጡም።",
+  "admin.safety.names.savedSome": "እስካሁን የተቀመጡት፦ {count}። ለቀሩት እንደገና ያስቀምጡ።",
+  "admin.safety.names.error.line":
+    "መስመር {line}፦ ከዝርዝሩ ውስጥ ባለ ኮድ ይጀምሩ፣ ከዚያ ሁለት ነጥብ (:) እና ስሞቹን ይጻፉ።",
+  "admin.safety.names.error.twice": "መስመር {line}፦ ይህ ደንብ አስቀድሞ መስመር አለው።",
+  "admin.safety.names.error.long": "መስመር {line}፦ ለአንድ ደንብ ቢበዛ {max} ቁምፊዎችን ይጠቀሙ።",
+  "admin.safety.names.error.listChanged": "ደንቦቹ ወይም ገበያዎቹ ተለውጠዋል። ይህን ይዝጉና እንደገና ይክፈቱት።",
   "admin.safety.policy.codeHint":
     "በትንሽ የላቲን ፊደል ይጀምሩ፤ ከዚያ ትንንሽ የላቲን ፊደላትን፣ አሃዞችን ወይም የግርጌ ሰረዝን ይጠቀሙ። ከ2 እስከ 41 ቁምፊ።",
   "admin.safety.policy.kind.severe": "ከባድ",

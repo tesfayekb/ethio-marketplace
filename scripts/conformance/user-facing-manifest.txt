@@ -1014,6 +1014,9 @@ A33.8 | SAF-P1,SAF-P9 | A failed or malformed policy read is the one failure not
 A33.9 | SAF-P10 | Edit always lists the entry's own market by its name, even when the markets read answered without it
 A33.10 | SAF-P11 | While the markets read is pending, Edit keeps the entry's own market and says the markets are still loading and only Every market and that market can be chosen, with no Retry; when failed, it says the markets could not be read and offers Retry on the page
 A33.11 | SAF-P12,SAF-P13 | The selected kind explains its consequence; the Guide repeats all three meanings and its next link names the Overview page it opens
+A33.12 | SAF-PN1 | Local names: one box holds a market's names, a line for each rule; choosing a market shows its own; one save with the reason and the second factor calls `admin_set_screening_names` once for each changed rule, then the policy is read again
+A33.13 | SAF-PN2,SAF-PN4 | A line that starts with no code of the list, repeats a rule or is too long is named by its number before any call; the same names say there is nothing to save; a cancelled second factor keeps the text and writes nothing
+A33.14 | SAF-PN3 | A refusal in the middle of the list says how many rules were saved and why it stopped, keeps the text, and a second save writes the rest
 
 screen A34 | /admin/safety-stop | Screen A34 — Emergency stop: `admin.safety-stop.tsx` → admin-safety/stop-page.tsx (Stage 2 screens, part A, turn 3)
 A34.1 | SAF-M2,SAF-M3,SAF-E1 | A top-level Emergency stop menu item and section gated by `admin_stop_screening`, never nested beneath Overview
