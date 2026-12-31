@@ -4,8 +4,8 @@
 --   1. standing_apply: standing_strikes.lifted_at is written when the item's newest decided verdict is a person's, on each of
 --      its three roads (a lifted hide; a refusal of an item that holds a strike; a new strike, born lifted). The stop is read
 --      from the strike alone: a judge's later verdict, a change of the item and its removal write nothing (DEC-454).
---   2. screening_person_verdict: a person's release or refusal hands the item's severe strike to standing_apply. A hold
---      decides nothing. Service-only, as before.
+--   2. The two roads of a person's refusal that did not reach the ladder: transition_listing_core (an ad refused; one line
+--      of its live body) and appeal_person_apply (the appeal of a message or a question upheld). Service-only, as before.
 --   3. minor_quote_said(person, quote, reason, country, kind, item): the quote states the age or school (minor_quote_states) and so
 --      does one of the person's own texts that holds it, among the item's words and the person's messages of its conversation
 --      (DEC-725). The two last arguments, forms and adult age, are for the proof; the callers pass none. Service-only.
@@ -25,9 +25,13 @@ BEGIN
      IS DISTINCT FROM 'fe154b7fcee9c30795389774d114530c' THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: standing_apply';
   END IF;
-  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.screening_person_verdict(text,uuid,text,uuid,jsonb)'))
-     IS DISTINCT FROM 'b3f4f8eb9f9f161ba47c4348d94e6723' THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: screening_person_verdict';
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.transition_listing_core(uuid,text)'))
+     IS DISTINCT FROM '0a51b47f58c4328b3b76c59acca1ea87' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: transition_listing_core';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.appeal_person_apply(uuid,text,uuid)'))
+     IS DISTINCT FROM 'f072fe68cb634183a1b07c01102923e7' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the live body is not the one this file redeclares: appeal_person_apply';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.minor_check_record(uuid,uuid,text,text,text,text,text,text)'))
      IS DISTINCT FROM 'ff77ef5798fa76b1666b3021104beeaa' THEN
@@ -173,49 +177,63 @@ $apply$;
 REVOKE ALL ON FUNCTION public.standing_apply(uuid, text, text, uuid, text, timestamptz) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.standing_apply(uuid, text, text, uuid, text, timestamptz) TO service_role;
 
--- ------------------------------------------------------------ 2. a person's verdict reaches the ladder
-CREATE OR REPLACE FUNCTION public.screening_person_verdict(p_kind text, p_item uuid, p_decision text, p_reviewer uuid, p_codes jsonb DEFAULT '[]'::jsonb)
+-- ------------------------------------------------------------ 2. the two roads that did not reach the ladder
+-- A person's refusal of an ad: the state machine's body is over 10 KB, so its one line is changed in the live definition
+-- (rule 30), pinned by md5 before and after.
+DO $insert$
+DECLARE
+  v_old constant text := 'IF NOT v_service AND p_new_status IN (''active'', ''reduced'')';
+  v_new constant text := 'IF NOT v_service AND p_new_status IN (''active'', ''reduced'', ''rejected'')';
+  v_def text := pg_get_functiondef('public.transition_listing_core(uuid,text)'::regprocedure);
+BEGIN
+  IF length(v_def) - length(replace(v_def, v_old, '')) <> length(v_old) THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the line to change is not there once';
+  END IF;
+  EXECUTE replace(v_def, v_old, v_new);
+END
+$insert$;
+REVOKE ALL ON FUNCTION public.transition_listing_core(uuid, text) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.transition_listing_core(uuid, text) TO service_role;
+
+-- A person's refusal of the appeal of a message or a question
+CREATE OR REPLACE FUNCTION public.appeal_person_apply(p_appeal uuid, p_outcome text, p_reviewer uuid)
 RETURNS uuid
 LANGUAGE plpgsql
-VOLATILE SECURITY DEFINER
+VOLATILE
+SECURITY DEFINER
 SET search_path = public
-AS $function$
+AS $person$
 DECLARE
-  v_fp  text;
-  v_job uuid;
-  v_id  uuid;
+  v_a       public.screening_appeals%ROWTYPE;
+  v_verdict uuid;
+  v_job     uuid;
+  v_claim   uuid := gen_random_uuid();
 BEGIN
-  -- cursor-stage3-b2: a person decides a message as an ad (a message's verdict names no ad); cursor-stage3-x1: a question too
-  IF p_kind IS NULL OR p_kind NOT IN ('listing', 'message', 'question') THEN
-    PERFORM public.door_refuse('badValue', 'kind');
+  SELECT * INTO v_a FROM public.screening_appeals a WHERE a.id = p_appeal AND a.item_kind IN ('message', 'question');
+  IF NOT FOUND OR p_outcome NOT IN ('upheld', 'overturned') THEN
+    RAISE EXCEPTION 'appeal_person_apply: an open appeal of a message or a question, and an outcome';
   END IF;
-  IF p_decision IS NULL OR p_decision NOT IN ('pass', 'reduce', 'refuse', 'hold') THEN
-    PERFORM public.door_refuse('badValue', 'decision');
-  END IF;
-  v_fp := public.screening_fingerprint(p_kind, p_item);
-  IF v_fp IS NULL THEN
-    PERFORM public.door_refuse('badValue', 'item');
-  END IF;
-  SELECT j.id INTO v_job FROM public.screening_jobs j
-   WHERE j.item_kind = p_kind AND j.item_id = p_item AND j.state IN ('queued', 'claimed') FOR UPDATE;
-  INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, job_id, pass, fingerprint, decision, codes, rules_version, reviewer, created_at)
-  VALUES (p_kind, p_item, CASE WHEN p_kind = 'listing' THEN p_item END, v_job, 'person', v_fp, p_decision, coalesce(p_codes, '[]'::jsonb), 'person', p_reviewer, clock_timestamp())
-  RETURNING id INTO v_id;
-  IF v_job IS NOT NULL THEN
-    UPDATE public.screening_jobs j SET state = 'done', outcome = 'superseded', lease_until = NULL WHERE j.id = v_job;
-  END IF;
-  -- cursor-stage3-sec1 (ruling 2, DEC-454): a person's release or refusal reaches the ladder, which writes it on the item's
-  -- severe strike; a hold decides nothing
-  IF p_decision <> 'hold' THEN
-    PERFORM public.standing_apply(s.person_id, s.track, p_kind, p_item, NULL)
+  -- the rows in the one order every holder takes them (DEC-566): a question's ad, the appeal, a message's conversation, then the job
+  PERFORM 1 FROM public.listings l WHERE l.id = (SELECT q.listing_id FROM public.listing_questions q WHERE v_a.item_kind = 'question' AND q.id = v_a.item_id) FOR UPDATE;
+  PERFORM 1 FROM public.screening_appeals a WHERE a.id = p_appeal FOR UPDATE;
+  PERFORM 1 FROM public.conversations c WHERE c.id = (SELECT m.conversation_id FROM public.messages m WHERE v_a.item_kind = 'message' AND m.id = v_a.item_id) FOR UPDATE;
+  v_verdict := public.screening_person_verdict(v_a.item_kind, v_a.item_id, CASE WHEN p_outcome = 'overturned' THEN 'pass' ELSE 'refuse' END, p_reviewer);
+  INSERT INTO public.screening_jobs (item_kind, item_id, state, stage, appeal_id, fingerprint, claimed_at, lease_until, heartbeat_at, claim_token)
+  VALUES (v_a.item_kind, v_a.item_id, 'claimed', 'apply', v_a.id, public.screening_fingerprint(v_a.item_kind, v_a.item_id), now(), now() + interval '1 minute', now(), v_claim)
+  RETURNING id INTO v_job;
+  -- the item's state, the appeal's close, the strike and limit it ends and the notices are written there, as for the appeal judge's answer
+  PERFORM public.screening_apply(v_job, v_claim);
+  -- cursor-stage3-sec1 (ruling 2, DEC-454): a person's refusal is written on the item's severe strike, as a release is
+  IF p_outcome = 'upheld' THEN
+    PERFORM public.standing_apply(s.person_id, s.track, s.item_kind, s.item_id, NULL)
        FROM public.standing_strikes s
-      WHERE s.item_kind = p_kind AND s.item_id = p_item AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL;
+      WHERE s.item_kind = v_a.item_kind AND s.item_id = v_a.item_id AND s.severe AND s.overturned_at IS NULL AND s.lifted_at IS NULL;
   END IF;
-  RETURN v_id;
+  RETURN v_verdict;
 END
-$function$;
-REVOKE ALL ON FUNCTION public.screening_person_verdict(text, uuid, text, uuid, jsonb) FROM PUBLIC, anon, authenticated;
-GRANT EXECUTE ON FUNCTION public.screening_person_verdict(text, uuid, text, uuid, jsonb) TO service_role;
+$person$;
+REVOKE ALL ON FUNCTION public.appeal_person_apply(uuid, text, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.appeal_person_apply(uuid, text, uuid) TO service_role;
 
 -- ------------------------------------------------------------ 3. the quote, in the person's own words
 CREATE FUNCTION public.minor_quote_said(p_person uuid, p_quote text, p_reason text, p_country text, p_kind text, p_item uuid,
@@ -345,9 +363,13 @@ BEGIN
      IS DISTINCT FROM '0d617c25166c6b44fd7864193399f8b1' THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: standing_apply';
   END IF;
-  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.screening_person_verdict(text,uuid,text,uuid,jsonb)'))
-     IS DISTINCT FROM 'ce30013324997be9a1110014983cfe24' THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: screening_person_verdict';
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.transition_listing_core(uuid,text)'))
+     IS DISTINCT FROM '47b1d4fbd8e95dfe07721044da4c62a2' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: transition_listing_core';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.appeal_person_apply(uuid,text,uuid)'))
+     IS DISTINCT FROM '2938250d564ba31fb319d79ea58c7df2' THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the new body is not the one written: appeal_person_apply';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.minor_check_record(uuid,uuid,text,text,text,text,text,text)'))
      IS DISTINCT FROM '1e87d60327200ce1dc9baae576355ac1' THEN
@@ -359,8 +381,10 @@ BEGIN
   END IF;
   IF has_function_privilege('anon', 'public.standing_apply(uuid,text,text,uuid,text,timestamptz)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.standing_apply(uuid,text,text,uuid,text,timestamptz)', 'EXECUTE')
-     OR has_function_privilege('anon', 'public.screening_person_verdict(text,uuid,text,uuid,jsonb)', 'EXECUTE')
-     OR has_function_privilege('authenticated', 'public.screening_person_verdict(text,uuid,text,uuid,jsonb)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.transition_listing_core(uuid,text)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.transition_listing_core(uuid,text)', 'EXECUTE')
+     OR has_function_privilege('anon', 'public.appeal_person_apply(uuid,text,uuid)', 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.appeal_person_apply(uuid,text,uuid)', 'EXECUTE')
      OR has_function_privilege('anon', 'public.minor_quote_said(uuid,text,text,text,text,uuid,text[],numeric)', 'EXECUTE')
      OR has_function_privilege('authenticated', 'public.minor_quote_said(uuid,text,text,text,text,uuid,text[],numeric)', 'EXECUTE') THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: a service function is open to a browser role';
@@ -540,7 +564,7 @@ BEGIN
     v_got := public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
     IF v_got IS DISTINCT FROM 'false false false' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (decided, gone): %', v_got; END IF;
     -- (e) undecided again, the third ad now that the market's free places allow it. On the question a judge's later pass on its
-    -- other part, and a person's hold, decide nothing
+    -- other part decides nothing
     INSERT INTO public.listings (id, seller_id, category_id, location_id, title, description, home_country_code, status, screening, price_mode, price_amount, price_currency)
     VALUES (v_h3, v_a, v_cat, v_city, v_tag || ' held', 'scratch description', v_code, 'held', '{"severe": true}'::jsonb, 'fixed', 100, v_cur);
     INSERT INTO public.listing_locations (listing_id, location_id, position) VALUES (v_h3, v_city, 1);
@@ -554,7 +578,6 @@ BEGIN
     INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version)
     VALUES ('message', v_m3, 'second', public.screening_fingerprint('message', v_m3), 'hold', '[{"code": "child_safety", "box": "description", "evidence": ""}]'::jsonb, 'e2e-mig');
     v_got := public.standing_apply(v_m, 'messaging', 'question', v_q3, NULL);
-    PERFORM public.screening_person_verdict('question', v_q3, 'hold', v_s);
     v_got := v_got || ' ' || (SELECT bool_and(s.lifted_at IS NULL)::text FROM public.standing_strikes s WHERE s.item_id IN (v_h3, v_m3, v_q3));
     v_got := v_got || ' ' || public.message_frozen(v_a)::text || ' ' || public.message_frozen(v_b)::text || ' ' || public.message_frozen(v_m)::text;
     -- the rows removed while undecided, by the proof's own delete: still stopped
