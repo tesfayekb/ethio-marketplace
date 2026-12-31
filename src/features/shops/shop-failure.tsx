@@ -11,11 +11,14 @@ const LINK =
 export function ShopFailure({
   failure,
   onRetry,
+  again,
   name,
   testid = "shop-action-failed",
 }: {
   failure: unknown;
   onRetry: () => void;
+  /** The act its door refused, done again after the second step; without it the retry is that act. */
+  again?: () => void;
   name?: string;
   testid?: string;
 }) {
@@ -53,7 +56,7 @@ export function ShopFailure({
         </Button>
         {asking ? (
           <Suspense fallback={null}>
-            <LazyShopStepUp again={onRetry} onClose={() => setAsking(false)} />
+            <LazyShopStepUp again={again ?? onRetry} onClose={() => setAsking(false)} />
           </Suspense>
         ) : null}
       </div>

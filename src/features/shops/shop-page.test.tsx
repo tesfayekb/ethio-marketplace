@@ -378,6 +378,26 @@ it("SHP-U19 a code that cannot be asked sends the refused act to its door again,
   await waitFor(() => expect(again).toHaveBeenCalledTimes(1));
   await waitFor(() => expect(screen.getByRole("button", { name: "Enter code" })).toBeEnabled());
 });
+it("SHP-U20 on the shop card the code step does the refused role change again, and the line goes uf:S29.11", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  service.setShopMemberRole
+    .mockRejectedValueOnce(readFailed({ message: "twoStepRequired:session" }))
+    .mockResolvedValueOnce("manager");
+  draw();
+  fireEvent.keyDown(await screen.findByTestId("shop-person-b-more"), {
+    key: "Enter",
+    code: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Make manager" }));
+  expect(await screen.findByTestId("shop-action-failed")).toHaveTextContent(
+    "Enter the code from your authenticator app to go on.",
+  );
+  expect(service.setShopMemberRole).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
+  await waitFor(() => expect(service.setShopMemberRole).toHaveBeenCalledTimes(2));
+  expect(service.setShopMemberRole).toHaveBeenLastCalledWith("s", "b", "manager");
+  await waitFor(() => expect(screen.queryByTestId("shop-action-failed")).toBeNull());
+});
 it("SHP-U8 owed acceptance routes before drawing failure uf:S29.1", async () => {
   service.readMyShops.mockResolvedValue({ rows: [], can_open: true });
   service.openShop.mockRejectedValue(readFailed({ message: "acceptanceRequired" }));

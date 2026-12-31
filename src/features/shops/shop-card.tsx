@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { Suspense, useState } from "react";
+import { Suspense, useRef, useState } from "react";
 import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { RowActions } from "@/components/shell/row-actions";
@@ -52,8 +52,11 @@ export function ShopCard({ shop }: { shop: Shop }) {
     setFailure(undefined);
     void refreshAfterWrite(client, { queryKey: SHOPS_KEY });
   };
+  // the act a door last refused: the second step's part does it again (ShopFailure's `again`)
+  const refused = useRef<(() => void) | null>(null);
   const run = async (act: () => Promise<unknown>, close: boolean, name?: string) => {
     if (busy) return;
+    refused.current = () => void run(act, close, name);
     setBusy(true);
     setFailure(undefined);
     setFailureName(name);
@@ -161,7 +164,12 @@ export function ShopCard({ shop }: { shop: Shop }) {
           </ul>
         )}
         {failure === undefined || confirm !== null ? null : (
-          <ShopFailure failure={failure} onRetry={reread} name={failureName} />
+          <ShopFailure
+            failure={failure}
+            onRetry={reread}
+            again={() => refused.current?.()}
+            name={failureName}
+          />
         )}
         {owner ? (
           <>
