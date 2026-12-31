@@ -17,7 +17,8 @@ MINOR are m1 to m4 of stop 1 (ruling 1, decision 5).
   ids pass.
 - Brief STEP 5: `typecheck`, `lint`, `checks`, `check-go`, the self-review; then `gh pr ready`, the
   push and this report.
-- Not done: `checks` and CI are not green. The one failure is the dependency audit (section 12).
+- Not done: `checks` and CI are not green. The one failure in each is the dependency audit (section
+  12); every other CI job that ran passed (section 11).
 
 ## 2. Files changed
 
@@ -155,7 +156,8 @@ Browser, on ethio-staging, both projects, retries 0:
 | 2 | the four owed files | `7 failed`, `55 passed (8.6m)`: `currencies_pkey` for `XDN`, `XTN` | 0 |
 | 3 | APW-2, FXB-1, FXB-2, FND-3, FND-14 by id, after the operator removed the two rows | `10 passed (2.5m)` | 0 |
 
-So each of the 62 owed tests passed in run 2 or run 3. CI proves the rest.
+So each of the 62 owed tests passed in run 2 or run 3. CI's run of section 11 passed every browser
+lane.
 
 J-audit (`e2e/**` changed): PM-4 uses two pooled accounts, scratch roles through `grantScratchRole`
 and one `rate_limits` row under a key `e2e-pm4-<uuid>` (J1), written through the service client (J5)
@@ -220,6 +222,8 @@ db:proof PASS (production-shaped) — applied 823/823, the turn's 2 file(s) appl
 - At stop 2, THE RED LAW (3) calls a red in a test of the Base a STOP, and the brief's TOLERANCES
   name a red on no changed path under Limits. The stop named both facts; ruling 2 settled the reds.
 - Two commands of mine were refused by the hooks; see section 14.
+- This report's own push will be a second red run, by the dependency audit alone (INC-2053, ruled
+  not to stop the lane). It changes this report only, and no push follows it.
 
 ## 11. CI
 
@@ -238,7 +242,26 @@ No red of an earlier turn needed a fix. This pull request's earlier runs:
   not re-run.
 - 52883526622 on `61876f15f`: the dependency audit alone (INC-2053); not re-run.
 
-The run of the final code commit had not started when this was written.
+The run of the final code tree: 52895266489 on `27d509eeb` (the report commit over `0f8a47f`, so the
+same code). Marking the pull request ready started a run on `61876f15f` (52895252105), which the push
+cancelled. `branches/cursor/s5-g/ci-status.md`, with the two-step check (the commit is the one judged):
+
+```
+- Commit: `27d509eeba69e6df14caed31edde1bfe75ce55f6` (short `27d509e`)
+- Conclusion: **FAILURE**
+- Completed (UTC): 2026-12-31T03:59:02Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/52895266489
+```
+
+Its 42 jobs: 40 success, 1 failure, 1 skipped.
+
+- failure: the dependency audit (class: INC-2053, the Base's lockfile); not re-run.
+- skipped: promote to main.
+- success, among the rest: the staging preflight, build/typecheck/lint, component tests, the
+  migration linter, the red law, gitleaks, Semgrep, the bundle budget, all sixteen numbered browser
+  lanes with smoke, email, webkit and repeat, and the merged E2E verdict.
+
+The flake ledger holds no line for `permissions-move`, `exchange-rates` or `find.spec`.
 
 ## 12. Limits
 
