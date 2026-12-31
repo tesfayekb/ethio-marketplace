@@ -18,8 +18,8 @@ BEGIN
   IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231130600') THEN
     RAISE EXCEPTION 'cursor-stage3-sec1 file 8: the mark 20261231130600 is not recorded';
   END IF;
-  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231220000') THEN
-    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: this file is already applied (mark 20261231220000)';
+  IF EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20261231230000') THEN
+    RAISE EXCEPTION 'cursor-stage3-sec1 file 8: this file is already applied (mark 20261231230000)';
   END IF;
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = to_regprocedure('public.standing_apply(uuid,text,text,uuid,text,timestamptz)'))
      IS DISTINCT FROM 'fe154b7fcee9c30795389774d114530c' THEN
@@ -591,6 +591,12 @@ BEGIN
     IF v_got IS DISTINCT FROM 'unchanged false unchanged frozen lifted true 3 warned overturned true true' THEN
       RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (roads): %', v_got;
     END IF;
+    -- an ad's severe strike born of a person's own refusal is born lifted
+    INSERT INTO public.screening_verdicts (item_kind, item_id, listing_id, pass, fingerprint, decision, codes, rules_version, reviewer, created_at)
+    VALUES ('listing', v_ad, v_ad, 'person', repeat('a', 64), 'refuse', '[]'::jsonb, 'person', v_s, clock_timestamp());
+    v_got := public.standing_apply(v_a, 'posting', 'listing', v_ad, 'child_safety');
+    v_got := v_got || ' ' || (SELECT s.severe::text || ':' || (s.lifted_at IS NOT NULL)::text FROM public.standing_strikes s WHERE s.item_id = v_ad);
+    IF v_got IS DISTINCT FROM 'frozen true:true' THEN RAISE EXCEPTION 'cursor-stage3-sec1 file 8 proof (ad born of a refusal): %', v_got; END IF;
     RAISE EXCEPTION 'cursor-stage3-sec1-proof-ok';
   EXCEPTION WHEN raise_exception THEN
     IF SQLERRM <> 'cursor-stage3-sec1-proof-ok' THEN RAISE; END IF;
@@ -773,4 +779,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20261231220000') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20261231230000') ON CONFLICT DO NOTHING;
