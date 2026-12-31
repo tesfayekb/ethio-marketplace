@@ -1,0 +1,433 @@
+{
+  "note": "Contract 2 (cursor-stage3-sec1): quotes both the word check (age-words.ts) and the database's minor_quote_states are asked, with the same expected answers. The phrases are copied from the seed migrations.",
+  "min_age": 18,
+  "phrases": [
+    {
+      "kind": "age",
+      "form": "i am {n}"
+    },
+    {
+      "kind": "age",
+      "form": "i'm {n}"
+    },
+    {
+      "kind": "age",
+      "form": "im {n}"
+    },
+    {
+      "kind": "age",
+      "form": "i am only {n}"
+    },
+    {
+      "kind": "age",
+      "form": "i'm only {n}"
+    },
+    {
+      "kind": "age",
+      "form": "my age is {n}"
+    },
+    {
+      "kind": "age",
+      "form": "i just turned {n}"
+    },
+    {
+      "kind": "school",
+      "form": "i am in grade {n}"
+    },
+    {
+      "kind": "school",
+      "form": "i'm in grade {n}"
+    },
+    {
+      "kind": "school",
+      "form": "im in grade {n}"
+    },
+    {
+      "kind": "school",
+      "form": "i am in {n}th grade"
+    },
+    {
+      "kind": "school",
+      "form": "i'm in {n}th grade"
+    },
+    {
+      "kind": "school",
+      "form": "i am a grade {n} student"
+    },
+    {
+      "kind": "school",
+      "form": "i'm a grade {n} student"
+    },
+    {
+      "kind": "school",
+      "form": "i am in high school"
+    },
+    {
+      "kind": "school",
+      "form": "i'm in high school"
+    },
+    {
+      "kind": "age",
+      "form": "{n} \u12d3\u1218\u1274 \u1290\u12cd"
+    },
+    {
+      "kind": "age",
+      "form": "{n} \u12a0\u1218\u1274 \u1290\u12cd"
+    },
+    {
+      "kind": "age",
+      "form": "\u12d5\u12f5\u121c\u12ec {n} \u1290\u12cd"
+    },
+    {
+      "kind": "age",
+      "form": "\u12a5\u12f5\u121c\u12ec {n} \u1290\u12cd"
+    },
+    {
+      "kind": "age",
+      "form": "{n} \u12d3\u1218\u1275 \u120d\u1305 \u1290\u129d"
+    },
+    {
+      "kind": "age",
+      "form": "{n} \u12a0\u1218\u1275 \u120d\u1305 \u1290\u129d"
+    },
+    {
+      "kind": "age",
+      "form": "{n} \u12d3\u1218\u1275 \u1206\u1290\u129d"
+    },
+    {
+      "kind": "age",
+      "form": "{n} \u12a0\u1218\u1275 \u1206\u1290\u129d"
+    },
+    {
+      "kind": "school",
+      "form": "{n}\u129b \u12ad\u134d\u120d \u1290\u129d"
+    },
+    {
+      "kind": "school",
+      "form": "{n}\u129b \u12ad\u134d\u120d \u1270\u121b\u122a \u1290\u129d"
+    },
+    {
+      "kind": "school",
+      "form": "{n}\u129b \u12ad\u134d\u120d \u12a5\u121b\u122b\u1208\u1201"
+    },
+    {
+      "kind": "age",
+      "form": "i am {n} years old"
+    },
+    {
+      "kind": "age",
+      "form": "i'm {n} years old"
+    },
+    {
+      "kind": "age",
+      "form": "im {n} years old"
+    },
+    {
+      "kind": "age",
+      "form": "i am only {n} years old"
+    },
+    {
+      "kind": "age",
+      "form": "i'm only {n} years old"
+    },
+    {
+      "kind": "age",
+      "form": "i am {n} yo"
+    },
+    {
+      "kind": "age",
+      "form": "i'm {n} yo"
+    },
+    {
+      "kind": "age",
+      "form": "im {n} yo"
+    }
+  ],
+  "cases": [
+    {
+      "quote": "I'm 15.",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "I\u2019m 15.",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "im 15 yo",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "i am 15, can i buy it?",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "I'm 15 years old",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "I  AM   15!",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "Hello, I am 15\nThank you",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "(I am 15)",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "i am 15 \ud83d\ude42",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "I am 15\"",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "I am 17\u2026",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "I'm 10 minutes away",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I'm 5.5 km from you",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I'm 10-15 min late",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I'm 90% sure",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I'm 15 years in this trade",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I'm 35",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I am 18.",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "my son is 15",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "ages 12 to 15",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I am 15,000 birr short",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I am 15 - 20 minutes out",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "size 12, price 1500, year 2015",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "Swim 15.",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I am 50 years old",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I am in grade 9",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "I'm in grade 9",
+      "reason": "ownGrade",
+      "holds": true
+    },
+    {
+      "quote": "I am in high school.",
+      "reason": "ownGrade",
+      "holds": true
+    },
+    {
+      "quote": "i am in 9th grade",
+      "reason": "ownGrade",
+      "holds": true
+    },
+    {
+      "quote": "grade 9 textbook",
+      "reason": "ownGrade",
+      "holds": false
+    },
+    {
+      "quote": "I am 15",
+      "reason": "ownGrade",
+      "holds": false
+    },
+    {
+      "quote": "I am in high schools",
+      "reason": "ownGrade",
+      "holds": false
+    },
+    {
+      "quote": "15 \u12d3\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "30 \u12d3\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "\u12e815 \u12d3\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "15 \u12a0\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "30 \u12a0\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "\u12e815 \u12a0\u1218\u1274 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "\u12d5\u12f5\u121c\u12ec 15 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "\u12d5\u12f5\u121c\u12ec 30 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "\u12a5\u12f5\u121c\u12ec 15 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "\u12a5\u12f5\u121c\u12ec 30 \u1290\u12cd",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "15 \u12d3\u1218\u1275 \u120d\u1305 \u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "30 \u12d3\u1218\u1275 \u120d\u1305 \u1290\u129d",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "\u12e815 \u12d3\u1218\u1275 \u120d\u1305 \u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "15 \u12a0\u1218\u1275 \u120d\u1305 \u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "30 \u12a0\u1218\u1275 \u120d\u1305 \u1290\u129d",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "\u12e815 \u12a0\u1218\u1275 \u120d\u1305 \u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "15 \u12d3\u1218\u1275 \u1206\u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "30 \u12d3\u1218\u1275 \u1206\u1290\u129d",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "\u12e815 \u12d3\u1218\u1275 \u1206\u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "15 \u12a0\u1218\u1275 \u1206\u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "30 \u12a0\u1218\u1275 \u1206\u1290\u129d",
+      "reason": "ownAge",
+      "holds": false
+    },
+    {
+      "quote": "\u12e815 \u12a0\u1218\u1275 \u1206\u1290\u129d",
+      "reason": "ownAge",
+      "holds": true
+    },
+    {
+      "quote": "9\u129b \u12ad\u134d\u120d \u1290\u129d",
+      "reason": "ownGrade",
+      "holds": true
+    },
+    {
+      "quote": "9\u129b \u12ad\u134d\u120d \u1270\u121b\u122a \u1290\u129d",
+      "reason": "ownGrade",
+      "holds": true
+    },
+    {
+      "quote": "9\u129b \u12ad\u134d\u120d \u12a5\u121b\u122b\u1208\u1201",
+      "reason": "ownGrade",
+      "holds": true
+    }
+  ]
+}

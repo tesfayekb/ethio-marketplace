@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import FIXTURE from "@/server/age/age-quote-fixture.json";
 import { statesOwnAge, type AgePhrase } from "@/server/age/age-words";
 
 /**
@@ -107,5 +108,18 @@ describe("MPA — the word check", () => {
   it("MPA-6 the adult age is the number handed: at 19 a person of 18 is found, at 18 not", () => {
     expect(statesOwnAge("I am 18.", ALL, 19)).toBe(true);
     expect(statesOwnAge("I am 18.", ALL, ADULT)).toBe(false);
+  });
+
+  // The database asks the same question of a quote (minor_quote_states); its
+  // migration's proof reads this file's rows and expects these answers.
+  it("SEC3-Q1 the word check answers the quote fixture the database is asked", () => {
+    const kinds = { ownAge: "age", ownGrade: "school" } as const;
+    expect(FIXTURE.cases.length).toBeGreaterThan(40);
+    for (const row of FIXTURE.cases) {
+      const phrases = FIXTURE.phrases.filter(
+        (phrase) => phrase.kind === kinds[row.reason as keyof typeof kinds],
+      ) as AgePhrase[];
+      expect(statesOwnAge(row.quote, phrases, FIXTURE.min_age), row.quote).toBe(row.holds);
+    }
   });
 });
