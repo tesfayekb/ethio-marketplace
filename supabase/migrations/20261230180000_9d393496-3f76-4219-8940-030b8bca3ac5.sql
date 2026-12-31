@@ -272,7 +272,7 @@ BEGIN
     v_ans := public.fx_apply(ARRAY[v_cur::text, v_cur2::text]);
     v_got := concat_ws(',',
       (SELECT string_agg(a.currency::text || ':' || a.per_usd::text, '+' ORDER BY a.currency) FROM public.fx_applied a WHERE a.currency IN (v_cur, v_cur2)),
-      (SELECT string_agg(CASE q.listing_id WHEN v_bad THEN 'bad' WHEN v_one THEN 'one' ELSE 'two' END, '+' ORDER BY 1) FROM public.find_refresh_queue q WHERE q.listing_id IN (v_one, v_bad, v_two)));
+      (SELECT string_agg(CASE q.listing_id WHEN v_bad THEN 'bad' WHEN v_one THEN 'one' ELSE 'two' END, '+' ORDER BY CASE q.listing_id WHEN v_bad THEN 'bad' WHEN v_one THEN 'one' ELSE 'two' END) FROM public.find_refresh_queue q WHERE q.listing_id IN (v_one, v_bad, v_two)));
     IF v_ans IS DISTINCT FROM jsonb_build_object('currencies', jsonb_build_array(v_cur::text), 'queued', 2, 'failed', 1) OR v_got IS DISTINCT FROM 'XTS:100,bad+one' THEN
       RAISE EXCEPTION 'cursor-s5-g file 1 proof (c): the apply answered %, then %', v_ans, v_got;
     END IF;
