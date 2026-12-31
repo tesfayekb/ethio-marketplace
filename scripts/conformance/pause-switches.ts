@@ -90,6 +90,14 @@ const STORE_GATE_STEP =
   /\bv_gate\s*:=\s*public\.message_gate\([^)]*\)\s*;\s*IF\s+v_gate\s+IS\s+NOT\s+NULL\s+THEN\s+(?:RETURN\s+jsonb_build_object\(\s*'ok',\s*false,\s*'code',\s*v_gate\s*\)|RETURN\s+public\.message_gate_answer\(\s*v_gate\s*\)|PERFORM\s+public\.message_gate_refuse\(\s*v_gate\s*\))\s*;\s*END\s+IF\s*;/g;
 
 /**
+ * The one gate call of the store that is no way in (cursor-stage3-sec1, contract 11): whether the
+ * SELLER may write, asked before the automatic Away reply. Its refusal sends no reply and refuses
+ * nobody, so it is not counted among the calls that must return at once.
+ */
+const SELLER_GATE_ASK =
+  /\bAND\s+public\.message_gate\(\s*v_conv\.seller_id\s*,\s*v_conv\.listing_id\s*,\s*v_conv\.id\s*\)\s+IS\s+NULL\b/g;
+
+/**
  * The store's body: every way in asks `message_gate` and returns its refusal at once, and the
  * first write (a row, or a dial's count through `rate_gate_for`) comes after the last such step;
  * the gate's body answers `paused` for the messages switch and writes nothing.
@@ -97,7 +105,9 @@ const STORE_GATE_STEP =
 export function storeProblems(fn: string, body: string, gateBody: string | undefined): string[] {
   const problems: string[] = [];
   const steps = [...body.matchAll(STORE_GATE_STEP)];
-  const calls = body.match(/\bpublic\.message_gate\(/g)?.length ?? 0;
+  const calls =
+    (body.match(/\bpublic\.message_gate\(/g)?.length ?? 0) -
+    (body.match(SELLER_GATE_ASK)?.length ?? 0);
   if (steps.length === 0 || steps.length !== calls)
     problems.push(`${fn}: not every call of ${MESSAGE_GATE} returns its refusal at once`);
   else {

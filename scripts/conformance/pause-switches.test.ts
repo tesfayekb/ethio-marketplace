@@ -408,6 +408,18 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
       ).toEqual([unreturned]);
     });
 
+    it("the seller's side asked before the Away reply is no way in; another unreturned ask is named", () => {
+      const away = GOOD_STORE.replace(
+        "  RETURN jsonb_build_object('ok', true);",
+        "  IF v_away AND public.message_gate(v_conv.seller_id, v_conv.listing_id, v_conv.id) IS NULL THEN\n  END IF;\n  RETURN jsonb_build_object('ok', true);",
+      );
+      expect(away).not.toEqual(GOOD_STORE);
+      expect(storeProblems("message_store", away, GOOD_GATE)).toEqual([]);
+      expect(
+        storeProblems("message_store", away.replace("v_conv.seller_id,", "p_sender,"), GOOD_GATE),
+      ).toEqual(["message_store: not every call of message_gate returns its refusal at once"]);
+    });
+
     it("a write or a dial before the last gate answer is named (a planted bypass)", () => {
       const write = "  INSERT INTO public.conversations (id) VALUES (gen_random_uuid());";
       expect(

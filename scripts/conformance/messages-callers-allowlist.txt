@@ -1,1 +1,1 @@
-
+delete_draft | no screen removes a draft yet (INC-2032); redeclared to ask the conversation hold (CF-HOLD-1) | INC-2032
