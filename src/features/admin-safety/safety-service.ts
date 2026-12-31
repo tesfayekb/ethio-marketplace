@@ -351,6 +351,8 @@ export type SafetyPolicyEntry = Readonly<{
   allows: string;
   /** A pinned code stays severe, active and for every market; only its meaning is edited. */
   pinned: boolean;
+  /** What people call the things it refuses, by market; `country` null is every market's list. */
+  names: readonly Readonly<{ country: string | null; names: string }>[];
 }>;
 
 export const POLICY_REFUSALS = {
@@ -407,6 +409,11 @@ export function safetyPolicyOf(raw: unknown): SafetyPolicyEntry[] {
       refuses: text(row["refuses"], door),
       allows: text(row["allows"], door),
       pinned: boolean(row["pinned"], door),
+      names: list(row["names"], door).map((entry) => {
+        const market = entry["country"];
+        if (market !== null && typeof market !== "string") throw malformed(door);
+        return { country: market, names: text(entry["names"], door) };
+      }),
     };
   });
 }
@@ -488,6 +495,57 @@ export async function setScreeningMeaning(input: SetScreeningMeaningInput): Prom
     p_code: input.code,
     p_refuses: input.refuses,
     p_allows: input.allows,
+    p_reason: input.reason,
+  });
+  if (error) throw readFailed(error);
+  const answer = record(data, door);
+  if (answer["ok"] !== true || answer["code"] !== input.code) throw malformed(door);
+}
+
+/** INC-1959 (c): the door of the names people use, `admin_set_screening_names`. */
+export const NAMES_REFUSALS = {
+  when: ADMIN_WHEN,
+  words: {
+    notSignedIn: "failure.noAccess",
+    permissionDenied: "failure.noAccess",
+    accountDeactivated: "failure.noAccess",
+    stepUpRequired: "failure.stepUp",
+    P0009: "failure.stepUp",
+    rateLimited: RATE_LIMITED_KEY,
+    noteRequired: "admin.safety.confirm.reasonRequired",
+    noteTooLong: "admin.safety.confirm.reasonTooLong",
+    unknownCode: "admin.safety.names.error.listChanged",
+    unknownMarket: "admin.safety.names.error.listChanged",
+  },
+  sentences: [[/step[ -]?up/i, "failure.stepUp"]],
+  generic: "common.error",
+} as const satisfies DoorFamily<{
+  doors: "admin_set_screening_names";
+  also: { P0009: "raise" };
+  unreachable: {
+    badValue: "badValue:country and badValue:names are read through NAMES_BAD_VALUES";
+  };
+}>;
+
+export const NAMES_BAD_VALUES = {
+  country: "admin.safety.names.error.listChanged",
+  names: "admin.safety.names.error.listChanged",
+} as const satisfies Record<string, MessageKey>;
+
+/** The door's own limit on one rule's names in one market (admin_set_screening_names). */
+export const NAMES_MAX = 400;
+
+export type ScreeningNames = Readonly<{ code: string; names: string }>;
+
+/** One rule's names in one market; empty names take the rule's list away. */
+export async function setScreeningNames(
+  input: ScreeningNames & Readonly<{ country: string | null; reason: string }>,
+): Promise<void> {
+  const door = "admin_set_screening_names";
+  const { data, error } = await rpc(door, {
+    p_code: input.code,
+    p_country: input.country,
+    p_names: input.names,
     p_reason: input.reason,
   });
   if (error) throw readFailed(error);

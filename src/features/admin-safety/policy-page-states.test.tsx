@@ -51,7 +51,7 @@ vi.mock("@tanstack/react-router", async (original) => ({
 import { SafetyPolicyPage } from "./policy-page";
 
 const word = (key: string) => ownValue(en, key) ?? key;
-const MEANT = { refuses: "", allows: "", pinned: false };
+const MEANT = { refuses: "", allows: "", pinned: false, names: [] };
 const POLICY = [
   { code: "child_safety", kind: "severe", country: null, active: true, ...MEANT },
   { code: "trafficking", kind: "severe", country: null, active: true, ...MEANT },
@@ -64,6 +64,7 @@ const POLICY = [
     refuses: "Scratch refused words",
     allows: "Scratch allowed words",
     pinned: false,
+    names: [],
   },
   { code: "staff_added", kind: "fixable", country: null, active: true, ...MEANT },
 ];
@@ -537,5 +538,148 @@ describe("SAF-PM the Policy page's meaning and pin (Part D, D1)", () => {
     await screen.findByTestId("safety-policy");
     expect(screen.queryAllByTestId("safety-policy-actions-child_safety-more")).toHaveLength(0);
     expect(meaningWrites()).toHaveLength(0);
+  });
+});
+
+const nameWrites = () =>
+  state.rpc.mock.calls
+    .filter(([name]) => name === "admin_set_screening_names")
+    .map(([, args]) => args as { p_code: string; p_country: string | null; p_names: string });
+
+/** Two rules that may have names in the first market of the overview, one of them with some. */
+const MARKET = OVERVIEW_ANSWER.switches.markets[0]?.country ?? "";
+const NAMED = [
+  { ...POLICY[3], code: "aa_rule", country: null, active: true, names: [] },
+  {
+    ...POLICY[3],
+    code: "bb_rule",
+    country: null,
+    active: true,
+    names: [{ country: MARKET, names: "old name" }],
+  },
+];
+
+function answerNames(write: (args: { p_code: string }) => unknown) {
+  answer(NAMED);
+  const read = state.rpc.getMockImplementation();
+  state.rpc.mockImplementation(async (name: string, args?: { p_code: string }) =>
+    name === "admin_set_screening_names" && args !== undefined ? write(args) : read?.(name, args),
+  );
+}
+const saved = ({ p_code }: { p_code: string }) => ({
+  data: { ok: true, code: p_code },
+  error: null,
+});
+
+async function openNames() {
+  fireEvent.click(await screen.findByTestId("safety-policy-names"));
+  await screen.findByTestId("safety-names");
+}
+const typeNames = (value: string) =>
+  fireEvent.change(screen.getByTestId("safety-names-list"), { target: { value } });
+
+describe("SAF-PN the names people use, one market in one box (INC-1959)", () => {
+  beforeEach(() => {
+    state.permissions = [
+      doorPermission("admin_screening_policy"),
+      doorPermission("admin_set_screening_names"),
+    ];
+  });
+  afterEach(() => atWidth(widthBefore));
+
+  for (const width of [360, 768, 1280]) {
+    it(`SAF-PN1 at ${width}: the box opens on every market, shows the chosen market's names, and one save writes each changed rule uf:A33.12`, async () => {
+      atWidth(width);
+      answerNames(saved);
+      draw();
+      await openNames();
+      expect(screen.getByTestId("safety-names-list")).toHaveValue("");
+      fireEvent.change(screen.getByTestId("safety-names-market"), { target: { value: MARKET } });
+      expect(screen.getByTestId("safety-names-list")).toHaveValue("bb_rule: old name");
+      typeNames("aa_rule: one, two\nbb_rule: new name");
+      await giveReason("safety-names");
+      fireEvent.click(screen.getByTestId("safety-names-go"));
+      expect(await screen.findByTestId("safety-policy-notice")).toHaveTextContent(
+        word("admin.safety.names.done"),
+      );
+      expect(state.guard).toHaveBeenCalledTimes(1);
+      expect(nameWrites()).toEqual([
+        {
+          p_code: "aa_rule",
+          p_country: MARKET,
+          p_names: "one, two",
+          p_reason: "scratch reason",
+        },
+        {
+          p_code: "bb_rule",
+          p_country: MARKET,
+          p_names: "new name",
+          p_reason: "scratch reason",
+        },
+      ]);
+      expect(screen.queryByTestId("safety-names")).toBeNull();
+    });
+  }
+
+  it("SAF-PN2 a line that cannot be read is named, and an unchanged text says so; neither makes a call uf:A33.13", async () => {
+    answerNames(saved);
+    draw();
+    await openNames();
+    fireEvent.change(screen.getByTestId("safety-names-market"), { target: { value: MARKET } });
+    await giveReason("safety-names");
+    fireEvent.click(screen.getByTestId("safety-names-go"));
+    expect(await screen.findByTestId("safety-names-said")).toHaveTextContent(
+      word("admin.safety.names.same"),
+    );
+    typeNames("bb_rule: new name\nplanted_rule: x");
+    fireEvent.click(screen.getByTestId("safety-names-go"));
+    expect(await screen.findByTestId("safety-names-said")).toHaveTextContent(
+      fill(word("admin.safety.names.error.line"), { line: 2 }),
+    );
+    expect(nameWrites()).toEqual([]);
+  });
+
+  it("SAF-PN3 a refusal in the middle says how many were saved and why it stopped, keeps the text, and a second save writes the rest uf:A33.14", async () => {
+    let refuse = true;
+    answerNames((args) => {
+      if (args.p_code === "bb_rule" && refuse)
+        return { data: null, error: { message: "rateLimited" } };
+      return saved(args);
+    });
+    draw();
+    await openNames();
+    typeNames("aa_rule: one\nbb_rule: two");
+    await giveReason("safety-names");
+    fireEvent.click(screen.getByTestId("safety-names-go"));
+    const said = await screen.findByTestId("safety-names-said");
+    await waitFor(() =>
+      expect(said).toHaveTextContent(fill(word("admin.safety.names.savedSome"), { count: 1 })),
+    );
+    expect(said).toHaveTextContent(word("admin.error.rateLimited"));
+    expect(screen.getByTestId("safety-names-list")).toHaveValue("aa_rule: one\nbb_rule: two");
+    refuse = false;
+    fireEvent.click(screen.getByTestId("safety-names-go"));
+    await screen.findByTestId("safety-policy-notice");
+    expect(nameWrites().at(-1)).toMatchObject({ p_code: "bb_rule", p_names: "two" });
+  });
+
+  it("SAF-PN4 a cancelled second factor writes nothing and keeps the text; a person without the door gets no Local names uf:A33.13", async () => {
+    answerNames(saved);
+    state.guard.mockRejectedValueOnce(new StepUpCancelled());
+    const view = draw();
+    await openNames();
+    typeNames("aa_rule: one");
+    await giveReason("safety-names");
+    fireEvent.click(screen.getByTestId("safety-names-go"));
+    await waitFor(() => expect(state.guard).toHaveBeenCalledTimes(1));
+    expect(nameWrites()).toEqual([]);
+    expect(screen.getByTestId("safety-names-list")).toHaveValue("aa_rule: one");
+    view.unmount();
+    state.permissions = [doorPermission("admin_screening_policy")].filter(
+      (permission) => permission !== doorPermission("admin_set_screening_names"),
+    );
+    draw();
+    await screen.findByTestId("safety-policy");
+    expect(screen.queryByTestId("safety-policy-names")).toBeNull();
   });
 });

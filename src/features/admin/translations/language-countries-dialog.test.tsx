@@ -4,6 +4,9 @@ import { beforeEach, expect, it, vi } from "vitest";
 
 import { loadSelectList } from "@/components/select-list-loader";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
+import { am } from "@/i18n/locales/am";
+import { en } from "@/i18n/locales/en";
+import { ownValue } from "@/lib/own-key";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 const state = vi.hoisted(() => ({
@@ -98,4 +101,20 @@ it("LNC-3 a save that names no countries leaves the stored ones alone; an empty 
   expect(state.rpc.mock.lastCall?.[1]).not.toHaveProperty("p_country_codes");
   await upsertLanguage({ ...cells, countryCodes: [] });
   expect(state.rpc.mock.lastCall?.[1]).toMatchObject({ p_country_codes: [] });
+});
+
+it("LNC-4 the window and the Add form say what the list does: it decides who sees the language, and empty means everywhere (INC-1970)", () => {
+  const hint = "admin.translations.countries.hint";
+  const add = "admin.translations.add.countriesHint";
+  const said = (locale: object, key: string) =>
+    ownValue(locale as Record<string, string>, key) ?? "";
+  // the menu offers a language with countries to those countries alone (src/i18n/menu-languages.ts)
+  expect(said(en, hint)).toMatch(/^Only people looking at these countries see this language/);
+  expect(said(en, hint)).toContain("Leave the list empty to offer it everywhere");
+  expect(said(en, add)).toContain("Only people looking at these countries");
+  for (const key of [hint, add]) {
+    expect(said(en, key)).not.toMatch(/first|target/);
+    expect(said(am, key)).not.toContain("በቅድሚያ");
+    expect(said(am, key)).toContain("ብቻ");
+  }
 });

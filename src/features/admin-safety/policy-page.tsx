@@ -1,5 +1,5 @@
 import { useQueryClient } from "@tanstack/react-query";
-import { Plus } from "lucide-react";
+import { Languages, Plus } from "lucide-react";
 import { useState } from "react";
 
 import { noteFailure } from "@/components/shell/failure-reason";
@@ -28,6 +28,7 @@ import { readRefusal, refusalText } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
 import { MeaningEditor } from "./meaning-editor";
+import { NamesEditor, type SaveNamesInput } from "./names-editor";
 import { PolicyEditor } from "./policy-editor";
 import { SafetyCodeCell } from "./code-cell";
 import { POLICY_KIND_WORDS } from "./policy-words";
@@ -35,6 +36,8 @@ import { SafetyTabs } from "./safety-tabs";
 import {
   MEANING_BAD_VALUES,
   MEANING_REFUSALS,
+  NAMES_BAD_VALUES,
+  NAMES_REFUSALS,
   POLICY_BAD_VALUES,
   POLICY_REFUSALS,
   REASON_MAX,
@@ -42,6 +45,7 @@ import {
   SAFETY_POLICY_KEY,
   setSafetyPolicy,
   setScreeningMeaning,
+  setScreeningNames,
   useSafetyOverview,
   useSafetyPolicy,
   type SafetyPolicyEntry,
@@ -61,6 +65,7 @@ export function SafetyPolicyPage() {
   const mayRead = !loading && mayCall({ door: "admin_screening_policy" });
   const mayWrite = !loading && mayCall({ door: "admin_set_screening_policy" });
   const mayMean = !loading && mayCall({ door: "admin_set_screening_meaning" });
+  const mayName = !loading && mayCall({ door: "admin_set_screening_names" });
   return (
     <StepUpGate>
       {(guard) => (
@@ -70,7 +75,9 @@ export function SafetyPolicyPage() {
           {error === null || error === undefined ? null : (
             <FailureNotice error={error} testid="safety-policy-permissions-error" size="line" />
           )}
-          {mayRead ? <PolicyBody guard={guard} mayWrite={mayWrite} mayMean={mayMean} /> : null}
+          {mayRead ? (
+            <PolicyBody guard={guard} mayWrite={mayWrite} mayMean={mayMean} mayName={mayName} />
+          ) : null}
         </div>
       )}
     </StepUpGate>
@@ -81,20 +88,26 @@ function PolicyBody({
   guard,
   mayWrite,
   mayMean,
+  mayName,
 }: {
   guard: GuardFn;
   mayWrite: boolean;
   mayMean: boolean;
+  mayName: boolean;
 }) {
-  const { t, language } = useI18n();
+  const { t, tv, language } = useI18n();
   const queryClient = useQueryClient();
   const policy = useSafetyPolicy(true);
   const overview = useSafetyOverview(true);
   const [active, setActive] = useState<ActiveEditor>(null);
   const [meaning, setMeaning] = useState<SafetyPolicyEntry | null>(null);
+  const [naming, setNaming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+
+  // The names are one market's, so the box waits for the markets; a failed read of them has its own notice.
+  const nameable = mayName && overview.data !== undefined;
 
   const open = (entry: SafetyPolicyEntry | null) => {
     setProblem(null);
@@ -133,6 +146,42 @@ function PolicyBody({
           badValue === null ? refusalText(refusal, t, { max: REASON_MAX }, language) : t(badValue),
         );
       }
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  /** One call a rule: the first refusal stops the list, says how many were saved and keeps the box open. */
+  const writeNames = async ({ country, changes, reason }: SaveNamesInput) => {
+    setBusy(true);
+    setProblem(null);
+    setNotice(null);
+    let saved = 0;
+    try {
+      await guard(async () => {
+        for (const change of changes.slice(saved)) {
+          await setScreeningNames({ ...change, country, reason });
+          saved += 1;
+        }
+      });
+      await refreshAfterWrite(queryClient, { queryKey: SAFETY_POLICY_KEY });
+      setNaming(false);
+      setNotice(t("admin.safety.names.done"));
+    } catch (error) {
+      if (saved > 0) await refreshAfterWrite(queryClient, { queryKey: SAFETY_POLICY_KEY });
+      const abort = stepUpAbortKey(error);
+      if (abort === undefined) noteFailure("[safety] policy act failed", error);
+      if (abort === null) return;
+      const badValue = badValueWords(error, NAMES_BAD_VALUES);
+      const said =
+        abort !== undefined
+          ? t(abort)
+          : badValue !== null
+            ? t(badValue)
+            : refusalText(readRefusal(error, NAMES_REFUSALS), t, { max: REASON_MAX }, language);
+      setProblem(
+        saved === 0 ? said : `${tv("admin.safety.names.savedSome", { count: saved })} ${said}`,
+      );
     } finally {
       setBusy(false);
     }
@@ -183,14 +232,28 @@ function PolicyBody({
         />
       ) : policy.data ? (
         <>
-          {mayWrite ? (
-            <div className="flex justify-end">
-              <TableActionButton
-                data-testid="safety-policy-add"
-                icon={<Plus />}
-                label={t("admin.safety.policy.add")}
-                onClick={() => open(null)}
-              />
+          {mayWrite || nameable ? (
+            <div className="flex flex-wrap justify-end gap-2">
+              {nameable ? (
+                <TableActionButton
+                  data-testid="safety-policy-names"
+                  icon={<Languages />}
+                  label={t("admin.safety.names.open")}
+                  onClick={() => {
+                    setProblem(null);
+                    setNotice(null);
+                    setNaming(true);
+                  }}
+                />
+              ) : null}
+              {mayWrite ? (
+                <TableActionButton
+                  data-testid="safety-policy-add"
+                  icon={<Plus />}
+                  label={t("admin.safety.policy.add")}
+                  onClick={() => open(null)}
+                />
+              ) : null}
             </div>
           ) : null}
           <PolicyTable
@@ -232,6 +295,18 @@ function PolicyBody({
             if (!busy) setMeaning(null);
           }}
           onSave={(input) => void writeMeaning(input)}
+        />
+      ) : null}
+      {naming && policy.data ? (
+        <NamesEditor
+          entries={policy.data}
+          markets={overview.data?.markets ?? []}
+          busy={busy}
+          refusal={problem}
+          onCancel={() => {
+            if (!busy) setNaming(false);
+          }}
+          onSave={(input) => void writeNames(input)}
         />
       ) : null}
       {active !== null ? (
