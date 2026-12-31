@@ -35,6 +35,15 @@ import { readAllowlist, report, TREE_SCAN_MS, visitTs, walkFiles } from "./kit";
  * root truly draws on the top layer is its primitive's contract (HB-3 reads its portal), not this
  * census's proof.
  *
+ * LSEC3 (DEC-757) — A LATE PART THAT IS A GATE AROUND NOTHING DRAWS NOTHING OF ITS OWN. A gate
+ * (OVERLAY_GATES) draws its children and, beside them, only a top-layer overlay of its own
+ * (HB-11 reads that in its module). The component a loader names may return, in place of a root,
+ * an element of a gate imported from the gate's own module whose one child is a render function
+ * that returns only null or an element of a same-file function returning only null: the shop's
+ * second step is the step-up gate around a part that runs the step once
+ * (src/features/shops/shop-step-up.tsx). A gate whose child draws anything, a gate of another
+ * module, and a part that draws beside its gate are findings as before.
+ *
  * LX1 part 2 — A LATE PART INSIDE A TOP-LAYER SURFACE HAS NO BOX OF THE PAGE'S TO HOLD. A place whose
  * JSX stands inside one of OVERLAY_CONTENTS (the ad page's message sheet and the Guide sheet draw
  * their own surface and fetch its body) is out of the page's flow, whatever it draws. A Suspense
@@ -60,6 +69,11 @@ export const OVERLAY_ROOTS = [
 export const OVERLAY_CONTENTS = [
   { name: "DialogContent", module: "src/components/ui/dialog.tsx" },
   { name: "SheetContent", module: "src/components/ui/sheet.tsx" },
+] as const;
+
+/** The gates: each draws its children and, beside them, only a top-layer overlay of its own. */
+export const OVERLAY_GATES = [
+  { name: "StepUpGate", module: "src/features/auth/mfa/step-up-gate.tsx" },
 ] as const;
 
 const LAZY_CALLS = new Set(["resilientLazy", "lazy"]);
@@ -297,7 +311,44 @@ function loaderTarget(call: ts.CallExpression): { specifier: string; name: strin
   return { specifier: specifier.text, name: body.name.text };
 }
 
-/** Whether a lazy call fetches an overlay: its loader's component returns an overlay root or null. */
+/** Whether an element is of a same-file function that draws nothing (its every return null). */
+function isNothingDrawn(expression: ts.Expression | undefined, source: ts.SourceFile): boolean {
+  const value = unwrap(expression);
+  if (value === undefined || !ts.isJsxSelfClosingElement(value)) return false;
+  if (!ts.isIdentifier(value.tagName)) return false;
+  const local = topFunction(source, value.tagName.text);
+  return local !== undefined && returnsOnlyNull(local.node);
+}
+
+/**
+ * Whether an element is a gate, imported from the gate's own module, around nothing: its one child
+ * a render function whose every return is null or an element that draws nothing (LSEC3).
+ */
+function isEmptyGate(expression: ts.Expression | undefined, source: ts.SourceFile): boolean {
+  const value = unwrap(expression);
+  if (value === undefined || !ts.isJsxElement(value)) return false;
+  const tag = value.openingElement.tagName;
+  if (!ts.isIdentifier(tag)) return false;
+  const origin = importOf(source, tag.text);
+  if (
+    !OVERLAY_GATES.some(
+      (gate) => origin !== undefined && origin.name === gate.name && origin.module === gate.module,
+    )
+  )
+    return false;
+  const children = value.children.filter(
+    (child) => !(ts.isJsxText(child) && child.containsOnlyTriviaWhiteSpaces),
+  );
+  const only = children.length === 1 ? children[0] : undefined;
+  const render =
+    only !== undefined && ts.isJsxExpression(only) ? unwrap(only.expression) : undefined;
+  if (render === undefined || !(ts.isArrowFunction(render) || ts.isFunctionExpression(render)))
+    return false;
+  const drawn = returnsOf(render);
+  return drawn.length > 0 && drawn.every((one) => isNull(one) || isNothingDrawn(one, source));
+}
+
+/** Whether a lazy call fetches an overlay: its loader's component returns an overlay root, a gate around nothing, or null. */
 function fetchesOverlay(call: ts.CallExpression, file: string): boolean {
   const target = loaderTarget(call);
   const module = target === undefined ? undefined : resolveModule(file, target.specifier);
@@ -306,10 +357,9 @@ function fetchesOverlay(call: ts.CallExpression, file: string): boolean {
   const component = topFunction(source, target.name);
   if (component === undefined || !component.exported) return false;
   const values = returnsOf(component.node);
-  return (
-    values.some((value) => isOverlayRoot(value, source)) &&
-    values.every((value) => isNull(value) || isOverlayRoot(value, source))
-  );
+  const top = (value: ts.Expression | undefined) =>
+    isOverlayRoot(value, source) || isEmptyGate(value, source);
+  return values.some(top) && values.every((value) => isNull(value) || top(value));
 }
 
 /** The lazy call `name` is bound to at the top of `source` (`[export] const name = resilientLazy(…)`). */
@@ -713,6 +763,102 @@ describe("a top-layer overlay with empty places has no box to hold (INC-1200)", 
       );
     } finally {
       rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("HB-10 a late part that is a gate around nothing passes; a gate whose child draws, another module's gate, a part that draws beside its gate are findings (LSEC3)", () => {
+    const part = (name: string, from: string, body: string[]) => [
+      `import { StepUpGate } from "${from}";`,
+      "function Run({ guard }: { guard: unknown }) {",
+      "  void guard;",
+      "  return null;",
+      "}",
+      "function Words({ guard }: { guard: unknown }) {",
+      "  return <p>{String(guard !== undefined)}</p>;",
+      "}",
+      `export function ${name}() {`,
+      ...body,
+      "}",
+      "export const unused = [Run, Words];",
+    ];
+    const lazy = (name: string, from: string) =>
+      `const ${name} = resilientLazy(() => import("./${from}").then((m) => m.${name}), "${from}", () => null);`;
+    const place = (name: string) => [
+      "    <Suspense fallback={null}>",
+      `      <${name} />`,
+      "    </Suspense>",
+    ];
+    const GATE = "@/features/auth/mfa/step-up-gate";
+    const dir = plant("hb10", {
+      "other-gate.tsx": [
+        "export function StepUpGate({ children }: { children: (guard: unknown) => unknown }) {",
+        "  return <div>{String(children(null))}</div>;",
+        "}",
+      ],
+      "empty.tsx": part("Empty", GATE, [
+        "  return <StepUpGate>{(guard) => <Run guard={guard} />}</StepUpGate>;",
+      ]),
+      "draws.tsx": part("Draws", GATE, [
+        "  return <StepUpGate>{(guard) => <Words guard={guard} />}</StepUpGate>;",
+      ]),
+      "other.tsx": part("Other", "./other-gate", [
+        "  return <StepUpGate>{(guard) => <Run guard={guard} />}</StepUpGate>;",
+      ]),
+      "beside.tsx": part("Beside", GATE, [
+        "  return (",
+        "    <>",
+        "      <StepUpGate>{(guard) => <Run guard={guard} />}</StepUpGate>",
+        "      <p>beside</p>",
+        "    </>",
+        "  );",
+      ]),
+      "page.tsx": [
+        'import { Suspense } from "react";',
+        'import { resilientLazy } from "@/lib/resilient-lazy";',
+        lazy("Empty", "empty"),
+        lazy("Draws", "draws"),
+        lazy("Other", "other"),
+        lazy("Beside", "beside"),
+        "export const F = () => (",
+        "  <>",
+        ...place("Empty"),
+        ...place("Draws"),
+        ...place("Other"),
+        ...place("Beside"),
+        "  </>",
+        ");",
+      ],
+    });
+    try {
+      const result = holdsItsBoxCensus([`${dir}/page.tsx`]);
+      expect(result.overlays).toEqual([`${dir}/page.tsx#Empty`]);
+      expect(report(result.findings)).toBe(
+        [
+          `${dir}/page.tsx#Beside:18 its place while it loads does not hold its box`,
+          `${dir}/page.tsx#Beside:6 its place when it cannot download does not hold its box`,
+          `${dir}/page.tsx#Draws:12 its place while it loads does not hold its box`,
+          `${dir}/page.tsx#Draws:4 its place when it cannot download does not hold its box`,
+          `${dir}/page.tsx#Other:15 its place while it loads does not hold its box`,
+          `${dir}/page.tsx#Other:5 its place when it cannot download does not hold its box`,
+        ].join("\n"),
+      );
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("HB-11 every gate exists, its own late part is an overlay of this census, and it draws no element of its own", () => {
+    for (const gate of OVERLAY_GATES) {
+      expect(existsSync(gate.module), gate.module).toBe(true);
+      const own = holdsItsBoxCensus([gate.module]);
+      expect(report(own.findings), gate.module).toBe("");
+      expect(own.overlays.length, gate.module).toBeGreaterThan(0);
+      const text = functionText(sourceOf(gate.module), gate.name);
+      expect(text, gate.name).toBeDefined();
+      // what a gate draws: its children, and its overlay behind a Suspense that draws nothing
+      expect(/<[a-z]/.test(text ?? "<p"), gate.name).toBe(false);
+      expect(text).toContain("{children(guard)}");
+      expect(text).toContain("<Suspense fallback={null}>");
     }
   });
 

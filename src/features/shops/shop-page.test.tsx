@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { beforeEach, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { ownValue } from "@/lib/own-key";
+import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/mfa-service";
 import { readFailed } from "@/lib/reader-failure";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 const service = vi.hoisted(() => ({
@@ -21,6 +22,11 @@ const service = vi.hoisted(() => ({
   setShopState: vi.fn(),
 }));
 const navigate = vi.hoisted(() => vi.fn());
+type Guard = (action: () => unknown) => Promise<unknown>;
+const gate = vi.hoisted(() => ({ guard: vi.fn<Guard>() }));
+vi.mock("@/features/auth/mfa/step-up-gate", () => ({
+  StepUpGate: ({ children }: { children: (guard: Guard) => ReactNode }) => children(gate.guard),
+}));
 vi.mock("@/i18n", async (original) => ({
   ...(await original<typeof import("@/i18n")>()),
   useI18n: () => ({ ...i18nStandIn((key: string) => ownValue(en, key), "en"), language: "en" }),
@@ -79,6 +85,8 @@ beforeEach(() => {
   service.readShopMembers.mockResolvedValue(people);
   service.readShopActivity.mockResolvedValue({ items: [], next: null });
   navigate.mockReset();
+  // the gate with the code given: it runs what it is handed
+  gate.guard.mockReset().mockImplementation(async (action) => action());
 });
 for (const width of [360, 768, 1280])
   it(`SHP-U1 ${width}: no shop with/without can_open and the settings entry uf:S29.1 uf:S23.11`, async () => {
@@ -306,6 +314,90 @@ for (const code of [
         "/settings",
       );
   });
+it("SHP-U15 a refusal for this sign-in's second step says so and offers Enter code; after the code what was refused is done again uf:S29.11", async () => {
+  const again = vi.fn();
+  draw(
+    <ShopFailure failure={readFailed({ message: "twoStepRequired:session" })} onRetry={again} />,
+  );
+  const alert = screen.getByRole("alert");
+  expect(alert).toHaveTextContent("Enter the code from your authenticator app to go on.");
+  expect(alert).toHaveAttribute("data-code", "twoStepRequired");
+  expect(screen.queryByRole("link", { name: "My settings" })).toBeNull();
+  expect(gate.guard).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
+  await waitFor(() => expect(again).toHaveBeenCalledTimes(1));
+  expect(gate.guard).toHaveBeenCalledTimes(1);
+  // the step is over: the button can be pressed again
+  await waitFor(() => expect(screen.getByRole("button", { name: "Enter code" })).toBeEnabled());
+});
+it("SHP-U16 a code step that is cancelled does nothing again and keeps the line uf:S29.11", async () => {
+  gate.guard.mockReset().mockRejectedValue(new StepUpCancelled());
+  const again = vi.fn();
+  draw(
+    <ShopFailure failure={readFailed({ message: "twoStepRequired:session" })} onRetry={again} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
+  await waitFor(() => expect(gate.guard).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Enter code" })).toBeEnabled());
+  expect(again).not.toHaveBeenCalled();
+  expect(screen.getByRole("alert")).toHaveTextContent(
+    "Enter the code from your authenticator app to go on.",
+  );
+});
+it("SHP-U17 the shop's history refused for the second step asks for the code and is then read again uf:S29.11", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  service.readShopActivity
+    .mockRejectedValueOnce(readFailed({ message: "twoStepRequired:session" }))
+    .mockResolvedValueOnce({ items: [], next: null });
+  draw();
+  expect(await screen.findByTestId("shop-activity-failed")).toHaveTextContent(
+    "Enter the code from your authenticator app to go on.",
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
+  await screen.findByText("Nothing has happened here yet.");
+  expect(service.readShopActivity).toHaveBeenCalledTimes(2);
+});
+it("SHP-U18 while the code is asked Enter code cannot be pressed twice uf:S29.11", async () => {
+  gate.guard.mockReset().mockReturnValue(new Promise(() => undefined));
+  const again = vi.fn();
+  draw(
+    <ShopFailure failure={readFailed({ message: "twoStepRequired:session" })} onRetry={again} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
+  await waitFor(() => expect(gate.guard).toHaveBeenCalledTimes(1));
+  expect(screen.getByRole("button", { name: "Enter code" })).toBeDisabled();
+  expect(again).not.toHaveBeenCalled();
+});
+it("SHP-U19 a code that cannot be asked sends the refused act to its door again, so the line says what is true now uf:S29.11", async () => {
+  gate.guard.mockReset().mockRejectedValue(new StepUpUnavailable());
+  const again = vi.fn();
+  draw(
+    <ShopFailure failure={readFailed({ message: "twoStepRequired:session" })} onRetry={again} />,
+  );
+  fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
+  await waitFor(() => expect(again).toHaveBeenCalledTimes(1));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Enter code" })).toBeEnabled());
+});
+it("SHP-U20 on the shop card the code step does the refused role change again, and the line goes uf:S29.11", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  service.setShopMemberRole
+    .mockRejectedValueOnce(readFailed({ message: "twoStepRequired:session" }))
+    .mockResolvedValueOnce("manager");
+  draw();
+  fireEvent.keyDown(await screen.findByTestId("shop-person-b-more"), {
+    key: "Enter",
+    code: "Enter",
+  });
+  fireEvent.click(await screen.findByRole("menuitem", { name: "Make manager" }));
+  expect(await screen.findByTestId("shop-action-failed")).toHaveTextContent(
+    "Enter the code from your authenticator app to go on.",
+  );
+  expect(service.setShopMemberRole).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
+  await waitFor(() => expect(service.setShopMemberRole).toHaveBeenCalledTimes(2));
+  expect(service.setShopMemberRole).toHaveBeenLastCalledWith("s", "b", "manager");
+  await waitFor(() => expect(screen.queryByTestId("shop-action-failed")).toBeNull());
+});
 it("SHP-U8 owed acceptance routes before drawing failure uf:S29.1", async () => {
   service.readMyShops.mockResolvedValue({ rows: [], can_open: true });
   service.openShop.mockRejectedValue(readFailed({ message: "acceptanceRequired" }));

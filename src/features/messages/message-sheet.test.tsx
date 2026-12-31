@@ -215,6 +215,12 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
     ["hidden", "Your message was not delivered.", "scam", "Scam or fraud"],
     ["hidden", "Your message was not delivered.", "somethingNew", "This broke our rules."],
     ["hidden", "Your message was not delivered.", undefined, "This broke our rules."],
+    [
+      "hidden",
+      "Your message was not delivered.",
+      "releasedUndelivered",
+      "It broke no rule, but it could not be delivered.",
+    ],
   ] as const)(
     "MSHT-5 a message that ends %s says %s in the box's place, with the policy's name when hidden, and Open conversation; it stays after the sheet is closed and opened again uf:S2.28",
     async (state, words, code, reason) => {

@@ -39,6 +39,9 @@ const SENT_WORDS: Readonly<Record<MessageState, MessageKey>> = {
   hidden: "messages.sent.hidden",
 };
 
+/** A message a second look allowed and the gate would not deliver (cursor-stage3-sec1, contract 9): no rule's name. */
+const RELEASED_UNDELIVERED = "releasedUndelivered";
+
 const STEP_LINK =
   "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4";
 
@@ -242,8 +245,10 @@ export function MessageSheetBody({
           {sent.state === "hidden" ? (
             <p data-testid="message-sheet-sent-reason" className="text-muted-foreground">
               {t(
-                (sent.code === undefined ? null : policyName(sent.code)) ??
-                  "standing.reason.general",
+                sent.code === RELEASED_UNDELIVERED
+                  ? "messages.sent.releasedUndelivered"
+                  : ((sent.code === undefined ? null : policyName(sent.code)) ??
+                      "standing.reason.general"),
               )}
             </p>
           ) : null}
