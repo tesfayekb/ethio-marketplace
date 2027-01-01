@@ -25,8 +25,10 @@ import { aiCall } from "@/server/ai/gateway";
 import { providerSchemaOf } from "@/server/ai/response-schema";
 import { render } from "@/server/ai/template";
 import { AI_TASKS, taskOf, type AiMaterial } from "@/server/ai/tasks";
+import { WORDING_KEY } from "@/server/ai/wording";
 import { judgeAnswerOk, judgeOutput, judgeStandIn, type JudgeAnswer } from "./judge-answer";
 import { PHOTO_BYTES_MAX, PHOTOS_MAX } from "./judge-fields";
+import { INSTRUCTION_FIRST_OTHER, OTHER_READING } from "./judge-instructions";
 
 /**
  * Cursor stage 2, pull request B, part 2 (Part E) — the two judges as tasks of the one gateway
@@ -46,6 +48,10 @@ const DATA = JSON.parse(
  */
 const DATA_NET = JSON.parse(
   readFileSync("docs/governance/briefs/cursor-judges-net-data.json", "utf8"),
+);
+/** INC-1959: the first judge's other wording; an ad is read under both. */
+const DATA_TWICE = JSON.parse(
+  readFileSync("docs/governance/briefs/cursor-judges-twice-data.json", "utf8"),
 );
 /** Stage 2 s2s (INC-1619): the three instructions, each with the one sentence about text that speaks to the judge. */
 const DATA_S2S = JSON.parse(
@@ -208,6 +214,38 @@ describe("the two judges as gateway tasks", () => {
     expect(first.model.fallback).not.toMatch(/preview|exp/);
     expect(second.model.fallback).not.toMatch(/preview|exp/);
     expect(first.model.fallback).not.toBe(second.model.fallback);
+  });
+
+  it("SJT-8 the first judge's other wording is its data file's, stands on the live task and its test twin alone, and is drawn only for material that names it", () => {
+    const other = DATA_TWICE.instruction_first_other as string[];
+    expect(sha(INSTRUCTION_FIRST_OTHER)).toBe(DATA_TWICE.instruction_first_other_sha256);
+    expect(INSTRUCTION_FIRST_OTHER).toBe(other.join(" "));
+    // its lines are the 1642 list's, with the net's RULES line and the net's line on the names people use
+    const net = DATA_NET.instruction_first as string[];
+    const earlier = DATA.instruction_first as string[];
+    expect(other.filter((line) => !earlier.includes(line))).toEqual([
+      net.find((line) => line.startsWith("You are also given RULES")),
+      net.find((line) => line.startsWith("The names after Also called")),
+    ]);
+    expect(earlier.filter((line) => !other.includes(line))).toHaveLength(1);
+    expect(AI_TASKS.filter((task) => "wordings" in task).map((task) => task.id)).toEqual([
+      "screening_first",
+      "screening_test_first",
+    ]);
+    const first = taskOf("screening_first");
+    const plain = render(first, MATERIAL);
+    const named = render(first, { ...MATERIAL, [WORDING_KEY]: OTHER_READING });
+    expect(plain.system).toContain(first.instruction);
+    expect(named.system).toContain(INSTRUCTION_FIRST_OTHER);
+    expect(named.system).not.toContain(first.instruction);
+    // the ad is drawn the same way, and the wording's name is no part of it
+    expect(named.user).toBe(plain.user);
+    // a name the task does not have, and a name on a task that has none, read under the instruction
+    expect(render(first, { ...MATERIAL, [WORDING_KEY]: "planted" }).system).toBe(plain.system);
+    const second = taskOf("screening_second");
+    expect(render(second, { ...MATERIAL, [WORDING_KEY]: OTHER_READING })).toEqual(
+      render(second, MATERIAL),
+    );
   });
 
   it("SJT-3 an answer with a code that is not on the list fails; one with a listed code passes", () => {
@@ -513,7 +551,7 @@ describe("a doubted photo in the answer (DEC-611)", () => {
     // the versions the data files' new words moved to (INC-1619: the s2s file's one sentence, 2 → 3;
     // DEC-642 and DEC-643: the 1642 file's two sentences and the price words taken out, 3 → 4)
     const judges = ["screening_first", "screening_second", "screening_appeal"] as const;
-    expect(judges.map((id) => taskOf(id).version)).toEqual([5, 5, 5]);
+    expect(judges.map((id) => taskOf(id).version)).toEqual([6, 5, 5]);
   });
 
   it("SJT-7 a test run's judges are the live judges' own definitions: every property but the id and the feature is the same value (Stage 2 B7)", () => {

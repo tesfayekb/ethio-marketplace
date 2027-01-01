@@ -1,11 +1,14 @@
 import type { AiImage } from "@/server/ai/tasks";
 import type { ClaimedJob, JudgePart, PolicyLine } from "./claim-shape";
-import { appealMaterial, doubtedPhotos, judgeMaterial } from "./judge-material";
+import { READINGS, readTogether } from "./first-readings";
+import { appealMaterial, doubtedPhotos, judgeMaterial, type JudgeMaterial } from "./judge-material";
 import { rulesCheck } from "./rules-check";
 import type {
   DoorRefusal,
   FailureReason,
   JudgeName,
+  JudgeOutcome,
+  Judges,
   ScreeningDeps,
   ScreeningResult,
 } from "./worker-types";
@@ -91,6 +94,35 @@ async function shownPhotos(
   return { labels: doubted.map((photo) => photo.label), images: read.images };
 }
 
+/**
+ * INC-1973 — one call of the first judge. An answer that failed its check is asked for once more at once, so
+ * the ad does not wait a minute in the queue for it; a second one is the failed try it was before.
+ */
+async function askFirst(judges: Judges, material: JudgeMaterial): Promise<JudgeOutcome> {
+  const outcome = await judges.call("first", material);
+  return outcome.kind === "failed" && outcome.reason === "unusableAnswer"
+    ? judges.call("first", material)
+    : outcome;
+}
+
+/**
+ * INC-1959 — the first judge's pass: an ad is read twice, side by side, under the two wordings of `READINGS`, and
+ * both must clear it. A message or a question is read once, under its own judges' one wording; the judge at once
+ * of a message asks no second time, for the send waits for it.
+ */
+async function firstOutcome(
+  deps: ScreeningDeps,
+  judges: Judges,
+  kind: ClaimedJob["kind"],
+  material: JudgeMaterial,
+): Promise<JudgeOutcome> {
+  if (deps.firstOnly === true) return judges.call("first", material);
+  if (kind === "message" || kind === "question") return askFirst(judges, material);
+  return readTogether(
+    await Promise.all(READINGS.map((wording) => askFirst(judges, { ...material, ...wording }))),
+  );
+}
+
 /** One stage of one job: its answer goes to the record door; the next stage is read from the door. */
 async function stage(
   deps: ScreeningDeps,
@@ -167,11 +199,10 @@ async function stage(
     pass === "appeal" && job.appeal !== null
       ? appealMaterial(job.judge, policy, job.appeal, shown.labels)
       : judgeMaterial(job.judge, policy, shown.labels, pass === "first");
-  const outcome = await judges.call(
-    pass,
-    material,
-    shown.images.length === 0 ? undefined : shown.images,
-  );
+  const outcome =
+    pass === "first"
+      ? await firstOutcome(deps, judges, job.kind, material)
+      : await judges.call(pass, material, shown.images.length === 0 ? undefined : shown.images);
   const stamp = judges.stamp(pass);
   const named = {
     model: stamp.model,

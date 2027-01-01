@@ -109,6 +109,17 @@ examples for the reader, never a list of forbidden words); the second judge and 
 rules without them. It thinks at the level `low` and an answer is bounded (`thinking`,
 `maxOutputTokens`, both part of a task's words, GWC-16). SJT-1, SDM-6 and SJW-14 hold it.
 
+**An ad is read twice by the first judge** (INC-1959). In the test runs of 28 and 30 Dec 2026 each bad ad
+it cleared it cleared at risk 0, and most it had caught in the other run, under the other wording of its
+instruction. So the first pass asks the first judge twice, side by side: once under `INSTRUCTION_FIRST` and
+once under `INSTRUCTION_FIRST_OTHER`, the task's other wording (`AiTask.wordings`; the material names it by
+`WORDING_KEY`, `src/server/ai/wording.ts`, and it is not drawn for the model). `readTogether`
+(`first-readings.ts`) joins the two answers, never less strict than either: every code named, the higher
+risk, the stricter fit, and the language `other` when they name two, which sends the ad to the second judge.
+An ad is cleared by both readings or not at all: a reading that failed is a failed try, unless the other
+named a code. An unusable answer is asked for once more at once (INC-1973). A message and a question are
+read once. SJT-8, SFR-1 to SFR-4 and SJW-15 to SJW-17 hold it.
+
 **The day budget** (`ai_features.daily_budget_cents`): `ai_feature_gate` answers off with the reason
 `budget` while the feature has a day budget and today's `ai_spend_days` row (the UTC day) holds a
 cost at or above it. A new day needs no write. A spent budget holds work and never passes it: the

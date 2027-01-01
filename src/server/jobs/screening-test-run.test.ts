@@ -175,8 +175,10 @@ describe("the screening test run's core (STJ-1 to STJ-5)", () => {
     expect(JOB).toBe("screening-test-run");
     // the claim carries the limit and the code's half alone: the test claim has no aim
     expect(Object.keys(state.rpc[1]?.args ?? {}).sort()).toEqual(["p_limit", "p_rules_version"]);
-    // the judges' twins, under the test job's own path, with no acting person's task among them
+    // the judges' twins, under the test job's own path, with no acting person's task among them; the first
+    // reads the item twice, as the live judge reads an ad (INC-1959)
     expect(state.ai.map((call) => call.task)).toEqual([
+      "screening_test_first",
       "screening_test_first",
       "screening_test_second",
     ]);
@@ -225,9 +227,10 @@ describe("the screening test run's core (STJ-1 to STJ-5)", () => {
     expect(asked.map((call) => call.args)).toEqual([{ p_job: ITEM, p_claim: CLAIM_TOKEN }]);
     expect(state.ai.map((call) => [call.task, call.images?.length])).toEqual([
       ["screening_test_first", undefined],
+      ["screening_test_first", undefined],
       ["screening_test_second", 2],
     ]);
-    expect(state.ai[1]?.images).toEqual([
+    expect(state.ai[2]?.images).toEqual([
       { bytes: Uint8Array.from([1, 2]), mime: "image/png" },
       { bytes: Uint8Array.from([1, 2]), mime: "image/webp" },
     ]);

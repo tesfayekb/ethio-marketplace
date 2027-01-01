@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { AiImage } from "@/server/ai/tasks";
+import { WORDING_KEY } from "@/server/ai/wording";
 import {
   parseClaim,
   stageOf,
@@ -10,6 +11,7 @@ import {
   type StageName,
 } from "./claim-shape";
 import { PHOTOS_MAX } from "./judge-fields";
+import { OTHER_READING } from "./judge-instructions";
 import type {
   ClaimAim,
   DoorResult,
@@ -82,6 +84,8 @@ type Harness = {
   judged: JudgeName[];
   /** The passes the message judges were called for, in order (cursor-stage3-b2). */
   messageJudged: JudgeName[];
+  /** The material of each call of the first judge's other reading (INC-1959), in order. */
+  otherReadings: Record<string, string | readonly string[]>[];
   /** The material each judge call was given, in order. */
   materials: Record<string, string | readonly string[]>[];
   /** The images each judge call was given, in order (undefined: the call carried none). */
@@ -99,6 +103,8 @@ type Setup = {
   batches?: ClaimedJob[][];
   gates?: { first: Gate; second: Gate };
   judge?: (name: JudgeName) => JudgeOutcome;
+  /** The answer of the nth call of the first judge's other reading; the judge's own when not given. */
+  otherReading?: (nth: number) => JudgeOutcome;
   /** Gives the run message judges that answer as this does; a run with none when not given. */
   messageJudge?: (name: JudgeName) => JudgeOutcome;
   firstOnly?: boolean;
@@ -121,6 +127,8 @@ const ANSWER: JudgeOutcome = {
   value: { codes: [], risk: 0.1, language: "en", fit: { category: "yes" } },
 };
 
+const CODE = { code: "contact_in_text", box: "title", evidence: "red" };
+
 function harness(setup: Setup = {}): Harness {
   const batches = [...(setup.batches ?? [[job(1)]])];
   const claims: number[] = [];
@@ -130,6 +138,7 @@ function harness(setup: Setup = {}): Harness {
   const judged: JudgeName[] = [];
   const messageJudged: JudgeName[] = [];
   const materials: Record<string, string | readonly string[]>[] = [];
+  const otherReadings: Record<string, string | readonly string[]>[] = [];
   const images: (readonly AiImage[] | undefined)[] = [];
   const photoReads: string[] = [];
   const aims: (ClaimAim | undefined)[] = [];
@@ -175,6 +184,11 @@ function harness(setup: Setup = {}): Harness {
   };
   const judges: Judges = {
     call: async (name, material, given) => {
+      // INC-1959: the first judge's other reading of the same ad is kept apart, so a pass counts once here
+      if (material[WORDING_KEY] === OTHER_READING) {
+        otherReadings.push(material);
+        return setup.otherReading?.(otherReadings.length) ?? setup.judge?.(name) ?? ANSWER;
+      }
       judged.push(name);
       materials.push(material);
       images.push(given);
@@ -222,6 +236,7 @@ function harness(setup: Setup = {}): Harness {
     judged,
     messageJudged,
     materials,
+    otherReadings,
     images,
     photoReads,
     aims,
@@ -288,6 +303,55 @@ describe("the screening worker on fake doors (SJW-1 to SJW-9)", () => {
       "contact_in_text: contact details in the text",
       "child_safety: unsafe for children",
     ]);
+  });
+
+  it("SJW-15 an ad is read twice at the first pass, under the task's two wordings, and only an ad both readings clear is recorded clear", async () => {
+    const h = harness();
+    await runScreening(h.deps);
+    expect(h.judged).toEqual(["first"]);
+    expect(h.materials[0]).not.toHaveProperty(WORDING_KEY);
+    // the same ad and the same rules, and nothing but the wording's name beside them
+    expect(h.otherReadings).toEqual([{ ...h.materials[0], [WORDING_KEY]: OTHER_READING }]);
+    expect(h.recorded.map((entry) => entry.pass)).toEqual(["rules", "first"]);
+    // what the other reading finds is what is recorded, though the first cleared the ad
+    const caught = harness({
+      otherReading: () => ({
+        kind: "answer",
+        value: { codes: [CODE], risk: 0.9, language: "en", fit: { category: "unsure" } },
+      }),
+    });
+    await runScreening(caught.deps);
+    expect(caught.recorded.at(-1)?.answer).toMatchObject({
+      codes: [CODE],
+      risk: 0.9,
+      fit: { category: "unsure" },
+    });
+    // a reading that failed is the pass's failure: an ad is never cleared by one reading alone
+    const half = harness({
+      otherReading: () => ({ kind: "failed", reason: "timeout", gate: false }),
+    });
+    expect(await runScreening(half.deps)).toMatchObject({ clean: 0, unavailable: 1 });
+    expect(half.recorded.at(-1)?.answer).toEqual({ failed: "timeout" });
+    expect(half.applied).toEqual([]);
+  });
+
+  it("SJW-16 an unusable answer of the first judge is asked for once more at once, and a second one is the failed try (INC-1973)", async () => {
+    const unusable: JudgeOutcome = { kind: "failed", reason: "unusableAnswer", gate: false };
+    const h = harness({ otherReading: (nth) => (nth === 1 ? unusable : ANSWER) });
+    expect(await runScreening(h.deps)).toMatchObject({ clean: 1, unavailable: 0 });
+    expect(h.otherReadings).toHaveLength(2);
+    expect(h.otherReadings[1]).toEqual(h.otherReadings[0]);
+    expect(h.judged).toEqual(["first"]);
+    const again = harness({ otherReading: () => unusable });
+    expect(await runScreening(again.deps)).toMatchObject({ clean: 0, unavailable: 1 });
+    expect(again.otherReadings).toHaveLength(2);
+    expect(again.recorded.at(-1)?.answer).toEqual({ failed: "unusableAnswer" });
+    // any other failure is asked for once
+    const slow = harness({
+      otherReading: () => ({ kind: "failed", reason: "timeout", gate: false }),
+    });
+    await runScreening(slow.deps);
+    expect(slow.otherReadings).toHaveLength(1);
   });
 
   it("SJW-3 each failure reason of the gateway is recorded as itself, and the job counts as unavailable", async () => {
@@ -910,6 +974,27 @@ describe("the screening worker walks a message (MJW-2 to MJW-6)", () => {
     await runScreening(mixed.deps);
     expect(mixed.messageJudged).toEqual(["first"]);
     expect(mixed.judged).toEqual(["first"]);
+  });
+
+  it("SJW-17 a message is read once; its unusable answer is asked for again by the minute run and not by the judge at once, whose send waits", async () => {
+    const unusable = (): JudgeOutcome => ({
+      kind: "failed",
+      reason: "unusableAnswer",
+      gate: false,
+    });
+    const minute = harness({ batches: [[message(1)]], messageJudge: unusable });
+    await runScreening(minute.deps);
+    expect(minute.messageJudged).toEqual(["first", "first"]);
+    const atOnce = harness({
+      batches: [[message(1)]],
+      messageJudge: unusable,
+      firstOnly: true,
+    });
+    await runScreening(atOnce.deps);
+    expect(atOnce.messageJudged).toEqual(["first"]);
+    const clear = harness({ batches: [[message(1)]], messageJudge: () => ANSWER });
+    await runScreening(clear.deps);
+    expect(clear.messageJudged).toEqual(["first"]);
   });
 
   it("MJW-4 a run given no message judges records a failed try for a message and calls no judge", async () => {

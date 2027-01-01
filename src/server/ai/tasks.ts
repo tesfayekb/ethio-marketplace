@@ -16,6 +16,8 @@ import {
 import {
   INSTRUCTION_APPEAL,
   INSTRUCTION_FIRST,
+  INSTRUCTION_FIRST_OTHER,
+  OTHER_READING,
   INSTRUCTION_SECOND,
 } from "@/server/screening/judge-instructions";
 import {
@@ -130,6 +132,12 @@ export type AiTask<O> = {
   model: { env: string; fallback: string };
   timeoutMs: number;
   instruction: string;
+  /**
+   * INC-1959 — other wordings of the instruction, by name: material whose `WORDING_KEY` (wording.ts) names one is read
+   * under it, any other material under `instruction`. They are the task's words like the instruction itself
+   * (GWC-16). The name is the caller's own code, never a person's text, and it is not drawn for the model.
+   */
+  wordings?: Readonly<Record<string, string>>;
   fields: readonly AiField[];
   images?: AiImageRules;
   output: z.ZodType<O>;
@@ -490,11 +498,13 @@ const JUDGE_IMAGES: AiImageRules = {
   lowDetailAfterFirst: true,
 };
 const JUDGE_FIRST = {
-  version: 5,
+  version: 6,
   provider: "gemini-text",
   model: { env: "SCREENING_FIRST_MODEL", fallback: "gemini-3.5-flash-lite" },
   timeoutMs: 10_000,
   instruction: INSTRUCTION_FIRST,
+  // INC-1959: the same ad is read a second time under this wording (src/server/screening/first-readings.ts)
+  wordings: { [OTHER_READING]: INSTRUCTION_FIRST_OTHER },
   fields: JUDGE_FIELDS,
   output: judgeOutput,
   temperature: 0,

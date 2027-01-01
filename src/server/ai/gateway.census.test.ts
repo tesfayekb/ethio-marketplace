@@ -92,6 +92,7 @@ type TaskWords = Pick<
   | "id"
   | "version"
   | "instruction"
+  | "wordings"
   | "fields"
   | "temperature"
   | "thinking"
@@ -119,7 +120,8 @@ function wordsOf(task: TaskWords): string {
     })),
     temperature: task.temperature ?? null,
     promptMode: task.promptMode ?? null,
-    // INC-1959 (b): named only where a task sets them, so a task without them keeps its line.
+    // INC-1959: named only where a task sets them, so a task without them keeps its line.
+    ...(task.wordings === undefined ? {} : { wordings: task.wordings }),
     ...(task.thinking === undefined ? {} : { thinking: task.thinking }),
     ...(task.maxOutputTokens === undefined ? {} : { maxOutputTokens: task.maxOutputTokens }),
     schema: task.provider === "gemini-text" ? providerSchemaOf(task.output) : null,
@@ -602,6 +604,9 @@ describe("AI gateway conformance", () => {
         ),
       }),
     ).toContain(`${task.id}: its words changed under version ${task.version}`);
+    expect(first({ wordings: { other: "Say so." } })).toContain(
+      `${task.id}: its words changed under version ${task.version}`,
+    );
     expect(first({ temperature: 0.5 })).toContain(
       `${task.id}: its words changed under version ${task.version}`,
     );
