@@ -2,6 +2,7 @@ import type { AiImage } from "@/server/ai/tasks";
 import type { ClaimedJob, JudgePart, PolicyLine } from "./claim-shape";
 import { READINGS, readTogether } from "./first-readings";
 import { appealMaterial, doubtedPhotos, judgeMaterial, type JudgeMaterial } from "./judge-material";
+import { reportMaterial } from "./report-judge";
 import { rulesCheck } from "./rules-check";
 import type {
   DoorRefusal,
@@ -9,6 +10,7 @@ import type {
   JudgeName,
   JudgeOutcome,
   Judges,
+  RecordPass,
   ScreeningDeps,
   ScreeningResult,
 } from "./worker-types";
@@ -54,7 +56,7 @@ function refused(deps: ScreeningDeps, job: string, stage: string, door: DoorRefu
 async function recordFailure(
   deps: ScreeningDeps,
   job: ClaimedJob,
-  pass: "rules" | JudgeName,
+  pass: RecordPass,
   reason: FailureReason,
 ): Promise<JobEnd> {
   const recorded = await deps.doors.record(job.job, job.claim, job.fingerprint, pass, {
@@ -195,15 +197,20 @@ async function stage(
       next: null,
     };
   }
+  // cursor-s2f1: a reported ad's second pass is the report's judge, given the reasons beside the ad
+  const reports = job.reports ?? [];
+  const judge: JudgeName = pass === "second" && reports.length > 0 ? "report" : pass;
   const material =
     pass === "appeal" && job.appeal !== null
       ? appealMaterial(job.judge, policy, job.appeal, shown.labels)
-      : judgeMaterial(job.judge, policy, shown.labels, pass === "first");
+      : judge === "report"
+        ? reportMaterial(judgeMaterial(job.judge, policy, shown.labels), reports)
+        : judgeMaterial(job.judge, policy, shown.labels, pass === "first");
   const outcome =
-    pass === "first"
+    judge === "first"
       ? await firstOutcome(deps, judges, job.kind, material)
-      : await judges.call(pass, material, shown.images.length === 0 ? undefined : shown.images);
-  const stamp = judges.stamp(pass);
+      : await judges.call(judge, material, shown.images.length === 0 ? undefined : shown.images);
+  const stamp = judges.stamp(judge);
   const named = {
     model: stamp.model,
     model_version: stamp.modelVersion,

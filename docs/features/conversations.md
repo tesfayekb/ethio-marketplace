@@ -267,7 +267,8 @@ together; the pipeline's own run reads the message again at the second stage, an
 `reviewReports` (`report-review.ts`) calls `message_report_settle`, so the case closes `confirmed`
 (the message hidden, the ladder strikes its sender) or `cleared`, the reporter is told
 (`messages.report_closed`), and a report whose job ended any other way, or that waits while a judge is
-off or spent, becomes a case for staff. The same minute work refreshes the reply speed of the sellers
+off or spent, becomes a case for staff. The same run settles the reports of ads in review by the same
+reading of their jobs, through `listing_report_settle` (`screening-pipeline.md`). The same minute work refreshes the reply speed of the sellers
 whose figure may have moved (`reply_speed_run`, through `reply_speed_core`; `reply_speed_due` names
 them: the sellers of conversations holding a message delivered after the newest stored figure's time
 less five minutes, never before the `reply_speed_days` window, read through `messages_delivered_at_idx`,

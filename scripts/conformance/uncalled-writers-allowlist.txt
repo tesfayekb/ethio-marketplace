@@ -6,7 +6,6 @@ admin_record_ai_credit | Admin, Services: no screen records a provider's credit 
 admin_set_ai_model_price | Admin, Services: no screen sets a model's price yet; its browser test calls the door (INC-2032) | INC-2032
 admin_set_ai_provider | Admin, Services: no screen changes a provider yet (INC-2032) | INC-2032
 delete_draft | no screen removes a draft yet (INC-2032) | INC-2032
-listing_report_settle | the minute run's settling of listing reports arrives with this task's server part; the line leaves with it | 2027-01-31
 maintenance_prune_audit | run by hand and by the browser tests' setup (INC-2032) | INC-2032
 maintenance_prune_audit_orphans | run by hand (INC-2032) | INC-2032
 maintenance_prune_e2e_audit | the browser tests' setup alone, on test databases (INC-2032) | INC-2032

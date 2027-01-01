@@ -33,6 +33,10 @@ const world = {
   settleOverride: null as null | { data: unknown; error: { message: string } | null },
   casesFailure: null as { message: string } | null,
   caseRows: null as unknown[] | null,
+  /** cursor-s2f1: the ads' reports in review, what their settle door answers, and what it was asked. */
+  ads: [] as Array<{ id: string; listing_id: string; created_at: string }>,
+  adSettled: [] as Array<{ report: string; staff: boolean }>,
+  adAnswer: "cleared" as unknown,
 };
 
 /** The filters a read carried, by operation name, last one winning. */
@@ -56,6 +60,17 @@ function answer(table: string, ops: Op[]): { data: unknown; error: { message: st
       .filter((row) => typeof after !== "string" || row.id > after)
       .slice(0, limit);
     return { data: world.caseRows ?? rows, error: null };
+  }
+  if (table === "listing_reports") {
+    // not pushed on `reads`, which RRV-1 and RRV-6 hold to the messages' own reads
+    expect(
+      ops.filter(([name]) => name === "eq" || name === "is").map(([, args]) => args.join("=")),
+    ).toEqual(["status=review", "case_id="]);
+    const after = filters.get("gt")?.[1];
+    return {
+      data: world.ads.filter((row) => typeof after !== "string" || row.id > after),
+      error: null,
+    };
   }
   if (table === "screening_jobs") {
     const message = String(
@@ -102,7 +117,11 @@ function builder(table: string, ops: Op[] = []): unknown {
 vi.mock("@/integrations/supabase/client.server", () => ({
   supabaseAdmin: {
     from: (table: string) => builder(table),
-    rpc: (name: string, args: { p_case: string; p_staff: boolean }) => {
+    rpc: (name: string, args: { p_case: string; p_report: string; p_staff: boolean }) => {
+      if (name === "listing_report_settle") {
+        world.adSettled.push({ report: args.p_report, staff: args.p_staff });
+        return Promise.resolve({ data: world.adAnswer, error: null });
+      }
       if (name !== "message_report_settle") throw new Error(`the review called ${name}`);
       world.settled.push({ case: args.p_case, staff: args.p_staff });
       if (world.settleOverride !== null) return Promise.resolve(world.settleOverride);
@@ -147,7 +166,28 @@ beforeEach(() => {
   world.settleOverride = null;
   world.casesFailure = null;
   world.caseRows = null;
+  world.ads = [];
+  world.adSettled = [];
+  world.adAnswer = "cleared";
 });
+
+/** A report of an ad in review and the jobs its ad has had. */
+function adReport(jobs: Array<Partial<Job>>): string {
+  const row = { id: randomUUID(), listing_id: randomUUID(), created_at: REPORTED };
+  world.ads.push(row);
+  world.jobs.set(
+    row.listing_id,
+    jobs.map((job) => ({
+      state: "done",
+      outcome: "applied",
+      last_failure: null,
+      updated_at: AFTER,
+      appeal_id: null,
+      ...job,
+    })),
+  );
+  return row.id;
+}
 
 describe("the review of a reported message (contract 4)", () => {
   it("RRV-1 a report whose re-reading ended applied and left the message hidden is settled as confirmed, as the reading and not as staff", async () => {
@@ -257,6 +297,50 @@ describe("the review of a reported message (contract 4)", () => {
     world.settleOverride = { data: null, error: { message: "TypeError: Failed to fetch" } };
     await expect(reviewReports(supabaseAdmin, OPEN)).rejects.toThrow(
       "message_report_settle: TypeError: Failed to fetch",
+    );
+  });
+});
+
+describe("the review of a reported ad (cursor-s2f1, contracts 5 and 6)", () => {
+  it("S2F1-U9 an ad read and applied since the report is settled as the reading; a job that ended another way, or none, is staff's; a waiting job is left", async () => {
+    const read = adReport([{ state: "done", outcome: "applied" }]);
+    const late = adReport([{ state: "failed", outcome: "failed" }]);
+    const none = adReport([]);
+    const before = adReport([{ state: "done", outcome: "applied", updated_at: BEFORE }]);
+    const waiting = adReport([{ state: "queued", outcome: null }]);
+    const counts = await reviewReports(supabaseAdmin, OPEN);
+    const asked = (report: string) =>
+      world.adSettled.filter((call) => call.report === report).map((call) => call.staff);
+    expect(asked(read)).toEqual([false]);
+    for (const report of [late, none, before]) expect(asked(report)).toEqual([true]);
+    expect(asked(waiting)).toEqual([]);
+    // the four answers are the door's ("cleared" here) and the waiting one is counted as pending
+    expect(counts).toEqual({ confirmed: 0, cleared: 4, staff: 0, pending: 1, unchanged: 0 });
+    // no message case was settled by an ad's report
+    expect(world.settled).toEqual([]);
+  });
+
+  it("S2F1-U10 a waiting report with a judge shut is staff's, and both kinds are counted together", async () => {
+    const waiting = adReport([{ state: "queued", outcome: null }]);
+    report([{ state: "queued", outcome: null }]);
+    world.adAnswer = "staff";
+    const counts = await reviewReports(supabaseAdmin, SHUT);
+    expect(world.adSettled).toEqual([{ report: waiting, staff: true }]);
+    expect(counts).toMatchObject({ staff: 2, pending: 0 });
+  });
+
+  it("S2F1-U11 a code the listing door does not give, or a row out of shape, throws", async () => {
+    adReport([{ state: "done", outcome: "applied" }]);
+    for (const answer of ["badValue", "confirmed", null]) {
+      world.adAnswer = answer;
+      await expect(reviewReports(supabaseAdmin, OPEN)).rejects.toThrow(
+        "listing_report_settle: answer out of shape",
+      );
+    }
+    world.adAnswer = "cleared";
+    world.ads = [{ id: randomUUID(), listing_id: "x", created_at: REPORTED }];
+    await expect(reviewReports(supabaseAdmin, OPEN)).rejects.toThrow(
+      "listing_reports: answer out of shape",
     );
   });
 });

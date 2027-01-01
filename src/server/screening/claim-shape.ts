@@ -6,6 +6,8 @@
  * is a failed step, not an empty one). Pure; no import of a client.
  */
 
+import { isReportReason } from "./report-judge";
+
 export type StageName = "rules" | "first" | "second" | "appeal" | "apply";
 
 const STAGES: readonly string[] = ["rules", "first", "second", "appeal", "apply"];
@@ -84,6 +86,11 @@ export type ClaimedJob = {
    * judged: a failed try, never a guess.
    */
   appeal: string | null;
+  /**
+   * cursor-s2f1 (contract 4): the reasons, as codes, of the ad's reports in review; absent for a job no
+   * report is read in. A job that has them is read at the second stage by the report's judge.
+   */
+  reports?: readonly string[];
 };
 
 export type ClaimAnswer = {
@@ -102,6 +109,14 @@ export function parseAppeal(value: unknown): string | null {
   if (!isRecord(value)) return null;
   const sentence = value["sentence"];
   return typeof sentence === "string" && sentence.trim() !== "" ? sentence : null;
+}
+
+/** The claim's `reports`: codes of the closed list; absent is none, any other shape is `null`. */
+function parseReports(value: unknown): readonly string[] | null {
+  if (value === undefined) return [];
+  if (!Array.isArray(value)) return null;
+  const reasons = value.filter(isReportReason);
+  return reasons.length === value.length ? reasons : null;
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
@@ -264,6 +279,8 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
     ) {
       return null;
     }
+    const reports = parseReports(entry["reports"]);
+    if (reports === null) return null;
     jobs.push({
       job: entry["job"],
       kind,
@@ -273,6 +290,7 @@ export function parseClaim(data: unknown): ClaimAnswer | null {
       rulesVersion: entry["rules_version"],
       judge: isRecord(material) ? parseJudge(material["judge"]) : null,
       appeal: isRecord(material) ? parseAppeal(material["appeal"]) : null,
+      ...(reports.length === 0 ? {} : { reports }),
     });
   }
   return { jobs, policies, words };

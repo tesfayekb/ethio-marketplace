@@ -1059,4 +1059,60 @@ describe("the screening worker walks a message (MJW-2 to MJW-6)", () => {
     expect(h.applied).toEqual([]);
     expect(result).toMatchObject({ outcome: "ok", asked: 1, clean: 0, unavailable: 1 });
   });
+
+  it("S2F1-U1 a reported ad at the second stage is read by the report's judge with the reasons beside the ad, and the pass is recorded as second", async () => {
+    const h = harness({
+      batches: [[job(1, { stage: "second", reports: ["scam", "spam"] })]],
+    });
+    await runScreening(h.deps);
+    expect(h.judged).toEqual(["report"]);
+    expect(h.materials[0]?.["reports"]).toBe("scam, spam");
+    expect(h.recorded.map((entry) => entry.pass)).toEqual(["second"]);
+    expect(h.recorded[0]?.answer["model_version"]).toBe("screening_report:1");
+    expect(h.applied).toEqual(["job-1"]);
+  });
+
+  it("S2F1-U2 an edited ad with reports is read by the rules check, then by the report's judge; an ad with none is read by the second judge with no reasons", async () => {
+    const edited = harness({
+      batches: [[job(1, { reports: ["other"] })]],
+      judge: () => ANSWER,
+    });
+    const deps: ScreeningDeps = {
+      ...edited.deps,
+      doors: {
+        ...edited.deps.doors,
+        record: async (jobId, claim, fingerprint, pass, answer) => {
+          const recorded = await edited.deps.doors.record(jobId, claim, fingerprint, pass, answer);
+          // the record door sends a reported ad from the rules check straight to the second judge
+          return pass === "rules" ? { ok: true, value: { next: "second" } } : recorded;
+        },
+      },
+    };
+    await runScreening(deps);
+    expect(edited.judged).toEqual(["report"]);
+    expect(edited.recorded.map((entry) => entry.pass)).toEqual(["rules", "second"]);
+    const plain = harness({ batches: [[job(2, { stage: "second" })]] });
+    await runScreening(plain.deps);
+    expect(plain.judged).toEqual(["second"]);
+    expect(plain.materials[0]?.["reports"]).toBeUndefined();
+  });
+
+  it("S2F1-U3 the claim's reasons are read as codes of the closed list; another word or shape fails the claim", () => {
+    const entry = {
+      job: "j",
+      kind: "listing",
+      claim: "c",
+      stage: "second",
+      fingerprint: "f",
+      rules_version: "v",
+      material: {},
+    };
+    const claim = (reports?: unknown) =>
+      parseClaim({ ok: true, jobs: [{ ...entry, ...(reports === undefined ? {} : { reports }) }] });
+    expect(claim(["scam", "wrongCategory"])?.jobs[0]?.reports).toEqual(["scam", "wrongCategory"]);
+    expect(claim()?.jobs[0]).not.toHaveProperty("reports");
+    for (const bad of [["under18"], ["a note a person wrote"], "scam", [1]]) {
+      expect(claim(bad), JSON.stringify(bad)).toBeNull();
+    }
+  });
 });

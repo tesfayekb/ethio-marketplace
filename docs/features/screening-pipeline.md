@@ -579,3 +579,29 @@ answer a call of the appeal pass as a failed try (`messageJudgesWith`,
 party's report in review is read again at the second stage (`screening_claim` and `screening_apply`, no
 verdict older than the report reused); `src/server/messages/report-review.ts` settles the report each
 minute (`conversations.md`).
+
+## A reported ad, and the ads with no job (cursor-s2f1)
+
+**The road of a report is chosen by its reason** (`report_listing`). `under18` opens the under-18
+check. `alreadySold` asks the seller (`listing_still_available` is their answer). Any other reason
+puts the report in `review` for the second judge when the ad's market decides by itself, the ad is
+live, its newest decision is not a person's and the reporter's reports were not lately found
+unfounded too often; otherwise it is `open`, for staff (`admin_listing_reports_waiting`,
+`admin_listing_report_close`). A report ends through `listing_report_close` alone, which tells the
+reporter once.
+
+**The second judge reads a reported ad** in the pipeline's own run. `screening_claim` answers the
+reports' reasons with the job; a second-pass job that has them is judged by `screening_report`
+(`src/server/screening/report-judge.ts`): the second judge's question with one more paragraph and
+one more field, the reasons, from the closed list only. The record door still gets the pass
+`second`. Neither the rules version nor the two judges' own tasks move. `screening_apply` refuses or
+holds a live ad only while a report of it is in review, and never on a verdict older than the
+report; a pass moves nothing. The minute's `reviewReports` then settles each report in review with
+`listing_report_settle`: `cleared` when the ad was read and kept, `staff` when nothing will read it.
+
+**No ad is left without a job.** Before each claim the minute run calls `screening_unread_enqueue`
+(`queueUnreadAds`, `src/server/jobs/screening-run.ts`), which queues every ad in screening whose
+market decides by itself and which has no waiting or running job and no failed newest job, and tells
+staff once. Opening a market queues what waits in it.
+
+**A restricted seller's ad goes to the second judge** (`seller_level`, read by `screening_record`).

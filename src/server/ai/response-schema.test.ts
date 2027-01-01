@@ -33,6 +33,7 @@ describe("providerSchemaOf (INC-1002)", () => {
         "screening_first",
         "screening_message_first",
         "screening_message_second",
+        "screening_report",
         "screening_second",
         "screening_test_first",
         "screening_test_second",

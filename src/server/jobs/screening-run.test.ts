@@ -36,6 +36,8 @@ const state = vi.hoisted(() => ({
   minute: { reminded: 2, speeds: 3, fails: null as null | "review" | "remind" | "speed" },
   /** The cases' and the age rule's minute work: the rpc names made before each of its calls. */
   cases: [] as string[][],
+  /** What the door that queues the ads with no job answers (cursor-s2f1). */
+  unread: 0 as unknown,
 }));
 
 // the cases' and the age rule's minute work has its own tests (case-minute.test.ts): here it is a counted step
@@ -130,6 +132,8 @@ const admin = {
   rpc: async (name: string, args: Record<string, unknown> = {}) => {
     state.rpc.push({ name, args });
     if (name === "job_lease_take") return { data: state.leaseFree, error: null };
+    // cursor-s2f1: the ads with no job are queued before the claim; the door answers a count
+    if (name === "screening_unread_enqueue") return { data: state.unread, error: null };
     if (name === "screening_claim") {
       const jobs = state.claims.shift();
       return {
@@ -180,6 +184,7 @@ beforeEach(() => {
   state.minute.reminded = 2;
   state.minute.speeds = 3;
   state.minute.fails = null;
+  state.unread = 0;
 });
 
 describe("the screening run's core (SJK-1 to SJK-4)", () => {
@@ -210,6 +215,7 @@ describe("the screening run's core (SJK-1 to SJK-4)", () => {
     });
     const doors = names().filter((name) => name.startsWith("screening_"));
     expect(doors).toEqual([
+      "screening_unread_enqueue",
       "screening_claim",
       "screening_record",
       "screening_record",
@@ -232,7 +238,9 @@ describe("the screening run's core (SJK-1 to SJK-4)", () => {
     });
     // every record and the apply carry the claim's token, and the job's own id beside it
     const calls = state.rpc.filter(
-      (call) => call.name.startsWith("screening_") && call.name !== "screening_claim",
+      (call) =>
+        call.name.startsWith("screening_") &&
+        !["screening_claim", "screening_unread_enqueue"].includes(call.name),
     );
     expect(calls.map((call) => call.args["p_claim"])).toEqual([
       CLAIM_TOKEN,
@@ -290,6 +298,7 @@ describe("the screening run's core (SJK-1 to SJK-4)", () => {
       rpc: async (name: string, args: Record<string, unknown> = {}) => {
         state.rpc.push({ name, args });
         if (name === "job_lease_take") return { data: true, error: null };
+        if (name === "screening_unread_enqueue") return { data: 0, error: null };
         if (name === "screening_claim")
           return { data: { ok: false, refusals: [{ reason: "badValue" }] }, error: null };
         return { data: true, error: null };
@@ -503,6 +512,7 @@ describe("the messages' minute work (MMW-1 to MMW-4)", () => {
     const order = names().filter((name) => name !== "screening_record");
     expect(order).toEqual([
       "job_lease_take",
+      "screening_unread_enqueue",
       "screening_claim",
       "screening_apply",
       "reviewReports",
@@ -534,6 +544,7 @@ describe("the messages' minute work (MMW-1 to MMW-4)", () => {
       rpc: async (name: string, args: Record<string, unknown> = {}) => {
         state.rpc.push({ name, args });
         if (name === "job_lease_take") return { data: true, error: null };
+        if (name === "screening_unread_enqueue") return { data: 0, error: null };
         if (name === "screening_claim")
           return { data: { ok: false, refusals: [{ reason: "badValue" }] }, error: null };
         return { data: true, error: null };
@@ -577,5 +588,31 @@ describe("the messages' minute work (MMW-1 to MMW-4)", () => {
     state.minute.reminded = -1;
     expect(await run()).toMatchObject({ outcome: "failed", reason: "server_error" });
     expect(names()).not.toContain("reply_speed_run");
+  });
+});
+
+describe("no ad is left behind (cursor-s2f1, contract 8)", () => {
+  it("S2F1-U7 the minute run queues the ads with no job for every market before it claims, even while a judge is switched off", async () => {
+    state.unread = 7;
+    for (const gates of [{ on: true } as const, { on: false, reason: "staff" } as const]) {
+      state.rpc.length = 0;
+      state.gates = gates;
+      await run();
+      expect(names().slice(0, 2)).toEqual(["job_lease_take", "screening_unread_enqueue"]);
+      // no market is named: the door takes every market and tells staff what it found
+      expect(state.rpc[1]?.args).toEqual({});
+    }
+  });
+
+  it("S2F1-U8 an answer that is no count fails the run before any claim", async () => {
+    for (const bad of [true, -1, 1.5, null]) {
+      state.rpc.length = 0;
+      state.unread = bad;
+      expect(await run(), String(bad)).toMatchObject({
+        outcome: "failed",
+        reason: "server_error",
+      });
+      expect(names()).not.toContain("screening_claim");
+    }
   });
 });
