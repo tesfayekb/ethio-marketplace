@@ -254,4 +254,54 @@ The open findings of block S97, and of block S96's that moved here, that no Stag
 - [ ] INC-1600: a browser test failed once on #211's run, first seen, not seen since (watched; the before-launch tests lane).
 - [ ] INC-1601: OFF-1 has four lines in the flake ledger in seven days (the before-launch tests lane; cause read from a trace first).
 - [ ] INC-1602: `feed_reindex_sweep` locks queue rows before the ad, the reverse of LOCK_ORDER (a Cursor database lane).
-- [ ] INC-1608: TR-30 read the zxa publish switch once and clicked a switch that turned disabled (the before-launch tests lane; cause read from a trace first).
+- [x] INC-1608: TR-30 read the zxa publish switch once and clicked a switch that turned disabled (the before-launch tests lane; cause read from a trace first). — every finding it names is finished by its later word; ticked in records turn R23
+
+## Added 1 January 2027 (records turn R23)
+
+The open findings of block S98, and the older ones its turn closed are ticked where they stood. Each line is the supervisor's later word, held by `scripts/conformance/open-items.test.ts`; a finding of a security review stands by number alone (G51).
+
+- [ ] INC-1611: a browser test that branches on a one-shot visibility sample, or turns a failed read into "not enabled" (Cursor's next tests turn, the before-launch list).
+- [ ] INC-1613: an executor rule that disagrees with a task or with its own hook (lane CRULES2).
+- [ ] INC-1614: the repeat lane leaves out a directly changed spec under its budget, so a flake fix is not repeated (Cursor's next tests turn, the before-launch list).
+- [ ] INC-1617: masking for the judges hides a contact detail that no earlier check refused (the before-launch list).
+- [ ] INC-1626: by number alone until its fix is live (G51) (the next screening task, before any market's switch is turned on).
+- [ ] INC-1654: three server-error messages of the screening's start are off the census's allowlist (the before-launch list).
+- [ ] INC-1655: the admin side panel joins a mark's reason into the row's label (the before-launch list).
+- [ ] INC-1663: the mail provider's reports of a mail that failed or was suppressed are not recorded (lane CSET4).
+- [ ] INC-1687: every task rewrites roadmap line 3, so two lanes open at once conflict there (Cursor's next tests and tooling turn, lane CT2).
+- [ ] INC-1696: two reads go round the door client (account-overview's profiles read; posting-service's my_seller_line call) and the ad page drops a failed seller-review read into the console (a Lovable lane after LX1, on the before-launch list by A6).
+- [ ] INC-1708: a person who reported a message for another reason and then reports the same message as under-18 is answered nothingChanged, so no staff case opens for the under-18 concern (lane CSET4).
+- [ ] INC-1709: a scheduled job that gives no verdict (the next tests and CI turn, S645's rule).
+- [ ] INC-1716: one new message counts twice, as an unread message and as an unseen notice, and reading the message leaves the notice unseen, so the panel's mark stays after the conversation is read (lane CSET4).
+- [ ] INC-1725: the privacy text names automated screening of ads and a freeze after a severe breach; it does not name an AI pause for a stated age under 18, the AI's reading of the appeal or the person's review that follows (the legal texts' version 1, before launch).
+- [ ] INC-1726: the help AI's languages are named in code (the before-launch list, the item for more languages).
+- [ ] INC-1727: a browser test's random text can meet a content rule of the code it calls (Cursor, the next tests and CI turn).
+- [ ] INC-1760: a nightly job over many rows that one bad row stops, every night (the next Cursor tests and CI lane).
+- [ ] INC-1761: the link rule refuses a sentence with no space after its full stop when the next word is also a country's ending (before launch).
+- [ ] INC-1764: the older public reader of Help's answers outlives its rule and no screen calls it (lane CSET4).
+- [ ] INC-1765: every lane that grows a page must change one shared line for each page's limit (Cursor's next tests and tools lane).
+- [ ] INC-1785: the check of a drafted answer is stricter than its purpose: drafts are unusable because the writer names a Guide text and leaves its answer empty (the next Cursor lane on the help desk, after the bar is met).
+- [ ] INC-1786: one rule read in two places, the page's and the record's (lane CSET4).
+- [ ] INC-1789: by number alone until its fix is live (G51) (the before-launch list).
+- [ ] INC-1792: a gate that counts red runs cannot tell a red the branch caused from a red the base's own state causes (lane CRULES2 or the tests and CI lane, with scripts/ci/check-red-law).
+- [ ] INC-1796: the waiting list evaluates the one rule for every message and question that ever had a failed job, a hold verdict or an open severe strike, so its cost grows with the site's history (Cursor's review, MINOR 1) (lane CRULES2 or the tests and CI lane, a volume bench).
+- [ ] INC-1797: a refusal of a person's words with no road to a person (the before-launch list, a product decision at the completion report of this fix list).
+- [ ] INC-1801: the door answers one code for an ad already decided and one that waits for a person (the before-launch list).
+- [ ] INC-1806: a second report of an ad, that it shows someone under 18, is refused while the first is open (lane CSET4).
+- [ ] INC-1807: a test's title says more than it asserts (lane "tests and CI").
+- [ ] INC-1901: the scheduled security scan is aimed at an older separate app, not at the published site (the before-launch list).
+- [ ] INC-1902: a role granted twice for the whole site writes two rows, because the key counts two empty scopes as different (the before-launch list).
+- [ ] INC-1905: the door guard's live half runs in CI alone, not in the executor's own proof (the before-launch list).
+- [ ] INC-1906: by number alone until its fix is live (G51) (the before-launch list).
+- [ ] INC-1922: the find routes keep their query shapes in the route file, not strict, and cast their arguments (the before-launch list).
+- [ ] INC-1929: widths that only a browser measures: the Amharic approximate line, long dates in dense tables, a wrapped filter name (the before-launch list).
+- [ ] INC-1931: a browser test, CT-8, passes only on a retry (the before-launch list).
+- [ ] INC-1934: the failure crawl does not record a read answered by the page's own preload, so it never forces it to fail (the before-launch list).
+- [ ] INC-1943: the Amharic name of Jewelry and Watches names accessories alone (the before-launch list).
+- [ ] INC-1960: a check that serves one script (lane LRT, before Afaan Oromoo is translated again).
+- [ ] INC-1961: a mark that says a person approved a text nobody read (lane LRT item 2, the press that translates a language again).
+- [ ] INC-2003: leftover rows in `age_word_queue` on ethio-staging (the before-launch list).
+- [ ] INC-2032: doors built with no screen or caller, each a line of the uncalled-writers allowlist (the before-launch list).
+- [ ] INC-2046: a limit that cuts in silence (the before-launch list).
+- [ ] INC-2047: a thing handed out that not every borrower gives back (the before-launch list).
+- [ ] INC-2049: a personal datum kept as it came where its hash serves (lane R5T).

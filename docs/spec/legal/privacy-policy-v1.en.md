@@ -45,7 +45,10 @@ We do not sell personal data. We do not share it with advertisers. We send no ma
 ## 5. Decisions made by automated systems
 
 - **Screening.** Ads and photos are screened by automated systems, including AI. These systems decide whether an ad is shown, shown with reduced reach, held or rejected, and they can freeze an account after a severe breach.
-- **Your safeguards.** Every rejection gives its reason. You can appeal once, and you can ask for a person to review an enforcement action.
+- **Messages and questions.** Every message, and every public question and answer on an ad, is checked by automated systems, including AI, before the other person can read it. They decide whether it is delivered, delivered with a safety note, or hidden. A hidden message can count against its sender: repeated breaches limit messaging or posting for a time, and a severe breach stops them until a person has decided.
+- **A stated age under the adult age.** If your own words say that you are under the adult age of your country, or at school as a child is, an automated system, including AI, can pause your account. It acts only on your own statement, which is quoted to you. You can appeal in your own words. The appeal is read by AI at once and can end the pause; if it does not, a person reviews it and decides. We ask for no identity document and no date of birth.
+- **Help answers.** A Help request can be answered by AI, from our published Help answers and Guide alone. Such an answer says that it is automatic, and you can always ask for a person.
+- **Your safeguards.** Every rejected ad, hidden message, limit and pause gives its reason. You can appeal once, and you can ask for a person to review an enforcement action. Our staff can reverse any automated decision.
 - **Writing help.** The tool that drafts a title or description also uses AI. It receives only what you entered in that ad.
 
 ## 6. Who we share it with

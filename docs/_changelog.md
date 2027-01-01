@@ -1444,3 +1444,98 @@
 - 2026-12-13 Lovable LW part 1: the AI and safety tab row and Start here (INC-1603, INC-1604) (#215, Lovable).
 - 2026-12-13 Admin AI and safety: Dials by market and each page's purpose line (INC-1605, INC-1606) (#216, Lovable).
 - 2026-12-13 records turn R22: block S97 (records turn R21; Cursor's cursor-stage2-b8, b9, b10, notices, b12, b13 and b14; the Lovable lanes LS2F → LC8 and LW; DEC-626 → DEC-633, INC-1581 → INC-1608 and the later words of the forty findings records turn R21 left open, the slips S1177 → S1214, the register rows 255 → 265); the launch gate's section of 2026-12-13.
+- 2026-12-13 Records turn R22: block S97, INC-1581 to INC-1608 and every finding's later word (DEC-432) (#217, Lovable).
+- 2026-12-13 Stage 2, Cursor's task b15: INC-1582's door half — the safety log's door answers each row's ad title. Stage 2's last finding. One small task (DEC-628 C). Base: dev 7185bb553 (#218, Cursor).
+- 2026-12-13 cursor-stage2-b15: completed report (records only) (#220, Cursor).
+- 2026-12-14 Safety log names each ad by its title, and the id-cells census IDC-1 (INC-1582) (#219, Lovable).
+- 2026-12-14 Stage 2, Cursor's task b16: two browser tests that race their own page (INC-1608, TR-30; INC-1609, ASF-3) read the page's own state. One small task (DEC-628 C). (#221, Cursor).
+- 2026-12-14 Lovable LS2F: four Stage 2 staff-screen findings (INC-1616, INC-1615, INC-1610, INC-1612) (#222, Lovable).
+- 2026-12-14 Stage 2, Cursor's task s2s: three fixes found while the AI screening was switched on (INC-1619, INC-1617, INC-1618), and Lovable's branch check opened to plain server modules (DEC-637). One task, one migration stop. (#223, Cursor).
+- 2026-12-14 Lane LGL: the Lovable branch check admits a new migration file the records list proves (DEC-698, DEC-699) (#224, Lovable).
+- 2026-12-14 Lane LLF: the messages' keeping period becomes a legal fact (DEC-689, DEC-697; the first database file through Lovable) (#225, Lovable).
+- 2026-12-15 Lovable LWORDS: second-judge words page; held-run and proof lines (INC-1630, INC-1627, INC-1622, INC-1625) (#227, Lovable).
+- 2026-12-15 Stage 3 a1: the notice control data and its doors (#226, Cursor).
+- 2026-12-16 Stage 2, Cursor's task j1629: a job whose first judge gives no usable answer within its tries is read by the second judge, in the live queue and the test queue alike (INC-1629) (#228, Cursor).
+- 2026-12-16 Stage 3, Cursor's task a1b: one line of the failure crawl's allowlist, so the panel pages' seen mark may fail quietly (#229, Cursor).
+- 2026-12-17 Cursor's task vite-817: the build tool vite moves from 8.1.6 to 8.1.7, which a published advisory demands (INC-1656, DEC-701) (#230, Cursor).
+- 2026-12-17 LS3A: the notice screens on a1's doors (panel rows, settings, the control page) (#231, Lovable).
+- 2026-12-17 Stage 3, Cursor's task a2: the notice sender. (#232, Cursor).
+- 2026-12-18 LS3B: notice settings in each panel's Settings page, one dot that leads to the notices, the switch under its heading (#233, Lovable).
+- 2026-12-18 Stage 3, Cursor's task b1: the conversations store, its one send gate and its read doors. A signed-in person writes to the seller of an ad; the seller answers in the same conversation; every message is stored once (a retry makes no second message), checked by fixed rules before it is stored, and kept from everyone outside the conversation. Base: dev 29d348386 (#234, Cursor).
+- 2026-12-18 LPRICE: Stage 2 refusal fixes — refusal rules, seller words, needs a fix (DEC-642, DEC-643) (#236, Lovable).
+- 2026-12-19 Stage 3, Cursor's task b2: every message is judged before the other person reads it (#235, Cursor).
+- 2026-12-20 Stage 5 L5A1: Filters and Sort, the parts (range and price filters, the find bar, the filter and sort sheets, the address form) (#238, Lovable).
+- 2026-12-20 LNCP: notice control page tests search their panel, with a census (INC-1683) (#239, Lovable).
+- 2026-12-20 Stage 3, Cursor's bundle 1 (DEC-704): the rest of conversations, the safety of messaging, and the seller tools with public questions (#237, Cursor).
+- 2026-12-20 Stage 2, Cursor's task 1642: every refusal the browser tests make names its rule (INC-1642, its test half), the judges' instructions say a price is never by itself a reason (DEC-642, DEC-643), and SPT-4 keeps its window helper's wait (INC-1900) (#240, Cursor).
+- 2026-12-20 Lovable L1642: a refusal always names its rule; a doubt is held for a person (INC-1642) (#243, Lovable).
+- 2026-12-21 Cursor rules turn 4 (lane CRULES, DEC-712): the red law with its CI check, the push judge reads the pushed branch, one amend rule, the rulebook names only files that exist (#242, Cursor).
+- 2026-12-21 LX1 part 1: the Messages pages, the panels' rows and the /account failure notice (Stage 3, bundle 1's screens) (#244, Lovable).
+- 2026-12-21 LCRULES: the red law, the review line and the git forms held by censuses; NCP-9 one draw per test (#246, Lovable).
+- 2026-12-21 LX1 part 3: the conversation menu, report, block, end, the warning, the standing card, saved replies (#247, Lovable).
+- 2026-12-21 TASK — cursor-s5-c2 (Stage 5, lane C-2) (#245, Cursor).
+- 2026-12-21 Package turn: parse5 8.0.1 to 8.1.1 in the lockfile, the patched release for advisory GHSA-wp8c-jm64-5g84 (DEC-717) (#250, Cursor).
+- 2026-12-22 Stage 5 L5F: INC-1440 root part, INC-1448 (#249, Lovable).
+- 2026-12-22 Stage 5 L5D: the find routes' two dials (#251, Lovable).
+- 2026-12-22 Stage 3, Cursor's task x1b: what bundle 1's message screens still need from the database and the server (#248, Cursor).
+- 2026-12-22 LX1 part 2: Message the seller, Away mode, reply time and message counts (#253, Lovable).
+- 2026-12-22 LT: the unit suite without the browser stand-in where nothing is drawn; CF-ENV-1 and CF-ENV-2 (INC-1713, INC-1712) (#254, Lovable).
+- 2026-12-22 LMO: a seller who shows no channel says so and offers the message (DEC-721, INC-1721) (#255, Lovable).
+- 2026-12-23 LWM part 3: the language menu follows the market; the site's text names no country (#256, Lovable).
+- 2026-12-23 Stage 5, Cursor's lane C5A (DEC-921): the find engine (#252, Cursor).
+- 2026-12-24 Stage 5 task 8 (L5A2): filters and sort on the list pages, the approximate price, both dates, the staff rates section (#258, Lovable).
+- 2026-12-24 LRT item 1: a name carries its context into the AI translator (#259, Lovable).
+- 2026-12-24 Stage 5 task 8b (L5G): filters follow the posting form, and the curator's file orders them (#260, Lovable).
+- 2026-12-24 Stage 3, Cursor's task x2: desks and cases, the reading door, shops, a market's features, and nine repairs (#257, Cursor).
+- 2026-12-24 Stage 2, Cursor's task translate-again: a press of the AI translator over a text that stands replaces it only by a better one, and the term check finds an agreed word in the forms its script writes (#261, Cursor).
+- 2026-12-25 Stage 3, LX2 part 1: the preferred contact, public questions with answers, and a market's features (#263, Lovable).
+- 2026-12-25 Stage 2, Cursor's task scr: the database of the seller's usual roles and of the AI providers' credit state (the plan the operator agreed on 22 Dec), with two small repairs (INC-1954, INC-1955), in one task with one migration stop (#262, Cursor).
+- 2026-12-25 LX2 part 2a: the staff Inbox (letters, reports, AI decisions, conversations, approved answers) (#264, Lovable).
+- 2026-12-25 cursor-s5-b: Stage 5, the search (#265, Cursor).
+- 2026-12-25 LX3: pages on the shared card, names in the breadcrumb, one Help row (#267, Lovable).
+- 2026-12-26 LX4: Help as a list, closed requests closed, no link off the site (#268, Lovable).
+- 2026-12-26 Stage 5, Cursor's lane C5T (DEC-948): a browser test for every control a person presses in Stage 5's screens, and the guard that keeps it so. Base: dev 7c1f3a99802ccfc206337869d82dcf4951d54a10 (#266, Cursor).
+- 2026-12-26 Stage 5, Cursor's lane C5C, part 1: the search's rules in staff's hands, and the find engine's small repairs (#269, Cursor).
+- 2026-12-26 LX5: a failed staff action is noted in one place; New request's sentence (#270, Lovable).
+- 2026-12-26 Stage 5, task 10: the search box at the top of every page (#272, Lovable).
+- 2026-12-26 Stage 5 (L5B3): matches while typing, a Search button, quiet category links (#273, Lovable).
+- 2026-12-26 Stage 3, Cursor's task x3: bundle 3's database and server work, and the repairs left by bundle 2, in one task with one migration stop. Base: dev 42fa03d27 (#271, Cursor).
+- 2026-12-27 Lovable L5H and L5B2: the price filter's currency, and the staff's Search page (#274, Lovable).
+- 2026-12-27 Stage 3, Cursor's task x4: help that answers itself, and five repairs of the tests and CI, in one task with one migration stop. Base: dev 609ebbace (#275, Cursor).
+- 2026-12-27 LX6: one name, Help; Telegram card, our channels, holds (Stage 3, task 14) (#276, Lovable).
+- 2026-12-27 Stage 5, Cursor's lanes C5R and C5C2 as one task (DEC-857, DEC-858, DEC-946, DEC-853): the exchange rates come by themselves; saved ads that remember, saved searches that look, and one notice a day. (#277, Cursor).
+- 2026-12-27 LX7: the AI's drafted answers, suggested Help answers and notes (#278, Lovable).
+- 2026-12-28 Stage 5, lane L5B4: the search box clears, its rows open in every browser, and no empty category is offered (#280, Lovable).
+- 2026-12-28 Stage 5, Cursor's lane C5W (DEC-860, DEC-861, DEC-863): a search understands everyday words and places. (#279, Cursor).
+- 2026-12-28 LX8: Help is one page, Contact us is the step after its answers (#281, Lovable).
+- 2026-12-28 Stage 2, Cursor's task wider-market core: the catalogue by market (one scope on a category, on a question of a category and on an answer; one resolver; the category list, the posting form's questions and option lists and the check of an ad read through it; a line of examples for each category), in one task with one migration stop (#282, Cursor).
+- 2026-12-28 LX9: Help links open one answer, Contact us names the question, My requests is a row of the Account (#283, Lovable).
+- 2026-12-28 Stage 5: hearts, saved searches, recently viewed and everyday words (#285, Lovable).
+- 2026-12-28 Stage 2, Cursor's task wider-market files: a market's list can be entered (#284, Cursor).
+- 2026-12-29 Stage 3 x5: the help assistant's writer, corrected after its first 240 practice answers were read (#286, Cursor).
+- 2026-12-29 Lovable LRT: Translate again in the console, and shorter texts (#287, Lovable).
+- 2026-12-29 L5K: Compare, the search's buttons in one row, and a saved search that says so (#288, Lovable).
+- 2026-12-29 L5M: Compare's photos in a card's shape, and a word on every button of a search's row (#290, Lovable).
+- 2026-12-29 Stage 3, Cursor's task x6: a Help answer that answers a letter is sent in its own words, never rewritten; the check that it responds runs on the reviewer's model (version 3 of the writer's two tasks). One task, no migration, no stop. Base: dev 5eb856c3d (#289, Cursor).
+- 2026-12-29 LWM part 1: the screens ask the catalogue by country (#292, Lovable).
+- 2026-12-30 Stage 5, Cursor's lane C5W2 (DEC-861, DEC-878, DEC-949): the last database work of the search. Base: dev b1c7ba58e1858c345d26e058b027e70b5f38df7c (#291, Cursor).
+- 2026-12-30 Lovable LWM, part 2: staff choose the countries of a category, a question, an answer and a language (DEC-726). Base: dev f2973177e (#293, Lovable).
+- 2026-12-30 Stage 5, lane L5N: a price across all currencies, Compare where the catalogue offers it (#295, Lovable).
+- 2026-12-30 Stage 3, Cursor's task x7: when the help AI may answer a person alone (#294, Cursor).
+- 2026-12-30 LX10 (Stage 3, task 15): a control's name stands out in a Help answer, no days in the bar, a drafted answer names its two texts (#297, Lovable).
+- 2026-12-30 Stage 2, Cursor's task judges-net: the first screening AI becomes a wide net that knows each market's own names, every AI call is priced by what it really used, and the server's first page offers its own market's categories (#296, Cursor).
+- 2026-12-30 Stage 5, lane L5P: a price's unit said once; lists asked with a parameter stay out of the index (#298, Lovable).
+- 2026-12-31 Package turn: ws 8.23.1 to 8.23.4, by the override's floor and the lockfile, the release that is patched for the four advisories GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (DEC-755). Base: dev 593e33805 (#300, Cursor).
+- 2026-12-31 Lovable LJ2: local names for the screening rules in one staff box; the Countries hints say what the list does. Base: dev 593e33805 (#301, Lovable).
+- 2026-12-31 Stage 5 lanes C5J and R5D: the jobs' rows, the limits reached, the rebuild's lock (cursor-s5-g) (#299, Cursor).
+- 2026-12-31 L5R: the Limits reached table on the Operations page (#302, Lovable).
+- 2026-12-31 LPOLL: a quiet conversation is asked more slowly; the panels' counts return with the page (INC-1790) (#304, Lovable).
+- 2026-12-31 LSEC3: a shop's second step is asked in place; an undelivered message says so (#305, Lovable).
+- 2027-01-01 Stage 3, Cursor's task sec1: the stage's review asked for ten rules to hold in the database itself, whatever a session, a judge or a deleted row says. The operator's word of 30 December 16:29 New York: fix every finding of the review, one by one (INC-1789, INC-1703). One task, one migration stop. Base: dev 593e33805 (#303, Cursor).
+- 2027-01-01 L5U: a saved ad's kept price names its unit; two checks read what they should (#306, Lovable).
+- 2027-01-01 Stage 3, Cursor's task set1: what the stage decided and no task built (#307, Cursor).
+- 2027-01-01 Stage 2, Cursor's task judges-twice: the first screening AI reads an ad under two wordings (#308, Cursor).
+- 2027-01-01 LSET3: the Seen switch, the bot's connection, and what waits for a person (#309, Lovable).
+- 2027-01-01 LPW: what only staff and sellers see leaves every first download (INC-1788, INC-1750) (#311, Lovable).
+- 2027-01-01 LSET4: every pause has its row, every signed-in key its root, words for codes (INC-1668, INC-1802, INC-1646) (#312, Lovable).
+- 2027-01-01 LSET5: one frame for the sign-in pages, country names, three sentences, the menu's note (#313, Lovable).
