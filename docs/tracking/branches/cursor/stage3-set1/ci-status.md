@@ -1,33 +1,32 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `b47507712e61c4962d377e59992f966545e17eb2` (short `b475077`)
-- Conclusion: **SUCCESS**
-- Completed (UTC): 2027-01-01T08:05:37Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53108758018
-- Lanes: skipped: draft pull request
+- Commit: `0e421cff8c3169e85c554b96b37de486f79e04e2` (short `0e421cf`)
+- Conclusion: **CANCELLED**
+- Completed (UTC): 2027-01-01T10:11:39Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53123866867
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Scope (docs-only push, DEC-365) | success |
-| Changed test files, each alone | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Build, typecheck, lint | success |
-| Hardcoded string scan (enforcing) | success |
-| Red law: no third push after two reds (INC-1681) | success |
-| E2E preflight (migration parity, staging) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Gitleaks secrets scan | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Lovable branch guard ran (INC-1460) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Migration linter (with self-test) | success |
-| Listing-write seam guard (with self-test) | success |
-| Component tests | success |
-| Import gate guard (with self-test) | success |
-| Semgrep (enforcing on ERROR) | success |
-| E2E (Playwright, ethio-staging) | success |
-| First-paint bundle budget (gzipped ceiling) | skipped |
+| Build, typecheck, lint | cancelled |
+| Component tests | cancelled |
+| Scope (docs-only push, DEC-365) | cancelled |
+| Lovable branch guard ran (INC-1460) | cancelled |
+| Hardcoded string scan (enforcing) | cancelled |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | cancelled |
+| Changed test files, each alone | cancelled |
+| Migration linter (with self-test) | cancelled |
+| Red law: no third push after two reds (INC-1681) | cancelled |
+| Dependency vulnerability audit (enforcing on high/critical) | cancelled |
+| Gitleaks secrets scan | cancelled |
+| Import gate guard (with self-test) | cancelled |
+| E2E preflight (migration parity, staging) | cancelled |
+| Marketplace weight guard (no heavy deps on the first-paint path) | cancelled |
+| Listing-write seam guard (with self-test) | cancelled |
+| i18n used-on map is fresh (U4i ②) | cancelled |
+| Semgrep (enforcing on ERROR) | cancelled |
+| E2E (Playwright, ethio-staging) | failure |
+| First-paint bundle budget (gzipped ceiling) | cancelled |
 | E2E lanes | skipped |
-| Promote to main (fast-forward on green) | skipped |
+| Promote to main (fast-forward on green) | cancelled |
