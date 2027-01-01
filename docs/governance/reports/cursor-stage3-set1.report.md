@@ -227,7 +227,16 @@ The stop's push (b47507712): run 53108758018, green, browser lanes skipped (draf
 
 The judging run after ruling 1: run 53123867829 on 0e421cff8, red. 40 jobs green, `promote` skipped, one job red, `Component tests`: every test passed, and its step "Slow component tests" failed `MGR-17` at 24003 ms against 24000 ms. Class: a test's time budget, on a slow runner (the whole suite took 1082 s, against 614 s on the base's run 53091832814). Stopped by `cursor-stage3-set1.stop-2.md` (538bafce8; its push, run 53126369068, green, browser lanes skipped). Not re-run. Fixed by ruling 2 in 63f62b1.
 
-The judging run after ruling 2: pending.
+The judging run after ruling 2, on 3e65af9 (code tree of 63f62b1), `ci-status.md`:
+
+```
+- Commit: `3e65af96c1c6a0e6b0cffdb3d967dcb11dc71f00` (short `3e65af9`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2027-01-01T11:53:37Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53131600675
+```
+
+41 jobs green, 1 skipped; `gh pr checks`: 46 pass, 3 skipping, 0 fail. The push's own draft run (53131598495) was cancelled when marking the pull request ready started this one. In its `Component tests` job: `MGR-17` 8470 ms (24003 ms on the red run, 12333 ms on the base's), the guard's file 19774 ms (59243 ms, 31015 ms); `slow-tests: 9171 tests timed, 0 past 0.8 of their timeout (fail), 0 of the past allowed, 0 past 0.5 (warned)`.
 
 ## 12. Limits
 
