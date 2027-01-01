@@ -13312,6 +13312,19 @@ export type Database = {
         }
         Returns: boolean
       }
+      minor_quote_said: {
+        Args: {
+          p_country: string
+          p_forms?: string[]
+          p_item: string
+          p_kind: string
+          p_min?: number
+          p_person: string
+          p_quote: string
+          p_reason: string
+        }
+        Returns: boolean
+      }
       minor_quote_states: {
         Args: { p_country: string; p_quote: string; p_reason: string }
         Returns: boolean
