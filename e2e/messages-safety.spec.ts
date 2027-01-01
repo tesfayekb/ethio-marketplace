@@ -824,6 +824,7 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
       .from("standing_strikes")
       .select("severe")
       .eq("item_id", message.id);
+    expect(struck.error, "SET1-7: reading the strike's severity").toBeNull();
     expect(struck.data, "SET1-7: the strike is severe").toEqual([{ severe: true }]);
     const stopped = await write();
     expect(

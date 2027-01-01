@@ -29,6 +29,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({
 }));
 
 const { Route } = await import("./telegram-webhook");
+const { CANONICAL_ORIGIN } = await import("@/server/site-origin");
 type Handler = (ctx: { request: Request }) => Promise<Response>;
 const route: unknown = Route;
 const { GET, POST } = (route as { server: { handlers: { GET: Handler; POST: Handler } } }).server
@@ -36,7 +37,7 @@ const { GET, POST } = (route as { server: { handlers: { GET: Handler; POST: Hand
 
 // a host the site does not hold: nothing of the request may reach the registered address
 const AT = "http://elsewhere.example/api/admin/site-channels/telegram-webhook";
-const HELD = "https://my-market-dawn.lovable.app/api/public/telegram";
+const HELD = new URL("/api/public/telegram", CANONICAL_ORIGIN).href;
 
 async function post(body: string = "{}"): Promise<[number, unknown]> {
   const response = await POST({
