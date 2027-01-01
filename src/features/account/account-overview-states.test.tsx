@@ -215,18 +215,27 @@ describe("UF-1 the account overview", () => {
       expect(screen.getByTestId("account-home-country")).toHaveTextContent(country);
       unmount();
     }
-    // Neither answered yet: both lines say so.
-    language.value = "en";
-    maybeSingle.mockResolvedValue({
-      data: { ...profile, seller_type: null, home_country_code: null },
-      error: null,
-    });
-    draw();
-    const card = await screen.findByTestId("account-profile-card");
-    const notSet = en["account.overview.notSet"];
-    const kindRow = within(card).getByText(en["account.overview.sellerType"]);
-    expect(kindRow.nextElementSibling).toHaveTextContent(notSet);
-    expect(screen.getByTestId("account-home-country")).toHaveTextContent(notSet);
+    // Neither answered yet, or a kind this page has no word for: the line says "Not set", never the code.
+    for (const [shown, words, kind] of [
+      ["en", en, null],
+      ["am", am, null],
+      ["en", en, "scratch-kind"],
+      ["am", am, "scratch-kind"],
+    ] as const) {
+      language.value = shown;
+      maybeSingle.mockResolvedValue({
+        data: { ...profile, seller_type: kind, home_country_code: null },
+        error: null,
+      });
+      const { unmount } = draw();
+      const card = await screen.findByTestId("account-profile-card");
+      const notSet = words["account.overview.notSet"];
+      const kindRow = within(card).getByText(words["account.overview.sellerType"]);
+      expect(kindRow.nextElementSibling, `${shown} ${kind}`).toHaveTextContent(notSet);
+      expect(within(card).queryByText("scratch-kind")).toBeNull();
+      expect(screen.getByTestId("account-home-country")).toHaveTextContent(notSet);
+      unmount();
+    }
   });
 
   it("UFM-15 the overview's own words are the Amharic catalogue's uf:S11.9", async () => {
