@@ -89,4 +89,17 @@ describe("CF-PROVERR-1 — a mocked error carries a real message (INC-1278 b)", 
     ).toEqual([]);
     expect(plant("rate key required")).toHaveLength(1);
   });
+
+  it("PROVERR-3 planted (INC-1928): a bare word in a table named `words` is a label and no code; a camelCase key is a code", () => {
+    const keys = familyWordKeys([
+      {
+        file: "src/planted.ts",
+        text: 'export const rows = { words: { price: "find.price", photos: "find.photos" } };\nexport const family = { words: { notReady: "post.notReady", "listingGone": "ad.gone" } };\n',
+      },
+    ]);
+    expect(keys.has("photos")).toBe(false);
+    expect(keys.has("price")).toBe(false);
+    expect(keys.has("notReady")).toBe(true);
+    expect(keys.has("listingGone")).toBe(true);
+  });
 });

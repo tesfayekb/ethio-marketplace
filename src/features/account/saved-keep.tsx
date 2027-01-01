@@ -2,7 +2,8 @@ import { useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import type { SavedCard } from "@/features/ad-page/save";
-import { priceLine } from "@/features/posting/price-line";
+import { priceLine, storedUnitNoun } from "@/features/posting/price-line";
+import { usePriceUnitLabels } from "@/features/posting/use-price-unit-labels";
 import { useI18n } from "@/i18n";
 
 import { SavedNoteForm } from "./saved-note-form";
@@ -25,6 +26,9 @@ export function SavedKeep({
     then !== null &&
     card.priceMode === "fixed" &&
     (then.amount !== card.priceAmount || then.currency !== card.priceCurrency);
+  // The kept price is for the same thing as today's, so it names the same unit; the unit words load
+  // only when a kept price with a unit is drawn.
+  const unitLabels = usePriceUnitLabels(moved && card.priceUnit !== null);
 
   return (
     <>
@@ -38,7 +42,7 @@ export function SavedKeep({
                 currency: then.currency,
                 period: card.pricePeriod,
                 bp: null,
-                unit: null,
+                unit: storedUnitNoun(card.priceUnit, card.priceUnitText, unitLabels, language),
               },
               { t, tv },
               t("price.contact"),

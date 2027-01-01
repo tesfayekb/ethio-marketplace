@@ -21,8 +21,14 @@ const QUOTED_SQL = /supabase\/migrations\/[0-9]{14}_[0-9a-f-]{36}\.sql:[1-9][0-9
 const CAMEL_CODE = /^[a-z]+(?:[A-Z][a-z0-9]*)+$/;
 
 /**
- * The codes the app's own source names: the keys of every `words: { … }` object literal and every
- * camelCase string literal in the given non-test sources (a door's code a screen's reader knows).
+ * The codes the app's own source names: the camelCase keys of every `words: { … }` object literal and
+ * every camelCase string literal in the given non-test sources (a door's code a screen's reader knows).
+ *
+ * INC-1928 — A KEY IS A CODE BY ITS FORM, NOT BY ITS TABLE'S NAME. A table of labels that happened to
+ * be named `words` ({ price, currency, period, photos }) made `photos` a known code, and the tail of
+ * `notReady:photos` passed as real. A door's code is camelCase by the app's own rule (CAMEL_CODE), so
+ * a bare word in a `words` table is a label and is left out. It still MISSES a label table named
+ * `words` whose keys are camelCase.
  */
 export function familyWordKeys(sources: Array<{ file: string; text: string }>): Set<string> {
   const keys = new Set<string>();
@@ -40,7 +46,8 @@ export function familyWordKeys(sources: Array<{ file: string; text: string }>): 
           if (!ts.isPropertyAssignment(member) && !ts.isShorthandPropertyAssignment(member))
             continue;
           const name = member.name;
-          if (ts.isIdentifier(name) || ts.isStringLiteral(name)) keys.add(name.text);
+          if ((ts.isIdentifier(name) || ts.isStringLiteral(name)) && CAMEL_CODE.test(name.text))
+            keys.add(name.text);
         }
       },
       text,
