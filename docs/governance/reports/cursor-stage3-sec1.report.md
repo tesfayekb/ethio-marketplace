@@ -71,7 +71,7 @@ New files (`git diff --name-only --diff-filter=A 855cf75b8`): the brief, the thr
 | `minor_check_record`, `minor_pause_write` with no staff member | pause on a quote found in the person's words | the quote and the person's own text holding it must state an age under the market's adult age, or a grade; otherwise a person decides | 2, rulings 1 and 2 |
 | the age check's model input | the other person's words are material | unchanged, now tested | 3 |
 | `listing_messaging` | reads the seller's pause | the same answer for a paused and an unpaused seller; the send still refuses | 4 |
-| `message_frozen` | held ads, hidden messages, the pause | also a severe strike neither overturned nor lifted | 5 |
+| `message_frozen` | held ads, hidden messages, the pause | also a severe strike neither overturned nor lifted; an ad's only while its market's switch is on (DEC-550) | 5, ruling 4 |
 | `standing_apply`, severe strike | never overturned; no lift | `lifted_at` written when the item's newest decided verdict is a person's; never on a judge's | 5, rulings 1 and 2 |
 | `transition_listing_core`, `appeal_person_apply` | a person's release or refusal wrote nothing on a severe strike | it does | ruling 2 |
 | `record_held`, `delete_draft` | a draft was removed without asking the hold | an open appeal or undecided hold holds the conversation; a held draft stays | 5 |
@@ -224,7 +224,7 @@ The run of the final code push: to be completed.
 
 DEC — DEC-753 built: the design calls of the cursor-stage3-sec1 brief.
 
-DEC — The supervisor's correction of contract (5) (S1368), file `20261231153500_f983ace0-98f5-483b-8658-e2b7da4e2a0a.sql`: a severe strike stops its person until a person decides its item, and the strike keeps that record after the item is gone.
+DEC — The supervisor's correction of contract (5) (S1368), file `20261231153500_f983ace0-98f5-483b-8658-e2b7da4e2a0a.sql`: a severe strike stops its person until a person decides its item, an ad's only while the switch of the ad's market is on (DEC-550, file `20270101025500_1d016b80-4fb8-4862-a237-e6c3425af3ae.sql`), and the strike keeps that record after the item is gone.
 
 DEC — The supervisor's ruling on question 3: an AI's pause needs the person's own text, read whole around the quote, to state the age or school.
 
@@ -244,7 +244,7 @@ register row — A release passes the gate again | `message_release_refusal` in 
 
 register row — A severe stop's record | `standing_strikes.lifted_at`, written by `standing_apply` | CF-MSG-7, file 8's proofs.
 
-changelog — cursor-stage3-sec1: ten rules of the stage's review held in the database (the shop's session two-step, the AI pause's stated age, the severe stop until a person decides, the limit until its case closes, the judge's takedown of a published pair, the unread first reader, the release through the gate, reply speed from ten).
+changelog — cursor-stage3-sec1: ten rules of the stage's review held in the database (the shop's session two-step, the AI pause's stated age, the severe stop until a person decides (an ad's while its market's switch is on), the limit until its case closes, the judge's takedown of a published pair, the unread first reader, the release through the gate, reply speed from ten).
 
 ## What the operator sets
 
