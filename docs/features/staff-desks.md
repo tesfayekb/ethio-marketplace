@@ -177,7 +177,12 @@ A report of reason `minor`, the word check or the person's own later words open 
 check (`src/server/age/age-words.ts`) reads the phrase rows staff manage; it holds no phrase of its
 own. `minor_check` and `minor_appeal` (`src/server/age/age-tasks.ts`, run by `age-run.ts` on the
 feature `age_check`) are the only tasks that judge an age. A pause stands only on a quote found in
-the person's own words (CF-AGE-1). A kept appeal, a failed job and a second pause go to a person.
+the person's own words (CF-AGE-1). An AI's pause also needs the quote to state an age under the
+market's adult age (`standing_min_age`) or a school grade, by the phrase rows (`minor_quote_states`),
+and the person's own text that holds the quote must state it too (`minor_quote_said`), so a quote cut
+from a longer sentence that says something else pauses nobody; otherwise the check goes to a person.
+The matcher and the database read one fixture (`src/server/age/age-quote-fixture.json`). A staff
+member's pause keeps its own rule. A kept appeal, a failed job and a second pause go to a person.
 While a market's switch is 0, every AI answer is recorded and a person decides.
 
 ## Reading conversations
@@ -189,7 +194,10 @@ opening's log and audit rows; it is the one staff door that answers a message's 
 ## Shops
 
 A shop is its owner's selling identity, with `owner`, `manager` and `agent` members. A person joins
-by a short-lived code. Every shop door asks the shop-right function on every call (CF-SHOP-2), and
+by a short-lived code. The members' and settings' rights, and the owner who adds a member, ask the
+session's own second step (`second_factor_session`): `twoStepRequired` with no verified factor,
+`twoStepRequired:session` when the factor was not used in this session (cursor-stage3-sec1). The test
+about another person (a manager must hold a factor) reads that person's enrolment. Every shop door asks the shop-right function on every call (CF-SHOP-2), and
 shop rights and staff permissions never meet (CF-SHOP-1). Every conversation door asks
 `conversation_side` or `acts_for` (CF-MSG-15). A buyer reads the shop's name alone. An automatic
 message moves no seen or archive mark (CF-MSG-16).
