@@ -5246,6 +5246,38 @@ export type Database = {
           },
         ]
       }
+      messaging_prefs: {
+        Row: {
+          created_at: string
+          home_country_code: string | null
+          seen_marks: boolean
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          home_country_code?: string | null
+          seen_marks?: boolean
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          home_country_code?: string | null
+          seen_marks?: boolean
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "messaging_prefs_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
       migration_marks: {
         Row: {
           marked_at: string
@@ -10053,6 +10085,15 @@ export type Database = {
         Args: { p_decision: string; p_listing: string; p_reason: string }
         Returns: Json
       }
+      admin_decide_waiting: {
+        Args: {
+          p_decision: string
+          p_item: string
+          p_kind: string
+          p_reason: string
+        }
+        Returns: Json
+      }
       admin_delete_attribute: {
         Args: { p_confirm_key: string; p_id: string }
         Returns: Json
@@ -13388,6 +13429,11 @@ export type Database = {
         }
         Returns: Json
       }
+      my_messaging_pref_set: {
+        Args: { p_key: string; p_on: boolean }
+        Returns: Json
+      }
+      my_messaging_prefs: { Args: never; Returns: Json }
       my_notice_pref_set: {
         Args: { p_channel: string; p_event: string; p_on: boolean }
         Returns: Json
@@ -13893,6 +13939,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      screening_question_decide: {
+        Args: {
+          p_code: string
+          p_decision: string
+          p_part: string
+          p_question: string
+          p_reviewer: string
+        }
+        Returns: string
+      }
       screening_reading_reason: { Args: { p_verdict: string }; Returns: string }
       screening_reasons: { Args: never; Returns: Json }
       screening_record: {
@@ -13971,6 +14027,24 @@ export type Database = {
           p_pass: string
         }
         Returns: Json
+      }
+      screening_waiting_decide: {
+        Args: {
+          p_decision: string
+          p_item: string
+          p_kind: string
+          p_reviewer: string
+        }
+        Returns: string
+      }
+      screening_waiting_item: {
+        Args: { p_item: string; p_kind: string }
+        Returns: {
+          part: string
+          since: string
+          why: string
+          writer: string
+        }[]
       }
       screening_word_ok: { Args: { p_word: string }; Returns: boolean }
       screening_wordlist: { Args: { p_country: string }; Returns: Json }
@@ -14208,6 +14282,10 @@ export type Database = {
       }
       show_limit: { Args: never; Returns: number }
       show_trgm: { Args: { "": string }; Returns: string[] }
+      site_bot_audit: {
+        Args: { p_actor: string; p_code: string }
+        Returns: undefined
+      }
       site_channel_checked: {
         Args: {
           p_channel: string
