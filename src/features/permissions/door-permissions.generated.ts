@@ -313,6 +313,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/admin/locations/import": { POST: "locations:import" },
   "/api/admin/operations/limits": { GET: "operations:view" },
   "/api/admin/site-channels/check": { POST: "services:manage" },
+  "/api/admin/site-channels/telegram-webhook": { GET: "services:manage", POST: "services:manage" },
   "/api/admin/translations/import": { POST: "translations:update" },
   "/api/attributes/$id/options": { GET: null },
   "/api/catalog/find": { GET: null },

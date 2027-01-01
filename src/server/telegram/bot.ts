@@ -109,12 +109,20 @@ function refusal(status: number, answer: z.infer<typeof answerShape> | null): Re
 /** The stand-in's id of a channel the bot does not manage. */
 const STAND_IN_NOT_ADMIN = -1;
 
+/** E2E only: the webhook address last given to the stand-in in this process; "" when none. */
+let standInWebhook = "";
+
 /**
  * E2E only: nothing is called. A channel whose public name holds "noadmin" answers as one the bot
  * does not manage, so a test reaches that refusal; every other call succeeds.
  */
 function standIn(method: string, body: Readonly<Record<string, unknown>>): Reply {
   const answer = (result: unknown): Reply => ({ kind: "answer", result });
+  if (method === "setWebhook") {
+    standInWebhook = String(body["url"]);
+    return answer(true);
+  }
+  if (method === "getWebhookInfo") return answer({ url: standInWebhook });
   if (method === "getMe") return answer({ id: 1 });
   if (method === "getChat") {
     const name = String(body["chat_id"]);
@@ -328,8 +336,9 @@ export async function checkChannel(name: string): Promise<ChannelCheck> {
 
 /**
  * The webhook's one registration: the provider is told our address and the secret it sends back in
- * every call's header, and asked for messages and the bot's own membership changes alone. Run by the
- * operator's script (scripts/notices/telegram-webhook.ts), never by the site.
+ * every call's header, and asked for messages and the bot's own membership changes alone. Called by
+ * webhook-register.ts alone (CF-TG-4), which the staff route of Admin, Our channels and the
+ * operator's script (scripts/notices/telegram-webhook.ts) run.
  */
 export async function setBotWebhook(url: string, secret: string): Promise<"ok" | Reply["kind"]> {
   const reply = await call("setWebhook", {
@@ -338,4 +347,17 @@ export async function setBotWebhook(url: string, secret: string): Promise<"ok" |
     allowed_updates: ["message", "my_chat_member"],
   });
   return reply.kind === "answer" && reply.result === true ? "ok" : reply.kind;
+}
+
+const webhookShape = z.object({ url: z.string() });
+
+/** The webhook address the provider holds, "" when it holds none. */
+export async function botWebhookAddress(): Promise<{ kind: "ok"; url: string } | BotFailure> {
+  const reply = await call("getWebhookInfo", {});
+  if (reply.kind === "unchanged") return { kind: "failed", why: "unusableAnswer" };
+  if (reply.kind !== "answer") return reply;
+  const held = webhookShape.safeParse(reply.result);
+  return held.success
+    ? { kind: "ok", url: held.data.url }
+    : { kind: "failed", why: "unusableAnswer" };
 }
