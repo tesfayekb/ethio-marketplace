@@ -381,7 +381,7 @@ S10.10 | SPD-6 | A save that sends the ad to review starts its check at once: on
 S10.11 | - | A preference changed alone is a change: the owner's edit sends `contact_pref` for it, and the same choice (an absent key or `messages`) sends nothing
 screen S11 | /account | Screen 11 — Account: `src/routes/account.tsx` (30 lines, `requireSignedIn` :10) → account-overview.tsx (276 lines)
 S11.1 | - | Loading `common.loading`; the failed read `account.overview.loadError` "Your account overview couldn't be loaded." with its reason and Retry, and each of the four reads (the session, the profile, the listing counts, the seller line) failing alone draws it with that read's reason; nothing is thrown out of the page (INC-1692)
-S11.2 | PW-151 | Profile: alias, seller type, business, member since, home country, full name, channels (:138-194); `account.overview.notSet`
+S11.2 | PW-151,AOV-6 | Profile: alias, seller type, business, member since, home country, full name, channels (:138-194); `account.overview.notSet`
 S11.3 | - | Edit profile `account.overview.editProfile` (:216)
 S11.4 | MLP-4 | Listings counts `account-listings-counts` (:219-237); none `account.overview.noListings`; Open `account-open-listings`
 S11.5 | - | Saved and notifications cards; empty `account.overview.nothingSaved` / `notices.empty.account`
@@ -961,7 +961,7 @@ A29.3 | ERR-2 | A group key not of the doors' shape: `admin.errors.group.notFoun
 A29.4 | ERR-3 | A message or path holding markup: drawn as text
 A29.5 | ERR-4 | The reports read's loading, empty (`admin.errors.reports.empty`) and failed (`admin.errors.read.reports`) states
 screen A30 | /admin/operations | Screen A30 — Operations: `admin.operations.tsx` → admin-operations/operations-page.tsx (rows by the supervisor, Lovable L5, DEC-529)
-A30.1 | OPS-P1,OPS-P2,OPS-P3 | Pauses block (`admin.operations.pauses.title`): three rows, each its name, one line of what it stops and its switch in the state read; loading; its read failing alone (`admin.operations.pauses.error`, Retry)
+A30.1 | OPS-P1,OPS-P2,OPS-P3,OPS-P12 | Pauses block (`admin.operations.pauses.title`): a row for each switch the database holds (new accounts, posting, showing contacts, messages and questions, posts to our channels), each its name, one line of what it stops and its switch in the state read; loading; its read failing alone (`admin.operations.pauses.error`, Retry)
 A30.2 | OPS-P4,OPS-P5 | Turning a pause on: the confirmation (`admin.operations.pauses.confirm.title`, `.body`, `.action` in red, Cancel); confirmed, `admin_set_pause` then `admin.operations.pauses.done.on`; Cancel sends nothing
 A30.3 | OPS-P6 | Turning a pause off: no confirmation, `admin_set_pause` then `admin.operations.pauses.done.off`
 A30.4 | OPS-P7 | The door answers `changed: false`: `admin.operations.pauses.unchanged`, the switch as read

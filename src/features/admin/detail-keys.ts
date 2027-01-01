@@ -13,7 +13,7 @@ import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 export const ADMIN_ROLES_KEY = [AUTH_DERIVED_ROOT, "admin", "roles"] as const;
 export const ADMIN_USERS_KEY = [AUTH_DERIVED_ROOT, "admin", "users"] as const;
 export const ADMIN_TRANSLATIONS_KEY = [AUTH_DERIVED_ROOT, "admin", "translations"] as const;
-export const ADMIN_LISTINGS_KEY = ["admin", "listings"] as const;
+export const ADMIN_LISTINGS_KEY = [AUTH_DERIVED_ROOT, "admin", "listings"] as const;
 
 export const adminRoleKey = (roleId: string) => [...ADMIN_ROLES_KEY, "detail", roleId] as const;
 export const adminUserDetailKey = (userId: string) =>

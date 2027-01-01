@@ -1,5 +1,6 @@
 import { findDoor, findOfDoor } from "@/features/feed/find-door";
 import type { FindSpec } from "@/features/feed/find-spec";
+import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
 
@@ -88,7 +89,7 @@ export function savedSearchesOf(data: unknown): SavedSearches {
 }
 
 /** The one place these rows are held: the page and the find bar's button read the same. */
-export const SAVED_SEARCHES_KEY = ["my-saved-searches"] as const;
+export const SAVED_SEARCHES_KEY = [AUTH_DERIVED_ROOT, "my-saved-searches"] as const;
 
 export async function mySavedSearches(): Promise<SavedSearches> {
   const { data, error } = await rpc("my_saved_searches", undefined);

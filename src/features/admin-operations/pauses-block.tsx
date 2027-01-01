@@ -31,8 +31,7 @@ import {
 type Notice = { text: string; tone: "done" | "error" } | null;
 
 /**
- * L5 Part A (D3) — THE INCIDENT PAUSES BLOCK. Three rows (sign-ups, posting, contact reveals),
- * each its name, what it stops and the shared switch, which always shows the state last READ.
+ * L5 Part A (D3) — THE INCIDENT PAUSES BLOCK. One row for each switch the database holds, each its name, what it stops and the shared switch, which always shows the state last READ.
  * On asks first (PauseConfirm); off asks nothing; every set goes through the page's guard. The
  * door decides; `mayManage` (admin_set_pause, useMayCall) only draws the switches read-only.
  *
