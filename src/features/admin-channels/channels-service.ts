@@ -8,8 +8,9 @@ import { rpc } from "@/lib/supabase-door";
 /**
  * lovable-lx6 (item 6) — OUR CHANNELS' ONE SERVICE: the one place that calls the doors of the
  * site's own channels (`admin_site_channels`, `admin_site_channel_set`, `admin_site_channel_posts`),
- * the check route (`POST /api/admin/site-channels/check`) and the act that keeps one person's ads
- * out of them (`admin_channel_objection_set`), each a typed read or write, with the query keys.
+ * the check route (`POST /api/admin/site-channels/check`), the bot's connection
+ * (`/api/admin/site-channels/telegram-webhook`) and the act that keeps one person's ads out of
+ * them (`admin_channel_objection_set`), each a typed read or write, with the query keys.
  * A failed call, or an answer out of shape, is a typed ReaderError made at the call.
  *
  * The doors answer no chat id and no bot token, and this module asks for none. A code the screens
@@ -148,6 +149,36 @@ export async function checkSiteChannel(id: string): Promise<ChannelChecked> {
   const code = answer.payload?.["code"];
   if (checked !== false || typeof code !== "string" || code === "") throw malformed(CHECK_ROUTE);
   return { checked: false, code };
+}
+
+const BOT_ROUTE = "/api/admin/site-channels/telegram-webhook";
+export const BOT_KEY = [...CHANNELS_KEY, "bot"] as const;
+
+/**
+ * lovable-lset3 (INC-1767) — whether the provider holds the site's own webhook address, so that
+ * the bot hears what people send it. A provider that gave no answer (503) is the route's own
+ * failure: silence never reads as "not connected".
+ */
+export async function fetchBotConnected(): Promise<boolean> {
+  const answer = await callRoute(BOT_ROUTE, { auth: "required" });
+  if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(answer);
+  const connected = answer.payload?.["connected"];
+  if (typeof connected !== "boolean") throw malformed(BOT_ROUTE);
+  return connected;
+}
+
+/** A connection's answer: done, or why not (the route's code). */
+export type BotConnected = Readonly<{ connected: true } | { connected: false; code: string }>;
+
+/** Registers the webhook at the site's own address; the request names no address. */
+export async function connectBot(): Promise<BotConnected> {
+  const answer = await callRoute(BOT_ROUTE, { method: "POST", auth: "required", json: {} });
+  if (answer.kind !== "answered" || !answer.ok) throw await routeFailure(answer);
+  const connected = answer.payload?.["connected"];
+  if (connected === true) return { connected: true };
+  const code = answer.payload?.["code"];
+  if (connected !== false || typeof code !== "string" || code === "") throw malformed(BOT_ROUTE);
+  return { connected: false, code };
 }
 
 /** One post of a channel: the ad's public id (null once the ad is gone), its state and its failure. */

@@ -147,21 +147,21 @@ export const REASON_MAX = 500;
 
 type Raw = Record<string, unknown>;
 
-function malformed(door: string): ReaderError {
+export function malformed(door: string): ReaderError {
   return new ReaderError({ class: "malformed", message: `${door}: answer out of shape` });
 }
 
-function record(value: unknown, door: string): Raw {
+export function record(value: unknown, door: string): Raw {
   if (value === null || typeof value !== "object" || Array.isArray(value)) throw malformed(door);
   return value as Raw;
 }
 
-function list(value: unknown, door: string): Raw[] {
+export function list(value: unknown, door: string): Raw[] {
   if (!Array.isArray(value)) throw malformed(door);
   return value.map((item) => record(item, door));
 }
 
-function count(value: unknown, door: string): number {
+export function count(value: unknown, door: string): number {
   if (typeof value !== "number" || !Number.isFinite(value) || value < 0) throw malformed(door);
   return value;
 }
@@ -171,7 +171,7 @@ function numeric(value: unknown, door: string): number {
   return value;
 }
 
-function text(value: unknown, door: string): string {
+export function text(value: unknown, door: string): string {
   if (typeof value !== "string") throw malformed(door);
   return value;
 }
@@ -628,10 +628,10 @@ export type PersonAppeal = Readonly<{
 }>;
 export type ExceptionsPage<T> = Readonly<{ total: number; rows: readonly T[] }>;
 
-function nullableText(value: unknown, door: string): string | null {
+export function nullableText(value: unknown, door: string): string | null {
   return value === null ? null : text(value, door);
 }
-function codesOf(value: unknown, door: string): SafetyCode[] {
+export function codesOf(value: unknown, door: string): SafetyCode[] {
   return list(value, door).map((row) => ({
     code: text(row["code"], door),
     box: row["box"] === undefined ? null : nullableText(row["box"], door),
@@ -674,7 +674,7 @@ export function personAppealsOf(raw: unknown): ExceptionsPage<PersonAppeal> {
     }),
   };
 }
-export const safetyExceptionsKey = (kind: ExceptionKind, offset: number) =>
+export const safetyExceptionsKey = (kind: ExceptionKind | "waiting", offset: number) =>
   [...SAFETY_EXCEPTIONS_KEY, kind, offset] as const;
 export async function fetchHeldExceptions(offset = 0): Promise<ExceptionsPage<HeldException>> {
   const { data, error } = await rpc("admin_screening_exceptions", {

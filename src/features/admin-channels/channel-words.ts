@@ -15,6 +15,13 @@ export const CHECK_WORDS = {
   cannotDelete: "admin.channels.check.cannotDelete",
 } as const satisfies Record<string, MessageKey>;
 
+/** Why the bot is not connected: the connection route's codes. */
+export const BOT_WORDS = {
+  notConfigured: "admin.channels.bot.notConfigured",
+  providerRefused: "admin.channels.bot.providerRefused",
+  providerUnavailable: "admin.channels.bot.providerUnavailable",
+} as const satisfies Record<string, MessageKey>;
+
 /** What became of a post (`channel_posts.state`). */
 export const POST_STATE_WORDS = {
   queued: "admin.channels.posts.state.queued",

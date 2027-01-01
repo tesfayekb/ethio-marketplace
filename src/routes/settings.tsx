@@ -22,6 +22,7 @@ import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/she
 import { PageShell } from "@/components/layout/page-shell";
 import { Section } from "@/components/layout/section";
 import { Switch } from "@/components/ui/switch";
+import { SeenSetting } from "@/features/messages/seen-setting";
 import { NoticeSettings } from "@/features/notices/notice-settings";
 import { canTapTick, setTapTick, subscribeTapTick, tapTickSnapshot } from "@/lib/press";
 import {
@@ -1075,6 +1076,9 @@ function SettingsScreen() {
             draws itself only once the door answers a kind of notice for this panel (none today):
             no block while the read is out, none when the panel has no kind. */}
         <NoticeSettings panel="account" quiet />
+        {/* lovable-lset3 (INC-1701) — the person's own Seen switch, in its own file; no block
+            while its read is out. */}
+        <SeenSetting />
         <ThisDeviceSection />
         {/* REQ-039 (Lovable L7) — the App part: the one Install control and its hints. */}
         <InstallControl />

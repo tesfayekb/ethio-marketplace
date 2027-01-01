@@ -68,6 +68,10 @@ vi.mock("@/features/notices/notice-settings", () => ({
     />
   ),
 }));
+// The Messages section has its own states test (seen-setting.test.tsx); here, its place.
+vi.mock("@/features/messages/seen-setting", () => ({
+  SeenSetting: () => <div data-testid="seen-setting-stub" />,
+}));
 vi.mock("@/features/auth/mfa/use-mfa", () => ({
   useMfa: () => ({
     factors: [],
@@ -227,6 +231,21 @@ describe("Cursor 8c-3c — the settings page's states", () => {
       screen.getByTestId(testid).compareDocumentPosition(section) &
       Node.DOCUMENT_POSITION_FOLLOWING;
     expect(after("settings-devices")).not.toBe(0);
+    expect(
+      section.compareDocumentPosition(screen.getByTestId("settings-this-device")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+  });
+
+  it("SNSC-2 the Messages section, with the person's own Seen switch, sits after Notifications and before This device", async () => {
+    vi.stubGlobal("navigator", { ...globalThis.navigator, vibrate: () => true });
+    await drawn();
+    await screen.findByTestId("settings-this-device");
+    const section = screen.getByTestId("seen-setting-stub");
+    expect(
+      screen.getByTestId("notice-settings-stub").compareDocumentPosition(section) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
     expect(
       section.compareDocumentPosition(screen.getByTestId("settings-this-device")) &
         Node.DOCUMENT_POSITION_FOLLOWING,
