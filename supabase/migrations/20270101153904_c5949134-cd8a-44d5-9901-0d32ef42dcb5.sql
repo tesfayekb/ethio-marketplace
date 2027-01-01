@@ -41,7 +41,7 @@ DECLARE
   v_history  interval;
 BEGIN
   -- cursor-s2f1 (contract 9): from data alone
-  IF coalesce((public.standing_state(p_person) -> 'posting' ->> 'strikes')::integer, 0) > 0 THEN
+  IF (public.standing_state(p_person) -> 'posting' ->> 'strikes')::integer > 0 THEN
     RETURN 'restricted';
   END IF;
   SELECT d.home_country_code INTO v_country FROM public.user_directory d WHERE d.user_id = p_person;
