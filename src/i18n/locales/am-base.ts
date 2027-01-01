@@ -228,6 +228,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "adPage.save.saved": "ተቀምጧል",
   "adPage.save.own": "የራስዎን ማስታወቂያ ማስቀመጥ አይችሉም።",
   "adPage.save.limit": "{count} ማስታወቂያዎችን አስቀምጠዋል። ሌላ ለማስቀመጥ አንዱን ያስወግዱ።",
+  "adPage.save.unknown": "ይህን ማስታወቂያ አስቀምጠው እንደሆነ ማረጋገጥ አልተቻለም።",
   "adPage.directions": "አቅጣጫ",
 
   "adPage.seller.allAds": "የዚህ ሻጭ ሁሉም ማስታወቂያዎች",
@@ -470,6 +471,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "post.seller.underReview": "የሻጭ ስምዎ እየተገመገመ ነው",
   "post.seller.underReviewHelp":
     "ቡድናችን ግምገማውን እስኪጨርስ ድረስ ገዢዎች ከስምዎ ይልቅ «ሻጭ» ያያሉ፤ «የዚህ ሻጭ ሁሉም ማስታወቂያዎች» ገጽዎም አይታይም። ማስታወቂያዎችዎ ባሉበት ይቆያሉ።",
+  "adPage.reviewError": "የሻጭ ስምዎ እየተገመገመ እንደሆነ ማረጋገጥ አልተቻለም።",
   "post.seller.memberSince": "አባል ከ{date} ጀምሮ",
   "post.where.detailsLabel": "የቦታ ዝርዝር",
   "post.preview.detailsLabel": "ዝርዝሮች",

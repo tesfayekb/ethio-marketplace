@@ -182,3 +182,14 @@ it("GALW-1 the owner's photo read selects each photo's size, and its gallery dec
     "https://cdn.example/own-1-card.jpg 360w, https://cdn.example/own-1-mid.jpg 720w",
   );
 });
+
+it("SFD-13 a view that names its own places asks for no country's tree; a draft's view does", () => {
+  vi.mocked(useCountryTree).mockClear();
+  vi.mocked(useCountryTree).mockReturnValue(treeState(null, []));
+  const { unmount } = render(<ListingDetail {...DRAFT} country="KE" placeList={[]} />);
+  expect(vi.mocked(useCountryTree).mock.calls.every(([country]) => country === null)).toBe(true);
+  unmount();
+  vi.mocked(useCountryTree).mockClear();
+  render(<ListingDetail {...DRAFT} country="KE" />);
+  expect(useCountryTree).toHaveBeenCalledWith("KE");
+});

@@ -178,6 +178,10 @@ export async function readAdminListing(listingId: string): Promise<AdminListingD
   const { data, error } = await supabase.rpc("admin_listing_detail", { p_listing_id: listingId });
   // F4 — a refusal is an error the page names, never an empty listing.
   if (error) throw readFailed(error);
+  // INC-1278 — an answer with no ad in it is a failed read, never an ad with empty fields.
+  if (typeof object(object(data)["listing"])["id"] !== "string") {
+    throw readFailed("admin_listing_detail: an answer that holds no ad");
+  }
   return detailOf(data);
 }
 

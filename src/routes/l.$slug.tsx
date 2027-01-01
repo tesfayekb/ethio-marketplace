@@ -33,6 +33,7 @@ import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstac
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, getRequest } from "@tanstack/react-start/server";
 import { PageShell } from "@/components/layout/page-shell";
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { ListingDetail } from "@/features/posting/preview/listing-detail";
 import { adPageLookOf, cardLookOf } from "@/components/marketplace/card-tier";
 import { TierFlag, TierTag } from "@/components/marketplace/tier-flag";
@@ -162,6 +163,8 @@ function AdPage() {
     saved,
     owner: viewerOwns,
     count: saveCount,
+    failure: viewerFailure,
+    askAgain: askViewerAgain,
     beginWrite,
   } = useSavedState(user?.id ?? null, doc.public_id, doc.counts.saves);
   const [saveBusy, setSaveBusy] = useState(false);
@@ -220,24 +223,30 @@ function AdPage() {
     saveIntent.current = false;
   });
   // N1b-2c (INC-977, R3) — the owner's own ad page tells them their name is held; the
-  // public read already shows them the neutral label. Asked only of the owner; a failed
-  // read is logged and the notice is not drawn (the page never claims "not held").
+  // public read already shows them the neutral label. Asked only of the owner; a failed read is
+  // said, with a way to ask again (INC-1696) — the page never claims "not held".
   const [underReview, setUnderReview] = useState(false);
+  const [reviewFailure, setReviewFailure] = useState<unknown>(null);
+  const [reviewAttempt, setReviewAttempt] = useState(0);
   const owner = user !== null && (doc.viewer.owner || ownsAd);
   useEffect(() => {
     setUnderReview(false);
+    setReviewFailure(null);
     if (!owner) return;
     let active = true;
     readSellerReview().then(
       (held) => {
         if (active) setUnderReview(held);
       },
-      (error: unknown) => console.error("[seller-review] my_seller_line", error),
+      (error: unknown) => {
+        console.error("[seller-review] my_seller_line", error);
+        if (active) setReviewFailure(error);
+      },
     );
     return () => {
       active = false;
     };
-  }, [owner]);
+  }, [owner, reviewAttempt]);
   const revealing = useRef(false);
   const returnedReveal = useRef<string | null>(null);
   /** One reveal through the contact door, its state written to the place that asked (the block or the sheet). */
@@ -437,6 +446,15 @@ function AdPage() {
   })[0];
   return (
     <PageShell as="main" width="wide" data-testid="ad-page">
+      {reviewFailure === null ? null : (
+        <FailureNotice
+          error={reviewFailure}
+          testid="ad-page-review-error"
+          subject={t("adPage.reviewError")}
+          size="line"
+          onRetry={() => setReviewAttempt((n) => n + 1)}
+        />
+      )}
       <ListingDetail
         {...view}
         photoLinks={photoLinks}
@@ -496,6 +514,9 @@ function AdPage() {
                 busy: saveBusy,
                 refusal: saveRefusal,
                 ...saveSaid,
+                ...(viewerFailure === null
+                  ? {}
+                  : { unknown: { error: viewerFailure, onRetry: askViewerAgain } }),
                 signInTo: { to: "/auth", search: { return: `${canonical}#save` } },
                 onToggle,
               }

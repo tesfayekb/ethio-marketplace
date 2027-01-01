@@ -111,6 +111,16 @@ turn, which retires the line.
 - The crawl itself: FCR-1…80 (60 rows), one test a page and audience
   (`e2e/helpers/crawl-pages.ts`).
 
+## Reads that say so since lane LSET8 (INC-1278)
+
+The readers now throw the typed failure instead of answering as if nothing was there, and the
+page draws it in `FailureNotice` with Retry: an ad's questions (`readPostingSchema`), the country of
+its place (`readPlaceCountry`), its row out of shape (`readDraft`), the seller's line
+(`readSellerLine`), how long a sold ad is still seen (asked for a sold ad alone), whether the
+viewer saved the ad (`listingViewerState`), the check of the owner's name on their own ad page, and
+the staff's read of an ad (`readAdminListing`). The public ad page names its places from its own
+document and asks for no country's tree. Each is held by SFD-1…14; the allowlist lost their lines.
+
 ## It misses
 
 An accessibility violation that shows only after the load (a press, an open menu or dialog, a

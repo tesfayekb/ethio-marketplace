@@ -128,14 +128,22 @@ it("MSN-1 each way says who it comes from, or that nobody is set, and how many w
   expect(screen.getByTestId("notice-sender-telegram")).toHaveTextContent("Telegram");
 });
 
-it("MSN-2 a failed read and an answer out of shape are said with Retry, never as no sender uf:A42.8", async () => {
-  state.rpc.mockResolvedValueOnce({ data: { streams: [{ stream: "notices" }] }, error: null });
-  draw();
-  const failed = await screen.findByTestId("notice-senders-failed");
-  answer();
-  fireEvent.click(screen.getByRole("button", { name: word("common.retry") }));
-  expect(await screen.findByTestId("notice-sender-notices")).toBeInTheDocument();
-  expect(failed).not.toBeInTheDocument();
+it("MSN-2 the wait is said; a failed read and an answer out of shape are said with Retry, never as no sender uf:A42.8", async () => {
+  for (const read of [
+    () => Promise.reject(new TypeError("Failed to fetch")),
+    () => Promise.resolve({ data: { streams: [{ stream: "notices" }] }, error: null }),
+  ]) {
+    state.rpc.mockImplementationOnce(read);
+    const { unmount } = draw();
+    expect(screen.getByTestId("notice-senders-loading")).toBeInTheDocument();
+    const failed = await screen.findByTestId("notice-senders-failed");
+    expect(screen.queryByTestId("notice-senders-loading")).toBeNull();
+    answer();
+    fireEvent.click(screen.getByRole("button", { name: word("common.retry") }));
+    expect(await screen.findByTestId("notice-sender-notices")).toBeInTheDocument();
+    expect(failed).not.toBeInTheDocument();
+    unmount();
+  }
 });
 
 it("MSN-3 a person who may read and not change sees no button; one who may not read sees nothing and asks nothing uf:A42.8", async () => {
@@ -252,5 +260,14 @@ it("MSN-7 the senders and the editor speak Amharic uf:A42.8 uf:A42.9", async () 
   ] as const) {
     expect(document.body.textContent).toContain(am[key]);
     expect(document.body.textContent).not.toContain(en[key]);
+  }
+  type("mail-sender-address", "no address");
+  type("mail-sender-limit", "-1");
+  save();
+  for (const [field, key] of [
+    ["address", "admin.notices.senders.error.address"],
+    ["limit", "admin.notices.senders.error.limit"],
+  ] as const) {
+    expect(await screen.findByTestId(`mail-sender-${field}-refusal`)).toHaveTextContent(am[key]);
   }
 });

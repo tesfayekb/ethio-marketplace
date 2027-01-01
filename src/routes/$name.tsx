@@ -31,7 +31,10 @@ export const Route = createFileRoute("/$name")({
     if (/[A-Z]/.test(params.name)) {
       throw redirect({ href: safeReturnPath(`/${params.name.toLowerCase()}`), statusCode: 301 });
     }
-    const exists = await sellerExistsFn({ data: { name: params.name } });
+    const exists: unknown = await sellerExistsFn({ data: { name: params.name } });
+    // INC-1278 — an answer that is neither yes nor no is a failed read, never "not found".
+    // A plain error: this loader is in every page's first download, the failure's reader is not (INC-1289).
+    if (typeof exists !== "boolean") throw new Error("seller name: no answer");
     // N1b-2c (INC-977) — a held name is not found, exactly like an unknown one (SPA-3).
     if (!exists) throw notFound();
     return { name: params.name };

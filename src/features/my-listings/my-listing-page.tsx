@@ -220,13 +220,6 @@ export function MyListingPage({ listingId }: { listingId: string }) {
   const [promoting, setPromoting] = useState(false);
   const navigate = useNavigate();
 
-  const soldDaysQuery = useQuery({
-    queryKey: ["sold-visible-days"],
-    queryFn: readSoldVisibleDays,
-    staleTime: 600_000,
-  });
-  const soldDays = soldDaysQuery.data ?? null;
-
   const query = useQuery({
     queryKey: adKey(listingId),
     queryFn: () => readMyListing(listingId),
@@ -234,6 +227,15 @@ export function MyListingPage({ listingId }: { listingId: string }) {
   const ad: MyListing | null =
     query.data !== undefined && query.data !== "notYours" ? query.data : null;
   const row = ad?.listing ?? null;
+
+  // INC-1278 — asked for a sold ad alone (no other ad's line names the days), and its failure is said.
+  const soldDaysQuery = useQuery({
+    queryKey: ["sold-visible-days"],
+    queryFn: readSoldVisibleDays,
+    staleTime: 600_000,
+    enabled: row?.status === "sold",
+  });
+  const soldDays = soldDaysQuery.data ?? null;
 
   // The ad as buyers see it: its content (the owner's own read, as the posting form reads it), its category's
   // questions and answers, the seller's public line, and the unit words when its price has a unit.
@@ -253,8 +255,7 @@ export function MyListingPage({ listingId }: { listingId: string }) {
       definitions: AttrDef[];
       attributeOptions: Record<string, AttrOption[]>;
     }> => {
-      const found = await readPostingSchema(categoryId as string);
-      const definitions = found?.attributes ?? [];
+      const definitions = (await readPostingSchema(categoryId as string)).attributes;
       const entries = await Promise.all(
         definitions
           .filter((definition) => ["single_select", "multi_select"].includes(definition.attrType))
@@ -644,6 +645,14 @@ export function MyListingPage({ listingId }: { listingId: string }) {
                     : t("myListings.ad.hidden")}
               </span>
             </p>
+          ) : soldDaysQuery.isError ? (
+            <FailureNotice
+              error={soldDaysQuery.error}
+              testid="my-listing-sold-days-error"
+              subject={t("myListings.ad.soldDaysError")}
+              size="line"
+              onRetry={() => void soldDaysQuery.refetch()}
+            />
           ) : null}
           <ul className="space-y-0.5 text-sm text-muted-foreground">
             {row.publishedFirstAt !== null ? (
@@ -677,6 +686,14 @@ export function MyListingPage({ listingId }: { listingId: string }) {
               testid="my-listing-identity-error"
               subject={t("myListings.ad.loadError")}
               onRetry={() => void identity.refetch()}
+            />
+          ) : line.error ? (
+            <FailureNotice
+              error={line.error}
+              testid="my-listing-seller-line-error"
+              subject={t("post.review.sellerLineError")}
+              size="line"
+              onRetry={() => void line.refetch()}
             />
           ) : null}
           {draft === null ? (

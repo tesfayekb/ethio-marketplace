@@ -245,6 +245,7 @@ export const enBase = {
   "adPage.save.saved": "Saved",
   "adPage.save.own": "You cannot save your own ad.",
   "adPage.save.limit": "You have saved {count} ads. Remove one to save another.",
+  "adPage.save.unknown": "We could not check whether you saved this ad.",
   "adPage.directions": "Directions",
 
   "adPage.seller.allAds": "All ads by this seller",
@@ -497,6 +498,7 @@ export const enBase = {
   "post.seller.underReview": "Your seller name is being reviewed",
   "post.seller.underReviewHelp":
     "During review, buyers see “Seller” instead of your name and your “All ads by this seller” page is hidden. Your ads stay up.",
+  "adPage.reviewError": "We could not check whether your seller name is being reviewed.",
   "post.seller.memberSince": "Member since {date}",
   "post.where.detailsLabel": "Location details",
   "post.preview.detailsLabel": "Details",

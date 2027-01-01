@@ -300,6 +300,8 @@ export interface ListingDetailView {
     until?: string;
     /** L5C — how many ads may be saved, for the limit's words. */
     most?: string;
+    /** INC-1278 — why it is not known whether the viewer saved this ad: Save waits, and says so. */
+    unknown?: { error: unknown; onRetry: () => void };
     signInTo: { to: "/auth"; search: { return: string } };
     onToggle: () => void;
   };
@@ -336,7 +338,8 @@ export function ListingDetail(view: ListingDetailView) {
   const { t, tv, entities, language } = useI18n();
   const saveSignInLabel = t("adPage.save.signIn");
   const scope = useCatalogScope();
-  const tree = useCountryTree(view.country);
+  // INC-949 — a view that names its own places (the public ad page) asks for no country's tree.
+  const tree = useCountryTree(view.placeList === undefined ? view.country : null);
   const nodes: TreeNode[] = tree.loadedCountry === view.country ? tree.nodes : [];
   // INC-947 — a draft's view names its places from the tree after the first paint: until the tree
   // lands, the place lines hold their own height so nothing below moves when the names arrive.
@@ -885,6 +888,15 @@ export function ListingDetail(view: ListingDetailView) {
                 view.priceCurrency !== "" && (
                   <ApproxPrice amount={view.priceAmount} currency={view.priceCurrency} />
                 )}
+              {view.save?.unknown !== undefined && (
+                <FailureNotice
+                  error={view.save.unknown.error}
+                  testid="listing-save-unknown"
+                  subject={t("adPage.save.unknown")}
+                  size="line"
+                  onRetry={view.save.unknown.onRetry}
+                />
+              )}
               {view.save?.refusal && (
                 <p
                   role="status"

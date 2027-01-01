@@ -51,33 +51,31 @@ describe("Save answers", () => {
     rpc.mockRejectedValueOnce(new Error("transport"));
     expect(await unsaveListing("abc")).toEqual({ ok: false, reason: "failed" });
   });
-  it("SAVE-4 (SV-4) listingViewerState returns null on error and a malformed answer, and preserves both booleans", async () => {
-    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
-    try {
-      // Every refusal of the gate and a failure of the read are unknown, never "not the seller".
-      for (const message of ["notSignedIn", "accountDeactivated", "boom"]) {
-        rpc.mockResolvedValueOnce({ data: null, error: { message } });
-        expect(await listingViewerState("abc"), message).toBeNull();
-      }
-      for (const data of [
-        null,
-        true,
-        [],
-        {},
-        { saved: true },
-        { owner: true },
-        { saved: "yes", owner: false },
-        { saved: false, owner: 1 },
-      ]) {
-        rpc.mockResolvedValueOnce({ data, error: null });
-        expect(await listingViewerState("abc"), JSON.stringify(data)).toBeNull();
-      }
-      rpc.mockRejectedValueOnce(new Error("transport"));
-      expect(await listingViewerState("abc")).toBeNull();
-      expect(logged).toHaveBeenCalledTimes(12);
-    } finally {
-      logged.mockRestore();
+  it("SAVE-4 (SV-4) listingViewerState throws the typed failure on an error and a malformed answer, and preserves both booleans", async () => {
+    // Every refusal of the gate and a failure of the read are unknown, never "not the seller".
+    for (const message of ["notSignedIn", "accountDeactivated", "boom"]) {
+      rpc.mockResolvedValueOnce({ data: null, error: { message } });
+      await expect(listingViewerState("abc"), message).rejects.toBeInstanceOf(ReaderError);
     }
+    for (const data of [
+      null,
+      true,
+      [],
+      {},
+      { saved: true },
+      { owner: true },
+      { saved: "yes", owner: false },
+      { saved: false, owner: 1 },
+    ]) {
+      rpc.mockResolvedValueOnce({ data, error: null });
+      await expect(listingViewerState("abc"), JSON.stringify(data)).rejects.toBeInstanceOf(
+        ReaderError,
+      );
+    }
+    rpc.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+    await expect(listingViewerState("abc")).rejects.toMatchObject({
+      failure: { class: "network" },
+    });
     for (const state of [
       { saved: false, owner: false },
       { saved: true, owner: false },

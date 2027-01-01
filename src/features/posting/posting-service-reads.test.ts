@@ -67,6 +67,8 @@ import {
   readLastListingContact,
   readLastListingPlaces,
   readPlaceText,
+  readPlaceCountry,
+  readPostingSchema,
   readPostingSchemaAnswer,
   readRecentCategories,
   readSellerLine,
@@ -290,5 +292,50 @@ describe("the posting schema by market", () => {
       "my_recent_categories:KE",
       "my_recent_categories:",
     ]);
+  });
+});
+
+describe("INC-1278 — a failed read is thrown, never an empty answer", () => {
+  it("SFD-8 the place's country: a failure and an answer out of shape throw; no such place is null", async () => {
+    db.tables["locations"] = { error: { message: "TypeError: Failed to fetch" } };
+    expect(await failureOf(() => readPlaceCountry("p"))).toMatchObject({ class: "network" });
+    db.tables["locations"] = { data: { crawl: "malformed" } };
+    expect(await failureOf(() => readPlaceCountry("p"))).toMatchObject({ class: "malformed" });
+    db.tables["locations"] = { data: null };
+    expect(await readPlaceCountry("p")).toBeNull();
+    db.tables["locations"] = { data: { country_code: "KE" } };
+    expect(await readPlaceCountry("p")).toBe("KE");
+  });
+
+  it("SFD-9 the ad's row and the seller's line: an answer out of shape throws", async () => {
+    db.tables["listings"] = { data: { crawl: "malformed" } };
+    expect(await failureOf(() => readDraft("d1"))).toMatchObject({ class: "malformed" });
+    for (const data of [null, [], "line"]) {
+      db.doors["my_seller_line"] = { data };
+      expect(await failureOf(() => readSellerLine()), JSON.stringify(data)).toMatchObject({
+        class: "malformed",
+      });
+    }
+  });
+
+  it("SFD-10 the category's questions: a failure, a malformed answer and the hourly limit throw; a category with none is an answer", async () => {
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    for (const [answer, expected] of [
+      [{ error: { message: "TypeError: Failed to fetch" } }, { class: "network" }],
+      [{ data: [] }, { class: "malformed" }],
+      [{ error: { message: "rateLimited", code: "P0D01" } }, { class: "refused" }],
+      [
+        { error: { message: "rateLimited:2027-01-02T00:00:00Z", code: "P0D01" } },
+        { class: "refused", message: "rateLimited:2027-01-02T00:00:00Z" },
+      ],
+    ] as const) {
+      db.doors["get_posting_schema"] = answer;
+      expect(await failureOf(() => readPostingSchema("c")), JSON.stringify(answer)).toMatchObject(
+        expected,
+      );
+    }
+    db.doors["get_posting_schema"] = { data: { attributes: [] } };
+    expect((await readPostingSchema("c")).attributes).toEqual([]);
+    logged.mockRestore();
   });
 });

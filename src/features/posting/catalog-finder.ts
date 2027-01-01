@@ -88,7 +88,11 @@ function schemaOf(leafId: string, market: string | null): Promise<PostingSchema 
   const slot = `${market ?? ""}:${leafId}`;
   let held = schemas.get(slot);
   if (held === undefined) {
-    held = readPostingSchema(leafId, { market });
+    // A failed read offers no answers from the words typed; the step's own read says the failure.
+    held = readPostingSchema(leafId, { market }).catch((error: unknown) => {
+      console.warn("[catalog-finder] the category's questions could not be read", error);
+      return null;
+    });
     schemas.set(slot, held);
     void held.then((schema) => {
       if (schema === null) schemas.delete(slot);
