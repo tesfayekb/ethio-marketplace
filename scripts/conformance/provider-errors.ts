@@ -18,7 +18,7 @@ export type ProviderErrorFinding = { file: string; line: number; what: string };
 const QUOTED_SQL = /supabase\/migrations\/[0-9]{14}_[0-9a-f-]{36}\.sql:[1-9][0-9]*/;
 
 /** A door code as the app writes one: camelCase (`listingNotAvailable`), never a bare word. */
-const CAMEL_CODE = /^[a-z]+(?:[A-Z][a-z0-9]*)+$/;
+const CAMEL_CODE = /^[a-z]+[A-Z][A-Za-z0-9]*$/;
 
 /**
  * The codes the app's own source names: the camelCase keys of every `words: { … }` object literal and
