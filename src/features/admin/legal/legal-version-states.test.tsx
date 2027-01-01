@@ -44,9 +44,6 @@ vi.mock("@tanstack/react-router", async (original) => ({
 vi.mock("@/features/permissions/use-may-call", () => ({
   useMayCall: () => ({ mayCall: () => state.may }),
 }));
-vi.mock("@/features/admin/users/use-admin-users", () => ({
-  useCountries: () => ({ data: [], error: null }),
-}));
 vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: GuardFn) => ReactNode }) => children(state.guard),
 }));
@@ -213,6 +210,18 @@ it("UFA-48 legal version changelog, language tabs and action words are Amharic w
     expect(screen.getByText(am[key])).toBeInTheDocument();
     expect(am[key]).not.toBe(en[key]);
     expect(screen.queryByText(en[key])).toBeNull();
+  }
+});
+it("LGV-6 a country's own document names the country in the reader's language, with no list of countries read uf:A16.6", async () => {
+  state.version.mockResolvedValue({ ...version, country_code: "ET" });
+  for (const [shown, name] of [
+    ["en", "Ethiopia"],
+    ["am", "ኢትዮጵያ"],
+  ] as const) {
+    state.language = shown;
+    draw(<LegalVersionView versionId="scratch-version" />);
+    expect(await screen.findByRole("heading", { level: 1 }), shown).toHaveTextContent(name);
+    cleanup();
   }
 });
 it("UFA-85 a failed acceptances export says why beside Export; a viewer without the export door, or a version not published, has no Export uf:A16.3", async () => {

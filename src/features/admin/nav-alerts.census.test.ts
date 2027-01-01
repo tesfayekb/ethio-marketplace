@@ -97,9 +97,10 @@ describe("NAR — every menu mark says its reason in words (INC-1598)", () => {
       [...DRAWERS].sort(),
     );
     // The row's drawer draws the reason's line; the ☰'s names its words by the one reader.
-    expect(readFileSync("src/components/shell/row-mark.tsx", "utf8")).toMatch(
-      /data-testid="rail-alert-reason"/,
-    );
+    const drawer = readFileSync("src/components/shell/row-mark.tsx", "utf8");
+    expect(drawer).toMatch(/data-testid="rail-alert-reason"/);
+    // INC-1803: on a narrow row the reason is cut with "…", never drawn over the row's name.
+    expect(drawer).toMatch(/"ms-auto min-w-0 truncate ps-2 /);
     expect(readFileSync("src/features/admin/menu-button-marks.tsx", "utf8")).toMatch(
       /navMarkWords\(/,
     );

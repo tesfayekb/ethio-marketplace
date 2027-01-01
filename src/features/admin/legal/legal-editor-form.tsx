@@ -22,7 +22,6 @@ import {
   AlertDialogDescription,
   AlertDialogCancel,
 } from "@/components/ui/alert-dialog";
-import { useCountries } from "@/features/admin/users/use-admin-users";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import { useI18n, type MessageKey } from "@/i18n";
 import { LegalText } from "@/features/legal/legal-text";
@@ -40,6 +39,7 @@ import { LegalPublishDialog } from "./legal-publish-dialog";
 import { useBaseLanguages, useLegalWrites } from "./use-legal";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useMayCall } from "@/features/permissions/use-may-call";
+import { formatCountryName } from "@/lib/reader-locale";
 
 const BODY_LABELS = {
   en: "admin.legal.field.bodyEn",
@@ -61,10 +61,9 @@ export function LegalEditorForm({
   draft: boolean;
   first: boolean;
 }) {
-  const { t, tv } = useI18n();
+  const { t, tv, language } = useI18n();
   const languageName = useLanguageName();
   const { mayCall } = useMayCall();
-  const countries = useCountries();
   // F1-1 (INC-850): the door answers the extra languages already filtered — the base pair and the
   // pseudo tag never come back, so the editor keeps no language list of its own.
   const languages = useBaseLanguages();
@@ -99,7 +98,7 @@ export function LegalEditorForm({
   // Bundle 22 turn 13 — a draft's text filled from a file (.md or .txt), one language at a time.
   const [imported, setImported] = useState<{ lang: string; file: string } | null>(null);
   const [importError, setImportError] = useState<MessageKey | null>(null);
-  const document = `${kindKey(kind) ? t(kindKey(kind) as MessageKey) : kind} · ${country ? (countries.data?.find((c) => c.code === country)?.nameEn ?? country) : t("admin.legal.scope.global")}`;
+  const document = `${kindKey(kind) ? t(kindKey(kind) as MessageKey) : kind} · ${country ? formatCountryName(country, language) : t("admin.legal.scope.global")}`;
   const changed = JSON.stringify(values) !== JSON.stringify(savedValues);
   const mayEdit = mayCall({ door: "admin_save_legal_draft" });
   const mayPublish = mayCall({ door: "admin_publish_legal_version" });

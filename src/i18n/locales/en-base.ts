@@ -407,7 +407,7 @@ export const enBase = {
   "price.commission": "{percent}% commission",
   "admin.nav.alert.legalReview": "Review due",
   "admin.nav.alert.jobsAttention": "Needs attention",
-  "admin.nav.alert.failed": "Could not be checked",
+  "admin.nav.alert.failed": "Not checked",
   "admin.section.users.title": "Users",
   "admin.section.roles.title": "Roles & Permissions",
   "admin.section.audit.title": "Audit & Security",

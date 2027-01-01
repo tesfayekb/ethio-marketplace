@@ -34,6 +34,7 @@ import {
 import { LegalFactsCard } from "./legal-facts-card";
 import { useLegalDocuments, useLegalSettings, useLegalVersion, useLegalWrites } from "./use-legal";
 import { dateFormatter } from "@/lib/format";
+import { formatCountryName } from "@/lib/reader-locale";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useRetryFailed } from "@/components/shell/use-retry-failed";
 import { useMayCall } from "@/features/permissions/use-may-call";
@@ -100,9 +101,7 @@ export function LegalPage() {
   const date = (value: string | null) =>
     value ? dateFormatter("day", language).format(new Date(value)) : "—";
   const scope = (code: string | null) =>
-    code
-      ? (countries.data?.find((c) => c.code === code)?.nameEn ?? code)
-      : t("admin.legal.scope.global");
+    code ? formatCountryName(code, language) : t("admin.legal.scope.global");
   const editorLink = (kind: string, country: string | null, testid: string, draft = false) => (
     <Button asChild variant="outline" data-testid={testid}>
       <Link to="/admin/legal/edit" search={{ kind, ...(country ? { country } : {}) }}>
@@ -389,7 +388,7 @@ export function LegalPage() {
                             <option value="">—</option>
                             {available.map((c) => (
                               <option key={c.code} value={c.code}>
-                                {c.nameEn}
+                                {formatCountryName(c.code, language)}
                               </option>
                             ))}
                           </NativeSelect>

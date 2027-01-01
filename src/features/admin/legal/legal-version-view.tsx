@@ -10,7 +10,6 @@ import { NativeSelect } from "@/components/ui/native-select";
 import { Textarea } from "@/components/ui/textarea";
 import { unknownTokens } from "@/features/legal/legal-markdown";
 import { Button } from "@/components/ui/button";
-import { useCountries } from "@/features/admin/users/use-admin-users";
 import { StepUpGate } from "@/features/auth/mfa/step-up-gate";
 import { LegalText } from "@/features/legal/legal-text";
 import { useI18n, type MessageKey } from "@/i18n";
@@ -31,6 +30,7 @@ import {
 } from "./legal-service";
 import { useLegalWrites, useLegalDocuments, useLegalSettings, useLegalVersion } from "./use-legal";
 import { dateFormatter } from "@/lib/format";
+import { formatCountryName } from "@/lib/reader-locale";
 import { isUnknownVersion } from "./unknown-version";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { useRetryFailed } from "@/components/shell/use-retry-failed";
@@ -128,7 +128,6 @@ export function LegalVersionView({
   const version = useLegalVersion(versionId);
   const settings = useLegalSettings();
   const documents = useLegalDocuments();
-  const countries = useCountries();
   const writes = useLegalWrites();
   const [lang, setLang] = useState("en");
   const [comparing, setComparing] = useState(false);
@@ -207,8 +206,7 @@ export function LegalVersionView({
                   {kind ? t(kind) : row.kind}
                   {" · "}
                   {row.country_code
-                    ? (countries.data?.find((c) => c.code === row.country_code)?.nameEn ??
-                      row.country_code)
+                    ? formatCountryName(row.country_code, language)
                     : t("admin.legal.scope.global")}
                   {" · "}
                   {tv("admin.legal.version", { n: String(row.version) })}

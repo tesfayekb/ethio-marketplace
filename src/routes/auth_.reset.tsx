@@ -1,3 +1,5 @@
+import { PageShell } from "@/components/layout/page-shell";
+import { PageCard } from "@/components/shell/page-card";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { PasswordInput } from "@/components/ui/password-input";
@@ -146,138 +148,148 @@ function ResetScreen() {
 
   if (checking) {
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <p className="text-sm text-muted-foreground">{t("auth.checking")}</p>
-      </main>
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <p className="text-sm text-muted-foreground">{t("auth.checking")}</p>
+        </PageCard>
+      </PageShell>
     );
   }
 
   if (done) {
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <h1 className="text-xl font-semibold text-foreground">{t("auth.resetNewTitle")}</h1>
-        <p role="status" className="mt-2 text-sm text-muted-foreground">
-          {t("auth.resetDone")}
-        </p>
-        {othersStillSignedIn ? (
-          <p
-            role="status"
-            data-testid="auth-reset-others-still-signed-in"
-            className="mt-2 text-sm text-muted-foreground"
-          >
-            {t("auth.resetOthersStillSignedIn")}
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <h1 className="text-xl font-semibold text-foreground">{t("auth.resetNewTitle")}</h1>
+          <p role="status" className="mt-2 text-sm text-muted-foreground">
+            {t("auth.resetDone")}
           </p>
-        ) : null}
-        <Button
-          bare
-          type="button"
-          onClick={() => void landAfterSignIn({ navigate, href: "/", client })}
-          className={`${primaryButtonClass} mt-6`}
-        >
-          {t("auth.continue")}
-        </Button>
-      </main>
+          {othersStillSignedIn ? (
+            <p
+              role="status"
+              data-testid="auth-reset-others-still-signed-in"
+              className="mt-2 text-sm text-muted-foreground"
+            >
+              {t("auth.resetOthersStillSignedIn")}
+            </p>
+          ) : null}
+          <Button
+            bare
+            type="button"
+            onClick={() => void landAfterSignIn({ navigate, href: "/", client })}
+            className={`${primaryButtonClass} mt-6`}
+          >
+            {t("auth.continue")}
+          </Button>
+        </PageCard>
+      </PageShell>
     );
   }
 
   if (unavailable) {
     // INC-914 — the page's sign-in code did not download: the link may be good; a refresh is the cure.
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <LoadFailedHere testid="auth-reset-load-failed" refreshTestid="auth-reset-refresh" />
-      </main>
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <LoadFailedHere testid="auth-reset-load-failed" refreshTestid="auth-reset-refresh" />
+        </PageCard>
+      </PageShell>
     );
   }
 
   if (!hasRecoverySession) {
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <h1 className="text-xl font-semibold text-foreground">{t("auth.resetLinkInvalid")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("auth.resetLinkInvalidBody")}</p>
-        <Button
-          bare
-          type="button"
-          onClick={() => void navigate({ to: "/auth", search: { view: "forgot" } })}
-          className={`${secondaryButtonClass} mt-6`}
-        >
-          {t("auth.resetTitle")}
-        </Button>
-        <SignInTrouble className="mt-4" />
-      </main>
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <h1 className="text-xl font-semibold text-foreground">{t("auth.resetLinkInvalid")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("auth.resetLinkInvalidBody")}</p>
+          <Button
+            bare
+            type="button"
+            onClick={() => void navigate({ to: "/auth", search: { view: "forgot" } })}
+            className={`${secondaryButtonClass} mt-6`}
+          >
+            {t("auth.resetTitle")}
+          </Button>
+          <SignInTrouble className="mt-4" />
+        </PageCard>
+      </PageShell>
     );
   }
 
   return (
-    <main className="mx-auto w-full max-w-sm px-4 py-10">
-      <h1 className="text-xl font-semibold text-foreground">{t("auth.resetNewTitle")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{t("auth.resetNewBody")}</p>
+    <PageShell as="main" width="narrow">
+      <PageCard>
+        <h1 className="text-xl font-semibold text-foreground">{t("auth.resetNewTitle")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("auth.resetNewBody")}</p>
 
-      <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
-        <Field
-          id="reset-password"
-          field="password"
-          label={t("settings.newPassword")}
-          required
-          refusal={passwordRefusal}
-          family={RESET_REFUSALS}
-          gate={gate}
-          blank={password === ""}
-        >
-          {(control) => (
-            <PasswordInput
-              {...control}
-              name="password"
-              type="password"
-              autoComplete="new-password"
-              minLength={MIN_PASSWORD_LENGTH}
-              required
-              value={password}
-              onChange={(e) => {
-                setPassword(e.target.value);
-                setTooShort(false);
-              }}
-              placeholder={t("auth.passwordPlaceholder")}
-              className={controlClass(passwordRefusal !== null)}
-            />
-          )}
-        </Field>
+        <form noValidate onSubmit={handleSubmit} className="mt-6 flex flex-col gap-4">
+          <Field
+            id="reset-password"
+            field="password"
+            label={t("settings.newPassword")}
+            required
+            refusal={passwordRefusal}
+            family={RESET_REFUSALS}
+            gate={gate}
+            blank={password === ""}
+          >
+            {(control) => (
+              <PasswordInput
+                {...control}
+                name="password"
+                type="password"
+                autoComplete="new-password"
+                minLength={MIN_PASSWORD_LENGTH}
+                required
+                value={password}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setTooShort(false);
+                }}
+                placeholder={t("auth.passwordPlaceholder")}
+                className={controlClass(passwordRefusal !== null)}
+              />
+            )}
+          </Field>
 
-        <Field
-          id="reset-password-confirm"
-          field="password_again"
-          label={t("settings.newPasswordConfirm")}
-          required
-          refusal={againRefusal}
-          family={RESET_REFUSALS}
-          gate={gate}
-          blank={passwordAgain === ""}
-        >
-          {(control) => (
-            <PasswordInput
-              {...control}
-              name="password-confirm"
-              type="password"
-              autoComplete="new-password"
-              minLength={MIN_PASSWORD_LENGTH}
-              required
-              value={passwordAgain}
-              onChange={(e) => setPasswordAgain(e.target.value)}
-              className={controlClass(againRefusal !== null)}
-            />
-          )}
-        </Field>
+          <Field
+            id="reset-password-confirm"
+            field="password_again"
+            label={t("settings.newPasswordConfirm")}
+            required
+            refusal={againRefusal}
+            family={RESET_REFUSALS}
+            gate={gate}
+            blank={passwordAgain === ""}
+          >
+            {(control) => (
+              <PasswordInput
+                {...control}
+                name="password-confirm"
+                type="password"
+                autoComplete="new-password"
+                minLength={MIN_PASSWORD_LENGTH}
+                required
+                value={passwordAgain}
+                onChange={(e) => setPasswordAgain(e.target.value)}
+                className={controlClass(againRefusal !== null)}
+              />
+            )}
+          </Field>
 
-        {errorKey ? (
-          <p role="alert" className="text-sm text-destructive">
-            {t(errorKey)}
-          </p>
-        ) : null}
+          {errorKey ? (
+            <p role="alert" className="text-sm text-destructive">
+              {t(errorKey)}
+            </p>
+          ) : null}
 
-        <Button bare type="submit" disabled={busy} className={primaryButtonClass}>
-          {busy ? t("auth.working") : t("auth.resetSubmit")}
-        </Button>
-      </form>
-      <SignInTrouble className="mt-4" />
-    </main>
+          <Button bare type="submit" disabled={busy} className={primaryButtonClass}>
+            {busy ? t("auth.working") : t("auth.resetSubmit")}
+          </Button>
+        </form>
+        <SignInTrouble className="mt-4" />
+      </PageCard>
+    </PageShell>
   );
 }

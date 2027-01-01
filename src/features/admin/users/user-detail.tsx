@@ -36,6 +36,7 @@ import {
   useUpdateProfile,
 } from "./use-admin-users";
 import { dateFormatter } from "@/lib/format";
+import { formatCountryName } from "@/lib/reader-locale";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadFailedHere } from "@/components/shell/on-demand-notice";
 import { resilientLazy } from "@/lib/resilient-lazy";
@@ -510,7 +511,7 @@ function AdminUserEditForm({
   homeCountryCode: string | null;
   guard: GuardFn;
 }) {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const countries = useCountries();
   const save = useUpdateProfile(userId);
 
@@ -698,7 +699,7 @@ function AdminUserEditForm({
             <option value="">{t("admin.users.edit.countryNone")}</option>
             {(countries.data ?? []).map((option) => (
               <option key={option.code} value={option.code}>
-                {option.nameEn}
+                {formatCountryName(option.code, language)}
               </option>
             ))}
           </NativeSelect>

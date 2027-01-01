@@ -1,3 +1,5 @@
+import { PageShell } from "@/components/layout/page-shell";
+import { PageCard } from "@/components/shell/page-card";
 import { Button } from "@/components/ui/button";
 import { pageHead } from "@/lib/page-head";
 import { useQueryClient } from "@tanstack/react-query";
@@ -85,42 +87,71 @@ function AuthCallback() {
 
   if (status === "checking") {
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <p className="text-sm text-muted-foreground">{t("auth.checking")}</p>
-      </main>
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <p className="text-sm text-muted-foreground">{t("auth.checking")}</p>
+        </PageCard>
+      </PageShell>
     );
   }
 
   if (status === "confirmed") {
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <h1 className="text-xl font-semibold text-foreground">{t("auth.confirmedTitle")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("auth.confirmedBody")}</p>
-        <Button
-          bare
-          type="button"
-          onClick={() => void landAfterSignIn({ navigate, href: target, client })}
-          className={`${primaryButtonClass} mt-6`}
-        >
-          {t("auth.continue")}
-        </Button>
-      </main>
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <h1 className="text-xl font-semibold text-foreground">{t("auth.confirmedTitle")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("auth.confirmedBody")}</p>
+          <Button
+            bare
+            type="button"
+            onClick={() => void landAfterSignIn({ navigate, href: target, client })}
+            className={`${primaryButtonClass} mt-6`}
+          >
+            {t("auth.continue")}
+          </Button>
+        </PageCard>
+      </PageShell>
     );
   }
 
   if (status === "unavailable") {
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <LoadFailedHere testid="auth-callback-load-failed" refreshTestid="auth-callback-refresh" />
-      </main>
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <LoadFailedHere
+            testid="auth-callback-load-failed"
+            refreshTestid="auth-callback-refresh"
+          />
+        </PageCard>
+      </PageShell>
     );
   }
 
   if (status === "noSession") {
     return (
-      <main className="mx-auto w-full max-w-sm px-4 py-10">
-        <h1 className="text-xl font-semibold text-foreground">{t("auth.noSessionTitle")}</h1>
-        <p className="mt-2 text-sm text-muted-foreground">{t("auth.noSessionBody")}</p>
+      <PageShell as="main" width="narrow">
+        <PageCard>
+          <h1 className="text-xl font-semibold text-foreground">{t("auth.noSessionTitle")}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{t("auth.noSessionBody")}</p>
+          <Button
+            bare
+            type="button"
+            onClick={() => void navigate({ to: "/auth", search: {} })}
+            className={`${primaryButtonClass} mt-6`}
+          >
+            {t("auth.backToSignIn")}
+          </Button>
+        </PageCard>
+      </PageShell>
+    );
+  }
+
+  return (
+    <PageShell as="main" width="narrow">
+      <PageCard>
+        <h1 className="text-xl font-semibold text-foreground">{t("auth.linkInvalid")}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t("auth.linkInvalidBody")}</p>
+
         <Button
           bare
           type="button"
@@ -129,23 +160,7 @@ function AuthCallback() {
         >
           {t("auth.backToSignIn")}
         </Button>
-      </main>
-    );
-  }
-
-  return (
-    <main className="mx-auto w-full max-w-sm px-4 py-10">
-      <h1 className="text-xl font-semibold text-foreground">{t("auth.linkInvalid")}</h1>
-      <p className="mt-2 text-sm text-muted-foreground">{t("auth.linkInvalidBody")}</p>
-
-      <Button
-        bare
-        type="button"
-        onClick={() => void navigate({ to: "/auth", search: {} })}
-        className={`${primaryButtonClass} mt-6`}
-      >
-        {t("auth.backToSignIn")}
-      </Button>
-    </main>
+      </PageCard>
+    </PageShell>
   );
 }

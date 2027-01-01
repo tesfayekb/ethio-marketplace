@@ -640,7 +640,7 @@ A1.4 | A-5,IN-1 | Rail items and groups (Categories group with sub-items)
 A1.5 | A-4 | Admin tab from the marketplace
 A1.6 | NAV-ALERT-5,NAV-ALERT-9,RAIL-AF-2 | Menu alerts raised (`legalReview`, `jobsAttention`): the red dot `rail-alert`, `data-alert`, and the reason drawn as words beside the item (`admin.nav.alert.legalReview` / `admin.nav.alert.jobsAttention`); below 768 the ☰'s red dot, the words on the drawer's row
 A1.7 | - | Amharic; 360 / 768 / 1280
-A1.8 | NAV-ALERT-6,NAV-ALERT-7,NAV-ALERT-10,RAIL-AF-1,RAIL-AF-3,RAIL-AF-4 | A menu alert's read fails: the grey marker `rail-alert-failed` with `data-failure-reason` on the item and `data-alert-failed`, its label with `admin.nav.alert.failed` "Could not be checked" / "መፈተሽ አልተቻለም"; below 768 the ☰'s marker `menu-alert-failed` with `data-failure-reason` and its described words; never drawn as no alert
+A1.8 | NAV-ALERT-6,NAV-ALERT-7,NAV-ALERT-10,RAIL-AF-1,RAIL-AF-3,RAIL-AF-4 | A menu alert's read fails: the grey marker `rail-alert-failed` with `data-failure-reason` on the item and `data-alert-failed`, its label with `admin.nav.alert.failed` "Not checked" / "መፈተሽ አልተቻለም"; below 768 the ☰'s marker `menu-alert-failed` with `data-failure-reason` and its described words; never drawn as no alert
 A1.9 | - | Each mark's reason is drawn in words a sighted reader sees beside it: the raised mark's reason, and the failed mark's `admin.nav.alert.failed`; the Operations page names the jobs the mark points at
 screen A2 | /admin/ | Screen A2 — dashboard: `src/routes/admin.index.tsx` (73 lines)
 A2.1 | A-6 | Title `admin.landing.title`, body `admin.landing.body` (:43, :64)
