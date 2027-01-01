@@ -95,9 +95,10 @@ describe("what every visitor downloads (INC-1788)", () => {
     expect(
       overCap({
         "/": { ceiling: PUBLIC_CAP_KIB + 1, public: true },
-        "/l/$slug": { ceiling: 280, public: true },
+        "/l/$slug": { ceiling: PUBLIC_CAP_OWN["/l/$slug"] ?? 0, public: true },
         "/admin/ai": { ceiling: 400, public: false },
       }),
     ).toEqual(["/: 251 KiB"]);
+    expect(overCap({ "/l/$slug": { ceiling: 281, public: true } })).toEqual(["/l/$slug: 281 KiB"]);
   });
 });

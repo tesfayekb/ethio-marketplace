@@ -71,6 +71,7 @@ import { NoticeControlPage } from "./notice-control-page";
 
 const word = (key: string) => ownValue(en, key) ?? key;
 const READER = "admin_notice_matrix";
+const SENDERS = "admin_mail_streams";
 const EVENT_SET = "admin_notice_event_set";
 const EVENT_CHANNEL_SET = "admin_notice_event_channel_set";
 const CHANNEL_SET = "admin_notice_channel_set";
@@ -107,6 +108,8 @@ function answer(matrix: unknown = MATRIX_ANSWER, write?: (name: string, args: Ar
   state.rpc.mockImplementation(async (name: string, args: Args) => {
     if (name === READER)
       return typeof matrix === "function" ? matrix() : { data: matrix, error: null };
+    // The senders' own read (mail-senders-states.test.tsx judges them): none here.
+    if (name === SENDERS) return { data: { streams: [] }, error: null };
     if (write !== undefined) return write(name, args);
     if (name === CHANNEL_SET)
       return { data: { channel: args?.["p_channel"], enabled: args?.["p_enabled"] }, error: null };

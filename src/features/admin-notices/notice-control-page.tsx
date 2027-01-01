@@ -14,6 +14,7 @@ import { useI18n, type MessageKey } from "@/i18n";
 import { readRefusal, refusalText } from "@/lib/refusal";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
+import { MailSenders } from "./mail-senders";
 import { ChannelsTable } from "./notice-channels-table";
 import type { Write } from "./notice-control-cells";
 import {
@@ -43,7 +44,8 @@ type May = Readonly<{ event: boolean; eventChannel: boolean; channel: boolean }>
  * ONE READ, TWO TABLES in the one console shape: the channels (switch, waiting, failed in 24
  * hours), then the kinds (name, group, panel, priority, the site switch and one switch per
  * channel), filtered by group. A locked kind's site switch is the words "Always on" and no
- * control; its priority and its channels may still change.
+ * control; its priority and its channels may still change. Between them stand the senders
+ * (mail-senders.tsx, INC-1808), a read of their own: whose name and address each way carries.
  */
 export function NoticeControlPage() {
   const { t } = useI18n();
@@ -128,6 +130,7 @@ function ControlBody({ guard, may }: { guard: GuardFn; may: May }) {
             busy={busy !== null}
             write={write}
           />
+          <MailSenders guard={guard} />
           <KindsTable rows={matrix.data.events} may={may} busy={busy !== null} write={write} />
         </>
       ) : null}
