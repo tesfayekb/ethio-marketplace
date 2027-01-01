@@ -48,6 +48,8 @@ ALTER POLICY listing_reports_own_read ON public.listing_reports
 -- ------------------------------------------------------------ 2. the one writer of an ending, and its notice
 INSERT INTO public.notice_events (event, audience, resource, action, hourly_cap, grp, priority, panel, locked) VALUES
   ('ads.report_closed', 'member', NULL, NULL, 20, 'ads', 'routine', 'account', false);
+-- INC-1675: an event ahead of its lists has its e-mail row, switched off until its words land
+INSERT INTO public.notice_event_channels (event, channel, may_mute, enabled) VALUES ('ads.report_closed', 'email', true, false);
 
 CREATE FUNCTION public.listing_report_close(p_report uuid, p_outcome text, p_by uuid)
 RETURNS boolean

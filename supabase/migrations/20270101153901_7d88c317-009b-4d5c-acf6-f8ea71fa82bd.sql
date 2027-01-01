@@ -36,6 +36,8 @@ INSERT INTO public.screening_dials (dial, country_code, value, floor, ceiling, i
 
 INSERT INTO public.notice_events (event, audience, resource, action, hourly_cap, grp, priority, panel, locked) VALUES
   ('listing.sold_question', 'member', NULL, NULL, 20, 'ads', 'important', 'selling', false);
+-- INC-1675: an event ahead of its lists has its e-mail row, switched off until its words land
+INSERT INTO public.notice_event_channels (event, channel, may_mute, enabled) VALUES ('listing.sold_question', 'email', true, false);
 
 -- ------------------------------------------------------------ 2. the report's door
 CREATE OR REPLACE FUNCTION public.report_listing(p_public_id text, p_reason text, p_note text DEFAULT NULL)

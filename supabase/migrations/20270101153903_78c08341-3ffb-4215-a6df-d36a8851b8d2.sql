@@ -20,10 +20,12 @@ BEGIN
 END
 $precheck$;
 
--- ------------------------------------------------------------ 1. the notice, in the form of staff.item_failed (no channel: it has no mail words)
+-- ------------------------------------------------------------ 1. the notice, in the form of staff.item_failed (no mail words yet)
 INSERT INTO public.notice_events (event, audience, resource, action, hourly_cap, grp, priority, panel, locked)
 SELECT 'staff.item_unread', e.audience, e.resource, e.action, e.hourly_cap, e.grp, e.priority, e.panel, e.locked
   FROM public.notice_events e WHERE e.event = 'staff.item_failed';
+-- INC-1675: an event ahead of its lists has its e-mail row, switched off until its words land
+INSERT INTO public.notice_event_channels (event, channel, may_mute, enabled) VALUES ('staff.item_unread', 'email', false, false);
 
 -- ------------------------------------------------------------ 2. the core and its door
 CREATE FUNCTION public.screening_unread_core(p_country character, p_limit integer, p_tell boolean)
