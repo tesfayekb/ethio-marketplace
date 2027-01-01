@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { sectionById, type AdminSectionId } from "@/features/admin/sections";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { StepUpCancelled, StepUpUnavailable } from "@/features/auth/mfa/mfa-service";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
@@ -35,7 +36,11 @@ vi.mock("@/features/auth/mfa/step-up-gate", () => ({
   StepUpGate: ({ children }: { children: (guard: GuardFn) => ReactNode }) => children(state.guard),
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShellIfAny: () => ({ mayOpenSection: (section: string) => section === "safety" }),
+  useAdminShellIfAny: () => ({
+    mayOpenSection: (section: string) => section === "safety",
+    sectionPath: (section: AdminSectionId) =>
+      section === "safety" ? sectionById(section).path : null,
+  }),
 }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),

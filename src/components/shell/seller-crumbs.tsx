@@ -4,7 +4,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 
 import { BreadcrumbLink, BreadcrumbPage } from "@/components/ui/breadcrumb";
-import { readMyListing } from "@/features/my-listings/my-listing";
+import { readMyListing } from "@/features/my-listings/my-listing-read";
 import { authKey } from "@/lib/query-keys";
 
 /**

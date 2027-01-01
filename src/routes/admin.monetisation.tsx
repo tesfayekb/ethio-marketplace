@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AdminMonetisationPage } from "@/features/admin-monetisation/monetisation-page";
@@ -9,21 +9,7 @@ import { AdminMonetisationPage } from "@/features/admin-monetisation/monetisatio
  * step-up inside its door (F3).
  */
 export const Route = createFileRoute("/admin/monetisation")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.monetisation.title",
-        null,
-        "Monetisation — ethio.com Admin",
-        "Monetisation in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.monetisation.title", "Monetisation"),
   component: AdminMonetisationRoute,
 });
 

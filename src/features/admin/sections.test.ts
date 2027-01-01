@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import { amBase } from "@/i18n/locales/am-base";
-import { enBase } from "@/i18n/locales/en-base";
+import { am } from "@/i18n/locales/am";
+import { en } from "@/i18n/locales/en";
 import { doorAsks, isRowResourceDoor, stepUpOf } from "@/features/permissions/use-may-call";
 import { ADMIN_GROUPS, ADMIN_SECTIONS, type AdminGroupId, sectionForPath } from "./sections";
 
@@ -15,8 +15,8 @@ it("ANM-1 the group holding the AI section names it in English and Amharic", () 
   if (!ai || !ai.group) return;
   const group = ADMIN_GROUPS[ai.group as AdminGroupId];
   for (const [catalog, words] of [
-    [enBase, "AI"],
-    [amBase, "ሰው ሰራሽ አስተውሎት"],
+    [en, "AI"],
+    [am, "ሰው ሰራሽ አስተውሎት"],
   ] as const) {
     const groupName: string = catalog[group.titleKey as keyof typeof catalog];
     const sectionTitle: string = catalog[ai.titleKey as keyof typeof catalog];
@@ -50,13 +50,13 @@ it("SEC-RD-1 every section's door is a read except Emergency stop's ruled write 
 });
 
 // Stage 2 screens, part A — the AI and safety area: one entry under Services, gated by the
-// overview's read (screening:view), its words in both base catalogues.
+// overview's read (screening:view), its words in both catalogues.
 it("SAF-M1 the safety entry sits under Services with the overview's door and its own words uf:A31.1", () => {
   const safety = ADMIN_SECTIONS.find((section) => section.id === "safety");
   expect(safety?.path).toBe("/admin/safety");
   expect(safety?.door).toBe("admin_screening_overview");
   expect(safety !== undefined && "group" in safety ? safety.group : null).toBe("services");
-  for (const catalog of [enBase, amBase]) {
+  for (const catalog of [en, am]) {
     expect(catalog["admin.section.safety.title"]).not.toBe("");
     expect(catalog["admin.section.safety.body"]).not.toBe("");
   }
@@ -68,8 +68,8 @@ it("SAF-M2 Emergency stop is a top-level sibling section with the stop's own gat
   expect(stop?.door).toBe("admin_stop_screening");
   expect(stop !== undefined && "group" in stop ? stop.group : null).toBe("services");
   expect(stop?.path.startsWith("/admin/safety/")).toBe(false);
-  expect(enBase["admin.section.safetyStop.title"]).toBe("Emergency stop");
-  for (const catalog of [enBase, amBase]) {
+  expect(en["admin.section.safetyStop.title"]).toBe("Emergency stop");
+  for (const catalog of [en, am]) {
     expect(catalog["admin.section.safetyStop.title"]).not.toBe("");
     expect(catalog["admin.section.safetyStop.body"]).not.toBe("");
   }
@@ -89,8 +89,8 @@ it("SAF-L-M1 Decision log resolves independently after Exceptions with its own r
   expect(section?.door).toBe("admin_screening_log");
   const ids = ADMIN_SECTIONS.map((entry) => entry.id);
   expect(ids[ids.indexOf("safetyExceptions") + 1]).toBe("safetyLog");
-  expect(enBase["admin.section.safetyLog.title"]).toBe("Decision log");
-  for (const catalog of [enBase, amBase]) {
+  expect(en["admin.section.safetyLog.title"]).toBe("Decision log");
+  for (const catalog of [en, am]) {
     expect(catalog["admin.section.safetyLog.title"]).not.toBe("");
     expect(catalog["admin.section.safetyLog.body"]).not.toBe("");
   }
@@ -112,9 +112,9 @@ it("NCS-1 Notification control is the first area of Admin settings, the list's l
   expect(of("system")).toEqual(["operations", "errors", "audit"]);
   expect(ADMIN_SECTIONS.at(-1)?.id).toBe("noticeControl");
   expect(ADMIN_GROUPS.settings).toEqual({ id: "settings", titleKey: "admin.nav.group.settings" });
-  expect(enBase["admin.nav.group.settings"]).toBe("Admin settings");
-  expect(enBase["admin.section.noticeControl.title"]).toBe("Notification control");
-  expect(enBase["admin.section.noticeControl.body"]).not.toBe("");
+  expect(en["admin.nav.group.settings"]).toBe("Admin settings");
+  expect(en["admin.section.noticeControl.title"]).toBe("Notification control");
+  expect(en["admin.section.noticeControl.body"]).not.toBe("");
   // The staff notices page keeps its own section and path beside it.
   expect(sectionForPath("/admin/safety/notices")?.id).toBe("safetyNotices");
 });

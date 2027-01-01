@@ -1,6 +1,6 @@
 import type { FileRoutesByPath } from "@tanstack/react-router";
 
-import { sectionById, type AdminSectionId } from "./sections";
+import type { AdminSectionId } from "./sections";
 
 /**
  * P-1c (D313) — WHERE A GUIDE'S "WHAT TO DO NEXT" LEADS.
@@ -53,17 +53,16 @@ const LANDING = "/admin";
 export function resolveGuideNext(
   next: GuideNext,
   /**
-   * The admin shell's answer to "may this viewer open that section" (the carrier's
-   * `mayOpenSection`, admin-context.tsx); null outside the admin shell. PL1: this module rides
-   * the Guide sheet's chunk, which public pages draw, so it asks and never resolves a permission
-   * itself — it carries neither the door map nor a typed permission.
+   * The admin shell's answer to "where is that section, if this viewer may open it" (the carrier's
+   * `sectionPath`, admin-context.tsx); null outside the admin shell. PL1: this module rides the
+   * Guide sheet's chunk, which public pages draw, so it asks and never resolves a permission
+   * itself — it carries neither the door map, nor a typed permission, nor (lovable-lpw, INC-1788)
+   * the section register with its words.
    */
-  mayOpenSection: ((section: AdminSectionId) => boolean) | null,
+  sectionPath: ((section: AdminSectionId) => string | null) | null,
 ): ResolvedGuideNext {
   if ("to" in next) return { to: next.to, hash: next.hash, allowed: true };
-  const section = sectionById(next.section);
-  if (mayOpenSection === null || !mayOpenSection(next.section)) {
-    return { to: LANDING, hash: undefined, allowed: false };
-  }
-  return { to: section.path, hash: next.block, allowed: true };
+  const path = sectionPath === null ? null : sectionPath(next.section);
+  if (path === null) return { to: LANDING, hash: undefined, allowed: false };
+  return { to: path, hash: next.block, allowed: true };
 }

@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
+import { ADMIN_USERS_KEY, adminUserDetailKey } from "../detail-keys";
 import {
   assignRole,
   getUser,
@@ -18,7 +19,7 @@ import {
 } from "./admin-users-service";
 
 /** Cache keys — one namespace so a mutation can invalidate the whole section. */
-export const ADMIN_USERS_KEY = [AUTH_DERIVED_ROOT, "admin", "users"] as const;
+export { ADMIN_USERS_KEY };
 
 /**
  * INC-110 — MUTATIONS INVALIDATE THE EXACT KEYS THEIR AUDIT ROWS FEED.
@@ -33,8 +34,7 @@ export const ADMIN_USERS_KEY = [AUTH_DERIVED_ROOT, "admin", "users"] as const;
  */
 export const adminUserActivityKey = (userId: string) =>
   [...ADMIN_USERS_KEY, "activity", userId] as const;
-export const adminUserDetailKey = (userId: string) =>
-  [...ADMIN_USERS_KEY, "detail", userId] as const;
+export { adminUserDetailKey };
 
 /** 300ms debounce for the search box — one hook for every table's search (bundle 16 turn R1). */
 export { useDebounced } from "@/hooks/use-debounced";
@@ -52,15 +52,10 @@ export function useAdminUsers(
   });
 }
 
-/**
- * Cursor bundle 6, decision 7 — `cacheOnly` is the shell's crumb: it shows what the page's own read
- * filled and asks nothing itself, so a staff session that has not used its second factor (the page's
- * body is not mounted behind the gate) makes no staff read here and draws no failure.
- */
-export function useAdminUser(userId: string, options: { cacheOnly?: boolean } = {}) {
+/** The account's own read; the shell's crumb draws what it fills (detail-keys.ts). */
+export function useAdminUser(userId: string) {
   return useQuery({
-    enabled: options.cacheOnly !== true,
-    queryKey: [...ADMIN_USERS_KEY, "detail", userId],
+    queryKey: adminUserDetailKey(userId),
     queryFn: () => getUser(userId),
     staleTime: 30_000,
   });

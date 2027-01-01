@@ -36,6 +36,12 @@ import { visitTs, walkFiles } from "./kit";
  * every page reached by the walk without L declares L (none reached counts as
  * every).
  *
+ * lovable-lpw (INC-1788) — WHAT THE SHELL DRAWS OUTSIDE THE GATE (`SHELL_DRAWN`). The admin sections
+ * reach the shell's rail and crumbs through a store (src/components/shell/admin-nav-layer.ts), never
+ * by an import, and the shell draws their names before the admin layer is in: on the server and in
+ * the first client render. Those names are base keys although no page outside the admin shows them;
+ * the sections' lines of help, which only the admin's own pages draw, live in the admin layer.
+ *
  * lovable-lx2 part 2b (decision D) — A LAYER NO PAGE SHOWS (`mail`): the words of the mails the
  * server sends. It is a layer so that the shipped catalogues carry it, and it is never a key's
  * home: no page may declare it and no gate may name it, its file holds only keys that start with
@@ -51,6 +57,10 @@ export const UNSHOWN: Readonly<Partial<Record<Layer, string>>> = { mail: "mail."
 /** The layers a page can show: a key's home is one of them, or the base part. */
 const SHOWN: readonly Layer[] = LAYERS.filter((layer) => UNSHOWN[layer] === undefined);
 export type Home = "base" | Layer;
+/** A module whose named properties hold keys the shell draws outside the strings gate. */
+export const SHELL_DRAWN: readonly { file: string; properties: readonly string[] }[] = [
+  { file: "src/features/admin/sections.ts", properties: ["titleKey", "navKey"] },
+];
 const EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"];
 
 /** The catalogue file of a home, per language (src/i18n/locales). */
@@ -174,6 +184,20 @@ function scan(file: string): Scan {
   return out;
 }
 
+/** The keys a module's named properties hold (`SHELL_DRAWN`). */
+function propertyKeys(file: string, properties: readonly string[]): string[] {
+  const keys: string[] = [];
+  visitTs(file, (node) => {
+    if (
+      ts.isPropertyAssignment(node) &&
+      properties.includes(node.name.getText()) &&
+      ts.isStringLiteral(node.initializer)
+    )
+      keys.push(node.initializer.text);
+  });
+  return keys;
+}
+
 export type StringsCensus = {
   /** Each page (route file stem, "__root" for every page) → the layers it loads. */
   pages: Map<string, Set<string>>;
@@ -259,6 +283,12 @@ export function stringsCensus(root = ROOT): StringsCensus {
     for (const prefix of new Set(found.prefixes)) prefixes.push({ prefix, file });
   }
 
+  const shellDrawn = new Set(
+    SHELL_DRAWN.flatMap(({ file, properties }) => {
+      const path = join(root, file);
+      return existsSync(path) ? propertyKeys(path, properties) : [];
+    }),
+  );
   const keys = [
     ...catalogueKeys(root, "en-base.ts"),
     ...LAYERS.flatMap((layer) => catalogueKeys(root, catalogueFile(layer, "en"))),
@@ -274,7 +304,7 @@ export function stringsCensus(root = ROOT): StringsCensus {
     namedBy.set(key, [...naming].map((file) => relative(root, file).split(sep).join("/")).sort());
     shownOn.set(key, [...onPages].sort());
     let where: Home | null = onPages.size === 0 ? null : "base";
-    if (onPages.size > 0) {
+    if (onPages.size > 0 && !shellDrawn.has(key)) {
       for (const layer of SHOWN) {
         // The pages that can draw the key outside this layer's gate: each must load the layer.
         const outside = new Set<string>();

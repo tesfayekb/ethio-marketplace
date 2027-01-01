@@ -3,6 +3,7 @@ import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/re
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
+import { sectionById, type AdminSectionId } from "@/features/admin/sections";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
@@ -57,7 +58,10 @@ vi.mock("@tanstack/react-router", async (original) => ({
 }));
 vi.mock("@/features/admin/admin-context", async (original) => ({
   ...(await original<typeof import("@/features/admin/admin-context")>()),
-  useAdminShellIfAny: () => ({ mayOpenSection: () => true }),
+  useAdminShellIfAny: () => ({
+    mayOpenSection: () => true,
+    sectionPath: (section: AdminSectionId) => sectionById(section).path,
+  }),
 }));
 vi.mock("./monetisation-service", async (original) => ({
   ...(await original<typeof import("./monetisation-service")>()),

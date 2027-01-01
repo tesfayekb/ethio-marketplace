@@ -4156,4 +4156,112 @@ export const enAdmin = {
   "admin.inbox.notes.empty": "No note yet.",
   "admin.inbox.notes.read": "The notes could not be read.",
   "admin.inbox.notes.error.text": "Write a note of 1 to 2000 characters.",
+  "admin.section.safetyReadings.body":
+    "Decisions read again by a person, each marked right or wrong.",
+  "admin.section.safetyLog.body": "Screening verdicts and their recorded outcomes.",
+  "admin.section.safetyNotices.body": "Screening notices for staff.",
+  "admin.section.noticeControl.body": "Switch each notice and channel for the whole site.",
+  "admin.section.safetyExceptions.body": "Ads held for a person and appeals a person decides.",
+  "admin.categories.error.nameRequired": "A name is required.",
+  "admin.section.users.body":
+    "Everyone with an account: their state, their roles and when they joined.",
+  "admin.section.roles.body": "The staff roles and what each one may do.",
+  "admin.section.audit.body": "Every staff action and security event, newest first.",
+  "admin.section.errors.body":
+    "Where the site fails: counts by day and kind, the top pages, browsers and versions, and each group of like failures with its reports.",
+  "admin.section.places.body": "Regions, cities and sub-cities inside every market.",
+  "admin.section.countries.body":
+    "Every market: open or closed, units, currency and the order of its rail.",
+  "admin.section.monetisation.body":
+    "Levels, reach and their prices per market; the free baseline and the paid-levels switch per country.",
+  "admin.section.categories.body":
+    "The tree people browse and post into: main categories and their subcategories.",
+  "admin.section.attributes.body":
+    "The shared attribute library: definitions, their categories, and what a listing card shows.",
+  "admin.section.search.body":
+    "The languages a search reads, the names of one thing, the letters read as one, and its numbers.",
+  "admin.section.images.body":
+    "Nothing here yet. Category pictures are made on the Categories page.",
+  "admin.users.edit.errorAliasReason": "This name needs a reason before it can be set.",
+  "admin.users.edit.failed": "The profile could not be saved.",
+  "admin.users.edit.errorNameRequired": "A display name is required.",
+  "admin.users.edit.errorAliasTaken": "That seller alias is already taken.",
+  "admin.users.edit.errorAliasFormat": "That seller alias is not allowed.",
+  "admin.users.edit.errorCountry": "That country is not available.",
+  "admin.users.edit.errorStepUp": "Confirm a one-time code to save this change.",
+  "admin.users.edit.errorPermission": "You are not allowed to edit this profile.",
+  "admin.roles.perm.notAssignable": "System-managed — cannot be granted to custom roles",
+  "admin.roles.error.stepUp": "Confirm a one-time code to make this change.",
+  "admin.roles.error.permission": "You are not allowed to make this change.",
+  "admin.roles.error.systemLocked": "System roles cannot be changed.",
+  "admin.roles.error.coreLocked": "This core permission cannot be revoked.",
+  "admin.roles.error.hasMembers": "This role still has members.",
+  "admin.roles.error.nameTaken": "That role key is already taken.",
+  "admin.roles.error.nameRequired": "A role key is required.",
+  "admin.roles.error.nameFormat": "Use lowercase letters, digits, dash or underscore.",
+  "admin.section.translations.body": "Languages, key coverage and the strings editor.",
+  "admin.section.screening.body":
+    "Ads waiting for review. Approve puts an ad on the site; Reject keeps it off.",
+  "admin.section.safetyLanguages.body":
+    "Bring in each language's test sets, seal them and ask for a run.",
+  "admin.section.safetyQuality.body": "Test scores and attack results by language and market.",
+  "admin.section.ai.body":
+    "Each AI feature's switch, monthly budget, price, spend and recent calls.",
+  "admin.section.safety.body":
+    "Read and steer automatic screening: its overview, dials, policy and emergency stop.",
+  "admin.section.safetyDials.body":
+    "Each automatic-screening dial's value and limits, for the whole site and each market.",
+  "admin.section.safetyPolicy.body":
+    "Every automatic-screening policy code, its kind and the markets it applies to.",
+  "admin.section.safetyWords.body":
+    "Words that always send an ad to the second judge, for every market or one.",
+  "admin.section.safetyStop.body":
+    "Turn automatic decisions off everywhere, or turn one market on.",
+  "admin.section.operations.body":
+    "Pause sign-ups, posting or contact reveals during an incident, and see each scheduled job's last run.",
+  "admin.section.listings.body":
+    "Every listing on the site except drafts: its seller, place, price and state.",
+  "admin.translations.error.stepUp": "This action needs two-factor verification.",
+  "admin.translations.error.featureOff": "Machine translation is switched off for now.",
+  "admin.translations.error.scope": "You are not assigned to this language.",
+  "admin.translations.error.coverage":
+    "This language cannot be published until every key is approved.",
+  "admin.translations.error.baseLocked":
+    "English is the source language and changes only through a key sync.",
+  "admin.translations.error.permission": "You don't have permission to do that.",
+  "admin.translations.error.codeInvalid": "Enter a valid language code (2–8 letters).",
+  "admin.translations.error.fileRejected":
+    "That file could not be read. Save it as UTF-8 text under 1 MB and try again.",
+  "admin.translations.error.fileShape":
+    "That file is not a strings file. Export the language first and send the same columns back.",
+  "admin.translations.error.fileEmpty": "That file has no rows to import.",
+  "admin.translations.error.fileTooMany":
+    "That was too much at once. Split the file, or wait a minute and try again.",
+  "admin.translations.error.generic": "That change could not be saved.",
+  "admin.translations.error.flaggedApprove":
+    "Flagged strings can't be approved — fix the placeholders first.",
+  // U4i-4 (b) — language deletion is destructive: typed confirm, live counts.
+  "admin.translations.error.deletePublished": "Unpublish this language before deleting it.",
+  "admin.translations.error.deleteBase": "The base language cannot be deleted.",
+  "admin.section.legal.body":
+    "Terms, Privacy and the publishing statement in named versions, final once published, and the facts they quote.",
+  "admin.translations.ai.rateLimited":
+    "Too many machine translations in the last hour. Try again later.",
+  "admin.users.error.unknownUser": "This account is no longer on record.",
+  "admin.users.roles.unknown": "This role is no longer on record.",
+  "admin.roles.error.unknownPermission": "This permission is no longer on record.",
+  "admin.translations.error.badLanguage": "This language is not on record.",
+  "admin.translations.error.unknownKey": "This text is no longer on record.",
+  "admin.translations.error.unknownTranslation": "This translation is no longer on record.",
+  "admin.section.inbox.body": "Help requests from people. Take one, answer it, close it.",
+  "admin.section.inboxReports.body": "Reports and repeated breaches that need a person's decision.",
+  "admin.section.inboxDecisions.body":
+    "What the AI decided by itself. Check it, and undo what is wrong.",
+  "admin.section.inboxConversations.body":
+    "Who writes to whom. Reading one asks for a reason and is written down.",
+  "admin.section.inboxAnswers.body": "Help answers and topics, in every language of the site.",
+  "admin.section.siteChannels.body": "Keep our channels, check them and read their posts.",
+  "admin.section.inboxHolds.body": "Records kept from erasure, and the reasons they were released.",
+  "admin.section.inboxDrafts.body":
+    "The AI's drafted answers, checked by staff before it may answer alone.",
 } as const;

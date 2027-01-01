@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AdminAttributesPage } from "@/features/admin-attributes/attributes-page";
@@ -11,21 +11,7 @@ import { AdminAttributesPage } from "@/features/admin-attributes/attributes-page
  * back-button correct, never private component state.
  */
 export const Route = createFileRoute("/admin/attributes")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.attributes.title",
-        null,
-        "Attributes — ethio.com Admin",
-        "Attributes in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.attributes.title", "Attributes"),
   validateSearch: (search: Record<string, unknown>): { category?: string } => {
     const category = typeof search["category"] === "string" ? search["category"].trim() : "";
     return category === "" ? {} : { category };

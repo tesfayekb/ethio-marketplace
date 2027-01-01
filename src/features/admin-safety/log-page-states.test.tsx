@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { sectionById, type AdminSectionId } from "@/features/admin/sections";
 import { renderPanel as render } from "@/components/ui/dialog-parts-test-render";
 import { forgetTableViewsForTests } from "@/components/shell/table-view-store";
 import { tableViewTestShell } from "@/components/shell/table-view-test-shell";
@@ -28,7 +29,10 @@ vi.mock("@/i18n", async (original) => ({
   useStringsLayers: () => ({ state: "ready" }),
 }));
 vi.mock("@/features/admin/admin-context", () => ({
-  useAdminShellIfAny: () => ({ mayOpenSection: () => true }),
+  useAdminShellIfAny: () => ({
+    mayOpenSection: () => true,
+    sectionPath: (section: AdminSectionId) => sectionById(section).path,
+  }),
 }));
 vi.mock("@/lib/supabase-door", () => ({
   rpc: (name: string, args?: unknown) => state.rpc(name, args),

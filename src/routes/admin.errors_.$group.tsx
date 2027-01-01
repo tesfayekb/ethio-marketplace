@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { knownKind } from "@/features/admin-errors/error-labels";
@@ -11,21 +11,7 @@ import { errorsSearch } from "@/lib/errors-search";
  */
 export const Route = createFileRoute("/admin/errors_/$group")({
   validateSearch: errorsSearch,
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.errors.reports.title",
-        null,
-        "Reports — ethio.com Admin",
-        "An error group's reports in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.errors.reports.title", "Reports"),
   component: ErrorGroupRoute,
 });
 

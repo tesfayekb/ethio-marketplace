@@ -1,7 +1,7 @@
 import type { MessageKey } from "@/i18n";
 import type { Translate } from "@/i18n/read-with-values";
 import { basisNoun, formatCommission } from "./price-basis";
-import { fill } from "./refusal-text";
+import { fill } from "@/lib/fill";
 import { ownValue } from "@/lib/own-key";
 import { catalogText } from "@/i18n/entity";
 import { formatNumber, moneyText } from "@/lib/format";

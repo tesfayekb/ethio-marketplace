@@ -1,8 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
-import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
+import { ADMIN_ROLES_KEY, adminRoleKey } from "../detail-keys";
 import {
   createRole,
   deleteRole,
@@ -13,11 +13,7 @@ import {
   type CreateRoleInput,
 } from "./roles-service";
 
-/**
- * U1g-3 purge law: the key starts at AUTH_DERIVED_ROOT so a sign-out purges
- * every roles-console read with one removeQueries().
- */
-export const ADMIN_ROLES_KEY = [AUTH_DERIVED_ROOT, "admin", "roles"] as const;
+export { ADMIN_ROLES_KEY };
 
 export function useAdminRolesDetailed() {
   return useQuery({
@@ -27,15 +23,10 @@ export function useAdminRolesDetailed() {
   });
 }
 
-/**
- * Cursor bundle 6, decision 7 — `cacheOnly` is the shell's crumb: it shows what the page's own read
- * filled and asks nothing itself, so a staff session that has not used its second factor (the page's
- * body is not mounted behind the gate) makes no staff read here and draws no failure.
- */
-export function useAdminRole(roleId: string, options: { cacheOnly?: boolean } = {}) {
+/** The role's own read; the shell's crumb draws what it fills (detail-keys.ts). */
+export function useAdminRole(roleId: string) {
   return useQuery({
-    enabled: options.cacheOnly !== true,
-    queryKey: [...ADMIN_ROLES_KEY, "detail", roleId],
+    queryKey: adminRoleKey(roleId),
     queryFn: () => getRole(roleId),
     staleTime: 30_000,
   });

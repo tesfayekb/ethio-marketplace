@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
+import { ADMIN_LISTINGS_KEY } from "@/features/admin/detail-keys";
 import { supabase } from "@/integrations/supabase/client";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 
@@ -9,7 +10,7 @@ import { ReaderError, readFailed } from "@/lib/reader-failure";
  * seller's e-mail only for profiles:view holders (the door decides, F3).
  */
 
-export const ADMIN_LISTINGS_KEY = ["admin", "listings"] as const;
+export { ADMIN_LISTINGS_KEY };
 
 export const LISTING_VIEWS = ["all", "live", "waiting", "ended", "removed"] as const;
 export type ListingView = (typeof LISTING_VIEWS)[number];

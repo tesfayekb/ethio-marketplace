@@ -5,6 +5,7 @@ const rpc = vi.hoisted(() => vi.fn());
 const startScreening = vi.hoisted(() => vi.fn());
 vi.mock("./screen-start", () => ({ startScreening }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+vi.mock("@/lib/supabase-door", () => ({ rpc }));
 
 import { en } from "@/i18n/locales/en";
 

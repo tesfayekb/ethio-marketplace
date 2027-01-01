@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AdminCategoriesPage } from "@/features/admin-categories/categories-page";
@@ -8,21 +8,7 @@ import { AdminCategoriesPage } from "@/features/admin-categories/categories-page
  * gate and the AdminShellProvider; this file renders the body only.
  */
 export const Route = createFileRoute("/admin/categories")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.categories.title",
-        null,
-        "Categories — ethio.com Admin",
-        "Categories in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.categories.title", "Categories"),
   component: AdminCategoriesRoute,
 });
 

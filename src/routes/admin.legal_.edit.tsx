@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalEditor } from "@/features/admin/legal/legal-editor";
 import { LEGAL_EDITOR_ACTS } from "@/features/legal/legal-editor-acts";
@@ -7,20 +7,8 @@ export const Route = createFileRoute("/admin/legal_/edit")({
     kind: typeof search.kind === "string" ? search.kind : "",
     ...(typeof search.country === "string" ? { country: search.country } : {}),
   }),
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.legalDraft.description",
-        "head.admin.legalDraft.title",
-        null,
-        "Legal draft — ethio.com Admin",
-        "Write and publish bilingual legal document drafts on ethio.com.",
-      ).meta,
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () =>
+    staffHead("head.admin.legalDraft.title", "Legal draft", "head.admin.legalDraft.description"),
   // INC-1370 — opens for a viewer who may save or publish a draft (route-acts.ts).
   staticData: { acts: [...LEGAL_EDITOR_ACTS] },
   component: LegalEditorRoute,

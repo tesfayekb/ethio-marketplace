@@ -4,7 +4,7 @@ import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import type { Refusal } from "@/features/posting/types";
 
-import { ADMIN_LISTINGS_KEY } from "./use-admin-listings";
+import { ADMIN_LISTINGS_KEY, adminListingKey } from "@/features/admin/detail-keys";
 import { readFailed } from "@/lib/reader-failure";
 
 /**
@@ -292,15 +292,11 @@ export async function setAdminListingTier(
   return { status: answer["status"] };
 }
 
-/** INC-1292 — the one cache key of an ad's console read; the Edit wizard fills it from its own read. */
-export function adminListingKey(listingId: string) {
-  return [...ADMIN_LISTINGS_KEY, "detail", listingId] as const;
-}
+export { adminListingKey };
 
 /**
- * Cursor bundle 6, decision 7 — `cacheOnly` is the shell's crumb: it shows what the page's own read
- * filled and asks nothing itself, so a staff session that has not used its second factor (the page's
- * body is not mounted behind the gate) makes no staff read here and draws no failure.
+ * Cursor bundle 6, decision 7 — `cacheOnly` shows what another piece's own read filled and asks
+ * nothing itself. The shell's crumb reads the same key without this module (detail-keys.ts).
  */
 export function useAdminListing(listingId: string, options: { cacheOnly?: boolean } = {}) {
   return useQuery({

@@ -3,11 +3,11 @@ import { describe, expect, it } from "vitest";
 import { resolveGuideNext } from "./guide-next";
 import { sectionById, type AdminSectionId } from "./sections";
 
-/** PL1 — the admin shell's answer (the carrier's `mayOpenSection`) for a viewer who may open exactly these sections. */
+/** PL1 — the admin shell's answer (the carrier's `sectionPath`) for a viewer who may open exactly these sections. */
 const mayOpen =
   (...open: AdminSectionId[]) =>
   (section: AdminSectionId) =>
-    open.includes(section);
+    open.includes(section) ? sectionById(section).path : null;
 
 /** P-1c (D313) — a Guide's next step resolves through the section register, under its permission. */
 describe("resolveGuideNext (D313)", () => {

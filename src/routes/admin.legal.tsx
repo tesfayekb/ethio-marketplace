@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 import { LegalPage } from "@/features/admin/legal/legal-page";
 export const Route = createFileRoute("/admin/legal")({
@@ -15,19 +15,7 @@ export const Route = createFileRoute("/admin/legal")({
       return { outcome: "published", version: search.version };
     return {};
   },
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.legal.description",
-        "head.admin.legal.title",
-        null,
-        "Legal documents — ethio.com Admin",
-        "Manage legal document versions and publishing facts on ethio.com.",
-      ).meta,
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () =>
+    staffHead("head.admin.legal.title", "Legal documents", "head.admin.legal.description"),
   component: LegalPage,
 });

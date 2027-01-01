@@ -1,7 +1,7 @@
 import { TriangleAlert } from "lucide-react";
 import { noteFailure } from "@/components/shell/failure-reason";
 import { PanelHeader, PanelBody, PanelFooter } from "@/components/ui/dialog-parts-facade";
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 
@@ -54,21 +54,7 @@ import { useMayCall } from "@/features/permissions/use-may-call";
  * second factor leaves the Review as it was; a refusal is said under the actions.
  */
 export const Route = createFileRoute("/admin/listings_/$listingId_/edit")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "head.admin.editListing.title",
-        null,
-        "Edit listing — ethio.com Admin",
-        "Edit listing in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("head.admin.editListing.title", "Edit listing"),
   validateSearch: (search: Record<string, unknown>): { from?: "screening" } =>
     search.from === "screening" ? { from: "screening" } : {},
   staticData: { acts: [{ door: "admin_edit_listing" }] },

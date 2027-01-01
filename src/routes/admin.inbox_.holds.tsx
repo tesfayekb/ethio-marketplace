@@ -2,26 +2,12 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { HoldsPage } from "@/features/admin-inbox/holds-page";
 import { holdsSearch } from "@/lib/inbox-search";
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 
 /** lovable-lx6 (item 7) — Admin › Reports › Holds. The /admin layout owns the page's gate (F3). */
 export const Route = createFileRoute("/admin/inbox_/holds")({
   validateSearch: holdsSearch,
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.inboxHolds.title",
-        null,
-        "Holds — ethio.com Admin",
-        "Records kept from erasure, in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.inboxHolds.title", "Holds"),
   component: HoldsRoute,
 });
 

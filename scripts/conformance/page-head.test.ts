@@ -15,7 +15,7 @@ export function headFindings(files: string[], root: string): string[] {
     });
     if (!hasHead && !file.endsWith("seller-head.ts")) continue;
     const source = readFileSync(file, "utf8");
-    if (!/\b(?:pageHead|sellerHead)\(/.test(source)) found.push(relative(root, file));
+    if (!/\b(?:pageHead|sellerHead|staffHead)\(/.test(source)) found.push(relative(root, file));
     // Literal metadata mixed into a builder is also a bypass, not an escape.
     else if (
       /\{\s*title:\s*["`]|(?:name:\s*"description"|property:\s*"og:(?:title|description)")[\s,]*content:\s*["`]/.test(
@@ -35,6 +35,39 @@ it(
     const found = headFindings(files, root);
     const allowed = readAllowlist(join(root, "scripts/conformance/page-head-allowlist.txt"), found);
     expect(found.filter((key) => !allowed.has(key))).toEqual([]);
+  },
+  TREE_SCAN_MS,
+);
+/**
+ * CF-HEAD-3 (lovable-lpw, INC-1750) — a staff page's route file writes its name through the one
+ * staff head and no line of its own: the file rides every visitor's first download.
+ */
+export function staffHeadFindings(files: string[], root: string): string[] {
+  return files
+    .filter((file) => {
+      const source = readFileSync(file, "utf8");
+      return /\bhead:/.test(source) && !/\bhead: \(\) =>\s+staffHead\(/.test(source);
+    })
+    .map((file) => relative(root, file));
+}
+it(
+  "CF-HEAD-3 every staff page's head is the staff head, its layout's apart; a planted page's own lines are found",
+  () => {
+    const root = process.cwd();
+    const files = walkFiles([join(root, "src/routes")], { ext: ["tsx"], skipTests: true }).filter(
+      (file) => /\/routes\/admin[^/]*\.tsx$/.test(file),
+    );
+    expect(files.length).toBeGreaterThan(40);
+    // The panel's own layout is no page: its name is the panel's, in the site's pattern.
+    expect(staffHeadFindings(files, root)).toEqual(["src/routes/admin.tsx"]);
+    const planted = mkdtempSync(join(tmpdir(), "staff-head-"));
+    try {
+      const file = join(planted, "admin.planted.tsx");
+      writeFileSync(file, 'const route = { head: () => ({ meta: [...pageHead("key").meta] }) };');
+      expect(staffHeadFindings([file], planted)).toEqual(["admin.planted.tsx"]);
+    } finally {
+      rmSync(planted, { recursive: true, force: true });
+    }
   },
   TREE_SCAN_MS,
 );

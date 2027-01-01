@@ -1,22 +1,13 @@
 export const enBase = {
   "admin.safety.tabs.readings": "Readings",
   "admin.section.safetyReadings.title": "Readings",
-  "admin.section.safetyReadings.body":
-    "Decisions read again by a person, each marked right or wrong.",
 
   "admin.safety.tabs.log": "Decision log",
   "admin.section.safetyLog.title": "Decision log",
-  "admin.section.safetyLog.body": "Screening verdicts and their recorded outcomes.",
-  "admin.section.safetyNotices.body": "Screening notices for staff.",
   "admin.section.noticeControl.title": "Notification control",
-  "admin.section.noticeControl.body": "Switch each notice and channel for the whole site.",
 
   "admin.safety.tabs.exceptions": "Exceptions",
   "admin.section.safetyExceptions.title": "Exceptions",
-  "admin.section.safetyExceptions.body": "Ads held for a person and appeals a person decides.",
-
-  "admin.categories.error.nameRequired": "A name is required.",
-  "post.pin.chooseShow": "Choose how the pin shows on your ad.",
   "adPage.share.description": "Send the link in an app, copy it, or show a QR code.",
   "adPage.map.openDescription": "Open the ad's place in the Google Maps app or in your browser.",
   "dialog.moreBelow": "More below",
@@ -144,68 +135,11 @@ export const enBase = {
   "myListings.group.closed": "Closed",
   "myListings.group.sold": "Sold",
   "myListings.group.drafts": "Drafts",
-  "myListings.closedLine": "No longer available",
-  "myListings.notApproved": "Not approved",
-  "myListings.ad.waiting": "It is waiting for review. You can change it once the review is done.",
-  "myListings.ad.resume": "Resume ad",
-  "myListings.renewOff": "Renewing is switched off for now.",
-  "myListings.action.reserve": "Mark as reserved",
-  "myListings.action.unreserve": "Remove the reserved mark",
-  "myListings.action.sell": "Mark as sold",
-  "myListings.action.close": "No longer available",
-  "myListings.action.reopen": "Reopen",
   "myListings.action.renew.one": "Renew for {count} day",
   "myListings.action.renew.other": "Renew for {count} days",
-  "myListings.action.renewNoDays": "Renew",
-  "myListings.confirm.sellTitle": "Mark this ad as sold?",
-  "myListings.confirm.sellBody":
-    "Buyers will see it as sold and can no longer contact you about it. You cannot undo this.",
-  "myListings.done.reserve": "Marked as reserved.",
-  "myListings.done.unreserve": "The reserved mark is removed.",
-  "myListings.done.sell": "Marked as sold.",
-  "myListings.done.close": "Closed. Its remaining days are kept until you reopen it.",
-  "myListings.done.reopen": "Reopened. It is live again.",
-  "myListings.done.renew": "Renewed. It is live again.",
-  "myListings.error.rateLimited": "Too many changes in a short time. Try again in a little while.",
-  "myListings.error.rateLimitedWhen": "Too many changes in a short time. Try again {when}.",
-  "myListings.error.deactivated": "Your account is deactivated.",
-  "myListings.error.notYours": "This ad could not be found.",
-  "myListings.error.changed": "This ad has changed. The page now shows it as it is.",
-  "myListings.error.failed": "That did not work. Try again.",
-  "myListings.status.draft": "Draft",
-  "myListings.action.rent": "Mark as rented",
-  "myListings.action.fill": "Mark as filled",
-  "myListings.action.delete": "Delete",
-  "myListings.done.rent": "Marked as rented.",
-  "myListings.done.fill": "Marked as filled.",
-  "myListings.confirm.rentTitle": "Mark this ad as rented?",
-  "myListings.confirm.rentBody":
-    "People will see it as rented and can no longer contact you about it. You cannot undo this.",
-  "myListings.confirm.fillTitle": "Mark this ad as filled?",
-  "myListings.confirm.fillBody":
-    "Job seekers will see it as filled and can no longer contact you about it. You cannot undo this.",
-  "myListings.confirm.deleteTitle": "Delete this ad?",
-  "myListings.confirm.deleteBody":
-    "It is removed from your listings and from the site for good. You cannot undo this.",
-  "myListings.error.severe": "This ad was refused for a serious reason; only staff can remove it.",
-  "myListings.editBox.nothing": "Nothing has changed yet.",
   "myListings.edit": "Edit",
-  "myListings.done.delete": "Deleted.",
-  "myListings.bulk.sellMixed": "Mark as sold, rented or filled",
-  "myListings.bulk.sellBody":
-    "People will see each one marked {word} and can no longer contact you about it. You cannot undo this.",
-  "myListings.bulk.closeBody":
-    "They leave the site. Each one keeps its remaining days until you reopen it.",
   "myListings.bulk.renewBody.one": "Each one is live again for {count} day.",
   "myListings.bulk.renewBody.other": "Each one is live again for {count} days.",
-  "myListings.bulk.renewBodyNoDays": "Each one is live again.",
-  "myListings.bulk.deleteBody":
-    "They are removed from your listings and from the site for good. You cannot undo this.",
-  "myListings.bulk.done": "Changed: {count}.",
-  "myListings.bulk.refused": "Not changed: {count}. {reason}",
-  "myListings.bulk.needsStatement":
-    "Not renewed: {titles}. Each one needs your statement: renew it on its own.",
-  "myListings.paused": "Paused: no free slot",
 
   // Bundle 19 turn 5 — the gone ad page.
   "listing.safety.header": "Meet, inspect, then pay — no deposit, no payment link, no code",
@@ -475,59 +409,23 @@ export const enBase = {
   "admin.nav.alert.jobsAttention": "Needs attention",
   "admin.nav.alert.failed": "Could not be checked",
   "admin.section.users.title": "Users",
-  "admin.section.users.body":
-    "Everyone with an account: their state, their roles and when they joined.",
   "admin.section.roles.title": "Roles & Permissions",
-  "admin.section.roles.body": "The staff roles and what each one may do.",
   "admin.section.audit.title": "Audit & Security",
-  "admin.section.audit.body": "Every staff action and security event, newest first.",
   "admin.section.errors.title": "Errors",
-  "admin.section.errors.body":
-    "Where the site fails: counts by day and kind, the top pages, browsers and versions, and each group of like failures with its reports.",
   "admin.section.places.title": "Places",
-  "admin.section.places.body": "Regions, cities and sub-cities inside every market.",
   "admin.section.countries.title": "Countries",
-  "admin.section.countries.body":
-    "Every market: open or closed, units, currency and the order of its rail.",
   "admin.section.monetisation.title": "Monetisation",
-  "admin.section.monetisation.body":
-    "Levels, reach and their prices per market; the free baseline and the paid-levels switch per country.",
   "admin.nav.group.catalog": "Catalog",
   "admin.nav.group.locations": "Locations",
   "admin.section.categories.title": "Categories",
-  "admin.section.categories.body":
-    "The tree people browse and post into: main categories and their subcategories.",
   "admin.section.attributes.title": "Attributes",
-  "admin.section.attributes.body":
-    "The shared attribute library: definitions, their categories, and what a listing card shows.",
   "admin.section.search.title": "Search",
-  "admin.section.search.body":
-    "The languages a search reads, the names of one thing, the letters read as one, and its numbers.",
   "admin.section.images.title": "Images",
-  "admin.section.images.body":
-    "Nothing here yet. Category pictures are made on the Categories page.",
   "common.dismiss": "Dismiss",
   "session.idleWarning": "You'll be signed out for inactivity in {s}s",
   "session.staySignedIn": "Stay signed in",
   "session.signedOutIdle": "Signed out for inactivity",
   "session.expired": "Session expired — please sign in again",
-  "admin.users.edit.errorAliasReason": "This name needs a reason before it can be set.",
-  "admin.users.edit.failed": "The profile could not be saved.",
-  "admin.users.edit.errorNameRequired": "A display name is required.",
-  "admin.users.edit.errorAliasTaken": "That seller alias is already taken.",
-  "admin.users.edit.errorAliasFormat": "That seller alias is not allowed.",
-  "admin.users.edit.errorCountry": "That country is not available.",
-  "admin.users.edit.errorStepUp": "Confirm a one-time code to save this change.",
-  "admin.users.edit.errorPermission": "You are not allowed to edit this profile.",
-  "admin.roles.perm.notAssignable": "System-managed — cannot be granted to custom roles",
-  "admin.roles.error.stepUp": "Confirm a one-time code to make this change.",
-  "admin.roles.error.permission": "You are not allowed to make this change.",
-  "admin.roles.error.systemLocked": "System roles cannot be changed.",
-  "admin.roles.error.coreLocked": "This core permission cannot be revoked.",
-  "admin.roles.error.hasMembers": "This role still has members.",
-  "admin.roles.error.nameTaken": "That role key is already taken.",
-  "admin.roles.error.nameRequired": "A role key is required.",
-  "admin.roles.error.nameFormat": "Use lowercase letters, digits, dash or underscore.",
   // FIX-SCAN-1 ISSUE 2 — the hint a caller renders when the gate could not run.
   "mfa.stepUpUnavailableHint":
     "Set up an authenticator app in Settings → Two-factor authentication to complete this action.",
@@ -540,10 +438,7 @@ export const enBase = {
   "impersonation.error.endFailed": "The session could not be ended.",
   // U4b — Translations console (languages, strings editor, translator scope).
   "admin.section.translations.title": "Translations",
-  "admin.section.translations.body": "Languages, key coverage and the strings editor.",
   "admin.section.screening.title": "Screening queue",
-  "admin.section.screening.body":
-    "Ads waiting for review. Approve puts an ad on the site; Reject keeps it off.",
   "admin.nav.group.listings": "Listings",
   "admin.nav.group.monetisation": "Monetisation",
   "admin.nav.group.services": "AI and safety",
@@ -559,139 +454,19 @@ export const enBase = {
   "admin.safety.tabs.languages": "Models and languages",
   "admin.safety.tabs.quality": "Quality",
   "admin.section.safetyLanguages.title": "Models and languages",
-  "admin.section.safetyLanguages.body":
-    "Bring in each language's test sets, seal them and ask for a run.",
   "admin.section.safetyQuality.title": "Quality",
-  "admin.section.safetyQuality.body": "Test scores and attack results by language and market.",
   "admin.section.ai.title": "AI features",
-  "admin.section.ai.body":
-    "Each AI feature's switch, monthly budget, price, spend and recent calls.",
   "admin.section.safety.title": "AI and safety",
-  "admin.section.safety.body":
-    "Read and steer automatic screening: its overview, dials, policy and emergency stop.",
   "admin.section.safetyDials.title": "Screening dials",
-  "admin.section.safetyDials.body":
-    "Each automatic-screening dial's value and limits, for the whole site and each market.",
   "admin.section.safetyPolicy.title": "Screening policy",
-  "admin.section.safetyPolicy.body":
-    "Every automatic-screening policy code, its kind and the markets it applies to.",
   "admin.section.safetyWords.title": "Second-judge words",
-  "admin.section.safetyWords.body":
-    "Words that always send an ad to the second judge, for every market or one.",
   "admin.section.safetyStop.title": "Emergency stop",
-  "admin.section.safetyStop.body":
-    "Turn automatic decisions off everywhere, or turn one market on.",
   "admin.section.operations.title": "Operations",
-  "admin.section.operations.body":
-    "Pause sign-ups, posting or contact reveals during an incident, and see each scheduled job's last run.",
   "admin.section.listings.title": "All listings",
-  "admin.section.listings.body":
-    "Every listing on the site except drafts: its seller, place, price and state.",
-  "admin.listings.status.expired": "Expired",
-  "admin.listings.status.removed": "Removed",
-  "admin.translations.error.stepUp": "This action needs two-factor verification.",
-  "admin.translations.error.featureOff": "Machine translation is switched off for now.",
-  "admin.translations.error.scope": "You are not assigned to this language.",
-  "admin.translations.error.coverage":
-    "This language cannot be published until every key is approved.",
-  "admin.translations.error.baseLocked":
-    "English is the source language and changes only through a key sync.",
-  "admin.translations.error.permission": "You don't have permission to do that.",
-  "admin.translations.error.codeInvalid": "Enter a valid language code (2–8 letters).",
-  "admin.translations.error.fileRejected":
-    "That file could not be read. Save it as UTF-8 text under 1 MB and try again.",
-  "admin.translations.error.fileShape":
-    "That file is not a strings file. Export the language first and send the same columns back.",
-  "admin.translations.error.fileEmpty": "That file has no rows to import.",
-  "admin.translations.error.fileTooMany":
-    "That was too much at once. Split the file, or wait a minute and try again.",
-  "admin.translations.error.generic": "That change could not be saved.",
-  "admin.translations.error.flaggedApprove":
-    "Flagged strings can't be approved — fix the placeholders first.",
-  // U4i-4 (b) — language deletion is destructive: typed confirm, live counts.
-  "admin.translations.error.deletePublished": "Unpublish this language before deleting it.",
-  "admin.translations.error.deleteBase": "The base language cannot be deleted.",
 
   // U6-C1a — THE POSTING WIZARD (D1: no literal UI string).
   "post.optional": "Optional",
-  "post.photos.background.failed":
-    "The background could not be removed right now. Please try again later.",
-  "post.photos.background.off": "Background removal is switched off for now.",
-  "post.photos.background.spent": "This ad has used its background removals.",
-  "post.photos.background.notCover":
-    "Only the cover photo's background can be removed. Make this photo the cover first.",
-  "post.photo.refusal.nudity": "This photo shows nudity, which is not allowed.",
-  "post.photo.refusal.violence": "This photo shows violence, which is not allowed.",
-  "post.photo.refusal.weapon": "Weapons cannot be shown here.",
-  "post.photo.refusal.drugs": "Drugs cannot be shown here.",
-  "post.photo.refusal.hate_symbol": "This photo carries a hate symbol.",
-  "post.photo.refusal.personal_document":
-    "This looks like an identity document. Do not upload personal papers.",
-  "post.photo.refusal.contact_in_image": "Remove the phone number or address written on the photo.",
-  "post.photo.refusal.stock_watermark":
-    "This looks like a stock photo with a watermark. Use your own photo.",
-  "post.photo.refusal.not_a_photo": "This is not a photo of the item.",
-  "post.photo.refusal.providerUnavailable":
-    "Photo checking is unavailable right now. Please try again.",
-  "post.photo.refusal.photoGone": "This photo is no longer on the ad.",
-  "post.photo.refusal.publishFirst":
-    "You have added many photos without publishing an ad. Publish one of your ads to add more photos.",
-  "post.photo.refusal.unsupportedFormat": "Only JPEG, PNG and WebP photos are accepted.",
-  "post.photo.refusal.corruptImage": "This file is damaged and could not be read.",
-  "post.photo.refusal.tooLarge": "This photo is too large.",
-  "post.photo.refusal.stripFailed":
-    "This photo could not be cleaned of hidden data, so it was not stored.",
-  "post.photo.refusal.tooManyPhotos": "This listing already has the most photos allowed.",
-  "post.photo.refusal.rateLimited":
-    "You have sent many photos in a short time. Please wait a little.",
-  "post.photo.refusal.rateLimitedWhen":
-    "You have sent many photos in a short time. Try again {when}.",
-  "post.photo.refusal.notYourListing": "This listing could not be found.",
-  "post.photo.refusal.listingNotOpenForPhotos": "This listing can no longer take photos.",
-  "post.photo.refusal.unknown": "This photo was not accepted.",
   "post.refusal.required": "This is needed.",
-  "post.refusal.badValue": "This value is not accepted.",
-  "post.refusal.badShape": "This is not the expected form.",
-  "post.refusal.tooLong": "This is too long.",
-  "post.refusal.mustBeEmpty": "This category does not take that.",
-  "post.refusal.unknownKey": "That detail is not in this category.",
-  "post.refusal.unknownCurrency": "That currency is not in use.",
-  "post.refusal.unknownPlace": "That place was not found.",
-  "post.refusal.periodLocked": "The price period is fixed for this category.",
-  "post.refusal.periodFollowsBasis": "The price period follows your Pricing Basis.",
-  "post.refusal.modeFollowsBasis": "The price type follows your Pricing Basis.",
-  "post.refusal.commissionNotOffered": "A commission price is not available here.",
-  "post.refusal.commissionRange": "Enter a commission between 0.01% and 100%.",
-  "post.refusal.commissionRequired": "Enter your commission percentage.",
-  "post.refusal.priceBasisAmbiguous": "This category's pricing basis is unclear — try again later.",
-  "post.refusal.categoryNotPostable":
-    "You cannot post into this category. Choose a more precise one.",
-  "post.refusal.residencyUnknown":
-    "We could not tell which country you are posting from. Please try again.",
-  "post.refusal.coverageExceedsReach": "That is more places than this ad's reach allows.",
-  "post.refusal.postingHeld": "You can't post ads for now. Your account says why.",
-  "post.refusal.postingHeldWhen": "You can post ads again {when}.",
-  "post.refusal.rateLimited": "You have saved many times in a short while. Please wait a little.",
-  "post.refusal.rateLimitedWhen": "You have saved many times in a short while. Try again {when}.",
-  "post.refusal.messagesRequired": "Buyers must be able to message you.",
-  "post.refusal.notYourListing": "This listing could not be found.",
-  "post.refusal.unknown": "That could not be saved.",
-  "post.refusal.doorError":
-    "We couldn't save this step. Please try again; if it keeps happening, tell us.",
-  "post.refusal.badType": "This answer is not in the form this detail expects.",
-  "post.refusal.badPreset": "This does not match the format this detail expects.",
-  "post.refusal.badDecimals": "Use fewer decimal places.",
-  "post.refusal.outOfBounds": "This number is outside the range allowed here.",
-  "post.refusal.badMulti": "Choose fewer, and do not repeat a choice.",
-  "post.refusal.dependentMissing": "Answer the detail above this one first.",
-  "post.refusal.inactiveOption": "That choice is no longer offered.",
-  "post.refusal.otherNeedsText": "Say what it is.",
-  "post.refusal.contactInText": "Leave phone numbers out. Buyers contact you through the app.",
-  "post.refusal.contactInNote": "Leave phone numbers out of the location details.",
-  "post.refusal.postingPaused": "Posting new ads is closed for now. Try again a little later.",
-  "post.refusal.unknownOption": "That choice is not offered here.",
-  "post.refusal.unknownAttribute": "That detail is not part of this category.",
-  "post.refusal.notPositive": "Enter an amount above zero.",
   "post.price.period.once": "One-off",
   "post.price.period.hour": "Per hour",
   "post.price.period.day": "Per day",
@@ -702,19 +477,6 @@ export const enBase = {
   "post.pin.previewExact": "The exact pin a buyer sees.",
   "post.pin.previewApprox":
     "A buyer sees this area, about 500 metres across — not your exact spot.",
-  "post.refusal.priceNotAllowed": "This category cannot carry a price.",
-  "post.refusal.posterExpiryTooSoon": "Choose a date at least one day from today.",
-  "post.refusal.posterExpiryTooLate": "That date is beyond what this category allows.",
-  "post.refusal.providerUnavailable": "The writing help is unavailable right now.",
-  "post.refusal.aliasReserved": "That name is kept for the marketplace. Choose another.",
-  "post.refusal.aliasTaken": "That name is already in use.",
-  "post.refusal.badLength": "That is too short or too long.",
-  "post.refusal.badHandle": "That does not look like a working number or handle.",
-  "post.refusal.showNeedsValue": "Fill this in before you show it to buyers.",
-  "post.refusal.preferredNotShown": "Choose a contact that buyers can see.",
-  "post.refusal.unknownCountry": "That market is not on record.",
-  "post.refusal.countryAlreadyConfirmed":
-    "Your home country is already set and cannot change here.",
   "post.specs.yearEcSuffix": "E.C.",
   "post.who.channel.phone": "Phone number",
   "post.who.channel.phone2": "Second phone number",
@@ -728,26 +490,6 @@ export const enBase = {
   // U6-C1-R1 — the required-field primitive, the one-control category step,
   // optional photos, the ordered price step and the review window.
   "post.field.required": "Required",
-  "post.refusal.aliasShape":
-    "Use 5 to 30 small letters, numbers or _, starting with a letter and with at least three letters.",
-  "post.refusal.aliasEthio":
-    'A seller name cannot contain "ethio"; it would look like ethio.com itself.',
-  "post.refusal.aliasRole":
-    "That name uses a word like admin, support or official, which could mislead buyers.",
-  "post.refusal.aliasClaim":
-    "That name presents a known brand or company as yours. Choose a name of your own.",
-  "post.refusal.aliasTooSoon":
-    "You changed your name recently. The next change is possible from {date}.",
-  "post.refusal.businessEthio":
-    'A business name cannot contain "ethio" in any spelling; it would look like ethio.com itself.',
-  "post.refusal.businessReserved": "That business name belongs to a known brand or company.",
-  "post.refusal.businessClaim": "That business name presents a known brand or company as yours.",
-  "post.who.aliasLatinOnly": "Please use Latin letters (a–z) for your seller name.",
-  "post.refusal.countryTooSoon":
-    "You can change your home country once every 30 days. Next change allowed on {date}.",
-  "post.refusal.aliasImitatesBrand": "That name looks like {name}. Please choose another.",
-  "post.refusal.assistBudgetSpent": "You have used all the writing tries for this listing.",
-  "post.refusal.featureOff": "The writing help is switched off for now.",
   "post.review.channels.one": "{count} way to reach you",
   "post.review.channels.other": "{count} ways to reach you",
   "post.seller.previously": "Previously {name}",
@@ -756,14 +498,7 @@ export const enBase = {
   "post.seller.underReviewHelp":
     "During review, buyers see “Seller” instead of your name and your “All ads by this seller” page is hidden. Your ads stay up.",
   "post.seller.memberSince": "Member since {date}",
-  "post.refusal.belowModelYear": "That is earlier than this model was made.",
-  "post.refusal.aboveModelYear": "That is later than this model was made.",
-  "post.refusal.optionNotAllowed": "That choice is not offered in this category.",
   "post.where.detailsLabel": "Location details",
-  // W6 (INC-337, R1/R4) — new keys.
-  "post.refusal.cityRequired": "Choose a city.",
-  "post.refusal.noFreeSlot":
-    "All your free ads in this country are in use. Mark one sold or no longer available, or wait for one to end, then try again.",
   "post.preview.detailsLabel": "Details",
   "post.preview.descriptionLabel": "Description",
   "post.preview.sellerLabel": "Seller",
@@ -817,42 +552,13 @@ export const enBase = {
   "legal.accept.loadError": "The documents could not be loaded.",
   "legal.certify.forCountry": "For {country}",
   "legal.agree.required": "Tick the box to continue.",
-  "legal.certify.photosWait": "Tick the statement below before you add or change a photo.",
   "admin.section.legal.title": "Legal",
-  "admin.section.legal.body":
-    "Terms, Privacy and the publishing statement in named versions, final once published, and the facts they quote.",
-  "admin.translations.ai.rateLimited":
-    "Too many machine translations in the last hour. Try again later.",
   // P-1c turn (b) (D315) — the Guide's control's label (public pages draw it). DEC-718: the
   // sheet's part names are drawn by its body alone, inside the guide layer's gate (en-guide.ts).
   "prim.guide.open": "Guide",
   // DEC-333 (F1-1) — the one generic refusal a screen renders for a door code it has no words of its own for (src/lib/door-codes.ts).
   "door.refused": "This request was refused. Please try again; if it keeps happening, tell us.",
-  "post.refusal.levelNotAvailable":
-    "This ad's level is not offered right now, so photos cannot be added.",
-  "post.refusal.badPinPlace": "That point is not on the map. Place the pin again.",
-  "post.refusal.directionsTooLong": "The directions are too long.",
-  "post.refusal.streetTooLong": "The street name is too long.",
-  "post.refusal.pinNotEditable": "The map pin of this ad can no longer be changed.",
-  "post.refusal.alreadySubmitted": "This ad was already sent or can no longer be sent.",
-  "post.refusal.listingNotPlaced": "Choose where this ad is shown before sending it.",
-  "post.refusal.listingNotFound": "This ad no longer exists.",
-  "post.refusal.photosSoonNotEditable": "This choice can no longer be changed for this ad.",
-  "post.refusal.categoryClosed": "This category is no longer open for new ads.",
-  "post.refusal.notHere": "Not offered in your ad's country. Choose another, or clear it.",
-  "myListings.refusal.notCopied": "A similar ad cannot be posted from this one.",
-  "myListings.refusal.notCopiedDraft":
-    "A draft cannot be used to post a similar ad. Finish or delete it first.",
-  "myListings.refusal.notEditable": "This ad can no longer be edited.",
-  "myListings.refusal.draftNotEdited": "Change a draft in the posting steps, not here.",
-  "myListings.refusal.renewFirst": "Renew this ad before editing it.",
   "adPage.report.noteTooLong": "The note is too long.",
-  "admin.users.error.unknownUser": "This account is no longer on record.",
-  "admin.users.roles.unknown": "This role is no longer on record.",
-  "admin.roles.error.unknownPermission": "This permission is no longer on record.",
-  "admin.translations.error.badLanguage": "This language is not on record.",
-  "admin.translations.error.unknownKey": "This text is no longer on record.",
-  "admin.translations.error.unknownTranslation": "This translation is no longer on record.",
   "footer.whyRefused": "Why ads are refused",
   "compare.title": "Compare ads",
   // lovable-lx2 part 2a — the staff Inbox. The menu's words: the rail draws them on every page.
@@ -860,22 +566,11 @@ export const enBase = {
   "admin.nav.group.reports": "Reports",
   "admin.nav.alert.casesOverdue": "Late help requests wait in Help.",
   "admin.section.inbox.title": "Help requests",
-  "admin.section.inbox.body": "Help requests from people. Take one, answer it, close it.",
   "admin.section.inboxReports.title": "Reports",
-  "admin.section.inboxReports.body": "Reports and repeated breaches that need a person's decision.",
   "admin.section.inboxDecisions.title": "AI decisions",
-  "admin.section.inboxDecisions.body":
-    "What the AI decided by itself. Check it, and undo what is wrong.",
   "admin.section.inboxConversations.title": "Conversations",
-  "admin.section.inboxConversations.body":
-    "Who writes to whom. Reading one asks for a reason and is written down.",
   "admin.section.inboxAnswers.title": "Help answers",
-  "admin.section.inboxAnswers.body": "Help answers and topics, in every language of the site.",
   "admin.section.siteChannels.title": "Our channels",
-  "admin.section.siteChannels.body": "Keep our channels, check them and read their posts.",
   "admin.section.inboxHolds.title": "Holds",
-  "admin.section.inboxHolds.body": "Records kept from erasure, and the reasons they were released.",
   "admin.section.inboxDrafts.title": "Drafted answers",
-  "admin.section.inboxDrafts.body":
-    "The AI's drafted answers, checked by staff before it may answer alone.",
 } as const;
