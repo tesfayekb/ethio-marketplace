@@ -65,6 +65,15 @@ export const amGuide: { [K in keyof typeof enGuide]: string } = {
   "admin.safety.exceptions.appeals.guide.how":
     "ውድቅነቱን ለማጽናት ወይም ለመሻር የረድፉን ምናሌ ይክፈቱ፤ ምክንያት ይጻፉና የማረጋገጫ ኮድዎን ያስገቡ።",
   "admin.safety.exceptions.appeals.guide.next": "የደህንነት አጠቃላይ እይታውን ያንብቡ።",
+  "admin.safety.exceptions.waiting.guide.what": "የሰው ውሳኔ የሚጠብቁ መልእክቶችና ጥያቄዎች፣ አሮጌው መጀመሪያ።",
+  "admin.safety.exceptions.waiting.guide.col.item":
+    "የሚጠብቀው ነገርና ምክንያቱ። የመልእክት ቃላት በውይይቱ ውስጥ ይነበባሉ።",
+  "admin.safety.exceptions.waiting.guide.col.market": "ነገሩ የሚገኝበት ገበያ።",
+  "admin.safety.exceptions.waiting.guide.col.at": "ነገሩ ውሳኔ መጠበቅ የጀመረበት ጊዜ።",
+  "admin.safety.exceptions.waiting.guide.col.codes": "የምርመራ ኮዶቹ፣ እንደ ጽሑፍ የሚታዩ።",
+  "admin.safety.exceptions.waiting.guide.how":
+    "ነገሩን ለመልቀቅ ወይም ውድቅ ለማድረግ የረድፉን ምናሌ ይክፈቱ፤ ምክንያት ይጻፉና የማረጋገጫ ኮድዎን ያስገቡ።",
+  "admin.safety.exceptions.waiting.guide.next": "የደህንነት አጠቃላይ እይታውን ያንብቡ።",
 
   "admin.screening.guide.col.seller": "የሻጩ የሕዝብ ስም — እንደ ንግድ ሲለጥፉ የንግዱ ስም — እና ማየት ሲፈቀድልዎ ኢሜይላቸው።",
   "admin.monetisation.markets.guide.what":

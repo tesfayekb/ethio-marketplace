@@ -66,7 +66,10 @@ const writes = () =>
 function answer(writeError: string | null = null) {
   state.rpc.mockImplementation(async (name: string, args?: { p_kind?: string }) => {
     if (name === "admin_screening_exceptions")
-      return { data: { total: 1, rows: args?.p_kind === "held" ? [HELD] : [APPEAL] }, error: null };
+      // The third list (what waits for a person) has its own test (waiting-list.test.tsx).
+      return args?.p_kind === "waiting"
+        ? { data: { total: 0, rows: [] }, error: null }
+        : { data: { total: 1, rows: args?.p_kind === "held" ? [HELD] : [APPEAL] }, error: null };
     return writeError === null
       ? { data: { ok: true }, error: null }
       : { data: null, error: { message: writeError, code: "P0D01" } };

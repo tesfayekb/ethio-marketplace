@@ -86,6 +86,16 @@ export const enGuide = {
   "admin.safety.exceptions.appeals.guide.how":
     "Open a row’s menu to uphold or overturn the refusal, giving a reason and confirming your second factor.",
   "admin.safety.exceptions.appeals.guide.next": "Read the safety Overview.",
+  "admin.safety.exceptions.waiting.guide.what":
+    "Messages and questions waiting for a person, oldest first.",
+  "admin.safety.exceptions.waiting.guide.col.item":
+    "What waits and why. A message's words are read in its conversation.",
+  "admin.safety.exceptions.waiting.guide.col.market": "The market the item belongs to.",
+  "admin.safety.exceptions.waiting.guide.col.at": "When the item began waiting for a decision.",
+  "admin.safety.exceptions.waiting.guide.col.codes": "The screening codes, shown as text.",
+  "admin.safety.exceptions.waiting.guide.how":
+    "Open a row’s menu to release or refuse the item, giving a reason and confirming your second factor.",
+  "admin.safety.exceptions.waiting.guide.next": "Read the safety Overview.",
 
   "admin.screening.guide.col.seller":
     "The seller's public name — a business's name when they post as one — and their e-mail when you may see it.",

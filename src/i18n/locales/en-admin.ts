@@ -121,6 +121,24 @@ export const enAdmin = {
   "admin.safety.exceptions.col.at": "Waiting since",
   "admin.safety.exceptions.col.codes": "Codes",
   "admin.safety.exceptions.readOnly": "You can read these lists, but cannot decide them.",
+  "admin.safety.exceptions.waiting.title": "Messages and questions for a person",
+  "admin.safety.exceptions.waiting.empty": "No messages or questions waiting",
+  "admin.safety.exceptions.col.item": "Item",
+  "admin.safety.exceptions.waiting.message": "Message",
+  "admin.safety.exceptions.waiting.question": "Question or answer on an ad",
+  "admin.safety.exceptions.waiting.why.failed": "Its safety check failed.",
+  "admin.safety.exceptions.waiting.why.stopped": "Its writer is stopped until a person decides.",
+  "admin.safety.exceptions.waiting.why.doubt": "Held in doubt. Nobody is stopped.",
+  "admin.safety.exceptions.waiting.release": "Release",
+  "admin.safety.exceptions.waiting.refuse": "Refuse",
+  "admin.safety.exceptions.waiting.release.body":
+    "The item is shown. A stop on its writer for this item ends.",
+  "admin.safety.exceptions.waiting.refuse.body":
+    "The item stays hidden. A stop on its writer for this item ends.",
+  "admin.safety.exceptions.waiting.done.released": "Released.",
+  "admin.safety.exceptions.waiting.done.refused": "Refused.",
+  "admin.safety.exceptions.waiting.done.undelivered":
+    "Released, but not delivered: its sender may not send messages now.",
 
   "admin.locations.error.detail.hasChildren": "places sit inside it",
   "admin.locations.error.detail.hasCoverage": "sellers cover it",
@@ -3399,6 +3417,10 @@ export const enAdmin = {
     "This ad no longer exists. The list is updated. Choose another ad.",
   "admin.safety.exceptions.error.illegal":
     "This ad can no longer be moved this way. The list is updated. Choose another ad.",
+  "admin.safety.exceptions.error.notWaiting":
+    "This item is no longer waiting for a decision. The list is updated.",
+  "admin.safety.exceptions.error.ownWords":
+    "These are your own words. Ask another decider to decide them.",
   "admin.notices.channels.caption": "Channels",
   "admin.notices.channels.empty": "No channel yet.",
   "admin.notices.kinds.caption": "Notices",
