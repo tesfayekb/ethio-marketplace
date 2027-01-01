@@ -8,8 +8,9 @@ import { doBlocksOf, sqlCodeOf } from "./migration-reader";
  * INC-1703: a market dial whose decision names its number is seeded with that number. The list
  * below is the one place a decision's number is written for this judge. The seed is what the
  * migrations leave in the dial's site row (`country_code` NULL), read in file order: the row's
- * insert, then any `SET value = n` on `screening_dials` in a file that names the dial. A `DO`
- * block is a rolled-back proof and seeds nothing.
+ * insert, then each later `UPDATE` of `screening_dials` that sets `value`, in a file that names
+ * the dial. An update that names another dial, or one market, writes another row. A `DO` block
+ * is a rolled-back proof and seeds nothing.
  */
 export const DECIDED_DIALS = [{ dial: "reply_speed_min", value: 10, decision: "DEC-678" }] as const;
 export const MIGRATIONS_DIR = "supabase/migrations";
@@ -17,7 +18,10 @@ export const MIGRATIONS_DIR = "supabase/migrations";
 export type DecidedDial = { dial: string; value: number; decision: string };
 export type SeedFile = { file: string; sql: string };
 
-const UPDATE = /\bUPDATE\s+(?:public\.)?screening_dials\b[^;]*?\bSET\s+value\s*=\s*([0-9.]+)/gi;
+const UPDATE = /\bUPDATE\s+(?:public\.)?screening_dials\b[^;]*/gi;
+const SET_VALUE = /\bSET\s+(?:[^;]*?,\s*)?value\s*=\s*([0-9.]+)/i;
+const NAMES_A_DIAL = /\bdial\s*(?:=|IN\b)/i;
+const ONE_MARKET = /\bcountry_code\s*=/i;
 
 /** The file's statements, its proofs blanked. */
 function seedCode(sql: string): string {
@@ -29,6 +33,14 @@ function seedCode(sql: string): string {
   return code;
 }
 
+/** The value an update leaves in the dial's site row, or null when it writes another row. */
+function updatedValue(statement: string, dial: string): number | null {
+  const anotherDial = NAMES_A_DIAL.test(statement) && !statement.includes(`'${dial}'`);
+  if (anotherDial || ONE_MARKET.test(statement)) return null;
+  const set = SET_VALUE.exec(statement);
+  return set ? Number(set[1]) : null;
+}
+
 /** The value the migrations leave in the dial's site row, or null when none seeds it. */
 export function seededValue(files: readonly SeedFile[], dial: string): number | null {
   const insert = flaggedPattern("g")`\\(\\s*'${dial}'\\s*,\\s*NULL\\s*,\\s*([0-9.]+)`;
@@ -36,9 +48,12 @@ export function seededValue(files: readonly SeedFile[], dial: string): number | 
   for (const { sql } of files) {
     const code = seedCode(sql);
     if (!code.includes(`'${dial}'`)) continue;
-    const writes = [...code.matchAll(insert), ...code.matchAll(UPDATE)];
-    writes.sort((a, b) => a.index - b.index);
-    for (const write of writes) value = Number(write[1]);
+    const writes = [
+      ...[...code.matchAll(insert)].map((m) => ({ at: m.index, value: Number(m[1]) })),
+      ...[...code.matchAll(UPDATE)].map((m) => ({ at: m.index, value: updatedValue(m[0], dial) })),
+    ];
+    writes.sort((a, b) => a.at - b.at);
+    for (const write of writes) value = write.value ?? value;
   }
   return value;
 }

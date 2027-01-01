@@ -19,13 +19,15 @@ reaches them only through the four doors. Accounts and ads cascade into them
 
 ## The gate and the store (service role only)
 
-`message_gate(sender, ad)` answers NULL or the first refusal, in this order: `accountDeactivated`,
+`message_gate(sender, ad, conversation, other)` answers NULL or the first refusal, in this order:
+`accountDeactivated`, `frozen` (a severe stop or the under-18 pause, `message_frozen`),
 `acceptanceRequired` (the Terms or Privacy the person owes, as `reveal_listing_contact` asks),
 `noPublicName`, `listingNotAvailable` (a live ad, or one sold, closed or expired within 30 days),
-`messagingClosed` (the ad's place's market), `paused` (`pause_state() ->> 'messages'`). Phase 2's
-blocks and limits join after it: `frozen` (a severe stop or the under-18 pause, `message_frozen`),
-`blocked` (a block between the two, or the other person is paused), `messagingLimited`. A member who
-writes for an owner is stopped by the owner's messaging limit too (cursor-stage3-sec1).
+`conversationEnded`, `blocked` (a block between the two, or the other person is paused), `shopClosed`,
+`messagingClosed` (the ad's place's market), `paused` (`pause_state() ->> 'messages'`), then the
+sender's ladder: `frozen` for a track a person closed for good, and `messagingLimited`. A member who
+writes for an owner is stopped by the owner's closed track or messaging limit too
+(cursor-stage3-sec1).
 
 `message_store(sender, listing public id, conversation, client id, body)` is the one writer. Exactly
 one of the ad and the conversation is given; the body is trimmed and counted against
@@ -160,25 +162,26 @@ One gate and one ladder serve posting and messaging alike (DEC-650, DEC-651). `s
 person's item by a code of the strike-giving class and counts the person's strikes on that track
 (`posting` or `messaging`) inside `standing_window_days` (90): step 1 warns, step 2 limits the track
 for `standing_limit_days_2` (7), step 3 for `standing_limit_days_3` (30), step 4 opens a case for staff
-(`staff_cases`). A severe code freezes both tracks through the held item and takes no limit; a strike
-ends after `standing_clean_days` (180) with no newer one on its track, and a hide lifted on appeal ends
-its strike and its limit (`standing_appeal_overturned`; a severe strike never ends, DEC-447). From
-step 4, and at every later strike while the case is open, the track is limited until the case closes:
-the limit names its case (`standing_limits.case_id`) and is in force while that case is open, unless
-a person's decision keeps or replaces it. A code is severe only while its policy row is active for
-the person's market, and a track a person closed for good opens again only under a staff session that
-holds the standing permission.
+(`staff_cases`). A severe code freezes both tracks, through the held item and through the strike
+itself (below), and takes no limit; a strike ends after `standing_clean_days` (180) with no newer one
+on its track, and a hide lifted on appeal ends its strike and its limit
+(`standing_appeal_overturned`; a severe strike never ends, DEC-447). From step 4, and at every later
+strike while the case is open, the track is limited until the case closes: the limit names its case
+(`standing_limits.case_id`) and is in force while that case is open, unless a person's decision keeps
+or replaces it. A code is severe only while its policy row is active for the person's market, and a
+track a person closed for good opens again only under a staff session that holds the standing
+permission. The person is told `standing.strike` and `standing.limit` (required: their e-mail cannot
+be muted, DEC-664). `standing_state` (service only) is the one reader (strikes in total and per track,
+each track's limit end, the freeze, the live strikes newest first, each with its `kind`, a posting
+strike's ad (`listing`, its public id) and the state of the person's newest appeal of that item
+(`appeal`, or null)), `my_standing` its own-caller door.
 
 **The severe stop** (DEC-454). A severe strike stops its person, whatever became of its item, until a
 person decides the item: the stop ends when a person decides the item, and the strike keeps that
 record (`standing_strikes.lifted_at`) after the item is gone. A judge's answer never ends it. A stop
 whose item is gone undecided has no road in the app, by design: every eraser asks the hold first
-(CF-HOLD-1), so an item leaves only with its person or by a database step. The
-person is told `standing.strike` and `standing.limit` (required: their e-mail cannot be muted,
-DEC-664). `standing_state` (service only) is the one reader (strikes in total and per track, each
-track's limit end, the freeze, the live strikes newest first, each with its `kind`, a posting strike's ad
-(`listing`, its public id) and the state of the person's newest appeal of that item (`appeal`, or null)),
-`my_standing` its own-caller door.
+(CF-HOLD-1), so an item leaves only with its person or by a database step. No door yet lets a person
+decide a severe hidden message or question (INC-1794), so its stop stands until one exists.
 
 What a live strike closes, each at its own reader: `message_gate` answers `messagingLimited:<end>`
 (the send route's 422 `messagingLimited` with `resets_at`), `message_fallback` holds the pending

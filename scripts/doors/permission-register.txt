@@ -215,17 +215,17 @@ effect | admin_decide_appeal | screening_jobs | a move changes what the screenin
 effect | admin_decide_exception | listings | a person's decision moves the ad through the one state machine (transition_listing_core), which writes the ad, its revision and its job (DEC-563)
 effect | admin_decide_exception | listing_revisions | the state machine keeps a revision of every move of the ad
 effect | admin_decide_exception | screening_jobs | a move changes what the screening judges: a person's decision closes the ad's open job and a return to review opens one
-effect | admin_decide_exception | standing_strikes | a move that makes an ad live again lifts its severe strike's stop through standing_apply, the one home
+effect | admin_decide_exception | standing_strikes | a person's move that makes an ad live or rejects it writes that decision on its severe strike through standing_apply, the one home
 effect | admin_decide_exception | standing_limits | the state machine reaches standing_apply, shared with every verdict: its lift road writes no limit
 effect | admin_decide_exception | staff_cases | the state machine reaches standing_apply, shared with every verdict: its lift road opens no case
 effect | admin_decide_exception | notices | the state machine reaches standing_apply, shared with every verdict: its lift road tells nobody
 effect | admin_decide_exception | notice_outbox | the state machine reaches standing_apply, shared with every verdict: its lift road queues nothing
-effect | admin_move_listing | standing_strikes | a move that makes an ad live again lifts its severe strike's stop through standing_apply, the one home
+effect | admin_move_listing | standing_strikes | a person's move that makes an ad live or rejects it writes that decision on its severe strike through standing_apply, the one home
 effect | admin_move_listing | standing_limits | the state machine reaches standing_apply, shared with every verdict: its lift road writes no limit
 effect | admin_move_listing | staff_cases | the state machine reaches standing_apply, shared with every verdict: its lift road opens no case
 effect | admin_move_listing | notices | the state machine reaches standing_apply, shared with every verdict: its lift road tells nobody
 effect | admin_move_listing | notice_outbox | the state machine reaches standing_apply, shared with every verdict: its lift road queues nothing
-effect | admin_review_listing | standing_strikes | a move that makes an ad live again lifts its severe strike's stop through standing_apply, the one home
+effect | admin_review_listing | standing_strikes | a person's move that makes an ad live or rejects it writes that decision on its severe strike through standing_apply, the one home
 effect | admin_review_listing | standing_limits | the state machine reaches standing_apply, shared with every verdict: its lift road writes no limit
 effect | admin_review_listing | staff_cases | the state machine reaches standing_apply, shared with every verdict: its lift road opens no case
 effect | admin_review_listing | notices | the state machine reaches standing_apply, shared with every verdict: its lift road tells nobody
@@ -375,11 +375,11 @@ also | admin_upsert_language | languages:update | gate | the row exists (a new r
 also | admin_upsert_country | countries:update | gate | the row exists (a new row asks create)
 also | admin_review_listing | listings:enforce | gate | a transition only enforcement may make
 also | admin_move_listing | listings:review | gate | a transition only review may make
-also | admin_review_listing | standing:decide | gate | the move lifts a severe stop only for a holder of the standing permission; without it the stop stays
-also | admin_move_listing | standing:decide | gate | the move lifts a severe stop only for a holder of the standing permission; without it the stop stays
-also | admin_decide_exception | standing:decide | gate | the move lifts a severe stop only for a holder of the standing permission; without it the stop stays
-also | admin_decide_appeal | standing:decide | gate | a severe stop is lifted, and a closed track opened again, only for a holder of the standing permission
-also | admin_message_decision_reverse | standing:decide | gate | a severe stop is lifted, and a closed track opened again, only for a holder of the standing permission
+also | admin_review_listing | standing:decide | gate | a track closed for good opens again, through an appeal the move overturns, only for a holder of the standing permission; the severe stop's lift asks none
+also | admin_move_listing | standing:decide | gate | a track closed for good opens again, through an appeal the move overturns, only for a holder of the standing permission; the severe stop's lift asks none
+also | admin_decide_exception | standing:decide | gate | a track closed for good opens again, through an appeal the move overturns, only for a holder of the standing permission; the severe stop's lift asks none
+also | admin_decide_appeal | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
+also | admin_message_decision_reverse | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_commit_location_import | countries:update | gate | the file changes a country row
 also | admin_commit_location_import | countries:activate | gate | the file opens or closes a country
 also | admin_undo_location_import | countries:update | gate | the undo changes a country row

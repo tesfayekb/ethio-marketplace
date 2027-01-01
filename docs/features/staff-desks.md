@@ -181,9 +181,10 @@ the person's own words (CF-AGE-1). An AI's pause also needs the quote to state a
 market's adult age (`standing_min_age`) or a school grade, by the phrase rows (`minor_quote_states`),
 and the person's own text that holds the quote must state it too (`minor_quote_said`), so a quote cut
 from a longer sentence that says something else pauses nobody; otherwise the check goes to a person.
-The matcher and the database read one fixture (`src/server/age/age-quote-fixture.json`). A staff
-member's pause keeps its own rule. A kept appeal, a failed job and a second pause go to a person.
-While a market's switch is 0, every AI answer is recorded and a person decides.
+The matcher's test reads the fixture `src/server/age/age-quote-fixture.json`, and the migrations'
+proofs asserted copies of its rows on the database. A staff member's pause keeps its own rule. A kept
+appeal, a failed job and a second pause go to a person. While a market's switch is 0, every AI answer
+is recorded and a person decides.
 
 ## Reading conversations
 

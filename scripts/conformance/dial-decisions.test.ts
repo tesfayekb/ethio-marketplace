@@ -30,6 +30,16 @@ describe("a dial whose decision names its number is seeded with it (INC-1703)", 
       sql: "DO $$\nBEGIN\n  UPDATE public.screening_dials SET value = 1 WHERE dial = 'e2e_dial';\nEND $$;\n-- UPDATE public.screening_dials SET value = 2 WHERE dial = 'e2e_dial';",
     };
     expect(seededValue([seed, heal, proof], "e2e_dial")).toBe(10);
+    const elsewhere = {
+      file: "4.sql",
+      sql: "SELECT 1 FROM public.screening_dials WHERE dial = 'e2e_dial';\nUPDATE public.screening_dials SET value = 5 WHERE dial = 'other_dial';\nUPDATE public.screening_dials SET value = 6 WHERE dial = 'e2e_dial' AND country_code = 'XX';",
+    };
+    expect(seededValue([seed, heal, elsewhere], "e2e_dial")).toBe(10);
+    const listed = {
+      file: "5.sql",
+      sql: "UPDATE public.screening_dials SET floor = 0, value = 7 WHERE dial = 'e2e_dial';",
+    };
+    expect(seededValue([seed, heal, listed], "e2e_dial")).toBe(7);
     expect(dialDecisionFindings([], decided)).toEqual([
       "e2e_dial: DEC-0 names 10, the migrations seed nothing",
     ]);
