@@ -1,4 +1,7 @@
 -- cursor-stage3-set1, file 4 of 6 — A PERSON DECIDES WHAT WAITS (brief docs/governance/briefs/cursor-stage3-set1.md, contract 8; INC-1794).
+--   0. screening_apply, one condition and one line (computed insertion in the live definition, md5 pinned): the release gate of
+--      cursor-stage3-sec1 also asks about a message still waiting when a person releases it, so one its sender may not deliver is
+--      hidden under releasedUndelivered.
 --   1. screening_question_decide(p_question, p_part, p_decision, p_code, p_reviewer), service-only: a person's verdict on one part of a question,
 --      of the shape of message_person_decide: a hidden part waits again, the verdict is written (screening_person_verdict) and screening_apply
 --      shows or hides it as a judge's does; a private answer keeps its time.
@@ -28,8 +31,40 @@ BEGIN
      OR to_regprocedure('public.standing_apply(uuid,text,text,uuid,text,timestamptz)') IS NULL THEN
     RAISE EXCEPTION 'cursor-stage3-set1 file 4: a core this file calls is missing';
   END IF;
+  IF md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.screening_apply(uuid,uuid)'::regprocedure), chr(13), ''))
+     IS DISTINCT FROM '6f0232e8f4906d8050dc8a81f0ebdce3' THEN
+    RAISE EXCEPTION 'cursor-stage3-set1 file 4: screening_apply is not the body this file was written over';
+  END IF;
 END
 $precheck$;
+
+-- ------------------------------------------------------------ 0. the release gate also asks about a waiting message a person releases
+DO $insert$
+DECLARE
+  v_def   text := replace(pg_get_functiondef('public.screening_apply(uuid,uuid)'::regprocedure), chr(13), '');
+  v_pairs text[] := ARRAY[
+    ARRAY['    IF v_msg.state = ''hidden'' AND v_target = ''delivered'' THEN',
+      '    -- cursor-stage3-set1 (contract 8): and a waiting message a person releases'
+        || chr(10) || '    IF v_target = ''delivered'' AND (v_msg.state = ''hidden'' OR (v_msg.state = ''pending'' AND v_verdict.pass = ''person'')) THEN'],
+    ARRAY['    IF v_refusal IS NOT NULL THEN'
+        || chr(10) || '      UPDATE public.messages m SET hidden_code = ''releasedUndelivered'', warn = false, judged_at = now() WHERE m.id = v_msg.id;',
+      '    IF v_refusal IS NOT NULL THEN'
+        || chr(10) || '      UPDATE public.messages m SET state = ''hidden'', hidden_at = coalesce(m.hidden_at, now()), hidden_code = ''releasedUndelivered'','
+        || chr(10) || '             warn = false, judged_at = now() WHERE m.id = v_msg.id;']
+  ];
+  v_i     integer;
+BEGIN
+  FOR v_i IN 1 .. array_length(v_pairs, 1) LOOP
+    IF length(v_def) - length(replace(v_def, v_pairs[v_i][1], '')) <> length(v_pairs[v_i][1]) THEN
+      RAISE EXCEPTION 'cursor-stage3-set1 file 4: the part % to change is not there once', v_i;
+    END IF;
+    v_def := replace(v_def, v_pairs[v_i][1], v_pairs[v_i][2]);
+  END LOOP;
+  EXECUTE v_def;
+END
+$insert$;
+REVOKE ALL ON FUNCTION public.screening_apply(uuid, uuid) FROM PUBLIC, anon, authenticated;
+GRANT EXECUTE ON FUNCTION public.screening_apply(uuid, uuid) TO service_role;
 
 -- ------------------------------------------------------------ 1. a person's verdict on one part of a question
 CREATE FUNCTION public.screening_question_decide(p_question uuid, p_part text, p_decision text, p_code text, p_reviewer uuid)
@@ -233,10 +268,11 @@ REVOKE ALL ON FUNCTION public.admin_decide_waiting(text, uuid, text, text) FROM 
 GRANT EXECUTE ON FUNCTION public.admin_decide_waiting(text, uuid, text, text) TO authenticated, service_role;
 
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
---   (a) the catalog: the two cores closed to the browser roles, the door open to a signed-in caller alone; flags and bodies.
+--   (a) the catalog: screening_apply and the two cores closed to the browser roles, the door open to a signed-in caller alone; flags and bodies.
 --   (b) the refusals: a member, no reason, an unknown decision, a decider's own words, an item that does not wait and one that is gone.
 --   (c) a writer stopped by a severe hidden message is not stopped after the release; the message is delivered. A failed message refused is
---       hidden under the other reason's code; a doubt released is delivered; a refusal under an open appeal released closes it overturned; a shown,
+--       hidden under the other reason's code; a doubt released is delivered; a refusal under an open appeal released closes it overturned; a waiting message released is
+--       delivered while its sender may write and stays hidden under releasedUndelivered when not; a shown,
 --       answered question refused is hidden alone. A severe answer refused stays hidden with its strike lifted; a
 --       failed question released is shown; a hidden private-answered question released keeps its answer's time. Each decision is audited.
 DO $proof$
@@ -286,6 +322,12 @@ BEGIN
      OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.admin_decide_waiting(text,uuid,text,text)'::regprocedure), chr(13), ''))
        IS DISTINCT FROM 'd2b8ea68678ecf1a47abfa7103a88fba' THEN
     RAISE EXCEPTION 'cursor-stage3-set1 file 4 proof (a): a body is not the one this file declares';
+  END IF;
+  IF has_function_privilege('anon', 'public.screening_apply(uuid,uuid)'::regprocedure, 'EXECUTE')
+     OR has_function_privilege('authenticated', 'public.screening_apply(uuid,uuid)'::regprocedure, 'EXECUTE')
+     OR md5(replace((SELECT p.prosrc FROM pg_proc p WHERE p.oid = 'public.screening_apply(uuid,uuid)'::regprocedure), chr(13), ''))
+       IS DISTINCT FROM 'cfd7c089e4b816252d9545d55ff50eff' THEN
+    RAISE EXCEPTION 'cursor-stage3-set1 file 4 proof (a): the grants or body of screening_apply differ';
   END IF;
   BEGIN
     v_tag := 'e2e-mig-set1-' || translate(substr(v_hex, 1, 10), '0123456789', 'ghijkmnopr');
@@ -343,17 +385,18 @@ BEGIN
     SELECT u, o.id, 'country', v_code FROM public.roles o, unnest(ARRAY[v_s, v_b]) u WHERE o.name = v_tag || '-decide';
     v_staff := json_build_object('sub', v_s::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_s::text)::text;
     v_own := json_build_object('sub', v_b::text, 'role', 'authenticated', 'aal', 'aal2', 'session_id', v_b::text)::text;
-    -- four messages of the buyer: a severe hold with its strike, a failed one, a doubt, a refusal under an open appeal whose judging failed
-    FOR v_i IN 1 .. 4 LOOP
+    -- six messages of the buyer: a severe hold with its strike, a failed one, a doubt, a refusal under an open appeal whose judging failed,
+    -- two more failed ones still waiting
+    FOR v_i IN 1 .. 6 LOOP
       v_ans := public.message_store(v_b, CASE WHEN v_conv IS NULL THEN v_pub END, v_conv, gen_random_uuid(), 'Scratch words ' || v_i);
       v_conv := (v_ans ->> 'conversation')::uuid;
       v_msgs := v_msgs || (v_ans ->> 'message')::uuid;
     END LOOP;
-    IF cardinality(v_msgs) <> 4 OR array_position(v_msgs, NULL) IS NOT NULL THEN RAISE EXCEPTION 'cursor-stage3-set1 file 4 proof (messages): %', v_ans; END IF;
+    IF cardinality(v_msgs) <> 6 OR array_position(v_msgs, NULL) IS NOT NULL THEN RAISE EXCEPTION 'cursor-stage3-set1 file 4 proof (messages): %', v_ans; END IF;
     UPDATE public.screening_jobs j SET state = 'done', outcome = 'applied', lease_until = NULL, claim_token = NULL
      WHERE j.item_kind = 'message' AND j.item_id = ANY (ARRAY[v_msgs[1], v_msgs[3]]) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     UPDATE public.screening_jobs j SET state = 'failed', outcome = 'failed', lease_until = NULL, claim_token = NULL
-     WHERE j.item_kind = 'message' AND j.item_id = v_msgs[2] AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
+     WHERE j.item_kind = 'message' AND j.item_id = ANY (ARRAY[v_msgs[2], v_msgs[5], v_msgs[6]]) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     UPDATE public.messages m SET state = 'hidden', hidden_at = now(), judged_at = now(), hidden_code = CASE WHEN m.id = v_msgs[1] THEN 'child_safety' END
      WHERE m.id = ANY (ARRAY[v_msgs[1], v_msgs[3]]) AND EXISTS (SELECT 1 FROM auth.users u WHERE u.id = v_b AND u.email LIKE 'e2e-mig-%');
     INSERT INTO public.screening_verdicts (item_kind, item_id, pass, fingerprint, decision, codes, rules_version)
@@ -413,9 +456,15 @@ BEGIN
     v_ans := public.admin_decide_waiting('message', v_msgs[4], 'release', 'proof');
     v_got := v_got || ' | ' || coalesce(v_ans ->> 'state', v_ans ->> 'message')
              || ' ' || (SELECT a.state FROM public.screening_appeals a WHERE a.item_id = v_msgs[4]);
+    v_ans := public.admin_decide_waiting('message', v_msgs[5], 'release', 'proof');
+    v_got := v_got || ' | ' || coalesce(v_ans ->> 'state', v_ans ->> 'message');
     v_ans := public.admin_decide_waiting('message', v_msgs[2], 'refuse', 'proof');
     v_got := v_got || ' | ' || coalesce(v_ans ->> 'state', v_ans ->> 'message')
              || ' ' || (SELECT m.hidden_code = (SELECT r.code FROM public.report_reasons r WHERE r.reason = 'other') FROM public.messages m WHERE m.id = v_msgs[2])::text;
+    -- the buyer is limited now: a waiting message released stays hidden, under releasedUndelivered
+    v_ans := public.admin_decide_waiting('message', v_msgs[6], 'release', 'proof');
+    v_got := v_got || ' | ' || coalesce(v_ans ->> 'state', v_ans ->> 'message')
+             || ' ' || (SELECT m.hidden_code || ' ' || (m.delivered_at IS NULL)::text FROM public.messages m WHERE m.id = v_msgs[6]);
     v_ans := public.admin_decide_waiting('question', v_qa, 'refuse', 'proof');
     v_got := v_got || ' | ' || coalesce(v_ans ->> 'state', v_ans ->> 'message')
              || ' ' || (SELECT q.answer_hidden_code || ' ' || (s.lifted_at IS NOT NULL)::text
@@ -439,7 +488,7 @@ BEGIN
                           FROM public.listing_questions q JOIN public.standing_strikes s ON s.item_id = q.id WHERE q.id = v_qs);
     v_got := v_got || ' | ' || (SELECT count(*) FROM public.audit_log a WHERE a.action = 'screening.waiting_decide' AND a.actor_id = v_s)::text;
     PERFORM set_config('request.jwt.claims', '{}', true);
-    IF v_got IS DISTINCT FROM 'delivered false true notWaiting | delivered | delivered overturned | hidden true | hidden child_safety true false | passed | passed true false | hidden hidden passed true true | 8' THEN
+    IF v_got IS DISTINCT FROM 'delivered false true notWaiting | delivered | delivered overturned | delivered | hidden true | hidden releasedUndelivered true | hidden child_safety true false | passed | passed true false | hidden hidden passed true true | 10' THEN
       RAISE EXCEPTION 'cursor-stage3-set1 file 4 proof (c): %', v_got;
     END IF;
     RAISE EXCEPTION 'cursor-stage3-set1-proof-ok';
