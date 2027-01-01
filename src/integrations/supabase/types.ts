@@ -4266,6 +4266,7 @@ export type Database = {
       }
       listing_reports: {
         Row: {
+          case_id: string | null
           closed_at: string | null
           closed_by: string | null
           created_at: string
@@ -4279,6 +4280,7 @@ export type Database = {
           status: string
         }
         Insert: {
+          case_id?: string | null
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
@@ -4292,6 +4294,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          case_id?: string | null
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
@@ -4305,6 +4308,13 @@ export type Database = {
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "listing_reports_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "staff_cases"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "listing_reports_closed_by_fkey"
             columns: ["closed_by"]
@@ -10812,7 +10822,15 @@ export type Database = {
           width: number
         }[]
       }
+      admin_listing_report_close: {
+        Args: { p_outcome: string; p_reason: string; p_report: string }
+        Returns: Json
+      }
       admin_listing_reports: { Args: { p_listing_id: string }; Returns: Json }
+      admin_listing_reports_waiting: {
+        Args: { p_after?: string; p_limit?: number }
+        Returns: Json
+      }
       admin_machine_entity_translation: {
         Args: {
           p_field: string
@@ -13047,6 +13065,20 @@ export type Database = {
         }
         Returns: Json
       }
+      listing_report_close: {
+        Args: { p_by: string; p_outcome: string; p_report: string }
+        Returns: boolean
+      }
+      listing_report_codes: { Args: { p_listing: string }; Returns: Json }
+      listing_report_judged_reason: {
+        Args: { p_reason: string }
+        Returns: boolean
+      }
+      listing_report_reading: { Args: { p_listing: string }; Returns: string }
+      listing_report_settle: {
+        Args: { p_report: string; p_staff: boolean }
+        Returns: string
+      }
       listing_reveal_count: { Args: { p_listing_id: string }; Returns: number }
       listing_search_expected: {
         Args: { p_listing_id: string }
@@ -13059,6 +13091,7 @@ export type Database = {
         Args: { p_listing_id: string }
         Returns: number
       }
+      listing_still_available: { Args: { p_listing: string }; Returns: Json }
       listing_viewer_state: { Args: { p_public_id: string }; Returns: Json }
       loc_export_row: { Args: { p_id: string }; Returns: Json }
       loc_id_of_key: { Args: { p_key: string }; Returns: string }
@@ -14028,6 +14061,14 @@ export type Database = {
         }
         Returns: Json
       }
+      screening_unread_core: {
+        Args: { p_country: string; p_limit: number; p_tell: boolean }
+        Returns: number
+      }
+      screening_unread_enqueue: {
+        Args: { p_country?: string; p_limit?: number }
+        Returns: number
+      }
       screening_waiting_decide: {
         Args: {
           p_decision: string
@@ -14125,6 +14166,7 @@ export type Database = {
         Args: { p_after?: Json; p_seller_key: string; p_size?: number }
         Returns: Json
       }
+      seller_level: { Args: { p_person: string }; Returns: string }
       seller_name_sweep: { Args: never; Returns: number }
       seller_public_alias: {
         Args: { p_profile: string; p_subject?: string }
