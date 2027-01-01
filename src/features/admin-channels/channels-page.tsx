@@ -32,6 +32,7 @@ import { formatDate, formatNumber } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
 
+import { BotConnection } from "./bot-connection";
 import { ChannelEditor } from "./channel-editor";
 import { ChannelPosts } from "./channel-posts";
 import { CHANNEL_REFUSALS, channelRefusal } from "./channel-refusals";
@@ -84,7 +85,7 @@ type Ask = Readonly<{ channel: SiteChannel | null }>;
  * channels, where ads are posted. `services:view` opens the page (the /admin layout owns the
  * gate); Add, Change, Check and the switch show to a caller who may call their door, and each
  * door checks the permission and the second sign-in again (F3). A channel's posts open in place
- * by the address (`?channel=`).
+ * by the address (`?channel=`). Above the list stands the bot's connection (bot-connection.tsx).
  */
 export function ChannelsPage(props: Props) {
   const { t } = useI18n();
@@ -326,6 +327,7 @@ function ChannelsBody({
 
   return (
     <>
+      <BotConnection guard={guard} />
       <ActionMessage testid="channels-notice" tone="done" text={notice} />
       <p data-testid="channels-seven-days" className="text-xs text-muted-foreground">
         {t("admin.channels.sevenDays")}: {COUNTS.map(([, label]) => t(label)).join(" · ")}

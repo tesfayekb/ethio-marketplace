@@ -39,6 +39,8 @@ vi.mock("@/i18n", () => ({
 
 // The Notifications section reads its own door (notice-settings.test.tsx); it is not this test's subject.
 vi.mock("@/features/notices/notice-settings", () => ({ NoticeSettings: () => null }));
+// The Messages section reads its own door too (seen-setting.test.tsx).
+vi.mock("@/features/messages/seen-setting", () => ({ SeenSetting: () => null }));
 vi.mock("@/components/shell-context", () => ({
   useShell: () => ({ user: { id: "u-1", displayName: "Test person" }, authLoading: false }),
 }));

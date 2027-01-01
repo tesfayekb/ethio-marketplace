@@ -116,6 +116,10 @@ vi.mock("@tanstack/react-router", async (original) => ({
     </a>
   ),
 }));
+// The bot's connection has its own states test (bot-connection.test.tsx); here, its place.
+vi.mock("./bot-connection", () => ({
+  BotConnection: () => <div data-testid="channels-bot-stub" />,
+}));
 
 import { ChannelsPage } from "./channels-page";
 
@@ -509,6 +513,20 @@ describe("Our channels (lovable-lx6 item 6)", () => {
     expect(await screen.findByTestId("channels-notice")).toHaveTextContent(
       "The channel was saved.",
     );
+  });
+
+  it("CHU-8 the bot's connection stands above the list, and not over a channel's posts", async () => {
+    draw();
+    await rowText();
+    const bot = screen.getByTestId("channels-bot-stub");
+    expect(
+      bot.compareDocumentPosition(screen.getByTestId("channels-seven-days")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).not.toBe(0);
+    cleanup();
+    draw({ channel: CHANNEL_ID });
+    await screen.findByTestId("channel-posts");
+    expect(screen.queryByTestId("channels-bot-stub")).toBeNull();
   });
 
   it("CHU-7 Posts opens the channel's posts in the address: each post's ad as a link, or none once the ad is gone, its state and its failure in words, a code with no word as it came; the next page is asked from the last row; no post says so; a failed read says so with Retry; All channels goes back uf:A49.4", async () => {

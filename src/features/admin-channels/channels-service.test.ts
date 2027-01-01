@@ -15,7 +15,11 @@ vi.mock("@/lib/route-client", async (importOriginal) => ({
 }));
 
 import {
+  BOT_KEY,
+  CHANNELS_KEY,
   checkSiteChannel,
+  connectBot,
+  fetchBotConnected,
   fetchChannelPosts,
   fetchSiteChannels,
   setChannelObjection,
@@ -214,5 +218,37 @@ describe("our channels' doors (lovable-lx6 item 6)", () => {
     expect(await failure(setChannelObjection("person-1", false, "The person asked for it."))).toBe(
       "nothingChanged",
     );
+  });
+
+  it("CHS-7 the bot's connection is read signed in from its route and answers the state alone; a provider that gave no answer, and an answer with no state, are failures and never not connected", async () => {
+    const route = "/api/admin/site-channels/telegram-webhook";
+    state.callRoute.mockResolvedValueOnce(answered(200, { connected: true }));
+    expect(await fetchBotConnected()).toBe(true);
+    expect(state.callRoute.mock.calls).toEqual([[route, { auth: "required" }]]);
+    state.callRoute.mockResolvedValueOnce(answered(200, { connected: false }));
+    expect(await fetchBotConnected()).toBe(false);
+    state.callRoute.mockResolvedValueOnce(answered(503, { error: "providerUnavailable" }));
+    expect(await failure(fetchBotConnected())).toBe("providerUnavailable");
+    state.callRoute.mockResolvedValueOnce(answered(200, {}));
+    expect(await failure(fetchBotConnected())).not.toBeNull();
+    expect(BOT_KEY).toEqual([...CHANNELS_KEY, "bot"]);
+    expect(state.rpc).not.toHaveBeenCalled();
+  });
+
+  it("CHS-8 connecting posts an empty body, signed in, and names no address; it reads connected, or the code of why not; an answer with neither, and a refused call, are failures", async () => {
+    const route = "/api/admin/site-channels/telegram-webhook";
+    state.callRoute.mockResolvedValueOnce(answered(200, { connected: true }));
+    expect(await connectBot()).toEqual({ connected: true });
+    expect(state.callRoute.mock.calls).toEqual([
+      [route, { method: "POST", auth: "required", json: {} }],
+    ]);
+    state.callRoute.mockResolvedValueOnce(
+      answered(200, { connected: false, code: "notConfigured" }),
+    );
+    expect(await connectBot()).toEqual({ connected: false, code: "notConfigured" });
+    state.callRoute.mockResolvedValueOnce(answered(200, { connected: false }));
+    expect(await failure(connectBot())).not.toBeNull();
+    state.callRoute.mockResolvedValueOnce(answered(403, { error: "permissionDenied" }));
+    expect(await failure(connectBot())).toBe("permissionDenied");
   });
 });

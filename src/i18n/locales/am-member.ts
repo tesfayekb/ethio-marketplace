@@ -125,6 +125,9 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "settings.thisDevice.title": "ይህ መሣሪያ",
   "settings.tapTick.label": "ሲነኩ ንዝረት",
   "settings.tapTick.help": "በሚደግፉ ስልኮች ላይ፣ ሲነኩ ቀላል ንዝረት ይሰማዎታል።",
+  "settings.seen.label": "«ታይቷል» የሚለውን ምልክት አሳይ",
+  "settings.seen.help":
+    "ይህ ሲበራ፣ የሚጻጻፉት ሰው መልእክቱን ማንበብዎን ያያል፤ እርስዎም እነሱ የእርስዎን መልእክት ማንበባቸውን ያያሉ። ሲጠፋ፣ ሁለታችሁም አታዩትም።",
   "settings.changePassword": "የይለፍ ቃል ይቀይሩ",
   "settings.currentPassword": "አሁን ያለው የይለፍ ቃል",
   "settings.passwordChanged": "የይለፍ ቃልዎ ተቀይሯል።",

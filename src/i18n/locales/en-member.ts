@@ -128,6 +128,9 @@ export const enMember = {
   "settings.thisDevice.title": "This device",
   "settings.tapTick.label": "Vibrate on tap",
   "settings.tapTick.help": "On phones that support it, you feel a light tick when you tap.",
+  "settings.seen.label": "Show Seen marks",
+  "settings.seen.help":
+    "When this is on, a person you write with sees when you have read their message, and you see when they have read yours. When it is off, neither of you sees it.",
   "settings.changePassword": "Change password",
   "settings.currentPassword": "Current password",
   "settings.passwordChanged": "Your password has been changed.",
