@@ -309,9 +309,9 @@ Nothing is sent until each of these is set; the channel ships off.
   makes every link already sent refuse (`badLink`).
 - In the provider: a webhook to `<the site>/api/public/mail-events` for the events
   `email.delivered`, `email.bounced` and `email.complained`.
-- On the stream `notices` (the services console, `admin_mail_stream_set`): the sender's name and
-  address (a verified domain at the provider) and the stream's `daily_budget`. The budget is the
-  guard against the provider's own quota: a provider's `daily_quota_exceeded` or
+- On the stream `notices` (Admin, Notification control, Senders: `admin_mail_stream_set`): the
+  sender's name and address (a verified domain at the provider) and the stream's `daily_budget`.
+  The budget is the guard against the provider's own quota: a provider's `daily_quota_exceeded` or
   `monthly_quota_exceeded` is `retry` `rateLimited` and the row is `failed` after the third try, so
   the budget is set under the provider's plan.
 - In the legal settings: `operator_name` (an empty name stops a send, the row is retried
@@ -449,7 +449,7 @@ CF-TG-1 to CF-TG-4, SET1-1 to SET1-5; browser TGL-1 to TGL-3 and TGD-1, TGD-2.
 
 The bot made at the provider and its name; `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` in the
 secret store; the bot connected once, by the button or the script above; the bot's public name as the sender name of the stream
-`telegram` (`admin_mail_stream_set`, no address); the channel switched on in the control page. Until
+`telegram` (Admin, Notification control, Senders: `admin_mail_stream_set`, no address); the channel switched on in the control page. Until
 then nothing is sent.
 
 ## Retention

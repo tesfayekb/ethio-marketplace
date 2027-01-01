@@ -212,7 +212,7 @@ it("UFA-48 legal version changelog, language tabs and action words are Amharic w
     expect(screen.queryByText(en[key])).toBeNull();
   }
 });
-it("LGV-6 a country's own document names the country in the reader's language, with no list of countries read uf:A16.6", async () => {
+it("LGV-6 a country's own document names the country in the reader's language uf:A16.6", async () => {
   state.version.mockResolvedValue({ ...version, country_code: "ET" });
   for (const [shown, name] of [
     ["en", "Ethiopia"],

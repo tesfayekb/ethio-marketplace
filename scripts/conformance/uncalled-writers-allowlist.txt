@@ -1,7 +1,6 @@
 # CF-UNCALLED-1 (scripts/conformance/uncalled-writers.test.ts): a database function that writes and that nothing but a test calls.
 # name | reason | until (a date or the INC that retires it)
 admin_ai_provider_resume | Admin, Services: no screen lifts a provider's pause yet; its browser test calls the door (INC-2032) | INC-2032
-admin_mail_stream_set | Admin, Services: no screen changes a mail stream's sender yet (INC-2032) | INC-2032
 admin_record_ai_credit | Admin, Services: no screen records a provider's credit yet (INC-2032) | INC-2032
 admin_set_ai_model_price | Admin, Services: no screen sets a model's price yet; its browser test calls the door (INC-2032) | INC-2032
 admin_set_ai_provider | Admin, Services: no screen changes a provider yet (INC-2032) | INC-2032
