@@ -22,6 +22,12 @@ export type AdminShellValue = {
    * types or derives a permission of its own.
    */
   mayOpenSection: (section: AdminSectionId) => boolean;
+  /**
+   * lovable-lpw (INC-1788) — a section's page when this viewer may open it, else null: a Guide's
+   * next step (guide-next.ts) asks here, so the Guide sheet public pages draw carries no section
+   * register.
+   */
+  sectionPath: (section: AdminSectionId) => string | null;
 };
 
 export const AdminShellContext = createContext<AdminShellValue | null>(null);

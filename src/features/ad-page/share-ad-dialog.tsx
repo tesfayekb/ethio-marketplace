@@ -21,7 +21,7 @@ import {
 import { Picture } from "@/components/ui/picture";
 import { useI18n } from "@/i18n";
 import { safeHref } from "@/lib/safe-href";
-import { fill } from "@/features/posting/refusal-text";
+import { fill } from "@/lib/fill";
 import { countShare, type ShareChannel } from "./count-view";
 
 import type { ShareAdProps } from "./share-ad";

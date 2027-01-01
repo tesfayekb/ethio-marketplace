@@ -2,25 +2,11 @@ import { createFileRoute } from "@tanstack/react-router";
 
 import { ConversationsPage } from "@/features/admin-inbox/conversations-page";
 import { conversationsSearch } from "@/lib/inbox-search";
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 
 export const Route = createFileRoute("/admin/inbox_/conversations")({
   validateSearch: conversationsSearch,
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.inboxConversations.title",
-        null,
-        "Conversations — ethio.com Admin",
-        "Who writes to whom, in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.inboxConversations.title", "Conversations"),
   component: ConversationsRoute,
 });
 

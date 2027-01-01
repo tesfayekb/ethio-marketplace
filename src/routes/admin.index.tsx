@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { useAdminShell } from "@/features/admin/admin-context";
@@ -15,21 +15,7 @@ import { useI18n } from "@/i18n";
  * theme is applied to every panel as it is built.
  */
 export const Route = createFileRoute("/admin/")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "nav.overview",
-        null,
-        "Overview — ethio.com Admin",
-        "Overview in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("nav.overview", "Overview"),
   component: AdminLanding,
 });
 

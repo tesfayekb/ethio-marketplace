@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AdminRoleDetailPage } from "@/features/admin/roles/role-detail";
@@ -9,21 +9,7 @@ import { AdminRoleDetailPage } from "@/features/admin/roles/role-detail";
  * this file renders the body only.
  */
 export const Route = createFileRoute("/admin/roles_/$roleId")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "head.admin.role.title",
-        null,
-        "Role — ethio.com Admin",
-        "Role in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("head.admin.role.title", "Role"),
   component: AdminRoleDetailRoute,
 });
 

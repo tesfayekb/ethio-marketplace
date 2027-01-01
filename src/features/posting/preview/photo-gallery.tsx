@@ -19,7 +19,7 @@ import { keepInStrip } from "@/components/ui/keep-in-strip";
 import { useI18n } from "@/i18n";
 
 import type { GalleryPhoto } from "../photo-links";
-import { fill } from "../refusal-text";
+import { fill } from "@/lib/fill";
 
 /** A sideways move this far (CSS px) is a swipe; this little is a tap. */
 const SWIPE_PX = 40;

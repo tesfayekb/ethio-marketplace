@@ -1,6 +1,6 @@
 import { replySpeedKey } from "@/features/messages/reply-speed";
 import { useI18n } from "@/i18n";
-import { fill } from "./refusal-text";
+import { fill } from "@/lib/fill";
 import { dateFormatter } from "@/lib/format";
 
 /**

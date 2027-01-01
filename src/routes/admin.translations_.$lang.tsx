@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import {
@@ -14,21 +14,7 @@ import {
  * shareable and reproducible. validateSearch is the single parse point.
  */
 export const Route = createFileRoute("/admin/translations_/$lang")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "head.admin.languageStrings.title",
-        null,
-        "Language strings — ethio.com Admin",
-        "Language strings in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("head.admin.languageStrings.title", "Language strings"),
   validateSearch: (search: Record<string, unknown>): StringsSearch => ({
     ...(typeof search["status"] === "string" ? { status: search["status"] } : {}),
     ...(search["flagged"] === true || search["flagged"] === "true" ? { flagged: true } : {}),

@@ -71,7 +71,7 @@ import {
 } from "react";
 import { SellerLine } from "../seller-line";
 import { SellerReviewNotice } from "@/features/seller/seller-review-notice";
-import { fill } from "../refusal-text";
+import { fill } from "@/lib/fill";
 import { ownValue } from "@/lib/own-key";
 import { MapFailedHere } from "../map/map-failed-here";
 import { MapFrame } from "../map/map-frame";

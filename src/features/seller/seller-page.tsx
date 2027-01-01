@@ -6,7 +6,7 @@ import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/she
 import { ListingCard } from "@/components/marketplace/listing-card";
 import { Button } from "@/components/ui/button";
 import { useCardPhotos } from "@/features/feed/use-card-photos";
-import { fill } from "@/features/posting/refusal-text";
+import { fill } from "@/lib/fill";
 import { SellerLine } from "@/features/posting/seller-line";
 import { useI18n } from "@/i18n";
 

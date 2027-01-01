@@ -15,7 +15,7 @@ import { levelNameOf } from "@/features/levels/level-fields";
 import { nearestCategoryPicture, useCategoryTree } from "@/features/categories/category-tree";
 import { useI18n } from "@/i18n";
 import { entityName } from "@/i18n/entity";
-import { fill } from "@/features/posting/refusal-text";
+import { fill } from "@/lib/fill";
 import { priceLine, storedUnitNoun } from "@/features/posting/price-line";
 import { usePriceUnitLabels } from "@/features/posting/use-price-unit-labels";
 import { NegotiableBadge } from "@/components/marketplace/negotiable-badge";

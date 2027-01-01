@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AdminUserDetailPage } from "@/features/admin/users/user-detail";
@@ -10,21 +10,7 @@ import { AdminUserDetailPage } from "@/features/admin/users/user-detail";
  * this file renders the body only.
  */
 export const Route = createFileRoute("/admin/users_/$userId")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "head.admin.user.title",
-        null,
-        "User — ethio.com Admin",
-        "User in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("head.admin.user.title", "User"),
   component: AdminUserDetailRoute,
 });
 

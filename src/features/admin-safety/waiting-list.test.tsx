@@ -182,7 +182,11 @@ describe("Exceptions: what waits for a person (lovable-lset3)", () => {
       );
       expect(message).toHaveTextContent(word("admin.safety.exceptions.waiting.message"));
       expect(message).toHaveTextContent(word("admin.safety.exceptions.waiting.why.stopped"));
-      const read = within(message).getByTestId(`${PREFIX}-read-${MESSAGE.id}`);
+      expect(message).toHaveTextContent("child_safety");
+      const read = within(message).getByRole("link", {
+        name: word("admin.inbox.decisions.readMessage"),
+      });
+      expect(read).toBe(within(message).getByTestId(`${PREFIX}-read-${MESSAGE.id}`));
       expect(read).toHaveTextContent(word("admin.inbox.decisions.readMessage"));
       expect(read).toHaveAttribute("href", "/admin/inbox/conversations?c=scratch-conversation");
       expect(within(message).queryByTestId(`${PREFIX}-text-${MESSAGE.id}`)).toBeNull();
@@ -195,6 +199,9 @@ describe("Exceptions: what waits for a person (lovable-lset3)", () => {
       expect(within(question).getByTestId(`${PREFIX}-text-${QUESTION.id}`).textContent).toBe(
         QUESTION.text,
       );
+      expect(
+        within(question).getByRole("link", { name: word("admin.safety.exceptions.openAd") }),
+      ).toBe(within(question).getByTestId(`${PREFIX}-ad-${QUESTION.id}`));
       expect(within(question).getByTestId(`${PREFIX}-ad-${QUESTION.id}`)).toHaveAttribute(
         "href",
         "/admin/listings/question-ad",
@@ -206,7 +213,16 @@ describe("Exceptions: what waits for a person (lovable-lset3)", () => {
     });
   });
 
-  it("WAIT-2 nothing waiting says so with a total of none; a way of waiting this screen does not know is drawn as it came; a failed read offers Retry and leaves the other lists drawn", async () => {
+  it("WAIT-2 the read out shows the list loading and no row; nothing waiting says so with a total of none; held in doubt has its sentence, and a way of waiting this screen does not know is drawn as it came; a failed read offers Retry and leaves the other lists drawn", async () => {
+    state.rpc.mockImplementation((_name: string, args?: { p_kind?: string }) =>
+      args?.p_kind === "waiting"
+        ? new Promise(() => undefined)
+        : Promise.resolve({ data: { total: 0, rows: [] }, error: null }),
+    );
+    draw();
+    expect(await screen.findByTestId(`${PREFIX}-loading`)).toBeInTheDocument();
+    expect(screen.queryByTestId(`${PREFIX}-empty`)).toBeNull();
+    cleanup();
     answer([]);
     draw();
     expect(await screen.findByTestId(`${PREFIX}-empty`)).toHaveTextContent(
@@ -215,6 +231,11 @@ describe("Exceptions: what waits for a person (lovable-lset3)", () => {
     expect(screen.getByTestId(`${PREFIX}-total`)).toHaveTextContent(
       en["admin.safety.exceptions.total.other"].replace("{count}", "0"),
     );
+    cleanup();
+    answer([{ ...MESSAGE, why: "doubt" }]);
+    draw();
+    const [doubt] = await screen.findAllByTestId(`${PREFIX}-why-${MESSAGE.id}`);
+    expect(doubt).toHaveTextContent(en["admin.safety.exceptions.waiting.why.doubt"]);
     cleanup();
     answer([{ ...MESSAGE, why: "laterWay", seq: null }]);
     draw();
@@ -298,6 +319,9 @@ describe("Exceptions: what waits for a person (lovable-lset3)", () => {
     ["noteRequired", "admin.safety.confirm.reasonRequired", false],
     ["noteTooLong", "admin.safety.confirm.reasonTooLong", false],
     ["stepUpRequired", "failure.stepUp", false],
+    ["P0009", "failure.stepUp", false],
+    ["notSignedIn", "failure.noAccess", false],
+    ["accountDeactivated", "failure.noAccess", false],
     ["rateLimited", "admin.error.rateLimited", false],
     ["autoOff", "common.error", false],
     ["unwordedFailure", "common.error", false],

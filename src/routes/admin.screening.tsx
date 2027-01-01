@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AdminScreeningPage } from "@/features/admin-screening/screening-page";
@@ -18,21 +18,7 @@ import { AdminScreeningPage } from "@/features/admin-screening/screening-page";
  * is dropped.
  */
 export const Route = createFileRoute("/admin/screening")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.screening.title",
-        null,
-        "Screening queue — ethio.com Admin",
-        "Screening queue in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.screening.title", "Screening queue"),
   validateSearch: (
     search: Record<string, unknown>,
   ): { open?: string; decided?: "active" | "rejected" } => ({

@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { SafetyOverviewPage } from "@/features/admin-safety/overview-page";
@@ -9,20 +9,6 @@ import { SafetyOverviewPage } from "@/features/admin-safety/overview-page";
  * this file renders the body only.
  */
 export const Route = createFileRoute("/admin/safety")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.safety.title",
-        null,
-        "AI and safety — ethio.com Admin",
-        "AI and safety in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.safety.title", "AI and safety"),
   component: SafetyOverviewPage,
 });

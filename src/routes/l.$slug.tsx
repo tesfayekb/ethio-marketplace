@@ -28,7 +28,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { errorText } from "@/lib/error-text";
 import { readSellerReview } from "@/features/seller/seller-review";
 import { useShell } from "@/components/shell-context";
-import { fill } from "@/features/posting/refusal-text";
+import { fill } from "@/lib/fill";
 import { createFileRoute, Link, notFound, redirect, useNavigate } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { getCookie, getRequest } from "@tanstack/react-start/server";

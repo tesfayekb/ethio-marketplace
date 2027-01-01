@@ -1,4 +1,4 @@
-import { pageHead } from "@/lib/page-head";
+import { staffHead } from "@/lib/staff-head";
 import { createFileRoute } from "@tanstack/react-router";
 
 import { AdminUsersList } from "@/features/admin/users/users-list";
@@ -9,21 +9,7 @@ import { AdminUsersList } from "@/features/admin/users/users-list";
  * component state for now (queued in docs/features/admin-roles.md).
  */
 export const Route = createFileRoute("/admin/users")({
-  head: () => ({
-    meta: [
-      ...pageHead(
-        "head.admin.pattern.title",
-        "head.admin.pattern.description",
-        "admin.section.users.title",
-        null,
-        "Users — ethio.com Admin",
-        "Users in the ethio.com staff panel.",
-      ).meta,
-      { name: "robots", content: "noindex" },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
-    ],
-  }),
+  head: () => staffHead("admin.section.users.title", "Users"),
   validateSearch: (search: Record<string, unknown>): { role?: string } => {
     const role = typeof search["role"] === "string" ? search["role"].trim() : "";
     return role && role !== "all" ? { role } : {};

@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // F1-7a — `my_listing` is on the gate: the seller's page tells "not yours" by the gate's code.
 const rpc = vi.hoisted(() => vi.fn());
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc } }));
+vi.mock("@/lib/supabase-door", () => ({ rpc }));
 
 import { readMyListing } from "./my-listing";
 

@@ -4,8 +4,8 @@ import { runLimited } from "@/lib/run-limited";
 import { readFailed } from "@/lib/reader-failure";
 import { readStaticJson } from "@/lib/static-json";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
-import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
+import { ADMIN_TRANSLATIONS_KEY, adminLanguagesKey } from "../detail-keys";
 import {
   aiTranslate,
   aiTranslateAgain,
@@ -45,11 +45,7 @@ import {
   type TranslationFilters,
 } from "./translations-service";
 
-/**
- * U1g-3 purge law: every key starts at AUTH_DERIVED_ROOT, so one
- * removeQueries() on sign-out drops the whole console's cache.
- */
-export const ADMIN_TRANSLATIONS_KEY = [AUTH_DERIVED_ROOT, "admin", "translations"] as const;
+export { ADMIN_TRANSLATIONS_KEY };
 /**
  * Bundle 11, turn G3c (INC-558's class) — the two row reads an editor is seeded
  * from. The writes that change a row's text name them as their mutation key,
@@ -60,14 +56,13 @@ export const TRANSLATION_ROWS_KEY = [...ADMIN_TRANSLATIONS_KEY, "rows"] as const
 export const ENTITY_ROWS_KEY = [...ADMIN_TRANSLATIONS_KEY, "entity-rows"] as const;
 
 /**
- * Cursor bundle 6, decision 7 — `cacheOnly` is the shell's crumb: it shows what the page's own read
- * filled and asks nothing itself, so a staff session that has not used its second factor (the page's
- * body is not mounted behind the gate) makes no staff read here and draws no failure.
+ * Cursor bundle 6, decision 7 — `cacheOnly` shows what another piece's own read filled and asks
+ * nothing itself. The shell's crumb reads the same key without this module (detail-keys.ts).
  */
 export function useLanguages(options: { cacheOnly?: boolean } = {}) {
   return useQuery({
     enabled: options.cacheOnly !== true,
-    queryKey: [...ADMIN_TRANSLATIONS_KEY, "languages"],
+    queryKey: adminLanguagesKey,
     queryFn: listLanguages,
     staleTime: 30_000,
   });

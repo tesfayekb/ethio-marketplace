@@ -6,13 +6,14 @@ import { fileURLToPath } from "node:url";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
+import { sectionById, type AdminSectionId } from "@/features/admin/sections";
 
 /**
  * P-1c (D313) — the Guide of an admin block: one control, one side sheet with
  * four fixed parts, one link; its texts the block's own keys under its prefix.
  * Seams: `@/i18n` (identity `t`; the guide layer answers ready at once),
  * `@tanstack/react-router` (a bare anchor for Link), the admin shell (the
- * sections the caller may open: the carrier's `mayOpenSection`).
+ * sections the caller may open: the carrier's `sectionPath`).
  */
 const state = vi.hoisted(() => ({
   sections: ["monetisation", "countries"] as string[],
@@ -59,6 +60,8 @@ vi.mock("@/features/admin/admin-context", () => {
     permissions: [] as string[],
     accessDenied: false,
     mayOpenSection: (section: string) => state.sections.includes(section),
+    sectionPath: (section: AdminSectionId) =>
+      state.sections.includes(section) ? sectionById(section).path : null,
   });
   return { useAdminShell: carrier, useAdminShellIfAny: carrier };
 });

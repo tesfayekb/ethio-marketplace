@@ -4,7 +4,7 @@ import { entityName, type EntityBundle } from "@/i18n/entity";
 import { attributeDisplayValue } from "./attribute-display";
 import type { AttrOption } from "./attribute-options";
 import type { AttrDef } from "./posting-service";
-import { fill } from "./refusal-text";
+import { fill } from "@/lib/fill";
 import type { DealLists } from "./types";
 
 /**
