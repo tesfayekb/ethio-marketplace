@@ -179,6 +179,19 @@ $check$;
 REVOKE ALL ON FUNCTION public.minor_case_check(uuid) FROM PUBLIC, anon, authenticated;
 GRANT EXECUTE ON FUNCTION public.minor_case_check(uuid) TO service_role;
 
+DO $postcheck$
+BEGIN
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.proname = 'report_listing' AND p.pronamespace = 'public'::regnamespace)
+     IS DISTINCT FROM '2b4d4e7d31c01d043cc2966331a474a8' THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 4: the new report_listing is not the body this file names';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.proname = 'minor_case_check' AND p.pronamespace = 'public'::regnamespace)
+     IS DISTINCT FROM '64cc31f9ad512a7ee394be81bb945e03' THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 4: the new minor_case_check is not the body this file names';
+  END IF;
+END
+$postcheck$;
+
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
 --   (a) the grants; (b) a judged reason queues one job, a second reporter joins it, a reporter reports once.
 --   (c) copyright, a person's decision, a switched-off market and a reporter lately cleared wait for a person.

@@ -120,6 +120,15 @@ END $function$;
 REVOKE ALL ON FUNCTION public.admin_open_screening_market(character, text) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_open_screening_market(character, text) TO authenticated, service_role;
 
+DO $postcheck$
+BEGIN
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.proname = 'admin_open_screening_market' AND p.pronamespace = 'public'::regnamespace)
+     IS DISTINCT FROM 'f334e16d0f5e2b9e0748675d04ea93d4' THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 6: the new admin_open_screening_market is not the body this file names';
+  END IF;
+END
+$postcheck$;
+
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
 --   (a) the grants and the event's form.
 --   (b) while the market's switch is off nothing is queued; opening it queues the ads with no job and no failed newest job, no other, and

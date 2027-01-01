@@ -187,6 +187,19 @@ END $$;
 REVOKE ALL ON FUNCTION public.admin_open_report_counts(uuid[]) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.admin_open_report_counts(uuid[]) TO authenticated, service_role;
 
+DO $postcheck$
+BEGIN
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.proname = 'admin_listing_reports' AND p.pronamespace = 'public'::regnamespace)
+     IS DISTINCT FROM 'fb3ffcc5e43b006aa2ff5cfd789ade4d' THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 1: the new admin_listing_reports is not the body this file names';
+  END IF;
+  IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.proname = 'admin_open_report_counts' AND p.pronamespace = 'public'::regnamespace)
+     IS DISTINCT FROM '444e1447846af5be33c33e065b069b66' THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 1: the new admin_open_report_counts is not the body this file names';
+  END IF;
+END
+$postcheck$;
+
 -- ------------------------------------------------------------ PROOFS (scratch rows only, under a sentinel rollback)
 --   (a) the ending is closed to the browser roles; flags and bodies.
 --   (b) one unclosed report a person; a closed row has an outcome and no other has.
