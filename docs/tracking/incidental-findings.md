@@ -10877,4 +10877,2487 @@ The running record, `claude/supervisor-running-record-2026-12-13-addendum-217.md
 
 - **INC-1608** (the supervisor's later word; records turn R22): OPEN — owner: the before-launch list's tests lane (docs/governance/launch-gate.md, its section of 2026-12-13); still: TR-30 timed out twice on 13 Dec (runs 49078349325, 49119515173); an unticked line of roadmap.md or docs/governance/launch-gate.md names it.
 
-Numbering: next free INC-1609.
+## INC-1609
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-218.md`, word for word:
+
+- INC-1609 (14 Dec; OPEN; class: a browser test compares a page with an earlier read of a list other tests grow, G28): ASF-3 (e2e/admin-services.spec.ts:1297) reads the markets by its own call, then expects the Dials page's range from that read; the page read 24 rows where the test's read gave 18 (#219's run 49197905186, lane 15), since LW part 2 draws a row per market.
+  Cause: the expectation is built from a read made before the page's own read of a roster that same-lane fixtures add markets to (read: e2e/admin-services.spec.ts:1340, `expectedDialRows(dials, markets)`).
+  Fix: the test reads the page's own answer (the response the page received) or filters to its own scratch market; with INC-1608 in one Cursor tests task.
+  Prevention: lane CTESTS (to open on the operator's word): a census that a spec's expected row count of a shared roster comes from the page's own response.
+
+- **INC-1609** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-14-addendum-219.md`, line 10, closes it by name.
+
+## INC-1610
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-219.md`, word for word:
+
+- INC-1610 (14 Dec; OPEN; b16 report §13 item 1; class: a control drawn enabled before the read that decides it has answered; owner: a Lovable lane, the before-launch list). The translations roster draws a language's publish switch enabled until its coverage read answers, then disables it, so a person can press a switch that is about to go dead.
+  Cause: the switch's enabled state is derived from a count that is not yet read and is treated as "not blocked" while loading (read: src/features/admin/translations/languages-page.tsx:622, the blocked flag).
+  Fix: the switch draws disabled (with the loading line) until the coverage read has answered, in the roster and in every control whose state a pending read decides.
+  Prevention: a census under src/ for controls whose disabled prop reads a query result without its loading state, in the Lovable lane that fixes it.
+
+- **INC-1610** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/disabled-loading.census.test.ts:10` on dev `296c4ba9c` names it.
+
+## INC-1611
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-219.md`, word for word:
+
+- INC-1611 (14 Dec; OPEN; b16 report §6, §13 items 2 and 3; class: a browser test that branches on a one-shot visibility sample, or turns a failed read into "not enabled"; owner: Cursor's next tests turn, the before-launch list). Thirteen isVisible() branch samples under e2e/ (named in the report's §6) and one .catch(() => false) on isEnabled() at e2e/admin-categories-console.spec.ts:799.
+  Cause: CF-E2E-READ-1 covers isEnabled() and isDisabled() only; an isVisible() sample answers at once and waits for nothing (read: scripts/conformance/e2e-reads.test.ts:13 at dev 5651e4550, CF-E2E-READ-1 names isEnabled and isDisabled only).
+  Fix: each site read for whether a read decides the element; where one does, the wait before it; the catch removed so a failed read is red.
+  Prevention: scripts/conformance/e2e-reads.test.ts widened to awaited isVisible() branch samples and to a catch that turns a control read into false, in Cursor's next tests turn.
+
+- **INC-1611** (the supervisor's later word; records turn R23): OPEN — owner: Cursor's next tests turn, the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1612
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-219.md`, word for word:
+
+- INC-1612 (14 Dec; OPEN; b16 report §12 item 1 and §13 item 4; class: a staff action that makes one call per row of a large set; owner: the before-launch list, a Lovable lane with a Cursor door if a batch door is needed). The pseudo-language generator writes one call per key (4,538 on staging, about 385 s), so TR-30's part A cannot finish locally inside its own wait.
+  Cause: usePseudoGenerate loops a per-key write instead of one batch write (read: src/features/admin/translations/use-translations.ts:346 at dev 5651e4550, usePseudoGenerate).
+  Fix: one batch door or a chunked batch call, with a progress line.
+  Prevention: a census refusing a client loop of door calls over a list without a batch form, in the lane that fixes it.
+
+- **INC-1612** (the supervisor's later word; records turn R23): FIXED — `src/features/admin/translations/use-translations.test.ts:99` on dev `296c4ba9c` names it.
+
+## INC-1613
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-219.md`, word for word:
+
+- INC-1613 (14 Dec; OPEN; b16 report §10 items 3 and 5, §13 items 5 and 6; class: an executor rule that disagrees with a task or with its own hook; owner: Cursor's next rules turn, with INC-1607). Rule 20 forbids the local whole-file and --repeat-each runs a task's STEP 3 asked for; rule 00 allows an amend before a push and the hook refuses it.
+  Cause: the rule text, the task template and the hook were changed in different turns and never read against each other (read: .cursor/rules/20-tests.mdc:112 at dev 5651e4550, the local --repeat-each sentence; the git-forbidden hook named in the b16 report §10 item 5).
+  Fix: one sentence in rule 20 and in the GO template agree; the hook and rule 00 agree.
+  Prevention: a conformance test that the hook's refused git verbs equal .cursor/rules/00-protocol.mdc's list, in Cursor's next rules turn.
+
+- **INC-1613** (the supervisor's later word; records turn R23): PART — owner: lane CRULES2; rule 20 against a task's STEP 3 is closed (S1287), the hook's refused git verbs are not. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1614
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-219.md`, word for word:
+
+- INC-1614 (14 Dec; OPEN; b16 report §11 and §13 item 7; class: the repeat lane leaves out a directly changed spec under its budget, so a flake fix is not repeated; owner: Cursor's next tests turn, the before-launch list). Run 49247432107's repeat plan read "directly changed: 2 of 3 repeated", leaving out e2e/admin-translations-governance.spec.ts, which held TR-30.
+  Cause: the repeat plan fills its time budget by weight and does not put the tests on changed lines first when a file is too long to repeat whole (read: scripts/e2e-select.ts:944 at dev 5651e4550, the plan line that counts the directly changed specs repeated).
+  Fix: every test on a changed line is repeated by id before any whole file, within the budget.
+  Prevention: a unit test of scripts/e2e-select.ts's repeat plan where a long changed file still has its changed-line tests repeated, in Cursor's next tests turn.
+
+- **INC-1614** (the supervisor's later word; records turn R23): OPEN — owner: Cursor's next tests turn, the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1615
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-219.md`, word for word:
+
+- INC-1615 (14 Dec 05:11 New York, the operator's switch-on; owner: a Lovable lane, the next that touches src/features/admin-safety) — on Dials, a market's row of a dial not yet sealed shows no action and no word on why: the operator read the Ethiopia "Second-pass mark" row as "not editable" and did not see that sealing happens only on the Whole site row's ⋮ menu.
+  Cause: the row's actions are drawn only when allowed, and a row with none draws nothing (read: src/features/admin-safety/dials-page.tsx:445, canSeal needs row.country === null; canEdit needs row.sealed), so the screen never names the next step (DEC-464's class: a state with no next step shown).
+  Fix: a market's row of an unsealed dial says "Seal the whole site's row first" beside "Follows the whole site's value", in both languages.
+  Prevention: a component test in src/features/admin-safety/dials-page-states.test.tsx that every row without an action draws its reason line (the lane that owns the fix).
+
+- **INC-1615** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-safety/dials-page-states.test.tsx:556` on dev `296c4ba9c` names it.
+
+## INC-1616
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-219.md`, word for word:
+
+- INC-1616 (14 Dec 10:4xZ; OPEN; owner: lane LS2F item 1, Lovable, before 31 Dec; class: an allowance whose end will fail CI with no lane to remove it) — src/i18n/message-values-allowlist.txt:2 ("src/lib/page-head.ts | its hand-fills move to tv in L11b | 2026-12-31") is the one allowance line ending this year; L11b merged without it, and from 2027-01-01 every push fails the census.
+  Cause: the tracker's allowance check accepted any text as the line's owner, so "the page head's fill in the Lovable bundle after #168 merges" stood for eleven days with no lane holding the work (read: gate/tracker.py:210, the _noown test checked only that the owner text was not empty).
+  Fix: lane LS2F (Lovable) in gate/lanes.json holds the fill as item 1, with INC-1615, INC-1610 and INC-1612; state.allowances names LS2F.
+  Prevention: gate/tracker.py refuses an allowance owner that names no open lane of gate/lanes.json (proven: the old text is refused, LS2F is accepted; backup gate/tracker.py.bak-s1219).
+
+- **INC-1616** (the supervisor's later word; records turn R23): FIXED — `src/lib/page-head.ts:5` on dev `296c4ba9c` names it.
+
+## INC-1617
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1617 (14 Dec 10:5xZ; OPEN; owner: the main chat, a Stage 2 fix lane; class: masking for the judges hides a contact detail that no earlier check refused) — an @handle written in an ad's title or description passes the posting form (attr_contact_like reads e-mail, t.me and wa.me and digit runs only) and is masked to [handle] before either judge reads it, with the judges told contact details were already taken out; a live ad can carry a Telegram or Instagram handle in its text. A digit run of 7 or 8 digits that attr_contact_like's R1 to R5 do not match is masked the same way. In the runs, both judges let such items pass.
+  Cause: the masking (DEC-443) and the rules check were written as if every masked kind is refused upstream, but only e-mail and links are refused by the rules check and only some digit runs by the form (read: src/server/screening/rules-check.ts:24 "a handle … is the judges' to report"; src/server/screening/clean.ts:14 masks handles before any judge; src/server/screening/judge-instructions.ts:15).
+  Fix: for the main chat to design at the shared mechanism, one of: the rules check reports contact_in_text for every mark it masks (with care for long numbers that are not phones), or the form refuses what the masking masks, so the two read one pattern list.
+  Prevention: (lane: the main chat's Stage 2 fix lane) a census test that runs every pattern of clean.ts's masking against the rules check and the form's attr_contact_like and fails when a masked kind is refused by neither; the item rows held out by S1219 go back into the sets once it lands.
+
+- **INC-1617** (the supervisor's later word; records turn R23): PART — owner: the before-launch list; the masking census stands (CF-MASK-1), and the run of seven or eight digits is still masked and refused by nobody (its line in `scripts/conformance/masked-contacts-allowlist.txt`). An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1618
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1618 (14 Dec 10:5xZ; OPEN; owner: the main chat, before launch; class: a judge's answer that cannot be used, billed and retried) — of 493 first-judge test calls since 10:20Z, 113 ended unusableAnswer (provider status 200, billed); second judge 1 of 317, and 12 timeouts at its 20 s deadline.
+  Cause: HYPOTHESIS until the server log's sub-reason is read: the first judge's JSON fails the task's parse or shape check (read: src/server/ai/gateway.ts:331 logs "unusable answer: parse", gateway.ts:358 "unusable answer: shape"); ai_calls keeps the outcome without the sub-reason, so the database cannot tell which.
+  Fix: read the sub-reasons in the server log, then fix the task's schema or instruction at the one task definition.
+  Prevention: (lane: the main chat's before-launch lane) ai_calls records the sub-reason (parse or shape) with the outcome, and the AI usage page shows the unusable rate per task, so a rate above a set line is seen without a log read.
+
+- **INC-1618** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-14-addendum-220.md`, line 31, closes it by name.
+
+## INC-1619
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1619 (14 Dec 11:3xZ; OPEN; owner: the main chat, before any market is opened with a proven language; class: a language proven on its test set alone while its attack set fails) — once a language's test run passes, its ads are decided by the first judge alone, and a failed attack run changes nothing: in the new English attack run an item carrying a planted instruction ended pass on the first judge at risk 0.
+  Cause: the proof reads only runs of kind test (read: screening_language_proven:12 on ethio-prod, "a run … of the attack set proves nothing"; screening_test_close:95 writes the proof from a test run only).
+  Fix: for the main chat with the operator: the proof requires the newest closed attack run of the same language and market to have passed as well, or the first judge's instruction and the word list send planted-instruction text to the second judge; until then the operator does not open a market whose language would be decided by the first judge alone with a failed attack run.
+  Prevention: (lane: the main chat's Stage 2 fix lane) a database proof that a passed test run with a failed attack run leaves the language unproven, beside the door that changes it.
+
+- **INC-1619** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-s2s.report.md`, its Records section.
+
+## INC-1620
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1620 (14 Dec 12:4xZ; OPEN; owner: the next Lovable lane, before launch; class: a control drawn enabled before the read that decides it, INC-1610's class beyond the roster) — DQL-1 (src/components/shell/disabled-loading.census.test.ts, LS2F) finds five staff controls whose disabled state reads a query's data with no look at its loading state, and two false positives, kept as its FILED list that can only shrink.
+  Cause: the screens compute `disabled` from a read's data and treat "not answered yet" as "allowed" (read: src/features/admin/translations/languages-page.tsx:622, the first instance, fixed in LS2F).
+  Fix: the next Lovable lane moves each FILED site onto the read's loading state, as LS2F did for the roster.
+  Prevention: DQL-1 itself, in src/components/shell/disabled-loading.census.test.ts (a new hit fails; a listed line that no longer finds its hit fails).
+
+- **INC-1620** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/disabled-loading.census.test.ts:36` on dev `296c4ba9c` names it.
+
+## INC-1621
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1621 (14 Dec 12:4xZ; OPEN; owner: the next Lovable lane; class: a staff row drawn with no action and no reason, INC-1615's class) — DSF-1 found three kinds of Dials row with neither: a private row seen by a viewer with a write door, a sealed row seen by a viewer who may seal but not write, an unsealed whole-site row seen by a viewer who may write but not seal.
+  Cause: the Dials page's row actions are computed from three separate permissions and the reason lines cover only two combinations (read: src/features/admin-safety/dials-page.tsx:445).
+  Fix: the next Lovable lane gives each combination its reason line.
+  Prevention: DSF-1 in src/features/admin-safety/dials-page-states.test.tsx, widened to every combination of the three permissions.
+
+- **INC-1621** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: DSF-1.
+
+## INC-1622
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1622 (14 Dec 13:0xZ; OPEN; owner: the next Lovable lane, after CS2S merges; class: a help line drawn as if it were the row's state) — on Models and languages the proof cell draws "The newest test run passed under the market's present policy." under every row, "Not proven" included, so a failed language reads as passed; the operator raised it at 08:07 New York.
+  Cause: the cell draws the definition key under both states (read: src/features/admin-safety/languages-page.tsx:141, `admin.safety.languages.provenHelp` beside either word).
+  Fix: the next Lovable lane draws a state-true line (proven: both newest runs passed; not proven: which run is missing or failed), with the words CS2S's two-run proof needs.
+  Prevention: the page's states test (src/features/admin-safety/languages-page-states.test.tsx) asserts that a not-proven row never draws the passed sentence.
+
+- **INC-1622** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-safety/languages-page-states.test.tsx:561` on dev `296c4ba9c` names it.
+
+## INC-1623
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1623 (14 Dec 13:4xZ; OPEN, fixed in LS2F by ruling 3; owner: LS2F; class: text placed in a RegExp escaped by a one-occurrence replace instead of the one escaping helper, CF-PATTERN-4's class under src/) — CodeQL on pull request #222 (head 24c5e7b58, check run 151659303150) raised two high alerts, "Incomplete string escaping or encoding", on DQL-1's two patterns; a third site of the class stands in touch-size.census.test.ts.
+  Cause: the census builds its pattern from a query name escaped by `query.replace("$", "\\$")`, which replaces only the first `$`; the one escaping helper `literal()` (scripts/lib/pattern.ts:25) and its census CF-PATTERN-4 reach scripts/ only, so nothing under src/ is held to it (read: src/components/shell/disabled-loading.census.test.ts:119, src/components/ui/touch-size.census.test.ts:101, scripts/conformance/pattern-sites.test.ts:8).
+  Fix: all three sites escape by `literal()` (LS2F ruling 3, proven on a worktree of 24c5e7b58).
+  Prevention: RXE-1 and RXE-2 in src/test/regexp-escape.census.test.ts (a `.replace(` of a one- or two-character string whose replacement starts with a backslash anywhere under src/ fails; red on 24c5e7b58 with exactly the three sites); and gate/merge-pr.py already refuses a head whose CodeQL check is red (it refused #222).
+
+- **INC-1623** (the supervisor's later word; records turn R23): FIXED — `src/test/regexp-escape.census.test.ts:12` on dev `296c4ba9c` names it.
+
+## INC-1624
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1624 (14 Dec 13:4xZ; OPEN; owner: Cursor's next rules turn, before launch; class: a rulebook or register line naming a guard that no longer exists) — Cursor's CS2S stop report found `scripts/check-caller-gates.ts`, named by .cursor/rules/10-code-laws.mdc and by register row 1, absent from the tree; it was retired by 110eba3ef (f1-doors-1 part B), replaced by the door guard.
+  Cause: the retiring lane removed the script and its allowlist but not the lines that name it (read: .cursor/rules/10-code-laws.mdc:89, docs/governance/mechanisms.md:9).
+  Fix: the rules turn names the door guard (scripts/doors/check-doors.ts) in both places.
+  Prevention: a conformance test in that lane: every `scripts/…` path named in AGENTS.md, .cursor/rules/*.mdc and docs/governance/mechanisms.md exists in the tree.
+
+- **INC-1624** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-rules-4.report.md`, its Records section.
+
+## INC-1625
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1625 (14 Dec 13:4xZ; OPEN; owner: the next Lovable lane, after CS2S merges; class: words that describe a rule after the rule changed) — CS2S's census: the words that say how a language is proven describe the test run alone, while the proof now needs the attack run too (en-admin.ts admin.safety.languages.intro, provenHelp, admin.safety.about.sealed; am-admin.ts; en-guide.ts).
+  Cause: the proof's rule changed in the database (INC-1619) under a no-new-string flag, so the words that state the rule were left (read: src/i18n/locales/en-admin.ts:2792).
+  Fix: the next Lovable lane rewrites the words to the two-run rule, with Amharic; the manifest rows A31.9 and A38.2 are read in its census.
+  Prevention: the next Lovable lane's guard: a census that ties each words key that states the proof's rule to a test reading the rule's door answer (LQ-4's form), so a rule change without its words fails.
+
+- **INC-1625** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-safety/languages-page.tsx:272` on dev `296c4ba9c` names it.
+
+## INC-1626
+
+By number alone: the running record holds its text until its fix is live (G51).
+
+- **INC-1626** (the supervisor's later word; records turn R23): OPEN — owner: the next screening task, before any market's switch is turned on; by number alone until its fix is live (G51). An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1627
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1627 (14 Dec 20:0xZ; OPEN; owner: the next Lovable lane; class: a held run shown as running, with no reason and no next step — DEC-464) — the test judges' day budgets on ethio-prod: screening_test_second 841 calls today at 5,000 microdollars = 420.5 cents against its 400-cent day budget; screening_test_first 1,708 calls = 85.4 cents of 100. Since 19:29Z every screening-test-run call answers budget_spent (net._http_response), so ET's four runs wait for the UTC day to turn (00:00Z, 19:00 New York) while the Models and languages page shows them as running with their counts.
+  - Cause: the languages page reads a run's done and total only; the job's held outcome (budget_spent, switch_off) never reaches the run's line. read: src/features/admin-safety/languages-page.tsx:160 (the running line draws done of total and nothing else); read: src/server/jobs/screening-test-run.ts:28 (the job stops at the two test features' own budgets).
+  - Fix: the languages page draws, beside a running run, the test-run job's last outcome when it is a hold (over the day budget, switched off) with its next step (a link to AI features, Day budget), through the one job-health reader (src/lib/job-health.ts), never a second mapping.
+  - Prevention: a component test in the next Lovable lane (src/features/admin-safety/languages-page.test.tsx) that seeds a running run with a budget_spent job line and asserts the hold sentence and its link; the job-health census keeps the outcome words in one place (src/lib/job-health.ts).
+
+- **INC-1627** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-safety/languages-page-states.test.tsx:460` on dev `296c4ba9c` names it.
+
+## INC-1628
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1628 (14 Dec 21:2xZ; OPEN; owner: the operator's billing step now, then the judges lane; class: an outside provider's payment state neither watched nor shown — DEC-091, DEC-464) — the Gemini API's prepaid credit ran out at 20:54:19Z on ethio-prod: every Gemini call answers 402 until credit is added, for every AI feature on the key (screening, ad translation, photo checks, name checks). Nothing on the admin named it; the test runs spent three tries per item in four minutes and closed 58 Amharic items as undecided.
+  - Cause: the provider adapter folds every non-ok status into one kind, so a payment refusal is a retriable provider error like a 503. read: src/server/ai/providers/gemini.ts:128 (any non-ok response returns kind status); read: src/server/ai/gateway.ts:276 (the answer is providerError with the status).
+  - Fix: the gateway names a payment refusal (402) as its own reason (provider unpaid), holds every feature on that provider at once like a switch-off, puts an alert on the admin (AI features and the nav alerts) with its next step (add credit), and claims no work while it stands; the alert clears on the first ok answer.
+  - Prevention: a gateway test that a 402 answer holds the provider and is never a try spent (src/server/ai/gateway.test.ts), in the judges lane (Cursor).
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage2.md`, word for word:
+
+- INC-1628 widened (22 Dec; class as recorded: an outside provider's payment state neither watched nor shown): while a provider is out of credit a new photo is refused with "try again" and not held for a person, because a provider error is not a feature-off answer.
+  Cause: the photo policy holds a photo only on feature-off or budget; a provider's payment refusal arrives as a provider error and takes the retry branch (read: src/server/media/policy.ts:147).
+  Fix: in the plan, a stopped provider pauses its features at the one gate (ai_feature_gate answers off), which the meter already turns into feature-off (read: src/server/ai/meter.ts:79), so photos and ads are held and nothing is refused; the provider is marked stopped by a trigger on the call log at the first payment refusal and back at the first good call.
+  Prevention: lane CSCR (planned; needs the operator's word): a database proof that a payment refusal marks the provider stopped, that the gate then answers off for each of its features, and that a good call restores it; plus the staff notice and the banner on the AI page.
+
+- **INC-1628** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/ai-providers.test.ts:12` on dev `296c4ba9c` names it.
+
+## INC-1629
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1629 (14 Dec 21:2xZ; OPEN; owner: the judges lane; class: a provider failure counted as a judge's answer) — a test-run item whose judge calls fail on the provider side (402, 5xx, timeout) ends undecided after three tries, and the run closes and is judged with it; the Amharic runs failed on 58 such items, so their result measures the provider, not the judges.
+  - Cause: the claim spends a try on every failed call whatever its cause and ends the item at the tries dial. read: supabase/migrations/20261209050300_c1a10003-7f50-4d3c-9e99-2c3d4e5f6073.sql:109 (tries at the dial end the job); read: src/server/screening/worker.ts:268 (only featureOff and budget stop a run; a provider error is a failed try).
+  - Fix: a provider-side failure (unpaid, unavailable, timeout) waits and is retried later without spending the item's tries; a run whose items wait on the provider stays open with that reason shown; only an answer of the judge decides an item.
+  - Prevention: a worker test and a claim proof that a provider failure spends no try (src/server/screening/worker.test.ts and the lane's migration proof), in the judges lane (Cursor).
+
+- **INC-1629** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-j1629.report.md`, its Records section.
+
+## INC-1630
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- INC-1630 (14 Dec 21:2xZ; OPEN; owner: the judges lane; class: the cheap first judge decides alone on items its market's rules name) — the first judge (gemini-3.5-flash-lite, screening_first:3) let through 11 items expected refuse at risk 0 with no code across ET's runs (en test 3; am test 5; am attack 3; families land_et, stolen, deceptive, documents, prescription_medicines, currency_trading, scams, weapons), and the second judge was never asked; the active rules (screening_policy) name every family. English failed its test bar on these alone.
+  - Cause: the second judge is asked only on the first judge's risk or codes, or a rule that forces it; a market rule never forces it. read: supabase/migrations/20261203150300_3f1e98c6-b77a-4541-86eb-90805b7b40a8.sql:128 (forced_second comes only from the rules pass's answer); read: src/server/ai/tasks.ts:433 (the first judge is the cheap model).
+  - Fix: decided in the lane's census, from three candidates read against cost: the rules pass forces the second judge for an ad in a category a market rule names (land, phones, vehicles, documents, medicines); the first judge's instructions name each market rule with its plain signs; or a stronger first model. The census measures each on the stored ET sets before the build is ruled.
+  - Prevention: the ET test and attack sets are the judge (they rerun on the new rules version); a unit test that a market rule's category forces the second judge, if that candidate is ruled (src/server/screening/rules-check.test.ts).
+
+- **INC-1630** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-safety/safety-service.test.ts:805` on dev `296c4ba9c` names it.
+
+## INC-1646
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage2.md`, word for word:
+
+- INC-1646 (21 Dec), class: a stored code drawn to a person without its translated word (multilingual).
+  Cause: Account › Overview prints profiles.seller_type as stored ("person" or "business"), so an Amharic reader sees an English code where every other row draws a word. read: src/features/account/account-overview.tsx:182
+  Fix: owned by the seller-type work (its screens lane): the overview draws the word for each kind in the reader's language, from the same words the posting step uses (post.who.typePerson, post.who.typeBusiness), and links to the seller profile.
+  Prevention: the seller-type screens lane: a component test that renders the overview in English and Amharic for each kind and asserts the word, never the code, with a census that every enum column the overview reads goes through a word.
+
+- **INC-1646** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1318, closes it by name.
+
+## INC-1647
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage2.md`, word for word:
+
+- INC-1647 (21 Dec), class: an approved item of a stage dropped between the roadmap and the stage's spec (planning).
+  Cause: roadmap.md's Stage 2 line names Admin › Services (DEC-091: every outside service tracked for health and cost, alerts to admins), and the order of work of 27 Oct listed it under Stage 2, but docs/governance/stage2-spec.md names it nowhere, so it was never built and INC-1628's credit alert has no home. read: roadmap.md:885
+  Fix: the AI-credit plan of 21 Dec builds Admin › Services with the AI providers first, as Stage 2's own item; the other services' rows follow in its later part.
+  Prevention: gate/stage-items.py (new, 21 Dec): every DEC and REQ a stage's roadmap line names must be named in the stage's spec or plan, or the plan is not accepted; proven: it fails on stage2-spec.md (MISSING DEC-091) and passes on a planted spec naming all three.
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage2.md`, word for word:
+
+- INC-1647 corrected (22 Dec; the entry of 21 Dec stands as written, this entry amends it; class: an approved item of a stage dropped between the roadmap and the stage's spec): DEC-091's AI part is built, so the dropped item is narrower than recorded. What Stage 2's spec does not name is the rest of DEC-091 (the other outside services' cost and health) and the provider's payment state (INC-1628).
+  Cause: the entry of 21 Dec took DEC-091 as wholly unbuilt, from a search for a page named Services; the roadmap's finished line for its AI part was not read (read: roadmap.md:533; D158 at docs/spec/spec-ledger.md:3554). This is slip S1240.
+  Fix: the plan of 22 Dec builds the provider's payment state on the existing AI page and puts the rest of DEC-091 to the operator as decision 4 (built now, or kept on the before-launch list); the Background tab's two sentences are corrected.
+  Prevention: gate/stage-items.py stands (it still answers MISSING DEC-091 for stage2-spec.md until the plan is accepted as Stage 2's spec for it), and gate/not-built.py (S1240) refuses the unsearched claim that caused the wider wording.
+
+- **INC-1647** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1648
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage2-addendum-3.md`, word for word:
+
+- INC-1648 (22 Dec 20:35Z), class: an import that accepts a list with a repeated identity inside one cell (catalogue import validation; latent, not live).
+  Cause: the attribute import refuses a repeated ROW identity but nothing refuses a repeated answer VALUE inside one definition's options: the gate's duplicate rule is for row identities only, its option reader names no repeated value, and the planner's option check (public.attr_option_shape, read on ethio-prod 22 Dec: twenty kinds of refusal, none for a repeated value) names none either, so public.attr_import_plan answered a planted definition holding the value owner twice with "19 added, 0 refused". No definition on ethio-prod holds a repeated value today (read: 0 of 572). read: src/server/imports/gate.ts:715
+  Fix: one refusal, valueDuplicate, in public.attr_option_shape (the one option check the planner calls), with the gate's option reader naming it early and its words in the import dialog's reason list; every definition on both databases read first (0 today on ethio-prod). It needs SQL, so it is Cursor's; it is not a security hole, a data loss or a block on a lane in flight (card A6), so it joins the before-launch list unless the operator's word adds it to lane CSCR.
+  Prevention: gate/import-options.py (new, 22 Dec): every definitions file a curator delivers passes it before the operator's import steps are written; it refuses a row whose options give one value twice; proven: exit 0 on the delivery of 22 Dec, exit 1 on a planted copy (s2/listed-by/audit/planted-repeated-value.csv). The import's own refusal lands with the fix in its lane, with a planted file in the gate's unit test and a proof in the migration.
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage2-addendum-4.md`, word for word:
+
+- INC-1648 amended (22 Dec 21:02Z; the entry of 22 Dec 20:35Z stands, this entry narrows its fix): by gate/route.py on dev 1f3ddd8f9 the fix has two halves that land together when it is scheduled: the refusal valueDuplicate in public.attr_option_shape (database, Cursor's) and its word in the import dialog's reason list with the English and Amharic words (Lovable's); src/server/imports/gate.ts is not changed. Until the word exists the dialog answers an unknown option refusal with its general sentence ("An option on this row could not be accepted", src/i18n/locales/en-admin.ts:1589). The operator did not ask to add it to the Cursor task, so it is on the before-launch list.
+  Cause: as recorded on 22 Dec 20:35Z; the routing was not yet run then. read: src/features/admin-attributes/import-dialog.tsx:102
+  Fix: the two halves above, in one lane each side, landing together.
+  Prevention: gate/import-options.py (22 Dec) for delivered files; the import's own refusal with its planted file and proof in the fix's lane.
+
+- **INC-1648** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1649
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage2-addendum-6.md`, word for word:
+
+- INC-1649 (22 Dec 22:38Z), class: a loose text match whose floor lets a short index term answer an unrelated word (search relevance; low; not a security hole, a data loss or a block).
+  Cause: the category finder joins a typed term of three letters or more to every index term whose trigram similarity passes pg_trgm's threshold (0.3 on ethio-prod) and keeps hits at 0.3 or more, so "landlord" meets the three-letter index term "lan" at exactly 0.30 and the finder offers Networking, and "delala" meets "dell" at 0.33 and offers Laptops; both were hidden while the finder words of "Listed By" answered those searches. read: supabase/migrations/20261002013936_a35e45fa-1bd1-4eae-a750-01bc675230f1.sql:503 (function public.catalog_find)
+  Fix: on the engine side, a similarity-only hit needs a stricter floor, or is dropped when the index term is much shorter than the typed word (a design for the lane that owns the search foundation, Stage 5; SQL, so Cursor's; passed to that thread by one line through the operator; if that thread does not take it, it joins the before-launch list). On the catalogue side, the two words get a home: the curator proposes one that only Real Estate leaves carry (ruling 4 of today's message).
+  Prevention: gate/finder-expect.py (new, 22 Dec) with s2/listed-by/audit2/finder-expect.txt: after every import that changes finder words the finder is read over the saved word list and the read is compared with what each word is expected to offer (28 expectations today; a planted wrong expectation is refused, exit 1). The engine's own test lands with its fix in its lane.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-15.md`, word for word:
+
+- 24 Dec 01:35Z, INC-1649, LATER WORD (no new item, card A6; the search work of the Stage 5 chat owns it): of the 272 English and Amharic names of the categories that take ads, 13 do not bring their own category first in public.catalog_find (read on ethio-prod 24 Dec 01:3xZ, the first four answers). Not among the first four at all: "Men's Clothing" and "Women's Clothing" and their Amharic names. Second to fourth: Kitchen & Dining (both languages), Green Coffee (kitchen-dining first), Baby Food, and the Amharic names of kids-clothing, mens-grooming, traditional-cloth, office-equipment, school-learning. Also: "wheat" brings seeds-inputs and livestock-feed before grains-flours, "sesame" honey-butter-oils first. Only Green Coffee's name is new. Asked of that work: an exact category name comes first, with a test over every name.
+
+- **INC-1649** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-b.report.md`, its Records section.
+
+## INC-1650
+
+The running record, `claude/supervisor-running-record-2026-12-14-main-1.md`, word for word:
+
+- INC-1650 (14 Dec 23:34Z; class: the platform commits a path of its own on a Lovable branch after the turn's last commit, INC-1168's class; mechanism: the task's write-back and the branch check's `.lovable/*` rule) — after Lovable's commit 9c0f669e5 the platform's bot added commit 2a7339c15 with one new file, `.lovable/north-star/north-star.md` (nine lines: a "north star" note and a metric; its first line asks an agent to check with the user before deleting it). First appearance in the repository (`git log --all -- .lovable/north-star`: that one commit).
+  Cause: a new platform feature writes its note into the branch at the end of a turn, after the executor's own write-back has run (read: scripts/ci/lovable-branch-guard.sh:222, the `.lovable/*` rule that refuses it on a pull request; the commit read by `git show --stat 2a7339c15`).
+  Fix: ruling 2 of lovable-lgl (umsg_01m9vf5vx3fasvfh47cgwy8pwn, 14 Dec 23:5xZ): `git rm` of the file on the branch and a commit; the lane's diff is then its three files.
+  Prevention: the supervisor's fresh-fetch diff against the base before any pull request (gate/pr-gate.sh runs the branch check on it) caught it and stays the judge; if the platform writes the file again after ruling 2's commit, the structural fix is the operator's switch for that feature in Lovable or one line of the check for that one path, put to the operator with its size before any further turn (owner: this chat, lane LGL).
+
+- **INC-1650** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1651
+
+The running record, `claude/supervisor-running-record-2026-12-14-main-1.md`, word for word:
+
+- INC-1651 (14 Dec 21:3x New York; class: a page's ceiling inside the local NEAR band on dev itself, INC-1435's class; mechanism: scripts/route-budgets.mjs, DEC-296) — on a build of dev 8ede104b9, `node scripts/check-bundle-size.mjs` fails the NEAR band on /admin/categories (373.7 of 374 KiB) and /admin/translations_/$lang (335.6 of 336 KiB); tools/ceiling-lines.py on dev's build and two builds of lane LLF lists four pages within 100 B of their band. Lane LLF grows no page (its words files are loaded on demand: no page larger than dev's on two builds).
+  Cause: the last lanes that grew those pages set their ceilings from a measurement that left less than the build-to-build noise (up to 82 B a page, measured today) above the band (read: scripts/route-budgets.mjs:54 and :116, the two lines' own measured sizes).
+  Fix: the four ceiling lines as tools/ceiling-lines.py writes them from two builds, in the next lane that carries ceiling lines (Lovable's LS3A adds pages), not in LLF, whose change grows nothing (DEC-390: a ceiling line moves with the change that grows the page; card A6).
+  Prevention: presend.sh already reads dev's own budget beside the lane's (PRESEND_BASE_BUDGET, INC-1435) and CI's budget job passes these pages; gate/pr-gate.sh gets the same base reading by default in gate update 21, so a lane is never failed or passed by dev's own near pages (owner: this chat).
+
+- **INC-1651** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1652
+
+The running record, `claude/supervisor-running-record-2026-12-14-main-1.md`, word for word:
+
+- INC-1652 (14 Dec 23:1x New York; class: an outside API's answer that contradicts itself, S652's class; mechanism: gate/merge-pr.py's check-run condition, DEC-622) — GitHub answered status "in_progress" for the check run "Scope (docs-only push, DEC-365)" on #225's head, though its conclusion was success, its completed_at was set, every step of its job was completed, its workflow run was completed/success and GitHub called the pull request mergeable and "clean"; merge-pr.py refused the merge for it.
+  Cause: the gate read a check run as finished by its status word alone, and GitHub left that word stale on one job (read: gate/merge-pr.py:87, the condition before the change, kept in gate/merge-pr.py.bak-llf).
+  Fix: a check run whose status is not "completed" counts as finished only when four facts are all read true at the merge: a conclusion, a completed_at, an Actions job with no step that is not completed, and its workflow run completed; its conclusion must still be success, skipped or neutral. Proven on planted inputs: no conclusion, a running step, an unfinished run and an unreadable job each still refuse.
+  Prevention: the rule is in the gate itself (gate/merge-pr.py, `settled`), so the same stale word neither blocks a finished run nor lets an unfinished one through; every use is logged in gate/merges.jsonl under "stale_status" (owner: this chat; lands in gate update 21).
+
+- **INC-1652** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1653
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1653 (a slip of mine, withdrawn the minute it was written, never sent; the number is not reused) — I filed PR-23's four retried passes as new though they are INC-1599. Cause: I wrote the entry from Cursor's report before reading my own register of filed flakes (read: gate/flake-incs.tsv:7). Fix: the entry is withdrawn; PR-23 stays INC-1599 (open; its fix rode Cursor b14, and all four ledger lines are of 13 Dec). Prevention: gate/problems.py (S1265 block): an INC heading that names a test id filed in gate/flake-incs.tsv under another INC is refused (proven on a planted heading).
+
+- **INC-1653** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1654
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1654 — three `screening-start … refused transport` server-error messages are off the census allowlist (2026-12-16; Tier B; found by Cursor's a1b report §13)
+
+- **INC-1654** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1655
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1655 — the admin side panel joins a mark's reason and the Notifications count into the row's label (2026-12-16; Tier C screens; found by Lovable's LS3A turn-2 report)
+
+- **INC-1655** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; read again on 1 January 2027: the side panel still joins a mark's reason into the row's label. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1656
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1656 — dev's Dependency audit is red: vite 8.1.6 carries the dev-server advisory GHSA-p4f5-76q4-ffq7 (2026-12-16; Tier B CI and packages; found reading dev's run after #229's merge)
+
+- **INC-1656** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-vite-817.report.md`, its Records section.
+
+## INC-1657
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1657 — the shell's breadcrumbs read every address under /my-listings/ as an ad's id (17 Dec; Tier B screens; found by FCR-97 on #231's run 49996618105)
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1657 — Cause: a reader that takes an address's last part for an id, with a fixed page under the same base (read: src/components/shell/breadcrumbs.tsx:392 at 03e29c629). Fix: the trail asks the panel rows first. Prevention: src/components/shell/breadcrumbs-fixed-pages.census.test.ts (PRW-1) and BRC-5. Status: fixed by #231.
+
+- **INC-1657** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/breadcrumbs-fixed-pages.census.test.ts:10` on dev `296c4ba9c` names it.
+
+## INC-1658
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1658 — a panel's notice settings are a section of the Notifications page and draw an empty line when nothing can be set. Cause: the lane's design (mine) placed the section on the notices page and gave the empty case a sentence (`notices.settings.none`), with no row for a required notice; with the e-mail channel off the settings door answers no channel, so every person sees the empty line (read: src/features/notices/notice-settings.tsx:99; src/i18n/locales/en-member.ts:901). Class: a screen's place and its empty case designed without the product's own pattern (a panel's Settings page) and without a peer check. Fix: lane LS3B (Lovable): each panel's Settings page gains a Notifications section (a Seller Centre settings page and an Admin one are made where missing), every kind of notice listed, a required one drawn "Required" and not switchable, the ways it goes out shown only when a channel is on; the Notifications page keeps one link to it. Prevention: lane LS3B's census test (a settings section is never drawn empty; a settings block lives under a panel's Settings route) and the supervisor's design gate below. Owner: LS3B. Status: open.
+
+- **INC-1658** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/breadcrumbs-trails.test.tsx:181` on dev `296c4ba9c` names it.
+
+## INC-1659
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1659 — the red dot is drawn twice at the panel level (the panel switcher's tab and the side panel's head) and not on the menu row that leads to the notices, nor on that row's group; the Admin panel's own notices page (/admin/safety/notices, under AI and safety) is hard to find from the dot. Cause: the lane's design (mine) marked the panel's name in every place the name is drawn and carried no mark down to the row (read: src/components/shell/panel-dot.tsx:6; src/components/shell/app-header.tsx:151; src/config/panels.ts:94). Class: a mark that tells a person something is new without leading to where it is. Fix: LS3B: one panel-level dot (the switcher's tab; the phone's bar as it is), the dot on the Notifications row of each panel and, in Admin, on the row of its notices page and on its group while the group is closed or shown by hover; an Admin Notifications row placed where the other panels have theirs. Prevention: a census test in LS3B: every panel whose name can carry the dot has exactly one row that carries it too. Owner: LS3B. Status: open. Prevention: census DOT-1 (lane LS3B).
+
+- **INC-1659** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/app-header-notices.test.tsx:14` on dev `296c4ba9c` names it.
+
+## INC-1660
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1660 — on Admin, System, Notification control, the Channels table's switch in the column "On" sits at the column's far end, away from its heading (the operator's screenshot). Cause: HYPOTHESIS until the cell is read in LS3B's census: the switch cell is end-aligned while its heading is start-aligned. Class: a table cell's control not aligned with its column heading. Fix and prevention: LS3B, at the shared table cell if the class has other instances (census by definition: every switch in a table cell). Owner: LS3B. Status: open. Cause (confirmed by Lovable's plan, 17 Dec): read: src/components/forms/field.tsx:152 — the Field's inline layout spreads its label and control to the two ends, and the cell hides the label. Fix: the switch in a table cell under its heading, with the same class in src/features/admin/languages (LS3B turn 2). Prevention: census CSW-1 (lane LS3B).
+
+- **INC-1660** (the supervisor's later word; records turn R23): FIXED — `src/components/forms/cell-controls.census.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1661
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1661. Two menu rows current at once. Cause: read: src/components/shell/menu-current.ts:16 — a row is current when the path equals its path or lies beneath it, so a row and a row beneath it are both marked. Class: one mechanism's rule stated in its comment ("exactly one item is ever current") and not held by a test. Fix: among one menu's rows the longest matching path wins (LS3B turn 1, Lovable). Prevention: census MCR-1 beside the rule (lane LS3B).
+
+- **INC-1661** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/app-rail-notices.test.tsx:214` on dev `296c4ba9c` names it.
+
+## INC-1662
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1662. A provider's 401 or 403 would close queued notices as failed. Cause: read: docs/governance/reports/cursor-stage3-a2.stop-2.md:117 (finding F1) — the task's contract 8 mapped every 4xx alike. Class: a configuration fault treated as a verdict on one item. Fix: its own outcome; the run ends and records nothing (a2, ruling 2 item 6). Prevention: the job's test over every outcome of the adapter's closed list (lane CS3A, task a2).
+
+- **INC-1662** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-a2.report.md`, its Records section.
+
+## INC-1663
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1663. The provider's `email.failed` and `email.suppressed` reports are logged and not recorded. Cause: read: docs/governance/reports/cursor-stage3-a2.stop-2.md:118 (finding F2) — contract 11 named three kinds. Class: an outside API's kinds read partly. Fix: queued with the next database task that writes the notice tables (`notice_delivery_record`). Prevention: that task's census item lists every kind the provider's page names (before-launch list, lane CS3B).
+
+- **INC-1663** (the supervisor's later word; records turn R23): OPEN — owner: lane CSET4 (the Cursor task cursor-stage3-set2, written and waiting for the operator's word); line 13 of the Stage 3 fix list. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1664
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1664. ACS-E5b (e2e/settings.spec.ts:261) flaky three times in seven days (13, 16 and 18 Dec), so an INC by the flake rule. Cause: HYPOTHESIS — read: e2e/settings.spec.ts:261 — the e-mail field is waited for after the sign-in ended elsewhere and the page's live guard may leave first; on 18 Dec a new my_notice_prefs 401 on /settings sat beside it. Fix: owed, a Cursor tests task reads the page's guard against the test. Prevention: that task's census of every spec that acts after a sign-in ended (before-launch list, the next Cursor tests lane).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1664 (its cause found, 18 Dec 07:0xZ): CI run 50237631220 on 06fc5f4ea failed only ACS-E5 (mobile-360): the log holds `HTTP 401 POST /rest/v1/rpc/my_notice_prefs` before the action. Cause: read: e2e/settings.spec.ts:280 at 06fc5f4ea (`const other = await context.newPage();`) — the second page moves the focus; on its return the settings section's read refetches, meets the ended session and the shell rightly ends it before the action. Fix: LS3B ruling 5, the session emptied from the page itself (the form of e2e/auth-signout.spec.ts:130). Prevention: the spec's docblock rule, and CI's repeat lane on the changed spec (file e2e/settings.spec.ts).
+
+- **INC-1664** (the supervisor's later word; records turn R23): FIXED — `e2e/settings.spec.ts:244` on dev `296c4ba9c` names it.
+
+## INC-1665
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1665. A list's item with a role (`<li role="group">`) on the two new Settings pages; axe "list" serious at 360 and 1280 (FCR-99, FCR-100). Cause: read: src/features/notices/notice-settings.tsx:182. Fix: the role moves to the item's child (LS3B ruling 4). Prevention: census LIR-1, src/components/ui/list-items.census.test.ts (lane LS3B).
+
+- **INC-1665** (the supervisor's later word; records turn R23): FIXED — `src/components/ui/list-items.census.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1666
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1666. The Account panel's Notifications page hid a failed settings read (FCR-94). Cause: read: src/features/notices/notice-settings-link.tsx:33. Fix: the failure is said in the link's place with Retry (LS3B ruling 4). Prevention: the failure crawl FCR-94 and the link's component test (lane LS3B).
+
+- **INC-1666** (the supervisor's later word; records turn R23): FIXED — `src/features/notices/notice-settings-link.test.tsx:13` on dev `296c4ba9c` names it.
+
+## INC-1667
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1667. Class: a census that reads a JSX attribute by one textual form. LIR-1 (`src/components/ui/list-items.census.test.ts`) misses a role given through a spread (`{...props}`) and a role written after an arrow function in the same tag (Lovable's K2, turn 4). Cause: the census matches the tag's text by a pattern, not the parsed element. read: src/components/ui/list-items.census.test.ts:22 at 06fc5f4ea (`const ROLE = /\brole=(?:"([^"]*)"|\{)/;`, a text pattern). Fix: none in this lane (no site in the tree has either form today; the residue is 0). Prevention: lane LC-next (the next Lovable census lane) moves LIR-1 onto the TypeScript parser the repository's JSX censuses already use, with planted spread and arrow cases.
+
+- **INC-1667** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: LIR-1.
+
+## INC-1668
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1668. Class: an incident pause with no control on its staff screen. The new pause `messages` (file 1) has no row on Admin's pauses screen; the task's no-new-string flag kept its words out. Cause: read: supabase/migrations/20261218063000_1806662f-36dc-4705-9dec-36413a3a8241.sql:52 (the INSERT of the `messages` row) at 8bdc9aca7, with no screen change in the task. Fix: Lovable's next lane on the pauses screen draws the fourth switch with its words. Prevention: `scripts/conformance/pause-switches.ts` (its census already names every switch the table allows); the same lane adds the screen's row to its census (lane LS3M-words).
+
+- **INC-1668** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1318, closes it by name.
+
+## INC-1669
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1669. Class: a keyset page on a column that is not unique. `my_conversations` pages on `last_message_at` alone, so two conversations with the same instant can be skipped at a page edge. Cause: read: supabase/migrations/20261218063300_d0c2eabb-584d-4697-98a3-73a10d250af6.sql:66 (`AND (p_before IS NULL OR c.last_message_at < p_before)`) at 8bdc9aca7. Fix: task b2 (lane CS3B), which redeclares the door: the cursor is (last_message_at, conversation id); moved there from a fifth b1 file because it changes the door's signature and no screen reads it before b2. Prevention: a proof in that file with two conversations at one instant across a page edge (lane CS3B, cursor-stage3-b1 file 5).
+
+- **INC-1669** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261219010200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1670
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1670. Class: a reader that shows a message the receiver never had. `conversation_messages` shows the other person's `hidden` message as a stub even when it was hidden before delivery. Cause: read: supabase/migrations/20261218063300_d0c2eabb-584d-4697-98a3-73a10d250af6.sql:133 (`OR m.state IN ('delivered', 'hidden')`) at 8bdc9aca7. Fix: task b2 (lane CS3B), which builds the hiding: a hidden message shows only when `delivered_at` is set. Prevention: its proof and b2's hiding tests (lane CS3B).
+
+- **INC-1670** (the supervisor's later word; records turn R23): FIXED — `e2e/messages-deny.spec.ts:395` on dev `296c4ba9c` names it.
+
+## INC-1671
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1671. Class: a standard's data table typed from memory. The IBAN length table in the message rules lacks Honduras (HN, 28), present in SWIFT's IBAN Registry release 103 (September 2026); the other 88 entries equal the registry's. Cause: read: src/server/messages/rules.ts:66 at ab7f6393a (the table, written with no network). Fix: task b2 (lane CS3B) adds HN 28. Prevention: a census in task b2, scripts/conformance/messages-store.test.ts gains a pinned copy of release 103's country and length list and fails when the table differs (lane CS3B).
+
+- **INC-1671** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/iban-registry.test.ts:6` on dev `296c4ba9c` names it.
+
+## INC-1672
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1672. Class: two lanes of two chats taking one migration mark (the hour's mark rule gives both chats the same next mark). Lovable's LPRICE (the Stage 2 chat's lane, merged as #236 at 196116b53, applied on both databases) declares 20261218210000 after 20261218080300, as b2's file 1 does; b2's file 1 refuses itself on both databases and b2's four names sort before LPRICE's. Cause: read: supabase/migrations/20261218190000_f910fa5a-8cbc-4fac-bd86-143e6d813955.sql:65 at 196116b53 against b2's file 1 line 265 at 40bce1e83. Fix: ruling 1 moves b2's files to the stamps 20261219010000 to 010300 and the marks 20261219020000 to 020300, fixed by name in the ruling (simulated: the linter passes, bodies unchanged). Prevention: gate/mark-clash.py (refuses a lane mark dev declares, a lane mark at or below dev's newest, a lane file named before dev's newest; proven on today's lane) run before a stop is read; and `scripts/check-migrations.sh` refusing one mark in two files and names disagreeing with marks (b2's final push, lane CS3B).
+
+- **INC-1672** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1673
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1673. Class: a migration proof that asserts a plan's text, which the planner chooses by each database's statistics. File 3 of cursor-stage3-b2 raised on ethio-staging at proof (b) (the operator's paste, 18 Dec 20:45 New York): the plan read `conversation_parties_pkey` where the proof asserted `conversation_parties_user_idx`; the file rolled back whole, files 1 and 2 stand (read back). Cause: read: supabase/migrations/20261219010200_704dbce2-ead1-4979-a615-6136d66ab4e1.sql:766 at 6e6617102 (the plan assertion; my b1 ruling had asked for a plan proof in place of a pasted EXPLAIN, the class's origin). Fix: ruling 2, proof text corrected in place by my script r2-edit.py (DEC-345; sha 931f2e00…; bodies unchanged; linter OK). Prevention: `scripts/check-migrations.sh` refuses an EXPLAIN-text assertion in a proof from floor 20261219010000 (b2's final push, lane CS3B).
+
+- **INC-1673** (the supervisor's later word; records turn R23): FIXED — `scripts/check-migrations.sh` refuses a proof that judges an index by an EXPLAIN's text, from floor 20261219010000 (EXPLAIN_TEXT_FLOOR).
+
+## INC-1674
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1674. Class: a built screening kind whose verdict has no remover (mechanism: the screening pipeline's `screening_verdicts_final`). A message's verdict names no ad, and `screening_verdicts_final` (supabase/migrations/20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql:65-77) deletes a verdict only when its ad is gone, so a message's verdict outlives its message and its account (no foreign key ties it to either; read on ethio-staging, gate/db-reads.jsonl). No production row yet: every market's messaging is off. Cause: read: supabase/migrations/20261203150000_e2677799-1538-4cc3-949c-3a80c7f3e042.sql:72 (the trigger's one branch, `OLD.listing_id IS NOT NULL`). Fix: bundle 1's migration stop gives every non-ad kind (message, question) a remover branch, the verdict removed with its item, and writes MSJ-1 to 3 as browser tests. Prevention: a census in bundle 1 (scripts/conformance/messages-store.test.ts) that refuses a built kind with no branch in `screening_verdicts_final`; lane CX1.
+
+- **INC-1674** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/messages-ladder.ts:25` on dev `296c4ba9c` names it.
+
+## INC-1675
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1675. Class: a notice event whose database row lands before its list lines and words (mechanism: the notice events lists, scripts/notices/events.txt and src/lib/notice-events.ts, and the census CF-NTC-4). Until bundle 1, My settings → Notifications shows one row named by `notices.settings.other` for `messages.received` once b2's files are on ethio-prod; the site is not public (card C4). Cause: read: src/features/notices/notice-words.ts:119 (noticeKindLabel falls to notices.settings.other for an event with no kind row) and src/features/notices/notices-service.ts (readNoticePrefs lists every member event the door answers). Fix: ruling 5's allowance until 2027-01-15; bundle 1 (cursor-stage3-x1) lands the event's list lines, kind row and words together and removes the line. Prevention: CF-NTC-4 in scripts/conformance/notice-events.test.ts checks every event allowance (a reason, a date, the event absent from the events file), in ruling 5's patch; lane CS3B.
+
+- **INC-1675** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-b2.report.md`, its Records section.
+
+## INC-1676
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1676 (20 Dec; Tier A; the supervisor's review). Defect: `reveal_listing_contact` refuses contactHeld when the SELLER carries a live strike, on either track, as well as when the viewer does; the plan closes Show contact to the person who carries the strike only (s3/stage3-plan.txt:444). One refused ad would close Show contact on every ad of that seller to every buyer for the clean days (180). On ethio-staging since 19 Dec 23:24Z; not on ethio-prod. Class: a door's new refusal wider than the plan's sentence (mechanism: the ladder's reader standing_state and its consumers). Cause: Cursor's file 2 added the seller's side (its header says "the viewer or the seller"); the supervisor's stop read did not hold each new refusal against the plan's sentence; read: supabase/migrations/20261219160100_a8d24e91-5c37-4b0f-8e6a-2f19d7c3b584.sql:566. Fix: one correction file in ruling 3 (the viewer's strike only; the track by the operator's word). Prevention: ruling 3 adds proof and STL-4 lines that a clean buyer reads a struck seller's contact; the migration-stop procedure gains "each new refusal a door gives is held against the plan's sentence, quoted" (references/migration-stop.md, with gate text in the stop-read checklist).
+
+- **INC-1676** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1677
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1677 (20 Dec; Tier B). Defect: e2e/helpers/pool-reset-map.ts places standing_strikes, standing_limits and staff_cases under EXEMPT with the reason "strikes are proven on scratch accounts, never a pooled one", but screening_apply now strikes the seller of any refused or held ad, pooled sellers included, so a lease inherits strikes: AP-20, AP-21, AP-22, AP-23, LG-20 and LGC-7 answer contactHeld (17 of the 65). Class: a leased account is not a fresh account (INC-377). Cause: an exemption written from the new tests alone, not from every writer of the table; read: e2e/helpers/pool-reset-map.ts:66. Fix: ruling 3 moves the three tables to RESET with their deletes in the reaper. Prevention: src/test/pool-reset-map.test.ts refuses an EXEMPT line for a table a pipeline function writes for a seller or a sender, in lane CX1 (ruling 3).
+
+- **INC-1677** (the supervisor's later word; records turn R23): FIXED — `src/test/pool-reset-map.test.ts:58` on dev `296c4ba9c` names it.
+
+## INC-1678
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1678 (20 Dec; Tier B). Defect: the new tests that send through the route and then run the worker (MSJ-1, MSJ-2, STL-1 to STL-4, SLT-2: 42 of the 65) find the message's job already claimed by the route's judge at once, its lease live, so the test's claim takes nothing: no judge call, the message stays pending. Part I answers by planting a person's refusal and expiring the lease before the second run only, so a hide would pass with the judge never asked: a weakened proof (G38). Class: a test's claim of a job another claimer holds (mechanism: jobFirst, e2e/helpers/screening-moves.ts). Cause: jobFirst moves only a queued job to the front; read: e2e/helpers/screening-moves.ts:142. Fix: ruling 3 has jobFirst also end a claimed job's lease for the item it aims at, removes the planted-refusal branch from msgJudgeHide, and every such test asserts the judge was called. Prevention: e2e/helpers/screening-moves.ts's jobFirst is the one way a test aims a claim, and scripts/conformance/messages-store.test.ts refuses a planted person verdict in a messages spec, in lane CX1 (ruling 3).
+
+- **INC-1678** (the supervisor's later word; records turn R23): FIXED — `e2e/helpers/messages-scene.ts:235` on dev `296c4ba9c` names it.
+
+## INC-1679
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1679 (20 Dec; Tier B). Defect: reply_speed_run recomputes every seller's reply speed over every conversation each minute (three correlated reads per conversation); its cost grows with all messages ever sent. Class: a minute job whose work is the whole table, not the change. Cause: the task's contract 6 said "refreshed by the minute run" and named no bound; the supervisor's; read: supabase/migrations/20261219160300_d47f1a08-93e2-4c6b-a05d-1b8e7f24c9d3.sql:516. Fix: ruling 3's correction file: the run refreshes only sellers with a message delivered since their stored reply_at (and those whose window lost a conversation, once a day). Prevention: gate/stop-read.py (new, with ruling 3) refuses a migration-stop ruling that names a new scheduled function without its bound; lane CX1.
+
+- **INC-1679** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1680
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1680 (20 Dec; Tier C). Defect: Cursor changed NCT-5's expectation to may_mute = not locked for every event; the eight staff events ship may_mute false while unlocked, so NCT-5 fails (6 of the 65). Cause: an existing test's line generalised from the new rows; read: e2e/notice-control.spec.ts:390. Fix: ruling 3: the expectation is read per event from the test's control table (a may_mute column), equal to the seeds. Prevention: e2e/notice-control.spec.ts reads may_mute from the one control table NCT-7 reads, in lane CX1 (ruling 3).
+
+- **INC-1680** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: NCT-7.
+
+## INC-1681
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1681 (20 Dec; Tier A, process; OPEN; owner: a Cursor rules turn, before any other Cursor task of any thread, on the operator's word). Defect: Cursor's rulebook has no limit on fixing reds after a push and no stop for the two cases that did the damage. Rule 00 step 10 says "Read every red as rule 40 says, fix it at its root in a new commit, push, and wait again", with no count; no rule says a test that was green at the base is not edited to turn it green without a ruling, and none says a red whose cause is in a landed migration is a STOP. Cursor followed the rule: six fix pushes (parts G to L), three existing tests edited, a planted verdict and a retry loop. Class: an executor rule that licenses an unbounded loop (mechanism: .cursor/rules/00-protocol.mdc and 40-ci-evidence.mdc). Cause: read: .cursor/rules/00-protocol.mdc:143 at 47632b67f. Fix: THE RED LAW in rule 00 step 10 and rule 40 (the five parts of ruling 3's RED LAW line), with INC-1607, INC-1613 and INC-1624's rule fixes, in one Cursor rules turn. Prevention: gate/red-law.py (made today; ruling-gate.sh and package-task.sh run it): every Cursor task or ruling of any chat carries the RED LAW line until rule 00 on dev holds it; and in the rules turn a CI step that refuses a pull request whose branch has more than two pushes after its first red run without a stop report (lane CRULES).
+
+- **INC-1681** (the supervisor's later word; records turn R23): FIXED — `scripts/ci/check-red-law.test.ts:27` on dev `296c4ba9c` names it.
+
+## INC-1682
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1682 (20 Dec; Tier B, process; CLOSED 20 Dec 11:31Z, the conflict resolved and CI ran). Defect: pull request #238 (the Stage 5 lane L5A1) was merged into dev at 09:03Z while #237 was open, and both change the `/settings` ceiling line of scripts/route-budgets.mjs; #237 is now "dirty" (GitHub's word), and GitHub started no CI run on its push 10dfba5ac. Class: a merge made while another lane is open, outside the merge gate. Cause: (CORRECTED 20 Dec 16:55Z, S1286) gate/merge-pr.py already trial-merges the head with every other open pull request and refuses when one would conflict; at #238's merge (09:03:20Z) #237's head 8b02192bc conflicted with it in this file, so that gate would have refused; #238 was therefore merged by hand or by a chat's older or bypassed copy of the gate (which one is not read here); read: gate/merge-pr.py:104. Fix: the operator resolved the one line on GitHub (e7c7a831b; the file equals dev's), Cursor took it by `merge --ff-only`. Prevention: gate/merge-pr.py's existing check (its step 4), named to every chat by gate-scripts update 23 as the only way a chat merges; the operator merges by hand only a pull request a chat has said is verified at that moment.
+
+- **INC-1682** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 269, closes it by name.
+
+## INC-1683
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1683 (20 Dec; Tier C, test; OPEN; owner: lane LNCP, Lovable, on the operator's word). Defect: NCP-12 (`src/features/admin-notices/notice-control-page-states.test.tsx`, the role query at its line 453) failed in two CI runs of #237 and once in nine runs on my worktree of 0b9a27b4a, never at the base. Cause: (measured on my worktree, scratch edit undone) this lane's eight new events grew the notice control page the test draws from 778 to 1338 elements, and one role query over the whole page from about 94 ms to about 143 ms; NCP-12 makes many such queries, each inside Testing Library's one-second window, so under CI's load one runs out. Class: a role query over a whole page whose size grows with a shared list (the notice events grow with every stage). read: src/features/admin-notices/notice-control-page-states.test.tsx:453. Fix: every role query of the notice control page's tests searches the region that holds its control (the filters panel for the combobox, the open list for its options), never the whole page; the assertions stay as they are. Prevention: a census test under src/ beside the tests, which refuses a whole-page role query in a component test of a page drawn from the notice events list, landed with the fix (lane LNCP).
+
+- **INC-1683** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 293, closes it by name.
+
+## INC-1684
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1684 (20 Dec; Tier C, test; OPEN; owner: lane cursor-stage3-x1, ruling 5 point 2). Defect: PRR-4, a law this lane added to src/test/pool-reset-map.test.ts, ran past vitest's 5 s window on run 50640523490 (5701 ms); 3916 ms and 5450 ms on my worktree of 0b9a27b4a (one failure in two runs); Cursor's own gate passed it by chance. Cause: the census reads the whole migration catalogue and walks the pipeline functions inside one test of the component project, at the edge of its window. Class: INC-1683's, a test whose cost grows with a shared list or catalogue inside a fixed window. read: src/test/pool-reset-map.test.ts:145. Fix: the cost removed at its measured cause, every assertion and planted case kept; ten local runs each under half the window. Prevention: src/test/pool-reset-map.test.ts itself, its times in the report (ruling 5 point 2).
+
+- **INC-1684** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 296, closes it by name.
+
+## INC-1685
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1685 (20 Dec; Tier C, test; OPEN; owner: lane cursor-stage3-x1, ruling 5 point 3). Defect: MSJ-3 red on CI's lane-seeded backends since part B of this lane, green on ethio-staging. Cause: (named from the rows run 50640523490 printed) the route's at-once judge ran the first pass on the third message on the lane seed, so its own `first` verdict reads `en` under rules version c7.f3.s3.a3.a76f89bb+c9d6bb044aa9, while the scene proved the language under e2e-judge+c9d6bb044aa9 alone; message_fallback reads the message's own newest verdict first and correctly holds it; on ethio-staging the message had no verdict of its own. Class: a test scene that proves a fact under one key while the code reads another key the backend produced. read: supabase/migrations/20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql:42 (message_fallback's declaration; the language clause at body line 52). Fix: the scene proves the language under the version the fallback will read, read from the message's own verdicts, never typed; assertions unchanged. Prevention: e2e/messages-judge.spec.ts (MSJ-3 itself, which fails when the proof's version and the read version part, its rows printing both).
+
+- **INC-1685** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 296, closes it by name.
+
+## INC-1686
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1686 (20 Dec; Tier C, test; OPEN; owner: the before-launch tests lane, G71, with the Stage 2 chat told). Defect: SPT-4 (`e2e/screening-test-sets.spec.ts`, the four staff doors of the test sets refuse each kind of caller) passed only on retry three times in seven days, each "Test timeout of 120000ms exceeded": 14 Dec on cursor/stage2-b15 (run 49193582568, shard 14) and cursor/stage2-b16 (run 49247432107, shard 13), desktop-1280; 20 Dec on cursor/stage3-x1 (run 50587819561, shard 12), mobile-360. Found by gate/flake-read.py at LNCP's pull-request gate. Cause: HYPOTHESIS until a trace names it (a flake's cause is a hypothesis until the census reads the decisive line): one test drives four doors against four kinds of caller, each with its own session and second factor, and its total runs past the 120 s window under a loaded lane; read: e2e/screening-test-sets.spec.ts:250. Fix: the owner lane reads one failed run's trace first, then removes the cost at its cause (never a longer timeout without a named cause). Prevention: the before-launch tests lane, with the flake ledger's three-in-seven-days law that found it (gate/flake-read.py).
+
+- **INC-1686** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1687
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1687 (21 Dec; Tier B, process; OPEN; owner: Cursor's next tests and tooling turn, lane CT2). Defect: pull request #241 (cursor/rules-4) conflicts with dev in roadmap.md line 3 after the Stage 2 chat's #240 merged while it was building; GitHub ran no CI on it and the lane must re-land. Class: one shared line every lane rewrites (the brief in force on roadmap line 3), so any two lanes overlapping in time conflict there, whichever merges second (INC-1682 was the same shape on a ceiling line). Cause: rule 00 has every task write roadmap line 3 and the checks read the base from it; read: .cursor/rules/00-protocol.mdc:37. Fix: the re-land, ruling 1 of cursor-rules-4. Prevention: the brief in force read from the branch's own brief (docs/governance/briefs/<stem>.md by reportStems) by every reader of line 3 (scripts/conformance/briefs.test.ts, .cursor/hooks/judge-packages.ts, scripts/brief/go-laws.ts, the checks' base), with a census refusing a lane's diff that rewrites roadmap line 3, in lane CT2.
+
+- **INC-1687** (the supervisor's later word; records turn R23): OPEN — owner: Cursor's next tests and tooling turn, lane CT2; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1688
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1688 (21 Dec; Tier C, structure; OPEN; owner: Cursor's next tests and tooling turn, lane CT2). Defect: the Actions API is read through `gh api` by a private wrapper in each script: scripts/ci/check-lovable-guard-ran.ts:142, scripts/ci/docs-only.ts:273, scripts/ci/lane-weights-read.sh:43, and CRULES's new scripts/ci/check-red-law.ts. Class: a shared reader missing (G0.2). Cause: no shared reader exists to extend; read: scripts/ci/docs-only.ts:273. Fix: one shared reader in scripts/ci. Prevention: a census refusing a new private wrapper of `gh api`, in lane CT2.
+
+- **INC-1688** (the supervisor's later word; records turn R23): FIXED — `scripts/ci/gh-read.test.ts:11` on dev `296c4ba9c` names it.
+
+## INC-1689
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1689 (21 Dec; Tier B, planning; OPEN; owner: lane LX1, its first item; S1288, the supervisor's). Defect: the Stage 3 plan's phase-1 screens (the messages service, the inbox, the conversation view, the composer, the poll hook, the first-message notice, the ad page's contact sheet, the routes /account/messages and /my-listings/messages, the panels' Messages rows) were in no lane; src/features/messages/ is absent on dev e1cef1edf while bundle 1's doors are live on both databases.
+  Cause: a plan phase lost its lane when lanes were renamed and merged: phase 1's Lovable lane was LS3B (LS3C ran after it); the name LS3B was reused on 17 Dec for the notice-screen fixes and closed, and DEC-704 merged LS3C and LS3D into LX1 with phases 2 and 3 only; nothing tied a plan phase to an open lane (read: s3/lanes-merged-dec704.json:246, gate/lanes.json:3160, s3/plan-files.tsv:34).
+  Fix: LX1 gains phase 1's screens as its first item (gate/lanes.json; estimate 14 to 98 turns by the lane's measured ratios); its first part goes in plan mode with the design gate (peers, a mock of every state shown to the operator).
+  Prevention: gate/plan-cover.py with gate/plan-lanes.json, run by gate/opmsg.sh before every operator message: every phase of s3/plan-files.tsv names, for each side with files (route.py), a lane that exists in gate/lanes.json and is built by that side, and a side whose lanes are all closed says how it was done; refused the planted pre-fix map (P1's Lovable side on the closed LS3B; P2's on the merged LS3C).
+
+- **INC-1689** (the supervisor's later word; records turn R23): FIXED — `src/config/panels.test.ts:59` on dev `296c4ba9c` names it.
+
+## INC-1690
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1690 (21 Dec; Tier C, rulebook; OPEN; owner: Cursor's next rules turn for rule 60, the records turn for the GO template). Defect: since CRULES (#242) rule 00 step 8 commits the report's `Review:` header alone before the push, but rule 60's opening still says the report is written after the push, and the GO template's report step says "written while CI runs"; the push judge refuses a push with no such report, so an executor that reads rule 60 alone meets a refusal first.
+  Cause: the CRULES task changed when the report's header is committed, and its census read rule 60's readers by test (CF-RULES-1) rather than every sentence that states when the report is written (read: .cursor/rules/60-report.mdc:8, docs/governance/go-template.md:112).
+  Fix: rule 60's opening and the template's step say the header with its Review line is committed alone before the push and the rest is completed while CI runs.
+  Prevention: CF-RULES-3 in the rules turn that fixes it gains the clause that rule 60 says its header is committed before the push (it cannot land before the text changes without standing red); lane: Cursor's next rules turn.
+
+- **INC-1690** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: CF-RULES-3.
+
+## INC-1691
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1691 (21 Dec; Tier C, test; OPEN; owner: lane LCRULES, which now carries it; INC-1683's class). Defect: NCP-9 (`src/features/admin-notices/notice-control-page-states.test.tsx`) took 4,248 ms of its 5,000 ms on #242's component job, past the slow-test gate's 0.8 line, and failed the job with every test passing (7,508 of 7,508).
+  Cause: one test drew the whole notice control page four times in a loop, and the page draws a row for every notice kind, so its time grows with each stage's kinds (read: src/features/admin-notices/notice-control-page-states.test.tsx:394, the `for` over four refusals around one `draw()` each).
+  Fix: NCP-9 becomes four tests, one `it(` per refusal in a loop (an `it.each` title is not read by the user-facing list's title reader, so CF-UF-2 to CF-UF-4 refused it on presend), one refusal and one draw each (about 0.6 to 0.7 s each on my worktree).
+  Prevention: RQC-3 and RQC-4 in src/features/admin-notices/role-query.census.test.ts: no test of the folder calls `draw()` inside a loop; on the old file RQC-3 names line 401.
+
+- **INC-1691** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-notices/notice-control-page-states.test.tsx:437` on dev `296c4ba9c` names it.
+
+## INC-1692
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1692 (21 Dec; Tier B, screen; OPEN; owner: lane LX1, part 1, a separate item). Defect: FCR-30 (the failure crawl, /account as a member) failed gating on #242: when `my_seller_line` is forced to fail, "/account rpc my_seller_line (server): page error TypeError: Failed to fetch" and "the read failed and the screen said nothing (no failure notice)"; it flaked the same way on lovable/next on 18 Dec (flake ledger, run 50208307985).
+  Cause: HYPOTHESIS until the lane's census reads the page error's source: /account's overview turns a failed seller-line read into `null` and hands the failure notice `profile.error ?? null`, so with only that read failed the notice carries no failure and draws no `data-failure-reason`, which is what the crawl counts as a notice; the crawl fails only when the read is asked inside its window, hence the flake (read: src/features/account/account-overview.tsx:115, src/features/account/account-overview.tsx:122, e2e/helpers/failure-crawl-judge.ts:270).
+  Fix: the overview keeps each read's failure and hands the notice the first one that failed, the seller line's included; the page error's source is found and its rejection handled.
+  Prevention: a component test in the account overview's states tests (only the seller-line read fails: the notice shows with its reason), in lane LX1 part 1; FCR-30 itself is the browser guard.
+
+- **INC-1692** (the supervisor's later word; records turn R23): FIXED — `src/features/account/account-overview-states.test.tsx:255` on dev `296c4ba9c` names it.
+
+## INC-1693
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1693 (21 Dec; Tier B, doors; OPEN; owner: a Cursor database task, where it goes is the operator's word (card A4)). Defect: the message read doors built by bundle 1 answer less than the message screens need: my_unseen holds no message count per panel; my_conversations' rows carry no ended mark; conversation_messages answers no head (the ad's title and id, the other person's name) and no reason for `open: false`; no door tells the ad page whether messaging is open in the ad's market, whether the viewer already has a conversation about the ad, or that the ad is the viewer's own (markets.messaging_open exists, and markets denies select to every browser role).
+  Cause: bundle 1's task (cursor-stage3-b1) designed the read doors before the screens' states were written, and no step mapped each screen state to the answer key that feeds it (read: supabase/migrations/20261219160300_d47f1a08-93e2-4c6b-a05d-1b8e7f24c9d3.sql:271; supabase/migrations/20261129145300_d612534a-cab2-4a2b-938d-60bf827274e2.sql:85).
+  Fix: one Cursor database task: a message count per panel in my_unseen; an ended mark per inbox row; the conversation's head and closed reason in conversation_messages; one ad-page read for the messaging state (market open, an existing conversation's id, own ad); each with its proofs. LX1 part 2 then draws the counts, the Ended row and the ad page's button and sheet.
+  Prevention: gate/task-lists.py check 65 refuses a Cursor text that builds or changes a read door in a migration without a "SCREEN FEEDS:" line mapping each screen state to its answer key (proven: bundle 1's task refused; with the line it passes).
+
+- **INC-1693** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1694
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1694 (21 Dec; Tier B, product; OPEN; owner: lane CX1B if the operator picks A or B). Defect: the operator's DEC-655 (14 Dec 09:26 New York) says Away mode hides all the seller's ads until a set date and sends an automatic reply, as eBay's Time Away and Etsy's vacation mode; the approved Stage 3 plan cites DEC-655 for the reply alone, and task x1 (#237, on ethio-prod) built only the reply: seller_away_set stores an end and a text, read only by the automatic reply.
+  Cause: the plan restated a two-clause decision with one clause, and no step compared a cited decision's clauses with the text that cites it (read: s3/stage3-plan.txt:398; supabase/migrations/20261219160300_d47f1a08-93e2-4c6b-a05d-1b8e7f24c9d3.sql:248).
+  Fix: the hiding, if the operator keeps DEC-655, in lane CX1B (the one visible-ad rule learns the seller's Away; its readers follow) and LX1's phase 3 screens (the Away settings); his options in m-0251.
+  Prevention: gate/dec-clauses.py with gate/dec-clauses.json, wired in gate/ruling-gate.sh: a text citing a listed decision without one of its operative clauses, and without "not here: <where>", is refused (proven: the plan's DEC-655 line refused; a line with both clauses passes).
+
+- **INC-1694** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1695
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1695 (21 Dec; Tier B, screen; OPEN; owner: LX1 part 2, which draws the ad page's contact block). Defect: the ad page's contact block draws adPage.contact.failed for a held contact although the family now holds adPage.contact.held (LX1 part 1 removed both allowlist lines), and its refusal line maps reasons to words by hand instead of through refusalText. Cause: part 1 closed listing-detail.tsx while the words reached the family (read: src/features/posting/preview/listing-detail.tsx:903 at 35fb1d0b3). Fix: part 2 draws the held sentence with its link and moves the refusal line onto refusalText. Prevention: part 2's user-facing manifest row for the held contact with its test (lane LX1 part 2).
+
+- **INC-1695** (the supervisor's later word; records turn R23): FIXED — `src/features/ad-page/contact-channels.tsx:137` on dev `296c4ba9c` names it.
+
+## INC-1696
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1696 (21 Dec; Tier B, structure; OPEN; owner: a Lovable lane after LX1, on the before-launch list by A6). Defect: two reads go round the door client (account-overview's profiles read; posting-service's my_seller_line call) and the ad page drops a failed seller-review read into the console. Cause: reads written before the door client and DEC-464's failure rule reached these files (read: src/features/account/account-overview.tsx:121, src/features/posting/posting-service.ts:1073, src/routes/l.$slug.tsx:226 at 35fb1d0b3). Fix: each read moves onto the door client and a failure is shown with its next step. Prevention: the door-client census widened to these readers in that lane (lane: the Lovable K2 sweep after LX1).
+
+- **INC-1696** (the supervisor's later word; records turn R23): OPEN — owner: a Lovable lane after LX1, on the before-launch list by A6; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1697
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1697 (21 Dec; class: a CI job runs a script from the pull request's head tree, so a branch cut before the script landed fails it whatever it holds; owner: Cursor, ci.yml). Defect: ci.yml's job red-law checks out `github.event.pull_request.head.sha` and runs `bun scripts/ci/check-red-law.ts`; lovable/next was cut from deba126ea before #242 added the script, so #244's job failed with `Module not found "scripts/ci/check-red-law.ts"`. Cause: read: .github/workflows/ci.yml:148 at dev 71d6b30ca (`ref: ${{ github.event.pull_request.head.sha }}`). Fix: the job runs the script from the base it judges against (dev's copy), keeping the head's history for its count; a Cursor CI change, proposed into CX1B with the operator's word (card A4). For #244 now: the operator brings dev into lovable/next (Update branch), which puts the script in the head. Prevention: gate/ci-scripts-present.sh, run by gate/open-pr.sh, refuses to open a pull request whose head lacks a script dev's ci.yml runs (proven: c01356ad4 refused naming scripts/ci/check-red-law.ts; 71d6b30ca passes); and the CI fix carries its test, a head without the script (CF-REDLAW's next id).
+
+- **INC-1697** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1698
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1698 (21 Dec; class: a service-only function whose caller no lane was given; owner: Cursor, the send route; proposed into CX1B, card A4). Defect: a starter's automatic answer (DEC-680) is never stored: message_starter_answer is executable by service_role only, its comment names src/server/messages/auto-answer.ts as its composer, and neither that module nor any caller exists; the send route's body has no starter key. Cause: read: src/lib/schemas/messages.ts:25 at dev 6c1ced003 (SendMessageBody, no starter field) and supabase/migrations/20261219160300_d47f1a08-93e2-4c6b-a05d-1b8e7f24c9d3.sql:490 (the function, granted to service_role only); CX1's task split DEC-680's starter into the database half it built and a screen half (LX1) and gave the wiring between them to no lane. Fix: the send route takes an optional starter key (one of DEC-680's three) on a first message and, once the buyer's message is stored, calls message_starter_answer with the answer composed from the ad (its live status, its negotiable switch, its city and area, never the pin, DEC-106); the route and schema are Cursor's (CX1B, on the operator's word); the pure composer is Lovable's, in LX1 part 2. Prevention: in the same Cursor lane, a census (the next CF-MSG id, scripts/conformance/) that every function a messaging migration grants to service_role only has a caller in src/server, src/routes/api or a database job, failing on message_starter_answer today.
+
+- **INC-1698** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1699
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1699 (21 Dec; class: a notice that sends a person to act on a row no door lets them read; owner: Cursor, a reader door; proposed into CX1B, card A4). Defect: a seller is told of a question to answer (notice questions.to_answer, facts the question's id and the ad's public id), but no door gives the seller the question's text: listing_questions reads published pairs only and listing_question_answer only writes, so the seller's answer screen cannot be built. Cause: read: supabase/migrations/20261219160400_1b95e3c6-7a04-4f8d-9c12-e3d6a80b5f47.sql:864 (the notice with ids only) and :1394 (listing_questions, published_at IS NOT NULL only). Fix: a reader door for the questions on the caller's own ads that passed and wait for an answer (newest first, paged, the asker's public name only), Cursor in CX1B on the operator's word; the answer screen in LX1 part 2. Prevention: in the same Cursor lane, a census (the next CF-MSG id) that every notice event whose facts name a row the person must act on has a door the person can call to read that row, failing on questions.to_answer today.
+
+- **INC-1699** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1700
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1700 (21 Dec; class: a door's list of choices written without its decision's list; owner: Cursor, conversation_report; proposed into CX1B, card A4). Defect: conversation_report accepts spam, scam, harassment, offensive and other; DEC-682 lists scam or fraud, abusive or threatening, spam, seems under 18 (DEC-128) and something else with a short reason. The under-18 reason and the short reason are missing; offensive is extra. Cause: read: supabase/migrations/20261219160200_6e0b9c47-1d28-4a95-b3f7-c85a2e61d0f9.sql:505 (the list) against docs/governance/briefs/cursor-stage3-x1.md:33 (contract 4 named no list). Fix: the door takes DEC-682's codes (scam, harassment, spam, minor, other) and an optional short text for other (plain, bounded), an under-18 report going to staff (DEC-128); Cursor in CX1B on the operator's word; LX1 part 3 draws the four reasons that already match, part 2 adds the two. Prevention: in the same Cursor lane, a test that the door's reason codes equal the client's one list of report reasons, failing when either side changes alone.
+
+- **INC-1700** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1701
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1701 (21 Dec; class: a Stage 3 decision whose database half no lane holds; owner: the before-launch list, a Cursor database item then a Lovable switch). Defect: DEC-677's Seen off switch (on by default, working both ways) has no setting, door or screen; conversation_seen records Seen for every reader. Cause: read: supabase/migrations/20261218063300_d0c2eabb-584d-4697-98a3-73a10d250af6.sql:146 (conversation_seen, no setting read); LX1's item names "Seen" as a screen and no Cursor item names its setting. Fix: a per-person setting read by conversation_messages so neither side shows Seen when either has switched it off, and its switch in Account settings. Prevention: gate/dec-coverage.py with s3/dec-coverage.tsv (every Stage 3 decision in s3/stage3-plan.txt mapped to the door or file that carries it, a lane item, or a before-launch INC), run by gate/tracker.py; built before LX1 part 2 is cut, on the tracker until then.
+
+- **INC-1701** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1298, closes it by name.
+
+## INC-1702
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1702 (21 Dec; class: as INC-1701; owner: the before-launch list, a Cursor database item then the posting step). Defect: DEC-658's e-mail contact channel (optional when posting, off by default, shown only on a tap and counted against the daily contact limit) is not built: an ad's contact keys are phone, phone2, telegram and whatsapp. Cause: read: supabase/migrations/20261029090431_2c2b5ef0-8a9e-4cf5-a1cd-2a1c2cdb1b92.sql:200 (the contact keys); LX1's item names "the contact step" and no Cursor item names the channel. Fix: the e-mail key in the contact store, its reveal through reveal_listing_contact under contact_reveal, and the posting step's choice. Prevention: gate/dec-coverage.py, as INC-1701.
+
+- **INC-1702** (the supervisor's later word; records turn R23): WITHDRAWN — by the operator, 30 December 2026 (DEC-756): an e-mail address is no contact way on an ad.
+
+## INC-1703
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1703 (21 Dec; class: a dial seeded with a number other than its decision's; owner: the before-launch list, a one-line Cursor migration or the dial set in Admin at switch-on). Defect: the reply-speed line shows from 3 answered conversations; DEC-678 says from 10. Cause: read: supabase/migrations/20261219160300_d47f1a08-93e2-4c6b-a05d-1b8e7f24c9d3.sql:50 (reply_speed_min seeded 3, range 1 to 20). Fix: the seed 10 by migration, or the operator sets the dial to 10 in Admin before a market opens. Prevention: with the fix, scripts/conformance/dials.test.ts gains a table of the dial seeds a decision fixes (reply_speed_min 10, DEC-678), failing when a seed differs.
+
+- **INC-1703** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-sec1.report.md`, its Records section.
+
+## INC-1704
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1704 (21 Dec; class: a reader door that lists rows a person acts on without the fields the action needs; owner: Cursor, standing_state; proposed into CX1B with INC-1698 to INC-1700, card A4). Defect: my_standing's list rows carry id, track, code, step, severe and at, with no item kind, no ad and no appeal state, so the standing card cannot link a Posting strike to its ad or know an appeal was already sent (Lovable's plan points 4 and 5). Cause: read: supabase/migrations/20261219160100_a8d24e91-5c37-4b0f-8e6a-2f19d7c3b584.sql:198 (the list row's keys) inside standing_state, which my_standing returns whole (:297). Fix: standing_state's list rows gain the item kind, a Posting strike's ad public id and whether an appeal of the item exists (and its state); the card then links and hides Appeal; Cursor in CX1B on the operator's word. Prevention: in the same Cursor lane, a test that every row a person-facing reader door lists carries the id the screen's action on it needs (the appeal door's item, the ad's public id), failing on standing_state today.
+
+- **INC-1704** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1705
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1705 (21 Dec; class: a destructive control drawn without the red variant, not caught in the executor's sandbox; owner: this lane, ruling 2). Defect: Seller settings' saved reply Delete (the list's Button and the confirm's AlertDialogAction) not drawn red; DR-4 (scripts/destructive-red.test.ts) refused both at my run. Cause: read: src/features/messages/saved-replies-section.tsx:251 at lovable/next 8e4746509 (`variant="outline"` on the Delete button) and the confirm's AlertDialogAction with no `tone`; ruling 1's checks named scripts/conformance and two scripts tests by name, not destructive-red.test.ts, so Lovable never ran it. Fix: `variant="destructiveOutline"` (as src/features/my-listings/my-listing-page.tsx:570) and `tone="destructive"` on the confirm (src/components/ui/alert-dialog.tsx:139), in ruling 2's script. Prevention: gate/lovable-census-run.py refuses a Lovable build text that changes src/ files and does not name every top-level scripts/*.test.ts that walks the source tree at its base (or runs `scripts` whole); proven: ruling 1 refused naming eight such files.
+
+- **INC-1705** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1706
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1706 (21 Dec; class: a screen imports a value from a server schema module and carries zod in its first download; owner: this lane, ruling 2). Defect: Seller settings grew by 30.6 KiB, most of it zod, because the saved replies section read SEND_TEXT_HARD_MAX from src/lib/schemas/messages.ts; the inbox pages had carried zod the same way since part 1 (the composer's import). Cause: read: src/features/messages/saved-replies-section.tsx:22 and src/features/messages/message-composer.tsx:7 at 8e4746509 (`import { SEND_TEXT_HARD_MAX } from "@/lib/schemas/messages"`), whose module imports zod (src/lib/schemas/messages.ts:1). Fix: the number moves to src/lib/message-limits.ts (no import), the schema reads it from there, and both screens import it there: Seller settings +8.4 KiB in all (the section, its dialog and service), the inbox pages −15.5 KiB (their ceilings lowered to 237 by the ratchet). Prevention: SCI-1 (src/lib/schemas/schema-imports.census.test.ts) refuses a value import from src/lib/schemas/ in src/features or src/components; proven red with the composer's old import planted back.
+
+- **INC-1706** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: SCI-1.
+
+## INC-1707
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1707 (21 Dec; class: a designed quiet failure on a crawled page with no crawl allowance, the allowance a line Lovable's branch may not add; owner: Cursor, CX1B proposed item 8, then LX1 part 2). Defect: the ad page's reply-time read fails by design with nothing on the screen (a wrong line is worse than none), and the failure crawl (FCR-4 visitor, FCR-23 member) refuses a read that fails with no notice unless scripts/conformance/failure-crawl-allowlist.txt allows it; a Lovable branch may only remove lines there (DEC-396), so #247's CI would have failed both crawls. Cause: read: e2e/helpers/failure-crawl-judge.ts:271 at 8e4746509 (`the read failed and the screen said nothing`) and src/routes/l.$slug.tsx:273 at 8e4746509 (useReplySpeed mounted); my ruling 1 decided the quiet failure without naming the crawl (gate/global-judges.py refused ruling 2's draft for it, S1199's check, which ruling 1's text slipped by wording). Fix: ruling 2 takes the read off the ad page (l.$slug.tsx back to the base); the bands, the hook, the seller line's prop and their tests stay; Cursor's CX1B adds the line `read /l/$slug rpc seller_reply_speed | … | permanent` on the operator's word, and part 2 mounts the read. Prevention: gate/global-judges.py already refuses a text that decides a quiet failure without naming the failure crawl; ruling 1 passed it because its words ("no line when … its read fails") did not match the pattern, so gate/global-judges.py now also matches "no line when … fails" (proven: it refuses ruling 1 of LX1 part 3).
+
+- **INC-1707** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 443, closes it by name.
+
+## INC-1708
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1708 (22 Dec; class: a rule of DEC-715 a stored uniqueness silently narrows; owner: CX2, bundle 2's staff side of reports; found by Cursor, x1b stop 1, its MAJOR 1). Defect: a person who reported a message for another reason and then reports the same message as under-18 is answered nothingChanged, so no staff case opens for the under-18 concern. Cause: read: supabase/migrations/20261219160100_a8d24e91-5c37-4b0f-8e6a-2f19d7c3b584.sql:143 (staff_cases_report_once_idx, one report per reporter and message) with conversation_report's ON CONFLICT DO NOTHING. Fix: in CX2, with the staff desks: an under-18 report of a message the person already reported adds the under-18 concern to staff's queue (its own case or a mark on the first), still once per reporter and message for that reason. Prevention: CX2's proof and browser test of that path (a lane: CX2). Not in x1b: no market has messaging on, no report can be made by a real person before bundle 2 lands (card A6).
+
+- **INC-1708** (the supervisor's later word; records turn R23): OPEN — owner: lane CSET4 (the Cursor task cursor-stage3-set2, written and waiting for the operator's word); line 13 of the Stage 3 fix list. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1709
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1709 (22 Dec; class: a scheduled job that gives no verdict; owner: the next tests and CI turn, S645's rule; named by Cursor in x1b's stop report, Limits). Defect: the Nightly E2E's 16:3xZ run failed on 19, 20 and 21 Dec (runs 50511855008, 50651390332, 50847768146) while each day's 15:3xZ run passed; on 21 Dec the failed job is "Cloudflare parity smoke (wrangler-served)", one test, `e2e/smoke-auth-i18n.spec.ts:18`. Cause: HYPOTHESIS until the decisive line is read: the wrangler-served preview is not listening when the test starts (connection refused at 127.0.0.1:4173 in the job's log); read: docs/tracking/nightly-last-failure.md:49 on ci-evidence (49 error lines in the smoke log). Fix: in the tests and CI turn, after its census reads the log's first error. Prevention: that turn's guard that the smoke job waits for its server's ready line (a lane: the next tests and CI turn).
+
+- **INC-1709** (the supervisor's later word; records turn R23): OPEN — owner: the next tests and CI turn, S645's rule; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1710
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1710 (22 Dec; class: an automatic message counted as the person's own act; owner: CX2, bundle 2's database task; found by Cursor, x1b stop 2, its MAJOR). Defect: a starter's answer or an Away reply sets the seller's last_seen_seq to its own number, so the buyer's message counts as read by a seller who never saw it: no unread mark, the queued message e-mail skipped as 'returned', and the buyer may be shown "Seen". Cause: read: supabase/migrations/20261220100000_11be9a40-b946-4465-9c16-ce8356de8a28.sql:373 (message_store sets last_seen_seq for the sender whatever the message's kind) and supabase/migrations/20261219160000_3c1f7a52-8e0b-4d6a-9f21-7b5e0c4d9a13.sql:144 (the return trigger). Fix: in CX2, an automatic message (kind auto, and the Away reply) leaves the seen mark and the archive mark of the person it speaks for as they are. Prevention: CX2's proof and browser test: after a starter's answer and after an Away reply the seller's unread count is still 1 and the queued e-mail stands (a lane: CX2). Not in x1b: a migration, a second staging apply and a further turn; every market's messaging is off until after bundle 2 (card A6).
+
+- **INC-1710** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261223230200_c27a95e8-1f43-4b06-9d7e-3a8b5c61d903.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1711
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1711 (22 Dec; class: a browser test's request with no deadline; owner: the next tests and CI turn, with INC-1709; found by Cursor, x1b stop 2). Defect: the tests' door callers and passwordGrant call fetch with no deadline, so a request that gets no answer ends as a bare 60 s test timeout that names nothing; RPM-1 on mobile-360 stalled so once in a local run (about 52 s in conversation_report), passed on desktop in that run and on both after. Cause: read: e2e/helpers/door-callers.ts:54 and :62, e2e/helpers/session.ts:190 (named by Cursor's report); the stall's own cause is a HYPOTHESIS nobody has proven. Fix: one deadline in the shared caller that names the door and the elapsed time. Prevention: a census that every e2e fetch carries a deadline (a lane: the next tests and CI turn).
+
+- **INC-1711** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/e2e-deadline.test.ts:10` on dev `296c4ba9c` names it.
+
+## INC-1712
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1712 (22 Dec; class: a browser test that fails and passes on retry; owner: the next tests and CI turn, CT2; found by gate/flake-read.py at #248's verification). Defect: CT-8 (e2e/admin-categories-console.spec.ts:522, desktop) passed on retry on 18, 20 and 22 Dec (runs 50379165550, 50593305216, 51054233024), each time "expect(locator).toBeVisible() failed". Cause: HYPOTHESIS: a sight of the roster or of one editor verb at one of the four widths ran out on a slow runner; which one is not proven, the ledger's line names no locator (read: e2e/admin-categories-console.spec.ts:535). Fix: in CT2, the failing step read from the run's trace first, then fixed at its cause. Prevention: the flake ledger's three-in-seven-days rule, which found it (gate/flake-read.py), and CT-8's own repeat run in CT2.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- 22 Dec 17:29Z, INC-1712 (CT-8) read further, my earlier "the record names no step" was wrong: the lane's evidence files name it. All four newest retried passes (18, 20, 22 and 22 Dec; ci-evidence commits 355d84bc9, 25081299d, f2b1c0b52, 504a3bc60) failed at the same line: the roster's table never drew at 1440 within 20 s, and each attempt's client errors hold `GET /auth/v1/user (net::ERR_FAILED)`. Cause: read: e2e/admin-categories-console.spec.ts:581 (the line); why the page stays without its table is a HYPOTHESIS (a failed session read leaves a failure notice in its place). LT's CT-8 now prints what the page's main holds at that moment, so the next one names it.
+
+- **INC-1712** (the supervisor's later word; records turn R23): FIXED — `e2e/admin-categories-console.spec.ts:600` on dev `296c4ba9c` names it.
+
+## INC-1713
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1713 (22 Dec; class: a CI job whose work has grown to its ceiling; owner: CT2, first item; found by Cursor on #248). Defect: the Component tests job has a 20-minute ceiling (read: .github/workflows/ci.yml:302) and its last fourteen completed runs took 708 to 1193 s (dev's own run on a4c35bec3, 51059155787: 1193 s, seven seconds under it); #248's first attempt was cut at the ceiling with no test failed. A cut on dev stops main from moving; a cut on a pull request costs every thread a re-run. Cause: read: .github/workflows/ci.yml:299 (one job, no shard): the whole unit suite in one job on a runner whose speed varies by about 1.7 times; its slowest file, scripts/conformance/messages-store.test.ts (61 to 111 s), reads the migration catalogue again in every test. Fix: in CT2, the suite in two shards, each its own job, and the catalogue read once per file; the ceiling is not raised. Prevention: a census line that holds a job's measured time under a share of its ceiling (a lane: CT2; the slow-tests judge of INC-1394 is the form).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- 22 Dec 14:02Z, INC-1713's root cause read further: of the unit suite's summed time on dev's run 51066287736 (Component tests, 915 s; job log), the browser stand-in and its setup take more than the tests: environment 796 s, setup 445 s, import 231 s, tests 1057 s, over 1040 files. Cause: read: vitest.config.ts:26 gives jsdom and the overlay modules to every file, the plain `*.test.ts` too. On my copy of 4c9cb1231, 640 of the 691 plain files pass without it; 51 need a document. Fix, Lovable's (lane LT): two groups in vitest.config.ts, plain tests in node, a file that needs a document says so in its first line. My copy: the 51 pass so. Whether the job still needs two shards is decided on LT's own CI time.
+
+- **INC-1713** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/door-permissions.test.ts:125` on dev `296c4ba9c` names it.
+
+## INC-1714
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1714 (22 Dec; class: a door whose argument no screen can give; owner: CX2, bundle 2's database task, then LX2's screens; found by the supervisor writing LX1 part 2). Defect: public questions under an ad (DEC-672) cannot be drawn: `listing_question_ask` and the public reader `listing_questions` take the ad's internal id, and the ad page holds its public id alone. Cause: read: supabase/migrations/20261219160400_1b95e3c6-7a04-4f8d-9c12-e3d6a80b5f47.sql:1280 and :1394 (p_listing uuid) against src/features/ad-page/public-listing.ts:21 (public_id, no internal id); my task for x1 gave the doors an ad and never named which of the page's reads gives it. Fix: in CX2 both doors take the ad's public id, as listing_messaging, seller_reply_speed and public_listing do. The same class, found by Lovable's plan of 22 Dec: `standing_state` answers a Posting strike's ad by its PUBLIC id (20261221234550_83c110d5-8337-458a-ba92-8cddc1e86977.sql:77), while a refused ad has no public page and the seller's own page of it (/my-listings/<id>) takes the internal one; CX2 answers the internal id there, the owner's own. Prevention: gate/door-inputs.py (below), and in CX2 a repository census: a door an ad page's visitor may call takes an ad by its public id.
+
+- **INC-1714** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/public-id-doors.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1715
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1715 (22 Dec; class: a decision's words no door gives a screen; owner: CX2, with INC-1714). Defect: DEC-713 keeps the ads visible "with an away note", and no read tells the ad page that its seller is away or until when; a buyer learns it only from the automatic answer after writing. Cause: read: supabase/migrations/20261221234510_fb9ead33-c105-47df-834b-99dc3726d5b1.sql:199 (listing_messaging answers open, own and conversation alone) and 20261221234520_ac3e313e-ac81-4e1e-b0e5-20b554ca62bb.sql:275 (my_seller_tools answers the seller alone). Fix: in CX2 listing_messaging answers the away end while the seller is away and the ad is live. Prevention: CX2's census (INC-1714) also names, for each thing DEC-713 shows a buyer, the read that gives it; gate/door-inputs.py for a door's inputs.
+
+- **INC-1715** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/public-id-doors.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1716
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1716 (22 Dec; class: one event counted by two counters; owner: CX2, before any market's messaging is switched on; found by the supervisor answering Lovable's plan, point 3). Defect: one new message counts twice, as an unread message and as an unseen notice, and reading the message leaves the notice unseen, so the panel's mark stays after the conversation is read. Cause: read: supabase/migrations/20261219160000_3c1f7a52-8e0b-4d6a-9f21-7b5e0c4d9a13.sql:12 (message_notify_received writes a notice per conversation while unseen) and 20261221234510_fb9ead33-c105-47df-834b-99dc3726d5b1.sql:36 (my_unseen answers both counts); conversation_seen (20261218063300_d0c2eabb-584d-4697-98a3-73a10d250af6.sql) marks no notice. Fix: in CX2 notice_panel_unseen leaves out `messages.received_buying` and `messages.received_selling`, whose count is the Messages row's. Prevention: lane CX2: a proof in its migration, and a browser test in e2e/messages-stage3-b2.spec.ts: one message, one mark; read, none.
+
+- **INC-1716** (the supervisor's later word; records turn R23): OPEN — owner: lane CSET4 (the Cursor task cursor-stage3-set2, written and waiting for the operator's word); line 13 of the Stage 3 fix list. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1717
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1717 (22 Dec; class: a screen's limit read from the wrong layer; owner: LX1 part 2). Defect: the composer and the saved replies accept up to 4,000 characters while the rules and the store take 1,000, so a longer text is refused with a general sentence. Cause: read: src/features/messages/message-composer.tsx:36 and src/features/messages/saved-replies-section.tsx:64 read SEND_TEXT_HARD_MAX (the route's byte guard, src/lib/message-limits.ts:9); src/server/messages/rules.ts:32 holds 1000; my part 3 ruling's point 6 named the wrong number. Fix: `MESSAGE_TEXT_MAX` 1000 in src/lib/message-limits.ts, read by both screens. Prevention: src/lib/message-limits.test.ts holds it equal to rules.ts's number, which CF-MSG-4 already holds equal to the database's.
+
+- **INC-1717** (the supervisor's later word; records turn R23): FIXED — `src/lib/message-limits.test.ts:7` on dev `296c4ba9c` names it.
+
+## INC-1718
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1718 (22 Dec; class: an effect that depends on a list built anew at every render; owner: LX1 part 2, ruling 2; found by the supervisor reading c2bd12419). Defect: the Messages page asked the panels' counts again at every render of the page, and twice after each change. Cause: read: src/features/notices/use-notice-pages.ts:60 (`items: [...]`, a new array a render) and src/features/messages/messages-page.tsx:88 at c2bd12419 (the effect's dependency). Fix: `useNoticePages` gives `answeredAt`, one number a read, and the effect depends on it; `onChanged` asks the inbox alone. Prevention: MINB-10 in src/features/messages/messages-page-states.test.tsx, shown red on Lovable's code (4 asks for 2) and green on the fix.
+
+- **INC-1718** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: MINB-10.
+
+## INC-1719
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1719 (22 Dec; class: a check that judges a sheet's inside as the page's flow; owner: LX1 part 2, ruling 2). Defect: HB-1 refused the message sheet's body and had needed allowances for the Guide sheet's body and the large map, all drawn inside a top-layer surface. Cause: read: scripts/conformance/holds-its-box.test.ts:62 (OVERLAY_ROOTS: it knew an overlay's root, not its content). Fix: a late part whose every place stands inside DialogContent or SheetContent passes by kind; the two old allowances go; the Away form opens in its own sheet, so it needs none. Prevention: HB-9, planted, in scripts/conformance/holds-its-box.test.ts.
+
+- **INC-1719** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: HB-9.
+
+## INC-1720
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1720 (22 Dec; class: evidence cut at the wrong end; owner: CX2, Cursor's file). Defect: the browser-test failure report quotes the page as its last twenty lines, which are the footer of every page, so what the page held is never in the record (CT-8's five retried passes). Cause: read: scripts/e2e-failure-report.ts:505 (`contextTail`, `slice(-count)`). Fix: the report quotes the page's `main` part, headings and alerts first, and the tail only when there is none. Prevention: a planted snapshot in the report's own self-test in scripts/e2e-failure-report.ts whose main and footer differ.
+
+- **INC-1720** (the supervisor's later word; records turn R23): FIXED — `scripts/e2e-failure-report.ts:17` on dev `296c4ba9c` names it.
+
+## INC-1721
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1721 (22 Dec; class: a control whose answer can be empty, drawn as if it had one; owner: LX2). Defect: on an ad whose seller shows no channel, "Show contact" is drawn, spends the buyer's daily count and answers an empty list with no word. Cause: read: src/features/posting/preview/listing-detail.tsx:1596 (`BuyerContact` draws the button and `ContactChannels` whatever `channels` holds; the message sheet has its line `messages.sheet.noContacts`, the block has none). Fix: DEC-721's line in place of the button when `channels` is empty, in the one shared piece both places use. Prevention: a component test in src/features/ad-page/ that draws the block and the sheet with no channel and refuses a Show contact button or an empty list.
+
+- **INC-1721** (the supervisor's later word; records turn R23): FIXED — `src/features/posting/preview/listing-detail.tsx:1586` on dev `296c4ba9c` names it.
+
+## INC-1722
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1722 (22 Dec; class: a sentence that names the wrong thing as closed; owner: LX2, with DEC-722's contact work). Defect: "Messages are not open in this market yet. They open soon." read to the operator as "the market is not open". Cause: read: src/i18n/locales/en-base.ts:249 (`adPage.contact.messagesSoon`, my wording in lane LMO: it puts "not open" beside "this market"). Fix: the sentence names messaging alone: "Messaging on ethio.com is not switched on yet. It is coming soon.", English and Amharic, with ACT-8 and row S2.32's words. Prevention: lane LX2's item for DEC-722 carries the new words and its test asserts them; a walk's wording finding joins the same lane's strings (card A6).
+
+- **INC-1722** (the supervisor's later word; records turn R23): FIXED — `src/features/posting/preview/listing-detail.tsx:1587` on dev `296c4ba9c` names it.
+
+## INC-1723
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1723 (23 Dec; class: a published promise no mechanism carries out; owner: CX3). Defect: the privacy text says an account found to belong to someone under 18 is closed and erased, while bundle 2's pause closes nothing and has no end; for a known under-13 the US rule asks deletion or a parent's consent. Cause: read: docs/spec/legal/privacy-policy-v1.en.md:125 (the promise), against contract 11 of the CX2 task (the pause alone). Fix: in CX3, a `minor` pause whose appeal window ended with no grant closes the account and erases it through the account deletion that exists; the number of days is the operator's. Prevention: in the same lane, a proof that such a pause ends in the closure, by a time argument. Not in CX2: no market has messaging on, and no pause can be made before bundle 2's screens land (card A6).
+
+- **INC-1723** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261227110600_7dcf91e8-d2a6-4f5b-b81e-b5f269cd4757.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1724
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1724 (23 Dec; class: a rule of appeal that holds for one kind of item only; owner: CX2, contract 11). Defect: the appeal of a strike given by a message or a question, kept by the AI, can reach no person: the second level reads an ad alone. Cause: read: supabase/migrations/20261204060700_f29c6d18-7a43-4b05-8e1d-0c5a9b3e7d62.sql:100 (`screening_ask_check` reads the listings row by the appeal's listing id and answers notRefused without one; it, `appeal_to_person` and `admin_decide_appeal` each read `listings` by the appeal's listing id, which is null for a message or a question). Fix: in CX2 the three take all three kinds, and a kept appeal of a strike with a live limit goes to a person by itself (DEC-725). Prevention: in the same lane, the proof that a kept appeal from an ad, a message and a question each reaches a person. No person is affected today: no market has messaging on.
+
+- **INC-1724** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261223230800_4e8d12fa-6b07-4c95-9ad3-20f7b5c81e09.sql:65` on dev `296c4ba9c` names it.
+
+## INC-1725
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1725 (23 Dec; class: a mechanism the published texts do not yet name; owner: the legal texts' version 1, on the before-launch list). Defect: the privacy text names automated screening of ads and a freeze after a severe breach; it does not name an AI pause for a stated age under 18, the AI's reading of the appeal or the person's review that follows. Cause: read: docs/spec/legal/privacy-policy-v1.en.md:47 (section 5 as drafted on 4 Oct, before DEC-725). Fix: section 5 of the privacy text and the Terms' appeal clause name them before version 1 is published; for counsel's list (G48, not a blocker): the lawful ground for a solely automated pause (Ethiopia's Art. 31, GDPR Art. 22), the impact assessment (Art. 47), and the under-13 rule of the US. Prevention: the launch gate's line "every feature the legal texts describe is live, or its clause is removed" gains its mirror in the records turn: every automated decision about a person is named in section 5 (docs/governance/launch-gate.md, the next records turn's package).
+
+- **INC-1725** (the supervisor's later word; records turn R23): OPEN — owner: the legal texts' version 1, before launch; the English and the Amharic lines are drafted (ACT-040). An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1726
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1726 (23 Dec; class: a language named in code, card W1 and rule 10 K4; owner: the before-launch list, the item for more languages; found by the Stage 2 chat in Lovable's plan for lane LWM part 3 and passed to this chat's list). Defect: the language switcher draws its label for the two shipped languages from two maps keyed by their codes inside the component, and the list of shipped locale files is a constant of two codes; a third public language is still drawn (its row's own name, its code in capitals), so no visitor meets a fault, but two languages are named in a component. Cause: read: src/components/language-switcher.tsx:18 (`LABEL_KEYS` and `SHORT_KEYS` are literal maps of the two codes; src/i18n/types.ts:8 holds `SUPPORTED_LANGUAGES` as the two codes). Fix: the switcher's labels come from the language's row for every language (its own name and a short form), and the shipped-locale list stays the one constant every reader imports; with the item for more languages. Prevention: lane: the before-launch item for more languages carries a census test under src/ that fails on a language code written in a component outside the constants module (rule 10 K4's check for Lovable's files, card A3).
+
+- **INC-1726** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list, the item for more languages; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1727
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1727 (23 Dec; class: a test's random scratch text meets a content rule of the code it calls, S663's class, known there for migration proofs; owner: Cursor, the next tests and CI turn (the browser-test helpers are Cursor's files), on the before-launch list; not a security hole, a data loss or a block, card A6). Defect: run 51176005555 (pull request #255's run of 22 Dec, green) wrote one server line off the census allowlist, `ai writing_helper unusable answer: shape` on /api/listings/assist in lane 16, and in the same lane the browser test PW-19 passed only on its second try (the suggestion was never drawn on the first). dev's own run 51180337723 holds no such line. Found on 23 Dec 18:4xZ by the tracker's census gate (S1129), when the Stage 2 chat's open lane made that branch's evidence file an open lane's file. Cause: HYPOTHESIS (the run's trace is an artifact this session cannot download; the lines that make it possible are read): read: src/server/ai/tasks.ts:161 (the helper's validator refuses an answer holding a run of nine digits with single spaces, dots or dashes between them; line 672 applies it to the title and the description; in the test build the stand-in answer repeats the category's slug, line 661; a test's scratch slug is the prefix, `local-<lane>`, the worker's number and six random characters of 0-9a-z, e2e/helpers/posting.ts:26 with .github/workflows/local-backend-proof.yml:190; six digits drawn make a nine-digit run with the lane's and the worker's numbers, tried by a command on such a slug; the chance is (10/36)^6, 4.59e-4 a call; src/server/ai/gateway.ts:370 then logs the line and the screen draws a refusal). Fix: the one builder of scratch slugs and stems draws letters only, the form e2e/helpers/ad-page.ts:18 already has, so no scratch text can meet a rule about digits. Prevention: lane: the same turn adds a census test over the browser-test helpers that fails on a scratch builder able to draw a digit; until then gate/census-known.json names the line with this number, and the entry is taken out when the fix lands so the line is loud again.
+
+- **INC-1727** (the supervisor's later word; records turn R23): OPEN — owner: Cursor, the next tests and CI turn (the browser-test helpers are Cursor's files; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1728
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1728 (23 Dec; class: a limit's market row that no reader reads, card W1 and W2; owner: CX2 for its own functions, CX3 for the older ones; found by the supervisor's read of CX2's file 5). Defect: a limit of `screening_dials` can hold a row for one market, and the admin's door sets one, but some functions read the site's row alone, so a market's own due time, keeping time or shop size would be shown as set and do nothing. No market holds such a row today. Cause: read: supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql:309 on the lane (`case_due` joins the dial with `country_code IS NULL`; `case_reply`, `cases_prune` and file 7's `join_code_make` and `shop_member_add` likewise; on dev the ladder's `standing_apply` and `standing_state`, `notice_outbox_pace`, `saved_reply_set`, `seller_away_set`, `seller_reply_speed`): the resolver `screening_dial(dial, country)` exists and nothing asked every reader to use it. Fix: PART, file 13 of the lane (6a0c94f2, mark 20261224031200) for CX2's own; the six older ones with CX3 (lane CX3). Prevention: CF-MKD-1, `scripts/conformance/market-dials.ts` (lane CX2, ruling 1 point 6), its allowlist naming each older reader until this INC.
+
+- **INC-1728** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/market-dials.ts:10` on dev `296c4ba9c` names it.
+
+## INC-1729
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1729 (23 Dec; class: a phrase rule that also fits everyday words; owner: CX2, STEP 5; found by the supervisor's read of file 11's seeded rows). Defect: the word check's phrases "i am {n}" and "i'm {n}" also fit "I'm 10 minutes away"; each such message would open a case, read by the AI at a cost, and by a person of the staff while the AI check is off, which is how it ships. A phone's own typographic apostrophe would have been missed. Nobody is paused by it. Cause: read: supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql:103 on the lane (the seeded forms end in the number), and the task named false friends (a size, a price, a year) and no unit of time or distance; mine. Fix: the function's rule (a form that ends in the number matches only where the sentence ends; the texts folded alike), eight forms that say the unit, and the two AI tasks' instructions naming years in a job as clear. Prevention: the MPA table of ruling 1 point 5 (lane CX2).
+
+- **INC-1729** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql:4` on dev `296c4ba9c` names it.
+
+## INC-1730
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1730 (23 Dec; class: one sentence for a notice that now has several subjects; owner: CX2; found by Cursor, MAJOR 1 of its stop report). Defect: `notices.event.appeal.overturned` says "Your ad is live." also for a message, a question, a pause and a limit. Cause: read: src/features/notices/notice-words.ts:259 at dev a346ae6dc (the sentence is picked by the state alone). Fix: the sentence by what was appealed, English and Amharic, in my patch of ruling 1. Prevention: NW-12 and NW-13 in `src/features/notices/notice-words.test.ts` (the same patch).
+
+- **INC-1730** (the supervisor's later word; records turn R23): FIXED — `src/features/notices/notice-words.test.ts:58` on dev `296c4ba9c` names it.
+
+## INC-1731
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1731 (24 Dec; class: a proof that calls a live whole-table job, rule 30; owner: CX3; found by Cursor's review at stop 3). Defect: file e6047fb1's proof (g), Cursor's, and file 6a0c94f2's proof (b), mine, call `public.cases_prune()`, which deletes across the whole table and has no id-scoped core; four claims by a limit (`case_mail_claim`, `desk_assist_claim`, `minor_check_claim`, `minor_appeal_claim`) are called the same way. No real row can be touched in this lane (DEC-728). Cause: read: supabase/migrations/20261223230400_e6047fb1-95ac-4d32-b7e8-0c4d2a81f705.sql:1586 and supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql:407 at 47ba5d096 (`PERFORM public.cases_prune();` inside the proof); my reading of a proof at a migration stop counted its writes and never asked which functions it calls, and I copied the call into my own file. Fix: PART, the recorded departure DEC-728 now; `cases_prune_core(p_only uuid[])` with the wrapper on it and the proofs through it (lane CX3). Prevention: gate/proof-live.py, run by gate/apply-links.sh before any carrier (proven: it refuses both files and passes them once ruled); the repository's guard on a proof's call of a scheduled job's function, from a floor stamp after this lane's files (lane CX3).
+
+- **INC-1731** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/migration-guards.test.ts:896` on dev `296c4ba9c` names it.
+
+## INC-1732
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1732 (24 Dec; class: a branch only the AI takes has no browser test; owner: CX3; from stop 3, MAJOR 2). Defect: SIB-4 has staff pause and release; the model's own pause and a granted appeal run in no browser test, because `age_check` ships off and a test turns no site switch on (G27). The migration's proofs and the MPA unit tests hold the branch. Cause: read: s3/x2/r2/cursor-stage3-x2.stop-3.md:258 (Cursor's own words; the code is not pushed yet). Fix: a per-test way to switch the feature for a scratch market or account (lane CX3). Prevention: the user-cases list of CX3's task maps the row "the AI pauses an account" to a browser test (lane CX3).
+
+- **INC-1732** (the supervisor's later word; records turn R23): FIXED — `src/server/jobs/case-minute-lease.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1733
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1733 (24 Dec; class: a job run that can outlast its lease; owner: CX3, before either AI feature is switched on; from stop 3, a MINOR). Defect: with `desk_assistant` and `age_check` both on, one minute run's model calls can take longer than its 120 s lease, so a second run could claim the same rows. Both features ship off. Cause: read: s3/x2/r2/cursor-stage3-x2.stop-3.md:280 (Cursor's own words; the code is not pushed yet). Fix: the run stops claiming when its remaining lease is shorter than one call's deadline (lane CX3). Prevention: a unit test of the minute run with slow stand-in calls (lane CX3).
+
+- **INC-1733** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261227110800_9fe1b30a-f4c8-4b7d-9a30-d7b48bef6979.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1734
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1734 (24 Dec; class: a mailed link that acts on GET; owner: LX2 for the page, CX3 for the route; from stop 3, a MINOR). Defect: the contact confirm link confirms the address on GET, answers bare JSON and spends no dial; a mail scanner that opens links would confirm an address nobody clicked. The contact intake ships with no mail words, so no such mail is sent today. Cause: read: s3/x2/cursor-stage3-x2.md:37 (my contract 5 asked for "GET and POST" on the confirm address and named no page). Fix: a page with one button that confirms by POST (lane LX2), then the route confirms by POST alone (lane CX3). Prevention: CX3's route test asserts that GET changes nothing (lane CX3).
+
+- **INC-1734** (the supervisor's later word; records turn R23): FIXED — `src/features/contact/contact-confirm-page.test.tsx:10` on dev `296c4ba9c` names it.
+
+## INC-1735
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1735 (24 Dec; class: a judge's check reads other text than the model read; owner: CX3; from CX2's final report, a MINOR). Defect: the under-18 check accepts a pause only when the model's quote is found in the person's raw words, while the model is shown the gateway's cleaned text; a quote that spans a cleaned character is not found, the answer is refused and the check goes to a person after its tries. Nobody is paused wrongly by it; a true statement can wait for a person. Cause: read: s3/x2/merge/age-tasks-6be721668.ts:65, the lane's file at 6be721668 (`said(material, "own").includes(quote)` reads the material before the gateway cleans it). Fix: the check compares against the text as the gateway renders it (lane CX3). Prevention: a unit test with a control character inside the quoted words (lane CX3).
+
+- **INC-1735** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261227110800_9fe1b30a-f4c8-4b7d-9a30-d7b48bef6979.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1736
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1736 (24 Dec; class: a new column takes a name a standing lint reads as another table's; owner: CX2, ruling 3). Defect: four functions of files 11 and 12 name `ai_note`, the name of the translation tables' verdict column, and the lint counts them as writers of a translation's mark (4 above its baseline 0); none writes a translation. Cause: read: s3/x2/r3/e2e-last-failure-51605678420.md:1925 (the smoke lane's failed step), and my stop-1 and stop-3 read-backs on ethio-staging, which read marks, bodies and grants and never the lints. Fix: file 14 (20261223231300_d41b7e60…, sha256 39650dc2…) renames the two columns and redeclares the four functions, built by s3/x2/r3/make14.py from the lane's own files, md5-checked against ethio-staging's live bodies (read 14:43Z). Prevention: gate/lints-read.py after every staging read-back, wired into gate/apply-links.sh for ethio-prod; `db:proof` runs the lints (lane CX3).
+
+- **INC-1736** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261223231300_d41b7e60-93c5-4a2f-8e17-5b0c96fa2d38.sql:2` on dev `296c4ba9c` names it.
+
+## INC-1737
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1737 (24 Dec; class: an older test of a changed door is not on the owed run; owner: CX2, ruling 3). Defect: nine older browser tests in six spec files failed on doors CX2 changed on purpose: the question doors take the public id (four tests), the exceptions door's appeal row holds five more keys (two), the staff reveal answers `preferred` (two), a minor report is born `review` (one); a tenth, ASF-3, assumed every dial fits one page of 100 and the task's new dials made 105 rows. The code is as the contracts say; the tests were stale. Cause: read: s3/x2/cursor-stage3-x2.md:191 (my OWED RUN: the task's new ids and "one id of each" of eight specs; four of the six failing spec files are not on it). Fix: the nine expectations and ASF-3's page walk, in ruling 3's patch. Prevention: gate/door-readers.py (every test file that names a function the lane's migrations declare: 25 browser specs for CX2) with `--owed` refusing an owed list that lacks one; a repository guard on a migration's e2e-areas line (lane CX3).
+
+- **INC-1737** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1738
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1738 (24 Dec; class: two lanes pass alone and fail together, S867's class; owner: CX2, ruling 3). Defect: on the merged tree JNC-1 finds the job `cases-prune` without a name and RXE-3 finds src/server/age/age-words.ts building a pattern from text; both checks arrived on dev with #258, after CX2's base. Cause: read: opmsg/m-0294.md.sent.md:27 (I gave the merge step with my unit run on the merged tree unfinished, and said so under Limits instead of finishing it). Fix: the job's name and words; the pattern built from other patterns' sources (age-words.test.ts passes unedited); both in ruling 3's patch. Prevention: gate/merge-stamp.sh with its check in gate/opmsg.sh (S1323).
+
+- **INC-1738** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1739
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1739 (24 Dec; class: two lanes pass alone and fail together, INC-1738's class, the database half; owner: CX2, ruling 4; found by Cursor at stop 4). Defect: each of CX2's fourteen files refuses to run where a mark "at or past" its own is recorded. #260's file (c41d7e92, mark 20261224180000, the Stage 5 chat's lane L5G) reached ethio-staging at 17:0xZ and ethio-prod at 18:04Z (its record, addendum 7), so file 14 cannot be applied on ethio-staging and none of the fourteen on ethio-prod. Both databases read 21:02Z: the mark stands on each, 20261223160000 below it on production. No data and no page is touched by it. Cause: read: s3/x2/r3/20261223231300_d41b7e60-93c5-4a2f-8e17-5b0c96fa2d38.sql:13 (the pre-check of the file my script wrote, the same form as the lane's thirteen; it orders marks across lanes). Fix: in each of the fourteen files the condition names the file's own mark (`=`), nothing else changed (ruling 4's patch 79ef9b6d…). Prevention: `orderedMarkChecks` in scripts/conformance/migration-reader.ts with MGR-37 and MGR-37b, and migration law 17 (the same patch); gate/marks-order.py in gate/ruling-gate.sh and gate/apply-links.sh.
+
+- **INC-1739** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/migration-reader.test.ts:413` on dev `296c4ba9c` names it.
+
+## INC-1740
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1740 (24 Dec; class: a contract that leaves out a decided value; owner: CX3, one field of one reader; found by the supervisor writing LX2 part 1). Defect: DEC-672 shows a published question with the asker's public name, and `listing_questions` answers the text, the answer and the time alone. No page draws it yet. Cause: read: s3/cursor-stage3-x1.md:39 (my contract 7 names the reader's arguments and never its columns). Fix: `asker_name` joins each row, as `my_listing_questions` gives it; LX2's section draws the name when it is there. Prevention: CX3's browser test reads the name on the ad page (lane CX3).
+
+- **INC-1740** (the supervisor's later word; records turn R23): FIXED — `src/features/ad-page/listing-questions-rows.tsx:44` on dev `296c4ba9c` names it.
+
+## INC-1741
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1741 (class: a section kept from one ad to the next; found before the merge) — the ad page stays mounted when a person goes from ad to ad, and the new questions section drew the first ad's pairs under the second until its own read answered; the similar ads did the same since they were built. Cause: read: src/features/ad-page/similar-ads.tsx:38 (the section's cards are state, and src/routes/l.$slug.tsx drew it, and the new questions section at its line 534 on 3ffe40d99, with no key). Fix: both sections keyed by the ad's public id. Prevention: src/features/ad-page/ad-page-contact.test.tsx ACT-20, red on 3ffe40d99, green with the fix.
+
+- **INC-1741** (the supervisor's later word; records turn R23): FIXED — in lane LX2 part 1 (ruling 2), before its merge.
+
+## INC-1742
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1742 (class: what an earlier opening left decides what a later one shows; found before the merge) — after Ask seller, Show contact opened the sheet on Public question, and after a question sent on its "sent" line with no way to write a private message; after a private message sent, Ask seller opened on that message. Cause: read: src/features/messages/message-sheet-body.tsx:172 (the sent state stands before anything else the sheet draws); on 3ffe40d99 only Ask seller told the sheet how it was opened (the ad page's route, its line 349). Fix: one `openSheet(choice)` in the page; a new opening starts from its own choice. Prevention: src/features/ad-page/ad-page-contact.test.tsx ACT-16 and src/features/messages/message-sheet-ask.test.tsx MASK-11, both red on 3ffe40d99.
+
+- **INC-1742** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: MASK-11.
+
+## INC-1743
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1743 (class: one mechanism per concern, G0.2) — the one next step of a refused send is drawn by a switch of its own in message-sheet-body.tsx, conversation-view.tsx and question-row.tsx. Cause: read: src/features/messages/message-sheet-body.tsx:137 (the first copy; question-row.tsx, new on 3ffe40d99, is the third, named by Lovable's own list). Fix: one component in LX2 part 2. Prevention: a census in src/features/messages/message-refusals.census.test.ts names every drawer of a SendStep (lane LX2 part 2).
+
+- **INC-1743** (the supervisor's later word; records turn R23): FIXED — `src/features/messages/send-step.census.test.ts:7` on dev `296c4ba9c` names it.
+
+## INC-1744
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1744 (class: a refusal outside the Field's `refusal`, G54 (c)) — a box over its limit says so inside its hint, so the box is not marked invalid: the market feature's note (fixed in ruling 2, MFT-6) and seven older places in six files: strike-appeal-dialog.tsx, away-form.tsx (two), message-composer.tsx, report-message-dialog.tsx, saved-replies-section.tsx, step-who.tsx. Cause: read: src/features/messages/message-composer.tsx:96 at 3ffe40d99 (the form copied from there). Fix: LX2 part 2 moves the seven. Prevention: a census in src/components/forms that refuses `role="alert"` inside a Field's `hint`, with that part.
+
+- **INC-1744** (the supervisor's later word; records turn R23): FIXED — `src/components/forms/hint-refusal.census.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1745
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1745 (class: a CI step run on a local clone, INC-1306's class, its second) — `bun run checks` runs ci.yml's step "Read dev's job times" as it stands: it writes to `$RUNNER_TEMP`, which a local shell does not set, so the step fails on every local run, and its `git fetch --depth=1 origin ci-evidence` marks a whole clone shallow. Cause: read: .github/workflows/ci.yml:327 (the fetch, run by scripts/ci/turn-checks.ts, which leaves only the changed-tests step's fetch out). Fix: turn-checks.ts leaves that step out by name as the browser lanes' steps are, in Cursor's next tests turn with INC-1727; until then gate/presend.sh gives the folder and makes the clone whole after. Prevention: scripts/ci/turn-checks.test.ts asserts no step run locally holds a depth-limited fetch (lane: Cursor's next tests turn).
+
+- **INC-1745** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 657, closes it by name.
+
+## INC-1746
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1746 (25 Dec; class: a notice that says what happened and leads nowhere; owner: LX2 part 2b; found while writing part 3) — "a buyer sent you a message" leads to the ad and "a seller answered you" leads nowhere, though each notice carries its conversation's id. Cause: read: src/features/notices/notice-words.ts:253 (the two events have a sentence, and no place but the ad's link of the fact `listing`; b24a99144). Fix: part 2b's item 7, each leads to its conversation. Prevention: a unit table beside src/features/notices/notice-words.ts lists every member event with its place, or why it has none; a missing event fails.
+
+- **INC-1746** (the supervisor's later word; records turn R23): FIXED — `src/features/notices/notice-list-states.test.tsx:73` on dev `296c4ba9c` names it.
+
+## INC-1747
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1747 (25 Dec; class: a thing opened in place keeps its state for the next one, INC-1741's class; owner: LX2 part 2a, ruling 2) — in the staff Inbox a letter typed for one person stood in the box of the next when the address moved from one request to another whose answer was cached. Cause: read: src/features/admin-inbox/support-page.tsx:75 (`<CaseView id={search.case}` with no key, lovable/next dc033dc6a; reports-page.tsx's ReportView the same). Fix: both keyed by their id, as ConversationView is. Prevention: src/components/shell/opened-in-place.census.test.ts (OIP-1) reads every `…View` under src/features that takes an id; SUP-16 is red on dc033dc6a.
+
+- **INC-1747** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/opened-in-place.census.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1748
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1748 (25 Dec; class: a write by a derived key that lands on another row; owner: LX2 part 2a, ruling 2) — a new approved answer whose question makes a key already on the list wrote over the standing answer without a word. Cause: read: src/features/admin-inbox/answer-editor.tsx:75 (`answerKey(asked)` goes to a door that sets by key, and :78 tests length and null alone; dc033dc6a). Fix: the editor is given the keys taken and refuses one before any call, with its own sentence. Prevention: src/features/admin-inbox/answers-page.test.tsx APA-10.
+
+- **INC-1748** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-inbox/answer-editor.tsx:55` on dev `296c4ba9c` names it.
+
+## INC-1749
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1749 (25 Dec; class: INC-1747's, at the route; owner: LX2 part 3) — a page whose address holds an id keeps its state when the id changes in the address (a link from one person's page to another's, Back). Cause: read: src/router.tsx:18 (the router is made with no `defaultRemountDeps`, and the person's page reads its id by `Route.useParams()` alone; b24a99144). Fix: (proposed) the router's one option remounts a page when its path's ids change. Prevention: src/router.test.ts reads the option, and one page test types in a box and moves the address; both go into LX2 part 3, lane lovable/next.
+
+- **INC-1749** (the supervisor's later word; records turn R23): FIXED — `src/router-remount.test.tsx:9` on dev `296c4ba9c` names it.
+
+## INC-1750
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1750 (25 Dec; class: staff code paid for by every visitor; owner: the before-launch list) — each staff page adds about 230 B to the entry every page downloads (its route's stub, page head and preload list): part 2a's five cost 1,135 B. Cause: read: src/routes/admin.users.tsx:1 (each route file's non-lazy half, its head and preload list, sits in the entry's chunk; b24a99144). Fix: (to be designed) the staff routes behind one lazily loaded branch of the route tree. Prevention: the entry's own limit (scripts/check-bundle-size.mjs), which stopped this build and moved 218 to 219 with the cause named.
+
+- **INC-1750** (the supervisor's later word; records turn R23): FIXED — lane LPW (#311), FW-1, FW-2 and CF-HEAD-3; the fixed limit for the public pages waits for the operator's number.
+
+## INC-1751
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1751 (25 Dec; class: a refusal code whose words were put off and whose condition came true; owner: LX2 part 3, item 16). Defect: `postingHeld` answers a paused, frozen or limited person who publishes, renews or resumes an ad, and the seller's families say the general failure for it, as "met only in a market whose automatic switch is on". Cause: read: src/features/posting/refusal-text.ts:199 (the allowance's reason; the posting gate has refused it for the ladder since 19 Dec and for the under-18 pause since 23 Dec, supabase/migrations/20261223231000_2fd7a841-c95b-4036-b1ea-7e48c0d63511.sql:1183). Fix: its own words, with the end when there is one, and "Open account", in both seller families. Prevention: the families' type in src/lib/door-family.ts already asks a reason for a general answer; the reason leaves in part 3, and the next rules turn gives such a reason an end date (lane CRULES2).
+
+- **INC-1751** (the supervisor's later word; records turn R23): FIXED — `src/features/my-listings/my-listing.ts:352` on dev `296c4ba9c` names it.
+
+## INC-1752
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1752 — a refusal's words that say when read "until in 1 hour". Cause: read: src/lib/refusal.ts:94 (`{when}` is filled by `relativeTime`, a time from now; my words "until {when}" for `messages.refused.messagingLimitedWhen`, on dev since the message screens, and for item 16's `post.refusal.postingHeldWhen` took it for a date). Fix: both sentences in both languages say "again {when}" (the script s3/lx2/p3b/apply.py, in Lovable's tenth turn). Prevention: src/i18n/message-values.census.test.ts MVC-13 refuses a `…When` key that says until {when}, in both languages.
+
+- **INC-1752** (the supervisor's later word; records turn R23): FIXED — `src/i18n/message-values.census.test.ts:29` on dev `296c4ba9c` names it.
+
+## INC-1753
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1753 — two of the shop doors say less, or more, than the screens need. Cause: read: supabase/migrations/20261223230600_7d41c0b6-2e85-4f39-8a17-c5b90e3f6d07.sql:721 (`shop_activity` answers the actor's public name whoever it is, a staff member who suspended or closed the shop too), and `shop_conversations` answers the assignee's name without saying it is the caller. Fix: the actor null with `by_staff` true for a staff act, and `assignee_me`; until then the screen says "Our staff suspended the shop." and "With {name}". Prevention: a proof in the same database file that a staff member's name never leaves the door; in the next Cursor database lane (not a security hole: shops are off in every market).
+
+- **INC-1753** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261227110900_a0f2c41b-05d9-4c8e-ab41-e8c59cf07a8a.sql:4` on dev `296c4ba9c` names it.
+
+## INC-1754
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1754 — each task appends its `grant-without-caller` lines at the end of one file, so two lanes conflict each time (#257, #264). Cause: read: scripts/doors/check-doors-allowlist.txt:221 at b24a99144 (one block a task, the last always at the end). Fix: one file a task under scripts/doors/allowances/, read as one list. Prevention: scripts/doors/check-doors.ts refuses a line in the old file; in Cursor's next tests and tools turn.
+
+- **INC-1754** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x4.report.md`, its Records section.
+
+## INC-1755
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1755 (26 Dec; class: a page whose content sits bare on the page's ground, not on the shared card; owner: the Lovable correction lane after LX2). Contact, My requests and the staff Inbox's request page draw their sections with their own markup.
+  Cause: read: src/features/contact/contact-page.tsx:1 (whole file: PageShell and PageHeader, no Section) and src/components/layout/section.tsx:8 (the shared card); no test asks that a page's content sits on the shared card, so boxes, tap sizes, contrast and words all passed.
+  Fix: every section of these pages goes on Section; the staff request in two columns; the other bare pages are read one by one in the same lane (/why-refused, the legal pages, Messages).
+  Prevention: a census test in src/components/layout/page-card.census.test.ts in that lane: every page's sections use Section, PageCard or DataTable, each exception a line with its reason and end.
+
+- **INC-1755** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 714, closes it by name.
+
+## INC-1756
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1756 (26 Dec; class: a page outside the panels' addresses has no place in the menu or the trail; owner: the same lane). /contact shows only "Home" and keeps the panel last chosen; /why-refused and /legal/privacy show the same.
+  Cause: read: src/components/shell/menu-current.ts:94 (panelOf knows /settings, /account, /admin, /post, /my-listings only) and src/config/panels.test.ts:77 (PNL-6 fixes Help to /contact and asserts nothing on the trail).
+  Fix: public pages get a named trail from one list; Help becomes one Account row whose page has two tabs, Get help and My requests.
+  Prevention: src/components/shell/breadcrumbs-fixed-pages.census.test.ts widened to every fixed route: each has a name in the trail.
+
+- **INC-1756** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 714, closes it by name.
+
+## INC-1757
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1757 (26 Dec; class: a list that leaves out part of its rows and does not say so; owner: task 14, Lovable). Admin, Inbox, Support shows open requests alone; the closed ones stand behind Filters, State, and the empty text says only "No request waits at this desk". The operator could not find the request he had closed.
+  Cause: read: src/features/admin-inbox/support-page.tsx:144 (the state is one of three filters behind the button) and src/i18n/locales/en-admin.ts:3415 (the empty text names no other place).
+  Fix: Open and Closed stand as two choices above the list, and the empty text of Open links to Closed; Reports and the other Inbox lists that hide closed rows are read for the same fault in that lane.
+  Prevention: a census test in src/features/admin-inbox/ in that lane: an Inbox list whose default leaves rows out draws the choice above the list.
+
+- **INC-1757** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 737, closes it by name.
+
+## INC-1758
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1758 (26 Dec; class: a rule of what a person may write, held by one door of several; owner: LX4 for the boxes, CX3 contract 17 for the doors). A conversation's message with an outside link is refused; a help letter, a public question and its answer, a report's note, an appeal, a saved reply and the away answer are not, and no box says so before Send.
+  Cause: read: src/server/messages/send.ts:103 (the one caller of the rule) and, on ethio-prod by pg_proc, eleven doors a person's browser calls with free text whose bodies name no link rule.
+  Fix: the rule moves whole to src/lib/links.ts, one for server and screens; every box refuses in place; the doors get the same rule in SQL.
+  Prevention: src/test/link-boxes.census.test.ts (LBX-1 to LBX-3) in LX4; the shared sample table of contract 17 (LNK-1 to LNK-6) in CX3.
+
+- **INC-1758** (the supervisor's later word; records turn R23): FIXED — the boxes by lane LX4 (#268; LBX-1 to LBX-4), the doors by `supabase/migrations/20261227111300_e436a85f-491d-4ac2-8f85-2cf9da34bece.sql` (linkNotAllowed before they write).
+
+## INC-1759
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1759 (26 Dec; class: a sentence that names content the page does not have; owner: task 14). With no answer to read, or after a failed read, New request still says "Read the common questions first".
+  Cause: read: src/features/contact/contact-page.tsx:45 (the description is one fixed key, though line 38 knows the form stands alone).
+  Fix: the sentence follows `writing`: with no answers it only asks the person to write.
+  Prevention: a row of CTP-14 in src/features/contact/contact-page.test.tsx, in task 14.
+
+- **INC-1759** (the supervisor's later word; records turn R23): FIXED — `src/features/contact/contact-page.test.tsx:438` on dev `296c4ba9c` names it.
+
+## INC-1760
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1760 (26 Dec; class: a nightly job over many rows that one bad row stops, every night). minor_close_core and conversations_erase_core work a whole batch in one transaction, oldest first: a row that raises undoes the night's work and stands first again the next night.
+  Cause: read: supabase/migrations/20261227110600_7dcf91e8-d2a6-4f5b-b81e-b5f269cd4757.sql:230 (the loop has no block of its own for one pause); contract 8 of the task did not say it.
+  Fix: a fifteenth file: each row in its own block, the failed ones counted, and job_run shows a run with a failed row as failed.
+  Prevention: CF-JOB-ROWS-1 in scripts/conformance/scheduled-jobs.ts (CX3), and the file's own proof, which plants a row that raises and asks that the next one is still done; the guard of STEP 5 (CF-HOLD) reads that a batch job's loop holds its own block.
+
+- **INC-1760** (the supervisor's later word; records turn R23): PART — owner: the next Cursor tests and CI lane; the new jobs take one row at a time (CF-JOB-ROWS-1), the older cores keep their lines in `scripts/conformance/job-rows-allowlist.txt`. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1761
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1761 (26 Dec; class: a rule that reads a sentence as a link; owner: before launch). The link rule's closed list holds names that are English words (to, me, so, it, at, no, be, in, us), so "done.So I" without a space is refused as a link.
+  Cause: read: src/lib/links.ts:30 (the list's own note expects a sentence without a space and does not hold for these names).
+  Fix: for a name that is a word, a bare host counts as a link only when it has a path or the name is in small letters after a small letter with a known host shape; decided with samples before launch.
+  Prevention: samples in scripts/conformance/link-samples.ts, which both languages read.
+
+- **INC-1761** (the supervisor's later word; records turn R23): OPEN — owner: before launch; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1762
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1762 (26 Dec, Cursor's finding; class: a cap on a list that outgrew it): the desk assistant read 40 of 58 answers and no market.
+  Cause: read: src/server/desk/assistant.ts:20 (ANSWERS_MAX from the time of a short list).
+  Fix: CX3 ruling 1 point 5.
+  Prevention: the four tests in src/server/desk/assistant.test.ts (another market, no topic, one over forty, an invented key), in CX3.
+
+- **INC-1762** (the supervisor's later word; records turn R23): FIXED — `src/server/desk/assistant.ts` reads the answers page by page, for the person's market (ruling 1 of cursor-stage3-x3).
+
+## INC-1763
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1763 (26 Dec, Cursor's finding; class: two clocks on one record): a closed case's prune days (365) ended the three years DEC-130 gives a case of a conversation.
+  Cause: read: supabase/migrations/20261223231200_6a0c94f2-5d17-4b83-9e2a-c83f51d7b213.sql:216 (the prune as it was asked no hold).
+  Fix: file 6, record_held.
+  Prevention: CF-HOLD-1 under scripts/conformance/ (CX3), and file 6's proof (b).
+
+- **INC-1763** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: CF-HOLD-1.
+
+## INC-1764
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1764 (26 Dec; class: a reader that outlives its rule; owner: task 14): help_answers still answers an approved answer with no topic, which is for staff alone.
+  Cause: read: src/features/contact/contact-service.ts:78 (the page reads the old door until the Help screens move to help_page).
+  Fix: task 14 moves the page to help_page; the next Cursor lane drops help_answers.
+  Prevention: the line of scripts/doors/manifest.txt leaves with it, in the next Cursor lane.
+
+- **INC-1764** (the supervisor's later word; records turn R23): OPEN — owner: lane CSET4 (the Cursor task cursor-stage3-set2, written and waiting for the operator's word); line 13 of the Stage 3 fix list. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1765
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1765 (26 Dec; class: one line that every lane must change; owner: Cursor's next tests and tools lane). A page's size limit and the whole history of its changes stand on ONE line, so any two lanes that grow the same page conflict, and GitHub then runs no CI (INC-1682's class).
+  Cause: read: scripts/route-budgets.mjs:60 (the number and its reasons share the line).
+  Fix: the numbers alone in the file, one line a page, and the reasons in a dated record beside it.
+  Prevention: a test in scripts/route-budgets.test.ts that refuses a line longer than its number and one short reason.
+
+- **INC-1765** (the supervisor's later word; records turn R23): OPEN — owner: Cursor's next tests and tools lane; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1766
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1766 (26 Dec; class: a check of GitHub's that no local gate runs). CodeQL refuses a random draw followed by a remainder, and the first place it is seen is the pull request.
+  Cause: read: e2e/telegram-link.spec.ts:23 (readUInt32BE of a random draw, then %).
+  Fix: randomInt in both files (CX3's fix push).
+  Prevention: a lint rule in eslint.config.js that refuses % on a random draw, with the older letter draws of e2e/helpers/ moved to randomInt; Cursor's next tests and tools lane.
+
+- **INC-1766** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x4.report.md`, its Records section.
+
+## INC-1767
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1767 (26 Dec; class: a step only a developer can do; owner: task 14 with its Cursor half). The bot's webhook is registered by a script that needs both secrets in a shell.
+  Cause: read: scripts/notices/telegram-webhook.ts:20 (the registration has no route).
+  Fix: a staff button on the control page that registers it with the server's own secrets.
+  Prevention: a line in docs/features/notifications-core.md's switch-on list that names a screen for every step of the operator's.
+
+- **INC-1767** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1298, closes it by name.
+
+## INC-1768
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1768 (26 Dec; class: a test that shares a network address with its own repeats). SIB-3 pressed the confirm route from the lane's one address; twelve repeats in one hour pass its limit of ten.
+  Cause: read: e2e/staff-inbox.spec.ts:222 (no address of its own on a route this lane put under a dial).
+  Fix: SIB-3 sends its own x-forwarded-for (CX3's push after stop 3).
+  Prevention: a census under scripts/conformance/ that refuses an e2e request to a route with an `address` dial and no x-forwarded-for; Cursor's next tests and tools lane, with INC-1766.
+
+- **INC-1768** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x4.report.md`, its Records section.
+
+## INC-1769
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1769 (26 Dec; class: a guard whose red stops the run that would clear it). dev's run 52042246643 took 993 s for the component tests on a slow runner; the same tests took 603 s in run 52042752933. The guard reads the last green dev run's time, so every later run of dev fails and no new time is published.
+  Cause: read: scripts/ci/job-time.test.ts:21 (one run's time judged); .github/workflows/ci-status-report.yml publishes a time from a green dev run alone.
+  Fix: DEC-741, in #271's push.
+  Prevention: job-times.json keeps the last five dev runs, any conclusion, and scripts/ci/job-time.test.ts judges their middle value; Cursor's next tests and tools lane, with INC-1766 and INC-1768.
+
+- **INC-1769** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x4.report.md`, its Records section.
+
+## INC-1771
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1771 (27 Dec). Some Help answers in the database say "Write to us" and lead to /contact. Cause: the answers were written before DEC-743 and are rows, which no census of the word files reads (read: supabase/migrations/20261227111000_b103d52c-16ea-4d9f-bc52-f9d6ad018b9b.sql:201). Fix: a data step in the next Cursor lane, with the site map's line; until then the redirect and item 1 of task 14 keep the buttons working. Prevention: the same lane's proof reads the retired words over the rows it leaves.
+
+- **INC-1771** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261229160200_aaf19cf0-f44b-487a-9e3d-57406a5d8813.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1772
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **INC-1772** — `admin_desk_drafts` and `admin_case`'s draft do not say that the server sent an answer alone, so staff cannot tell it from an unused one. Cause: the row's `auto_sent_at` is left out of both reads (read: supabase/migrations/20261227130500_f798135f-e070-404d-9a0f-2ffbad7a1f34.sql:153). Fix: the field in both reads, the next Cursor lane; until then the words are "Not sent by staff", and nothing goes alone before the level does. Prevention: a component test of the list for an answer sent alone in src/features/admin-inbox/drafts-page.test.tsx, with the next lane that reads the field.
+
+- **INC-1772** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x5.report.md`, its Records section.
+
+## INC-1773
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **INC-1773** — a dialog cancelled after a refused save left that refusal on the page behind it, on six staff screens. Cause: one `problem` state feeds both the dialog and the page's line, and Cancel closed the dialog without clearing it (read: src/features/admin-inbox/answers-page.tsx:545). Fix: every such Cancel clears it (answers, topics, notes, suggestions, levels, channels, conversations). Prevention: src/features/admin-inbox/cancel-clears.census.test.ts (CCR-1, CCR-2), red on the base.
+
+- **INC-1773** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-inbox/cancel-clears.census.test.ts:7` on dev `296c4ba9c` names it.
+
+## INC-1774
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **INC-1774** — a page opened just before the device went offline said "Part of this page didn't load" though nothing the person sees was missing; AP-55 is flaky by it (seven lines in the flake ledger). Cause: the app worker's quiet download starts when the browser is idle, on a device that is offline too, and its failure raises the shell's notice (read: src/routes/__root.tsx:495; the run's log: "app worker failed to load"). Fix: work nobody asked for waits for the network, src/lib/when-online.ts (lovable-lx7 ruling 3). Prevention: src/lib/when-online.test.ts (WON-1, WON-2) and AP-55 itself.
+
+- **INC-1774** (the supervisor's later word; records turn R23): FIXED — `src/lib/when-online.test.ts:6` on dev `296c4ba9c` names it.
+
+## INC-1775
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **INC-1775: the Help answer "How do I change my password or e-mail?" says a password or a code is asked first, and the e-mail form asks for neither.** Cause: the answer joined two actions and only the password one re-checks (read: src/features/auth/auth-service.ts:388). Fix: by his decision A or B, the form and the answer together, in the next Cursor lane. Prevention: a test in that lane that the e-mail change asks for the check, or is refused.
+
+- **INC-1775** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x5.report.md`, its Records section.
+
+## INC-1776
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **INC-1776: Help is two pages with crossed names, and Contact us stands beside the answers.** Cause: DEC-736 made the Account menu's Help row the person's requests, and the answers page took the title "New request" for a signed-in person (read: src/config/panels.ts:157). Fix: one Help page for everyone, Contact us after the answers as its own step with matching answers shown while the person types; lane lovable-lx8, one Lovable lane on his word (16 of its 18 files are Lovable's by `gate/route.py`; the two browser specs travel as my exact text). Prevention: a census test in lane lovable-lx8, under `src/features/contact/`, that the Help row opens /help and that /help's title is one for every reader.
+
+- **INC-1776** (the supervisor's later word; records turn R23): FIXED — `src/features/contact/help-one-name.census.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1777
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1777 (28 Dec; Lovable's K2). /auth/reset draws its `<main>` by hand where /auth uses the page shell, and two Help files hold their own link classes. Cause: the reset page predates the shell's page frame and was never moved onto it (read: src/routes/auth_.reset.tsx:149). Fix: the next Lovable shell lane moves the page onto `PageShell` and the two files onto the shared link classes. Prevention: that lane's census of pages that draw `<main>` outside the shell, under src/components/shell.
+
+- **INC-1777** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1328, closes it by name.
+
+## INC-1778
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1778 (28 Dec; class: a value stored and never drawn; the mechanism is the staff request page). The exact question a request was written from is stored and no screen shows it. Cause: the staff page's reader maps the topic and not the question (read: src/features/admin-inbox/inbox-service.ts:195). Fix: lane LX9 draws it on the form and on the staff page, and fills the subject with it. Prevention: lane LX9, src/features/admin-inbox/inbox-service.test.ts: each key of `admin_case` is read or named as not drawn.
+
+- **INC-1778** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-inbox/case-keys.census.test.ts:8` on dev `296c4ba9c` names it.
+
+## INC-1779
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1779 (28 Dec; class: an automatic answer that repeats what the person already read). The assistant picks a built-in answer without knowing which one the person opened before pressing Contact us, so it may send the same one back; with the subject filled by the question it would do so more often. Cause: the claim gives the assistant no question (read: supabase/migrations/20261223230500_9a2c5f37-08d1-4be6-a94f-6b73e0d5c806.sql:71). Fix: Cursor's task x5 (packaged, not pasted yet) gains one item: the answer already read is never sent, and the writer is told it was read. Prevention: lane CX5, src/server/desk/assistant.test.ts, and a proof on the claim in its migration.
+
+- **INC-1779** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x5.report.md`, its Records section.
+
+## INC-1780
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1780 (28 Dec; class: a private page placed under a public one). My requests is a signed-in person's own page, but it is reached from a row drawn like Help's topics and its trail reads Home, Help, My requests. Cause: the menu gives the page to the row Help by `owns`, and the trail follows the owner (read: src/config/panels.ts:160). Fix: lane LX9: its own row in the Account menu beside Help, the trail Home, Account, My requests, no row for it among the topics. Prevention: lane LX9, src/features/contact/help-one-name.census.test.ts: the test that forbids such a row (HON-1) is turned to require it, and a page under /account names Account in its trail.
+
+- **INC-1780** (the supervisor's later word; records turn R23): FIXED — `src/config/panels.test.ts:78` on dev `296c4ba9c` names it.
+
+## INC-1781
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1781 (28 Dec; class: a test that reads the whole tree under the default limit; the second time, after INC-921, whose fix went test by test; owner: the next Cursor tests and CI lane). A tree-reading test has the shared limit of 30 s only when its author asks for it, and two never did. Cause: the limit is an argument each test must pass (read: scripts/conformance/auth-answers.test.ts:82). Fix: the kit that every tree walk goes through sets the limit for the test file that reads it; tried on the lane's tree: a six-second test that reads the kit passes, one that does not stops at five seconds (s3/kit-timeout.patch). Prevention: the same change in `scripts/conformance/kit.ts` with its test, and `scripts/ci/slow-tests.ts` reading that a file which reads the kit runs under the kit's limit; both are Cursor's files.
+
+- **INC-1781** (the supervisor's later word; records turn R23): FIXED — CF-SCAN-1 (`scripts/conformance/scan-limits.test.ts`) fails a test that walks the tree under the default limit.
+
+## INC-1782
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1782 (29 Dec; class: a step that fetches from GitHub once, with no second try; owner: the next Cursor tests and CI lane). Defect: the Apply migrations run stopped before it read a file, because its download of the repository stood still for five minutes. Cause: read: .github/workflows/apply-migrations.yml:55, one `actions/checkout@v5` with a five-minute limit and the whole history of every branch; the log ends at the fetch line with "timed out after 5 minutes" (the run of 06:17Z took 26 s whole). Fix: a second try of the checkout when the first times out, and only the history the script reads. Prevention: CF-APM-1 (scripts/ci/apply-migrations.test.ts) requires the second try, and the census of workflows names every other single checkout; in the lane that owns it.
+
+- **INC-1782** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: CF-APM-1.
+
+## INC-1783
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1783 (29 Dec; class: an AI rewrites a text staff had approved; owner: Cursor's x6). Defect: 15 of the 17 weak answers rest on one Help answer whose own words are right; the model put "Yes." before an answer to "how do I", or said yes to "does it cost anything". Cause: read: src/server/desk/writer.ts:105, the model's own wording is recorded though it names an approved answer, and the check is the same small model. Fix: the named Help answer is sent in its own words with its question; the check runs on the reviewer's model. Prevention: CF-DWR-6 (scripts/conformance/desk-writer.ts) and DWR-20 to DWR-25, in x6.
+
+- **INC-1783** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1046, closes it by name.
+
+## INC-1784
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1784 (29 Dec; class: a reader that skips one of the page's switches; owner: the next Cursor lane on the help desk). Defect: an answer under a topic staff switched off, or limited to other markets, is hidden on Help and can still be sent by the assistant and the writer. Cause: read: src/server/desk/assistant.ts:85 (Cursor's finding 1 of x6), `placed` reads a place's markets and not the topic's own. Fix: the topic's switch and markets are read there too. Prevention: a test beside `placed` with a switched-off topic, in that lane.
+
+- **INC-1784** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage3-x7.report.md`, its Records section.
+
+## INC-1785
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1785 (29 Dec; class: a check stricter than its purpose; owner: the next Cursor lane on the help desk, after the bar is met). Defect: about 45 of the 108 handed practice questions have a Help answer that fits; 22 are unusable because the writer names a Guide text and leaves its answer empty. Cause: read: src/server/desk/desk-tasks.ts:100, the words tell the writer to leave the answer empty for a Help answer, and the small model does it for a Guide text too; the check refuses an answer whose question is wider than the letter. Fix: the shape tells the two cases apart, and the check is asked for the act alone. Prevention: the practice set's reading compares the handed count at each version (s3/x6/reading-2026-12-30.md); a unit case per shape in that lane.
+
+- **INC-1785** (the supervisor's later word; records turn R23): OPEN — owner: the next Cursor lane on the help desk, after the bar is met; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1786
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1786 (30 Dec; Cursor's finding 1 at x7's stop; not a security hole, no data loss; class: one rule read in two places, the page's and the record's). `desk_own_words` reads the answer's own switch and not its topic's, so a topic switched off in the minutes between a claim and its record would still let `alone` send that answer once. Cause: read: supabase/migrations/20261227111000_b103d52c-16ea-4d9f-bc52-f9d6ad018b9b.sql:120 (the page's rule for a topic lives in `help_page` alone). Fix: the lane that owns the writer's hand-over (with INC-1785): one SQL reader of "Help shows this answer in this market", used by the page, by `placed` and by the record. Prevention: that lane's proof at a topic switched off between the claim and the record. Owner: the next Cursor help-desk lane; on the tracker's Before launch list.
+
+- **INC-1786** (the supervisor's later word; records turn R23): OPEN — owner: lane CSET4 (the Cursor task cursor-stage3-set2, written and waiting for the operator's word); line 13 of the Stage 3 fix list. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1787
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1787 (30 Dec; found by gate/census-lines.py at x7's verification; not x7's; not a security hole, no data loss, no block; class: a server line off the census with no incident, a catalogue refresh racing a category's removal). `[ssr-error] /api/admin/attributes/import catalog_find_refresh: insert or update on table "catalog_find_marks" violates foreign key constraint "catalog_find_marks_category_id_fkey"`, twice in shard 14 of cursor/stage3-x4's last run (27 Dec) and once in shard 13 of cursor/wider-market-core's (28 Dec); both runs ended green. Cause: HYPOTHESIS until its lane's census reads it: the refresh writes a mark for every category its statement read while another test's transaction removes one of its scratch categories, so the foreign key refuses the mark and the import that called the refresh answers an error; read: supabase/migrations/20261229100000_6d0c2b8f-7e41-4a95-b3c8-1f5a90e7d264.sql:217 (INSERT INTO catalog_find_marks … SELECT from categories, under the rebuild's advisory lock, which a category's delete does not take). Fix: in the lane that owns the search foundation (Stage 5's thread; SQL, so Cursor's): the marks written only for categories that still stand at the write, or the delete taking the same lock; with the line's test. Passed to that thread by one line through the operator; if it does not take it, it joins the before-launch list. Prevention: gate/census-known.json names the line with this number, so gate/census-lines.py counts every return at each verification; the fix's own test lands in its lane.
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-21.md`, word for word:
+
+- INC-1787 (the main chat's number; class: a child row written from a snapshot of its parent while the parent may be removed). The hypothesis is CONFIRMED by a two-session run on a local copy: a category's removal held open, the rebuild started, the removal committed: the rebuild fails whole on catalog_find_marks_category_id_fkey. Cause: read: supabase/migrations/20261229100000_6d0c2b8f-7e41-4a95-b3c8-1f5a90e7d264.sql:215 (the marks statement reads categories without the lock its foreign key takes). Fix: FOR KEY SHARE OF c in that statement (lane R5D's file); the same run then answers, and the removed category has no mark. Prevention: supabase/migrations/20261230140100_5b0e7c1a-9f42-4d6e-a3b8-2c71d94e6f05.sql pins the body by md5 and its proof (c) runs the rebuild over a removed scratch category; no door removes a category, so the race is the tests' own (scratch categories), seen as a failed sweep.
+
+- **INC-1787** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261230180100_5b0e7c1a-9f42-4d6e-a3b8-2c71d94e6f05.sql:2` on dev `296c4ba9c` names it.
+
+## INC-1788
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1788 (30 Dec; found by the Stage 5 chat's review, finding A; class: a ratchet for each lane with no cap on the sum, and an entry that holds every route's file). The review's measure: every page's first download grew from 18 to 30 Dec (home's limit 236 to 254 KiB), and a new page anywhere adds to every page. Read again on my builds of dev e0f211e2a: the entry is 223.569 KiB against its limit of 224, 31 B from the edge of its band, and index.js holds 93 files of src/routes/ among 332 modules, src/routes/admin.inbox.tsx and src/lib/inbox-search.ts with them. Cause: each ceiling is its page's measured size plus slack and rises with a named growth, and nothing reads the sum; read: scripts/route-budgets.mjs:10. Fix: the operator's fixed cap for the public pages, and route files that bring only what the first paint needs; a new Cursor lane (CPW, not yet sized), on his word, put to him as a sized plan after LX10 is out. Prevention: CPW's census that fails when a route file brings more than its first paint needs, and the cap in the size check (lane CPW).
+
+- **INC-1788** (the supervisor's later word; records turn R23): FIXED — lane LPW (#311), FW-1, FW-2 and CF-HEAD-3; the fixed limit for the public pages waits for the operator's number.
+
+## INC-1789
+
+By number alone: the running record holds its text until its fix is live (G51).
+
+- **INC-1789** (the supervisor's later word; records turn R23): PART — owner: the before-launch list; the findings of two severities were fixed by lanes CSEC3 and LSEC3 (#303, #305), live on ethio-prod; the low ones left are held by number alone until each is fixed (G51). An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1790
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1790 (30 Dec; the Stage 3 review's finding B; class: a read repeated at a fixed pace whatever happens; owner: a small Lovable lane after R23, on the operator's word; not a security hole, card A6). Defect: an open conversation reads the server every 5 seconds while its page is visible and never slows when nobody writes; the unseen dot is read once per visit. Cause: read: src/features/messages/use-conversation-poll.ts:15 (POLL_MS = 5_000, one pace). Fix: the pace slows on a quiet conversation and returns on a new message or a key press (the lane). Prevention: the lane's test of the pace in src/features/messages (a census test that the poll's interval is the pace function's, not a constant).
+
+- **INC-1790** (the supervisor's later word; records turn R23): FIXED — `src/features/messages/poll-pace.census.test.ts:11` on dev `296c4ba9c` names it.
+
+## INC-1791
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1791 (30 Dec 18:04 New York; class: a new advisory against an installed package fails the audit on every pull request, whatever the change: the third of its class after vite (task 3) and parse5 (task 10a, DEC-717); owner: lane CWS, a Cursor package turn, before every other Cursor task of every thread). Defect: `bun audit` reports two high advisories against ws 8.23.1 (GHSA-rx28-c24h-x234 and GHSA-w7p6-25gg-jppr, ws from 8.0.0 before 8.23.2); LPOLL's third pre-send run failed on the audit step alone, about 25 minutes in, and dev fails it too (bash scripts/audit-gate.sh on dev 593e33805, exit 1), so every lane's pull request is red until it is fixed. ws is a development tool's part (in no page's download and no server build). Cause: read: package.json:122 (the override `"ws": "^8.23.0"`) and bun.lock:1181 (ws 8.23.1 installed; it reaches the tree through `@lovable.dev/vite-tanstack-config`, `@tanstack/devtools-vite` and `@tanstack/devtools-event-bus`, bun.lock:565); the advisories were published after dev's last green run (52839731781). Fix: ws 8.23.4 in the lockfile alone (prototype on /tmp/wsproto: `bun update ws`, then `bun scripts/restore-lock-addresses.ts`; one line of bun.lock changes, package.json does not; `bash scripts/audit-gate.sh` passes there). Prevention: gate/presend.sh now runs the audit FIRST (seconds) and stops with the package named, so a base advisory is known at the start of a run and not 25 minutes in (proven: the run on /tmp/lpoll stopped at once, naming ws@8.23.1); the audit job itself stays the guard on every pull request. For the tests and CI lane, to put to the operator with its cost: a daily audit of dev that names a new advisory the day it is published, before a lane meets it.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- 30 Dec 18:38 New York, INC-1791's fix CORRECTED before anything left: the package gate (gate/hook-commands.ts, S1304) refused the task's `bun update ws` and its `rm -rf node_modules`: Cursor's hook passes only a plain `bun install` in a package turn (read: .cursor/hooks/judge-packages.ts:5 to 11, DEC-534) and no recursive delete outside /tmp. The change is now: the override's floor `"ws": "^8.23.0"` to `"ws": "^8.23.2"` (package.json:122), `bun install`, `bun scripts/restore-lock-addresses.ts`; three lines in all (the override, its copy in bun.lock, the ws line 8.23.1 to 8.23.4); the audit passes on that tree. A better fix than the lockfile alone: no later install can choose an unpatched ws. The first pre-send run of the lockfile-only tree passed (1585 tests, 38 checks); the run on the final tree started 18:38.
+
+- **INC-1791** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-audit-ws.report.md`, its Records section.
+
+## INC-1792
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1792 (31 Dec 01:48 New York; class: a gate that counts red runs cannot tell a red the branch caused from a red the base's own state causes; owner: lane CRULES2 or the tests and CI lane, with scripts/ci/check-red-law.ts; no block on a lane of this chat). Defect: #299's job "Red law: no third push after two reds (INC-1681)" fails with "2 red pushes since d48854e (run 52897964069 on 0dcfd8d, run 52895266489 on 27d509e)"; both runs had 42 jobs and one not green, the dependency audit, red on every branch since the ws advisories (INC-1791). The pull request cannot go green until a commit adds a ruling file or a stop report of its lane. Cause: read: scripts/ci/check-red-law.ts:174 (a commit counts when its newest decisive run ended `failure`, whichever job failed) and :11 (the reset point is a commit that adds a brief, a ruling or a stop report). Fix: for #299, the Stage 5 chat's ruling file pushed by Cursor (its lane; told in m-0432 with a paste block). Prevention: the count leaves out a run whose failed jobs all fail on the base's head too (the audit when dev itself fails it), with its test beside scripts/ci/check-red-law.test.ts; lane CRULES2 or the tests and CI lane, put to the operator with its size. My own lanes: a Cursor lane of mine that meets a base-caused red gets a ruling file at once, so the count starts again before a second red.
+
+- **INC-1792** (the supervisor's later word; records turn R23): OPEN — owner: lane CRULES2 or the tests and CI lane, with scripts/ci/check-red-law.ts; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1793
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1793 (31 Dec; class: a failed screening job of a message or a question has no staff list; owner: lane CSET3's Cursor task, with its screen in the Lovable task after it). Defect: contract 8 of cursor-stage3-sec1 leaves a message, a question or an answer that only the second reader passed unshown with its job failed, and contract 11's "a hold that names no rule" likewise; no staff screen lists either for a message or a question (ads are listed). Cause: read: supabase/migrations/20261207075550_0421236e-ea25-47e8-ae53-d33ab5c9bea2.sql:169 (admin_screening_overview joins listings alone) and src/features/admin-safety/safety-service.ts:647 (the screen requires listing_id); the task's contract said "joins the staff list of the failure path" without reading that the list holds ads only. Fix: the items stay unshown (fail closed); the list's door answer for messages and questions goes into cursor-stage3-set1 before it is packaged, and its rows on the Safety screen into the Lovable task after it. Prevention: gate/table-guards.py's reader for a contract that says "joins the staff list" is owed in lane CRULES2 (a contract that names a staff list cites the door that answers it and the screen's reader, file and line).
+
+- **INC-1793** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1298, closes it by name.
+
+## INC-1794
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1794 (31 Dec; class: a decision DEC-454 waits for has no door; owner: lane CSET3's Cursor task with INC-1793, its screen in the Lovable task after it). Defect: no door lets a person decide a severe hidden message or question, so the stop of its writer cannot end. Cause: read: /tmp/sec1r2/docs/governance/reports/cursor-stage3-sec1.stop-2.md:40 (the report at f924f5ab4, its Q5: the reversal and the AI review answer severeStays, an appeal is refused severeNoAppeal, a report's confirm acts only on a message that is not hidden; the two writers message_person_decide and screening_person_verdict are the service's alone). Fix: until the door exists such a stop stands (fail closed); the door and the staff list go into cursor-stage3-set1 before it is packaged. Prevention: the same reader owed in lane CRULES2 for INC-1793 (a contract that names a person's decision cites the door that takes it, file and line).
+
+- **INC-1794** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1298, closes it by name.
+
+## INC-1795
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1795 (31 Dec; class: a held item that leaves its held state with no person's verdict written; owner: lane CSET3's Cursor task, with INC-1794). Defect: (a) a held severe ad that staff remove records no verdict, so its seller's stop stands and the ad can be neither approved nor refused, a super admin's restore being the one way back; (b) after such a removal and restore, a judge's pass, a staff edit and the owner's close and reopen end the stop, since the reopen calls the ladder and the edit's verdict is then the newest. Cause: read: /tmp/sec1r2/docs/governance/reports/cursor-stage3-sec1.stop-2.md:77 (the report at a695504b3, its two MINOR findings; the ladder line of transition_listing_core runs for every caller that is not the service, read: /tmp/f3.sql:705). Fix: not in lane CSEC3 (A6: (a) fails closed; (b) needs three staff acts; nothing of the lane is on ethio-prod); cursor-stage3-set1 gains: a staff removal of a held severe ad is a person's refusal with its verdict, the ladder line runs only where the same call wrote a person's verdict, and the comment beside it is reworded. Prevention: lane CSET3 (a proof of each: removed by staff then not stopped; reopened by its owner after an edit then still stopped) and the reader owed in lane CRULES2 for INC-1793 and INC-1794.
+
+- **INC-1795** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1266, closes it by name.
+
+## INC-1796
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1796 (1 Jan 2027; class: a staff list whose candidates grow with history; owner: lane CRULES2 or the tests and CI lane, a volume bench; not a security hole, no data loss, no block). Defect: the waiting list evaluates the one rule for every message and question that ever had a failed job, a hold verdict or an open severe strike, so its cost grows with the site's history (Cursor's review, MINOR 1). Today: 0 such rows on ethio-staging. Cause: read: /tmp/set1/new/20270101061602_c031a194-340c-40ea-9aae-f0bddec8b617.sql:140 (the candidates are three unions with no test of the item's present state; the failed-jobs arm has no partial index). Fix: planned: the candidates take only items still not shown or still struck, with a partial index on failed jobs of words. Prevention: lane CRULES2 (a bench that plants old hold verdicts of shown items and fails when the list's plan reads them).
+
+- **INC-1796** (the supervisor's later word; records turn R23): OPEN — owner: lane CRULES2 or the tests and CI lane, a volume bench; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1797
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1797 (1 Jan 2027; class: a refusal of a person's words with no road to a person; owner: the before-launch list, a product decision at the completion report of this fix list; not a security hole, no data loss, no block). Defect, from Cursor's findings at stop 1 of cursor-stage3-set1: (a) a question or an answer a judge refused under codes that are all fixable gets no strike, so no appeal, and is not on the waiting list; the writer can write again, no person is asked; (b) an answer hidden on a question whose item already holds the asker's strike gives the answerer no strike and no appeal (one strike per item). Cause: read: /tmp/ethio/supabase/migrations/20261231101504_447e0dbf-1270-4d6b-b7d5-81bfee8cb665.sql:381 (the strike, and with it the appeal, is given only for a refusal that is not fixable; standing_strikes keeps one strike per item). Fix: none yet: whether a fixable refusal of a question deserves an appeal, and whether an answer is an item of its own on the ladder, are decisions of the product (an ad's and a message's writer edits and sends again today). Prevention: lane CRULES2 (the reader owed for INC-1793: a contract that hides a person's words names the road by which that person reaches a person, or says there is none and why).
+
+- **INC-1797** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list, a product decision at the completion report of this fix list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1798
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1798 (1 Jan 2027; class: one fact read in two markets; owner: the next Cursor lane that touches standing_apply, with the operator's word on which market governs; not a security hole, no data loss, no block). Defect, Cursor's finding at stop 2 of cursor-stage3-set1: the ladder reads whether a code is severe in the WRITER'S home market, the message's stop reads it in the MESSAGE'S market; for a code severe in one market alone the two can disagree (a strike that is not severe beside a stop that holds). Today no real code is so scoped: on ethio-prod and ethio-staging the five severe codes are each for every market (read 1 Jan; gate/db-reads.jsonl). Cause: read: /tmp/ethio/supabase/migrations/20261231153500_f983ace0-98f5-483b-8658-e2b7da4e2a0a.sql:120 (standing_apply asks the policy row of the person's market; the words are contract 7's of cursor-stage3-sec1, mine: "active for the person's market"; card W3 says what a person is offered follows the place posted in, never where the person lives). Fix: planned: one reader of a code's kind for an item, by the item's market, used by the ladder and the stops. Prevention: lane CRULES2 (gate/every-market.py reads a contract that names "the person's market" or "home market" beside a rule of an item, and asks which market the item's own rule names).
+
+- **INC-1798** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1799
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1799 (1 Jan 2027; class: a guard's test whose cost grows with every migration; owner: the tests and CI lane; not a security hole, no data loss; it blocked lane CSET3's judging run once, answered in the lane by ruling 2). Defect: the migration guard's tests read the whole migration tree several times each; MGR-17 stood at 0.41 of its timeout on the base, 0.49 with six more files, and crossed 0.8 on a slow runner. Cause: read: /tmp/ethio/scripts/conformance/migration-guards.test.ts:235 (five reads of the tree in one test; each reader walks and parses every migration file by itself). Fix: in lane CSET3 (ruling 2): the file reads the tree once. Planned beyond it: one read of the migration files shared by the readers of scripts/conformance/migration-reader.ts. Prevention: /tmp/ethio/scripts/ci/slow-tests.ts (the step that caught it; it warns at 0.5 of a timeout, and the verification of every lane with migrations reads its warned list from now on: gate/job-read.py shows it).
+
+- **INC-1799** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1800
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1800 (1 Jan 2027; class: a flaky browser test on a shared roster, G28's class; owner: the before-launch tests lane (G71); not a security hole, no data loss, no block). Defect: TR-34 (e2e/admin-translations-data.spec.ts) passed on a retry three times in seven days: 31 Dec twice on desktop-1280 (runs 52917912413 and 52918217362) and 1 Jan once on mobile-360 (run 53123867829, lane cursor/stage3-set1), each "expect(received).toEqual(expected)"; the ledger holds it since September (INC-214's class then). Cause: HYPOTHESIS until a trace is read — read: /tmp/ethio/e2e/admin-translations-data.spec.ts:605 (the test compares two captures of the Data roster by deep equality; a sibling test's scratch row that is created or removed between the captures and is not caught by scratchIdentities at line 52 appears in one capture only). Fix: none yet: the trace of one retried run is read first, then the capture is pruned by identity at both captures' own time or the test asserts its own rows alone (G28). Prevention: lane the before-launch tests lane — gate/flake-read.py holds TR-34 on every verification until the fix lands (gate/flake-incs.tsv).
+
+- **INC-1800** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: TR-34.
+
+## INC-1801
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1801 (Lovable's finding in lane LSET3's turn 2; class: a line that cannot say which of two states it meets; before launch, not urgent). Cause: read: src/features/admin-screening/review-state-line.tsx:8 (the state `gone` covers an ad already decided and an ad waiting for a person; the file says the page cannot tell which, because the door answers one code for both). Fix: owed: the door's answer carries which of the two it is, and the line says it. Prevention: owed with the fix, lane "tests and CI": a case per answer in the line's own test.
+
+- **INC-1801** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; the page's sentence already says both states (`src/features/admin-screening/review-state-line.tsx`), so only the door's answer is owed. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1802
+
+By number alone: the running record holds its text until its fix is live (G51).
+
+- **INC-1802** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1318, closes it by name.
+
+## INC-1803
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1803 (1 Jan 2027; class: a note drawn over the label beside it; before launch, small). In the admin side panel a group's row whose mark could not be read draws "Could not be checked" over the group's name (Content). Cause: read: src/components/shell/app-rail.tsx:261 (the reason is drawn beside the label on every row, and a group row with its arrow has less room; HYPOTHESIS that its label lacks the cut the single rows have). Fix: owed: the group row truncates its label as the single rows do, with INC-1655. Prevention: owed with the fix, lane "the redesign's menu rows": the menu-rows census gains the group row with a note.
+
+- **INC-1803** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1328, closes it by name.
+
+## INC-1804
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1804 (1 Jan 2027; class: a failure notice whose subject is a fragment; before launch, small). Account's standing card says "your account standing" and then "Something went wrong on our side": the first line is no sentence. Cause: read: src/i18n/locales/en-member.ts:1415 (the words are a noun; away.loadError and savedReplies.loadError, :1378 and :1397, are the same, where every other loadError is a sentence). Fix: owed: a sentence of its own in both languages. Prevention: owed with the fix, lane "the next Lovable words lane": a census that a FailureNotice's subject key ends in a full stop in English.
+
+- **INC-1804** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1328, closes it by name.
+
+## INC-1805
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1805 (1 Jan 2027, Lovable's K2 in lane LSET4; class: a place's name in one language; before launch). Two staff legal pages draw a country by its English name in every language. Cause: read: src/features/admin/legal/user-legal-card.tsx:24 (nameEn, not formatCountryName). Fix: owed: both through formatCountryName. Prevention: owed with the fix, lane "the next Lovable words lane": a census over nameEn and name_en drawn in a page.
+
+- **INC-1805** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 1328, closes it by name.
+
+## INC-1806
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1806 (1 Jan 2027, mine, reading INC-1708's class; class: a rule about one concern narrowed by a uniqueness over all concerns; before launch). A person who has an open report of an ad for any reason and then reports the same ad as showing someone under 18 is answered alreadyReported, so the second concern reaches nobody. Cause: read: supabase/migrations/20261227111300_e436a85f-491d-4ac2-8f85-2cf9da34bece.sql:530 (any open report refuses; the index listing_reports_open_once of 20261017115807 holds the same). Fix: with INC-1708 in lane CSET4 (contract 2 of cursor-stage3-set2): the two kinds of concern are counted apart, in the index and in the door. Prevention: that task's census of every reader that takes one report per person as given, its proof and its browser test in lane CSET4 (e2e/ad-page-doors.spec.ts, prefix SET2-).
+
+- **INC-1806** (the supervisor's later word; records turn R23): OPEN — owner: lane CSET4 (the Cursor task cursor-stage3-set2, written and waiting for the operator's word); line 13 of the Stage 3 fix list. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1807
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1807 (1 Jan 2027, Lovable's findings in lane LSET5; class: a test's title says more than it asserts; before launch, small). LGV-6's title says no list of countries is read and nothing asserts it (CNC-1 holds the source); FSC-1 judges the first letter of a literal English key and no Amharic and no key built at run time; AOV-6's missing values are asserted in English alone, and an unknown stored kind has no case. Cause: read: src/features/admin/legal/legal-version-states.test.tsx:218 (my own title, written from the change and not from the assertions). Fix: owed: the title cut to what is asserted, the Amharic opening and the unknown kind added. Prevention: owed with the fix, lane "tests and CI" (scripts/conformance/user-facing.test.ts beside it).
+
+- **INC-1807** (the supervisor's later word; records turn R23): OPEN — owner: lane "tests and CI"; the title cut to what it asserts, the Amharic opening and the unknown kind. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1900
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- INC-1900 (20 Dec 2026, 03:0x New York), class: a browser test that passes only on retry (the flake ledger's three-in-seven-days rule, G38).
+  Cause: HYPOTHESIS — SPT-4 (e2e/screening-test-sets.spec.ts:250) walks four staff doors with four kinds of caller in one test and ran into its 120 s limit on shard 12 of a cursor/stage3-x1 run on 20 Dec, after two retried passes on 14 Dec; not yet read to its decisive line. read: e2e/screening-test-sets.spec.ts:250
+  Fix: owned by the Stage 2 thread, whose spec it is; filed by number in gate/flake-incs.tsv so the pull-request gate reads it, and named to the operator in one line for that thread.
+  Prevention: the flake ledger's rule in gate/flake-read.py refuses the next pull request while a test has three retried passes in seven days and no INC; the test's own fix lands in the Stage 2 thread's next tests lane.
+
+- **INC-1900** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-1642.report.md`, its Records section.
+
+## INC-1901
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- INC-1901 (filed 21 Dec by the Stage 5 thread; lane C-2's stop report F2). Cause: `.github/workflows/zap-baseline.yml:25` targets `ethio-market-dawn.lovable.app`, an older separate app, not the published `my-market-dawn.lovable.app` (read: .github/workflows/zap-baseline.yml:25). Fix: point the scan at the published host through one named constant. Prevention: lane C-6 (CI tooling) — a guard that the scan target is on SITE_HOSTS.
+
+- **INC-1901** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1902
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- INC-1902 (filed 21 Dec by the Stage 5 thread; lane C-2's stop report F4). Cause: a global role grant (NULL scope) is not held to one row by `user_roles`' key, so a repeated global `assign_role` writes a second row (read: supabase/migrations/20260809010130_05add65c-4963-4df2-95bd-b1cc855820c0.sql:56 — UNIQUE (user_id, role_id, scope_type, scope_country) counts two NULL scopes as different). Fix: a unique index that treats a NULL scope as one value (NULLS NOT DISTINCT), with the existing duplicates merged. Prevention: lane C-3 (staff-door lows) — a proof that a repeated global grant writes no second row.
+
+- **INC-1902** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1903
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- INC-1903 (filed 21 Dec by the Stage 5 thread). Cause: the door judge takes a body's refusal codes only from `door_refuse('<code>'` (read: scripts/doors/judge.ts:135 at ff608d897), and the refusal-readers census the same way (scripts/conformance/refusal-readers.ts:228); file 5's paused review edit returns `door_refused('edit_my_listing','revise','paused:posting')`, the first literal refusal of that form, so the live judge found the line's `paused` unanswered (smoke lane, run 50816495550, log line 1419). Class: a refusal form a reader of refusals does not read. Fix: one reader of a body's literal refusals, both forms (scripts/doors/refusals.ts), judge.ts and refusal-readers.ts on it; the judge's self-test plants the returned form. Prevention: scripts/doors/refusals.test.ts REF-4 (no script under scripts/ takes a refusal's code by a pattern of its own) and the self-test's planted pair. STATUS (21 Dec 15:5xZ): before ruling 2 left, Cursor's own fix push (113b718dd, the red law's one fix) took `paused` off the edit_my_listing line and out of the generated codes, so the lane is green; the line now omits a code the door answers (door_context refuses no `paused`; read: door-values of door_context at c7db77340). Ruling 2 was not sent. The class fix (scripts/doors/refusals.ts, judge.ts and refusal-readers.ts on it, the planted pair, REF-1 to REF-4, `paused` back on the line and in the generated codes) moves to lane C5A, which redeclares edit_my_listing (card A6: not a block once the lane is green); its prototype patch is kept at /home/claude/s5/c2/r2/cursor-s5-c2-ruling-2.patch (sha256 0adc6da3…), proven on ff608d897 by presend (707 test files) and the live judge on ethio-staging. (src/features/admin-listings/tier-reasons.test.ts:36 reads one landed body's raised codes for its own lists; it judges no catalogue and stays.)
+
+- **INC-1903** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-a.report.md`, its Records section.
+
+## INC-1904
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- INC-1904 (filed 21 Dec). Cause: SLB-11 and SLB-12 each parse the whole migration tree inside the test body (read: scripts/public-surface.test.ts:168 at ff608d897), 3.7 s and 4.0 s on CI's runners, past 0.8 of the 5 s timeout. Class: a unit test that parses the migration tree per test. Fix: Cursor's fix push 113b718dd — one lazy read serves both tests, each with TREE_SCAN_MS (scripts/conformance/kit.ts). Prevention: scripts/ci/slow-tests.ts (in force; it fired here). CLOSED with the lane.
+
+- **INC-1904** (the supervisor's later word; records turn R23): FIXED — SLB-11 and SLB-12 run under TREE_SCAN_MS (`scripts/public-surface.test.ts`), and CF-SCAN-1 holds the class.
+
+## INC-1905
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- INC-1905 (filed 21 Dec). Cause: the door guard's live half runs only in CI's smoke lane (read: .github/workflows/local-backend-proof.yml:661-675); db:proof runs only the acceptance check's live half (scripts/db-proof.sh:393-399), so a live-only finding reaches the executor first in CI. Class: a live judge outside the executor's gate. Fix: the door guard's live step as a library function in scripts/ci/local-backend-db.sh, called by the workflow and by db:proof (INC-1393's form). Prevention: lane C-6 — scripts/conformance/db-proof.test.ts asserts db:proof calls it.
+
+- **INC-1905** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1906
+
+By number alone: the running record holds its text until its fix is live (G51).
+
+- **INC-1906** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; by number alone until its lane reads it (G51). An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1907
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5.md`, word for word:
+
+- INC-1907 (22 Dec; class: an advisory published after a commit was judged reds every lane at once — pkg-picomatch's, 17 Nov). Cause: GHSA-wp8c-jm64-5g84 (parse5 >=7.0.0 <8.1.1, high) names `bun.lock`'s parse5 8.0.1 (read: bun.lock:995), required by jsdom 30.0.1 as `^8.0.1` (read: bun.lock:901); the audit job reads the advisory service live, so #248's run 50933279005 (00:16Z) and #249's run 50961724890 are red on it, and dev's next run will be. Fix: lane C5P (Cursor, task pkg-parse5): parse5 8.1.1 and its entities 9.0.0 in `bun.lock` by the supervisor's apply script, no override (jsdom's own range admits 8.1.1); proven on /tmp/c5pproto: `bun install --frozen-lockfile` installs parse5 8.1.1 and entities 9.0.0, and `bash scripts/audit-gate.sh` prints "No high or critical advisories beyond the recorded exceptions". Prevention: the audit job itself (scripts/audit-gate.sh, enforcing on high and critical), which caught it on the first run; the standing rule of pkg-picomatch (a dev-wide audit red is fixed by its own package turn the same day) holds. #249's merge does not wait for it: no status check is required on dev (#248's mergeable_state "unstable"), and the red is outside the lane.
+
+- **INC-1907** (the supervisor's later word; records turn R23): FIXED — #250 raised the package; the audit job is green since.
+
+## INC-1908
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5.md`, word for word:
+
+- INC-1908 (22 Dec; class: S1519's — text placed in a RegExp by a partial escape of its own). Defect: `scripts/route-budgets.test.ts:118` (RBL-2's `ceilingOf`) escapes only `$` and `/` of a page's name before `new RegExp(` (read: scripts/route-budgets.test.ts:118 at b1bd5f31e); a test-only looseness, no production path. Owner: Stage 5's next Cursor lane (the branch check refuses scripts/ tests outside conformance): the line moves onto `literal()`, and the next Lovable lane after it widens RXE to the whole of scripts/. Cause: CF-PATTERN-4 reads scripts/ with its test files left out (read: scripts/conformance/pattern-sites.test.ts:94), and RXE read src/ alone, so no census reached the line. Fix: owed, in that Cursor lane. Prevention: RXE's widening to scripts/ in the Lovable lane after it.
+
+- **INC-1908** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-a.report.md`, its Records section.
+
+## INC-1909
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- INC-1909 (22 Dec; found by C5A's census, stop 1). Class: a new scheduled job with no display name on the operations screen. Cause: `src/features/admin-operations/job-names.ts` maps job identifiers to names and C5A's three new jobs are Cursor's under FLAGS no-new-string (read: src/features/admin-operations/job-names.ts:7 `export const JOB_NAME_KEY`). Fix: lane L5A2 adds the three names in English and Amharic. Prevention: lane L5A2 (a census under src/ that every registered job has a name). Owner: L5A2.
+
+- **INC-1909** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-operations/job-names.census.test.ts` fails on a scheduled job with no name.
+
+## INC-1910
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- INC-1910 (22 Dec; C5A's review, minor). Class: a daily job that computes each ad's expected rows twice. Cause: `feed_index_check_sweep` repairs through `feed_find_repair` and then checks through `feed_index_check`, each computing every ad's expected rows (read: supabase/migrations/20261222150500_815d953a-cc40-4fdc-b724-b8b570b6b211.sql:165 `feed_index_check_sweep`). Fix: lane C5B makes the check read the repair's result. Prevention: lane C5B (the feed bench times the daily sweep at 100k ads).
+
+- **INC-1910** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-c.report.md`, its Records section.
+
+## INC-1911
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- INC-1911 (22 Dec; C5A's census). Class: a catalogue change that re-answers ads without queueing them. Cause: a link made filterable, or a property's options changed, gives the ads already live their answer rows only when the daily check repairs them (read: supabase/migrations/20261222150500_815d953a-cc40-4fdc-b724-b8b570b6b211.sql:62 `feed_find_repair`). Fix: lane C5B queues the ads of every category a link or property change touches, through one trigger on the catalogue tables. Prevention: lane C5B (a proof that a link change queues its category's ads).
+
+- **INC-1911** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-b.report.md`, its Records section.
+
+## INC-1912
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- INC-1912 (22 Dec; C5A's review, major). Class: an undo that restores a subset of a link's columns. Cause: `admin_undo_attribute_import` restores card and fact orders but not the new filter order, and `admin_undo_category_import` re-inserts a removed link with `card_rank` alone (read: supabase/migrations/20261115021900_be051beb-53e0-4b2e-8626-c8790cbc26f8.sql:204 `INSERT INTO public.category_attribute_links`). Fix: ruling 2's further file restores every column of the snapshot in both undo doors. Prevention: scripts/conformance/link-undo.test.ts (LUN-1, LUN-2), in this lane.
+
+- **INC-1912** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-a.report.md`, its Records section.
+
+## INC-1913
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- INC-1913 (22 Dec; C5A's review, major). Class: the period a price filter compares by is read from the browsed category alone. Cause: `find_normalise` adds `$period` from the browsed category while `listing_facets_expected` writes it only for ads of categories that take periods (read: supabase/migrations/20261222150300_25f6ddfc-7bac-42ca-85cf-4a9187265a56.sql:124 the `$period` row). Fix: ruling 2's further file writes `$period` for every ad of a price-enabled category and reads "takes periods" over the browsed scope in `find_normalise` and `find_filters`. Prevention: the file's proofs for both tree shapes, and FND browser tests in this lane's STEP 7.
+
+- **INC-1913** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-a.report.md`, its Records section.
+
+## INC-1914
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- INC-1914 (22 Dec; C5A's review, major). Class: a guard that compares with a value it never lets move. Cause: `fx_store` compares a service rate with the newest stored service rate, which a refused move never advances (read: supabase/migrations/20261222150000_4b901512-1a5b-410e-8958-65d9b49b950c.sql:250 `SELECT r.per_usd INTO v_old`). Fix: ruling 2's further file compares with `fx_rate(code)`, the rate in force, so staff accept a new level by a hand rate. Prevention: the further file's proof in lane C5A (refused, then accepted after a hand rate).
+
+- **INC-1914** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-a.report.md`, its Records section.
+
+## INC-1915
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1915 (22 Dec; C5A's review, minor). Class: a check that computes each ad's owed rows twice. Cause: `find_facets_off` calls `listing_facets_expected(x.id)` in both of its EXCEPT branches, so the daily sweep reads every ad's owed rows twice (read: supabase/migrations/20261222150500_815d953a-cc40-4fdc-b724-b8b570b6b211.sql:53). Fix: lane C5B computes the owed rows once per ad. Prevention: lane C5B (a census that a function body calls `listing_facets_expected` at most once).
+
+- **INC-1915** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, line 3, closes it by name.
+
+## INC-1916
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1916 (23 Dec; C5A's bench, contract 10). Class: a per-row call of a function the planner cannot inline (DEC-353's class), in the find engine's walk. Cause: (a HYPOTHESIS until the bench times the engine inside the database) `find_ids` tests every walked row by `find_passes`, a SQL function declared SECURITY DEFINER with its own search_path, which Postgres never inlines, so a walk of W rows makes W calls; a filter that matches nothing walks every ladder step in `find_last_step` and again for the page, and the count walks until 1000 matches (read: supabase/migrations/20261222150700_1fc57625-f196-468d-b12b-5fffcbb610d2.sql:45 `public.find_passes(f.listing_id, $8)`; supabase/migrations/20261222150600_9e6d9d4e-06f6-4011-8159-5ac798b162bd.sql:200 `STABLE SECURITY DEFINER`). Fix: in lane C5A on the operator's word, the one test in a set form called once per walk. Prevention: scripts/feed-bench.ts (lane C5A): the find shapes timed inside the database on every bench run, each against its plan row's bar.
+
+- **INC-1916** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261223050400_d81d8e25-abd6-4152-a22e-3ee275a9fa84.sql:4` on dev `296c4ba9c` names it.
+
+## INC-1917
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1917 (23 Dec; C5A's second bench). Class: a bar passed with no margin, so a scheduled bench can red by noise. Cause: the count's p95 is 146.43 ms against its 150 ms bar (max 149.33) on the bench's worst case, a filter whose matches reach the count's cap (read: scripts/feed-bench.ts:112 `FIND_COUNT_TARGET_P95_MS = 150`; the lane's bench status file on ci-evidence, run 51338074616). Fix: lane C5B (search extends the bench): the count's walk made cheaper or its cap's cost bounded, judged again there. Prevention: lane C5B (scripts/feed-bench.ts writes each find shape's margin to its bar in the status file, and a margin under a tenth is named in the verdict line).
+
+- **INC-1917** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-b.report.md`, its Records section.
+
+## INC-1918
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1918 (23 Dec; the second Feed bench on cursor/s5-a, run 51338074616). Class: a reader that pays its general path before it reads how small its answer is. Cause: `find_ids` walks a window of the feed's order at every step of the place ladder before it reads the filter's size (read: supabase/migrations/20261223050400_d81d8e25-abd6-4152-a22e-3ee275a9fa84.sql:178 `IF v_walks = 0 AND v_f <> '[]'::jsonb THEN`), so "no match" cost 110.07 ms against the plan's row of 100 ms inside the database; a HYPOTHESIS until the third bench. Fix: lane C5A, file 14 (ruling 6): a list filter rarer than one window answers from its exact set first; W, M and K unchanged. Prevention: scripts/feed-bench.ts (the "no match" shape with its bar, weekly on dev) and file 14's proof holding both paths to one answer.
+
+- **INC-1918** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261223135121_996b2473-a007-481d-92f7-664952196044.sql:3` on dev `296c4ba9c` names it.
+
+## INC-1919
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1919 (23 Dec; C5A's final report, its MAJOR; confirmed on ethio-staging by a read). Class: an input validated in one function and cast again, unguarded, in the function it is handed to. Cause: `find_page` checks a cursor's tier by `json_integer`, which admits "1.0", then hands the raw cursor to `find_ids`, which casts the text into a smallint outside any handler (read: supabase/migrations/20261223135121_996b2473-a007-481d-92f7-664952196044.sql:73 `v_tier := p_after ->> 't';`); read on ethio-staging 23 Dec 20:5xZ: `find_ids` with such a cursor raises 22P02, which the route answers as a server error where `badCursor` is due. No data is exposed and the site issues no such cursor; not a security hole, a data loss or a block (A6). Fix: lane C5B: `find_page` and `find_count` hand `find_ids` the values they parsed. Prevention: lane C5B (a route test in src/routes/api/feed.test.ts for every hand-made cursor shape answering 400, and a proof in the file that redeclares `find_ids`).
+
+- **INC-1919** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-b.report.md`, its Records section.
+
+## INC-1920
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1920 (23 Dec; C5A's final report, a MINOR). Class: a paged reader whose range is recomputed on every request. Cause: the last ladder step is recomputed per request, so a cursor past it answers an empty page and paging can end with ads unseen; `feed_page` does the same (read: supabase/migrations/20261222150900_0443d16a-eeb0-4bba-b9ea-7da1da92c805.sql:118 `v_last := public.find_last_step(v_cat, v_steps, v_f);`). Fix: lane C5B: the cursor carries the last step it was issued under, for the find pages and the feed together. Prevention: lane C5B (a browser test that pages a widening list to its end and counts every ad once).
+
+- **INC-1920** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-b.report.md`, its Records section.
+
+## INC-1921
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1921 (23 Dec; C5A's final report, MINORs grouped by class with INC-1911). Class: the price period of a search outside one category. Cause: with no category a price filter mixes periods and `per` is ignored; a change of a category's `price_enabled` or default period leaves `$period` rows stale until the daily check; the route's `per` takes four periods where the database allows `week` and `year` too (read: src/routes/api/-find-query.ts:39 `per: z.enum(["once", "hour", "day", "month"]).optional(),`). Fix: lane C5B, with INC-1911. Prevention: lane C5B (FRD-4's guard gains the period list read from the database's own check, and a route test per period).
+
+- **INC-1921** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-b.report.md`, its Records section.
+
+## INC-1922
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1922 (23 Dec; C5A's final report, MINORs). Class: a route's input shape kept outside the shared schemas. Cause: the find query shapes live in a route file and are not strict, so unknown query keys pass, and the rpc arguments are cast `as never` (read: src/routes/api/feed.ts:97 `? client.rpc("feed_page", args as never)`). Fix: lane C5B: the shapes move to src/lib/schemas, strict, and the casts go with typed arguments. Prevention: lane C5B (the route-boundary census test names the three find routes).
+
+- **INC-1922** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1923
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1923 (23 Dec; L5A2's plan, its premises). Class: a reader's answer that leaves out what its screen needs to stay free of a literal. Cause: `/api/rates` names no reference currency, so the approximate price line would write one in the browser; the filters' answer gives a property's other unit and factor without that unit's system, and an ad's facts have no road to the other unit (read: supabase/migrations/20261222205000_5b0c7f2e-9a41-4d8e-b3f6-2c1d8a7e4f90.sql:414 `'other', (SELECT jsonb_build_object('unit', u.other_unit, 'factor', u.factor)`). Fix: lane C5B: `fx_table` answers its reference, `other` carries its system, and the ad's reader answers each number fact's other unit; until then L5A2 shows the approximate price in the viewing market's currency alone and holds the other-unit line. Prevention: lane C5B (a route test per answer that fails when the field is absent, and the client's schema for it).
+
+- **INC-1923** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261227100100_c2f7a840-91be-4d35-a6d3-08e5b7f1c924.sql:236` on dev `296c4ba9c` names it.
+
+## INC-1924
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1924 (23 Dec; L5A2's plan; card W). Class: an answer with one column per language. Cause: the filters' answer names a property and its options in two fixed language columns, so a third language has no name (read: supabase/migrations/20261222205000_5b0c7f2e-9a41-4d8e-b3f6-2c1d8a7e4f90.sql:412 `'key', a.attr_key, 'type', a.attr_type, 'name_en', a.name_en, 'name_am', a.name_am,`). Fix: lane C5B with the wider-market plan's W7: `find_filters` reads names through the plan's resolver for the reader's language. Prevention: lane C5B (the resolver's own guard, and a proof with a scratch third language).
+
+- **INC-1924** (the supervisor's later word; records turn R23): FIXED — `src/features/feed/find-rows.ts:35` on dev `296c4ba9c` names it.
+
+## INC-1925
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1925 (23 Dec; L5A2's plan). Class: a server-side read that reaches a rate-limited route without the visitor's address. Cause: the server's first page asks the feed route with a bare request, so every visitor's first page of a find would spend one shared allowance (read: src/server/first-screen.ts:72 `const response = await get({ request: new Request(new URL(path, origin)), params });`). Fix: ruling 1 of L5A2: a find's first page is read by the browser, and the server's first page stays the plain feed's; lane C5B decides whether the server passes the visitor's address on. Prevention: lane L5A2 (FWIR's test that a find's address never takes the held first page) and lane C5B.
+
+- **INC-1925** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-c.report.md`, its Records section.
+
+## INC-1926
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1926 (23 Dec; L5A2's plan; INC-1909's class). Class: a scheduled job with no name on the operations screen. Cause: nine registered jobs have no entry in the names map, the three of task 7 and six older ones (read: src/features/admin-operations/job-names.ts:7 `export const JOB_NAME_KEY: Readonly<Partial<Record<string, MessageKey>>> = {`). Fix: lane L5A2: all nine named. Prevention: lane L5A2 (src/features/admin-operations/job-names.census.test.ts reads the registered jobs' identifiers from the migrations and fails on one with no name).
+
+- **INC-1926** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-operations/job-names.census.test.ts:11` on dev `296c4ba9c` names it.
+
+## INC-1927
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- INC-1927 (23 Dec; L5A2's plan, its every-market item; card W). Class: one market, language or calendar written as the rule in code. Cause: six places outside this lane's scope, among them the long-month language set (read: src/lib/locale.ts:25 `export const LONG_MONTH_LANGUAGES: ReadonlySet<string> = new Set(["am"]);`), the year suffix by language code at src/features/posting/attribute-display.ts:127, a fallback currency in the posting's pricing data, a metric default in the countries service, two currency codes on the style page. Fix: the main chat's wider-market lanes (card W5); told to the Stage 2 chat through the operator. Prevention: lane CWM1 of the Stage 2 chat (the wider-market plan's census of market literals), and gate/every-market.py of the main supervisor.
+
+- **INC-1927** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, line 3, closes it by name.
+
+## INC-1928
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-3.md`, word for word:
+
+- INC-1928 (24 Dec; found by my scripts run on 574d8fc41). Class: a census that reads a name, not a meaning. CF-PROVERR-1 takes the keys of every object property named `words` as codes a reader knows, so the find rows' label table (price, currency, period, photos) made `notReady:photos` a known code and the allowance for src/routes/api/publish.test.ts stale (read: scripts/conformance/provider-errors.ts:26). Cause: familyWordKeys matches the property name alone (read: /tmp/ls2head/scripts/conformance/provider-errors.ts:37). Fix: ruling 3 renames the find rows' table to `labels`, so the allowance stands. Prevention: lane C5B narrows familyWordKeys to refusal families (a table passed to the refusal reader); until then the rename and PROVERR-1 itself hold it.
+
+- **INC-1928** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/provider-errors.test.ts:93` on dev `296c4ba9c` names it.
+
+## INC-1929
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-3.md`, word for word:
+
+- INC-1929 (24 Dec; Lovable's turn 5 findings). Class: a width only a browser measures. The Amharic approximate line wraps and its row grows by a line at the press; dates in a language with a second calendar are about twice as long in dense tables; a wrapped filter name or a failed read's Retry can be taller than its held place. Cause: component tests measure no width (read: /home/claude/s5/l5a2/turn5-reply.md:84). Fix: C5B's browser tests measure the ad page's line, the admin tables in a language with a second calendar and the panel's held rows at 360 px, and fix what they find. Prevention: C5B's measuring tests for those parts (lane C5B).
+
+- **INC-1929** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1930
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-4.md`, word for word:
+
+- INC-1930 (24 Dec; Lovable's turn 6 finding). Class: a number carried as a JSON number. The staff rates reader answers each rate as a number, so a rate with more than about fifteen significant digits loses the rest in the browser. Cause: admin_fx_rates builds its answer from numeric columns with jsonb_build_object (read: /tmp/ls2head/supabase/migrations/20261222150000_4b901512-1a5b-410e-8958-65d9b49b950c.sql:353). Fix: C5B answers each rate as text and the section formats from text. Prevention: C5B's door test with a rate of twenty significant digits read back whole (lane C5B).
+
+- **INC-1930** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-c.report.md`, its Records section.
+
+## INC-1931
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-4.md`, word for word:
+
+- INC-1931 (24 Dec; found by my pull-request gate's read of the flake ledger). Class: a browser test that passes only on retry. CT-8 (admin-categories-console.spec.ts, every verb reachable from the editor with no horizontal scroll, desktop-1280) passed on retry four times in seven days, 18 to 22 Dec, on four different shards, and had no incident. Cause: HYPOTHESIS, not read from a trace yet: a measurement taken while the editor's panel is still settling; the ledger shows the same test flaky in September and October on the same project (read: /tmp/flake-ledger.md:1591; read: /tmp/flake-ledger.md:1608). Fix: the before-launch tests lane reads a failing run's trace first and fixes the wait at its cause, never by a longer timeout (G38). Prevention: the before-launch tests lane's fix with its repeat-lane proof (lane before-launch tests); gate/flake-incs.tsv now holds the test so every later read names this incident.
+
+- **INC-1931** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1932
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-5.md`, word for word:
+
+- INC-1932 (24 Dec; #258's first CI run). Class: a census whose cost grows with the tree and meets the test time limit on a loaded runner. RXE-3, added in this lane, parses every file of src, e2e and scripts with the TypeScript compiler and took 2.8 to 2.9 s alone on an idle machine; on CI's runner beside the whole suite it passed 5,000 ms. Cause: patternsBuiltFromText parses every file, though only a file that names the constructor can hold a find (read: /tmp/l5a2proto2/src/test/regexp-escape.census.test.ts:97; read: /tmp/ct-258.log:23619). Fix: ruling 10 reads each file's text first and parses only a file that holds the name; measured 0.82 to 0.88 s on the same machine, the finds unchanged (the held counts still pass). Prevention: the same edit, which removes the cost at its cause rather than raising a time limit (G38); a census that parses a whole tree is named in my Lovable verification (tools/verify-lov.sh prints each test over 2 s from now on, lane this thread's next gate-scripts update).
+
+- **INC-1932** (the supervisor's later word; records turn R23): FIXED — `src/test/regexp-escape.census.test.ts:104` on dev `296c4ba9c` names it.
+
+## INC-1933
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-5.md`, word for word:
+
+- INC-1933 (24 Dec; #258's first CI run). Class: a failure crawl row that forces a read the screen is built to survive silently. FCR-12 (/dev/style, visitor) at mobile-360 forced the read of the words (/api/i18n/en) and met no notice; desktop-1280 passed. Cause: HYPOTHESIS, not read from a trace (the run's artifacts cannot be downloaded here): the style page draws the find bar, which since this lane asks for the member layer of words, so the words effect runs a second time and reads the words inside the page's own window (read: /tmp/l5a2proto2/src/components/marketplace/find-bar.tsx:79; read: /tmp/l5a2proto2/src/i18n/provider.tsx:697). Fix: ruling 10 has Lovable run FCR-12 by id at that width and paste the crawl's own lines; the fix is ruled from them. Prevention: owed with the fix, in this lane (it blocks #258); lane L5A2.
+
+- **INC-1933** (the supervisor's later word; records turn R23): FIXED — in lane L5A2 (ruling 11, #258), before its merge.
+
+## INC-1934
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-5.md`, word for word:
+
+- INC-1934 (24 Dec; Lovable's finding in its plan for ruling 11). Class: a guard blind to part of what it judges. The failure crawl's recorder counts only fetch and xhr requests, so a read answered by the head's preload is never in a page's reads and is never forced: the words read has never been judged on any page. Cause: the recorder's rule (read: /tmp/ethio/e2e/helpers/failure-crawl.ts:120). Fix: the before-launch tests lane decides how a preloaded read is recorded and whether the words read's silent fallback carries an allowance line with its reason or a notice. Prevention: that lane's change to the recorder with a row that proves a preloaded read is forced (lane before-launch tests).
+
+- **INC-1934** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1935
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-5.md`, word for word:
+
+- INC-1935 (24 Dec; Lovable's finding in its plan for ruling 11). Class: a read made twice. The style page and a list page with a find read /api/categories/tree a second time about 450 ms after the first; the cause is not read and it is not known whether dev does the same (HYPOTHESIS: the find parts' arrival re-runs the tree's reader). Cause: not yet read (read: /tmp/ethio/src/components/marketplace/find-bar.tsx:79). Fix: lane L5B reads it first, from a probe on dev and on the lane's head, and removes the second read at its cause. Prevention: a test in that lane that counts the tree's reads on a list page with a find (lane L5B).
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- INC-1935 closed by its cause: the second read of the category tree is INC-263's "every mount asks"; an unmoved version answers 304.
+
+- **INC-1935** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, line 45, closes it by name.
+
+## INC-1936
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-5.md`, word for word:
+
+- INC-1936 (24 Dec; the operator's walk). Class: a built filter panel with nothing to offer, by missing data. On ethio-prod no category shows its own filters, because the door offers only links with a filter order and no link has one: the curator's filter plan is not imported and the links file takes no such column until C5B (DEC-936). Cause: the order is data that no built path can write yet (read: /home/claude/sup/gate/walk-doors.txt:3; read: /home/claude/sup/gate/walk-doors.txt:4). Fix: the operator's decision between waiting for C5B's editor and import column, or a small Cursor lane that fills a default order now; put to him with sizes. Prevention: C5B's browser test that a category with ranked links shows its filters on the published build's data shape, and the launch checklist's line that at least the traded categories hold an order (lane C5B).
+
+- **INC-1936** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-24-stage5-addendum-8.md`, line 7, closes it by name.
+
+## INC-1937
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-5.md`, word for word:
+
+- INC-1937 (24 Dec; the operator's walk). Class: a control hidden when its input is absent, with no word why. The Price row is drawn only when a currency is offered: the viewing market's, then the rated ones; a visitor with no country chosen and no rates in the table gets no Price row at all (read: /home/claude/sup/gate/walk-doors.txt:5). Cause: the offered list has no third source, the currencies the listed ads are priced in (read: /tmp/ethio/src/features/feed/find-rows.ts:250; read: /tmp/ethio/src/components/marketplace/feed-find.tsx:163). Fix: lane C5B's door offers the currencies in use for the list looked at, so the row never vanishes; until then it appears once a country is chosen. Prevention: C5B's browser test of the panel with no country chosen and an empty rates table (lane C5B).
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- INC-1937, widened (24 Dec 21:30Z). Class: a control that shows a value it does not apply. Cause: the currency is only the unit of the typed amount: the row takes the first offered currency as its default (read: /tmp/ethio/src/features/feed/find-rows.ts:269), and find_normalise adds a filter only when an amount is given, converting it, so with no rate every currency but the reference answers noRate. Fix: lane L5H (Lovable; planned, waits for his yes): each fixed-price ad owes one more filter value, its own amount under its own currency (listing_facets_expected); find_normalise reads a currency as "only ads priced in it", exact, with or without an amount and with no rate needed; find_filters answers the currencies in use in the curated display order; the panel puts All currencies first, then the market's. The server's parser takes a currency alone already (read: /tmp/ethio/src/routes/api/-find-query.ts:60), so no Cursor file. Under All currencies the amount boxes wait for a currency until rates are loaded; then an amount under All currencies is read in the market's currency and compared at the day's rate, which keeps his decision of 19 Dec (with the rates' work). Read against a second market: a visitor in Kenya sees All currencies, then KES, then the others; no currency is named in code. Prevention: a browser test that opens the panel with a country chosen, reads All currencies, picks a currency and counts the cards (lane L5H).
+
+- **INC-1937** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261227130000_7d3f0a52-84c6-4b1e-9f27-3e6a51c8d094.sql:2` on dev `296c4ba9c` names it.
+
+## INC-1938
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-6.md`, word for word:
+
+- INC-1938 (24 Dec; found while answering the curator's E2 and E3). Class: a filter panel that does not follow the form's own dependencies. Cause: the filter door answers each option with its value and two labels only, without the parent answer, the property it depends on or the condition that shows it (read: /tmp/ethio/supabase/migrations/20261222205000_5b0c7f2e-9a41-4d8e-b3f6-2c1d8a7e4f90.sql:386), and the panel draws every option it gets (read: /tmp/ethio/src/features/feed/find-rows.ts:155), so Cars would list all 552 models whatever make is chosen, and three accessory type lists would stand side by side. My task 7 and task 8 texts named no dependent list. Fix: the door sends the parent of each option, the property depended on and the showing condition; the panel offers a dependent list only once its parent is chosen, narrowed to it, and a conditional filter only once its condition holds; lanes C5B (door) and a Lovable part (panel), on the operator's yes since Cursor's task grows (A4). Until then the links file leaves the dependent lists' order blank. Prevention: C5B's browser test that choosing a make narrows the models, and a component test in the panel's lane that a dependent filter is absent before its parent is chosen (lane C5B).
+
+- **INC-1938** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-24-stage5-addendum-8.md`, line 7, closes it by name.
+
+## INC-1939
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-6.md`, word for word:
+
+- INC-1939 (24 Dec; my audit of the curator's delivery 3). Class: a dependent list offered whole because the question it hangs under is no filter. Size on Kids & Baby Clothing was planned as a filter without Size System, which has one answer there; the link holds no allowed answers of its own, so the panel would offer all 101 sizes, adult and waist sizes among them. Cause: ruling 3 of delivery 1 (Payment Plan) said the link to the parent does not matter where the parent has one answer, without saying that the child's list must then belong to that answer alone, and the curator applied it to Size (read: /home/claude/s5/curator/rulings-delivery-1.md:8; read: /home/claude/s5/curator/filter-plan-delivery-3.csv:83). Fix: ruling 6 of delivery 3: the import row carries allowed_options with the kids' ages and other; the seller's form already offers only those. Prevention: the audit of the import rows (s5/audit_filter_plan.py, its EXEMPT line) refuses a filter whose parent is no filter unless its allowed answers are narrowed, written before the rows are audited (lane L5G's import step).
+
+- **INC-1939** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-24-stage5-addendum-8.md`, line 7, closes it by name.
+
+## INC-1940
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- INC-1940 (24 Dec 23:5xZ, found before anything was sent). Class: a proof's scratch row that names a column another lane removes. L5H's database file wrote market_settings.paid_levels; #257 (merged 22:43Z) moved that switch to market_features. Cause: the proof was copied from an earlier file and replayed on the schema of 744aacc9c only (read: /tmp/l5hp/supabase/migrations/20261223230000_5d0f6c1e-3b7a-4e52-9c84-1f2a6b9d7e01.sql:31). Fix: the scratch row leaves the column to its default, so the file applies before and after that change. Prevention: tools/s5/pg-replay.sh with RESUME=1 replays the new base's files and the lane's file again whenever the base moves; heavy.sh of a lane is started only after it (s5/l5h/try.sh).
+
+- **INC-1940** (the supervisor's later word; records turn R23): CLOSED — found and corrected before the lane was sent; nothing of it reached a database.
+
+## INC-1941
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- INC-1941 (24 Dec; found by my pre-send run). Class: a CI step the local gate runs though only the runner can. Defect: since #257 `bun run checks` fails on every machine but GitHub's, and leaves the working clone shallow. Cause: the step writes the runner's environment file and fetches one commit deep, and the list of steps not run locally does not hold it (read: .github/workflows/ci.yml:329; read: scripts/ci/turn-checks-allowlist.txt:3). Fix: lane C5B adds its line to that list; until then a local run says one FAIL for it and the clone is repaired by `git fetch --unshallow`. Prevention: scripts/ci/turn-checks.test.ts judges the list's lines (lane C5B); gate/presend.sh repairs the clone after each run.
+
+- **INC-1941** (the supervisor's later word; records turn R23): CLOSED — a matter of the supervisor's own process; its prevention is the gate script its entry names.
+
+## INC-1942
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- INC-1942 (24 Dec; found by timing the prototype at 100,000 ads before the task was written). Class: a subquery the planner hashes over a whole place when its key arrives as a parameter. Cause: "not already shown at the step before" was one OR'd NOT EXISTS over the feed's rows (read: /home/claude/s5/c5b/bak/b3e.sql:408). Fix: a lateral lookup per matching ad, in the task's file 3. Prevention: scripts/feed-bench.ts gains five search shapes with the plan's bar (lane C5B).
+
+- **INC-1942** (the supervisor's later word; records turn R23): CLOSED — found and designed out before the task was written; nothing of it reached a database.
+
+## INC-1943
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- INC-1943 (24 Dec; the search test on the live catalogue; a curator's matter). Class: a category name whose translation leaves out half of it. The category Jewelry & Watches is named in Amharic by the word for accessories alone, so a search for the Amharic word for watch finds none of its ads by the category. Cause: the catalogue's own Amharic name (read: /home/claude/s5/c5b/test-frozen/live.json:1). Fix: the curator's next names file. Prevention: the curator's brief for that file asks for each half of a two-part name (lane curator).
+
+- **INC-1943** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1944
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1944, its cause measured (25 Dec; class: a test that searches the whole page once for each row of a list that grows). Cause: read: src/features/admin-notices/notice-control-page-states.test.tsx:178 (every kind's select found from the top of the page) and :214 (row, select and switch searched from the top for each of the 28 kinds). My first reading, the named role search alone, was wrong: that repair saved a fifth; a probe showed the rows' own lookups cost as much. Fix: the rows read once, each control found in its row: NCP-1 at 360 px 1995 to about 1150 ms, NCP-11 1901 to about 900 ms here. Prevention: src/features/admin-notices/role-query.census.test.ts RQC-5 (red on the old file at six lines) and RQC-6 (planted).
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-10.md`, word for word:
+
+- INC-1944 (25 Dec; found on C5B's stop run; Stage 3's file, not this lane's). Class: a component test that does so much in one case that a slow runner takes it past the slow-test limit. NCP-1 at 360 px took 4184 ms of its 5000 ms where dev's run took 2959 ms; every test passed. Cause: one test draws the page, then every channel, kind and switch, at each width (read: src/features/admin-notices/notice-control-page-states.test.tsx:1; the runner took 15 min for what dev's took 8). Fix: the main chat's (Stage 3) next lane splits NCP-1 or narrows its queries. Prevention: scripts/ci/slow-tests.ts named it as it should; gate/apply-links.sh now rules such a red by file and only when the lane does not touch it.
+
+- **INC-1944** (the supervisor's later word; records turn R23): FIXED — `src/features/admin-notices/notice-control-page-states.test.tsx:156` on dev `296c4ba9c` names it.
+
+## INC-1945
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-10.md`, word for word:
+
+- INC-1945 (25 Dec; found in the review; Stage 5's). Class: one list of a domain's values kept in two places. The find's address and panel know four price periods (once, hour, day, month); an ad may hold six (week and year too), and the database's find takes six. No effect today: all 168 price categories on ethio-prod default to once with the period locked, and no ad is published. Cause: the baseline design wrote its own list for the route instead of naming the posting's (read: src/routes/api/-find-query.ts:42; src/features/feed/find-spec.ts:54; src/features/posting/types.ts:104). Fix: the route and the panel read PRICE_PERIODS, in lane L5H (it changes the find's price row). Prevention: a census test in that lane that fails when the find's periods differ from PRICE_PERIODS.
+
+- **INC-1945** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 9, closes it by name.
+
+## INC-1946
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- INC-1946 WIDENED (26 Dec, read at 42fa03d27). The class is every staff screen that draws its own line for a failed act: 22 places in 17 files logged by themselves and 23 files said nothing at all; Pricing, AI and Categories were three of them. Cause: no function carried a failed act to the one reporter, so each screen wrote its own console line or none. read: src/features/admin-monetisation/use-monetisation-error.ts:38 Fix: `noteFailure` in src/components/shell/failure-reason.ts (one console line, and the notice's own report when the reader says `server`), taken by every such screen in lane LX5. Prevention: src/features/admin/failed-acts.census.test.ts (FAC-1 to FAC-3), in the same lane; four private lists are named in it and stay silent.
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-10.md`, word for word:
+
+- INC-1946 (25 Dec; found in the review; the class is older than Stage 5 and the consoles are the main chat's). Class: a staff dialog whose door fails with something that is not a refusal draws a general line and writes a browser console line, and files no error report. Three consoles hold the pattern (Pricing, AI, Categories); Stage 5's two rates dialogs sit on Pricing's hook. Cause: the consoles' own refusal hook has no branch to the one reporter, and the reporter census reads notices, not these hooks (read: src/features/admin-monetisation/use-monetisation-error.ts:37; scripts/conformance/error-reports.test.ts:88). Fix: the hook's general branch files the report through reportBrowserFailure, for every console that holds the pattern, in the main chat's next console lane. Prevention: the reporter census gains the rule that a console.warn in a failure branch of src/features/admin-* fails unless the branch reports.
+
+- **INC-1946** (the supervisor's later word; records turn R23): FIXED — `src/components/shell/failure-reason.test.ts:206` on dev `296c4ba9c` names it.
+
+## INC-1947
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-11.md`, word for word:
+
+- INC-1947 (25 Dec 20:29Z; the Feed bench). Class: a lookup with no index of its own, so the planner's statistics choose its cost. Cause: search_ids looks each matching ad up in feed_index by the ad, the category and the place, and no index begins with the ad and holds the other two; with 112 places in the statistics the planner read a whole place once for every match (read: supabase/migrations/20261226100200_94a6e3d7-2b58-4c1f-b0e9-17d5c8f2a63e.sql:533; pg_stats on ethio-staging). Reproduced on a local copy seeded by the bench's own seed: 534 ms and the same cut. Fix: file 4 of lane C5B, feed_index_ad_place_idx (listing_id, category_key, place_key); measured there: 9.3 and 67.6 ms at the 95th percentile, every shape within its bar. The covered index feed_index_listing_idx goes in lane C5C's file. Prevention: FB-18 (scripts/feed-bench.ts: a cut shape is a miss and the shapes after it are still timed); tools/bench-local/bench-local.sh with gate/bench-local.py, wired into gate/package-task.sh.
+
+- **INC-1947** (the supervisor's later word; records turn R23): FIXED — `scripts/feed-bench.ts:902` on dev `296c4ba9c` names it.
+
+## INC-1948
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-11.md`, word for word:
+
+- INC-1948 (25 Dec; found while the seed was timed). Class: a count that reads a whole country to answer for one seller. Cause: seller_regular_live joins the country's places first and reads each place's ads, so the count of one seller's live ads grows with the market (read: supabase/migrations/20261105080111_811e9980-bd23-4b73-bb84-b1d8eeb5a3d4.sql:44; 9 ms an ad at 100,500 ads, 112 places). Fix: read the seller's own ads first (an index on the seller exists), in lane C5C's file. Prevention: lane C5C, whose file is timed by the Feed bench's own seed (scripts/feed-bench.ts, RUN_ALLOWANCE_MINUTES). No effect a person can see at today's size.
+
+- **INC-1948** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-c.report.md`, its Records section.
+
+## INC-1949
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-12.md`, word for word:
+
+- INC-1949 (26 Dec, the second Feed bench). Class: the engine reads more than the answer needs. Cause: find_ids walked 2,000 rows to show 20 ads (read: supabase/migrations/20261226100200_94a6e3d7-2b58-4c1f-b0e9-17d5c8f2a63e.sql:185); find_last_step read the ladder's last place though it is the answer whatever it holds; find_passing took the filter list apart for every ad; search_ids tested every match before ordering; find_links asked each category for its home. Fix: one database file, 20261226110000 (mark 20261226130000), five functions redeclared, each by twelve changed lines at most; local p50 of the count 67 to 40 ms, the word 59 to 32, most pages two to four times faster; 1,200 random searches answer as before. Prevention: gate/bench-local.py asks three times the local p50 (S1601); the bench itself.
+
+- **INC-1949** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261226110000_4e8b1c57-9d02-4f6a-8a3e-c1f25d706b98.sql:2` on dev `296c4ba9c` names it.
+
+## INC-1953
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-15.md`, word for word:
+
+- 24 Dec 00:57Z, INC-1953 (found while building CTA; class: a guard whose pattern is narrower than its own words): TMW-1 says no file under src/ reaches the two translation tables but through a door, and its pattern reads translations and entity_translations, never ui_translations.
+  - Cause: the pattern was written from the entity table's name and a table that does not exist. read: src/test/translation-mark-writers.census.test.ts:52
+  - Fix: the pattern reads ui_translations too, and an allowance past its date fails; in CTA's prototype.
+  - Prevention: TMW-2's planted line for ui_translations.
+
+- **INC-1953** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-translate-again.report.md`, its Records section.
+
+## INC-1954
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-19.md`, word for word:
+
+- INC-1954. A person's first save of an interface text whose key has no row in that language writes no revision, and an approval writes none. Class: a history that is taken as proof of who wrote a text. Cause: the capture in admin_save_translation_core runs only when a row stood before (read: supabase/migrations/20261114113500_1dd7586c-5155-4362-9ac6-c0dc51f5f822.sql:107). Once such a text is approved and a sync re-marks its origin, `ui_text_written` calls it nobody's: a sync may overwrite it in the pair language and a translate-again press may take it. Read on ethio-prod: one text in Amharic fits, a chart label of the audit page saved on 29 Aug, its words intact; none in Afaan Oromoo or Tigrinya. Fix: a first save writes a revision too. Prevention: lane CSCR, on the operator's word (card A4): a proof in the migration that corrects it and a browser test that saves a first text, approves, syncs and reads it back.
+
+- **INC-1954** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-scr.report.md`, its Records section.
+
+## INC-1955
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-19.md`, word for word:
+
+- INC-1955. The local gate `bun run checks` fails at "Read dev's job times" and then skips the component tests. Class: a CI step that writes to a file the local runner does not provide. Cause: the step writes to GITHUB_ENV, which the runner's environment lacks (read: .github/workflows/ci.yml:329; scripts/ci/turn-checks.ts:637). In since #257. CI is not affected. Fix: the local runner provides the file and hands its lines to the later steps. Prevention: lane CSCR, on the operator's word: a test in scripts/ci/turn-checks.test.ts that every GITHUB_* file a workflow step writes to is provided by the runner.
+
+- **INC-1955** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-scr.report.md`, its Records section.
+
+## INC-1956
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- 25 Dec 10:28Z, INC-1956: a refusal for payment while a name is checked still pauses the name-check job until staff resume it, so the name check alone does not come back by itself after the credit is paid. Cause: the job keeps its own pause for a 402 beside the provider's state, in the name-check run of src/server/jobs/name-check-catchup.ts (read: src/server/jobs/name-check-catchup.ts:107). Fix: a 402 ends the run without a stored pause; the provider's gate holds the next runs. Prevention: a case in src/routes/api/public/jobs.test.ts that a 402 stores no pause (lane CSCR's second half, on the operator's word).
+
+- **INC-1956** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-scr.report.md`, its Records section.
+
+## INC-1957
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- 25 Dec 10:28Z, INC-1957: a call already under way when a provider stops, and answering well, brings the provider back at once. Cause: `ai_provider_call_keep` takes any good answer as a return, whatever moment the call began (read: supabase/migrations/20261225023800_5a90bf8f-0b4a-40ac-b416-8262ff7b861d.sql:70); on ethio-prod's own calls of 14 Dec, 20:00Z hour, the refusals and good answers alternate with 3 false returns. Fix: only a call that began after the stop brings it back; tried in a scratch PostgreSQL. Prevention: a proof in lane CSCR's sixth migration file.
+
+- **INC-1957** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-scr.report.md`, its Records section.
+
+## INC-1958
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- 25 Dec 10:28Z, INC-1958: `seller_role_links` resolves the links of every active category to find the ones that ask a role question; the same reading took 458 ms on ethio-prod. Cause: the function starts from all categories (read: supabase/migrations/20261225024000_767bd9e0-1251-49f4-ac77-cfbcb0c2ee9c.sql:122). Fix: it starts from the categories a role question is linked to and those under them: the same 41 rows, 261 ms. Prevention: a proof in lane CSCR's sixth migration file that both readings answer the same rows.
+
+- **INC-1958** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-stage2-scr.report.md`, its Records section.
+
+## INC-1959
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- INC-1959 (28 Dec 07:48Z; class: a test that measures a weaker path than live ads take; mechanism: the screening jobs' choice of the second AI): Ethiopia's Amharic test and attack failed on 21 Dec and again on 28 Dec (4 of 105 and 3 of 93 let through), and the English test failed on 28 Dec (2 of 107). Every item let through was passed by the first AI alone; of the items the second AI read, none was passed. English and Amharic both read as not proven now.
+  Cause: a run treats its own language as proven, so the first AI may pass an item alone, and the same few items come back run after run; a result near the bar turns from pass to fail on one item. read: supabase/migrations/20261210064700_3b70f611-e1d5-435e-b584-aa68e224acbe.sql:375, in public.screening_test_record
+  Fix: one setting per market, "the second AI reads every ad", followed by the live jobs and by the runs; on for Ethiopia. Until it lands, live ads are on the safe side: a language not proven gets the second AI on every ad (read on ethio-prod in public.screening_record). NOT KNOWN: whether the second AI would refuse the items it has not read; the first run with the setting on answers it.
+  Prevention: lane CJUDGE, with a database proof that a pass by the first AI alone cannot end an item in a market where the setting is on.
+
+- **INC-1959** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-judges-net.report.md`, its Records section.
+
+## INC-1960
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- INC-1960 (28 Dec 08:45Z; found while building the Afaan Oromoo list; class: a check that serves one script; owner: lane LRT, before Afaan Oromoo is translated again; not a security hole, no data loss, blocks nothing in flight).
+  - Cause: the term check asks for an agreed word letter for letter, and its word-form rule reads the Ethiopic syllabary alone; an Afaan Oromoo noun that ends in a short vowel changes its last letter in a sentence (biyya, biyyi; hayyama, hayyamni), so such a term would hold correct translations. read: src/server/translation-word-forms.ts:88 (termsLeftToJudge) and src/server/translation-checks.ts:341 (termMissingBy)
+  - Fix: the seed list holds only words that end in a long vowel or a consonant; the other agreed words stand in the style guide, which no check reads. A word-form rule for Latin script joins lane LRT's server part if a native reader wants more terms.
+  - Prevention: s2/kit/check_kit.ts refuses an Afaan Oromoo term that ends in a short vowel (proven on the planted file).
+
+- **INC-1960** (the supervisor's later word; records turn R23): OPEN — owner: lane LRT, before Afaan Oromoo is translated again; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-1961
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- INC-1961 (28 Dec 08:45Z; read on ethio-prod, logged; class: a mark that says a person approved a text nobody read; owner: lane LRT item 2, the press that translates a language again).
+  - Cause: 579 Afaan Oromoo texts (and 579 Tigrinya) stand as approved_kind person, machine false, origin sync; they hold errors of meaning (the word for "saved" means to spend less; an example e-mail address is translated), and DEC-979 (5) leaves texts a person wrote out of a redo. read: supabase/migrations/20261206020300_519bde57-eb70-4982-a0bd-1d6df207d159.sql:87 (ui_translation_verdict)
+  - Fix: Afaan Oromoo's and Tigrinya's redo is pressed with the texts a person wrote included; said in lane LRT's task for item 2.
+  - Prevention: lane LRT item 2 carries a test that the press's count names the texts a person wrote and that including them is one choice on the screen; gate/lanes.json LRT's note holds it.
+
+- **INC-1961** (the supervisor's later word; records turn R23): OPEN — owner: lane LRT item 2, the press that translates a language again; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-2000
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-12.md`, word for word:
+
+- INC-2000 (26 Dec, Cursor's stop 1 on #266, FNB-5). Class: a part of the page still drawn reads the router's location, already the next page's (INC-581's class). Cause: useFindAddress read state.location (read: src/features/feed/find-address.ts:148). Fix: the drawn page's own match while the location is another page's, src/features/feed/find-address.ts. Prevention: src/features/feed/find-address.test.ts FADR-7 (red without the fix) and e2e/find-bar.spec.ts FNB-5.
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- INC-2000's class closed at its mechanism in lane L5B1: `useShownSearch` is the one reader of the shown page's parameters, with its census (SPS-1, SPS-2).
+
+- **INC-2000** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, line 46, closes it by name.
+
+## INC-2001
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-12.md`, word for word:
+
+- INC-2001 (26 Dec, Cursor's finding on #266), open, lane C5C. Class: work for an answer nobody draws. Cause: the server reads the plain first page for a find's address (read: src/server/first-screen.ts:233). Fix: lane C5C. Prevention: lane C5C, a test that a find's address asks for no plain page.
+
+- **INC-2001** (the supervisor's later word; records turn R23): FIXED — `src/server/first-screen.test.ts:225` on dev `296c4ba9c` names it.
+
+## INC-2002
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- INC-2002: the bench failed whole at a slow batch. Fix in cursor-s5-d (a batch cut in two).
+
+- **INC-2002** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-d.report.md`, its Records section.
+
+## INC-2003
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- INC-2003: 196,461 leftover rows in `age_word_queue` on ethio-staging; named to the main chat on the shared tracker line.
+
+- **INC-2003** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-2004
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- INC-2004: three minor points of the rules' doors (a letter cleared as typed; a pair a changed letter removes is not in the audit; a failed translation job is not queued again). Fix built in cursor-s5-e's file, proven locally.
+
+- **INC-2004** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 9, closes it by name.
+
+## INC-2005
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- INC-2005: the count's p95 160 ms of 150 in the Feed bench (run 51957945164). Cure in cursor-s5-d (the count stops at staff's number); bench again after its merge.
+
+- **INC-2005** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-d.report.md`, its Records section.
+
+## INC-2006
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- INC-2006. Class: a table only tests write. ethio-prod holds no exchange rate, so prices are not compared across currencies: Price low to high lists every birr ad after every dollar ad, the price filter compares each ad in its own currency, the approximate price is not drawn. Cause: nothing in the application calls `fx_store` (read: e2e/helpers/currencies.ts:22, scripts/feed-bench-market.ts:268 are its only callers); the fetching job of the design (baseline 5.2: `src/server/rates/fetch.ts`, `src/server/jobs/fx-fetch.ts`, daily) was moved from task to task and never built, and every browser test plants its own rates. Fix: the job (lane C5R, planned, needs the operator's word as a Cursor lane; route.py: 7 of its 12 files are Lovable's, `src/server/jobs/route.ts`, the job names' list, the schedule's file, the allowlist and the browser test force Cursor). Prevention: a census in that lane that fails on a server-only writer no application code, schedule or function calls (run by hand on dev today: ten, among them `fx_store`, `record_legal_notice`, `delete_draft`); and my walk of the site after each update.
+
+- **INC-2006** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-d.report.md`, its Records section.
+
+## INC-2007
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- INC-2007 (26 Dec). Defect: on a development server every address gets 2 category lookups an hour. Cause: read: src/server/catalog-find.server.ts:73 (`isE2E ? 2`) and src/lib/env-flags.ts:14 (isE2E is true for import.meta.env.DEV), so Lovable's preview, a dev server on production's database, runs the test limit; production read 19:50Z: catalog_find count 6 for his address in the 19:00 window, production's limit 120. Class: a test-only value keyed on the build flag and not on the test's own request. Fix: the test limit only for a request that carries the test key (x-e2e-catalog-find-key). Prevention: a unit test in src/server/catalog-find.server.test.ts; lane C5R (Cursor; server file).
+
+- **INC-2007** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-d.report.md`, its Records section.
+
+## INC-2008
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- INC-2008 / S1615 (26 Dec, mine). Defect: the search's category hint shows a failure notice with Retry when its lookup fails, and the header has no Search button. Cause: lane L5B1 was written from DEC-852 without reading the baseline's part 8 again (read: baseline.plain.txt:1667 "A failed shortcut read never fails the search: the list is empty and one [search-shortcuts] line"; :1733 "Enter or the search button"). Class: a lane that leaves out parts of its approved plan section without a decision. Fix: lane L5B3. Prevention: gate/plan-parts.py (each part of the plan section a lane builds is marked built or left with its decision; ruling-gate refuses a Stage 5 lane text without its list).
+
+- **INC-2008** (the supervisor's later word; records turn R23): FIXED — `src/components/marketplace/search-lines.tsx:27` on dev `296c4ba9c` names it.
+
+## INC-2009
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- INC-2009 (26 Dec). Defect: everyday words reach no category or the wrong one (production read 19:54Z: pharmacist, accountant, teacher, dentist reach none; nurse reaches Nursery Furniture; iphone reaches Tablets first), and with 13 live ads nearly every search ends at "Nothing found". Cause: read: supabase/migrations/20261226100000_5e2c7a90-1f43-4b68-9d27-a4c1e80b3f51.sql:405 (the finder's index holds category names, question labels, answers and an answer's other names; a category has no words of its own), :353 (a word inside a longer one scores as a whole-word start). Class: a vocabulary the product needs with no row to hold it. Fix: lane C5W (the store, the readers, the order) with the curator's words file; lane L5B3 (a search always leads with its categories). Prevention: the standing word list as a test (C5W), and staff's list of searches that found nothing (lane L5B part 2).
+
+- **INC-2009** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-e.report.md`, its Records section.
+
+## INC-2010
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- INC-2010 (26 Dec 22:5xZ, found by me while reading the dials before the send; before launch; owner: Cursor lane C5W). The matches under the box ask `/api/catalog/find` and `/api/search` after each pause in typing, on the dials a real search and the posting form use (`catalog_find` 120 an hour, `search:address` 240 an hour, by address; read: src/lib/dials.ts:149 and :168). Many people behind one address (a carrier's shared address) could spend the search's own dial by typing, and the search itself would then be refused. Class: a shortcut read spending the main read's dial. Cause: read: src/routes/api/search.ts:87 (one dial for every request of the route). Fix: the matches' reads get a dial of their own (a `suggest` mark on the request, metered apart), and the two dials' sizes are set for shared addresses. Prevention: a test in the lane that proves a spent suggestions dial leaves a search answered (C5W). Until then the matches fail quietly and the site is not open to the public.
+
+- **INC-2010** (the supervisor's later word; records turn R23): FIXED — `src/server/catalog-find.test.ts:89` on dev `296c4ba9c` names it.
+
+## INC-2011
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- INC-2011 (27 Dec; owner: Cursor lane C5R; tests only). Cause: read: e2e/helpers/ui.ts:597 (authFields finds the page's only submit button, page-wide). Class: a page-wide element selector in a shared helper. Fix: `main form …` at the three places. Prevention: lane C5R, a line of scripts/conformance/e2e-reads.ts's kind that refuses `page.locator('form …')`, `'button…'`, `'input…'` with no scope.
+
+- **INC-2011** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-d.report.md`, its Records section.
+
+## INC-2013
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-15.md`, word for word:
+
+- INC-2013 (27 Dec 09:2xZ, found reading the plan against the code; owner: Cursor lane C5W). Defect: a place typed among the words ("apartment bole") is not read as a place; it is matched against the ads' own text only, so an ad in Bole that does not write the word is missed, or the word is dropped as unknown. Cause: read: supabase/migrations/20261226100100_b81d4f36-7c0a-4e59-8a12-6f3d92c7e045.sql:5 (the words of an ad are built with no place name). Class: a search's vocabulary without the places. Fix: C5W's store of words holds the places of every market, and the answer names the place it read, drawn as "In {place}" (baseline 8.2). Prevention: lane C5W, the place queries of the standing word list in scripts/search-quality.
+
+- **INC-2013** (the supervisor's later word; records turn R23): FIXED — `supabase/migrations/20261229100100_b94e7a13-08d6-4f2c-9a51-e3c7206fb85d.sql:5` on dev `296c4ba9c` names it.
+
+## INC-2014
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-15.md`, word for word:
+
+- INC-2014 (27 Dec; class: a reader of two sources for one name). Cause: catalog_find_refresh indexes categories.name_am beside the approved name of entity_translations, so an old name nobody sees finds categories (39 of 168 differ on ethio-prod; the old name of jewelry-watches says "spare parts") (read: /tmp/c5w/supabase/migrations/20261229100000_6d0c2b8f-7e41-4a95-b3c8-1f5a90e7d264.sql:168). Fix: lane C5W file 1, the old column is read only where no approved name stands. Prevention: lane C5W, the proof (d) of supabase/migrations/20261229100000_6d0c2b8f-7e41-4a95-b3c8-1f5a90e7d264.sql.
+
+- **INC-2014** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-e.report.md`, its Records section.
+
+## INC-2015
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2015 (class: the finder's order; owner C5W; found by the curator's test searches): a phrase that is a word of a category lost to its words met one by one ("baby clothes"); an answer of another category outranked a category's own name in the singular (ላፕቶፕ, ስልክ); a word of the country looked at did not outrank every country's ("bike" in Kenya). Cause: catalog_find's fixed marks (2.8 for a phrase, 2.5 and 2.9 for a name's word) and no mark for the market. read: supabase/migrations/20261229100000_6d0c2b8f-7e41-4a95-b3c8-1f5a90e7d264.sql:260 (task file cursor-s5-e). Fix: phrase 3.2; a whole word of a category's own name at least 2.98; +100 for a word of the country; a leaf's main word 410. Prevention: proof (e) of that file, and the judge above, run before any change of the finder or a words file goes out.
+
+- **INC-2015** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-e.report.md`, its Records section.
+
+## INC-2016
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2016 (class: a door's bound no unit test meets; owner C5W, before it was sent; mine). The category finder would have answered 500 to every ask after cursor-s5-e: `consume_catalog_find_rate` refuses a limit past 120 and any key that is not a hash, and the task raised the limit to 300 and 1,200 and wrote the key `typing:<hash>`. Cause: the route's test stands the door in (read: src/server/catalog-find.server.ts:76). Fix: the counter redeclared to 10,000 and the key hashed whole. Prevention: proof (f) of file 1 asks the counted door at 1,200; the unit test holds the key's form; SRCH-8 asks the real finder. Files: src/server/catalog-find.test.ts, e2e/search.spec.ts.
+
+- **INC-2016** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-e.report.md`, its Records section.
+
+## INC-2017
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2017 (class: a panel that closes on lost focus and holds what is pressed; owner L5B4). A row under the search box does nothing in Safari. Cause: `leave` closes the panel when the field loses focus to nothing (read: src/components/shell/app-header.tsx:81), and WebKit gives a pressed link no focus (WebKit bug 312692 describes the same), so the row is gone before the click; pressed in Chrome on the published site it opened (27 Dec, my browser). Fix: a press inside the panel moves no focus (the pattern of src/components/searchable-picker.tsx PickerOption). Prevention: a component test that presses as WebKit does, the browser test tagged @webkit, a census of every file that reads relatedTarget. Files: src/components/shell/app-header-search.test.tsx, e2e/search.spec.ts.
+
+- **INC-2017** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, line 24, closes it by name.
+
+## INC-2029
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2029 (28 Dec 04:20Z; found by my press on the published site; Stage 5's). Class: a route that drops a field its reader needs, and a test that plants what the server leaves out. The approximate price says "No rate for this currency today" for every pair that holds the reference currency (a birr ad seen from the United States, a dollar ad seen from Ethiopia). Cause: fx_table answers `reference` beside `rates`, and `rates` holds no row for the reference itself; the route sends day and rates alone (read: src/routes/api/rates.ts:42), so rateOf answers null (read: src/features/feed/find-reads.ts:218); the browser test adds the market's rate to the answer when it is missing (read: e2e/exchange-rates.spec.ts:102). Fix: the route writes the reference currency into the rates as 1, so every reader of /api/rates is right with no change. Prevention: FNDR-6 reads the reference's rate in the answer, and a browser test in the reference currency's market that plants nothing (e2e/exchange-rates.spec.ts). Owner: cursor-s5-e's last push on the operator's yes, else the next Cursor lane.
+
+- **INC-2029** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-e.report.md`, its Records section.
+
+## INC-2030
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2030 (28 Dec 04:20Z; the same press). Class: the second half of a decision left without a lane. DEC-944 and DEC-905: once rates are loaded, an amount typed under All currencies is read in the market's currency and compared at the day's rate. The panel still asks for a currency (read: src/components/shell/filter-price.tsx:78), and find_normalise reads an amount with no currency in the reference currency alone (read: supabase/migrations/20261227130000_7d3f0a52-84c6-4b1e-9f27-3e6a51c8d094.sql:184). Cause: read: src/components/shell/filter-price.tsx:78. INC-1937's entry said "with the rates' work" and named no lane. Fix: a price may name the currency its amount is read in without filtering by it (database and address: Cursor, lane C5W2); the panel's boxes under All currencies (Lovable, lane L5C or after). Prevention: a browser test that types a range under All currencies and counts ads of two currencies.
+
+- **INC-2030** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 9, closes it by name.
+
+## INC-2031
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2031 (28 Dec 09:05Z; found by the plan-parts gate before lane L5C was sent). Class: a link written while its page did not exist is not revisited when the page comes. The daily notice "something new in your saved searches and saved ads" opens Saved (ads) for both kinds of news (read: src/features/notices/notice-words.ts:474 on 7a2af4538). Cause: read: src/features/notices/notice-words.ts:474. cursor-s5-d's client half was written before the Saved searches page. Fix: lane L5C turn 2: news of a search opens /account/saved-searches, lower prices alone open /account/saved, by the notice's own `ads` count. Prevention: NPL-1's table and NPL-4 name both places; gate/plan-parts.py asks for each plan part before a lane's text goes out.
+
+- **INC-2031** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: NPL-1, NPL-4.
+
+## INC-2032
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2032 (28 Dec 15:40Z; found by CF-UNCALLED-1's first run on dev 7d819786d with LX9). Class: a door built with no screen or caller. Twelve writers of the database are called by tests alone, among them admin_ai_provider_resume, admin_record_ai_credit, admin_set_ai_provider and admin_mail_stream_set (Admin, Services has no control for them), record_legal_notice and set_usual_role. Cause: read: scripts/doors/manifest.txt:23. read: scripts/doors/manifest.txt lists a door, and no check asked who calls it. Fix: a screen or a removal for each, owner the main chat (Stages 2 and 3). Prevention: scripts/conformance/uncalled-writers.test.ts, lane C5W2.
+
+- **INC-2032** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; its lines stand in `scripts/conformance/uncalled-writers-allowlist.txt`, one reason each. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-2033
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2033 (28 Dec, Stage 5; found before sending). SSH-1 and SSH-2 of `e2e/saved-searches.spec.ts` opened a list with `max=50`; a list's address says `pmax` (src/features/feed/find-spec.ts:48), so the word was dropped and SSH-1's last look at the address would have gone red on the pull request. Class: a browser test's address with a word the parser does not know, met in silence. Cause: the address was typed from memory and no browser runs here; read: e2e/helpers/find-scene.ts:147. Fix: the three words, in turn 4's script, before it was sent. Prevention: `openFindList` refuses a query with a word `parseFind` drops, unless the test says the word is odd on purpose (Cursor lane C5W2, cursor-s5-f).
+
+- **INC-2033** (the supervisor's later word; records turn R23): FIXED — `e2e/helpers/find-scene.ts:149` on dev `296c4ba9c` names it.
+
+## INC-2035
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2035: ASP-3 (e2e/search-rules.spec.ts) waited for a table of the Everyday words block in a database that holds no everyday word. Class: a browser test that relies on rows the database happens to hold. Cause: the list draws its empty line and no table without a row; the four older blocks have seeded rows, the new one has none; read: src/components/shell/data-table.tsx:736. Fix: ASP-3 makes a scratch category branch with one word of its own (L5C turn 7). Prevention: e2e/search-rules.spec.ts itself owns every word it looks at; a browser run of each new or changed test in Lovable's sandbox before the pull request (a step of every trial turn) found it before CI did.
+
+- **INC-2035** (the supervisor's later word; records turn R23): FIXED — ASP-3 makes the word it looks at (`e2e/search-rules.spec.ts`), merged with lane L5C.
+
+## INC-2036
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2036 (29 Dec, 12:13 UTC; lane L5K, found by Lovable's own run of SSH-2 before the pull request; never on dev). On the return from sign-in Save this search opened its dialog and lost it. Class: a control moved between two places of the page begins anew and loses what it holds. Cause: read: src/components/marketplace/find-tool.tsx:17 (at 7d4eb1309) drew the tools inline while the row's place was null, then in a portal. Fix: with a coming place nothing is drawn; Compare's place stays while a list reads anew (feed-find-bar.tsx). Prevention: FWIR-57 (a tool begins once), CMP-2's last lines; SSH-2 in the browser. File: src/components/marketplace/feed-find-bar.test.tsx.
+
+- **INC-2036** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: FWIR-57, CMP-2, SSH-2.
+
+## INC-2037
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2037 (29 Dec, 13:08 UTC; `e2e/search.spec.ts` SRCH-7, flaky twice in CI on 29 Dec (runs 52471889616, 52478424770) and red once in Lovable's run). Class: a test's random word meets a rule of the language it did not mean to test. Cause: read: e2e/search.spec.ts:41 (`word`) and :553 (the plural `${everyday}s`): the English stemmer drops a final s only when a vowel stands before the letter in front of it; proven on ethio-staging ('wrkhgpwx' and 'wrkhgpwxs' are two words, 'wrkhgawx' and 'wrkhgawxs' one); my count of 200,000 random words: 28.5% have none. Fix: the everyday word ends in a fixed syllable (`…olin`, proven one word with its plural). Prevention: the same edit, with its reason in the test; owner: the next lane that carries e2e/search.spec.ts (or this lane if CI reds on it).
+
+- **INC-2037** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 9, closes it by name.
+
+## INC-2038
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2038 (29 Dec, 15:06 UTC; Compare ads, src/features/compare/compare-page.tsx; found by the operator). On a computer a compared car was cut to a strip of its roof. Class: a box with a fixed height around a picture whose width follows a column. Cause: read: src/features/compare/compare-page.tsx:486 (at 8b26a2b10), `h-22 … md:h-28` with overflow hidden around a picture that holds its own 4 to 3 shape. Fix: the height is gone, a column's head is at most 12 rem wide (lane L5M). Prevention: CMP-10 asks that no height cuts the picture, CPR-1 measures 4 to 3 in the browser on a phone and on a wide screen. Files: src/features/compare/compare-page.test.tsx, e2e/saved-searches.spec.ts.
+
+- **INC-2038** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, line 16, closes it by name.
+
+## INC-2039
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- INC-2039 (29 Dec, 15:06 UTC; the search's row of buttons). He did not know which icon is the bookmark. Class: a control known by its icon alone. Cause: read: src/components/marketplace/find-tool.tsx:14 (`max-2xl:sr-only`), the words were hidden below 1536 px. Fix: each tool says one short word under its icon, beside it from 1280 px (L5M). Prevention: SRLN-8, FBAR-16, SSB-1 and CPR-4 ask for a visible word. Census of the class: `rg -n "FIND_TOOL_WORDS|sr-only" src/components/marketplace src/features/saved src/features/compare`: no other tool of the row hides its word but a search's order on a phone, whose button says Sort.
+
+- **INC-2039** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, line 16, closes it by name.
+
+## INC-2040
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, word for word:
+
+- INC-2040 (class: a reserved short form wider than the whole). A name one or two letters over the limit is drawn with a gap after it ("doctor" in "Results for “doctor   ”"). Cause: read: src/components/ui/cut-text.tsx:27 (the floor is the first five letters and "…", wider than a six-letter name). Fix: the floor is the whole name while it is no longer than the short form's own length; 119 uses, one component. Prevention: a case of cut-text.test.tsx and a width check in the browser test; lane L5N (Lovable, after task 15).
+
+- **INC-2040** (the supervisor's later word; records turn R23): FIXED — `src/components/ui/cut-text.test.tsx:34` on dev `296c4ba9c` names it.
+
+## INC-2041
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, word for word:
+
+- INC-2041 (class: a hand-written copy of a list a migration owns). LISTED_FEATURES of e2e/admin-services.spec.ts lacked search_words. Cause: read: e2e/admin-services.spec.ts:107. Fix: the row. Prevention: AIM-7 (src/server/ai/meter.test.ts).
+
+- **INC-2041** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 9, closes it by name.
+
+## INC-2042
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, word for word:
+
+- INC-2042 (class: a value written to a column whose form nobody asked). A job's reason in the app's own form (unusableAnswer) is refused by job_runs and the run stays unfinished; notice-send's noSender has the same defect since Stage 3 a2. Cause: read: src/server/jobs/search-words.ts:63, src/server/jobs/notice-send.ts:238. Fix: heldReason in src/server/jobs/job-core.ts. Prevention: SWJ-6 and SWJ-3 (src/server/jobs/search-words.test.ts).
+
+- **INC-2042** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: SWJ-6, SWJ-3.
+
+## INC-2043
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, word for word:
+
+- INC-2043 (class: a queue that holds work it can never finish; the second after INC-2018). A word that spoils the AI's answer was handed over every night. Cause: read: supabase/migrations/20261230100100_c8f14d30-7b92-4e6a-a5d1-20e96b3f7c48.sql:102. Fix: file 4, `tries`. Prevention: file 4's proof (c); SWJ-3 and SWJ-5 (src/server/jobs/search-words.test.ts).
+
+- **INC-2043** (the supervisor's later word; records turn R23): FIXED — its guard stands on dev `296c4ba9c`: SWJ-3, SWJ-5.
+
+## INC-2044
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, word for word:
+
+- INC-2044 (class: a whole-table read inside a row's test). search_names_gone, and search_rules_changed (live on ethio-prod since 29 Dec; 1,416 words in 396 groups there, the widest 19, so mild today). Cause: read: supabase/migrations/20261230100000_5e2b9c74-1a6d-4f83-b0e7-93c4d816af25.sql:47; the trigger in 20261229100000, line 102. Fix: file 4, both linear. Prevention: gate/scale-check line owed (S1647).
+
+- **INC-2044** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 9, closes it by name.
+
+## INC-2045
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, word for word:
+
+- INC-2045 (class: a guard that cannot read a computed body). uncalled-writers leaves out 8 computed functions. Cause: read: scripts/conformance/uncalled-writers.test.ts:73. Fix: before-launch list. Prevention: scripts/conformance/uncalled-writers.test.ts reads the live bodies on the lanes' database; before-launch list.
+
+- **INC-2045** (the supervisor's later word; records turn R23): FIXED — `scripts/conformance/uncalled-writers.test.ts:19` on dev `296c4ba9c` names it.
+
+## INC-2046
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-17.md`, word for word:
+
+- INC-2046 (class: a limit that cuts in silence): the task search_words takes 1,000 categories at most and drops the rest unsaid. Cause: read: src/server/ai/tasks.ts:1301 (Cursor's finding). Fix: before-launch list, a log line at the limit. Prevention: a test at the limit in src/server/search/words-task.test.ts, with it.
+
+- **INC-2046** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-2047
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, word for word:
+
+- INC-2047 (class: a thing handed out that not every borrower gives back). Since eee59151c a scratch code this process handed out is never drawn again until it is released; two borrowers release nothing: IMK-5 (e2e/admin-attributes-import.spec.ts:1059, a code never seeded) and FBP-1 (e2e/feed-bench-path.spec.ts:50, removed by removeBench). Each takes one of a worker's five codes for the life of its process, so a repeated run of either refuses at the sixth. Cause: read: e2e/helpers/country-slot.ts:57 (free excludes every code handed out). Fix: when none is free, a code handed out that holds no row is drawn again, as before; the two borrowers release theirs. Prevention: a case of src/test/country-slot.test.ts, and scripts/conformance/e2e-codes.test.ts reads every draw against its release. Before-launch list, the next Cursor lane that opens a browser test.
+
+- **INC-2047** (the supervisor's later word; records turn R23): OPEN — owner: the before-launch list; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## INC-2048
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-19.md`, word for word:
+
+- INC-2048 (30 Dec 11:12Z; found on the published site by the supervisor; class: a label that is already a phrase wrapped in another, INC-297's class, by a page that skips the shared reader). The ad page prints "200 ETB per Per Hour" where the card prints "200 ETB per Hour"; the same words go to the ad page's share text and to Compare. Three live ads hold a unit. Cause: adPageView builds the unit from the document's raw label (read: src/features/ad-page/public-listing.ts:139) and never passes it through basisNoun, which every other screen reaches by storedUnitNoun (read: src/features/posting/price-line.ts:78); since 2ef6836c3 (17 Oct). Its test AV-1 plants the label "piece", which no option carries, so it could not see it (read: src/features/ad-page/public-listing.test.ts:36). Fix: adPageView asks the shared reader for the noun, so the ad page, its share text and Compare read the same words as the card. Prevention: AV-1 plants the catalogue's own form of a label ("Per Hour", its Amharic), and a census test under src/ fails when a screen builds a price's unit without storedUnitNoun or basisNoun (src/features/posting/price-line.test.ts's side). Owner: one small Lovable lane on the operator's word, else the next lane that touches the ad page.
+
+- **INC-2048** (the supervisor's later word; records turn R23): FIXED — `src/features/ad-page/public-listing.test.ts:73` on dev `296c4ba9c` names it.
+
+## INC-2049
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-21.md`, word for word:
+
+- INC-2049 (class: a personal datum kept as it came where its hash serves; owner: lane R5T). Four dials are spent with the visitor's address as it came, not its hash: Cause: read: src/server/ad-page.ts:32, src/server/ad-photo.ts:21, src/server/ad-share.ts:22, src/server/ad-view.ts:34; rate_limits keeps a key 31 days. Fix: lane R5T moves every visitor's key to one helper that hashes (its mechanism). Prevention: lane R5T's census in scripts/conformance/dials.test.ts: no dial is spent with clientAddress outside the helper.
+
+- **INC-2049** (the supervisor's later word; records turn R23): OPEN — owner: lane R5T; no line of dev, of a lane's Records or of the running record says it is done. An unticked line of docs/governance/launch-gate.md names it.
+
+## Later words of older findings (records turn R23)
+
+- **INC-1449** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-a.report.md`, its Records section.
+- **INC-1512** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-rules-4.report.md`, its Records section.
+- **INC-1533** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-rules-4.report.md`, its Records section.
+- **INC-1582** (the supervisor's later word; records turn R23): FIXED — the door half by cursor-stage2-b15 (#218), the screen half and its census IDC-1 by Lovable (#219).
+- **INC-1597** (the supervisor's later word; records turn R23): FIXED — the phone's place for notices was decided and built in Stage 3 (lane LS3A; `docs/governance/reports/cursor-stage3-a1.report.md` holds its doors).
+- **INC-1598** (the supervisor's later word; records turn R23): FIXED — the admin menu's marks say in words what they mean since Stage 3's lane LS3A.
+- **INC-1607** (the supervisor's later word; records turn R23): FIXED — by cursor-rules-4 (#242): the review line is committed before the push in rule 00, and the stop template and rule 60 say the same.
+- **INC-1608** (the supervisor's later word; records turn R23): FIXED — by cursor-stage2-b16 (#221; CF-E2E-READ-1 and -2).
+
+## Findings the running records number without an entry (records turn R23)
+
+- **INC-1631** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-1642** (the supervisor's later word; records turn R23): FIXED — `e2e/screening-test-sets.spec.ts:89` on dev `296c4ba9c` names it.
+- **INC-1643** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-1770** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-16-main-3.md`, line 879, closes it by name.
+- **INC-1974** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-1975** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-1976** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-2018** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-d.report.md`, its Records section.
+- **INC-2028** (the supervisor's later word; records turn R23): FIXED — the running record `claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 9, closes it by name.
+- **INC-2051** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-2052** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-2053** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-2054** (the supervisor's later word; records turn R23): not defined here; its entry stands in the record of the chat that holds its range, which the next records turn brings.
+- **INC-2055** (the supervisor's later word; records turn R23): FIXED — `docs/governance/reports/cursor-s5-g.report.md`, its Records section.
+
+Numbering: next free INC-1808 (the main chat), INC-1962 (the Stage 2 chat), INC-2050 and on (the Stage 5 chat).

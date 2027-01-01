@@ -7625,3 +7625,1494 @@ OPEN AT THE CLOSE OF THIS BLOCK: Stage 2's planned work is merged and on ethio-p
 CURATOR STATE AT THE CLOSE OF THIS BLOCK: unchanged — as block S76 left it.
 
 NUMBERING after this block: next free DEC-634, INC-1609, S1215, ACT-040, D323; the register's next row 266.
+
+## S98 — Engineering thread 2026-12-13 → 1 January 2027: Stage 2's close-out, Stage 3 (messages, notices and help), Stage 5 (search, saved and compare), the wider-market plan, the review of Stage 3 and its fixes; DEC-634 → DEC-1099's used numbers; records turn R23
+
+S98 · 2026-12-13 19:18 New York (records turn R22's merge) → 1 January 2027 (records turn R23's package, built on dev `296c4ba9c`) · PULL REQUESTS #218 → #313 merged into dev · THREE CHATS wrote the running records this block is taken from, each with its own range of numbers: the main chat, the Stage 2 chat and the Stage 5 chat; the files are the Project's `claude/supervisor-running-record-2026-12-14-addendum-218.md` → `claude/supervisor-running-record-2026-12-16-main-3.md`, `claude/supervisor-running-record-2026-12-22-stage2.md` with its addenda 1 to 20, and `claude/supervisor-running-record-2026-12-21-stage5.md` and `claude/supervisor-running-record-2026-12-22-stage5.md` with its addenda 1 to 22. What those two chats recorded after 30 December (the Stage 2 chat's addenda 21 and on, the Stage 5 chat's 23 and on) is the next records turn's.
+
+What landed (merge times New York, UTC−5):
+
+- 13 Dec 19:18 — #217 (Lovable, `lovable/next`, merge `da891b946`): Records turn R22: block S97, INC-1581 to INC-1608 and every finding's later word (DEC-432)
+- 13 Dec 21:21 — #218 (Cursor, `cursor/stage2-b15`, merge `dbf2c2b2c`): Stage 2, Cursor's task b15: INC-1582's door half — the safety log's door answers each row's ad title. Stage 2's last finding. One small task (DEC-628 C). Base: dev 7185bb553
+- 13 Dec 21:56 — #220 (Cursor, `cursor/stage2-b15`, merge `1bfb28153`): cursor-stage2-b15: completed report (records only)
+- 14 Dec 03:40 — #219 (Lovable, `lovable/next`, merge `86b0d6c48`): Safety log names each ad by its title, and the id-cells census IDC-1 (INC-1582)
+- 14 Dec 04:13 — #221 (Cursor, `cursor/stage2-b16`, merge `5651e4550`): Stage 2, Cursor's task b16: two browser tests that race their own page (INC-1608, TR-30; INC-1609, ASF-3) read the page's own state. One small task (DEC-628 C).
+- 14 Dec 10:36 — #222 (Lovable, `lovable/next`, merge `7bbc80836`): Lovable LS2F: four Stage 2 staff-screen findings (INC-1616, INC-1615, INC-1610, INC-1612)
+- 14 Dec 12:52 — #223 (Cursor, `cursor/stage2-s2s`, merge `89e055bea`): Stage 2, Cursor's task s2s: three fixes found while the AI screening was switched on (INC-1619, INC-1617, INC-1618), and Lovable's branch check opened to plain server modules (DEC-637). One task, one migration stop.
+- 14 Dec 20:46 — #224 (Lovable, `lovable/next`, merge `8ede104b9`): Lane LGL: the Lovable branch check admits a new migration file the records list proves (DEC-698, DEC-699)
+- 14 Dec 23:19 — #225 (Lovable, `lovable/next`, merge `5cd047230`): Lane LLF: the messages' keeping period becomes a legal fact (DEC-689, DEC-697; the first database file through Lovable)
+- 15 Dec 21:44 — #227 (Lovable, `lovable/next`, merge `018a4a6f8`): Lovable LWORDS: second-judge words page; held-run and proof lines (INC-1630, INC-1627, INC-1622, INC-1625)
+- 15 Dec 22:49 — #226 (Cursor, `cursor/stage3-a1`, merge `65a4d4e04`): Stage 3 a1: the notice control data and its doors
+- 16 Dec 06:38 — #228 (Cursor, `cursor/stage2-j1629`, merge `d454cc51c`): Stage 2, Cursor's task j1629: a job whose first judge gives no usable answer within its tries is read by the second judge, in the live queue and the test queue alike (INC-1629)
+- 16 Dec 16:59 — #229 (Cursor, `cursor/stage3-a1b`, merge `73ffefdde`): Stage 3, Cursor's task a1b: one line of the failure crawl's allowlist, so the panel pages' seen mark may fail quietly
+- 17 Dec 00:04 — #230 (Cursor, `cursor/vite-817`, merge `222646176`): Cursor's task vite-817: the build tool vite moves from 8.1.6 to 8.1.7, which a published advisory demands (INC-1656, DEC-701)
+- 17 Dec 04:40 — #231 (Lovable, `lovable/next`, merge `014db15a2`): LS3A: the notice screens on a1's doors (panel rows, settings, the control page)
+- 17 Dec 23:02 — #232 (Cursor, `cursor/stage3-a2`, merge `29d348386`): Stage 3, Cursor's task a2: the notice sender.
+- 18 Dec 03:30 — #233 (Lovable, `lovable/next`, merge `8ab1797c3`): LS3B: notice settings in each panel's Settings page, one dot that leads to the notices, the switch under its heading
+- 18 Dec 08:56 — #234 (Cursor, `cursor/stage3-b1`, merge `e7c7b28e1`): Stage 3, Cursor's task b1: the conversations store, its one send gate and its read doors. A signed-in person writes to the seller of an ad; the seller answers in the same conversation; every message is stored once (a retry makes no second message), checked by fixed rules before it is stored, and kept from everyone outside the conversation. Base: dev 29d348386
+- 18 Dec 15:51 — #236 (Lovable, `lovable/next`, merge `196116b53`): LPRICE: Stage 2 refusal fixes — refusal rules, seller words, needs a fix (DEC-642, DEC-643)
+- 19 Dec 07:30 — #235 (Cursor, `cursor/stage3-b2`, merge `e0c44b777`): Stage 3, Cursor's task b2: every message is judged before the other person reads it
+- 20 Dec 04:03 — #238 (Lovable, `lovable/next`, merge `5b734e704`): Stage 5 L5A1: Filters and Sort, the parts (range and price filters, the find bar, the filter and sort sheets, the address form)
+- 20 Dec 12:58 — #239 (Lovable, `lovable/next`, merge `ad4d9eff9`): LNCP: notice control page tests search their panel, with a census (INC-1683)
+- 20 Dec 16:04 — #237 (Cursor, `cursor/stage3-x1`, merge `f62e51cc2`): Stage 3, Cursor's bundle 1 (DEC-704): the rest of conversations, the safety of messaging, and the seller tools with public questions
+- 20 Dec 20:26 — #240 (Cursor, `cursor/stage2-1642`, merge `e1cef1edf`): Stage 2, Cursor's task 1642: every refusal the browser tests make names its rule (INC-1642, its test half), the judges' instructions say a price is never by itself a reason (DEC-642, DEC-643), and SPT-4 keeps its window helper's wait (INC-1900)
+- 20 Dec 23:14 — #243 (Lovable, `lovable/next`, merge `deba126ea`): Lovable L1642: a refusal always names its rule; a doubt is held for a person (INC-1642)
+- 21 Dec 00:22 — #242 (Cursor, `cursor/rules-4-2`, merge `71d6b30ca`): Cursor rules turn 4 (lane CRULES, DEC-712): the red law with its CI check, the push judge reads the pushed branch, one amend rule, the rulebook names only files that exist
+- 21 Dec 03:46 — #244 (Lovable, `lovable/next`, merge `8fd070830`): LX1 part 1: the Messages pages, the panels' rows and the /account failure notice (Stage 3, bundle 1's screens)
+- 21 Dec 05:13 — #246 (Lovable, `lovable/next`, merge `6c1ced003`): LCRULES: the red law, the review line and the git forms held by censuses; NCP-9 one draw per test
+- 21 Dec 10:52 — #247 (Lovable, `lovable/next`, merge `ce2da922b`): LX1 part 3: the conversation menu, report, block, end, the warning, the standing card, saved replies
+- 21 Dec 11:26 — #245 (Cursor, `cursor/s5-c2`, merge `4d521258a`): TASK — cursor-s5-c2 (Stage 5, lane C-2)
+- 21 Dec 23:57 — #250 (Cursor, `cursor/audit-parse5`, merge `4011f3961`): Package turn: parse5 8.0.1 to 8.1.1 in the lockfile, the patched release for advisory GHSA-wp8c-jm64-5g84 (DEC-717)
+- 22 Dec 05:59 — #249 (Lovable, `lovable/next`, merge `1db4c08b9`): Stage 5 L5F: INC-1440 root part, INC-1448
+- 22 Dec 07:36 — #251 (Lovable, `lovable/next`, merge `a4c35bec3`): Stage 5 L5D: the find routes' two dials
+- 22 Dec 08:12 — #248 (Cursor, `cursor/stage3-x1b`, merge `4c9cb1231`): Stage 3, Cursor's task x1b: what bundle 1's message screens still need from the database and the server
+- 22 Dec 12:25 — #253 (Lovable, `lovable/next`, merge `7f5ee8dc2`): LX1 part 2: Message the seller, Away mode, reply time and message counts
+- 22 Dec 14:30 — #254 (Lovable, `lovable/next`, merge `1f3ddd8f9`): LT: the unit suite without the browser stand-in where nothing is drawn; CF-ENV-1 and CF-ENV-2 (INC-1713, INC-1712)
+- 22 Dec 16:57 — #255 (Lovable, `lovable/next`, merge `de4b60884`): LMO: a seller who shows no channel says so and offers the message (DEC-721, INC-1721)
+- 23 Dec 15:12 — #256 (Lovable, `lovable/next`, merge `f06e93a3e`): LWM part 3: the language menu follows the market; the site's text names no country
+- 23 Dec 16:12 — #252 (Cursor, `cursor/s5-a`, merge `a346ae6dc`): Stage 5, Cursor's lane C5A (DEC-921): the find engine
+- 24 Dec 07:18 — #258 (Lovable, `lovable/next`, merge `a52431a2c`): Stage 5 task 8 (L5A2): filters and sort on the list pages, the approximate price, both dates, the staff rates section
+- 24 Dec 11:30 — #259 (Lovable, `lovable/next`, merge `efa16aa1f`): LRT item 1: a name carries its context into the AI translator
+- 24 Dec 12:45 — #260 (Lovable, `lovable/next`, merge `744aacc9c`): Stage 5 task 8b (L5G): filters follow the posting form, and the curator's file orders them
+- 24 Dec 17:42 — #257 (Cursor, `cursor/stage3-x2`, merge `fedff2491`): Stage 3, Cursor's task x2: desks and cases, the reading door, shops, a market's features, and nine repairs
+- 24 Dec 20:38 — #261 (Cursor, `cursor/translate-again`, merge `04ade3f31`): Stage 2, Cursor's task translate-again: a press of the AI translator over a text that stands replaces it only by a better one, and the term check finds an agreed word in the forms its script writes
+- 25 Dec 05:42 — #263 (Lovable, `lovable/next`, merge `b24a99144`): Stage 3, LX2 part 1: the preferred contact, public questions with answers, and a market's features
+- 25 Dec 10:55 — #262 (Cursor, `cursor/stage2-scr`, merge `f374e4bb7`): Stage 2, Cursor's task scr: the database of the seller's usual roles and of the AI providers' credit state (the plan the operator agreed on 22 Dec), with two small repairs (INC-1954, INC-1955), in one task with one migration stop
+- 25 Dec 16:03 — #264 (Lovable, `lovable/next`, merge `847e1a00c`): LX2 part 2a: the staff Inbox (letters, reports, AI decisions, conversations, approved answers)
+- 25 Dec 21:37 — #265 (Cursor, `cursor/s5-b`, merge `7c1f3a998`): cursor-s5-b: Stage 5, the search
+- 25 Dec 23:44 — #267 (Lovable, `lovable/next`, merge `58bcadfa4`): LX3: pages on the shared card, names in the breadcrumb, one Help row
+- 26 Dec 05:54 — #268 (Lovable, `lovable/next`, merge `461f0a372`): LX4: Help as a list, closed requests closed, no link off the site
+- 26 Dec 05:56 — #266 (Cursor, `cursor/s5-t`, merge `42fa03d27`): Stage 5, Cursor's lane C5T (DEC-948): a browser test for every control a person presses in Stage 5's screens, and the guard that keeps it so. Base: dev 7c1f3a99802ccfc206337869d82dcf4951d54a10
+- 26 Dec 10:21 — #269 (Cursor, `cursor/s5-c`, merge `27ed35a2b`): Stage 5, Cursor's lane C5C, part 1: the search's rules in staff's hands, and the find engine's small repairs
+- 26 Dec 11:19 — #270 (Lovable, `lovable/next`, merge `6c0919ef4`): LX5: a failed staff action is noted in one place; New request's sentence
+- 26 Dec 14:42 — #272 (Lovable, `lovable/next`, merge `9c4ad7f92`): Stage 5, task 10: the search box at the top of every page
+- 26 Dec 21:07 — #273 (Lovable, `lovable/next`, merge `05e616914`): Stage 5 (L5B3): matches while typing, a Search button, quiet category links
+- 26 Dec 23:51 — #271 (Cursor, `cursor/stage3-x3`, merge `609ebbace`): Stage 3, Cursor's task x3: bundle 3's database and server work, and the repairs left by bundle 2, in one task with one migration stop. Base: dev 42fa03d27
+- 27 Dec 03:12 — #274 (Lovable, `lovable/next`, merge `b9ebf34df`): Lovable L5H and L5B2: the price filter's currency, and the staff's Search page
+- 27 Dec 07:14 — #275 (Cursor, `cursor/stage3-x4`, merge `bbea5f558`): Stage 3, Cursor's task x4: help that answers itself, and five repairs of the tests and CI, in one task with one migration stop. Base: dev 609ebbace
+- 27 Dec 11:16 — #276 (Lovable, `lovable/next`, merge `0a1be9e91`): LX6: one name, Help; Telegram card, our channels, holds (Stage 3, task 14)
+- 27 Dec 18:04 — #277 (Cursor, `cursor/s5-d`, merge `468766b88`): Stage 5, Cursor's lanes C5R and C5C2 as one task (DEC-857, DEC-858, DEC-946, DEC-853): the exchange rates come by themselves; saved ads that remember, saved searches that look, and one notice a day.
+- 27 Dec 20:59 — #278 (Lovable, `lovable/next`, merge `048be6974`): LX7: the AI's drafted answers, suggested Help answers and notes
+- 28 Dec 00:34 — #280 (Lovable, `lovable/next`, merge `3906eedee`): Stage 5, lane L5B4: the search box clears, its rows open in every browser, and no empty category is offered
+- 28 Dec 02:10 — #279 (Cursor, `cursor/s5-e`, merge `7a2af4538`): Stage 5, Cursor's lane C5W (DEC-860, DEC-861, DEC-863): a search understands everyday words and places.
+- 28 Dec 04:18 — #281 (Lovable, `lovable/next`, merge `529c0a312`): LX8: Help is one page, Contact us is the step after its answers
+- 28 Dec 06:45 — #282 (Cursor, `cursor/wider-market-core`, merge `7d819786d`): Stage 2, Cursor's task wider-market core: the catalogue by market (one scope on a category, on a question of a category and on an answer; one resolver; the category list, the posting form's questions and option lists and the check of an ad read through it; a line of examples for each category), in one task with one migration stop
+- 28 Dec 10:43 — #283 (Lovable, `lovable/next`, merge `451e1ee71`): LX9: Help links open one answer, Contact us names the question, My requests is a row of the Account
+- 28 Dec 20:40 — #285 (Lovable, `lovable/next`, merge `469d84482`): Stage 5: hearts, saved searches, recently viewed and everyday words
+- 28 Dec 23:46 — #284 (Cursor, `cursor/wider-market-files`, merge `0282dd852`): Stage 2, Cursor's task wider-market files: a market's list can be entered
+- 29 Dec 03:07 — #286 (Cursor, `cursor/stage3-x5`, merge `2b868ba8f`): Stage 3 x5: the help assistant's writer, corrected after its first 240 practice answers were read
+- 29 Dec 05:25 — #287 (Lovable, `lovable/next`, merge `5eb856c3d`): Lovable LRT: Translate again in the console, and shorter texts
+- 29 Dec 08:50 — #288 (Lovable, `lovable/next`, merge `8b26a2b10`): L5K: Compare, the search's buttons in one row, and a saved search that says so
+- 29 Dec 16:34 — #290 (Lovable, `lovable/next`, merge `ee6834531`): L5M: Compare's photos in a card's shape, and a word on every button of a search's row
+- 29 Dec 16:35 — #289 (Cursor, `cursor/stage3-x6`, merge `b1c7ba58e`): Stage 3, Cursor's task x6: a Help answer that answers a letter is sent in its own words, never rewritten; the check that it responds runs on the reviewer's model (version 3 of the writer's two tasks). One task, no migration, no stop. Base: dev 5eb856c3d
+- 29 Dec 23:02 — #292 (Lovable, `lovable/next`, merge `f2973177e`): LWM part 1: the screens ask the catalogue by country
+- 30 Dec 01:02 — #291 (Cursor, `cursor/s5-f`, merge `8cc4c06ea`): Stage 5, Cursor's lane C5W2 (DEC-861, DEC-878, DEC-949): the last database work of the search. Base: dev b1c7ba58e1858c345d26e058b027e70b5f38df7c
+- 30 Dec 02:37 — #293 (Lovable, `lovable/next`, merge `6c3da0f30`): Lovable LWM, part 2: staff choose the countries of a category, a question, an answer and a language (DEC-726). Base: dev f2973177e
+- 30 Dec 05:40 — #295 (Lovable, `lovable/next`, merge `861b6da38`): Stage 5, lane L5N: a price across all currencies, Compare where the catalogue offers it
+- 30 Dec 06:29 — #294 (Cursor, `cursor/stage3-x7`, merge `e0f211e2a`): Stage 3, Cursor's task x7: when the help AI may answer a person alone
+- 30 Dec 11:04 — #297 (Lovable, `lovable/next`, merge `b8f2cdaa7`): LX10 (Stage 3, task 15): a control's name stands out in a Help answer, no days in the bar, a drafted answer names its two texts
+- 30 Dec 12:03 — #296 (Cursor, `cursor/judges-net`, merge `e1aa213ef`): Stage 2, Cursor's task judges-net: the first screening AI becomes a wide net that knows each market's own names, every AI call is priced by what it really used, and the server's first page offers its own market's categories
+- 30 Dec 16:05 — #298 (Lovable, `lovable/next`, merge `593e33805`): Stage 5, lane L5P: a price's unit said once; lists asked with a parameter stay out of the index
+- 31 Dec 01:15 — #300 (Cursor, `cursor/audit-ws`, merge `99da02fa0`): Package turn: ws 8.23.1 to 8.23.4, by the override's floor and the lockfile, the release that is patched for the four advisories GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (DEC-755). Base: dev 593e33805
+- 31 Dec 02:22 — #301 (Lovable, `lovable/next`, merge `245c7007f`): Lovable LJ2: local names for the screening rules in one staff box; the Countries hints say what the list does. Base: dev 593e33805
+- 31 Dec 04:11 — #299 (Cursor, `cursor/s5-g`, merge `855cf75b8`): Stage 5 lanes C5J and R5D: the jobs' rows, the limits reached, the rebuild's lock (cursor-s5-g)
+- 31 Dec 07:11 — #302 (Lovable, `lovable/next`, merge `b4cf1f530`): L5R: the Limits reached table on the Operations page
+- 31 Dec 09:48 — #304 (Lovable, `lovable/next`, merge `aa3d79a04`): LPOLL: a quiet conversation is asked more slowly; the panels' counts return with the page (INC-1790)
+- 31 Dec 14:29 — #305 (Lovable, `lovable/next`, merge `62d7b163b`): LSEC3: a shop's second step is asked in place; an undelivered message says so
+- 01 Jan 00:01 — #303 (Cursor, `cursor/stage3-sec1`, merge `a7680c80b`): Stage 3, Cursor's task sec1: the stage's review asked for ten rules to hold in the database itself, whatever a session, a judge or a deleted row says. The operator's word of 30 December 16:29 New York: fix every finding of the review, one by one (INC-1789, INC-1703). One task, one migration stop. Base: dev 593e33805
+- 01 Jan 04:26 — #306 (Lovable, `lovable/next`, merge `c450a2f67`): L5U: a saved ad's kept price names its unit; two checks read what they should
+- 01 Jan 07:16 — #307 (Cursor, `cursor/stage3-set1`, merge `688f71910`): Stage 3, Cursor's task set1: what the stage decided and no task built
+- 01 Jan 10:09 — #308 (Cursor, `cursor/judges-twice`, merge `7525d8814`): Stage 2, Cursor's task judges-twice: the first screening AI reads an ad under two wordings
+- 01 Jan 10:53 — #309 (Lovable, `lovable/next`, merge `1a2cbfe44`): LSET3: the Seen switch, the bot's connection, and what waits for a person
+- 01 Jan 13:03 — #311 (Lovable, `lovable/next`, merge `3ca00e4c5`): LPW: what only staff and sellers see leaves every first download (INC-1788, INC-1750)
+- 01 Jan 14:08 — #312 (Lovable, `lovable/next`, merge `ac8874de6`): LSET4: every pause has its row, every signed-in key its root, words for codes (INC-1668, INC-1802, INC-1646)
+- 01 Jan 15:13 — #313 (Lovable, `lovable/next`, merge `296c4ba9c`): LSET5: one frame for the sign-in pages, country names, three sentences, the menu's note
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-218.md`, word for word:
+
+- DEC-634 (13 Dec 18:58 New York, the operator's "yes fast" to my answer of 18:45, after his "it has been more than 8 hrs … the supervisor is the major cause of delay"): (1) every wait on an executor or on CI carries my own wake-up (send_later), never an idle gap; (2) a Lovable pull request opens the moment the turn ends and I have read the diff; CI judges it and my own full run is not made first (DEC-414's rule restored; exact-text turns keep their simulation before sending); (3) the tracker and the record are written once per merge, one records turn per stage. His "yes 1582" the same minute orders the Cursor task for INC-1582's door half (card A4): cursor-stage2-b15, sha256 c28618c0…feb6, sent to him as an .md file.
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-218.md`, word for word:
+
+- DEC-635 (13 Dec 22:01 New York, the operator's "yes tests"): one small Cursor task for the two racy browser tests, INC-1608 (TR-30) and INC-1609 (ASF-3): cursor-stage2-b16, no migration, no stop, Sonnet 5.5; packaged by gate/package-task.sh (sha256 a48ab1e8…2df8) and sent to him as an .md file. 22:02: he asks for a clean "Stage 2 completed" message and report, to plan Stage 3.
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- DEC-636 (14 Dec 06:31 New York, the operator's word: "anything about stage 2 this thread has to do it. so please fix all from here. the other thread is in planning and brainstorming phase of stage 3 and I dont want it to touch stage 2"): the Stage 2 chat owns every Stage 2 fix, executor lanes included (LS2F, INC-1617, INC-1619 and every Stage 2 item on the before-launch list), with its numbers DEC-636 to DEC-649, INC-1617 to INC-1649, S1219 to S1249; it sends to Lovable and Cursor, opens and merges their pull requests and writes the tracker for those lanes. The main chat does no Stage 2 work and sends no executor anything while it plans Stage 3; it reads the running record. This replaces the split of claude/handoff-2026-12-14-main-supervisor.md section 2 on executor work. The main chat's plan request for LS2F (11:07Z) is taken over: ruling 1 comes from this chat.
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- DEC-637 (14 Dec 07:22 New York, the operator: "yes CS2S" and "and open server modules to Lovable"): (a) lane CS2S (Cursor; INC-1619, INC-1617, INC-1618) is sent; (b) plain server modules open to Lovable: a file under src/server/** that neither reaches a database client nor reads the environment, the network, a request or a cookie, at the base or in its patch, together with its own tests. Database and SQL, sign-in, permissions, src/routes/api/**, the server's mechanisms (the route boundary, the door, the AI gateway and its providers, the request scope, the security headers, the upstream and stand-in helpers, src/server/supabase/**) stay Cursor's. The branch guard's new rule and its test land in CS2S; Lovable's Knowledge v3.19 carries the ROLE sentence, which the operator pastes after CS2S merges.
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- DEC-637's reach, raised by CS2S's report: the 51 files the rule opens include the screening rules modules, the judges' instructions, the worker and its doors, and src/server/ai/tasks.ts, whose records (screening-rules-hash.txt, ai-task-versions.txt) sit under scripts/conformance, writable by a Lovable branch since DEC-529. Put to the operator (security trade-off, reserved).
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- DEC-638 (14 Dec 2026, the supervisor, CS2S ruling 1): rule 30's split of a migration at about 25 KB is waived for 288d6b58 (63,726 bytes; its four redeclared bodies and headers alone about 13 KB; applied whole on ethio-staging before the ruling).
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- DEC-639 (14 Dec 2026 ~13:00 New York, the operator, answering the supervisor's question): DEC-637's reach stands as built — the screening rules modules, the judges' instructions, the screening worker and its doors, and src/server/ai/tasks.ts stay open to Lovable as plain server modules; the supervisor reads every Lovable diff that touches src/server/, and the fingerprint records (screening-rules-hash.txt, ai-task-versions.txt) make such a change visible in the diff.
+
+The running record, `claude/supervisor-running-record-2026-12-14-addendum-220.md`, word for word:
+
+- DEC-640 (14 Dec 2026 16:37 New York, the operator: "the other thread is currently working with Lovable, and I don't want that to conflict ... if you think this is a complex task that needs ... a cursor, please proceed. But this ... is taking too long and so many cursor turns that's affecting my budget for cursor"; the supervisor's ruling under it): no Cursor lane opens for the judges now. INC-1630 is answered by the forcing word list Stage 2 already built (stage2-spec.md:139: an ad the word list flagged always goes to the second judge; the doors admin_set_screening_word and admin_screening_words): the list is empty on ethio-prod and no screen edits it, so a Lovable screen for it is queued behind the main chat's Lovable lane, and the operator then enters each market's words. INC-1628 and INC-1629 join the before-launch list for one Cursor bundle (lane CJUDGE, planned, items 2.5 turns), since with the credit restored they block nothing in flight.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-700 (the operator, 16 Dec 03:33 New York: "I want you to decide… overall I agree with your recommendations as outlined above"; the supervisor's decision under it) — THE E-MAIL PLAN. (1) Resend's free plan stays while building (DEC-235's send.ethio.com); the paid sender is chosen before launch from measured volume, his spend decision (before-launch list). (2) a2 is provider-neutral: one adapter file named by its job, our own templates, outbox, suppression list and unsubscribe; sign-in mail stays on SMTP. (3) Marketing mail (newsletter, digests, campaigns) is an AFTER-LAUNCH item; a2 carries only its foundations so nothing is retrofitted: every mail kind has a stream (transactional | marketing), the adapter takes the sender address per stream, a marketing kind is opt-in (off until the person turns it on), one-click unsubscribe (RFC 8058) and the shared suppression list serve both streams; the second subdomain (news.ethio.com), the newsletter composer and the digests are built after launch. (4) Receiving addresses by Cloudflare Email Routing at the launch DNS steps; a DMARC record with them. Next free DEC-701.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-701 — vite 8.1.6 to 8.1.7 in a turn of its own (16 Dec 18:44 New York, the operator's word "vite yes"; G42, G22; DEC-213's precedent)
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-702 (the operator, 17 Dec 23:04 New York, with his three answers): a person's own settings live in My settings (Account panel), staff choices in its "Staff work" group; Seller Centre's in Seller settings; Admin settings holds only site-wide settings (Notification control moves there, a menu group like System). Messaging's settings follow the same split.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-703. Standing: consolidate turns so more is done in fewer; keep Stage 3 focused on a human-usable, less complex notification and messaging system. Applied from now: no new Cursor or Lovable lane is cut until the remaining Stage 3 scope is re-cut into the fewest bundles (one Cursor task and one Lovable lane per bundle, every migration of a bundle at one stop); b2 is finished as it stands. Saved to the Project's preferences memory. The scope question (which phases stay before launch) put to him.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-704. The operator's choice (19 Dec 03:2xZ, the scope question): Stage 3 keeps all eight phases, merged into three Cursor tasks and three Lovable lanes after b2. The cut: bundle 1 = phase 1's rest (b3), phase 2 safety and phase 3 seller tools and questions; bundle 2 = phase 4 the admin side and phase 5 shops; bundle 3 = phase 6 Telegram and phase 7 close and switch-on. Each Cursor task one migration stop; each Lovable lane builds its bundle's screens while Cursor builds the next bundle's doors. ESTIMATE told to him: Cursor 12 to 25 turns, Lovable 12 to 25. Lanes CS3C to CS3H and LS3C to LS3H are replaced by the three pairs when bundle 1 is cut (after b2's merge).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-705 (the supervisor under G17; overridable in m-0231): the messages pause switch governs `listing_question_ask` and `listing_question_answer` (`GOVERNED.messages` in scripts/conformance/pause-switches.ts takes both): one switch stops all person-to-person text.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-706 (the supervisor under G17; overridable): the Away and saved texts get no judgement of their own: a saved reply is judged when sent as an ordinary message; the Away reply is a kind-auto message judged like any message; only message_starter_answer's answers (built from the ad's published fields) skip the judge. seller_texts_to_judge, seller_text_verdict and the judgement states go (one path to a verdict, K1).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-707 (the supervisor under G17; overridable): a private answer to a public question reaches the asker as the seller's message in the ad's conversation with the asker, through message_store (which may open that conversation only from listing_question_answer); the question keeps no private text.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-708 (the supervisor under G17): a strike on a message or a question is appealed in this task through a door appeal_strike over screening_appeals and the pipeline's appeal stage (contract 3, which the stop found unmet); severe codes are never appealable (DEC-447).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-709 (the supervisor under G17): message_store answers a messaging limit as {code: messagingLimited, resets_at: <end>}, the shape it returns for a spent dial; the question doors keep the door form messagingLimited:<end>.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-710 (the operator, 20 Dec 02:27 New York: "I agree with your recomendation A- only strikes for messages and questions. A refused ad limits posting, not looking at other people's ads."): Show contact is closed to a person only while that person carries a live strike on the messaging track; a posting strike does not close it, and a seller's strike never closes Show contact on the seller's ads.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-711 (the supervisor under G17; overridable, put to the operator in m-0237): the other effects of DEC-663 read the messaging track alone too: the fallback's held condition, contact details replaced in a message, the Away reply's condition.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-712 (the operator, 20 Dec 03:51 New York: "cursor is working on the above, yes to red law"): a Cursor rules task (lane CRULES) puts THE RED LAW into .cursor/rules (rule 00 step 10 and rule 40), with the rule fixes of INC-1607, INC-1613 and INC-1624, as the next Cursor task after CX1 merges and before any other Cursor task of any thread (the Stage 5 chat's C-2 and the Stage 2 chat's cursor-stage2-1642 follow it). INC-1681's owner is that lane. Ruling 3 is with Cursor in a new chat (his word). Next free: DEC-713, INC-1682, S1284.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-713 (21 Dec; the operator, 00:58 New York, on DEC-655): Away mode is built the eBay way: the seller chooses "hide my ads until I'm back" (the default) or "keep them visible with an away note"; hidden ads leave the feed, search and the seller's page and come back by themselves on the end date; an ad's own days keep running; the automatic reply stays. The database half is lane CX1B with INC-1693 and INC-1694; the setting's screen is LX1's third part. Cursor is busy with another thread, so CX1B waits for it; Lovable goes on (ruling 2, then LCRULES, then LX1's third part without the Away setting).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-714 (21 Dec 04:59 New York; the operator's "yes" to m-0257's question 1): INC-1697's CI fix joins CX1B (item 3: ci.yml's red-law job runs its script from the base it judges against, with its test); CX1B's estimate 3 to 10 Cursor turns (ESTIMATE; +0.5 for the item). Card A4's word for the Cursor lane growing.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-715 (21 Dec 12:00 New York; the operator's "agree" to m-0264's five lines; refines DEC-128 and DEC-682): THE UNDER-18 REPORT. (1) An under-18 report never acts by itself and never goes to the AI for a verdict: it only opens a case for staff. (2) Staff act only on evidence in the person's own words or ad (a stated age or school grade); "looks young" or "writes like a child" is never enough. (3) With evidence the account is paused, not closed; the person is told the reason and may appeal once by confirming they are 18 or older (what the confirmation is, a statement or a document, is still the operator's to decide; asked when bundle 2's staff screens are specified). (4) Without evidence the case closes with no action and no mark on the reported person; a reporter whose under-18 reports keep closing that way loses the reason, then the Report button for a time (the counts and times are set with bundle 2). (5) The same rule binds staff and the AI's own reviews. Where it is built: CX1B's INC-1700 gives conversation_report the reason `minor`, whose case goes straight to staff (state open) with no screening job; the pause, the appeal, the closing without a mark and the reporter's limits are bundle 2's (CX2, LX2: the staff side), written into their tasks.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-716 (21 Dec 12:00 New York; the operator's word, card A4): CX1B takes INC-1698, INC-1699, INC-1700 (under DEC-715), INC-1704 and INC-1707 beside INC-1693, INC-1694 (DEC-713) and INC-1697 (DEC-714). ESTIMATE 5.75 to 11.5 Cursor turns, as told in m-0259 to m-0264. His standing word of the same message: fewer turns, fewer delays (DEC-703 restated): the task carries its whole design and one planned stop (the migration stop).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-717 (22 Dec 00:4xZ; the supervisor under G42 and G17, overridable): the advisory GHSA-wp8c-jm64-5g84 (parse5 from 7.0.0 before 8.1.1, high: an uncaught exception on two consecutive low surrogates; published 21 Dec) fails the audit job of every pull request; parse5 is in the tree only through jsdom, a development tool (bun.lock:901, 995). The fix is the patched release inside jsdom's own range (^8.0.1): bun.lock's parse5 line to 8.1.1 and entities to 9.0.0 (its dependency), by `bun update parse5` then `bun scripts/restore-lock-addresses.ts`; package.json unchanged. Its own Cursor turn and CI run (lane AUDIT-PARSE5), before x1b's final push. No exception line is written: a patch exists. Frozen rule: if the patched lockfile fails any unit test that runs under jsdom, the turn stops and an exception line with an end date is ruled instead.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-718 (22 Dec, the supervisor under G17; Lovable's plan of LX1 part 2, point 1). A piece loaded on demand that asks for a strings layer itself (`<StringsLayerGate layers={["member"]}>`) is judged with that layer: what it reaches by `import()` may keep its words in the layer, whichever page opens it. So the ad page's message box carries no word into a visitor's first download. The check (scripts/conformance/strings-layers.ts) learns the rule in LX1 part 2 with a planted case; on the base it moves five Guide headings (`prim.guide.*`) out of every page's first download.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-719 (22 Dec, 08:38 New York, the operator: "tests can be done by Lovable, why Cursor. I asked most tasks to be for Lovable unless very complex"). Lane CT2 is dissolved. Lovable gets lane LT after LX1 part 2: the unit suite made shorter where it may write (INC-1713's first half), LGA-1, CFDR-1 and NPS-5, and CT-8's browser test under a BROWSER-TEST TRIAL ruling (INC-1712). What its branch check refuses rides in CX2: the job's two shards, INC-1709, INC-1711, INC-1687, INC-1688, the sitemap count and the audit gate's words. Every later lane is routed item by item before an executor is named to him.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-720 (22 Dec, 13:00 New York, the operator: "when a market is enabled all the features in a market should be enabled … instead of enabling each feature one by one. We should have option to disable or enable individually"). Opening a market starts every feature that is ready, and each feature keeps its own switch in Admin, Countries. Two readings under G17, told to him in m-0278: a feature whose checks have not passed is "not ready" and does not start (messages: the eight bars frozen by DEC-696), and a feature that charges people starts only by a person. Whether messages in Ethiopia start before the bars pass is his to decide (asked in m-0278, A or B; no answer yet). Lanes: CX2 (the features' table, reader and door), LX2 (the panel).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-721 (22 Dec, 13:00 New York, the operator: "we should state that the seller primary communication is through messaging because I dont want the buyer to think there is an issue with our site"). An ad whose seller shows no phone, WhatsApp or Telegram says that the seller prefers messages on ethio.com and shows no phone number, with Message seller under it; while the market's messages are off the line says they open soon. No tap that ends in an empty list. Lane LX2.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-722 (22 Dec, 13:00 New York, the operator: "we also need to list which one is primary contact preferances"; the first decision of 20 July, REQ-026: "Seller declares preferred channel … displayed on listings"). The seller picks one preferred way in the posting step, Messages at first, only among the ways shown to buyers; the ad and the message sheet list it first, marked "Preferred". Lanes: CX2 (the key and its check), LX2 (the step, the ad, the sheet). A drawing of the four screens went to him with m-0278.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-723 (22 Dec 23:3xZ; the supervisor under G17, overridable; written into Cursor's task cursor-stage3-x2, which the operator's paste approves). Bundle 2's database task, the design calls: (1) a case's letters live in the cases' own letters table, not the conversations store (the store as built is one conversation per buyer and ad between two signed-in people; a signed-out Contact case has no person); (2) the staff permissions are `support` (view, work, answers), `privacy_requests` (view, work), `legal_requests` (view, work), `standing` (view, decide) and `conversations` (view, read, act), with `conversations:read` asking the fresh second sign-in; (3) a market's features at launch are `messages`, `shops` and `paid_ads`, each `not_ready`, `off` or `on`; the two old columns are dropped and every door keeps its keys; (4) INC-1713's shards are not built (the job runs at 52 in 100 of its ceiling after #254; run 51176005555), its guard is; (5) INC-1687 leaves CX2 for the next rules turn (it changes rule 00's text, and a task's own STEP 0 writes the line it would move); (6) the sitemap index's count is held for a window, by my prototype patch (three files, presend passed); (7) the first chat's model is Opus 5.5 (the SQL of nineteen contracts is left open, card A5) and the second Sonnet 5.5 (DEC-387). ASKED of the operator with the delivery: what an under-18 appeal's confirmation is (the task builds a typed statement read by a person; a document would be a new store and screen).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-724 (23 Dec; the operator's word of 09:00 New York for the AI's part; the rest the supervisor's recommendation, approved by his paste of the replaced CX2 task; amends DEC-715 (3) and (5)): THE UNDER-18 APPEAL. (1) A typed statement; no document, photo or date of birth is asked for or stored. (2) The AI decides the first appeal at once (a gateway task `minor_appeal`, on the feature screening_second): it grants when the statement says 18 or older and explains the quoted words, else it keeps the pause. (3) A person looks only when the AI kept the pause and the member asks once, when the AI could not run, or on a second pause after a grant. (4) A staff member still makes the pause, on the person's own words. (5) Every outcome is logged and listed for later staff review, and staff can reverse it. THE RESEARCH (not legal advice): no law found asks for an ID from a general marketplace here. Ethiopia, Proclamation 1321/2024: a minor is under 16, Art. 11 asks reasonable efforts, Art. 31 gives a right to a person's intervention against a solely automated decision. US: COPPA covers under 13 and asks no age investigation of a general audience site. EU: the July 2025 guidelines under DSA Art. 28 call self-declaration insufficient, micro and small enterprises exempt; GDPR Art. 22 as Ethiopia's Art. 31 (the Dutch regulator's Uber fine of August 2026 concerned automated suspensions). UK: Ofcom does not count self-declaration as highly effective; the launch gate already holds the children's access assessment (launch-gate.md:88). PEERS: his condition "others do it without ID" is NOT met: Facebook and Discord ask for an ID, a face scan or a card; OfferUp hands the check to Google in some US states; eBay publishes no route I found. He is told so.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-725 (23 Dec 09:09 New York, the operator's word; the detail the supervisor's after the review, approved by his paste of the replaced CX2 task; it replaces DEC-715 (1), (2), (5) and DEC-724 (3), (4); DEC-724 (1), (2), (5) stand): THE AI PAUSES AN ACCOUNT AS UNDER 18. (1) Three roads open a check and none pauses by itself: a report, the server's first-person word check, the person's later words. (2) The AI task `minor_check` pauses only on the person's own statement of an age under 18 or a school grade, with a quote the code finds word for word in their own text; unsure or failed goes to a person. (3) The typed appeal is read by the AI at once (`minor_appeal`); a grant ends the pause; a keep goes to a person by itself, due in two days, who decides with the whole conversation (opened through the logged reading door) and whose word is final. (4) Staff review: one list of the AI's decisions about people, against the person and not yet reviewed first; a disagreement undoes the decision. (5) Its own AI feature `age_check` (own switch and budget, $1 a day to start) and a per-market switch that ships at 0: at 0 the AI's answers are recorded as shadow and a person decides. (6) While paused nobody can message the person; their ads stay. (7) The ladder is unchanged: the AI limits, a person bans, a severe hold waits for a person. Review findings folded in before sending: the shared budget, no off switch, a word check that would have fired on children's goods and school books, the Amharic patterns unread, a third writer of a pause unguarded (CF-AGE-1).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-726 (the operator, 23 Dec 2026, 09:42, 10:07 and 11:59 New York, to the Stage 2 chat; numbered here at that chat's request): EVERY MARKET, a standing rule for every supervisor thread, Cursor, Lovable and the curator. Its text is section W of claude/standing-rule-every-market-2026-12-23.md, W1 to W6, word for word: W1 a market is data; W2 each market has its own details, one list with scopes, an entry with no market on it is for every market; W3 ads and the catalogue are two things and no ad is hidden; W4 every design, task and curator ruling is read against a second market first, English text in one script; W5 no thread undoes it in its own work, an exception goes to the operator first; W6 nothing built breaks. It decides DEC-089 and keeps DEC-094 and DEC-124. This number also covers the wider-market standing order of 09:42 and 10:07 and his word that the rule binds every thread.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-727 (the supervisor under G17; written into ruling 1, which the operator's paste approves): (1) contract 16 leaves CX2; (2) a limit is read through `screening_dial` with the country it concerns; the site's row alone is read by a batch over every market (`message_remind_core`, `reply_speed_core`, `reply_speed_due`) and by a signed-out case's confirmation (`case_contact_open`), named in the guard's allowlist; (3) file 13 goes out in one early push, so ethio-staging holds it before the final push (one extra CI run, free on the public repository).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-728 (the supervisor under G17; in ruling 2, which the operator's paste approves; named to him in m-0292): the two calls of the live `cases_prune()` in the proofs of files e6047fb1 and 6a0c94f2 stand as a recorded departure from rule 30. `staff_cases` is born in this lane and its features ship off, so at every first apply the table holds the proof's rows alone (ethio-staging 0 rows at 12:38Z; production takes the thirteen files in one sitting), and each call stands in a block that rolls itself back. Chosen over a repair now because a repair needs a changed or a fourteenth file pushed and applied before Cursor's owed run, one more loop of the operator's hands, for no change of behaviour; and over editing the proofs' text alone (DEC-345), which would leave the keeping-time rule of `cases_prune` unproven. The core and the guard are CX3's (INC-1731).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-729 (24 Dec; mine under G17, told in m-0296): the column that keeps the AI's own words about an under-18 check and its appeal is named `ai_remark`, by a fourteenth file; the lint translation_ai_mark_writers stays as strict as it is. The other way, narrowing the lint to the translation tables' functions, was not taken: it redeclares a shared lint of two other chats' lanes and loosens a security check to fit a name.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-730 (24 Dec; mine under G17; in ruling 4, which the operator's paste approves; told in the message that carries it): the fourteen files are corrected in place, under DEC-345's rule: every schema statement, mark and grant is byte for byte the same, no file is on dev or on ethio-prod, and ethio-staging holds the first thirteen, whose result does not change. Not taken: Cursor's proposal of a later mark for file 14 (it repairs one file of fourteen), and a fifteenth file (nothing it could run would let the first fourteen pass on production).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-731 (25 Dec, the supervisor's under G17, told to the operator in m-0309): THE LOVABLE BRANCH IS HELD ONLY WHILE A PART BUILDS. A lane of several parts gives Lovable back at each part's merge, and another thread's waiting lane goes before the next part; the next part's task is written and gated during that time. A part whose pages have a precedent travels with its ruling in one message (the speed rules of 16 Nov (2)); LX2 part 2 is cut in 2a (the staff Inbox) and 2b (Contact, My requests, the paused account, the mails' words, INC-1743, INC-1744). One Publish and one Sync keys cover part 1 and the Stage 5 chat's currency filter.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-732 (25 Dec, the supervisor's own process, under G17; it keeps DEC-414 and DEC-634, "CI judges") — THE LOVABLE LANE WITHOUT WAITS. (1) The pull request of a Lovable lane opens the minute its first build turn ends, so CI's whole set runs while the supervisor reads; its reds go into ruling 2 with the supervisor's own findings. (2) presend on a ruling runs the changed tests, the tests beside them, the static checks, Semgrep and the build, once; the whole set is CI's. (3) The sending gate runs every check and lists all refusals in one run. (4) The next part goes to Lovable on the same branch as soon as the last ruling is applied and read, without waiting for a merge; parts of one lane share one pull request.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-733 (the supervisor under G17, 25 Dec; his words on speed of 09:23): when one part of a Lovable lane is read and the next part's task is written, the ruling with the Amharic and fixes and the next task travel as ONE message, the script first as its own commit; the Amharic of the next part and every page ceiling are written once, in the lane's last ruling, measured on the pull request's last head from CI's own budget job. It saves one Lovable turn and one round of builds a part.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-734 (25 Dec 13:4x New York; the supervisor under G17, overridable; his words of 09:23 on duplicate checks): a ruling on a lane whose pull request is open runs the changed tests, the changed files' own folders, every census and the tree walkers before it is sent (PRESEND_FOCUS=<number>); the readers' tests run in CI the minute the push lands. Before it, a wording file's readers made nearly the whole suite run here first (over ten minutes with no verdict on 25 Dec), and CI ran it again.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-735 (the operator, 25 Dec 20:36 New York): the Help page answers first and offers "Write to us" only when no answer fits. It holds every common question, for sellers and buyers mainly, by topic; topics and answers are entered in the admin, for every market or for one. The trail reads Home › Help and Home › Help › My requests. "Design, breadcrumb and Help menu -dont wait, continue." Built from: the old ethio.com's FAQ, scam, shopping-safety and abuse pages, the site's Guide texts, Jiji, Gumtree, Craigslist, Bazaraki: 8 topics, 58 answers, English and Amharic (Claude Doc b2389854; s3/help/help-content.json sha256 starts 1cdfe7e42a0a). The old /help/ page did not open for the fetch tool. Its database part joins CX3 as contract 15; its screens join task 14.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-736 (the operator, 26 Dec 00:07 New York): Help takes the shape of the site's other list pages: the person's requests, with a "New request" button at the top right, in place of the tab Get help. The button opens the topics and their answers first, and the letter only after them (DEC-735 stands). A visitor, who has no requests, lands on the topics. Lane: task 14 (Lovable), with the Help topics' screens.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-737 (the operator, 26 Dec 00:13 New York; his word: closed means nobody writes in it any more; "a minor detail"): a closed request is final. Answered: we replied, and the person can write back in it. Closed: finished; a letter starts a new request, never opens the old one again. The person can still read it (the supervisor's reading, told to him: our answer is theirs to keep). An answered or waiting request closes by itself 14 days after its last letter (the supervisor's addition, told to him: today one that nobody closes would stay for ever, since the erasure reads closed ones alone). Contract 16 of CX3; the screens in task 14 (no box on a closed request, a "New request" button instead). He agreed to both changes of m-0328 ("both go").
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-738 (the operator, 26 Dec 00:17 New York; a standing rule): a question is answered without a person wherever it can be. The order: the built-in answers first (no AI call); a letter only when none fits; the letter is answered by the AI by itself; a person last. A question that keeps coming becomes a built-in answer, from the admin. The chat assistant planned later is the same mechanism with a chat box. It widens DEC-497 (5) (the assistant picks one approved answer and never writes). Read first: docs/features/staff-desks.md:36 (the assistant exists, built in CX2, ships off) and DEC-497 (6), the frozen bar for raising an AI seat a level: 200 answers read by a person, 97 in 100 right, none of the wrong ones harmful. The bar stands. The supervisor's design: the AI writes only from the approved answers and the site's Guide, never from its own knowledge, and says it is automatic; when those do not hold the answer it hands the letter to a person; privacy, legal, account closing and appeals never go this way. New lane CHA (Cursor) with its screens (Lovable), task 15, after task 14; CX3 is not changed.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-738, WIDENED (the operator, 26 Dec 00:25 New York): he is right that an AI held to the Help answers would meet mostly letters those answers do not cover. The AI answers beyond them, on public matters of the site only; no secret, nothing of the admin, nothing that is not public; "if there is no safe way, follow your plan". The design: no model is trained. The AI is GIVEN text: the approved answers, the public pages' Guide (read: src/i18n/locales/en-guide.ts, whose keys include `admin.` ones, so those are left out by a guard), the published legal texts and the policy wording, and notes for the AI that staff edit and Help does not show. Code puts the writer's own facts beside the letter (their ad's state and reason): asked of him, open. The model has no tool, no database and no secret, so it holds nothing to leak (OWASP LLM07:2025: a prompt is no secret and no security control). A second check compares the answer with the text it was given; a promise, a price, law or another person's data never goes. A letter a person had to answer becomes a drafted note or a Help answer.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-739 (the operator, 26 Dec 00:32 New York; a standing rule): NO LINK OFF THE SITE IN A PERSON'S WORDS. "This should be absolutely banned": the form itself refuses a link or anything that looks like one, before it is processed, and tells the person; the AI never reads or opens one; the same for every message on the site. My reading, told to him: a page of ethio.com itself passes (the send route's rule since DEC-681). The screens' half rides in LX4; the doors' and the AI's half is contract 17 of CX3.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-740 (26 Dec, G17): a nightly core over rows gives each row its own block and answers its failed rows; job_run shows such a run as failed with its work standing. File 15 of CX3 (mark 20261227131400, written by the supervisor, proven on a local Postgres with stand-in tables), guard CF-JOB-ROWS-1.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-741 (26 Dec; the supervisor, G17 and G22): the Component tests job's ceiling is 30 minutes (was 20). Its rule: the job is split when a run of dev passes 80 in 100 of 30 minutes. It rides in #271, as it blocks that lane and every other.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-742 (27 Dec, G17, overridable by the operator): answers to staff's own practice questions count toward DEC-497 (6)'s 200; the bar binds one version of the tasks and one model, and a harmful answer sets the writer back to drafts.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **DEC-745 (the operator, 28 Dec 00:06 New York):** until launch every walk and every address given to him names the staging site, https://my-market-dawn.lovable.app. www.ethio.com is the old website, still live.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **DEC-746 (the operator, 28 Dec 00:06 New York):** whether an account's e-mail address may be changed is a later task, discussed later, outside Stage 3. INC-1775's form check waits for it; the Help answer's false sentence is corrected in the next Cursor lane's data step, with INC-1771.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- **DEC-747 (the operator, 28 Dec 00:35 New York: "agree, proceed with your preparation, let me know before you send to lovable and wait for my go, cursor currently busy"):** Help is one page for everyone, titled "Help"; "Contact us" stands after the answers and is its own step at /help/contact, which asks a signed-out person to sign in, with "I cannot sign in" keeping the mail form; matching Help answers show while the person writes; the search words become the subject. It replaces DEC-736 (Help as the requests list with "New request"). DEC-735, DEC-737, DEC-738, DEC-739 and DEC-743 stand.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-748 (the operator, 28 Dec 05:03 New York): My requests is a row of its own in the Account menu, above Help, and its trail is Home, Account, My requests; it is never a row among Help's topics; one line at Help's foot leads a signed-in person there. Contact us under an answer is about that question: the form names it, the subject starts with it, and staff read it; the button at the foot is for anything else. A screen's Help link opens the one answer that fits it, marked and in view. An automatic answer never sends back the answer the person had read.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-749 (the operator, 30 Dec 01:19 New York: "I CHOOSE A and proceed please"; it replaces DEC-497 (6) for the Help writer, the frozen judge overridden by his word as the OVERRIDE RULE asks). The rule: no count of days; the AI sends alone only an approved Help answer in its own words, and a text the model wrote always goes to staff; a mark is kept when later tasks give the same answer, and staff are asked only for what changed; one harmful mark sets every alone back, as built. The supervisor's within it (G17, named to him in m-0403): the bar's count is 100 marks at 97 in 100 right (119 practice answers are ready today); a mark returns only on the exact same text; whether a text is an approved answer's own words is decided by the database from its own rows. Built by CX7 (cursor-stage3-x7).
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-750 (the operator, 30 Dec 01:19 New York: "SYSTEM WIDE HOW CAN WE PREVENT THIS FROM HAPPENING LIKE THIS? PLEASE REVIEW AND MAKE SURE WE PREVENT THIS KIND OF OCCURANCES"; a standing rule): THE OPERATOR'S TIME. Before a design, a task or a plan is sent, the supervisor writes what it asks of the operator's own hands, how long he waits and what makes him do it again; a repeated step, a wait of more than a day or more than an hour of his hands is put to him first and built only on his word; what a machine can check, a machine checks, and his judgement is asked once and kept; a frozen rule is read again when a task changes what it measures. Section O of the operating card, instructions v1.23 (v123/claude-supervisor-instructions-v1.23.md, 205,908 characters, sha256 7d963822…, built by v123/make_v123.py from v1.22 with one header sentence and the section; no v1.22 line removed), handed to him in m-0403 to paste. In force in this thread from today.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-751 (30 Dec; the operator's wish of 02:03 New York, the rule's form the supervisor's under G17 and named to him as his to change): in a Help answer a control's name stands in the language's quotation marks (straight double quotes in English, « » in Amharic) and is the screen's own word in that language, kept whole, with the ending after it in Amharic. Read on ethio-prod (`desk_answers`, `ui_translations`, 07:0x to 07:1xZ): 31 of 58 keys name a control; several named it in a word the screen does not show (English "Create an account" for "Create account", "Forgot password" for "Forgot your password?", "Account, Legal" for "Legal documents", the step "facts" for "Specifications"; Amharic መለያ for the menu's አካውንት, የግላዊነት ፖሊሲ for የግላዊነት መመሪያ, መገናኛ for the step አድራሻ). s3/x7/names/build.py writes the 62 new texts (help-answers-x7.tsv, sha256 422bf5db…) and refuses a quoted name that is no live word, a foreign code point or an unchanged row; the old texts' md5 travel beside them. Built by CX7's contract 7 as its last file. LX10 draws the warning on the Help answers page.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-752 (the operator, 30 Dec 06:53 New York; extends DEC-751): on the site a Help answer draws each menu item, button or link it names between quotation marks in the site's green (`text-primary`), a little heavier, its marks kept; only Help answers, never what a person writes; e-mails stay plain text. Lovable's files alone (his condition: no Cursor). It is LX10's fourth item; one reader of the marks (`src/lib/control-names.ts`) serves the Help page and the staff warning. Shown to him as an inline mock at 07:05.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-753 (30 Dec; the supervisor under G17, overridable; written into Cursor's task cursor-stage3-sec1, which the operator's paste approves): THE DESIGN CALLS OF LANE CSEC3 (fixes 2 to 5; INC-1789, INC-1703). (1) A shop's two-step is the caller's session at aal2 (`second_factor_session`: none, session, ready; the refusal's new tail `session`; the tests about another person keep the factor's existence); the step-up prompt on the shop pages is a Lovable item after. (2) An AI's under-18 pause stands only on a quote that holds an `age_phrases` form with a number under the market's `standing_min_age`, or a school form; anything else goes to a person; one fixture read by the server's matcher and by the SQL proof. (3) NOT CHANGED, the operator's decision DEC-725 (3): an AI's grant on a first appeal ends the pause; a second pause after it goes to a person (read: live minor_appeal_open, lines 24 to 28). The review of 28 Dec (M2) asked for a person there; told to him as his to change. (4) The public reader `listing_messaging` no longer reads the pause; the send's gate refuses as today. (5) The severe stop is read from the strike (`standing_strikes.lifted_at`, written only in `standing_apply`'s lift road under a staff session; CF-MSG-7 keeps its list), existing rows lifted where the item is gone or no longer held; the evidence stays through `record_held` (true while a message has an open appeal or an undecided hold) and CF-HOLD-1 also asks the hold of a function that removes an ad or a profile. (6) The judge may take a passed question to hidden; the visitor's read goes by state. (7) From step 4 a limit holds while the staff case is open, READ through a link to the case (closing a case writes nothing more and takes no lock); severe only when the code is active in the person's market; a track closed for good reopens only under a staff session. (8) A second judge's pass after a first judge's unusable answer is not applied and joins the staff list. (9) Every release of a hidden message reads `message_gate` again; refused, the message stays hidden as `releasedUndelivered` and the receiver gets nothing. Nothing under src/server/screening changes (the appeal's sentence is already quoted material, judge-material.ts:125 to 135), so no rules version moves and no test set is asked again (card O4). (10) reply_speed_min 10 with a dial-seed check. (11) Four low lines in the same bodies. Read first: the live bodies on ethio-staging (s3l/csec3/live, 43 functions with md5), the lock order of every holder (one query), scripts/conformance/messages-ladder.ts:14 to 24 and holds.ts:1 to 20. The design notes: s3l/csec3/DESIGN.md.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-754 (30 Dec; the supervisor under G17, overridable; written into Cursor's task cursor-stage3-set1, which the operator's paste approves): THE DESIGN CALLS OF LANE CSET3 (fixes 6 and 8; INC-1701, INC-1767). (1) The Seen switch is a person's own setting in a new table `messaging_prefs` (`seen_marks`, default on), with the doors `my_messaging_prefs` and `my_messaging_pref_set`; it is not a column of `profiles` (eight guards read that table) nor of `seller_tools` (a buyer has no row there). (2) The mark is recorded as today, because the person's own unread counts read `last_seen_seq` (read on ethio-staging 30 Dec: my_unseen, my_conversations, shop_conversations, message_remind_core); what changes is `conversation_messages`' `seen_seq`, null when either side has the switch off (DEC-677: both ways); a shop's side is its owner's switch. (3) The bot's registration (`registerWebhook`, scripts/notices/telegram-webhook.ts:17) moves under src/server/telegram and gets a staff route under `services:manage` beside the channel check (src/routes/api/admin/site-channels/check.ts:25), at the site's allowlisted origin, with a GET that says whether the provider holds our address; the script stays as a second caller; the guard gains "setBotWebhook has one caller". The sentence "never by the site" (src/server/telegram/bot.ts:332) is replaced by this decision: a step only a developer can do is the defect INC-1767 names.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-755 (30 Dec; the supervisor under G42 and G17): the ws patch is its own turn with its own CI run: Cursor's task cursor-audit-ws (s3l/cws/cursor-audit-ws.md, from the parse5 turn's brief), lane CWS in gate/lanes.json (ESTIMATE 1 to 2 Cursor turns), ordered BEFORE CSEC3 and before LPOLL's send: Lovable cannot write bun.lock, and LPOLL's pull request would be red on the audit. LPOLL is built and proven but for that step (2511 tests, 38 checks, Semgrep, and the page budget on a fresh build); it is checked again on the new base and sent the hour CWS merges. Lovable stays free for the other threads meanwhile; their pull requests meet the same red.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-756 (the operator, 30 Dec 21:30 New York: "I AGREE WITH C, do not build it., BECAUSE MESSAGING THROUGH THE APP ALWAYS SENDS THE MESSAGE NOTIFICATION TO SELLER ANYWAY."): E-MAIL AS A CONTACT WAY ON AN AD IS NOT BUILT. DEC-658's clause "e-mail as a contact channel" is withdrawn; its other clause (Show contact opens the message box, loaded on the tap) stands as built. INC-1702 is closed by this decision, nothing built. Lane CMAIL closed in gate/lanes.json (no task written, no turn spent). Fix 7 leaves the fix list. For R23: the ledger's line for DEC-658 gets "(the e-mail channel withdrawn by DEC-756)".
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-757 (31 Dec; the supervisor's ruling under G17, a guard's law within INC-1200's precedent; told to the operator in one line): THE BOX CENSUS KNOWS A GATE AROUND NOTHING. scripts/conformance/holds-its-box.test.ts passes, like a top-layer overlay, a late part whose component returns a gate of OVERLAY_GATES (today StepUpGate, from its own module) whose one child is a render function returning only null or an element of a same-file function that returns only null. Reason: such a part draws nothing in the page's flow (the gate draws its children and its own top-layer dialog), and the only other roads were an allowance line (closed to Lovable, DEC-396) or 58 KiB on the shop page's first download. Proof: HB-10 (the kind passes; a gate whose child draws, another module's gate and a part that draws beside its gate are findings) and HB-11 (the gate's module holds no finding, an overlay, no element of its own). No allowlist line is added.
+
+The running record, `claude/supervisor-running-record-2026-12-16-main-3.md`, word for word:
+
+- DEC-758 (mine, 1 Jan 2027, G17, overridable; the operator's paste of cursor-stage3-set1 approves it): WHAT WAITS FOR A PERSON IS ONE LIST AND ONE DECISION. Messages and questions join the mechanism held ads have: admin_screening_exceptions answers a third kind, waiting (an item not shown whose newest job failed; an item that stops its writer with no release or refusal of a person after it; a judge's hold that names no rule), and one new door, admin_decide_waiting (release or refuse, screening:decide as admin_decide_exception asks it, nobody their own words), writes a person's verdict through the cores that exist; standing_apply alone writes the strike's record. A refusal takes the judges' code, or the report reason other's. A staff removal of a held ad is a person's refusal; the state machine's ladder line runs only in a call that wrote a person's verdict. Closes the door half of INC-1793 and INC-1794 and the whole of INC-1795 when built; the screen is the Lovable lane's after it.
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-12.md`, word for word:
+
+- DEC-850 (26 Dec 04:19Z, the operator's "A" of 25 Dec 23:19 New York): the screen's fix (src/features/feed/find-address.ts with its test) and the find engine's speed file (20261226110000) ride in Cursor's lane C5T, #266, because Lovable is busy; for these two alone. The currency filter stays Lovable's (L5H, two turns again).
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- DEC-850 (25 Dec 23:19 New York, the operator's "A"): #266's FNB-5 fixed at the screen.
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- DEC-851, DEC-853 (mine, G17): lane C5C cut in three (C5C1 the rules' doors; C5C2 saved ads and searches; part 3 the rest), without growth.
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- DEC-852 (mine): a search is a list of ads whose address holds the words (`q`); no page of its own.
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- DEC-854 (the operator's "a", 26 Dec 10:26 New York): production did not wait for the count's speed bar; one time, the bar unchanged; the cure is in cursor-s5-d, the bench again after its merge (INC-2005).
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- DEC-855 (mine): the links dialog's filter order needs its door to answer `filter_rank`, a dropped and remade function, so it is Cursor's (cursor-s5-e), not lane L5B's.
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- DEC-856 (mine): shops among the search's shortcuts wait for the public shop page; they leave lane C5C.
+
+The running record, `claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, word for word:
+
+- DEC-857 (the operator, 26 Dec 11:38 New York): no exchange rate is set by hand on production ("I do not want to set by hand… I want to have the connection"); the day's rates come from the service by a job; Lovable works first on the search box; the Cursor part waits for Cursor.
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- DEC-858 (the operator, 26 Dec 14:09 New York, "rates yes"): the new Cursor lane C5R (the automatic exchange-rate fetch: registration, job names, schedule, census allowlist, browser test) is approved; its task is prepared now and handed over when Cursor is free. No rate is set by hand (DEC-857).
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- DEC-859 (the operator, 26 Dec 14:47 New York: "in category product posting, first steps we have an item search that is very good at searching items. why dont we use something like that"): the header's search shows live matches while the buyer types, by the same finder as the posting form. Lane L5B3 (Lovable). Design mine under G17: a panel under the box after two characters and a 250 ms pause, the previous request aborted: the categories the words name (opens the category), the first ads that hold the words (opens the ad), and a row that shows every result (Enter does the same); loaded at the first keystroke, so no page's first download grows by the panel.
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- DEC-860 (the operator, 26 Dec 14:53 New York: "there are so many many words that our such needs to recognize… what if someone searched for a doctor, pharmacist, accountant, hammer, hair… the best compared to any site"): the search must understand everyday words for every category, and be measured.
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-14.md`, word for word:
+
+- DEC-861 approved (the operator, 26 Dec 15:07 New York, "words yes"): no AI call when a person searches; category words as data written ahead by AI and reviewed by the curator; a nightly job files missed searches (a fixed number a night, words from at least two addresses, staff can undo), under the gateway's switch and budget. Cursor lane C5W approved (ESTIMATE 2 to 5 Cursor turns). Curator brief owed by me.
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-15.md`, word for word:
+
+- DEC-862 (27 Dec 08:58Z, mine under G17, by the operator's words of 26 Dec 18:42 and 21:08 New York): the parts of the search's plan that need no door (baseline 8.2: Search instead for, Did you mean, In {place}, the clear button, the console line) and INC-2012's fix go to Lovable now as lane L5B4, cut out of L5C without growth.
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-15.md`, word for word:
+
+- DEC-863 (27 Dec 09:2xZ, mine under G17): two small parts of the search's plan (baseline 8.2) are not built. "Search instead for {q}": the search reads a word otherwise only when no ad and no term holds it (read: supabase/migrations/20261226100200_94a6e3d7-2b58-4c1f-b0e9-17d5c8f2a63e.sql, search_query), so the typed words would always find nothing. The box's own clear button: the field draws one in Chrome, Safari and Edge, and on a phone a second X would stand beside the row's Close.
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-15.md`, word for word:
+
+- DEC-865 (27 Dec, mine under G17): Afaan Oromo and Tigrinya words wait in category-words-to-check.csv until a speaker reads them (C29 stands); a word that means another thing in one of the markets is `also`; Amharic category names that mislead come as a file of proposals the operator decides.
+
+The running record, `claude/supervisor-running-record-2026-12-27-stage5-addendum-15.md`, word for word:
+
+- DEC-866 (27 Dec, mine under G17; lane C5W, Cursor task cursor-s5-e): the words are rows (category_words: category, language, word, main or also, market); the finder reads them, a whole word outranks one that begins alike, a word and its plural are one word; an ad's record holds its place's names (INC-2013) and marks of its categories; an everyday word no ad of its category writes is answered by that category's ads; typing has its own dial (INC-2010). The nightly job for missed searches is cut to lane C5W2. "Did you mean" is not built: the search already uses the sure spelling and says so.
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-867: I add 40 rows to the curator's 1,376 everyday words (category-words-final.csv, 1,416 rows). Alcohol, khat, shisha and antiquities stay out; the DV lottery stays (the operator, 27 Dec).
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-868 to DEC-870 (his words of 27 Dec): no buyer is led to a category with no ad; Filters and Sort stay on a search's results; clearing a search keeps the category and the place. DEC-871: Oral Care becomes a category; the curator holds the message.
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-872 (his rule, 27 Dec 10:28 New York): every database file goes to him as the inputs of the workflow Apply migrations (target, commit, the <sha256>:<file> line).
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-873: L5C leaves two small parts of the baseline's 11.1 (the limit's line on Saved; filters repeated on a saved search's row).
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-874 (his word, 28 Dec 05:57 New York): prices are compared at the official rate, and the line says "official rate, <day>". The bank's rate and ours agreed (161.4); the street rate was 183.
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-875: the everyday words' screen joined L5C.
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-876 (his words, 28 Dec 19:01 New York): no step waits for his approval while work runs: no reminder is deleted, no screenshot tool that asks. Merges, production applies and Publish stay his. 28 Dec 23:16: my-market-dawn.lovable.app may be opened in the cloud browser without asking until 28 January.
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-877: Compare as built: address /compare-ads (DEC-108); each ad by the ad page's own read; no verified row yet; offered in every category until the switch stands, since a category's filters weigh 60 KB for Cars.
+
+The running record, `claude/supervisor-running-record-2026-12-29-stage5-addendum-16.md`, word for word:
+
+- DEC-878: which categories offer Compare: the word `compare` or `no_compare` in `capabilities`, else three filters or more (97 of 168 active categories on ethio-prod, 29 Dec).
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-20.md`, word for word:
+
+- DEC-879 (the operator, 30 Dec 07:01 New York, verbatim: "ok, lets fix all. cursor is free now and you can use it. I am also waiting for you to complete lovable work so other threads currently waiting to use lovable can use it. please give me the request for main chat so I can copy and paste."): the Stage 5 review's findings are fixed; Cursor is Stage 5's for them (card A4). Order (mine, G17): lane C5J first (finding C: find_refresh_run and fx_apply, each row in a block of its own; stem cursor-s5-g), then R5D (finding B, the visitors' limits); finding E with lane L5P in Lovable's next gap; findings A and D are the main chat's (the text given to him 07:10).
+
+The running record, `claude/supervisor-running-record-2026-12-30-stage5-addendum-21.md`, word for word:
+
+- 30 Dec 15:02Z, DEC-880 (the operator, 10:02 New York, verbatim): "build the check now. is there any other task of stage 5 remaining with you?I think we need to loins all these tasks in task tracker. I have not stated with the previous cursor tums". Decided: the robot check at the visitors' limits is built now (lanes R5D, L5R, R5T, L5T), with Turnstile's test keys, the real key at launch; nothing waits for "before launch". He has not started cursor-s5-g: it is held while Cursor is on Stage 2's #296 and is cut again on the new dev after that merge. Every remaining Stage 5 task is listed in the Stage 5 tracker's task table as tasks 16 to 21 (C5J, L5P, R5D, L5R, R5T, L5T).
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- DEC-924 (the operator, 19 Dec 23:18 New York): Stage 5 gets its own short tracker page, kept current like Stage 3's ("come up with stage 5 tracker file, short and like stage 3 tracker file that we will keep updating going forward"); and Lovable may start on Stage 5 now ("currently lovable is free and if you can start on lovable you can. cursor is busy but will be after current cursor task is done"). This sets aside DEC-915's order for Lovable's first lane only. The page: https://claude.ai/artifact/NKD43tuXkrHHaCiZYfMdKF
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- DEC-925 carried out (24 Dec 23:21Z): the search test rebuilt by s5/c5b/test/build_set.py on ethio-prod's live names of 24 Dec (am_names.py: 38 nouns of the category names, singular and plural, with their usual Latin spellings; 14 more nouns held back as DEV for tuning). FROZEN before any search code exists: corpus.jsonl sha256 735eabf89e8fb3214818f04e0fb55e467bb51d8b29064610650885d3e9dc4ea6 (615 ads), set.jsonl sha256 56d2795bc9f085aa0095d8740dc000e8868435ee4b19e732eee8d70bfad64759 (200 searches). The marks are DEC-918's, unchanged.
+
+The running record, `claude/supervisor-running-record-2026-12-21-stage5.md`, word for word:
+
+- DEC-927 (21 Dec, supervisor under G17): a migration proof may move a real switch or dial row that no scratch row can stand in for (the posting pause, the intake's error_report_site dial), only by one UPDATE or through the row's own door, inside the rolled-back block, with the row asserted back after; no other row covered. Widens DEC-350 for those two rows.
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- DEC-928 (22 Dec, the supervisor under G17, ruling 1 of cursor-s5-a): FRD-2's three standing exceptions (`my_listings`, `my_listing`: the owner's rows; `my_saved_listings`: the saver's list), and rule 30's timestamps left off the three derived tables `listing_facets`, `facet_sizes` and `find_refresh_queue`, as `feed_index` and `feed_reindex_queue`; `fx_rates`, `fx_hand_rates`, `fx_applied` and `unit_conversions` follow rule 30, `fx_hand_rates.set_by` references `public.profiles(user_id)` ON DELETE SET NULL.
+
+The running record, `claude/supervisor-running-record-2026-12-22-stage5-addendum-1.md`, word for word:
+
+- DEC-929 (22 Dec, the supervisor under G17, ruling 2 of cursor-s5-a): whether a scope takes periods is read over the browsed category and every category below it; `fx_table` answers from the applied rates; FRD-1 and FRD-4 name the find and rate mechanisms' own members by definition, with no allowlist lines.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- DEC-930 (the operator, 23 Dec 08:42 New York: "A"): the "no match" miss of the second bench is fixed now in task 7 by one more database file (file 14) and a third Feed bench run, rather than accepted as an exception. Contract 8's question (K or R) is not answered by it.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- DEC-931 (the operator, 23 Dec 08:57 New York: "For this question 2, let's proceed with K as the answer, as you recommended"): contract 8's frozen judge is overridden by his word (the override rule of §3): `feed_page` and `seller_feed_page` stay on `listing_cards`, ruling 4's KEEP stands, though the second bench read a rise of 2.48 ms against the judge's 2 ms. The count restarts with no further exception: the plan's 50 ms bar per feed shape remains the guard. S1531 records the judge's fault.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-2.md`, word for word:
+
+- DEC-932 (the operator's standing directive, 23 Dec 08:57 New York): every decision the supervisor makes or recommends is chosen by what is best for the system in the future: it must not close off features added later, and should make the system more flexible and easier to manage, with no issues left for later. Saved to the Project's memory the same turn; for the next instructions version (G69's family).
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-3.md`, word for word:
+
+- DEC-933 (24 Dec, mine under G17): the "Remove last filter" action's key is `find.none.fewer`. DR-4 (scripts/destructive-red.ts) reads a key whose last part starts with remove as a destructive act that must be red; this action changes the address only and destroys nothing, so its key names what it does and the words stay as they are.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-3.md`, word for word:
+
+- DEC-934 (24 Dec, mine under G17): the list pages' first load keeps the find description (1.7 KiB) from the first paint, so a find in an address is read without a second request; the growth of 4.9 KiB over the base is accepted as named, and the ceilings are set from the lane's last head.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-3.md`, word for word:
+
+- DEC-935 (24 Dec, mine under G17): Only here is a filter: the panel's first row and a chip. A plain address with a place draws no area line, so nothing moves at the first touch and nothing is hidden on a touch screen.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-3.md`, word for word:
+
+- DEC-936 (24 Dec, mine under G17): the links file's `filter_rank` column is added last and optional, after `fact_rank`, as `fact_rank` itself was added, so every file exported before stays valid; it is built in C5B with the browser tests that assert the header.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-4.md`, word for word:
+
+- DEC-937 (24 Dec, mine under G17): the staff rates table carries a Guide like every other admin table; no allowance is written. Ruling 1's sixteenth decision spoke of the find bar alone.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-5.md`, word for word:
+
+- DEC-938 (24 Dec, the operator's word of 07:50 New York: "A"): the four sort orders stay for launch (Recommended, Newest, Price: low to high, Price: high to low). Oldest first is not added; Nearest first joins later with the near-me work. Nothing is built for it now.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-6.md`, word for word:
+
+- DEC-939 (24 Dec, by the operator's question of 08:47 New York, "CAN THOSE TASKS YOU SAY IS FOR CURSO BE DONE WITH LOVABLE INSTEAD?", and his standing DEC-698 and DEC-699): the filter work goes to Lovable, none of it to Cursor. One lane: the links file's filter_rank column with the header lines of the browser tests that read it (this amends DEC-936); the dependent and conditional filters (INC-1938), whose one database file redeclares find_filters whole with one named change, my exact text, sha256-proven (DEC-698's low-complexity form; the route passes the door's answer through unchanged, read: /tmp/ethio/src/routes/api/feed.filters.ts:51); the on-screen browser test of Filters and Sort under a BROWSER-TEST TRIAL; the check that names a category with filter properties and no order. ESTIMATE three Lovable parts, band 2 to 6. Task 9 keeps the search itself: new tables, triggers, doors, server routes and a CI job. My advice an hour earlier sent INC-1938's door to Cursor without reading DEC-698 against it.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-6.md`, word for word:
+
+- DEC-940 (24 Dec, mine under G17, told to the operator): how a conditional filter behaves in the panel, read from the catalogue and never per category: asked for at least half of the controlling question's offered answers, it stands from the start and leaves when a chosen answer excludes it; asked for fewer, it appears when a matching answer is chosen; where the controlling question is no filter, it stands from the start; a dependent list always waits for its parent. It replaces my ruling 7 to the curator of 13:5xZ, which would have hidden Brand on Appliances and Transmission on Cars until another answer was chosen. As built (corrected 24 Dec 14:4xZ) the browser computes it from the answer's own options in one file, src/features/feed/find-dependence.ts; the database sends the parent, the condition and the options (INC-1938's lane).
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-6.md`, word for word:
+
+- DEC-941 (24 Dec, mine under G17, told to the operator): Provider Type is to a service what Listed By is to a car: a filter, last, on every category that asks it, so every service has two filters; the operator's floor of about two (DEC-906) is held everywhere but Farm Seeds, Other Agriculture, Snacks & Sweets, Other Services and Other Travel.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- DEC-944 (24 Dec, the operator's word of 16:28 New York): the list's currency control is a filter. It starts at "All currencies", which hides no ad; the chosen country's currency is the first choice under it, then the others ("Ethiopian birr should be the first to choose with the others below like USD etc."). His finding: with France chosen the panel says EUR while the list is all USD.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- DEC-945 (24 Dec; the Stage 5 thread, under DEC-932 and G17). The words of a search are ONE FILTER MORE of the find engine (`{"k":"$words"}`, taken as `q` by `find_normalise`), so the list, the count, the sorts, the ladder of places and a later alert answer for words by the one mechanism; `search_ids` is the best order's scored reader and `search_page` adds what was done with the words. The quality test is one step of the smoke lane and of db:proof, in one rolled-back transaction, not a new CI job as DEC-918's plan said: the same marks on every push, about ten seconds, no change to the workflow graph. `search_terms` carries no timestamps.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, word for word:
+
+- DEC-946 (25 Dec, the operator's word of 05:42 New York, card A4): lane C5C may grow to 4 to 15.25 Cursor turns (ESTIMATE); C5B stays at 1.75 to 6.5.
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-10.md`, word for word:
+
+- DEC-947 (25 Dec, the operator's word of 10:39 New York: Cursor is free, start using it): the search (C5B) goes before the currency filter (L5H), since Lovable is with another thread. The search no longer waits on L5H: the one function both change, find_normalise, is rebuilt on dev's own body; the dial, the job's name and its one word go with the task, as in #262. L5H follows; its database file is rebuilt on the search's.
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-10.md`, word for word:
+
+- DEC-948 (25 Dec 17:37Z, the operator: "AGREE WITH A"). From now on every control a person presses and every action that changes data gets a browser test, in the lane that builds it (a Lovable screen's browser tests ride the paired Cursor task, since e2e/ is Cursor's by the branch guard). It narrows DEC-493 for Stage 5's lanes: a component test alone answers only a row with no control. For Stage 5's built work: lane C5T (Cursor, after C5B), 28 rows and the guard; ESTIMATE 1 to 3.5 Cursor turns. Whether the rule binds the other threads' lanes is his word to them.
+
+The running record, `claude/supervisor-running-record-2026-12-25-stage5-addendum-11.md`, word for word:
+
+- DEC-949 (25 Dec 17:57Z, the operator: "I agree - 1a 2a 3a 4a 5a 6a"). Compare is built, as the last two tasks of Stage 5 (lanes C5K, Cursor, 1 to 3; L5K, Lovable, 2 to 14.5; after saved ads). One Compare button beside Filters and Sort, ticks when pressed; no account, the list kept in the browser; ads of one subcategory only, up to 4; no "best" mark in the first version. Added to tasks 11 and 12 (lanes C5C and L5C): a price-drop alert on a saved ad and a private note on a saved ad. "Describe what you need" search by AI goes on the later list (after Stage 5; through the AI gateway with its own switch). The design is the Claude Doc "Compare and missed features: analysis and plan" (b4f2b394-9d92-4865-8e44-a1b057702da3). It sets aside the 6 Oct "Not now" line for Compare (docs/governance/handoffs/2026-10-06-order-of-work-and-cross-check.md:263). This is the last DEC of this thread's range.
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-13.md`, word for word:
+
+- 23 Dec 20:59Z, DEC-970 (mine under A5; lane CWM1's design as it stands in the drafted task; changes to DEC-969 found by reading the design against the live bodies and against the curator's lists, rule W4): (a) the scope has FOUR homes on three tables: attributes.market_scope is added, the scope of a question wherever it is linked (26 whole questions of the market pass belong to one market; a link added later must not offer them elsewhere); a question is asked where its own scope and its link's scope both rank. (b) No BEFORE DELETE guard on markets: no door deletes a market (the manifest holds admin_set_market alone), a market's row goes only with a test's scratch country, and a cell that names a code that is no market reads safely (its only-entry is offered in no market that exists); the write trigger checks shape and that each code is a market, as market_row_check and languages_country_codes_valid do. (c) The market argument is compared as text: no reader refuses a malformed market; a text no scope names sees the entries for every market, never a wider list; the shape is checked where a market enters (the two routes' query check; the form's one function in LWM). No new code but categoryNotInMarket. (d) THE MARKETS OF AN AD are the distinct countries of its places (the sent places, else the stored ones); a choice passes when at least one offers it (an ad may cover several countries); read: validate_listing_draft's own v_market and listing_effective_reach. (e) The price page's questions (deal_group's keys) take no scope on the question or its link; their options may (a unit one market uses). deal_keys and price_basis_in_force are not changed. (f) get_posting_schema's plan block reads the caps of the market given, as the draft check reads them for the market the places give (today it reads the default row whatever the market: a mismatch for any market with its own settings). (g) A link's default that names an option the market is not offered is served as no default (the curator's A41: one link defaults to the quintal). (h) The view's key is "also", not "guests" (the tree already uses guest for a second parent's children). (i) CF-SCOPE-1's allowlist for the finder's readers ends 2027-03-31 (plan line W7, the Stage 5 thread's lanes).
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-13.md`, word for word:
+
+- 23 Dec 20:59Z, DEC-971 (mine under G17 and G47; told to the operator as overridable, his paste of the block approves them): the rulings of "Market pass: result and rulings 7" (s2/wider-market/curator-mp/curator-result7-1223.md, sha256 6d2370d2072855b0…, 4,772 bytes, no Ethiopic letter): (1) an ordinary Amharic word stays in an Amharic cell (DEC-961 binds English-side text and mixed names); (2) codes are the markets' own, GB, and a non-market is a note; (3) the scope's shape told as planned, List A waits for the import's scope cells (CWM2); (4) no order per market for answers now (plan M2); (5) the ten Local breed answers are shared after B28, A34 withdrawn; (6) Growing Season is Ethiopia's (A37), B29 withdrawn (rainy seasons are not general for temperate markets); (7) Made in waits for the scope: "Made in {country}" in every market but Ethiopia, "Ethiopian-made" Ethiopia's own and listed by the diaspora markets, so no stored value splits and nothing is narrowed off a link now; (8) Lease (A16, B15) and the two category names (B40, B41) are the operator's; (9) the other 45 lines of List B accepted as rows; (10) each new finder word by the rule of 22 Dec (DEC-957); (11) the notes. NEXT: the 45 lines as one delivery, and a lists-only research pass for the six markets not covered, by group.
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, word for word:
+
+- 23 Dec 21:55Z, DEC-973 (mine under G17 and G47; told to the operator, his import is the approval): the curator's three departures accepted ("vehicle papers" for the 60-character limit; "aluzinc" in place of "profiled", which names two answers of the list and leaves plain corrugated sheet out; the finder word that repeated the name removed); its finder-word rulings accepted (bajaj, shuruba, tibs and one Amharic word left out); the words it kept because the accepted line said so may stay; the four Oromo names stay as they are until an Oromo speaker reads them (not sourced; INC-1516's class); the six-market research noted: restaurants and parishes are demand, not trade; only Kenya has a page of a seller, and a page of 2007 opens no "also" for Sudan; so for List A's "also" cells only Kenya's lines count so far, and cooked food for the restaurants' markets. These rulings go to the curator after the import is read back (one message a batch).
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, word for word:
+
+- 23 Dec 22:32Z, DEC-974 (his, 23 Dec 17:30 New York): the three Amharic question names as he wrote them. They are texts of the store of content names, so he enters and approves them in Admin › Translations (no import, no executor). My read of their siblings (G29, the same query): «ቅርጽ» also names Form on pulses, spices and supplements and Feed Form on feed; the other two Offer Type questions already say sale or rent in words; no other question's name holds G+n. Found beside it: Roast Level's Amharic name and its three answers use the word for the roasted-grain snack. Both put to him with a recommendation.
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, word for word:
+
+- 23 Dec 22:54Z, DEC-975 (his, 23 Dec 17:41 New York): Subject (subject_area) reads «የትምህርት ዓይነት»; Roast Level reads «የአቆላል ደረጃ» with its three answers changed to match; Form on pulses and on spices reads «አዘገጃጀት». With DEC-974's three names they go into the curator's next definitions file, so he only approves.
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, word for word:
+
+- 23 Dec 23:07Z, DEC-976 (his, 23 Dec 18:03 New York): the nine things with two homes move to one (32 names in English, 7 more in Amharic only, as the page lists them). AFAAN OROMOO STAYS in the visitors' menu: a missing text shows in English and the language is finished gradually. My decision 5 is withdrawn: his plan was already the rule, and the Public switch, once off, opens again only when every base key is approved (docs/features/translations.md §Coverage-gated publication), which works against finishing gradually. Before launch the choice of Afaan Oromoo and Tigrinya stays on the launch gate (docs/governance/launch-gate.md:146).
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, word for word:
+
+- 23 Dec 23:23Z, DEC-977 (his, 23 Dec 18:15 New York): (a) a category says what the thing is, never how much of it is sold; one thing has one home. It replaces the boundary of 14 Sep (spec-ledger.md :1387, "units decide the boundary"). Grain, beans, flour and oil seed in one category; Fruits & Vegetables; Green Coffee apart from roasted coffee and tea. (b) The three second parents go (Books from Services, Religious & Cultural Items from Beauty & Personal Care, Seeds & Seedlings from Home & Garden). (c) The line of examples under each category name: item E7 of lane CWM1 (ESTIMATE 0.5 Cursor turn) and S7 of LWM. (d) Lane LRT, Lovable: context for names and one press that translates a whole language again (ESTIMATE 6, 4 to 9; draft s2/clarity/lrt/lovable-lrt-plan.draft.md); it waits until Lovable is free of the Stage 5 chat's lane L5A2.
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, word for word:
+
+- 23 Dec 23:23Z, DEC-978 (mine, G17, his to overrule; in answer to his question): the translator does not see the earlier translation; the second AI gets both, unmarked, and keeps the old one unless the new one is better. Ground: our faults are faults of meaning; published tests on refinement find gains mainly in fluency, style and terms and less in meaning (ACL 2026 long paper 268), and one study adds a comparison of draft and polished text for this reason (arXiv 2310.08908). The task exists (`translation_versus`, src/server/ai/tasks.ts:931) and is used by a language's test only. Its place is src/server/translation-pipeline.ts, which calls the AI gateway, so it is Cursor's (Knowledge v3.20 ROLE); ESTIMATE 0.5 (0.25 to 0.75), put to him as an item of CWM1.
+
+The running record, `claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, word for word:
+
+- 23 Dec 23:29Z, DEC-979 (mine, G17, his to overrule; the review page's "The rules of a redo"): (1) the translator of a redo gets no old text and no examples; (2) the new text passes the code checks and the review; (3) translation_versus, blind, and the old text stays unless the new one is better; (4) while a language's AI approval is off a redo takes only texts that are not approved; (5) texts a person wrote are left out unless included; (6) Amharic names and answers are the curator's files' and no redo touches them (the import writes the catalogue's Amharic column and an edited row; a redone row would part the site from the export). The word list holds only words whose form never changes until the check reads word forms; the other agreed words go in the style guide (4,000 characters). MEASURED on the 4,999 Amharic texts (script, s2/clarity/strings.json): ad 288 of 288, photo 71 of 71, buyer 16 of 16, seller 87 of 135, account 31 and 48 of 82 for its two words, contact 2 of 36.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-15.md`, word for word:
+
+- 24 Dec 00:57Z, DEC-980 (his, 23 Dec 18:47 New York): lane CTA approved (Cursor, no migration).
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-15.md`, word for word:
+
+- 24 Dec 00:57Z, DEC-981 (mine, G17), the design of CTA as built: a body with again {person}, at most 100 items; what stands read by the server's key after the caller's gates (src/server/translation-standing.ts); left reasons catalogue, changed, person, approvalOff, kept, held; the approval counts only under the stamps in use, because the database shuts the switch on others; its own dial machineTranslateAgain, 120 an hour, which equals the writers' 12,000; a second reading before the first write; the press stops writing over approved texts after the first that is not approved again; the word-form rule in its own module, because src/server/translation-checks.ts is one of the screening rules' own files (CF-SCW-2) and a change there restarts every language's proof. Measured: seller 87 to 135 of 135, draft 23 to 46 of 46, category 152 to 167 of 173, password 35 to 39 of 40. Afaan Oromoo's words need no rule (its endings keep the word).
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-15.md`, word for word:
+
+- 24 Dec 00:57Z, DEC-982 (mine, G17 and G47): the curator's eleven corrections accepted ("Niger Seed" without its local word; hourly; order left alone); every grain answer's own unit list comes off, so the category's list holds for all 24 (the curator had opened six); Short-Term Rentals' help names the hotel category; the two bare finder words come off flower seeds; incense moves to Religious & Cultural Items in the curator's next batch. These go to the curator in one message after the import.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-15.md`, word for word:
+
+- 24 Dec 01:35Z, DEC-983 (mine, G17 and G47): the block "Result and rulings 9" (s2/clarity/curator9-1224.md): incense moves to item_type-religious with Unit of Sale for incense only; the finder words; definitions and links files only. Read against Kenya and the United States (W4): Incense carries no local word and no help text names a country.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-16.md`, word for word:
+
+- 24 Dec 02:23Z, DEC-984 (mine, G17 and G47): (a) a product's own name may be a finder word although its seed or oil has another home ("noug", "guest house"; "tibs" and "shuruba" of rulings 7 may follow in the next batch); (b) unit_of_sale-construction for incense, optional; (c) Condition on religious-cultural waits for the market scopes: "only new items" keeps heritage objects of Ethiopia out (the catalogue study C25, item D and H), which is one market's rule (W1, W4); it joins List A; (d) a finder-word cell on categories, and singular and plural forms, go to the search work of the Stage 5 chat with INC-1649.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-16.md`, word for word:
+
+- 24 Dec 02:37Z, DEC-985 (his request of 23 Dec 21:35; mine by G17 how): every later question offers only what can be true with the answers before it, over the whole catalogue. The mechanism exists (option `allowed`, link `visible_when`, link `allowed_options`; src/features/posting/step-specifications.tsx:504-527, public.attr_allowed_check), so it is the curator's data work in two deliveries; only the impossible is left out, judged for every market; "Other" stays. Census: s2/clarity/fit/list.py, 3518 pairs in 148 categories with some first answer without a rule; makes, brands, series and models left out (separate research).
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-16.md`, word for word:
+
+- 24 Dec 03:37Z, DEC-986 (mine, G17; told to him as overridable): Bedrooms gains "Studio" as first answer on apartments and condominiums only, filled by the Studio apartment type; in delivery 2. Held pairs stay: incense with Condition, synthetic hair with Grade, Baby with the older ages.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-16.md`, word for word:
+
+- 24 Dec 03:50Z, DEC-987 (mine, G47): the curator's block "Result and rulings 11", delivery 2 of 2 (s2/clarity/curator11-1224.md): the eight other main categories, brands that settle a question by themselves in every category, Studio on Bedrooms; Houses never offer it; for Short-Term Rentals and New Developments the curator proposes (this widens DEC-986).
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-16.md`, word for word:
+
+- 24 Dec 04:14Z, DEC-988 (mine, G17 and G47): 40/60 condominiums keep Studio; the curator's proposals for Short-Term Rentals and New Developments are accepted (both offer Studio; Room settles 1); held and not planned: livestock Pregnant, trailer Fuel Type, hire Manual with Electric.
+
+The running record, `claude/supervisor-running-record-2026-12-24-stage2-addendum-17.md`, word for word:
+
+- 24 Dec 04:57Z, DEC-989 (mine, G17, told to him as his to overrule): item E7, the line of examples, as written into CWM1's task (contract E7). (a) The lines are served by their own route, GET /api/categories/examples, held a minute per market, never by the tree route: the tree's answer travels with the first page (src/server/first-screen.ts:94) and must not grow. (b) The question that gives a category's examples is the first single choice its form asks of every ad, never a price-page question; a catch-all has no line; the first four answers the market is offered, `other` left out; fewer than two is no line. No key, category or market is named in the rule. (c) A lever in data: the link's new column example_use (lead, never, or none); lane CWM2's links file and link door carry it. Why: by my script over the catalogue read from ethio-prod at 04:40Z (s2/wider-market/cwm1/e7-lines-1224.txt, e7-counts.txt) 136 of the 151 categories that take ads get a line and the 15 others are catch-alls; in about a dozen the leading question is a maker's list (phones, computers, vehicles) or the choice of sale or rent (property), which no rule on the catalogue's structure tells apart from a kind (a rule that passed over every question another depends on lost Livestock's and Produce's own kind question). Second market read (W4): the rule and the lever name no market; a market's own questions and answers give its own line through the scope. CWM1's items now sum 5.0 (E7 0.75, E1 1.25); the ESTIMATE of 3 to 6.5 stands. CWM1's task: sha256 9e167e3e05946ca1…, 56,266 bytes; check-go no finding at a346ae6dc; task-lists, grep-answers, census-commands, door-values, contracts, table-writers, table-guards, stop-complete, list-subjects, stored-values, global-judges, census-names, open-premises, opsteps-agree and ready-order pass. My own item of 23 Dec (E7 into the task by 29 Dec) is done in gate/owed.json.
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- DEC-992 (28 Dec 08:00Z; the operator, 28 Dec 02:57 New York: "cost is still an issue, we should work harder to make cost more affordable, may be making the chepern AI work much better or another solution rather than keep adding more cost that may not be sustainable over a long term"; he set the model to Fable for the plan): my proposal of m-0616 (a setting that sends every ad of a market to the second AI) is WITHDRAWN. INC-1959's fix becomes: (a) record the real cost of each AI call from the provider's token counts; (b) the first AI works as a wide net, not as a judge, and may think a little; (c) each rule's local names and examples per market, as data; (d) only if misses remain, categories a market marks for the second AI. [the judges' measurements stay in the running record] the meter charges a fixed 500 and 5000 micro-USD per call and the gateway reads no token count (read: src/server/ai/providers/gemini.ts:227). Google's page: the second AI's model price doubles on 1 Jan 2027; batch is half price but not instant; the cache needs 4,096 tokens. Lane CJUDGE holds the items; his word on the lane's growth is asked in m-0617.
+
+The running record, `claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, word for word:
+
+- DEC-992, the operator's word (28 Dec 08:04Z; his message of 28 Dec 03:04 New York, to m-0617's one decision "May this plan replace my earlier proposal in the screening task planned for Cursor before launch?": "YES"): the cheaper screening plan is approved and stands in lane CJUDGE as items INC-1959 a to d (the real cost per AI call recorded; the first AI as a wide net with a thinking setting; each rule's local names per market as data; marked categories only if misses remain), with a fresh unseen set of bad ads from the curator as its proof. This is his word for the growth of a Cursor lane (card A4, C3); the lane's band is 2.25 to 6.75 Cursor turns (ESTIMATE). Nothing is sent to Cursor now: CWM1 is in flight and CWM2 follows; CJUDGE stays planned before launch. Until it lands every Ethiopian ad is read by both AIs.
+
+Decisions the running records name without an entry that opens with the number; the sentence that names each, word for word:
+
+- DEC-641: "the Stage 2 chat's lines carried word for word from rev 592, which shows its own Cursor task cursor-stage2-j1629 packaged (DEC-641) — Cursor's order put to the operator: my one-line commit, then j1629, then a2." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 20)
+- DEC-649: "nothing here is a step of the operator's): (1) numbers owed for this chat's decisions, findings and slips recorded by date since S1249, DEC-649 and INC-1649 were used: the seven decisions of 22 Dec and decision 2's change;" (`claude/supervisor-running-record-2026-12-23-stage2-addendum-10.md`, line 18)
+- DEC-655: "The Stage 3 brainstorm (DEC-655 → DEC-686) began without reading the earlier spec "Messages, notifications, staff inbox and team shops" (Claude Doc 4437dcc1, rev 33) and the operator's nine decisions on it, DEC-497 (docs/spec/spec-ledger.md:5827-5838, 27 Nov)." (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 92)
+- DEC-656: "- THE OPERATOR, 14 Dec 11:15 New York: DEC-676 — the single 7-day reminder of DEC-656 is kept alongside DEC-675 (Stage 3 doc rev 67, topic 8)." (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 68)
+- DEC-658: "Defect: DEC-658's e-mail contact channel (optional when posting, off by default, shown only on a tap and counted against the daily contact limit) is not built: an ad's contact keys are phone, phone2, telegram and whatsapp." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 409)
+- DEC-659: "- LS3A plan task (s3l/lovable-ls3a-plan.md, sha256 bfe1aed137f269580fff9e6af19a86dedcd80a8576f7df39bcf476dc8edda3d6) at base 65a4d4e04 (dev, main and lovable/next equal, git ls-remote): the four items (each panel's notices on my_unseen, my_panel_notices, my_panel_seen in place of the bell, DEC-659;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 6)
+- DEC-663: "overridable, put to the operator in m-0237): the other effects of DEC-663 read the messaging track alone too: the fallback's held condition, contact details replaced in a message, the Away reply's condition." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 248)
+- DEC-664: "each panel's settings on my_notice_prefs and my_notice_pref_set, DEC-664;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 6)
+- DEC-672: "Defect: public questions under an ad (DEC-672) cannot be drawn: `listing_question_ask` and the public reader `listing_questions` take the ad's internal id, and the ad page holds its public id alone." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 445)
+- DEC-674: "Found already built: the share step at the end of posting (DEC-674, src/features/posting/step-review.tsx:494)." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 404)
+- DEC-675: "- THE OPERATOR, 14 Dec 11:15 New York: DEC-676 — the single 7-day reminder of DEC-656 is kept alongside DEC-675 (Stage 3 doc rev 67, topic 8)." (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 68)
+- DEC-676: "- THE OPERATOR, 14 Dec 11:15 New York: DEC-676 — the single 7-day reminder of DEC-656 is kept alongside DEC-675 (Stage 3 doc rev 67, topic 8)." (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 68)
+- DEC-677: "Defect: DEC-677's Seen off switch (on by default, working both ways) has no setting, door or screen;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 408)
+- DEC-678: "Prevention: with the fix, scripts/conformance/dials.test.ts gains a table of the dial seeds a decision fixes (reply_speed_min 10, DEC-678), failing when a seed differs." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 410)
+- DEC-680: "Defect: a starter's automatic answer (DEC-680) is never stored: message_starter_answer is executable by service_role only, its comment names src/server/messages/auto-answer.ts as its composer, and neither that module nor any caller exists;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 405)
+- DEC-681: "My reading, told to him: a page of ethio.com itself passes (the send route's rule since DEC-681)." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 726)
+- DEC-682: "a report also blocks, DEC-682), the warning on a message whose warn is true (REQ-028), the standing card with the appeal of a Messages strike, saved replies (Seller settings and the seller's composer), the reply-speed line on the ad page (bands 60, 360 and 1440 minutes, supervisor's call under G17)." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 404)
+- DEC-685: "DEC-685 was recorded as "messages follow the ad (DEC-130)" though DEC-497 (3) says 12 months after the last message, as an admin setting." (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 92)
+- DEC-686: "The Stage 3 brainstorm (DEC-655 → DEC-686) began without reading the earlier spec "Messages, notifications, staff inbox and team shops" (Claude Doc 4437dcc1, rev 33) and the operator's nine decisions on it, DEC-497 (docs/spec/spec-ledger.md:5827-5838, 27 Nov)." (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 92)
+- DEC-689: "- LANE LLF, the legal fact (DEC-689, DEC-697;" (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 198)
+- DEC-690: "- 14 Dec 15:3x New York — THE TERMS AND PRIVACY DRAFT (DEC-690): Claude Doc "Terms and Privacy — Stage 3 changes (pre-counsel draft)", container 56dee153-24c5-4454-a3d1-9df56e88de63, body node 63721a9f-d1c8, session prefix mq5zyhd1sh3, rev 14, https://claude.ai/artifact/BjB9i1dt2viGjYzsdDSPAS." (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 148)
+- DEC-696: "Two readings under G17, told to him in m-0278: a feature whose checks have not passed is "not ready" and does not start (messages: the eight bars frozen by DEC-696), and a feature that charges people starts only by a person." (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 474)
+- DEC-697: "- LANE LLF, the legal fact (DEC-689, DEC-697;" (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 198)
+- DEC-698: "Lovable's by DEC-698, DEC-699), built on my worktree of 8ede104b9 (llf/build_proto.py):" (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 198)
+- DEC-699: "Lovable's by DEC-698, DEC-699), built on my worktree of 8ede104b9 (llf/build_proto.py):" (`claude/supervisor-running-record-2026-12-14-main-1.md`, line 198)
+- DEC-743: "DEC-743: one name for help, for people and staff: Help (the place), Help answers, Help request, Contact us (the button);" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 846)
+- DEC-744: "DEC-744: the desk writer's legal texts are, for each kind, the general document in force and then the market's own;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 848)
+- DEC-853: "- DEC-851, DEC-853 (mine, G17): lane C5C cut in three (C5C1 the rules' doors;" (`claude/supervisor-running-record-2026-12-26-stage5-addendum-13.md`, line 26)
+- DEC-864: "DEC-864: words are rows with category, language, word, fit, market, note, and a list of test searches;" (`claude/supervisor-running-record-2026-12-27-stage5-addendum-15.md`, line 23)
+- DEC-871: "- 30 Dec 07:40Z: Oral Care (DEC-871) audited on local database `oral` (production's catalogue of today, the import functions' bodies equal to production's): the real file gate passed the originals;" (`claude/supervisor-running-record-2026-12-30-stage5-addendum-18.md`, line 13)
+- DEC-900: "The Stage 5 thread's numbers (DEC-900–DEC-949, INC-1900–INC-1949, S1500–S1549), its slips and findings, until a records turn lands them." (`claude/supervisor-running-record-2026-12-21-stage5.md`, line 3)
+- DEC-906: "the operator's floor of about two (DEC-906) is held everywhere but Farm Seeds, Other Agriculture, Snacks & Sweets, Other Services and Other Travel." (`claude/supervisor-running-record-2026-12-24-stage5-addendum-6.md`, line 17)
+- DEC-915: "This sets aside DEC-915's order for Lovable's first lane only." (`claude/supervisor-running-record-2026-12-21-stage5.md`, line 22)
+- DEC-918: "The marks of DEC-918 (95% overall, 90% a group, 19 of 20) hold on the prototype." (`claude/supervisor-running-record-2026-12-24-stage5-addendum-9.md`, line 14)
+- DEC-942: "24 Dec 16:58Z (11:58 New York), DEC-942, the operator's word: "I WILL BE AWAY SO I WANT YOU TO COMPETE THIS TASK ON YOUR OWN INCLUDING APPLYING MIGRATIONS MERGES." (`claude/supervisor-running-record-2026-12-24-stage5-addendum-7.md`, line 10)
+- DEC-943: "read back on ethio-prod, newest row 21:04:41Z), and imported `ethio-links-filter-order.csv` (sha256 bfd83e8b1b3e…): 2 added, 523 changed, 0 refused, 525 changes written, as DEC-943 expected." (`claude/supervisor-running-record-2026-12-24-stage5-addendum-8.md`, line 3)
+- DEC-957: "(10) each new finder word by the rule of 22 Dec (DEC-957);" (`claude/supervisor-running-record-2026-12-23-stage2-addendum-13.md`, line 11)
+- DEC-961: "DEC-961 the language rule of 22 Dec 19:48 New York (English and Amharic are never mixed);" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 517)
+- DEC-962: "DEC-962 the G17 rulings of 23 Dec 14:01Z;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 517)
+- DEC-963: "DEC-963 the G17 rulings of 23 Dec 15:13Z;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 517)
+- DEC-965: "DEC-965 the wider-market plan's decisions D1 to D7 (agreed by 11:03 New York on 23 Dec);" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 517)
+- DEC-966: "DEC-966 his word on his own steps (a step of his is done only on his word or a read-back);" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 517)
+- DEC-967: "DEC-967 his approval of Cursor lanes CWM1 and CWM2 and Lovable given to that thread (23 Dec 11:59 New York);" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 517)
+- DEC-968: "DEC-968 that chat's G17 decisions of its addendum 11 (the menu's order;" (`claude/supervisor-running-record-2026-12-16-main-3.md`, line 517)
+- DEC-969: "DEC-969 my decisions of this turn under card A5 and G17: the design of lane CWM1 as written in s2/wider-market/cwm1/design-notes.md (the scope shape and its three homes;" (`claude/supervisor-running-record-2026-12-23-stage2-addendum-12.md`, line 34)
+- DEC-972: "Read: he pasted the replaced block, so DEC-972 (b) stands, "Lease" is a long rental in every market (his paste, as m-0578 said)." (`claude/supervisor-running-record-2026-12-23-stage2-addendum-14.md`, line 27)
+- DEC-990: "DEC-990: INC-1954 and INC-1955 join lane CSCR ("YES")." (`claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, line 9)
+- DEC-991: "DEC-991 (25 Dec, 05:45 New York): INC-1956's fix joins the lane ("YES")." (`claude/supervisor-running-record-2026-12-28-stage2-addendum-20.md`, line 14)
+
+Numbers of the ranges given to the other chats that no sentence of the records gives a meaning: DEC-644, DEC-650, DEC-651, DEC-652, DEC-653, DEC-654, DEC-657, DEC-660, DEC-661, DEC-662, DEC-665, DEC-666, DEC-667, DEC-668, DEC-669, DEC-670, DEC-671, DEC-673, DEC-679, DEC-683, DEC-684, DEC-687, DEC-688, DEC-691, DEC-692, DEC-693, DEC-694, DEC-695, DEC-759, DEC-760, DEC-870, DEC-881, DEC-899, DEC-905, DEC-920, DEC-921, DEC-926, DEC-950, DEC-956, DEC-958, DEC-959, DEC-960, DEC-964, DEC-993, DEC-999, DEC-1000, DEC-1099 (not defined in the record; not used again).
+
+### `docs/governance/reports/cursor-stage2-b15.report.md` §Records (#218, merge `dbf2c2b2c`), word for word
+
+register row — a staff list names an account or an ad by its name, the id as the second line (the doors that answer the name; the census IDC-1 when the screen half lands). Doors that answer the ad's name after this turn, read in the census: `admin_screening_exceptions` (both lists, `20261211062200_37d58506-…sql:57, :80`) and `admin_screening_log` (`20261214003538_30cad8f1-…sql`); the account side already draws the name first and the id as the quiet second line at `src/features/admin-screening/name-checks.tsx:212` (INC-1562).
+
+changelog — Stage 2 b15: the safety log's door answers the ad's title (INC-1582, the door half)
+
+INC — INC-1582's later word: the door half FIXED in cursor-stage2-b15; the screen half is Lovable's. Commits: the migration `6cf13bab2c2192c546d887338b42bd0dd2a56bd7`; the browser assertion `9bca31ba0cea01f0699c7d4d869edd191253f51a`; pull request [#218](https://github.com/tesfayekb/ethio-marketplace/pull/218).
+
+INC — TR-30 (`e2e/admin-translations-governance.spec.ts:2266–2269`) samples the publish switch's enabled state once while the roster's coverage count may still be unread (`src/features/admin/translations/languages-page.tsx:613–624`, `:654`; INC-1591): the switch is enabled until the count arrives and then disabled for the pseudo-language, so its click can wait 300 s on a disabled control. It failed run 49193582568 attempt 1 (602.9 s, both attempts of the test), passed attempt 2 after the operator's re-run, flaked once on 13 Dec (run 49078349325) and passed on the run that proved this base. Outside cursor-stage2-b15's scope; for the supervisor to plan.
+
+INC — a ruling file states no sha256 of itself, so rule 00's "a ruling with no stated sha256 is a STOP" stops each such ruling once (§13, item 3); and rule 00 step 10 against the push judge (§13, item 2). For the supervisor to rule on; no code is affected.
+
+roadmap — none dictated by the brief. The unticked line the INC-1582 later word names (`roadmap.md` or `docs/governance/launch-gate.md`) is the records turn's.
+
+operator's steps — after the merge: apply the one migration file to ethio-prod: `apply 30cad8f1 → expect mark 20261214020000` (the file's first block refuses unless ethio-prod's `admin_screening_log` is the body whose md5 is `42467297adddbf5909782de1615ad6fa` and the mark `20261213100000` is present); read back the mark `20261214020000` once and the function's md5 `af30bc2c85ab33aeafd7c2597f43ce00`. The screen half follows in Lovable's lane.
+
+### `docs/governance/reports/cursor-stage2-b16.report.md` §Records (#221, merge `5651e4550`), word for word
+
+register row — a browser test judges a page by the page's own read: a control's state (`isEnabled()` / `isDisabled()`) is sampled under `e2e/` only after the wait for the read that decides it, named on the statement before, and a page's expected rows of a list other tests grow come from the answers the page itself received; mechanism: the harness's own waits (`gotoReady`, `page.waitForResponse` registered before the navigation, a polling assertion with its message); guard: `CF-E2E-READ-1` / `CF-E2E-READ-2` in `scripts/conformance/e2e-reads.test.ts` (no allowlist), caller named in `scripts/conformance/wired.test.ts`; doc: `docs/features/e2e-harness.md`.
+
+changelog — Stage 2 b16: TR-30 and ASF-3 read the page's own state (INC-1608, INC-1609)
+
+INC — INC-1609 (14 Dec; class: a browser test compares a page with an earlier read of a list other tests grow, G28): ASF-3 expected the Dials page's range from its own earlier read of the markets while another test of the lane added a market (run 49197905186, lane 15).
+
+INC — INC-1608: FIXED in cursor-stage2-b16, commit d9dd3a622 (TR-30 waits for the roster's own `admin_translation_stats` read and the coverage it drew before it takes its branch). Open remainder: §13 item 1 (the enabled branch is unreachable while the language stays blocked; the roster's switch draws enabled before its count is read).
+
+INC — INC-1609: FIXED in cursor-stage2-b16, commit 072e09664 (ASF-3 builds its expected rows from the dials and overview responses the page itself received).
+
+### `docs/governance/reports/cursor-stage2-s2s.report.md` §Records (#223, merge `89e055bea`), word for word
+
+DEC — DEC-638 (14 Dec 2026, the supervisor, cursor-stage2-s2s ruling 1): rule 30's split of a migration at about 25 KB is waived for `20261214124725_288d6b58-6f74-4cf5-92d6-405cc4797774.sql` (63,726 bytes), whose four redeclared bodies and restated headers alone are about 13 KB; the file was applied whole on ethio-staging before the ruling.
+
+INC — INC-1625 OPEN (found by cursor-stage2-s2s's census, 14 Dec): the words that say how a language is proven still describe the test run alone: src/i18n/locales/en-admin.ts `admin.safety.languages.intro`, `admin.safety.languages.provenHelp`, `admin.safety.about.sealed`, their Amharic in src/i18n/locales/am-admin.ts, and src/i18n/locales/en-guide.ts. Owner: the next Lovable lane, after this lane merges; the user-facing manifest rows A31.9 and A38.2 are read in that lane's census, and a row whose meaning changes joins the before-launch list as a Cursor line.
+
+INC — INC-1624 OPEN (found by cursor-stage2-s2s's census, 14 Dec): `.cursor/rules/10-code-laws.mdc` and register row 1 of `docs/governance/mechanisms.md` name the caller-gates script (`check-caller-gates.ts` under `scripts/`), retired by 110eba3ef (f1-doors-1 part B). Owner: Cursor's next rules turn: both name the door guard, and a conformance test checks that every `scripts/` path named in AGENTS.md, the Cursor rules and the register exists.
+
+INC — (new, no number; found by cursor-stage2-s2s's census, 14 Dec) a contact the masking hides from the judges that no rule refuses, beyond the seven- and eight-digit runs of INC-1617: six further phone-like shapes (the operator holds the list from the turn's chat message; it is not written in this public file while the gap is unfixed); the masking is `PHONE_RE` (`src/server/translation-checks.ts`, read by `maskContacts`, `src/server/screening/clean.ts`), the rules refusing phones are the form's `looksLikeContact` (`src/features/posting/contact-like.ts:44`) and its SQL mirror `attr_contact_like`, and the census `scripts/conformance/masked-contacts.ts` holds none of these shapes in `SAMPLES`. LEFT, before launch, with the seven- and eight-digit runs: a product decision.
+
+INC — INC-1617: FIXED in cursor-stage2-s2s (`aac85b0ec`); seven- and eight-digit runs LEFT, before launch.
+
+INC — INC-1618: FIXED in cursor-stage2-s2s (`8e1ea9256` the column and the function, `fa841c654` the gateway).
+
+INC — INC-1619: FIXED in cursor-stage2-s2s (`8e1ea9256` the proof, `b7a55d8c6` the judges' sentence).
+
+register row — "A language's proof reads its test run and its attack run (INC-1619)": mechanism `public.screening_proof_read(text, text, text, boolean)` (the one reading of the newest closed test run and the newest closed attack run of a market under a rules version; read by `screening_language_proven`, by the audit row of `screening_test_close` and by the `proven` cell of `admin_screening_tests`); guard: the database proof of `supabase/migrations/20261214124725_288d6b58-6f74-4cf5-92d6-405cc4797774.sql` (proofs (a)–(d), shown red on the base and under seven planted defects), `SPT-1`, `SPT-4`, `SPT-5` (`e2e/screening-test-sets.spec.ts`); exceptions: none; growth axes: a language, a market and a rules version are arguments.
+
+register row — "A plain server module passes Lovable's branch check (DEC-637)": mechanism `server_judge` in `scripts/ci/lovable-branch-guard.sh` (the closed-by-name list: the six mechanism files under `src/server/`, `src/server/ai/gateway.ts`, `src/server/ai/providers/**`, `src/server/supabase/**`, every `route.ts`; the closed patterns read at the base and in every added line; a rename passes only when both names pass); guard: `scripts/ci/lovable-branch-guard.test.ts` CF-LVB-37…42; exceptions: none; growth axes: a pattern or a closed name is one line of the script.
+
+register row — "Every mark the masking lays is refused by some rule (INC-1617)": mechanism `maskedKindFindings` in `scripts/conformance/masked-contacts.ts` over `maskContacts`, `rulesCheck` and `looksLikeContact`; guard: `scripts/conformance/masked-contacts.test.ts` CF-MASK-1…4 (planted bypass, uncovered mark, unknown kind, a sample the masking does not turn into its mark); exceptions: `scripts/conformance/masked-contacts-allowlist.txt` (one line, `unrefused:7-8-digit-run`, until INC-1617); growth axes: a new mark needs its samples.
+
+changelog — Stage 2 s2s: the two-run proof, a handle in text, the unusable answer's detail, plain server modules for Lovable (INC-1619, INC-1617, INC-1618, DEC-637)
+
+roadmap — none beyond line 3, which this lane wrote.
+
+slip — none.
+
+The operator's steps after the merge: (1) apply `20261214124725_288d6b58-6f74-4cf5-92d6-405cc4797774.sql` on ethio-prod by his paste (pairing line `apply 288d6b58 → expect mark 20261214150000`; the file refuses to apply unless the previous mark `20261214020000` is applied and the four live bodies are the ones it names); (2) in Admin → AI and safety → Models and languages, a new run of every language's test set and attack set under the new rules version (until both pass, no language is proven: the first judge decides nothing in a market).
+
+### `docs/governance/reports/cursor-stage3-a1.report.md` §Records (#226, merge `65a4d4e04`), word for word
+
+DEC — none.
+INC — The control data's lock holds only in `admin_notice_event_set`: no CHECK or trigger ties `notice_events.locked` to `enabled`, so the service role or a migration can switch a locked event off; filed for task a2 (Stage 3 a1 ruling 1, item 3).
+slip — A brief that adds a staff door expected "none" for first-download; the generated `DOOR_PERMISSIONS` map is a client file every admin page carries, and four lines cost 24 B gzipped and moved `/admin/categories` and `/admin/translations_/$lang` into DEC-296's NEAR band (their ceilings 374 → 375 and 336 → 337).
+register row — the register row's new text "telling a person or staff about an event" → `notify_emit` with the event's control data and switches → the notice census
+register row — a new register row "switching a notice event or channel" → `admin_notice_event_set`, `admin_notice_event_channel_set`, `admin_notice_channel_set` → the permission register and the door manifest → exceptions: none
+changelog — Stage 3 a1: the notice control data (group, priority, panel, switches, lock), the panel doors, a person's notice settings and the control page's doors; the emit obeys the switches
+roadmap — Stage 3, phase 0, a1 (the notice control data and its doors): done; LS3A (the screens) and a2 (the sender) follow. Owed by phase 1's Cursor task: retire `my_notices`, `my_notices_unseen` and `my_notices_seen` once no screen calls them, and fold the `member` and `staff` marks of `notice_seen` into the panels' marks
+
+### `docs/governance/reports/cursor-stage2-j1629.report.md` §Records (#228, merge `d454cc51c`), word for word
+
+DEC — none.
+
+register row — "a job out of tries at the first judge goes to the second": mechanism `public.screening_spent_stage(text)` (the one answer to where a job, or a test item, out of tries at a stage goes next: `first` → `second`, every other stage NULL; asked by `screening_claim` and `screening_test_claim` at their out-of-tries branch and by no other function); guard: the database proofs of `supabase/migrations/20261216081500_d293f92d-3c65-4c4b-853b-ac7dc6ee6461.sql` (proofs (o), (s), (a)–(e), shown red on the base for (a) and (d)); exceptions: none; growth axes: a later stage or judge joins by one branch of the function.
+
+changelog — Stage 2 j1629: a job out of tries at the first judge goes to the second judge (INC-1629)
+
+INC — INC-1629 FIXED in cursor-stage2-j1629 (commit `ccc3901e2ce9c69bc882afa3e4e344f62b082fe3`, the migration; the rules constant 6 → 7 in `8f7cc0df82e12e0417a745b3377344d658c75449`).
+
+INC — INC-1633 OPEN (found by cursor-stage2-j1629 at its stop, 16 Dec): `screening_route_core` gives every clean second pass the reading disagreement, so a job moved to the second judge by `screening_spent_stage` carries that reading although no first judge answered. Owner: the judges lane before launch.
+
+INC — INC-1634 OPEN (found by cursor-stage2-j1629 at its stop, 16 Dec): the ad-translation job ends its tries on a literal 3 where the screening queues read the `tries.max` dial. Owner: Cursor's next database lane before launch.
+
+roadmap — none (the brief dictates no tick).
+
+slip — none.
+
+The operator's steps: (1) after the merge, apply the one migration file on ethio-prod: `apply d293f92d → expect mark 20261216100000`; (2) Publish (the new rules version, `RULES_CONSTANT` 7, starts every language's runs again by itself).
+
+### `docs/governance/reports/cursor-stage3-a1b.report.md` §Records (#229, merge `73ffefdde`), word for word
+
+- changelog — Stage 3 a1b: the failure crawl allows the panel pages' seen mark to fail quietly (one allowlist line)
+- register row — none: the failure crawl's row stands (the brief: "no new row").
+- roadmap — none beyond line 3, which this lane wrote.
+- DEC — none.
+- INC — none from this task. (§13's PR-23 flake is raised for the supervisor, who decides whether it is an INC.)
+- slip — none.
+
+### `docs/governance/reports/cursor-vite-817.report.md` §Records (#230, merge `222646176`), word for word
+
+- changelog — vite 8.1.6 to 8.1.7: the dependency audit's advisory GHSA-p4f5-76q4-ffq7 (INC-1656, DEC-701)
+- DEC — DEC-701 (the supervisor, under G42 and G22, on DEC-213's precedent of 20 Oct; the operator's word "vite yes"): vite moves from `^8.1.6` to `^8.1.7`, the advisory's first fixed release on our 8.1 line, with the lockfile held at vite 8.1.7; one turn holding nothing else. FROZEN RULE, written before any run: KEEP when CI's run on the last code commit passes, apart from failures whose bodies name a cause other than this change (each named). REVERT (`git revert` of the turn's code commit) when the build, the typecheck, a unit test or a browser test fails with a body that names vite, rolldown, nitro or the build and one fix inside this task's files does not clear it; the advisory then goes to the operator as a dated exception line, his decision.
+- INC — INC-1656's status: "fixed by this task".
+- register row — none (the brief: no new row; the dependency audit's row stands).
+- roadmap — none dictated beyond line 3, which this lane wrote.
+- slip — none.
+
+### `docs/governance/reports/cursor-stage3-a2.report.md` §Records (#232, merge `29d348386`), word for word
+
+DEC — none; the decisions are the supervisor's rulings 1 and 2, already numbered.
+
+INC — INC-1662 (the ruling assigns the number): a provider's 401 or 403 closed queued notices.
+- Cause: contract 8 mapped every status of 400 and over that is not 409, 429 or 5xx to `failed` `refused`; read: `src/server/mail/resend.ts:137` (at `fb16b9169`: `if (status >= 400) return { kind: "failed", why: "refused" };`) and `docs/governance/briefs/cursor-stage3-a2.md:56` (contract 8). A 401 (a wrong or revoked key) or a 403 (a domain not verified) is a fault of the account, not of one mail, so a wrong key closed up to twenty queued notices a minute, each after one try, and retried nothing.
+- Fix: the adapter answers `not_authorised` for 401 and 403 (`src/server/mail/resend.ts`, `MAIL_OUTCOME_KINDS`); the job (`src/server/jobs/notice-send.ts`, `decisionOf` and the stop branch) records nothing for the row, stops claiming and ends the run `failed` with the line `[notice-send] not_authorised`; the leases pass and the rows return to the queue untouched. Tests MSD-2n and MSD-5 (the 401 on the first row of a run: no record call, no further send, the line).
+- Prevention: the job's `decisionOf` is one exhaustive switch whose `default` does not compile (`const unmapped: never = outcome`), and the job's test walks `MAIL_OUTCOME_KINDS`, the adapter's closed list, so an outcome added later without a decision for the row fails typecheck and the test.
+
+INC — INC-1663 (the ruling assigns the number): the provider's `email.failed` and `email.suppressed` reports have no kind in `notice_delivery_record`.
+- Cause: the function raises `badKind` for anything but `delivered`, `bounced` and `complained` (`supabase/migrations/20261217135248_31ae1882-4e59-4c37-b7ff-447810b5f6c1.sql:35-36`), so the route counts the two reports as ignored (`src/routes/api/public/mail-events.ts:52-55`, MSD-6c); a row for such a report stays `sent`, and an address the provider itself suppresses is not on our list, so each later mail to it is accepted and dropped again.
+- Fix: until the next database task that writes these tables, the route counts them as ignored with the log line by kind; the follow-up changes `notice_delivery_record`.
+- Prevention: MSD-6c fails if either report is written or answered other than `{ok:true}`; the follow-up's task owns the new kinds.
+
+register row — the register row 263's new text "telling a person or staff about an event" → `notify_emit`, and for a channel outside the product the sender (`notice_outbox_claim`, `renderMail`, `sendMail`, `notice_outbox_record`) → the notice census and CF-NSEND-1 to CF-NSEND-4 → exceptions: none
+
+register row — a new register row "a provider's report or a mail's off link reaches the outbox or a person's settings" → `verifySvix` with `notice_delivery_record`; the link token with `notice_unsubscribe` → CF-NSEND-2 and the route tests → exceptions: none
+
+register row — a new register row "the sender's name, address and daily budget" → `mail_streams` with `admin_mail_stream_set` → the permission register and the door manifest → exceptions: none
+
+register row — the route boundary's row gains "a body whose signature is over its own text" → `defineRoute`'s `raw: true` part, handed on as `ctx.raw` → RT-24 to RT-30 in `src/server/route.test.ts` → exceptions: none
+
+changelog — Stage 3 a2: the notice sender (the outbox's claim and record, the mail adapter, the renderer, the notice-send job), the provider's signed delivery reports, the one-step off link, the suppression list, and the streams with their sender and daily budget; the e-mail channel stays off
+
+roadmap — Stage 3, phase 0, a2 (the notice sender): done; the mails' words and the off link's confirm screen are Lovable's next lane; the operator's secrets, the provider's webhook address and the channel's switch follow
+
+slip — the first two local `bun run checks` runs of the pre-push gate failed on step deadlines of a machine under load; the third passed whole
+
+slip — the first draft of the open link's header quoted an event key and failed NWC-1 in CI's component run on the stop-2 push; the component suite was not run before that stop
+
+slip — MSD-12 sent its three POSTs from one address and the off link's dial (30 an hour by address) refused the repeat lane's later runs with 429 on the first ready push; a spec that posts to an address-dialled route sends each run from a fresh address (J1), which no local single run can show
+
+### `docs/governance/reports/cursor-stage3-b1.report.md` §Records (#234, merge `e7c7b28e1`), word for word
+
+- register row — THE CONVERSATIONS STORE (concern: a message between two people about an ad is stored once, only after one gate has said this person may write here now, and is read only by the two people in it; the one way in is a route): `POST /api/messages/send` (`src/routes/api/messages/send.ts`, core `src/server/messages/send.ts`, shape `src/lib/schemas/messages.ts`) runs `checkMessage` (`src/server/messages/rules.ts`, `links.ts`: a link that is not an ethio.com page, a card number, an IBAN, a secret code beside its word, the limit) before anything is stored, then `message_store(uuid, text, uuid, uuid, text)` for the session's own user; `message_gate(uuid, uuid)` is the one gate (first refusal of `accountDeactivated`, `acceptanceRequired`, `noPublicName`, `listingNotAvailable`, `messagingClosed`, `paused`; phase 2's blocks join it) and `message_store` is the one write door of `conversations`, `conversation_parties` and `messages` (one conversation per buyer and ad, one message per client id, the dials `conversation_open` and `message_send` spent through `rate_gate_for(uuid, text)`, a refusal writes nothing but the dials it spent); `conversation_seen` and `conversation_archive` write only the caller's own party row (dial `conversation_mark`); the readers `my_conversations` and `conversation_messages` answer a stranger and a missing conversation alike (`conversationNotFound`); `message_gate`, `message_store`, `rate_gate_for`, `listing_place_country` and `message_body_limit` are service-only, the four doors EXECUTE to authenticated; the market's `messages` pause and `markets.messaging_open` are its two switches. Guards: `scripts/conformance/pause-switches.ts` (CF-PAUSE-10, CF-PAUSE-11: the store asks the gate first, the gate answers `paused`) and `scripts/conformance/messages-store.test.ts` (CF-MSG-1 to 4: one writer, no browser-callable writer, readers filter by the caller's party row, the SQL limit equals the rules' limit), wired in `scripts/conformance/wired.test.ts`. Feature guide: `docs/features/conversations.md`.
+- changelog — 2026-12-18 — cursor-stage3-b1 (the second part): the conversations store's server side — `POST /api/messages/send` with its rules (`src/server/messages/rules.ts`, `links.ts`: a link that is not an ethio.com page, a card number, an IBAN and a secret code are refused before anything is stored), the strict shape `src/lib/schemas/messages.ts`, the census CF-MSG-1 to 4, the browser tests MSD-1 to 8 and the `messages` e2e area, the step for `conversations` in the scratch-market remover, the client types after the staging apply, and `docs/features/conversations.md`; no message is delivered (task b2) and no screen calls the route; every market's messaging stays off. The database part is the changelog line of the migration stop (apply `1806662f` → expect mark `20261218080000`; apply `e6872adf` → expect mark `20261218080100`; apply `ec349601` → expect mark `20261218080200`; apply `d0c2eabb` → expect mark `20261218080300`).
+- roadmap — Stage 3 b1: the conversations store, its one send gate and its read doors — done (the four files on ethio-staging and proven on the local stack, the route and its rules, the census, the browser tests); the tick after this pull request's CI and the supervisor's read. Next: task b2 (the message kind in the screening pipeline), then Lovable's conversation screens; INC-1668, INC-1669 and INC-1670 are already filed by the ruling.
+- INC — a whole-run census can find a list the named censuses do not (carried from the stop report): `screening-hooks.txt` and `scratch-market-removal-allowlist.txt` at the stop, and in this chat CF-SHK-1 (the new route's line) and the `check-doors` allowlist's four `grant-without-caller` lines (DOORS-4, DOORS-6) were red only in `vitest run scripts` whole. The brief's CENSUSES list for new tables, routes and doors could name `screening-hooks.test.ts`, `scratch-market-removal.test.ts` and `check-doors`' test, and say that a first caller deletes its door's allowlist line in the same commit.
+- INC — a brief that names a guard id as new makes its own check-go fail once the guard lands: `bun scripts/brief/check-go.ts` reports `CF-BRIEF-7` on `docs/governance/briefs/cursor-stage3-b1.md` after the tree holds `CF-MSG-1`; the check could read the brief's base, not the head.
+- INC — the generated types mark every rpc argument non-null; each function with a NULL-able argument needs the `Nullable<Args>` cast (`src/server/error-reports.ts:29`, `src/server/messages/send.ts:60`): a generator option or a helper in `src/server/supabase/` would be the one mechanism.
+- INC — `message_store` has one caller by convention only (F1): a census over its callers (the route's core) would close it before a second caller appears.
+- slip — the brief's census command `git grep -E "…\b"` prints nothing on this computer (macOS libc's regex has no `\b`); the portable form is `rg`'s (carried).
+- slip — the brief's STEP 6 says a `sender` key is "ignored"; the schema is `.strict()` (rules 10 and 50), so the whole body is refused 422 `badValue`.
+- slip — the brief's first-download line says "none expected (no client file but types)"; the generated route, door-code and door-permission files are client files and moved 24 pages by 0.1 KiB (cause: `use-may-call.js` +18 B from one line of `door-permissions.generated.ts`).
+
+### `docs/governance/reports/cursor-stage3-b2.report.md` §Records (#235, merge `e0c44b777`), word for word
+
+- register row — screening pipeline (`docs/governance/mechanisms.md`): kinds `listing`, `message` (cursor-stage3-b2); the message kind's judge at once and its fallback: `src/server/messages/judge.ts` with `screenMessageNow` (`src/server/jobs/screening-run.ts`) and `message_fallback(uuid)`; its guards CF-MSG-5 and CF-MSG-6 (`scripts/conformance/messages-store.ts`).
+- register row — the IBAN table of the message rules (`src/server/messages/rules.ts`, `IBAN_LENGTHS`): held by `scripts/conformance/iban-registry.test.ts` (IBR-1, IBR-2) against a pinned copy of the registry's release 103.
+- register row — the migration linter (`scripts/check-migrations.sh`, `scripts/conformance/migration-reader.ts`): refuses one mark declared by two files, a file whose name and mark disagree in order, and an `EXPLAIN` text assertion in a proof from floor `20261219010000`; planted fixtures under `scripts/fixtures/` (MGR-32, MGR-33).
+- changelog — Stage 3 b2: every message is judged by the screening pipeline before the other person reads it (a judge at once of three seconds in the send route, the fallback between two people in good standing who have both written, one `messages.received` notice per conversation in the database, `my_conversations` paged by the pair, a hidden message listed to the other person only once it was delivered, Honduras in the IBAN table); no market's messaging switch is on and no screen calls the route.
+- roadmap — Stage 3 phase 1, Cursor task b2 (every message judged before the other person reads it): done; next: task b3 (the alarms and the staff list for message jobs, if not reached through the ad pipeline's) and bundle 1 (the two message events with their lists, kind rows and words, the question kind, and a remover for the verdicts of every kind that is not an ad).
+- INC — close INC-1669 (two conversations of one time lost across a page: contract 5, file 3, MSJ-6), INC-1670 (a message hidden before delivery answered to the other person: contract 5, file 3, MSD-4) and INC-1671 (Honduras missing from the IBAN table: contract 8, IBR-1).
+- INC — a built screening kind whose verdict has no remover (§13; the class ruling 4 point 2 names): the verdict of a message names no ad and `screening_verdicts_final` deletes only an ad's.
+- INC — a ruling read a draft pull request's green run as proof of the browser lanes (§13, §11): the draft's lanes are skipped.
+- INC — INC-1675 (the supervisor's number, ruling 5), a notice event whose database row lands before its list lines and words: closed here by the allowance mechanism (`scripts/conformance/notice-events-allowlist.txt`, `pendingEvents`, CF-NTC-4's `pendingEventErrors`); its line ends 2027-01-15 and bundle 1's lane removes it.
+- register row — the events census (`scripts/conformance/notice-events.ts`, CF-NTC-4): an allowance line whose key is an event name names an event whose row lands before its lists (INC-1675); read by NTC-10, NCT-4 and NCT-7 through `pendingEvents`.
+- slip — I searched `scripts/` and `src/` for a census comparing the database's event rows with the lists and not the browser specs, and told the supervisor in stop 4 there was none; three browser tests were red on CI's first run for it (§13).
+- slip — I ran a zsh `while … read … path` loop, which set `$PATH` and, with my hand repair, dropped Homebrew's bash and the GNU `wc` and ripgrep directories from this shell for a time; the guards that read them failed on the broken PATH and pass on the restored one (§12).
+- DEC — the two message judge tasks are pinned by their own task version records (GWC-16) and stamped as `screening_message_first:1` and `screening_message_second:1` on the verdict, not by the code rules version: proposed for the supervisor's confirmation (§13).
+- slip — my first reading of the first-download figures (+0.2 to +0.4 KiB on every page) was a build-stamp artefact; I rebuilt both sides from clean `dist` and compared raw chunk sizes before reporting (§12).
+
+### `docs/governance/reports/cursor-stage3-x1.report.md` §Records (#237, merge `f62e51cc2`), word for word
+
+(Unnumbered, DEC-346; the supervisor assigns the numbers at the records turn.)
+
+- register row — CF-MSG-10, the standing's total is read by no decision: a reader of `standing_state` or `my_standing` in the last SQL declarations or in `src/server/**` takes the total of the standing only with an allowance line (`scripts/conformance/messages-total-allowlist.txt`, `key | reason | until`); otherwise it names its track (`#>> '{messaging,strikes}'`, `#>> '{posting,strikes}'`, `.messaging.strikes`). Mechanism: `scripts/conformance/messages-ladder.ts`; guard: `scripts/conformance/messages-store.test.ts` (CF-MSG-10); caller: `scripts/conformance/wired.test.ts`.
+- changelog — cursor-stage3-x1 (ruling 4): the replacement of a contact and the Away reply read the messaging track of the standing alone in TypeScript as in SQL (`contact-hold.ts`); CF-MSG-10 holds that no reader takes the total; the pool reset takes `standing_strikes`, `standing_limits` and `staff_cases` (PRR-4); a message hide in a test is one judge run.
+- INC — the pool-reset map held the ladder's three tables EXEMPT while the pipeline writes them for an account's refused ad or hidden message, so a leased account could inherit a strike, a limit or a case; moved to RESET, reaped before the account is leased again, PRR-4 holds the map against the writer.
+- INC — `msgJudgeHide` retried a judge-only run up to three times after expiring a lease, hiding whether one run reaches the message; replaced by one run that fails with its job row.
+- INC — PRR-4 (`src/test/pool-reset-map.test.ts`) read the whole SQL catalogue under the 5 s default window: 2703 of its 2748 ms here, 5701 ms on CI, red in "Component tests"; it now runs under the whole-tree scan window (`TREE_SCAN_MS`), the measured times in the comment beside it.
+- INC — MSJ-3 planted its language proof under the rules version of the sender's FIRST message's verdict, while `message_fallback` reads the third message's own verdict first, which a lane-seeded backend writes at send under the code's rules version; the scene now reads the verdict the fallback reads (`msgFallbackRead`) and plants both runs under its version.
+- slip — a draft pull request runs no browser lane (a green run on a draft proves no browser test): the pull request was left a draft by stop 4 and was marked ready by this push's step 9; NCP-12 (INC-1683) is Lovable's lane LNCP's, fixed on `origin/dev`, not taken by this branch.
+- roadmap — none.
+
+### `docs/governance/reports/cursor-stage2-1642.report.md` §Records (#240, merge `e1cef1edf`), word for word
+
+changelog — Stage 2 1642: every refusal the browser tests make names its rule (INC-1642, the test half); the judges' instructions say a price is never by itself a reason (DEC-642, DEC-643, DEC-646), the judges' task versions 3 to 4 and the message judges' 1 to 2; SPT-4 sets its time limit before its window helper (INC-1900)
+
+INC — INC-1642's later word: PART: its test half in cursor-stage2-1642; the decision is lane L1642 (Lovable) — with the commit `adcc32bb4`
+
+INC — INC-1900's later word: PART: SPT-4's order fixed in cursor-stage2-1642; its census CF-HELPERS-20 is lane L1642 (Lovable) — with the commit `adcc32bb4`
+
+register row — none (the judges' instructions stand under the AI gateway's row; no new row)
+
+roadmap — none dictated by the brief (line 3 only, written in the lane)
+
+DEC — none
+
+slip — none
+
+### `docs/governance/reports/cursor-rules-4.report.md` §Records (#242, merge `71d6b30ca`), word for word
+
+Under plain labels, no numbers (DEC-346). From the brief's RECORDS, word for word:
+
+```
+register row — "Cursor's red pushes are counted: after a red push at most one fix push; a second is a STOP (THE RED LAW, rule 00 and rule 40) | `scripts/ci/check-red-law.ts` | CF-REDLAW-1 to 5 | none | the branch prefix and the limit are constants | DEC-712, INC-1681 (cursor-rules-4)". INC — INC-1681 FIXED in cursor-rules-4 (the rule, its CI check); INC-1607 FIXED in cursor-rules-4 (the judge reads the pushed branch; the review line committed before the push); INC-1613 FIXED in cursor-rules-4 (its second half: one amend rule; its first half the supervisor's, S1287); INC-1624 FIXED in cursor-rules-4 for the rulebook (rule 10 and rule 00's allowance); register row 1 still names the retired "scripts/check-caller-gates.ts", "scripts/caller-gates-allowlist.txt" and "scripts/fixtures/caller-gates-bad.tsv", which the records turn corrects to "the door guard `scripts/doors/check-doors.ts` (f1-doors-1 part B, 110eba3ef)". roadmap — the line "- [ ] Cursor's next rules turn: INC-1512, INC-1533, INC-1607." ticked, with "INC-1512 and INC-1533 were FIXED in cursor-stage2-b14 (63e5f5f08, f8d7337ef); INC-1607 FIXED in cursor-rules-4", in the same records turn as the three findings' later words. changelog — Cursor rules turn 4: THE RED LAW with its CI check; the push judge reads the pushed branch; one amend rule; the rulebook names only files that exist (DEC-712; INC-1681, INC-1607, INC-1613, INC-1624).
+```
+
+Added by ruling 1 point 5, word for word:
+
+```
+INC-1688 (OPEN; class: a shared reader missing, the Actions API read through `gh api` by its own wrapper in each script; owner: Cursor's next tests and tooling turn) — your K2 finding word for word: `scripts/ci/check-lovable-guard-ran.ts:142`, `scripts/ci/docs-only.ts:273`, `scripts/ci/lane-weights-read.sh:43`, `:48` and `:61`, and this lane's new `scripts/ci/check-red-law.ts` (new) at its line 323, each its own wrapper of the same read; the fix is one shared reader with a census refusing a new private wrapper.
+```
+
+### `docs/governance/reports/cursor-s5-c2.report.md` §Records (#245, merge `4d521258a`), word for word
+
+DEC — The caller's JSON is read through readers, not casts: `json_numeric`, `json_integer`, `json_boolean`, `json_currency`, `json_uuid` and `json_uuid_array` (and `like_contains` for a search) refuse a malformed value through `door_refuse('badShape', <key>)`; CF-SQLC-1 refuses a raw cast of a `p_` argument's JSON key in a migration newer than its floor (the uuid forms newer than file 7's stamp, the file that added their readers).
+DEC — A written address is built on `siteOrigin(request)` (`src/server/site-origin.ts`): the request's own origin when its host is one of `SITE_HOSTS`, else `CANONICAL_ORIGIN`; an unlisted host gets the canonical origin and never a refusal; SIO-5 refuses any other reader of a request URL's origin under `src/routes/` and `src/server/` unless its allowlist line names it.
+DEC — A public function granted to `anon` carries a class on its allowlist line: `pure`, `metered` (its newest declaration calls `door_context` or `rate_gate`) or `bounded <n>`; SLB-11 and SLB-12 judge it; a retired reader's line stays as `RETIRED` while an older file still grants it.
+INC — `/sitemap-ads.xml` answered 500 whenever any ad was public: its first read left `p_after` out of a call whose function has no default for it. Fixed in this lane; SMP-12 and PBR-1 hold it.
+INC — The ZAP baseline targets `ethio-market-dawn.lovable.app`, not the published site's host.
+INC — `src/server/jobs/notice-send.ts:275` words the origin as `new URL(request.url).origin`; the jobs route passes `siteOrigin(request)` since cursor-s5-c2.
+register row — "the caller's JSON read through its helpers" → `json_numeric`, `json_integer`, `json_boolean`, `json_currency`, `json_uuid`, `json_uuid_array` (migrations `20261221061500` and `20261221062100`) → `scripts/conformance/migration-reader.ts` CF-SQLC-1 (MGR-35) → exceptions: none.
+register row — "the site origin in written addresses" → `src/server/site-origin.ts` → `scripts/conformance/site-origin.test.ts` (SIO-5, SIO-6) → exceptions: `src/server/first-screen.ts` (permanent), `src/routes/__root.tsx` (until the supervisor's date).
+register row — "an escaped search of a caller's text" → `like_contains` (migration `20261221061500`) → `scripts/conformance/migration-reader.ts` CF-SQLC-2 (MGR-36) → exceptions: none.
+register row — "the anon classes of the public surface" → `scripts/public-surface-allowlist.txt` classes → `scripts/public-surface.test.ts` (SLB-11, SLB-12) → exceptions: none.
+changelog — Stage 5 lane C-2: the sitemap readers are the server's alone and the sitemaps, the QR code and the jobs' links are written on the site's own origin; an ad edit's numbers, flags, codes and ids are read through typed readers that answer `badShape`; the staff searches escape what a person types; the free slot of a market is held on a move; a person's status move and a role grant or revoke write their audit rows; the error intake has a site-wide ceiling; `/sitemap-ads.xml` answers while ads exist.
+roadmap — Stage 5 lane C-2: tick (the public readers, the canonical site origin, the ad edit's input and slot law, the staff audit rows and the staff searches), pending the supervisor's apply of file 7 on ethio-staging and the merge.
+slip — none.
+
+### `docs/governance/reports/cursor-stage3-x1b.report.md` §Records (#248, merge `4c9cb1231`), word for word
+
+- INC — INC-1693, INC-1694, INC-1697, INC-1698, INC-1699, INC-1700, INC-1704 and INC-1707 closed by contracts 1 to 8.
+- INC — INC-1710: a `message_store` send of kind `auto` marks the conversation seen for the person it speaks for. Bundle 2's database task (CX2).
+- INC — INC-1711: the e2e door callers have no deadline, and the RPM-1 stall.
+- INC — INC-1708: a person who reported a message for another reason cannot report it as `minor`. Bundle 2.
+- DEC — DEC-713, DEC-714, DEC-715 and DEC-716 carried out by this task.
+- register row — the visible-ad rule: `seller_tools.away_hides` takes an away seller's ads out of `feed_index` (`feed_index_refresh`) and the sitemap's two readers; `seller-away-return` brings them back.
+- register row — the conversations store: `listing_messaging`, `my_listing_questions`, `conversation_messages.head` and `.closed`, `my_conversations.ended`, `my_unseen.messages`; starters answered through `message_starter_answer` (`src/server/messages/starter.ts`).
+- register row — messaging's guards: CF-MSG-11 (a server-only function has a caller, `messages-callers.ts`), CF-MSG-12 (a notice's row has its reading door), CF-MSG-13 (one list of report reasons).
+- register row — the red-law judge runs from the base (CF-REDLAW-6).
+- changelog — Stage 3 x1b: the message screens' doors, Away hiding, the report's reasons with the under-18 rule.
+
+### `docs/governance/reports/cursor-audit-parse5.report.md` §Records (#250, merge `4011f3961`), word for word
+
+DEC — DEC-717, as the brief's DESIGN paragraph writes it (the number is the
+brief's).
+
+changelog — parse5 8.1.1 for advisory GHSA-wp8c-jm64-5g84 (a development tool;
+the lockfile only)
+
+slip — the brief ordered `bun update parse5`, which the repository's hook refuses
+in every turn (ruling 1, item 1).
+
+### `docs/governance/reports/cursor-s5-a.report.md` §Records (#252, merge `a346ae6dc`), word for word
+
+- DEC — FRD-2's three standing exceptions (`my_listings`, `my_listing`, `my_saved_listings`), and rule 30's
+  timestamps left off `listing_facets`, `facet_sizes`, `find_refresh_queue` with their six schema-template lines
+  (DEC-928).
+- DEC — the price period is read over the browsed scope, `fx_table` answers the applied rates, and FRD-1's and
+  FRD-4's members are as the guards name them (DEC-929).
+- DEC — contract 8 is closed by the operator's decision (DEC-931).
+- INC-1916 (23 Dec; C5A's bench, contract 10). Class: a per-row call of a function the planner cannot inline (DEC-353's class), in the find engine's walk. Cause: (a HYPOTHESIS until the bench times the engine inside the database) `find_ids` tests every walked row by `find_passes`, a SQL function declared SECURITY DEFINER with its own search_path, which Postgres never inlines, so a walk of W rows makes W calls; a filter that matches nothing walks every ladder step in `find_last_step` and again for the page, and the count walks until its cap of matches, `c_cap` (read: supabase/migrations/20261222150700_1fc57625-f196-468d-b12b-5fffcbb610d2.sql:45). Fix: the one test in a set form, `find_passing`, called once per walk (file 13). Prevention: scripts/feed-bench.ts times every find shape inside the database on every bench run, each against its plan row's bar.
+- INC-1918 (23 Dec 2026; the second Feed bench on cursor/s5-a). Class: a reader that pays its general path before it reads how small its answer is. Cause: `find_ids` walked a window of the feed's order at every step of the place ladder before it read the filter's size, so a filter that matches nothing cost 110.07 ms, where the plan's row 'Browse with filters and sort' is 100 ms inside the database. Fix: file 14: a list filter rarer than one window answers from its exact set first. Prevention: the bench's "no match" shape with its bar in `scripts/feed-bench.ts`, which runs on dev every week and fails when the class comes back; file 14's proof holds the two paths to one answer.
+- INC — INC-1915 and INC-1917 are lane C5B's, as are INC-1910 and INC-1911.
+- INC — INC-1909: the three new jobs have no name on the operations screen; Lovable's lane L5A2.
+- INC — INC-1912, INC-1913, INC-1914: fixed in this lane by `20261222205000_5b0c7f2e` (ruling 2).
+- INC — status after the production apply, by number only: INC-1449, INC-1903; and INC-1908, fixed by its patch.
+- register row — "what a buyer asked for" → `find_normalise` / `find_passes` (over `find_passing`) /
+  `listing_facets` → `scripts/conformance/find-readers.test.ts` → exceptions: contract 8's.
+- register row — "a price compared across currencies" → `fx_rate` / `fx_applied` / `find_cmp_price` → FRD-4 →
+  exceptions: none.
+- register row — the `door_context` row gains the law CF-SQLC-3.
+- register row — "every column of a category's link through undo" → `scripts/conformance/link-undo.test.ts` →
+  exceptions: none.
+- changelog — Stage 5, lane C5A: the find engine: currency rates and unit conversions, the filter order, the answers
+  table, the find readers, `/api/feed`'s find parameters, `/api/feed/count`, `/api/feed/filters`, `/api/rates`.
+- register row — manifest lines new or changed: `admin_fx_rates`, `admin_fx_hand_set`, `admin_fx_hand_clear`,
+  `find_filters`, `fx_table`, `feed_page`, `seller_feed_page`, `edit_my_listing`.
+- register row — scheduled jobs `fx-apply`, `find-refresh`, `facet-sizes`.
+- slip — file 14's mark `20261223160000`, chosen one hour ahead of its commit.
+
+### `docs/governance/reports/cursor-stage3-x2.report.md` §Records (#257, merge `fedff2491`), word for word
+
+changelog — Stage 3 x2: the staff desks and cases, the staff reading door, the desk assistant, shops with members, a market's features, the preferred contact.
+
+INC — (later word of INC-1709) the nightly's parity smoke is red by wrangler's crash (INC-1459), not by a missing readiness wait; contract 16 left this task and INC-1709 stays open for a package turn.
+
+INC — closed by this task: INC-1710 (contract 12), INC-1711 (17), INC-1713 second half (14), INC-1714 and INC-1715 (3), INC-1688 (15), INC-1720 (18), INC-1724 (11).
+
+DEC — built: DEC-715 with DEC-724 and DEC-725, the under-18 rule; DEC-720, a market's features, and DEC-722, the preferred contact, their database side.
+
+register row — — | Who is behind a party: who may act for a conversation's seller side, and who is told | `public.acts_for`, `public.conversation_side`, `public.notice_people` | `CF-MSG-15` (`scripts/conformance/messages-store.test.ts`) | none | a shop's rights over ads | cursor-stage3-x2
+
+register row — — | The staff's cases and their letters | `case_start`, `case_move`, `case_letter_write` (the one writer), the desks and kinds as rows | `CF-CASE-1`, `CF-CASE-2` (`scripts/conformance/case-store.test.ts`) | none | a desk or a case kind is a row | cursor-stage3-x2
+
+register row — — | Staff read a person's words through one logged door | `admin_conversation_open` with `conversation_openings` | `CF-MSG-14` | the two parties' doors and the service-only writers, as the guard names them | — | cursor-stage3-x2
+
+register row — — | Shops and their rights | `public.shop_right`, `shop_role_rights` | `CF-SHOP-1`, `CF-SHOP-2` (`scripts/conformance/shop-rights.test.ts`) | none | a role or a right is a row | cursor-stage3-x2
+
+register row — — | A market's features | `market_feature_kinds`, `market_features`, `public.market_feature_on` | `CF-MKF-1`, `CF-MKF-2` (`scripts/conformance/market-features.test.ts`) | none | a feature is a row | cursor-stage3-x2
+
+register row — — | A market's own limit is read with its country | `public.screening_dial(dial, country)` | `CF-MKD-1` (`scripts/conformance/market-dials.test.ts`) | `scripts/conformance/market-dials-allowlist.txt` (INC-1728, DEC-727) | — | cursor-stage3-x2
+
+register row — — | The conversations store gains | `message_person_decide`, `standing_restore`, `standing_track_close`, `conversation_assign`; a message of kind `auto` moves no mark | `CF-MSG-14`, `CF-MSG-15`, `CF-MSG-16` | as before | — | cursor-stage3-x2
+
+register row — — | One reader of the Actions API | `scripts/ci/gh-read.ts` | `CF-GHAPI-1` (its test) | the shell reader, the branch guard and the workflows' steps | — | cursor-stage3-x2
+
+register row — — | A browser test's own request has a deadline | `e2e/helpers/deadline-fetch.ts` | `CF-E2E-DEADLINE-1` (`scripts/conformance/e2e-deadline.test.ts`) | none | — | cursor-stage3-x2
+
+register row — — | A job's time against its ceiling | `scripts/ci/job-times.ts`, `job-times.json` | `CF-JOBTIME-1`, `CF-JOBTIME-2` (`scripts/ci/job-time.test.ts`) | none | — | cursor-stage3-x2
+
+INC — closed by ruling 3: INC-1736 (the column `ai_remark`)
+
+INC — closed by ruling 4: INC-1739 (a pre-check names marks; law 17, MGR-37)
+
+register row — — | A migration's pre-check reads marks by name, never by order | `scripts/conformance/migration-reader.ts` `orderedMarkChecks` | MGR-37, MGR-37b | none; files before 20261223230000 are applied on every database | a further lane | cursor-stage3-x2
+
+### `docs/governance/reports/cursor-translate-again.report.md` §Records (#261, merge `04ade3f31`), word for word
+
+changelog — Lane CTA: a translate press may ask again for texts that stand: what stands is read first, the translator sees no old wording, the second model compares blind, only a better text is written and only where it can go live (DEC-978, DEC-979); the term check finds an agreed word in the forms the Ethiopic script writes; TMW-1 reads `ui_translations` (INC-1953)
+
+INC — INC-1953 FIXED: TMW-1 reads the interface texts' table and an allowance's date (cursor-translate-again), commit 651e29a
+
+register row — the translate route's verdict step: translate again: what stands is read by `src/server/translation-standing.ts` (GWC-17), chosen and compared by `src/server/translation-again.ts`
+
+register row — the translation checks: before them `src/server/translation-word-forms.ts` finds an agreed word in the forms its script writes (TWF-1 to TWF-3)
+
+INC — a person's first save of an interface text writes no revision and an approval writes none, so `ui_text_written` can call the text nobody's: a sync may overwrite it, and a translate-again press may take it once it is approved and re-marked
+
+INC — the local gate does not provide `GITHUB_ENV`, so `Read dev's job times` fails and the component tests are not run
+
+### `docs/governance/reports/cursor-stage2-scr.report.md` §Records (#262, merge `f374e4bb7`), word for word
+
+- INC — INC-1628 closed by contracts A1 to A7 (its screen half is Lovable's).
+- INC — INC-1954 closed by contract T1 (its prevention: the migration's proofs and TR-51).
+- INC — INC-1955 closed by contract L1 (its prevention: TCK-14).
+- INC — INC-1957 closed by the sixth file: a call already under way when a provider stopped brought it back.
+- INC — INC-1958 closed by the sixth file: the role questions' links were read over every active category.
+- INC — INC-1956 closed by the name-check patch: the name check kept its own pause after a refusal for payment.
+- DEC — the operator's seven decisions of 22 Dec (DEC-950 to DEC-956): the two topics carried here.
+- DEC — the manifest's seven new lines.
+- register row — a seller's usual role per top-level category → `seller_usual_roles` written by `set_usual_role` and the first-publication trigger → `scripts/conformance/seller-roles.test.ts` → exceptions: none.
+- register row — an AI provider's payment state → `ai_providers` read by `ai_feature_gate` → `scripts/conformance/ai-providers.test.ts` → exceptions: none.
+- changelog — Stage 2 scr: the seller's usual roles, the AI providers' credit state, a first translation's history and the whole local gate
+- slip — CF-SUR-2 parsed every migration six times; it passed on this computer and timed out at 30 s in CI (run 51793108433).
+- slip — two commands were refused by the hook (`git -C`, and a script handed to an interpreter on standard input); neither ran, and the work was done with ordinary commands and the file editor.
+
+### `docs/governance/reports/cursor-s5-b.report.md` §Records (#265, merge `7c1f3a998`), word for word
+
+```
+DEC — DEC-945: search_terms keeps no timestamps: a derived list, two lines of the allowlist scripts/conformance/schema-template.test.ts judges.
+DEC — DEC-947: (25 Dec) the search goes before the currency filter, so the dial, the job's name and its one word travel with this lane.
+INC — INC-1649: fixed by cursor-s5-b (file 1): in the category finder a likeness alone needs the search's least likeness.
+INC — INC-1911: fixed by cursor-s5-b (file 1): a category whose words, filters or price rules changed queues its shown ads.
+INC — INC-1915: fixed by cursor-s5-b (file 2): what an ad owes is read once.
+INC — INC-1917: fixed by cursor-s5-b (patch 2): the bench's status file names a find shape within a tenth of its bar.
+INC — INC-1919: fixed by cursor-s5-b (file 3): find_page hands the engine the cursor's values, never its text.
+INC — INC-1920: fixed by cursor-s5-b (file 3): the cursor keeps the last step of the first page.
+INC — INC-1921: fixed in part by cursor-s5-b (file 1): the stale periods, by the queueing of a changed category's shown ads.
+INC — INC-1944: Stage 3's slow test NCP-1 (src/features/admin-notices/notice-control-page-states.test.tsx); NCP-11 of the same file was over the limit too on run 51825694115 (4307 ms).
+INC — INC-1947: class: a lookup with no index of its own, so the planner's statistics choose its cost. CAUSE: search_ids in supabase/migrations/20261226100200_94a6e3d7-2b58-4c1f-b0e9-17d5c8f2a63e.sql looks each matching ad up in feed_index by the ad, the category and the place, and no index begins with the ad and holds the other two. With the bench's many places the planner read the whole place once for each match. The supervisor's own timing before the task used a copy whose ads stood in few places, where the planner chose the ad's own rows. FIX: the index feed_index_ad_place_idx on (listing_id, category_key, place_key): one descent for each match, whatever the statistics say. PREVENTION: a shape the database cuts is now written as a miss and the shapes after it are still timed (FB-18), so one run of the bench names every slow shape; the supervisor's tool bench-local.sh runs this bench's own seed and measure on a local copy before a task about finding ads is sent.
+register row — a typed word finds an ad → search_norm / listing_search / search_query / $words → FRD-5 and scripts/search-quality → exceptions: name_folds.
+changelog — Stage 5, lane C5B: the search. Typed words are one more filter of the find engine; GET /api/search; q on /api/feed/count; the frozen quality test in CI; five search shapes in the Feed bench; the index feed_index_ad_place_idx.
+job row — search-terms · sql · search_terms_rebuild · every 1800 s (cron */30 * * * *) · rebuilds the word list search_terms.
+```
+
+### `docs/governance/reports/cursor-s5-t.report.md` §Records (#266, merge `42fa03d27`), word for word
+
+DEC — DEC-948 (every control a person presses and every action that changes data gets a browser test, in the lane that builds it; a row that only shows text may stay with component tests; binds Stage 5's lanes)
+
+register row — register row 197 amended as in the header: its reader gains `user-facing-browser.txt`, its guard CF-UF-6.
+
+changelog — Stage 5 lane C5T: browser tests for the find bar, the approximate price, the staff's rates table and a search text written as a query; CF-UF-6 asks a running browser test of every bound row; a filtered list keeps its find while an ad opens from it; the find engine reads only what the answer needs.
+
+INC — INC-1949 — the count and a word of thousands over 150 ms on the second Feed bench. Cause and fix as CAUSE 2 above. PREVENTION: `scripts/feed-bench.ts`, whose bars stay.
+
+INC — INC-2000 — a filtered list draws the plain list while an ad opens from it. Cause and fix as CAUSE 1 above. PREVENTION: FADR-7 in `src/features/feed/find-address.test.ts`, FNB-5 in `e2e/find-bar.spec.ts`.
+
+INC — INC-2001 — the server reads and sends the plain first page for a find's address, which the list does not draw: bytes on the visitor's data for nothing. Open. PREVENTION: lane C5C, with a test that such a link reads no plain page.
+
+("Above" in the two INC lines is ruling 1's PREVENTION block.)
+
+### `docs/governance/reports/cursor-s5-c.report.md` §Records (#269, merge `27ed35a2b`), word for word
+
+DEC — DEC-851: the search's rules are staff's rows behind the permission `search`, `view` and `manage`, global; a language is prepared in bounded steps; the lane C5C is delivered in two parts.
+
+DEC — ruling 1 decision 1 (cursor-s5-c): file 1 (5a9d2e71) stands as it is, its proof calling `admin_search_prepare` under the sentinel rollback; the exception to rule 30 is recorded for this file alone. PREVENTION: the supervisor's check of a database file refuses, from the next task on, a proof that calls a function whose body reads a whole table without an id scope.
+
+register row — a typed word finds an ad → search_norm / listing_search / search_query / $words; its rules (search_folds, search_aliases, search_settings) are written by the admin_search_* doors (search:view reads, search:manage writes) or by a migration → FRD-5, scripts/search-quality and scripts/doors/check-doors.test.ts → exceptions: name_folds.
+
+INC — INC-1910: the daily feed check computes what the ads owe once. Closed by this lane at the production apply of c2f7a840.
+
+INC — INC-1930: `fx_table` names its reference currency and `admin_fx_rates` answers each rate whole as text. Closed by this lane at the production apply of c2f7a840.
+
+INC — INC-1948: a seller's count of live ads starts from the seller's own ads. Closed by this lane at the production apply of c2f7a840.
+
+INC — INC-1925: a find's first page is the browser's own read. Closed by this lane.
+
+INC — INC-2001: an address that carries a find reads no plain page on the server. Closed by this lane; words alone are the open finding below.
+
+INC — INC-2002 (ruling 1 decision 3): the Feed bench's red run 51952425069; its cause is INC-1948, which c2f7a840 mends.
+
+INC — INC-2004 (ruling 1 decision 2): a letter cleared as typed, the name pair a changed letter removes with no audit line naming it, and a failed translation job not queued again. For the next database file of lane C5C.
+
+INC — an address with search words alone gets no server-drawn first page, though the list draws the plain page for it (`src/server/first-screen.ts:194`). Open.
+
+INC — the Feed bench's "count" shape, p95 160.22 ms against 150 ms (run 51957945164). Open; cause not investigated.
+
+changelog — Stage 5 lane C5C part 1: staff's doors for the search's rules behind `search:view` and `search:manage`; the daily feed check computes what the ads owe once; a seller's count starts from the seller's ads; rates answered whole as text; an address that carries a find reads no first page on the server.
+
+### `docs/governance/reports/cursor-stage3-x3.report.md` §Records (#271, merge `609ebbace`), word for word
+
+- register row — a person's outside link: `telegram_links`, `telegram_link_take`, `telegram_link_drop`; one link per
+  person, one person per chat; read by the service role alone.
+- register row — our channels and their posts: `site_channels`, `channel_posts`, `channel_posts_find`, `_look`,
+  `_claim`, `channel_post_record`, `src/server/channels/`; the pause switch `channel_posts`; CF-SCH-1.
+- register row — the hold: `record_holds`, `record_held`, `record_hold_turn`; every eraser asks it; CF-HOLD-1.
+- register row — the erasure queue: `erasure_queue`, `erasure_queue_add`, `erasure_queue_drop`.
+- register row — a limit's market row: `dial_in_market`.
+- register row — the link rule: `src/lib/links.ts` and `text_has_foreign_link`, held equal by CF-LINK-1 to CF-LINK-3.
+- register row — the Telegram adapter: `src/server/telegram/bot.ts`, the one reader of the token and the host;
+  CF-TG-1 to CF-TG-3.
+- changelog — Stage 3 x3: the Telegram bot and its notices, our own channels, holds and the twelve-month erasure of
+  conversations.
+- INC — the desk assistant read 40 answers of 58: repaired (ruling 5).
+- INC (INC-1763) — a case's three years ended after one, by the prune's own days: kept from file 5 on.
+- INC — INC-1723, INC-1728 and INC-1740: their database part is in this set.
+
+### `docs/governance/reports/cursor-stage3-x4.report.md` §Records (#275, merge `bbea5f558`), word for word
+
+- DEC-738's server and database side: the desk's drafted answers, their bar, notes and proposals.
+- INC-1745, INC-1754, INC-1766, INC-1768, INC-1769 — closed by contract 11.
+- register row — a drafted answer: `desk_drafts`, `desk_write_claim`, `desk_write_record`; no row holds the letter.
+- register row — a note for the assistant: `desk_notes`, written by `admin_desk_note_set` and `_delete` alone.
+- register row — a proposed Help answer: `desk_proposals`, `desk_learn_claim`, `desk_learn_record`.
+- register row — the writer's level and bar: `desk_writer_levels`, `desk_writer_level`, `desk_writer_bar`
+  (DEC-497 (6)).
+- register row — a decision as its seller is told it: `listing_decision_told`.
+- register row — what the writer may be given: `writerSources` (`src/server/desk/writer-sources.ts`), CF-DWR-4.
+- register row — a browser test's own address: `scripts/conformance/address-requests.ts`, CF-ADDR.
+- register row — the door allowances: `scripts/doors/allowances/`, one file for each task.
+- changelog — Stage 3 x4: the help desk's drafted answers, their bar, notes and proposals; five repairs of the
+  tests and CI.
+
+### `docs/governance/reports/cursor-s5-d.report.md` §Records (#277, merge `468766b88`), word for word
+
+DEC — DEC-857 and DEC-858: the exchange rates are fetched once a day, never typed; a far reading is held until a later day confirms it.
+
+DEC — DEC-853: a kept search is stored as it was asked and read by the find engine; the matcher runs every 15 minutes, one notice a day at the market's hour; the limits, the hour and the count's cap are staff's numbers.
+
+DEC — ruling 1: a price lowered alone is kept for the searches ("or changed" withdrawn); a closed account is told nothing by the daily notice; findings 6 to 12 of stop 1 stand.
+
+INC — INC-2006: closes at the first stored day on production.
+
+INC — INC-2007 and INC-2011: closed by this lane.
+
+INC — INC-2002: closed by this lane.
+
+INC — INC-2005: closes at the production apply and the next Feed bench.
+
+INC — INC-2018 (the teller's queue) and INC-2019 (the rename): closed by ruling 1's file.
+
+INC — INC-2020: `ads.saved_gone` and the outbox's claim can tell a closed account.
+
+INC — INC-2021: two saves at once may pass the limit by one.
+
+INC — INC-2022: the finder's test header on a development server.
+
+INC — (new) SVN-3 does not observe the daily notice's e-mail queued while the channel is off.
+
+register row — the find engine: a kept search is one of its readers.
+
+register row — the notice core: one event more, `ads.saved_news`.
+
+register row — a browser test names the part of the page it means: `scripts/conformance/page-wide-selectors.test.ts`.
+
+changelog — The day's exchange rates are fetched by the site itself; saved ads remember the price of the day and take a private note; saved searches look for new ads; one notice a day says how many.
+
+slip — during stop 1's review a script was passed to `python3` on standard input; the hook refused it and nothing ran.
+
+slip — a test fix was committed before the script laws ran; the gate caught it.
+
+Scratch, the operator's to remove: `/tmp/ethio-scratch/cursor-s5-d/`.
+
+### `docs/governance/reports/cursor-s5-e.report.md` §Records (#279, merge `7a2af4538`), word for word
+
+DEC — DEC-860, DEC-861: everyday words are data, read at once by a search; no
+outside call is made when a person searches.
+
+DEC — DEC-868: no empty category is offered: the finder's rows say whether an
+ad stands there.
+
+DEC — ruling 1: file 2 was corrected in place before any apply; `live` stands
+as built (an active ad in any market; a screen counts its own ads).
+
+DEC — ruling 2: `/api/rates` writes the reference currency at 1; a word other
+ads use keeps the kind `category`; the lane grew by the rates correction on the
+operator's word of 27 December.
+
+INC — INC-2009 closed once the curator's file is imported; INC-2010, INC-2013,
+INC-2014, INC-2015, INC-2016 closed by this lane.
+
+INC — INC-2025, INC-2026, INC-2027 (file 2's faults, fixed before any apply)
+closed; INC-2028 open, for the next lane that opens `src/server/route.ts`;
+INC-2029 closed.
+
+register row — the search's row (a typed word finds an ad), amended:
+`category_words`, the places, `search_category_of`.
+
+changelog — a search understands everyday words and place names; staff have
+three doors for the words; typed matches spend a dial of their own; the
+exchange rates answer holds the reference currency.
+
+slip — a test sent without a run relied on a stored rate, and a first red-first
+run of it was read by its failing line alone; a red run counts when the served
+answer shows the cause.
+
+### `docs/governance/reports/cursor-wider-market-core.report.md` §Records (#282, merge `7d819786d`), word for word
+
+- INC — "INC-1962 opened by ruling 1 and closed for this task by the sixth file: the examples reader was open to every visitor at a cost of about 2,500 ms a call on ethio-staging; it is closed to the browser roles until its answer is held. The examples route, CEX-1 to CEX-4 and CMS-6 moved to the next database task."
+- register row — the catalogue by market → `catalog_scope_rank` over the scope's four homes → `scripts/conformance/catalogue-readers.test.ts` → exceptions: `scripts/conformance/catalogue-readers-allowlist.txt`
+- changelog — The catalogue by market: one scope, one resolver, the list, the form's readers, the check and the line of examples
+- manifest lines:
+
+```
+category_market_view(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+get_attribute_options(uuid,text) | owner | authenticated | - | - | options_read | - | - | helper | attributeNotFound | a signed-in read that spends options_read: owner class for the dial it already spends (acceptance helper: it writes only the meter)
+get_category_tree_version(text) | public-reader | anon,authenticated | - | - | - | - | - | - | - | public-data
+get_posting_schema(uuid,text) | owner | authenticated | - | - | schema_read | - | - | helper | categoryInactive,categoryNotFound,categoryNotInMarket,categoryNotPostable | -
+my_recent_categories(text) | signed-in-reader | authenticated | - | - | - | - | - | - | notSignedIn | -
+```
+
+- limits — section 12's list from the brief's LIMITS TO STATE.
+- slip — two commands were refused by the shell hook under rule 50 (code on standard input; `git -C`); neither ran.
+
+### `docs/governance/reports/cursor-wider-market-files.report.md` §Records (#284, merge `0282dd852`), word for word
+
+- INC — "INC-1962 closed: the two readers over the whole catalogue answer from a held answer, and the examples reader is open to visitors again."
+- INC — "INC-1965 closed: a save of a question keeps the facts, the swatch and the markets its screen does not name."
+- INC — "INC-1966 opened and closed by ruling 1: the examples builder took 12,361 ms on ethio-prod's catalogue; it resolves the catalogue in one pass (317 ms), proven equal to the old builder."
+- slip — "S1577: the brief asked for a red on a door its own stop had replaced, and named a spec file at its ceiling; `spec-room.py` of the supervisor refuses both."
+- register row — the catalogue by market: gains the one text form (`catalog_scope_text`, `catalog_scope_read`, `catalog_scope_fault`) and the held answer (`catalogue_market_answers`, `catalogue_held_answer`); its guard gains CF-SCOPE-3.
+- register row — door manifest lines: `admin_set_category_markets(uuid,text)` (staff, `categories:update`); `category_examples_view(text)` (public-reader, `anon,authenticated`).
+- changelog — A market's list can be entered: the files, the staff doors and readers carry the scope, a question follows its parent, and the whole-catalogue readers answer from a held answer
+- slip — a `bun -e` command was refused by the hook and was not retried; a script file did the work.
+- slip — a `git -C .` inside a status command was refused by the hook; the plain `git status` was run.
+- slip — a command linking `.env` into a scratch copy was refused by the hook (rule 50); nothing in it ran and no other route to the file was tried.
+- slip — a command that tested for the E2E values' file was refused by the hook; the check was not needed and was dropped, and nothing was read.
+- INC — "INC-1967 opened and closed by ruling 3: file 14's proof ran the old examples builder about 17 times, about 211 s on ethio-prod against a statement's 120 s; it now runs it over the whole tree twice."
+- slip — "S1578: the supervisor held both numbers, the builder's cost on ethio-prod and the file's time on ethio-staging, and did not multiply them; `apply-time.py` of the supervisor refuses an ethio-prod apply without each file's time."
+- slip — the push hook twice refused a push because the report was not committed yet; neither push went out.
+
+### `docs/governance/reports/cursor-stage3-x5.report.md` §Records (#286, merge `2b868ba8f`), word for word
+
+INC — INC-1771 closed by cursor-stage3-x5: the Help answers' rows no longer say the retired button words; their steps open `/help/contact`.
+
+INC — INC-1772 closed by cursor-stage3-x5: `admin_case`'s draft and `admin_desk_drafts` say when an answer was sent alone (`auto_sent`); the screens' words are Lovable's.
+
+INC — INC-1775, its sentence closed by cursor-stage3-x5: `acc_password` no longer promises a password or a code first.
+
+INC — INC-1779 closed by cursor-stage3-x5: a request written from a Help answer is never answered with that answer, by the assistant or among the writer's sources.
+
+DEC — under DEC-738: the writer's tasks are at version 2 (the answer must respond to the very question; yes or no first; an approved answer's own sentences). A change of either task sends the unmarked practice questions back to be answered again and starts a new count.
+
+register row — a drafted answer: add cursor-stage3-x5; guard CF-DWR-5 (`scripts/conformance/desk-writer.ts`): the check's three keys, each `no` handed over. The one reader of Help answers a model may be given, `placed`, leaves out the answer the case was written from.
+
+changelog — cursor-stage3-x5: the help writer at version 2; unmarked practice questions re-drafted when the tasks change; staff see when an answer was sent alone; the Help answers' button words and password sentence corrected; the confirmation mail links `/help/confirm`; an answer already read is not sent back.
+
+slip — a command of this turn named the E2E values file to test whether it exists; the shell hook refused it before anything ran, and nothing was read. The set-check was then made on the variable's name alone.
+
+### `docs/governance/reports/cursor-stage3-x6.report.md` §Records (#289, merge `b1c7ba58e`), word for word
+
+INC — INC-1783 closed by cursor-stage3-x6: a Help answer the writer names in the letter's language is sent in its own words under its question; the model no longer rewrites it.
+
+INC — under INC-1118: HM-2 and HM-3 (`e2e/shell.spec.ts:4252`, `:4280`) now also lose the race on CI's temporary backend: both flaked in run 52525579741 on 29 December, and one failed each of the two attempts of run 52546907082.
+
+DEC — under DEC-738: the writer's tasks are at version 3. The model names one whole Help answer or writes from the other sources; the check runs on the reviewer's model and, for a whole Help answer, is asked only whether it responds.
+
+register row — a drafted answer: add cursor-stage3-x6; guard CF-DWR-6 (`scripts/conformance/desk-writer.ts`): the text recorded for a named whole Help answer is that source's own words.
+
+changelog — cursor-stage3-x6: the help writer at version 3; a Help answer that answers a letter is sent as staff approved it, with its question above it, and the check runs on the reviewer's model.
+
+slip — two commands of this turn were refused by the shell hook before anything ran (an indirect read of the E2E variables' names, and a process listing); nothing was read.
+
+### `docs/governance/reports/cursor-s5-f.report.md` §Records (#291, merge `8cc4c06ea`), word for word
+
+DEC — DEC-861, its nightly part: the words a search finds nothing by are
+counted without a person and read once a night behind their own switch.
+
+DEC — DEC-878, DEC-949: a category's own word, or its filters, decide whether
+it offers Compare.
+
+DEC — ruling 1: the three files stand; one further migration mends the cost of
+a changed letter and gives a missed word three tries; no second migration
+stop; the staff page names a word's source in the next Lovable lane; a kept
+search is read again each day by design; the proof that calls
+`admin_search_prepare` stands; applied files keep their bytes; the six periods
+stand.
+
+INC — INC-1945, INC-2004, INC-2028, INC-2030 and INC-2037 closed by this lane.
+INC-1394, INC-2006 and INC-2033 have their guards. INC-2032 stays open with its
+twelve lines.
+
+INC — INC-2041 (a hand-written copy of the features' list), INC-2042 (a job's
+reason its column refused), INC-2043 (a queue that held work it could never
+finish) and INC-2044 (a whole-table read inside a row's test) closed by ruling
+1. INC-2045 (computed bodies outside the uncalled writers' guard) open, on the
+before-launch list.
+
+INC — INC-2046 (the nightly reading takes 1,000 categories at most, and the
+rest are cut in silence) open, on the before-launch list.
+
+register row — the search's row, amended: `search_misses`, the job
+`search-words`.
+
+register row — the category tree's row, amended: `category_compares`.
+
+changelog — a price may be asked of every currency and by any of six periods;
+words nobody found are counted and read at night behind a switch that ships
+off; the category tree says which categories offer Compare; a changed letter's
+audit names what went with it; a job's reason is always held by its run.
+
+### `docs/governance/reports/cursor-stage3-x7.report.md` §Records (#294, merge `e0f211e2a`), word for word
+
+DEC — DEC-749 built (the bar without days, alone sends only an approved answer's own words, a mark kept when the answer is the same) and DEC-751 built (the Help answers name a control as the screen does).
+
+INC — INC-1784 closed by cursor-stage3-x7: `placed` reads the topic's switch and markets, as `help_page` does (`DSA-12`, `DSA-13`).
+
+INC — the supervisor's correction S1359 (ruling 1): a change of the stamp empties every practice mark, so the share of the newest marks is read only over a full set; the file `20261230110300_181472a8-327f-4f01-9488-deae02267933.sql` (`desk_writer_slips`).
+
+INC — filed by the supervisor as INC-1786: a topic switched off between a claim and its record; `desk_assist_record` shares the window.
+
+register row — under "a drafted answer": cursor-stage3-x7; the desk writer's guards are CF-DWR-1 to CF-DWR-7 (`scripts/conformance/desk-writer.ts`); which Help answers a model is offered is `placed` (`src/server/desk/assistant.ts`), with `forMarket` as the one market rule.
+
+changelog — Stage 3 x7: the help AI's bar is 100 marked answers, 97 in 100 right and none harmful, with no count of days; alone it sends only an approved Help answer in its own words; a staff mark is kept when the answer is the same; a model is offered only what the Help page shows; the Help answers name controls as the screen does.
+
+slip — an executor command that fed code to an interpreter on standard input was refused by the hook; nothing ran.
+
+### `docs/governance/reports/cursor-judges-net.report.md` §Records (#296, merge `e1aa213ef`), word for word
+
+INC — INC-1959 a, b and c closed in code: an AI call is priced by the tokens its provider counted, the first AI is a wide net, and it knows each market's own names. The proof is the next test runs on ethio-prod, which start by themselves on the new rules version. Item d is left, only if misses remain after them.
+
+INC — INC-1969 closed: `admin_set_country_exclusions` is dropped; the categories console writes the whole scope through `admin_set_category_markets`.
+
+register row — under "An AI call passes the feature switch and the budget, and spends only what it used": cursor-judges-net; `src/server/ai/usage.ts` reads the provider's token counts, `ai_model_prices` holds each model's dated price and `ai_call_cost` is the one function that prices a call for `ai_record_spend` and `ai_record_call`; staff doors `admin_ai_model_prices` and `admin_set_ai_model_price`; guards AIG-67, AIG-68, AIM-3, GWC-9.
+
+register row — under "screening pipeline (base)": cursor-judges-net; `screening_policy_names` holds each market's names for what a code refuses, `screening_code_names` is their one text for `screening_rulebook` and `screening_policy_version`, `admin_set_screening_names` writes them, and the first judge alone reads them; guards SDM-6, SJW-14.
+
+register row — the manifest's lines: `admin_ai_model_prices()`, `admin_set_ai_model_price(text,date,integer,integer,integer)` and `admin_set_screening_names(text,character,text,text)` join `scripts/doors/manifest.txt`; `admin_set_country_exclusions(uuid,text[])` leaves it.
+
+changelog — The first AI is a wide net that knows each market's own names, and an AI call costs what it used
+
+slip — before the stop, a command used `git -C`; the hook refused it and nothing ran.
+
+slip — a command that tested the E2E variables in a loop was refused by the hook; nothing ran, and each name was tested in the allowed form.
+
+slip — a command listing processes was refused by the hook; nothing ran.
+
+slip — a command that chained the review line's commit with the push was refused by the push judge; nothing ran, and the commit was made first.
+
+### `docs/governance/reports/cursor-s5-g.report.md` §Records (#299, merge `855cf75b8`), word for word
+
+DEC — DEC-879 (the operator, 30 December 07:01 New York): the Stage 5 review's findings are fixed, and
+Cursor is Stage 5's for them.
+
+DEC — DEC-880 (the operator, 30 December 10:02 New York: "build the check now"): this lane is its
+watch, the reader of limits reached and its route.
+
+INC — INC-1760 stays open with three lines of its allowlist; two are retired by this lane.
+
+INC — INC-1787: confirmed with two sessions and mended by the rebuild's lock. Its class: a child row
+written from a snapshot of its parent while the parent may be removed.
+
+INC — INC-2049: owner lane R5T (named by number only).
+
+INC — INC-2050 (one number whose meaning differs by where the count is kept): the reader's `over`
+stays 0 for a door's limit, which loses the refused call's count with the refusal. Ruling 1, decision
+2: the three documents say what `over` counts; lane L5R leads with `reached`.
+
+INC — INC-2051 (a rule's sentence behind its own guard): rule 30 still asks a list reader's proof for
+an EXPLAIN, which `scripts/check-migrations.sh` refuses to compare. Ruling 1, decision 4: none added;
+the sentence goes to the next Cursor rules turn.
+
+INC — INC-2052: a route's query shape declared in the route; many routes do the same and no guard
+judges it. Ruling 1, decision 5: it stands, for the main supervisor's tests lane.
+
+INC — INC-2054 (a proof whose verdict rests on the order rows are read in): file 1's proof (c) ordered
+an aggregate by the constant 1. Ruling 2, decisions 1 and 2: the sort names its expression, a
+correction in place. A guard in `scripts/check-migrations.sh` and a point in rule 30's scan are the
+main supervisor's rules lane, with INC-2051. Supervisor's slip S1652.
+
+INC — INC-2055 (a fixture that draws from a fixed set and does not clear its own stale rows; INC-428's
+law): `e2e/helpers/currencies.ts`. Ruling 2, decision 3: the operator removed `XTN` and `XDN`; lane
+R5T makes the fixture clear its own stale currency.
+
+register row — Who reached a limit: `limits_reached_read` (service role only) behind
+`src/server/limits-reached.ts` and `GET /api/admin/operations/limits` (`operations:view`), counts only;
+tests LRR-1 to LRR-5, OPL-1 to OPL-5, PM-4. The scheduled jobs' row (`scheduled_jobs` + `job_run`) is
+cited, unchanged.
+
+changelog — Stage 5 (cursor-s5-g): the find refresh and rate jobs give each row its own block and
+report rows left behind; staff with `operations:view` can read which limits were reached; the category
+finder's rebuild leaves out a category removed while it runs.
+
+roadmap — none.
+
+slip — Stop 1's slip S1651 (the supervisor's): a mark fixed in a package and overtaken before the
+paste.
+
+slip — The executor ran a command that expanded variables by name and named the E2E env file;
+the rule 50 hook refused it and nothing ran. The values were then tested by name only.
+
+slip — The executor chained a report commit and a push in one command; the rule 80 hook refused it,
+reading the tree before the commit, and nothing was committed or pushed. The two were then run apart.
+
+### `docs/governance/reports/cursor-audit-ws.report.md` §Records (#300, merge `99da02fa0`), word for word
+
+- `DEC — DEC-755`
+- `INC — INC-1791 closed by this task`
+- `INC — the server-error census still lists four "screening-start screening job … refused transport" messages (src/server/screening/worker.ts:47) after INC-1599 was marked FIXED; seen in runs 52816387226 and 52907635199`
+- `changelog — ws 8.23.4 for the advisories GHSA-rx28-c24h-x234, GHSA-w7p6-25gg-jppr, GHSA-8862-65x6-997w and GHSA-25qv-j4h4-x525 (a development tool; the override's floor and the lockfile)`
+- `register row — none`
+- `roadmap — none`
+- `slip — a bare "git push" was typed for the report commit; the hook refused it and the push was re-typed naming the branch`
+
+### `docs/governance/reports/cursor-stage3-sec1.report.md` §Records (#303, merge `a7680c80b`), word for word
+
+DEC — DEC-753 built: the design calls of the cursor-stage3-sec1 brief.
+
+DEC — The supervisor's correction of contract (5) (S1368), file `20261231153500_f983ace0-98f5-483b-8658-e2b7da4e2a0a.sql`: a severe strike stops its person until a person decides its item, an ad's only while the switch of the ad's market is on (DEC-550, file `20270101025500_1d016b80-4fb8-4862-a237-e6c3425af3ae.sql`), and the strike keeps that record after the item is gone.
+
+DEC — The supervisor's ruling on question 3: an AI's pause needs the person's own text, read whole around the quote, to state the age or school.
+
+INC — INC-1703 closed by cursor-stage3-sec1: `reply_speed_min` is 10 where no person set it, and `dial-decisions` holds a decided dial to its number.
+
+INC — INC-1789, lines closed by cursor-stage3-sec1, by the brief's contracts: 1 (the shop's two-step), 2 and 3 (the pause's quote and the check's material), 4 (the paused seller's public read), 5 (the severe stop and the evidence hold), 6 (a published pair), 7 (the limit until its case closes), 8 (the unread first reader), 9 (a release passes the gate), 10 (reply speed), 11 (the owner's limit, the Away reply, the removed member). Open: 11's hold that names no rule (INC-1793).
+
+INC — INC-1793, INC-1794 and INC-1795, filed by the supervisor; none built here.
+
+register row — A decided dial's number | `scripts/conformance/dial-decisions.ts` | SEC3-D1, SEC3-D2.
+
+register row — The session's second step | `second_factor_session` | the shop doors' proofs, SEC3-B1.
+
+register row — A quote that states the person's own age or school | `minor_quote_states`, `minor_quote_said` | the migrations' proofs, SEC3-Q1.
+
+register row — A release passes the gate again | `message_release_refusal` in `screening_apply` | the migration's proofs, SEC3-B2.
+
+register row — A severe stop's record | `standing_strikes.lifted_at`, written by `standing_apply` | CF-MSG-7, file 8's proofs.
+
+changelog — cursor-stage3-sec1: ten rules of the stage's review held in the database (the shop's session two-step, the AI pause's stated age, the severe stop until a person decides (an ad's while its market's switch is on), the limit until its case closes, the judge's takedown of a published pair, the unread first reader, the release through the gate, reply speed from ten).
+
+### `docs/governance/reports/cursor-stage3-set1.report.md` §Records (#307, merge `688f71910`), word for word
+
+DEC — the Seen switch, the list and decision of what waits, the held ad's verdict and the admin's bot connection are built as cursor-stage3-set1's brief designs them (DEC-754 built).
+
+INC — INC-1701: the database half is closed; the Lovable lane closes it whole.
+
+INC — INC-1767: the server half is closed; the Lovable lane closes it whole.
+
+INC — INC-1793 and INC-1794: the door half is closed; the Lovable lane closes them whole.
+
+INC — INC-1795: closed.
+
+INC — a code's severity is read in the writer's home market by the ladder and in the message's market by the message's stop (filed as INC-1798).
+
+INC — the migration guard's test cost grows with every migration and crossed its time budget on a slow runner (filed as INC-1799; this task's file reads the tree once).
+
+register row — Webhook registration | `src/server/telegram/webhook-register.ts` (`registerWebhook`); callers: the admin route and the operator's script | CF-TG-4 (`scripts/conformance/telegram.ts`)
+
+register row — What waits for a person | `screening_waiting_item`, read by `admin_screening_exceptions('waiting')` and `admin_decide_waiting` | the file's proofs, SET1-7, SET1-8
+
+changelog — Stage 3 set1: a person's Seen switch, staff list and decide the messages and questions that wait, a held ad leaves its hold only with a verdict, and staff connect the Telegram bot from the admin.
+
+### `docs/governance/reports/cursor-judges-twice.report.md` §Records (#308, merge `7525d8814`), word for word
+
+- register row — The first AI reads an ad under two wordings of its task (`AiTask.wordings`, `src/server/ai/wording.ts`, `src/server/screening/first-readings.ts`), and only an ad both readings clear is cleared. Any task may hold other wordings; the desk's and the translator's hold none today.
+- INC — INC-1959: the first AI reads an ad under two wordings; the proof is the next test runs.
+- INC — INC-1973: closed by `cursor-judges-twice`.
+- changelog — The first AI reads an ad under two wordings, and only an ad both clear is cleared.
+
+The findings of this block, INC-1609 → INC-1807 and the other chats' INC-1900 → INC-2049, are in docs/tracking/incidental-findings.md, each with the running record's entry and the supervisor's later word. A finding of a security review that is not yet fixed on production stands there by number alone (G51). The later words of the older findings records turn R22 left open are there too.
+
+The slips from S1215 on are in docs/governance/instructions-amendments.md §Slips, word for word from the running records.
+
+THE COMPLETION REPORT of the Stage 3 review's fixes is docs/governance/reviews/stage3-review-fixes.md.
+
+CURATOR STATE AT THE CLOSE OF THIS BLOCK: the curator's files and their audits are in the Stage 2 and Stage 5 chats' records named above.
+
+NUMBERING after this block: the main chat's next free DEC-760 (DEC-759 is reserved), INC-1808, S1378, ACT-041, D323; the Stage 2 chat's DEC-993, INC-1962 and S1573 as its addendum 20 left them, with its second DEC range from 1000; the Stage 5 chat's as its newest addendum says; the register's next row is the file's own.
