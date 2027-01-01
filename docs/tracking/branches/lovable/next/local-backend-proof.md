@@ -1,57 +1,57 @@
 # Local backend proof (non-gating)
 
-- Commit: `dfc0c6af2bd3ca146e52f9d2486b04df75d99f03`
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53182539744
+- Commit: `c8ac34509e8b3a51d0667edcca7435bcaef0f643`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53190558560
 
 | Lane | Job seconds | Start seconds | Migrations | Passed | Failed | Flaky | Skipped | Total |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| smoke | 709 | 135 | applied 838/838 | 67 | 0 | 0 | 21 | 88 |
-| email | 277 | 124 | applied 838/838 | 6 | 0 | 0 | 0 | 6 |
-| webkit | 1148 | 133 | applied 838/838 | 92 | 0 | 0 | 24 | 116 |
-| 1 | 1060 | 143 | applied 838/838 | 167 | 0 | 0 | 11 | 178 |
-| 2 | 816 | 103 | applied 838/838 | 331 | 0 | 0 | 107 | 438 |
-| 3 | 875 | 102 | applied 838/838 | 172 | 0 | 0 | 32 | 204 |
-| 4 | 809 | 105 | applied 838/838 | 107 | 0 | 0 | 17 | 124 |
-| 5 | 736 | 105 | applied 838/838 | 201 | 0 | 0 | 31 | 232 |
-| 6 | 948 | 126 | applied 838/838 | 185 | 0 | 0 | 87 | 272 |
-| 7 | 1013 | 112 | applied 838/838 | 223 | 0 | 1 | 6 | 230 |
-| 8 | 1026 | 144 | applied 838/838 | 211 | 0 | 0 | 5 | 216 |
-| 9 | 898 | 115 | applied 838/838 | 166 | 0 | 0 | 50 | 216 |
-| 10 | 1001 | 126 | applied 838/838 | 286 | 0 | 0 | 30 | 316 |
-| 11 | 762 | 89 | applied 838/838 | 195 | 0 | 0 | 21 | 216 |
-| 12 | 774 | 85 | applied 838/838 | 150 | 0 | 0 | 8 | 158 |
-| 13 | 831 | 104 | applied 838/838 | 163 | 0 | 0 | 5 | 168 |
-| 14 | 828 | 88 | applied 838/838 | 275 | 0 | 0 | 7 | 282 |
-| 15 | 738 | 84 | applied 838/838 | 308 | 0 | 0 | 1 | 309 |
-| 16 | 1010 | 140 | applied 838/838 | 159 | 0 | 0 | 15 | 174 |
+| smoke | 566 | 87 | applied 838/838 | 67 | 0 | 0 | 21 | 88 |
+| email | 254 | 117 | applied 838/838 | 6 | 0 | 0 | 0 | 6 |
+| webkit | 1218 | 136 | applied 838/838 | 92 | 0 | 0 | 24 | 116 |
+| 1 | 1077 | 139 | applied 838/838 | 171 | 0 | 0 | 31 | 202 |
+| 2 | 807 | 84 | applied 838/838 | 163 | 0 | 0 | 27 | 190 |
+| 3 | 918 | 106 | applied 838/838 | 304 | 0 | 0 | 82 | 386 |
+| 4 | 855 | 109 | applied 838/838 | 152 | 0 | 0 | 40 | 192 |
+| 5 | 722 | 105 | applied 838/838 | 176 | 0 | 0 | 58 | 234 |
+| 6 | 1030 | 136 | applied 838/838 | 221 | 0 | 0 | 1 | 222 |
+| 7 | 789 | 89 | applied 838/838 | 157 | 0 | 0 | 21 | 178 |
+| 8 | 741 | 105 | applied 838/838 | 228 | 0 | 0 | 76 | 304 |
+| 9 | 955 | 124 | applied 838/838 | 249 | 0 | 0 | 3 | 252 |
+| 10 | 1038 | 137 | applied 838/838 | 202 | 0 | 0 | 8 | 210 |
+| 11 | 835 | 105 | applied 838/838 | 204 | 0 | 0 | 42 | 246 |
+| 12 | 980 | 137 | applied 838/838 | 208 | 0 | 0 | 6 | 214 |
+| 13 | 896 | 106 | applied 838/838 | 292 | 0 | 0 | 4 | 296 |
+| 14 | 1022 | 137 | applied 838/838 | 230 | 0 | 0 | 6 | 236 |
+| 15 | 861 | 106 | applied 838/838 | 173 | 0 | 0 | 21 | 194 |
+| 16 | 866 | 107 | applied 838/838 | 170 | 0 | 0 | 7 | 177 |
 | repeat | not run | not run | not confirmed; backend skipped | 0 | 0 | 0 | 0 | 0 |
-| TOTAL | — | — | — | 3464 | 0 | 1 | 478 | 3943 |
+| TOTAL | — | — | — | 3465 | 0 | 0 | 478 | 3943 |
 - Full evidence: docs/tracking/local-backend-last-failure.md (CI's failure reporter over the twenty lanes)
 
-- Slowest lane: webkit 1148 s
+- Slowest lane: webkit 1218 s
 - Repeat lane (DEC-283): Repeat: nothing to repeat
-- Database session samples during each start (INC-944): smoke 21, email 19, webkit 21, 1 23, 2 14, 3 14, 4 15, 5 15, 6 19, 7 16, 8 23, 9 17, 10 19, 11 12, 12 11, 13 14, 14 12, 15 11, 16 22, repeat not run
-- Lane plan (DEC-375 b): 16 lanes over 173 files, weights from run 53174948871 (2027-01-01), docs/tracking/branches/lovable/next/lane-weights.json at evidence 6747c78dd (run 53174948871; 0 of 83 files unread); mean 1202 s, largest 1203 s (+0 %); alone: none; unweighed (median 37 s): none; repeat budget 1203 s; planned/test seconds: 1 1202/796, 2 1202/624, 3 1203/672, 4 1202/587, 5 1202/516, 6 1203/684, 7 1202/739, 8 1203/763, 9 1203/650, 10 1202/721, 11 1201/572, 12 1202/594, 13 1203/609, 14 1202/639, 15 1202/555, 16 1201/749
+- Database session samples during each start (INC-944): smoke 12, email 18, webkit 21, 1 22, 2 11, 3 14, 4 16, 5 15, 6 21, 7 12, 8 15, 9 19, 10 21, 11 15, 12 21, 13 15, 14 21, 15 16, 16 16, repeat not run
+- Lane plan (DEC-375 b): 16 lanes over 173 files, weights from run 53182539744 (2027-01-01), docs/tracking/branches/lovable/next/lane-weights.json at evidence 7e80d040c (run 53182539744; 0 of 83 files unread); mean 1188 s, largest 1189 s (+0 %); alone: none; unweighed (median 37 s): none; repeat budget 1189 s; planned/test seconds: 1 1188/814, 2 1189/621, 3 1189/695, 4 1186/622, 5 1189/507, 6 1186/763, 7 1187/597, 8 1188/524, 9 1187/696, 10 1187/777, 11 1188/631, 12 1188/714, 13 1189/677, 14 1187/763, 15 1187/636, 16 1189/643
 - Teardown:
-  - smoke: [e2e:teardown] deleted 8 user(s) owned by process 53182539744-localproof
-  - email: [e2e:teardown] deleted 3 user(s) owned by process 53182539744-local-email
-  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 53182539744-local-webkit
-  - 1: [e2e:teardown] deleted 57 user(s) owned by process 53182539744-local-1
-  - 2: [e2e:teardown] deleted 21 user(s) owned by process 53182539744-local-2
-  - 3: [e2e:teardown] deleted 61 user(s) owned by process 53182539744-local-3
-  - 4: [e2e:teardown] deleted 19 user(s) owned by process 53182539744-local-4
-  - 5: [e2e:teardown] deleted 49 user(s) owned by process 53182539744-local-5
-  - 6: [e2e:teardown] deleted 39 user(s) owned by process 53182539744-local-6
-  - 7: [e2e:teardown] deleted 27 user(s) owned by process 53182539744-local-7
-  - 8: [e2e:teardown] deleted 49 user(s) owned by process 53182539744-local-8
-  - 9: [e2e:teardown] deleted 51 user(s) owned by process 53182539744-local-9
-  - 10: [e2e:teardown] deleted 61 user(s) owned by process 53182539744-local-10
-  - 11: [e2e:teardown] deleted 129 user(s) owned by process 53182539744-local-11
-  - 12: [e2e:teardown] deleted 51 user(s) owned by process 53182539744-local-12
-  - 13: [e2e:teardown] deleted 33 user(s) owned by process 53182539744-local-13
-  - 14: [e2e:teardown] deleted 75 user(s) owned by process 53182539744-local-14
-  - 15: [e2e:teardown] deleted 15 user(s) owned by process 53182539744-local-15
-  - 16: [e2e:teardown] deleted 35 user(s) owned by process 53182539744-local-16
+  - smoke: [e2e:teardown] deleted 8 user(s) owned by process 53190558560-localproof
+  - email: [e2e:teardown] deleted 3 user(s) owned by process 53190558560-local-email
+  - webkit: [e2e:teardown] deleted 4 user(s) owned by process 53190558560-local-webkit
+  - 1: [e2e:teardown] deleted 35 user(s) owned by process 53190558560-local-1
+  - 2: [e2e:teardown] deleted 61 user(s) owned by process 53190558560-local-2
+  - 3: [e2e:teardown] deleted 97 user(s) owned by process 53190558560-local-3
+  - 4: [e2e:teardown] deleted 7 user(s) owned by process 53190558560-local-4
+  - 5: [e2e:teardown] deleted 33 user(s) owned by process 53190558560-local-5
+  - 6: [e2e:teardown] deleted 7 user(s) owned by process 53190558560-local-6
+  - 7: [e2e:teardown] deleted 27 user(s) owned by process 53190558560-local-7
+  - 8: [e2e:teardown] deleted 113 user(s) owned by process 53190558560-local-8
+  - 9: [e2e:teardown] deleted 11 user(s) owned by process 53190558560-local-9
+  - 10: [e2e:teardown] deleted 19 user(s) owned by process 53190558560-local-10
+  - 11: [e2e:teardown] deleted 35 user(s) owned by process 53190558560-local-11
+  - 12: [e2e:teardown] deleted 137 user(s) owned by process 53190558560-local-12
+  - 13: [e2e:teardown] deleted 41 user(s) owned by process 53190558560-local-13
+  - 14: [e2e:teardown] deleted 77 user(s) owned by process 53190558560-local-14
+  - 15: [e2e:teardown] deleted 39 user(s) owned by process 53190558560-local-15
+  - 16: [e2e:teardown] deleted 33 user(s) owned by process 53190558560-local-16
   - repeat: not found
 - Working copy:
 - skipped 20260922120000: never applied on hosted (INC-266); 20260922121913 restates it
@@ -78,8 +78,5 @@ pg_cron: available 1.6.4; cron.launch_active_jobs settings: 1
 Restored (cron.launch_active_jobs, autovacuum, scheduler sessions): on on 1
 lane seed: screening-gates.sql applied
 Start proofs (DEC-313): PostgREST serves job_runs; the sign-up hook answered 200
-
-## Lane 7
-- legal-certify.spec.ts / Legal certification / LGC-7 Show contact refused for an owed acceptance goes to the acceptance with the ad as next; back on the ad, a second press shows the contact (DEC-196) uf:S2.9 / mobile-360 — Test timeout of 60000ms exceeded.
 
 DEC-211, DEC-218, DEC-232: every gating browser test runs here — twenty lanes (eighteen, the WebKit lane of DEC-371 and the repeat lane of DEC-283), the email lane included; two consecutive full dev runs judge each change.
