@@ -54,8 +54,7 @@ type Nullable<A> = { [K in keyof A]: A[K] | null };
  * compile error). Omitting a key — the DEFAULT applies — stays omitting it. CF-DOOR-ARGS
  * (scripts/conformance/door-args.test.ts) refuses the cast this replaces.
  */
-export type DoorArgs<F extends FunctionName> =
-  Functions[F]["Args"] extends Record<PropertyKey, never> ? never : Nullable<Functions[F]["Args"]>;
+export type DoorArgs<F extends FunctionName> = Nullable<Functions[F]["Args"]>;
 
 /** supabase-js's error shape for a database call. */
 export interface RpcError {
