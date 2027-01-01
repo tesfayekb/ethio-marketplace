@@ -44,6 +44,7 @@ export const DOOR_PERMISSIONS = {
   admin_create_role: { permission: "roles:create", stepUp: "row" },
   admin_decide_appeal: { permission: "screening:decide", stepUp: "row" },
   admin_decide_exception: { permission: "screening:decide", stepUp: "row" },
+  admin_decide_waiting: { permission: "screening:decide", stepUp: "row" },
   admin_delete_attribute: { permission: "attributes:delete", stepUp: "row" },
   admin_delete_category: { permission: "categories:delete", stepUp: "row" },
   admin_delete_language: { permission: "languages:delete", stepUp: "row" },

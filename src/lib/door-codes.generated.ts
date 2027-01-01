@@ -199,6 +199,29 @@ export type DoorCodeMap = {
     | "serviceOnly"
     | "severeRemove"
     | "severeRestore";
+  readonly admin_decide_waiting:
+    | "autoOff"
+    | "badValue"
+    | "enforcementOnly"
+    | "illegalTransition"
+    | "listingNotFound"
+    | "noVerdict"
+    | "notWaiting"
+    | "notYourListing"
+    | "noteRequired"
+    | "noteTooLong"
+    | "ownListing"
+    | "ownerDeleted"
+    | "ownerOnly"
+    | "permissionDenied"
+    | "personOnly"
+    | "reviewerOnly"
+    | "serviceOnly"
+    | "severeRemove"
+    | "severeRestore"
+    | "staleAppeal"
+    | "staleJob"
+    | "unknownDial";
   readonly admin_delete_attribute:
     | "confirmMismatch"
     | "deleteHasDependents"
@@ -1093,6 +1116,8 @@ export type DoorCodeMap = {
   readonly my_listing_questions: "badValue" | "notSignedIn";
   readonly my_listing_result: "badValue" | "notSignedIn" | "notYourListing" | "unknownDial";
   readonly my_listings: "badValue" | "notSignedIn";
+  readonly my_messaging_pref_set: "badValue" | "notSignedIn";
+  readonly my_messaging_prefs: "notSignedIn";
   readonly my_notice_pref_set: "badValue" | "notEditable" | "notSignedIn";
   readonly my_notice_prefs: "notSignedIn";
   readonly my_notices: "badValue" | "notSignedIn";

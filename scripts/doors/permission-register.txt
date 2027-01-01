@@ -109,6 +109,7 @@ market_settings | packages | a market's paid-levels settings (the Monetisation c
 markets | markets | the market registry
 message_mail_pace | none | each person's message e-mail pace, written only by the outbox and read-mark triggers
 messages | none | the messages of a conversation, written only by the message store
+messaging_prefs | none | a person's messaging settings (the Seen switch), written only by my_messaging_pref_set
 migration_marks | none | the migration ledger
 minor_appeals | standing | a paused person's appeal: opened by minor_appeal_open, answered by the minute job or by admin_standing_decide with standing:decide
 minor_pauses | standing | the pauses under the under-18 rule, each with the person's own words, written only by minor_pause_write, minor_pause_end and minor_pause_resume
@@ -220,6 +221,18 @@ effect | admin_decide_exception | standing_limits | the state machine reaches st
 effect | admin_decide_exception | staff_cases | the state machine reaches standing_apply, shared with every verdict: its lift road opens no case
 effect | admin_decide_exception | notices | the state machine reaches standing_apply, shared with every verdict: its lift road tells nobody
 effect | admin_decide_exception | notice_outbox | the state machine reaches standing_apply, shared with every verdict: its lift road queues nothing
+effect | admin_decide_waiting | listing_photo_reviews | the one screening_apply, shared with ads: its ad branch closes a photo's review
+effect | admin_decide_waiting | listing_photos | the one screening_apply, shared with ads: its ad branch answers a photo's state
+effect | admin_decide_waiting | listing_questions | a person's decision shows or hides the question or its answer, through the one screening_apply
+effect | admin_decide_waiting | listing_revisions | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine, which keeps a revision
+effect | admin_decide_waiting | listings | the one screening_apply, shared with ads: its ad branch moves the ad through the state machine
+effect | admin_decide_waiting | messages | a person's decision shows or hides the message, through the one screening_apply
+effect | admin_decide_waiting | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_decide_waiting | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_decide_waiting | screening_jobs | a person's decision closes the item's open job, and a question's is applied through its own
+effect | admin_decide_waiting | staff_cases | a decision about the words closes the case about them
+effect | admin_decide_waiting | standing_limits | a decision about the words writes or ends their strike's limit through standing_apply
+effect | admin_decide_waiting | standing_strikes | a decision about the words ends or lifts their strike through standing_apply, the one home
 effect | admin_move_listing | standing_strikes | a person's move that makes an ad live or rejects it writes that decision on its severe strike through standing_apply, the one home
 effect | admin_move_listing | standing_limits | the state machine reaches standing_apply, shared with every verdict: its lift road writes no limit
 effect | admin_move_listing | staff_cases | the state machine reaches standing_apply, shared with every verdict: its lift road opens no case
@@ -378,6 +391,7 @@ also | admin_move_listing | listings:review | gate | a transition only review ma
 also | admin_review_listing | standing:decide | gate | a track closed for good opens again, through an appeal the move overturns, only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_move_listing | standing:decide | gate | a track closed for good opens again, through an appeal the move overturns, only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_decide_exception | standing:decide | gate | a track closed for good opens again, through an appeal the move overturns, only for a holder of the standing permission; the severe stop's lift asks none
+also | admin_decide_waiting | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_decide_appeal | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_message_decision_reverse | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_commit_location_import | countries:update | gate | the file changes a country row

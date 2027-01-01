@@ -14,6 +14,7 @@ door#appeal_strike(uuid,text) | own-path | the person's sentence of a first appe
 door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
 door#case_open(text,text,text,uuid,jsonb,text,text) | no-content | stores a person's letter to a staff desk, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
 door#case_reply(uuid,text,uuid) | no-content | stores a person's letter in their own case, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
+door#my_messaging_pref_set(text,boolean) | no-content | stores one on or off setting of the caller's own (the Seen switch); no text of a person (cursor-stage3-set1)
 door#case_seen(uuid,bigint) | no-content | marks the caller's own read position in a case; it stores a number and no text of a person (cursor-stage3-x2)
 door#change_home_country(character) | no-content | stores a country code
 door#check_seller_alias(text) | no-content | answers whether a name is free; stores nothing a person reads

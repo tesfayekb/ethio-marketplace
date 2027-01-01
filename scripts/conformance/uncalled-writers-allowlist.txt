@@ -9,7 +9,9 @@ delete_draft | no screen removes a draft yet (INC-2032) | INC-2032
 maintenance_prune_audit | run by hand and by the browser tests' setup (INC-2032) | INC-2032
 maintenance_prune_audit_orphans | run by hand (INC-2032) | INC-2032
 maintenance_prune_e2e_audit | the browser tests' setup alone, on test databases (INC-2032) | INC-2032
+my_messaging_pref_set | the Account settings switch is the screens' lane's; this task's browser test calls the door | 2027-03-31
 my_notices_seen | replaced by a door for each audience (INC-2032) | INC-2032
 promote_to_super_admin | run by hand by the operator (INC-2032) | INC-2032
 record_legal_notice | the e-mail of a material change to a legal text is not sent yet (INC-2032) | INC-2032
+site_bot_audit | its caller, the route that connects the bot, lands in this task's second half | 2027-03-31
 set_usual_role | the seller's page does not ask it yet (INC-2032) | INC-2032

@@ -151,6 +151,7 @@ alreadyOn | the request changes nothing: the caller changes it
 alreadySealed | the request changes nothing: the caller changes it
 appealNotForPerson | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 dialUnsealed | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)
+notWaiting | the message or question the caller named does not wait for a person: decided already, gone, or never waiting; the caller reads the list again
 notHeld | a rule between the values the caller sent, or between the caller's own row and the action: the caller changes them
 notYourAppeal | a value from a short list the caller sent, not a row it named
 passMarkUnsealed | a step the caller takes first, then retries (accept, set a place, confirm, publish a language)

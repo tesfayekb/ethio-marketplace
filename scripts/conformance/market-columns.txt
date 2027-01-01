@@ -35,6 +35,7 @@ market_settings.country_code | market | a setting of one market, NULL where the 
 markets.country_code | reference | the registry's own key: one row per market, keyed to countries (cursor bundle C2b, Part A)
 message_mail_pace.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 messages.country_code | residency | the country of the ad a conversation is about, which decides where its messages live (cursor stage 3 b1)
+messaging_prefs.home_country_code | residency | the country the row's person belongs to, which decides where its data lives (DEC-252)
 minor_pauses.home_country_code | residency | the country the row's person belongs to, which decides where its data lives (DEC-252)
 name_checks.home_country_code | residency | the country the row's person or ad belongs to, which decides where its data lives (DEC-252)
 notices.country_code | residency | the country of the ad a notice is about, which decides where the notice lives and which staff may read it (cursor stage 2 B10)
