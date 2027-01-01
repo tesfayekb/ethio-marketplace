@@ -424,16 +424,31 @@ notice's place: no person's words, no name, no ad title (CF-TG-1). The adapter
 `src/server/telegram/bot.ts` is the one reader of `TELEGRAM_BOT_TOKEN` and of the provider's host,
 with the mail adapter's stand-in form (CF-TG-3).
 
-**The webhook's one call.** `bun scripts/notices/telegram-webhook.ts <https origin>` reads both
-secrets from the environment, registers the address and prints one line with neither.
+**Connecting the bot** (cursor-stage3-set1, INC-1767). The provider is told the webhook's address
+and secret by one function, `registerWebhook` (`src/server/telegram/webhook-register.ts`; CF-TG-4:
+nothing else calls `setBotWebhook`), with two callers:
 
-Tests: TGA (adapter and words), TGW (webhook), TGN (send job), CF-TG-1 to CF-TG-3; browser TGL-1 to
-TGL-3 and TGD-1, TGD-2.
+- **The button** (Admin, Our channels; the screens' lane draws it) calls
+  `POST /api/admin/site-channels/telegram-webhook` with `{}`: staff with `services:manage`. It
+  registers the site's published origin (`CANONICAL_ORIGIN`, `src/server/site-origin.ts`), never an
+  address a request names, and answers `{ connected: true }` or `{ connected: false, code }` with
+  `notConfigured` (no token, or no usable secret), `providerRefused` or `providerUnavailable`. Each
+  call is audited `site_bot.connect` with its outcome (`site_bot_audit`, service only). `GET` on the
+  same address answers `{ connected }` by asking the provider which address it holds, and 503
+  `providerUnavailable` when the provider gives no answer. Neither answer, no log line and no audit
+  row holds the token, the secret or the provider's own words.
+- **The script**, the second way: `bun scripts/notices/telegram-webhook.ts <https origin>` reads both
+  secrets from the environment, registers the address and prints one line with neither.
+
+A new published address (the domain's change) needs one more press.
+
+Tests: TGA (adapter and words, TGA-7 in `webhook-register.test.ts`), TGW (webhook), TGN (send job),
+CF-TG-1 to CF-TG-4, SET1-1 to SET1-5; browser TGL-1 to TGL-3 and TGD-1, TGD-2.
 
 ### What the operator sets for Telegram
 
 The bot made at the provider and its name; `TELEGRAM_BOT_TOKEN` and `TELEGRAM_WEBHOOK_SECRET` in the
-secret store; the webhook's one call above; the bot's public name as the sender name of the stream
+secret store; the bot connected once, by the button or the script above; the bot's public name as the sender name of the stream
 `telegram` (`admin_mail_stream_set`, no address); the channel switched on in the control page. Until
 then nothing is sent.
 
