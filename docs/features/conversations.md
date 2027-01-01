@@ -181,8 +181,8 @@ person decides the item; for an ad, only while the switch of the ad's market is 
 that is gone reads the switch of the strike's own market). The stop ends when a person decides the
 item, and the strike keeps that record (`standing_strikes.lifted_at`) after the item is gone. A judge's answer never ends it. A stop
 whose item is gone undecided has no road in the app, by design: every eraser asks the hold first
-(CF-HOLD-1), so an item leaves only with its person or by a database step. No door yet lets a person
-decide a severe hidden message or question (INC-1794), so its stop stands until one exists.
+(CF-HOLD-1), so an item leaves only with its person or by a database step. A person decides a severe
+hidden message or question through `admin_decide_waiting` (below).
 
 What a live strike closes, each at its own reader: `message_gate` answers `messagingLimited:<end>`
 (the send route's 422 `messagingLimited` with `resets_at`), `message_fallback` holds the pending
@@ -196,6 +196,58 @@ address in a message to or from a person who carries a live strike is stored as 
 (`contact-hold.ts`, asked by the send core after `checkMessage`; it hides at the moment of sending,
 and a detail stored before a strike is shown as it was stored). A limited person still reads the
 conversation.
+
+## What waits for a person, and how it is decided (cursor-stage3-set1, DEC-754)
+
+Messages and questions join the held ad's mechanism: one list, one decision.
+
+**The list.** `admin_screening_exceptions('waiting', limit, offset)` (`screening:view`) answers
+`{ total, rows }`, oldest first, in the markets the caller's role reaches. The one rule of what waits
+is `screening_waiting_item` (service only), read by the list and by the decision. Each row says why:
+
+| `why`     | The item                                                                                                                                                                                        |
+| --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `stopped` | stops its writer and no release or refusal of a person has followed: hidden by a hold that a person placed or that names a severe code, or it has a severe strike neither overturned nor lifted |
+| `failed`  | is not shown and its newest screening job failed (where an item only the second reader passed is left)                                                                                          |
+| `doubt`   | is hidden by a judge's hold that names no rule, which stops nobody, and no release or refusal of a person has followed                                                                          |
+
+A row carries `kind` (`message`, `question`), `id`, `country`, `since` and the codes without the
+words they were found in. A message row adds `conversation` and `seq` and no word of the message (the
+reading door gives those); a question row adds `listing_id`, `title` and the part that waits as
+`text`. The `held` and `appeal` kinds answer as before.
+
+**The decision.** `admin_decide_waiting(kind, item, 'release' | 'refuse', reason)`: staff with
+`screening:decide` and a fresh second step, the dial `staff_moderation`, the item's own market, a
+reason of at most 500 characters, audited `screening.waiting_decide`. It answers
+`{ ok: true, state }`, or refuses `noteRequired`, `noteTooLong`, `badValue:decision`,
+`badValue:kind`, `notWaiting` (not in the list, or gone) and `permissionDenied:own` (nobody decides
+their own words). The decision is a person's verdict:
+
+- A hidden item with an open appeal is decided as that appeal: a release closes it `overturned`, a
+  refusal `upheld`.
+- Otherwise a message goes through `message_person_decide` and a question through
+  `screening_question_decide`. A released message passes the release gate, so one its sender may not
+  deliver stays hidden as `releasedUndelivered`. A refusal hides the item under the code the judges
+  named, or the report reason `other`'s where they named none.
+
+The writer's stop ends by that verdict: `standing_apply` alone writes the strike's record (CF-MSG-7),
+and a severe strike is lifted, never overturned. `admin_message_decision_reverse` and
+`admin_ai_decision_review` still answer `severeStays`: they undo an AI's decision.
+
+**A held ad** leaves its hold only with a person's verdict (INC-1795). A staff removal of a held ad
+writes a person's refusal, which ends its seller's stop; the ad stays kept. The ladder line of the
+state machine runs only in a call that itself wrote a person's verdict, so an owner's close and
+reopen, a staff edit and a staff hold lift no stop.
+
+## The Seen setting (cursor-stage3-set1, DEC-677)
+
+`messaging_prefs` holds one row per person (`seen_marks`, true unless the person switched it off; no
+row means the default), closed to every browser role. `my_messaging_prefs()` answers the caller's own
+`{ seen_marks }`; `my_messaging_pref_set('seen_marks', on)` sets it (dial `notice_pref`; any other key
+is `badValue:key`). It works both ways or not at all: `conversation_messages` answers `seen_seq` as
+null when either person's switch is off, and for a shop's conversation the shop side's switch is the
+owner's. `conversation_seen` records as before and unread counts do not change. The switch in Account
+settings is the screens' lane's.
 
 ## Block, end, report
 
@@ -234,8 +286,8 @@ one automatic reply per conversation (`message_store`, kind `auto`, pending with
 seller carries a live strike on the messaging track or a freeze (a posting strike alone sends it,
 DEC-711), or `message_gate` would refuse the seller (cursor-stage3-sec1). A starter's answer (`message_starter_answer`, built from the
 ad's own fields, kind `auto`) is delivered at once and skips the judge. `conversation_messages` answers
-`seen_seq` (the other person's last-seen number) only to a reader who has written in it; the sender's
-own mark is set at the send. `seller_reply_speed` (public read) answers an ad's seller's typical reply
+`seen_seq` (the other person's last-seen number) only to a reader who has written in it, and only
+while both people have the Seen marks on (below); the sender's own mark is set at the send. `seller_reply_speed` (public read) answers an ad's seller's typical reply
 minutes once `reply_speed_min` (10, DEC-678) conversations are answered, and `conversation_seen`
 records the reader's mark.
 
@@ -449,7 +501,7 @@ The staff desks that work cases and reports and lift blocks, and shops, are in
 hidden message or question (the appeal is opened and read back, and an overturn ends the strike, but
 the message judges answer a call of the appeal pass as a failed try, `messageJudgesWith`), and every
 screen but the ones above (the questions under an ad are in `ad-page.md`, the sheet's away line
-and the public questions below); the Seen switch, the e-mail contact
+and the public questions below); the Seen switch's screen, the e-mail contact
 channel and saved replies filled in from the seller's ads come later.
 
 ## The sheet's away line and preferred channel, and the report's line (lovable-lx2 part 1)

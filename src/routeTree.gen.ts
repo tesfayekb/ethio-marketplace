@@ -153,6 +153,7 @@ import { Route as ApiAdminLocationsExportRouteImport } from './routes/api/admin/
 import { Route as ApiAdminLocationsImportRouteImport } from './routes/api/admin/locations/import'
 import { Route as ApiAdminOperationsLimitsRouteImport } from './routes/api/admin/operations/limits'
 import { Route as ApiAdminSiteChannelsCheckRouteImport } from './routes/api/admin/site-channels/check'
+import { Route as ApiAdminSiteChannelsTelegramWebhookRouteImport } from './routes/api/admin/site-channels/telegram-webhook'
 import { Route as ApiAdminTranslationsImportRouteImport } from './routes/api/admin/translations/import'
 import { Route as ApiAttributesIdOptionsRouteImport } from './routes/api/attributes.$id.options'
 import { Route as ApiListingsPhotosIdRouteImport } from './routes/api/listings/photos.$id'
@@ -889,6 +890,12 @@ const ApiAdminSiteChannelsCheckRoute =
     path: '/api/admin/site-channels/check',
     getParentRoute: () => rootRouteImport,
   } as any)
+const ApiAdminSiteChannelsTelegramWebhookRoute =
+  ApiAdminSiteChannelsTelegramWebhookRouteImport.update({
+    id: '/api/admin/site-channels/telegram-webhook',
+    path: '/api/admin/site-channels/telegram-webhook',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const ApiAdminTranslationsImportRoute =
   ApiAdminTranslationsImportRouteImport.update({
     id: '/api/admin/translations/import',
@@ -1061,6 +1068,7 @@ export interface FileRoutesByFullPath {
   '/api/admin/locations/import': typeof ApiAdminLocationsImportRoute
   '/api/admin/operations/limits': typeof ApiAdminOperationsLimitsRoute
   '/api/admin/site-channels/check': typeof ApiAdminSiteChannelsCheckRoute
+  '/api/admin/site-channels/telegram-webhook': typeof ApiAdminSiteChannelsTelegramWebhookRoute
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
   '/api/listings/photos/$id': typeof ApiListingsPhotosIdRoute
@@ -1211,6 +1219,7 @@ export interface FileRoutesByTo {
   '/api/admin/locations/import': typeof ApiAdminLocationsImportRoute
   '/api/admin/operations/limits': typeof ApiAdminOperationsLimitsRoute
   '/api/admin/site-channels/check': typeof ApiAdminSiteChannelsCheckRoute
+  '/api/admin/site-channels/telegram-webhook': typeof ApiAdminSiteChannelsTelegramWebhookRoute
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
   '/api/listings/photos/$id': typeof ApiListingsPhotosIdRoute
@@ -1363,6 +1372,7 @@ export interface FileRoutesById {
   '/api/admin/locations/import': typeof ApiAdminLocationsImportRoute
   '/api/admin/operations/limits': typeof ApiAdminOperationsLimitsRoute
   '/api/admin/site-channels/check': typeof ApiAdminSiteChannelsCheckRoute
+  '/api/admin/site-channels/telegram-webhook': typeof ApiAdminSiteChannelsTelegramWebhookRoute
   '/api/admin/translations/import': typeof ApiAdminTranslationsImportRoute
   '/api/attributes/$id/options': typeof ApiAttributesIdOptionsRoute
   '/api/listings/photos/$id': typeof ApiListingsPhotosIdRoute
@@ -1516,6 +1526,7 @@ export interface FileRouteTypes {
     | '/api/admin/locations/import'
     | '/api/admin/operations/limits'
     | '/api/admin/site-channels/check'
+    | '/api/admin/site-channels/telegram-webhook'
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
     | '/api/listings/photos/$id'
@@ -1666,6 +1677,7 @@ export interface FileRouteTypes {
     | '/api/admin/locations/import'
     | '/api/admin/operations/limits'
     | '/api/admin/site-channels/check'
+    | '/api/admin/site-channels/telegram-webhook'
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
     | '/api/listings/photos/$id'
@@ -1817,6 +1829,7 @@ export interface FileRouteTypes {
     | '/api/admin/locations/import'
     | '/api/admin/operations/limits'
     | '/api/admin/site-channels/check'
+    | '/api/admin/site-channels/telegram-webhook'
     | '/api/admin/translations/import'
     | '/api/attributes/$id/options'
     | '/api/listings/photos/$id'
@@ -1912,6 +1925,7 @@ export interface RootRouteChildren {
   ApiAdminLocationsImportRoute: typeof ApiAdminLocationsImportRoute
   ApiAdminOperationsLimitsRoute: typeof ApiAdminOperationsLimitsRoute
   ApiAdminSiteChannelsCheckRoute: typeof ApiAdminSiteChannelsCheckRoute
+  ApiAdminSiteChannelsTelegramWebhookRoute: typeof ApiAdminSiteChannelsTelegramWebhookRoute
   ApiAdminTranslationsImportRoute: typeof ApiAdminTranslationsImportRoute
   ApiAttributesIdOptionsRoute: typeof ApiAttributesIdOptionsRoute
   ApiListingsPhotosIdRoute: typeof ApiListingsPhotosIdRoute
@@ -2928,6 +2942,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAdminSiteChannelsCheckRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/admin/site-channels/telegram-webhook': {
+      id: '/api/admin/site-channels/telegram-webhook'
+      path: '/api/admin/site-channels/telegram-webhook'
+      fullPath: '/api/admin/site-channels/telegram-webhook'
+      preLoaderRoute: typeof ApiAdminSiteChannelsTelegramWebhookRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/admin/translations/import': {
       id: '/api/admin/translations/import'
       path: '/api/admin/translations/import'
@@ -3215,6 +3236,8 @@ const rootRouteChildren: RootRouteChildren = {
   ApiAdminLocationsImportRoute: ApiAdminLocationsImportRoute,
   ApiAdminOperationsLimitsRoute: ApiAdminOperationsLimitsRoute,
   ApiAdminSiteChannelsCheckRoute: ApiAdminSiteChannelsCheckRoute,
+  ApiAdminSiteChannelsTelegramWebhookRoute:
+    ApiAdminSiteChannelsTelegramWebhookRoute,
   ApiAdminTranslationsImportRoute: ApiAdminTranslationsImportRoute,
   ApiAttributesIdOptionsRoute: ApiAttributesIdOptionsRoute,
   ApiListingsPhotosIdRoute: ApiListingsPhotosIdRoute,

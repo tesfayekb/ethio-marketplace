@@ -411,7 +411,7 @@ export async function reapMessaging(reap: MessagingReap): Promise<void> {
 
 /**
  * Takes away the rows that name a person and no market: the person's cases and reports, limits, strikes,
- * saved replies, seller tools and notices. A scratch account's removal at the run's end would cascade them
+ * saved replies, seller tools, notices and messaging settings. A scratch account's removal at the run's end would cascade them
  * too; a test that made one removes it itself (J3).
  */
 export async function reapStanding(people: readonly string[]): Promise<void> {
@@ -434,6 +434,8 @@ export async function reapStanding(people: readonly string[]): Promise<void> {
   if (tools.error) fail("the seller tools", tools.error.message);
   const notices = await db.from("notices").delete().in("user_id", people);
   if (notices.error) fail("the notices", notices.error.message);
+  const prefs = await db.from("messaging_prefs").delete().in("user_id", people);
+  if (prefs.error) fail("the messaging settings", prefs.error.message);
 }
 
 /** The rows the reading door wrote for one conversation, oldest first. */

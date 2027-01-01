@@ -6,7 +6,9 @@ import { TREE_SCAN_MS, walkFiles } from "./kit";
 import {
   ONE_READER,
   readsLink,
+  REGISTRAR,
   secondReaders,
+  secondRegistrar,
   secondSender,
   SENDERS,
   textFindings,
@@ -90,6 +92,22 @@ describe("the Telegram bot (CF-TG)", () => {
         "scripts/planted.ts names TELEGRAM_BOT_TOKEN",
       ]);
       expect(secondReaders("src/planted.ts", "`https://api.telegram.org/x`")).toHaveLength(1);
+    },
+    TREE_SCAN_MS,
+  );
+
+  it(
+    "CF-TG-4 the webhook is registered by webhook-register.ts alone; a planted second caller is named",
+    () => {
+      const files = tree();
+      expect(
+        files.filter(({ file, text }) => secondRegistrar(file, text)).map((f) => f.file),
+      ).toEqual([]);
+      expect(files.find((entry) => entry.file === REGISTRAR)?.text).toMatch(/setBotWebhook\(/);
+      const call = 'await setBotWebhook("https://ethio.test/x", "s");';
+      expect(secondRegistrar("scripts/notices/planted.ts", call)).toBe(true);
+      expect(secondRegistrar("src/routes/api/planted.ts", call)).toBe(true);
+      expect(secondRegistrar("src/planted.ts", "// setBotWebhook in words\n")).toBe(false);
     },
     TREE_SCAN_MS,
   );

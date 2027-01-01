@@ -8,7 +8,8 @@ import { codeOf, visitTs } from "./kit";
  * CF-TG-1: a Telegram text is a fixed key of our words and nothing of a notice but its place reaches
  * the adapter. CF-TG-2: no file of the sign-in, session or identity code reads the link's table or
  * its functions: a person's link is never a way to sign in. CF-TG-3: the bot's token, the webhook's
- * secret and the provider's host have one reader file each.
+ * secret and the provider's host have one reader file each. CF-TG-4 (cursor-stage3-set1): the
+ * webhook is registered by one file, webhook-register.ts.
  */
 
 /** The files that send a message of ours to a person's chat. */
@@ -25,6 +26,14 @@ const FIXED_KEYS: ReadonlySet<string> = new Set([
 ]);
 
 const ADAPTER = "src/server/telegram/bot.ts";
+
+/** The one caller of the adapter's webhook registration. */
+export const REGISTRAR = "src/server/telegram/webhook-register.ts";
+
+/** A file that registers the webhook and is not the registration's one place. */
+export function secondRegistrar(file: string, text: string): boolean {
+  return file !== ADAPTER && file !== REGISTRAR && /\bsetBotWebhook\b/.test(codeOf(text));
+}
 
 /** A file that reaches the adapter's plain send and is no sender of ours. */
 export function secondSender(file: string, text: string): boolean {

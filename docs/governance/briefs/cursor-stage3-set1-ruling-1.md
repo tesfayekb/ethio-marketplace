@@ -1,0 +1,44 @@
+RULING — cursor-stage3-set1, stop 1: the six files are on ethio-staging and read back equal to your report; continue: apply the patch, then STEPS 4 to 6, with ONE final push. Base: cursor/stage3-set1 b47507712
+
+**MODEL — the same Cursor chat goes on**, on the Sonnet model it runs on. Save this ruling byte for byte as `docs/governance/briefs/cursor-stage3-set1-ruling-1.md` (new; scripted copy, saved bare; its sha256 is in the operator's line and in `expected.txt` in the package folder). Tier A.
+
+FLAGS: no-package-change, no-agents-change.
+
+EVERY MARKET (DEC-726): read against Kenya. The patch adds the types of one table and seven functions; nothing names a country, a language or a currency, and the waiting list answers a staff member the markets that member's role reaches.
+MARKET WORDS: 0 line(s) read (this ruling adds no word a person sees).
+
+PREVENTION. Class: none of a defect: this is the task's planned migration stop. One thing of the run to know: the stop's CI run judged no browser test (its status file says "Lanes: skipped: draft pull request", cursor-ci-speed), so point 5's run by id is the first browser proof over the six files. Repository, the supervisor's instructions, the Cursor rules, Knowledge and AGENTS.md: not needed.
+
+READ BACK ON ETHIO-STAGING (1 January, after the operator's Apply migrations run 53110377240 from b47507712): the six marks 20270101090000 to 20270101090500 are present, each read by its own value; the eleven bodies equal your table (`conversation_messages` 66545d7908d94a3d5f246324b961d735, `admin_screening_exceptions` 8457177a8797286d76c1c876835d365a, `screening_apply` cfd7c089e4b816252d9545d55ff50eff, `transition_listing_core` 1230229aa648c816cf9b23fd80d8e78a, `screening_waiting_item` 66d12792c969936e68a2e5eb95af4aa6, `screening_question_decide` 1b5393ddcb06561443eef7549f0e76a5, `screening_waiting_decide` 17da6318577a943c358ea1e6fc4b2662, `admin_decide_waiting` d2b8ea68678ecf1a47abfa7103a88fba, `my_messaging_prefs` fe16ecd2012fb4e66223ddfda1e0e64f, `my_messaging_pref_set` f64bdaab6e278805b940b9208e59e940, `site_bot_audit` b51d2e0b787c4ac591d4955ae2dfb1c8); a visitor executes none of the eleven, a signed-in caller the two setting doors, `admin_decide_waiting`, `conversation_messages` and `admin_screening_exceptions` alone; `messaging_prefs` has row security on, its four policies, no grant to a browser role and no row; the two indexes exist; no scratch row, role or code is left.
+
+1. FIRST COMMIT: `git apply --index cursor-stage3-set1-ruling-1.patch` from the package's folder (sha256 faa5a2c8abd5b20bc8b44d27f4393009fef0af711326d0c4037f7992ab7c27df). It holds `src/integrations/supabase/types.ts` alone (cited only), built by script from ethio-staging: the table `messaging_prefs` and the seven new functions; the script reproduced every other entry of your file. You retype none of it. A patch that does not apply is a STOP with the refused hunk.
+
+2. YOUR DEPARTURES: accepted as built. The sixth file (`site_bot_audit`, the service's alone, asking `services:manage` of its actor); the two lines of `screening_apply` (the release gate of cursor-stage3-sec1 also asks about a message still waiting that a person releases); the two indexes proven by `pg_index`; the lines the standing guards demanded, with the allowances that end by 2027-03-31; the seed of 9(b)'s proof; and that a restore of an ad removed from hold keeps the person's refusal. Files 3 and 4 stay whole at their size: each is one concern.
+
+3. YOUR REVIEW'S FIRST MINOR AND YOUR TWO FINDINGS: filed by the supervisor, and you build none of them; no further migration file is written in this lane unless a red of the run below asks for one, which is a STOP first. INC-1796: the waiting list's cost grows with history (a volume bench before launch). INC-1797: a question or an answer refused under fixable codes alone, and an answer hidden on a question that already holds the asker's strike, give their writer no appeal and are on no list (a decision of the product). Name both by number under Limits in the final report.
+
+4. ONE CASE MORE IN STEP 5 (your review's fourth minor): a question hidden under an open appeal is decided through `admin_decide_waiting`: released, its appeal is closed overturned and the question is shown; an id under `SET1-`.
+
+5. BEFORE THE ONE FINAL PUSH, by id, both projects, retries 0, now that ethio-staging holds the six files: the tests of the base that state the stop or pass through the two changed cores, SCD-8, SCD-10 and SCD-15 (`e2e/screening-pipeline.spec.ts`), SIB-4, SIB-5 and SIB-6 (`e2e/staff-inbox.spec.ts`), STL-1 and SEC3-B2 (`e2e/messages-safety.spec.ts`), SEC3-B3 and SLT-3 (`e2e/messages-seller-tools.spec.ts`), and every `SET1-` test. None of the base's tests is edited. One that goes red with a failure that touches a function this task changed is a STOP with its id and body before any push.
+
+6. THEN, AS THE BRIEF HAS THEM: STEP 4 (the server, the guard, the route's line in the route census), STEP 5, STEP 6, ONE final push, and the pull request marked ready as rule 00 has it, which starts the run that judges. The brief stands unchanged where this ruling does not replace it: its RED LAW and its STOP REDS.
+
+DECIDED RULE (point 2): DEC-454 "a severe flag (or a provider block) hides the ad, keeps it out of the seller's hands, and stops the account posting and editing at once; a person decides the rest from the actions table (spec §5)" — kept
+ENDS BY RECORD (point 2): `standing_strikes.lifted_at`, written by `standing_apply` alone when the item's newest decided verdict is a person's; item gone: the strike keeps its record; later change: a later verdict of a judge writes nothing on a strike a person's decision lifted
+CONDITIONS OF RECORD (point 2): searched `rg -n "frozen\b|postingHeld|severeStays|severeNoAppeal|severeRemove|lifted_at|standing_strikes" e2e docs/features docs/spec/spec-ledger.md`; conditions: DEC-550 the stop of an ad's severe flag acts only while the switch of its market is on (read by `message_frozen` and `screening_posting_gate`, unchanged by the six files), DEC-455 the item is kept and never deleted, DEC-447 the AI never overturns a severe refusal; tests: SCD-8, SCD-10, SCD-15 (e2e/screening-pipeline.spec.ts), SIB-4, SIB-5, SIB-6 (e2e/staff-inbox.spec.ts), STL-1, SEC3-B2 (e2e/messages-safety.spec.ts), none of them edited
+
+GUARDS (standing_strikes): `scripts/conformance/messages-ladder.ts` with `scripts/conformance/messages-store.test.ts` (CF-MSG-7: the ladder's two tables keep their one writer).
+GUARDS (screening_verdicts): `scripts/conformance/migration-guards.test.ts` (its guard over every function that writes a verdict; nothing of it is changed by this ruling).
+SEEDED GATES: each market's feature for messaging and each market's deciding switch stay as each database has them; a test opens them for its own scratch market alone and turns the site's own on nowhere (G27).
+GATE REACH: the stop of a severe item is reached in a scratch market whose deciding switch is on, opened by the test's own fixture for that market and removed with it.
+
+SCREEN FEEDS: (Lovable's, after this task, as the brief has them) Account settings ← `my_messaging_prefs` and `my_messaging_pref_set` (`seen_marks`); a conversation's Seen line ← `seen_seq` null means no line; Admin, Exceptions ← `admin_screening_exceptions` with `waiting` (`total`; each row's `kind`, `id`, `why`, `since`, `country`, `codes`, and `conversation` with `seq` or `listing_id`, `title` and `text`), and `admin_decide_waiting` for a row's two buttons (`state`, or its refusal).
+VALUES (admin_screening_exceptions.kind): `message`, `question` (the waiting rows; the held and appeal rows answer as before).
+VALUES (admin_screening_exceptions.why): `failed`, `stopped`, `doubt`.
+VALUES (conversation_messages.state): unchanged by this task: `pending`, `delivered`, `hidden`, as the table's own check has them; the `state` that `admin_decide_waiting` answers is the item's state after the decision: `delivered` or `hidden` of a message, `passed` or `hidden` of a question's part.
+
+PERMISSIONS: none added, removed or renamed (PV-1, PL2 and the e2e i18n-coverage read no change).
+
+THE OPERATOR'S TIME: hands one paste of this ruling's block into the same Cursor chat, about 1 minute, then at the end one paste of the final report and one run of Apply migrations on ethio-prod; wait none; again never
+
+CHECKED (cursor, base a7680c80b, head b47507712+edits): `772 test files run, Tests  5341 passed (5341);bun run checks --no-tests: checks: 38 PASS · 0 FAIL · 32 NOT RUN · 643s · --no-test;Semgrep OK (pinned 1.179.0, 5 changed files, no ERROR)`: your branch with the patch applied; the work of points 4 to 6 is yours within its contracts and is not part of this run; ethio-staging read as written above; the stop's CI run 53108758018 read: green, with no browser lane run (a draft pull request).

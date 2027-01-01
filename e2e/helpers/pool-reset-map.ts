@@ -52,6 +52,8 @@ export const POOL_RESET_TABLES = {
 } as const;
 
 export const POOL_EXEMPT_TABLES = {
+  messaging_prefs:
+    "EXEMPT — user_id rows cascade with the account; the Seen switch is proven on scratch accounts, never a pooled one, so no lease inherits it (cursor-stage3-set1)",
   ai_model_prices:
     "EXEMPT — updated_by is attribution on a model price row; it goes null with the account (cursor-judges-net)",
   ai_providers:

@@ -192,6 +192,15 @@ is recorded and a person decides.
 text to staff with `conversations:read`, a fresh second sign-in and a reason, after writing the
 opening's log and audit rows; it is the one staff door that answers a message's body (CF-MSG-14).
 
+## Messages and questions that wait for a person (cursor-stage3-set1)
+
+Staff with `screening:view` list them with `admin_screening_exceptions('waiting')`, oldest first, in
+their own markets; staff with `screening:decide` release or refuse one with
+`admin_decide_waiting(kind, id, decision, reason)`, behind the second sign-in, audited
+`screening.waiting_decide`. What waits, why, and what a decision does are in `conversations.md`,
+"What waits for a person". The rows and their two buttons on Admin, Exceptions are the screens'
+lane's; until they are published nobody decides a waiting item from a screen.
+
 ## Shops
 
 A shop is its owner's selling identity, with `owner`, `manager` and `agent` members. A person joins

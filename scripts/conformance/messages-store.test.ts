@@ -326,6 +326,7 @@ describe("the conversations store's census (cursor-stage3-b1)", () => {
         "admin_conversation_open",
         "admin_conversations",
         "admin_decide_appeal",
+        "admin_decide_waiting",
         "admin_message_decision_reverse",
         "admin_message_decisions",
         "admin_screening_exceptions",

@@ -23,6 +23,8 @@ The service role alone reads these tables; staff go through the doors.
 - `admin_site_channel_posts(...)` (`services:view`): the posts of one channel, keyset paged.
 - `POST /api/admin/site-channels/check` (`services:manage`): asks the service whether the bot may
   post, edit and delete there, and stores the answer.
+- `GET` / `POST /api/admin/site-channels/telegram-webhook` (`services:manage`, cursor-stage3-set1):
+  is the bot connected to the site, and connect it (`notifications-core.md`, "Connecting the bot").
 - `admin_channel_objection_set(p_person, p_on, p_reason)` (`privacy_requests:work`, audited): the
   person's posts are deleted and none is made.
 

@@ -60,6 +60,18 @@ const bytes = (sql: string) => Buffer.from(sql, "utf8").toString("latin1");
 
 const proof = (body: string) => `DO $proof$\nDECLARE v uuid;\nBEGIN\n${body}\nEND $proof$;\n`;
 
+/**
+ * A read of the repository's own tree, made at its first call and kept for the file: its cost grows
+ * with every migration, and several tests judge the same tree.
+ */
+const readOnce = <T>(read: () => T): (() => T) => {
+  let held: T | undefined;
+  return () => (held ??= read());
+};
+const treeDeclarations = readOnce(() => lastDeclarations(process.cwd()));
+const treeTriggers = readOnce(() => listingUpdateTriggers(process.cwd()));
+const treeChildTables = readOnce(() => adChildTables(process.cwd()));
+
 describe("the migration guard's proof rules (INC-1207)", () => {
   it("MGR-9 a proof's scratch table is set aside only when created, dropped and namespaced there; a top-level or commented table is judged as written", () => {
     const scratch = proof(
@@ -231,16 +243,8 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       expect(lockOrderOffenders(decl("20261204060000_a.sql", right))).toEqual([]);
     // the tree's own functions hold the three tables in order, through calls and the ad's triggers,
     // and take the ad's row before a row of any of its child tables (INC-1599)
-    expect(
-      lockOrderOffenders(lastDeclarations(process.cwd()), listingUpdateTriggers(process.cwd())),
-    ).toEqual([]);
-    expect(
-      lockOrderOffenders(
-        lastDeclarations(process.cwd()),
-        listingUpdateTriggers(process.cwd()),
-        adChildTables(process.cwd()),
-      ),
-    ).toEqual([]);
+    expect(lockOrderOffenders(treeDeclarations(), treeTriggers())).toEqual([]);
+    expect(lockOrderOffenders(treeDeclarations(), treeTriggers(), treeChildTables())).toEqual([]);
   }, 30_000);
 
   /** A function that takes a lock by one `FOR UPDATE` (or the lock with SKIP LOCKED) on one table. */
@@ -682,7 +686,7 @@ describe("the migration guard's proof rules (INC-1207)", () => {
     holdMarkOffenders(decl(file, text));
 
   it("HWM-1 every function whose newest body moves an ad to held writes the screening mark's severe key in the same body: the tree's own do, the state machine's move is found, and the census reads nothing but code (INC-1551)", () => {
-    const last = lastDeclarations(process.cwd());
+    const last = treeDeclarations();
     // the census finds the one writer of the status, and every writer it finds writes the key
     expect(holdWriters(last)).toContain("transition_listing_core");
     expect(holdMarkOffenders(last)).toEqual([]);
@@ -857,7 +861,7 @@ describe("the migration guard's proof rules (INC-1207)", () => {
       read("ALTER TABLE public.listings ADD COLUMN parent uuid REFERENCES public.listings(id);"),
     ).toEqual([]);
     // the tree's own: the photo, job and verdict rows hang from the ad, a reading from a verdict
-    const own = adChildTables(process.cwd());
+    const own = treeChildTables();
     for (const table of ["listing_photos", "screening_jobs", "screening_verdicts"])
       expect(own.get(table), table).toBe("direct");
     expect(own.get("screening_readings")).toBe("keyed");

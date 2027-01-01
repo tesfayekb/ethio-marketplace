@@ -18,4 +18,5 @@ screening.stop | yes | the emergency stop is a setting
 screening.test_items_add | no | work on a draft test set, not a setting
 screening.test_set_seal | yes | a sealed set decides which languages are proven
 screening.test_start | no | a run of a set, not a setting
+screening.waiting_decide | no | a decision on one message or question: its writer is told by the item's own events
 screening.word_set | yes | the forcing list is a setting
