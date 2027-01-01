@@ -2,13 +2,13 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { Link } from "@tanstack/react-router";
 import { PageCard } from "@/components/shell/page-card";
 import { useAdminShell } from "@/features/admin/admin-context";
-import { useCountries } from "@/features/admin/users/use-admin-users";
 import { useI18n, type MessageKey } from "@/i18n";
 import { ownValue } from "@/lib/own-key";
 import { kindKey, type LegalHistoryRow } from "./legal-service";
 import { useUserLegalHistory } from "./use-legal";
 import { useLanguageName } from "@/i18n/language-name";
 import { dateFormatter } from "@/lib/format";
+import { formatCountryName } from "@/lib/reader-locale";
 import { FailureNotice } from "@/components/shell/failure-notice";
 
 export function UserLegalCard({ userId }: { userId: string }) {
@@ -16,12 +16,11 @@ export function UserLegalCard({ userId }: { userId: string }) {
   const languageName = useLanguageName();
   const { mayOpenSection } = useAdminShell();
   const history = useUserLegalHistory(userId);
-  const countries = useCountries();
   const date = (value?: string) =>
     value ? dateFormatter("dayTimeZone", language).format(new Date(value)) : "—";
   const caption = (row: LegalHistoryRow) => {
     const key = kindKey(row.kind);
-    return `${key ? t(key) : row.kind} · ${row.country_code ? (countries.data?.find((c) => c.code === row.country_code)?.nameEn ?? row.country_code) : t("admin.legal.scope.global")} · ${tv("admin.legal.version", { n: String(row.version) })}${row.label ? ` · ${row.label}` : ""}`;
+    return `${key ? t(key) : row.kind} · ${row.country_code ? formatCountryName(row.country_code, language) : t("admin.legal.scope.global")} · ${tv("admin.legal.version", { n: String(row.version) })}${row.label ? ` · ${row.label}` : ""}`;
   };
   const document = (row: LegalHistoryRow) =>
     mayOpenSection("legal") ? (

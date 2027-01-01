@@ -1,9 +1,11 @@
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { codeOf, TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
+
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1755 — PCC-1, A PAGE'S CONTENT SITS ON THE SHARED CARD. Contact, My requests and the staff
@@ -63,5 +65,12 @@ describe("a page's content sits on the shared card (INC-1755)", () => {
       expect(PAGES).toContain(page);
     expect(SURFACE.test('<section data-testid="x">')).toBe(false);
     expect(SURFACE.test('<Section testid="x">')).toBe(true);
+  });
+
+  it("PCC-3 no file draws a <main> by hand: a page is PageShell's, and the shell's own is the one place (INC-1777)", () => {
+    const byHand = walkFiles(["src"], { ext: ["tsx"], skipTests: true }).filter((file) =>
+      /<main\b/.test(codeOf(readFileSync(file, "utf8"))),
+    );
+    expect(byHand).toEqual(["src/components/app-shell.tsx"]);
   });
 });

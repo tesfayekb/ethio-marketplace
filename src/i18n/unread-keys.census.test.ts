@@ -76,7 +76,7 @@ const FAMILIES: readonly Family[] = [
   },
   {
     prefix: "admin.legal.action.",
-    builder: "src/features/admin/legal/legal-editor-form.tsx:202",
+    builder: "src/features/admin/legal/legal-editor-form.tsx:201",
   },
   {
     prefix: "admin.legal.fact.",
@@ -86,7 +86,7 @@ const FAMILIES: readonly Family[] = [
     prefix: "admin.legal.facts.",
     builder: "src/features/admin/legal/legal-facts-card.tsx:108",
   },
-  { prefix: "admin.legal.status.", builder: "src/features/admin/legal/legal-page.tsx:297" },
+  { prefix: "admin.legal.status.", builder: "src/features/admin/legal/legal-page.tsx:296" },
   { prefix: "admin.roles.perm.", builder: "src/features/admin/roles/permission-matrix.tsx:25" },
   {
     prefix: "admin.roles.perm.help.",

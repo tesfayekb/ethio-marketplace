@@ -1,4 +1,5 @@
 import { useI18n } from "@/i18n";
+import { formatCountryName } from "@/lib/reader-locale";
 
 import { useCountries } from "./users/use-admin-users";
 
@@ -8,12 +9,12 @@ import { useCountries } from "./users/use-admin-users";
  * in its own way.
  */
 export function useCountryChoices() {
-  const { t } = useI18n();
+  const { t, language } = useI18n();
   const countries = useCountries();
   return {
     options: (countries.data ?? []).map((country) => ({
       value: country.code,
-      label: `${country.nameEn} (${country.code})`,
+      label: `${formatCountryName(country.code, language)} (${country.code})`,
     })),
     read: {
       isLoading: countries.isLoading,

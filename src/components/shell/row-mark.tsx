@@ -37,7 +37,7 @@ export function RowMarkReason({
       aria-hidden="true"
       data-testid="rail-alert-reason"
       className={cn(
-        "ms-auto shrink-0 whitespace-nowrap text-xs font-medium",
+        "ms-auto min-w-0 truncate ps-2 text-xs font-medium",
         failed ? "text-muted-foreground" : "text-destructive",
         className,
       )}
