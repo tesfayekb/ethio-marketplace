@@ -8,16 +8,17 @@ Review: READY · 0 BLOCKER · 0 MAJOR · 2 MINOR · on eeb7aa9 · tree 0b6c78ef0
 - STEP 1, done: the census, section 4.
 - STEP 2, done: `git apply --index`, one commit (`eeb7aa9`). `git diff 688f71910..HEAD` without the brief and `roadmap.md` has the patch's own sha256.
 - STEP 3, done: section 5.
-- STEP 4: one push, the pull request, CI and this report's CI section.
+- STEP 4, done: one push of the code, the pull request https://github.com/tesfayekb/ethio-marketplace/pull/308 opened ready, CI green on its first run, then this report's CI section.
 
 ## 2. Files changed
 
-`git diff --name-only 688f71910` on the code tree (this report is the one file added after it):
+`git diff --name-only 688f71910`:
 
 ```
 docs/features/screening-judges.md
 docs/governance/briefs/cursor-judges-twice-data.json
 docs/governance/briefs/cursor-judges-twice.md
+docs/governance/reports/cursor-judges-twice.report.md
 e2e/screening-judge.spec.ts
 e2e/screening-test-sets.spec.ts
 roadmap.md
@@ -145,7 +146,7 @@ None.
 - The brief's MODEL line asks for Claude Sonnet 5.5; this turn ran on Claude Sonnet 5.6.
 - Review MINOR 1: the feature doc, the comment in `first-readings.ts` (lines 10–15) and the brief say that one reading of the first judge misses by chance, and they land before the Publish. No word of a rule, pass mark or test item is named. Left as the patch writes it.
 - Review MINOR 2: the guard of the new `wordings` key is the tests named in section 7, not a `scripts/conformance` census named in `wired.test.ts` (rule 10, K3). The brief names these guards.
-- One command of mine was refused by the shell hook (it used `printenv` on the E2E names); nothing of it ran. The names were then tested with `[ -n ]`, as rule 50 says.
+- Two commands of mine were refused by the shell hook, and nothing of either ran. One used `printenv` on the E2E names; the names were then tested with `[ -n ]`, as rule 50 says. One held a `git push` that did not name the branch, in a chain with this report's commit; the report was then committed alone and pushed in the form of rule 00, `git push -u origin cursor/judges-twice`.
 - Scratch copies for the size comparison and the red-first run: `/tmp/ethio-scratch/cursor-judges-twice/base` and `/head` (each with a `node_modules` link; `head`'s `worker.ts` holds the base's version). They are the operator's to remove.
 
 ## 11. CI
@@ -161,18 +162,39 @@ The base's CI (dev, `688f71910`, equal to the base):
 - Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53137144969
 ```
 
-No red of an earlier turn to fix. This pull request's runs: not yet run.
+No red of an earlier turn to fix.
+
+This pull request's run, https://github.com/tesfayekb/ethio-marketplace/actions/runs/53149983182, was on `b4fed85`: the last code commit `eeb7aa9` with this report's first form on top, and no other change. The branch's `ci-status.md`:
+
+```
+# CI Status (auto-generated — do not edit by hand)
+
+- Commit: `b4fed85d5fcb29f990ae5e3382e49e1606d22182` (short `b4fed85`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2027-01-01T14:35:18Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53149983182
+```
+
+`gh pr checks 308`: 46 pass, 2 skipping, no red, no re-run.
+
+Pass: Analyze (actions); Analyze (javascript-typescript); Analyze (python); Browse-path guard (no RBAC seam on the marketplace path, with self-test); Build, typecheck, lint; Changed test files, each alone; CodeQL; Component tests; Dependency vulnerability audit (enforcing on high/critical); E2E (Playwright, ethio-staging); E2E lanes / Backend images (DEC-309); E2E lanes / Lanes 1 to 16, email, repeat, smoke and webkit on temporary Supabase; E2E lanes / Summarize temporary backend lanes; E2E preflight (migration parity, staging); First-paint bundle budget (gzipped ceiling); Gitleaks secrets scan; Hardcoded string scan (enforcing); Import gate guard (with self-test); Listing-write seam guard (with self-test); Semgrep (enforcing on ERROR); Lovable branch guard ran (INC-1460); Marketplace weight guard (no heavy deps on the first-paint path); Migration linter (with self-test); Red law: no third push after two reds (INC-1681); Scope (docs-only push, DEC-365); Semgrep OSS; i18n used-on map is fresh (U4i ②).
+
+Skipping: Promote to main (fast-forward on green); Lovable branch guard (DEC-413).
+
+The repeat lane: "15 of 15 tests repeated — specs directly changed 2/2". One test passed on retry: `desktop-1280`, shard 8, `phone-frame.spec.ts › width walk (C2g.4) › admin categories at every width`, "Test timeout of 60000ms exceeded"; no file of it is changed here.
 
 ## 12. Limits
 
 - Whether the two wordings pass the language tests cannot be shown here; the runs on ethio-prod after the Publish are the proof.
 - No real model was asked: the unit and browser tests script the judges' answers.
-- Only the four owed browser tests ran locally; CI runs the rest.
+- Only the four owed browser tests ran locally; CI ran the rest.
+- CI's server logs were not read; the branch's `ci-status.md` and `e2e-last-failure.md` and the check list were.
 
 ## 13. Findings
 
 - The first judge's day budget: an ad's first pass now spends two calls on the feature `screening_first`, which the message's first judge also draws on (`src/server/ai/tasks.ts` 1146). A spent budget holds work until the next day. Worth a look at the feature's budget at the Publish.
 - The flake ledger holds three or more lines in seven days for OFF-1 (INC-1601), HM-2 and HM-3 (INC-1118) and TR-34 (the incidents found for it, INC-190, INC-214 and INC-286, are older ones). None is in a file this turn changes.
+- The CI run reports the lanes' measured spread over its limit: "mean 656 s, largest 833 s (lane 8, +27 %)", over the 25 % limit, so the lanes' times no longer match the plan's weights (DEC-375 b).
 
 ## 14. Records
 
