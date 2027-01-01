@@ -539,6 +539,79 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     ).toHaveLength(1);
   });
 
+  test("SET1-6 the Seen mark goes both ways or not at all: either person's switch off hides it from both, and it is still recorded", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const first = await msgFirst(reap, request, scene, `Is it still there? ${msgNonce()}`);
+    await msgDeliver(first.id);
+    const { conversation } = first;
+
+    async function answered() {
+      const sent = await msgSend(reap, request, scene.seller, {
+        conversation,
+        client_id: randomUUID(),
+        text: `Yes, it is ${msgNonce()}`,
+      });
+      expect(sent.status, `SET1-6: the answer ${JSON.stringify(sent.body)}`).toBe(200);
+      await msgDeliver((await msgRead(sent.body, "SET1-6: the answer")).id);
+    }
+    async function readTo(person: TestUser, seq: number) {
+      doorAnswer(
+        await (
+          await asPerson(person)
+        ).rpc("conversation_seen", { p_conversation: conversation, p_seq: seq }),
+        "SET1-6: marking seen",
+      );
+    }
+    async function switchOf(person: TestUser, on: boolean) {
+      const caller = await asPerson(person);
+      const set = msgPayload(
+        await caller.rpc("my_messaging_pref_set", { p_key: "seen_marks", p_on: on }),
+        "SET1-6: setting the switch",
+      );
+      expect(set, "SET1-6: the setter says what stands").toEqual({ seen_marks: on });
+      expect(
+        msgPayload(await caller.rpc("my_messaging_prefs"), "SET1-6: reading the switch"),
+        "SET1-6: the caller reads their own",
+      ).toEqual({ seen_marks: on });
+    }
+    const marks = async (what: string) => [
+      await seenSeqOf(scene.buyer, conversation, `${what}, the buyer reads`),
+      await seenSeqOf(scene.seller, conversation, `${what}, the seller reads`),
+    ];
+
+    await answered();
+    await readTo(scene.buyer, 2);
+    expect(
+      msgPayload(await (await asPerson(scene.buyer)).rpc("my_messaging_prefs"), "SET1-6: no row"),
+      "SET1-6: on until switched off",
+    ).toEqual({ seen_marks: true });
+    expect(await marks("SET1-6: both on"), "SET1-6: both on").toEqual([2, 2]);
+
+    await switchOf(scene.buyer, false);
+    expect(await marks("SET1-6: buyer off"), "SET1-6: the buyer's off").toEqual([null, null]);
+    await switchOf(scene.buyer, true);
+    await switchOf(scene.seller, false);
+    expect(await marks("SET1-6: seller off"), "SET1-6: the seller's off").toEqual([null, null]);
+    await switchOf(scene.buyer, false);
+    expect(await marks("SET1-6: both off"), "SET1-6: both off").toEqual([null, null]);
+
+    await answered();
+    await readTo(scene.buyer, 3);
+    await switchOf(scene.buyer, true);
+    await switchOf(scene.seller, true);
+    expect(await marks("SET1-6: on again"), "SET1-6: recorded while off").toEqual([3, 3]);
+
+    await refusalOf(
+      scene.buyer,
+      "my_messaging_pref_set",
+      { p_key: "away", p_on: false },
+      "badValue:key",
+      "SET1-6: another key",
+    );
+  });
+
   test("SEC3-B3 a published pair judged again and refused leaves the visitor's read, and the answer's writer gets a hide's notice", async () => {
     const scene = await msgScene(reap, 1);
     const publicId = String(scene.ads[0]);

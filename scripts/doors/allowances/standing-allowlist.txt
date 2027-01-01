@@ -233,7 +233,3 @@ filter-off-helper admin_site_channel_set(uuid,text,text,uuid,uuid,text,boolean) 
 filter-off-helper help_page(text,text) | the one subject the door acts on or reads for (a value it writes or names), never a list filter | 2027-05-31
 # cursor-stage3-x3: doors made before their callers; each line goes with the task's second half (its routes and browser tests) or the screens' own lane.
 grant-without-caller admin_erasure_queue() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-# cursor-stage3-set1: the doors the migration stop grants before their first caller; each line goes with the first src or e2e caller.
-grant-without-caller admin_decide_waiting(text,uuid,text,text) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller my_messaging_pref_set(text,boolean) | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31
-grant-without-caller my_messaging_prefs() | its first caller lands after the migration stop, in this task's second half or the screens' lane | 2027-03-31

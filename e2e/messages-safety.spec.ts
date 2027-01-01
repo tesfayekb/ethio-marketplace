@@ -22,9 +22,17 @@ import {
   reapMessaging,
   type MsgScene,
 } from "./helpers/messages-scene";
+import { scopedStaffer } from "./helpers/notice-paths";
+import { flagAnswer, runWorkerOn } from "./helpers/screening-judge";
 import { reapRoles } from "./helpers/screening-moves";
-import { APPEAL_SENTENCE, plantPolicyCode, scratchStaffer } from "./helpers/screening-paths";
-import { adminClient, type TestUser } from "./helpers/users";
+import {
+  APPEAL_SENTENCE,
+  plantPolicyCode,
+  scratchStaffer,
+  type Staffer,
+} from "./helpers/screening-paths";
+import { asStaff } from "./helpers/staff-factor";
+import { adminClient, grantScratchRole, type TestUser } from "./helpers/users";
 
 /**
  * CURSOR STAGE 3 X1 — THE STRIKE LADDER, THE BLOCK, THE END AND THE REPORT, ON SCRATCH ROWS
@@ -51,8 +59,17 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
   const reap = messagingReap();
   const roles: string[] = [];
   const reviewed: string[] = [];
+  const homed: string[] = [];
 
   test.afterEach(async () => {
+    // a person still homed in a scratch market holds it
+    if (homed.length > 0) {
+      const away = await adminClient()
+        .from("user_directory")
+        .update({ home_country_code: null })
+        .in("user_id", homed.splice(0));
+      expect(away.error, "clearing the homed writers").toBeNull();
+    }
     if (reviewed.length > 0) {
       const gone = await adminClient()
         .from("ai_decision_reviews")
@@ -708,5 +725,263 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     expect(await casesBy(scene.buyer, "RPM-2 other"), "RPM-2: the note is kept").toMatchObject([
       { reason: "other", note, message_id: second.id },
     ]);
+  });
+
+  const DECIDES = [
+    ["screening", "view"],
+    ["screening", "decide"],
+    ["admin_panel", "access"],
+  ] as const;
+  const REASON = "A scratch reason for the test";
+
+  /** The buyer's question under the scene's ad, waiting for the judge: its row's id. */
+  async function askedBy(scene: MsgScene, words: string, what: string) {
+    const answer = doorAnswer(
+      await (
+        await asPerson(scene.buyer)
+      ).rpc("listing_question_ask", { p_listing: String(scene.ads[0]), p_text: words }),
+      `${what}: the question`,
+    );
+    const question = String(answer["question"]);
+    reap.questions.push(question);
+    return question;
+  }
+
+  /** Ends the item's open job as failed, as a worker whose judges gave no usable answer leaves it. */
+  async function jobFailed(question: string, what: string) {
+    const ended = await adminClient()
+      .from("screening_jobs")
+      .update({ state: "failed", outcome: "failed", lease_until: null, claim_token: null })
+      .eq("item_kind", "question")
+      .eq("item_id", question)
+      .neq("state", "done")
+      .select("id");
+    expect(ended.error, `${what}: ending the job`).toBeNull();
+    expect(ended.data, `${what}: one open job`).toHaveLength(1);
+  }
+
+  /** The waiting list as a staff member reads it: how many, and the rows oldest first. */
+  async function waitingFor(staffer: Staffer, what: string) {
+    const answer = msgPayload(
+      await staffer.staff.rpc("admin_screening_exceptions", {
+        p_kind: "waiting",
+        p_limit: 50,
+        p_offset: 0,
+      }),
+      what,
+    );
+    return { total: answer["total"], rows: msgObjects(answer["rows"], `${what}: the rows`) };
+  }
+
+  const decision = (kind: "message" | "question", item: string, verb: "release" | "refuse") => ({
+    p_kind: kind,
+    p_item: item,
+    p_decision: verb,
+    p_reason: REASON,
+  });
+
+  test("SET1-7 staff list a waiting message and question, release one and refuse one; own words, an item that does not wait and a member are refused; the stop ends at the decision", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const switched = await adminClient().from("screening_dials").insert({
+      dial: "auto_decide.listing",
+      country_code: scene.market.code,
+      value: 1,
+      floor: 0,
+      ceiling: 1,
+      is_switch: true,
+      sealed: true,
+    });
+    expect(switched.error, "SET1-7: the scratch market decides").toBeNull();
+    // the ladder reads a code's severity in the writer's own market
+    homed.push(scene.buyer.id);
+    const home = await adminClient()
+      .from("user_directory")
+      .update({ home_country_code: scene.market.code })
+      .eq("user_id", scene.buyer.id);
+    expect(home.error, "SET1-7: the writer's market").toBeNull();
+    const code = await plantPolicyCode(scene.market, "severe");
+    const staffer = await scopedStaffer(reap.screening, scene.market, DECIDES);
+
+    const asked = `Is the box included? ${msgNonce()}`;
+    const question = await askedBy(scene, asked, "SET1-7");
+    await jobFailed(question, "SET1-7");
+    const message = await hiddenMessage(
+      request,
+      scene.buyer,
+      { listing: String(scene.ads[0]) },
+      code,
+      "SET1-7",
+    );
+    const write = () =>
+      msgSend(reap, request, scene.buyer, {
+        conversation: message.conversation,
+        client_id: randomUUID(),
+        text: `Hello again ${msgNonce()}`,
+      });
+    const struck = await adminClient()
+      .from("standing_strikes")
+      .select("severe")
+      .eq("item_id", message.id);
+    expect(struck.data, "SET1-7: the strike is severe").toEqual([{ severe: true }]);
+    const stopped = await write();
+    expect(
+      { status: stopped.status, body: stopped.body },
+      "SET1-7: stopped before the decision",
+    ).toEqual({ status: 422, body: { error: "frozen" } });
+
+    const listed = await waitingFor(staffer, "SET1-7: the list");
+    expect(listed.total, "SET1-7: the market's two").toBe(2);
+    expect(listed.rows, "SET1-7: oldest first, each with why it waits").toMatchObject([
+      { kind: "question", id: question, why: "failed", text: asked, country: scene.market.code },
+      {
+        kind: "message",
+        id: message.id,
+        why: "stopped",
+        conversation: message.conversation,
+        seq: 1,
+        codes: [{ code }],
+        country: scene.market.code,
+      },
+    ]);
+    expect(Object.keys(listed.rows[0] ?? {}).sort(), "SET1-7: a question's keys").toEqual([
+      "codes",
+      "country",
+      "id",
+      "kind",
+      "listing_id",
+      "since",
+      "text",
+      "title",
+      "why",
+    ]);
+    expect(Object.keys(listed.rows[1] ?? {}).sort(), "SET1-7: a message's keys, no word").toEqual([
+      "codes",
+      "conversation",
+      "country",
+      "id",
+      "kind",
+      "seq",
+      "since",
+      "why",
+    ]);
+    expect(
+      JSON.stringify(listed.rows[1]),
+      "SET1-7: no code carries the words it was found in",
+    ).not.toContain("evidence");
+
+    for (const [door, args] of [
+      ["admin_screening_exceptions", { p_kind: "waiting", p_limit: 50, p_offset: 0 }],
+      ["admin_decide_waiting", decision("message", message.id, "release")],
+    ] as const) {
+      await refusalOf(scene.seller, door, args, "permissionDenied", `SET1-7: a member, ${door}`);
+    }
+    const absent = await staffer.staff.rpc(
+      "admin_decide_waiting",
+      decision("message", randomUUID(), "release"),
+    );
+    expect(absent.error, "SET1-7: an item that is not there").toContain("notWaiting");
+    expect(
+      (await waitingFor(staffer, "SET1-7: after the refusals")).total,
+      "SET1-7: a refused attempt decides nothing",
+    ).toBe(2);
+
+    const released = doorAnswer(
+      await staffer.staff.rpc("admin_decide_waiting", decision("message", message.id, "release")),
+      "SET1-7: the release",
+    );
+    expect(released["state"], "SET1-7: the message is shown").toBe("delivered");
+    const after = await write();
+    expect(after.status, `SET1-7: not stopped after it ${JSON.stringify(after.body)}`).toBe(200);
+    const strike = await adminClient()
+      .from("standing_strikes")
+      .select("lifted_at, overturned_at")
+      .eq("item_id", message.id);
+    expect(strike.error, "SET1-7: reading the strike").toBeNull();
+    expect(strike.data, "SET1-7: a severe strike is lifted, never overturned").toMatchObject([
+      { overturned_at: null },
+    ]);
+    expect(strike.data?.[0]?.lifted_at, "SET1-7: lifted").not.toBeNull();
+    const again = await staffer.staff.rpc(
+      "admin_decide_waiting",
+      decision("message", message.id, "refuse"),
+    );
+    expect(again.error, "SET1-7: a decided item does not wait").toContain("notWaiting");
+
+    // The writer is made a decider of the market: their own words are still not theirs to decide.
+    // Last for the buyer: enrolling a factor ends the sessions they sent with.
+    await grantScratchRole(scene.buyer.id, DECIDES, reap.screening.roles);
+    const scoped = await adminClient()
+      .from("user_roles")
+      .update({ scope_type: "country", scope_country: scene.market.code })
+      .eq("user_id", scene.buyer.id)
+      .in("role_id", reap.screening.roles)
+      .select("user_id");
+    expect(scoped.error, "SET1-7: scoping the writer's role").toBeNull();
+    expect(scoped.data, "SET1-7: that role alone").toHaveLength(1);
+    const writer = await asStaff(scene.buyer);
+    const own = await writer.rpc("admin_decide_waiting", decision("question", question, "release"));
+    expect(own.error, "SET1-7: nobody decides their own words").toContain("permissionDenied:own");
+
+    const refused = doorAnswer(
+      await staffer.staff.rpc("admin_decide_waiting", decision("question", question, "refuse")),
+      "SET1-7: the refusal",
+    );
+    expect(refused["state"], "SET1-7: the question is hidden").toBe("hidden");
+    expect(await waitingFor(staffer, "SET1-7: at the end"), "SET1-7: nothing waits").toEqual({
+      total: 0,
+      rows: [],
+    });
+  });
+
+  test("SET1-8 a question hidden under an open appeal is released: the appeal closes overturned and the question is shown", async () => {
+    const scene = await msgScene(reap, 1);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const staffer = await scopedStaffer(reap.screening, scene.market, DECIDES);
+    const question = await askedBy(scene, `Does it have a charger? ${msgNonce()}`, "SET1-8");
+    const run = await runWorkerOn(question, () => flagAnswer(code, "description"));
+    expect(run.result.outcome, `SET1-8: the run ${JSON.stringify(run.logs)}`).toBe("ok");
+
+    const strike = await adminClient()
+      .from("standing_strikes")
+      .select("id")
+      .eq("item_id", question)
+      .single();
+    expect(strike.error, "SET1-8: the judge's hide strikes the asker").toBeNull();
+    doorAnswer(
+      await (
+        await asPerson(scene.buyer)
+      ).rpc("appeal_strike", { p_strike: strike.data?.id, p_sentence: APPEAL_SENTENCE }),
+      "SET1-8: the appeal",
+    );
+    await jobFailed(question, "SET1-8");
+    expect(
+      (await waitingFor(staffer, "SET1-8: the list")).rows,
+      "SET1-8: it waits, its appeal's judging failed",
+    ).toMatchObject([{ kind: "question", id: question, why: "failed" }]);
+
+    const released = doorAnswer(
+      await staffer.staff.rpc("admin_decide_waiting", decision("question", question, "release")),
+      "SET1-8: the release",
+    );
+    expect(released["state"], "SET1-8: the question passed").toBe("passed");
+    const appeal = await adminClient()
+      .from("screening_appeals")
+      .select("state")
+      .eq("item_id", question)
+      .single();
+    expect(appeal.error, "SET1-8: reading the appeal").toBeNull();
+    expect(appeal.data?.state, "SET1-8: the appeal closed overturned").toBe("overturned");
+    const seen = msgPayload(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("my_listing_questions", { p_before: null, p_before_id: null, p_limit: 50 }),
+      "SET1-8: the seller reads",
+    );
+    expect(
+      msgObjects(seen["rows"], "SET1-8: the seller's questions"),
+      "SET1-8: the seller is shown the question",
+    ).toMatchObject([{ question }]);
   });
 });
