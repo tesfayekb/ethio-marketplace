@@ -113,6 +113,13 @@ describe("Our channels: the bot's connection (lovable-lset3)", () => {
       am["admin.channels.bot.notConnected"],
     );
     expect(await button()).toHaveTextContent(am["admin.channels.bot.connect"]);
+    cleanup();
+    route(() => answered(200, { connected: true }));
+    draw();
+    expect(await screen.findByTestId("channels-bot-state")).toHaveTextContent(
+      am["admin.channels.bot.connected"],
+    );
+    expect(await button()).toHaveTextContent(am["admin.channels.bot.again"]);
   });
 
   it("BOTC-2 a press posts an empty body once, through the second sign-in's guard; connected is said and the state is read again; the button is disabled while it works", async () => {
