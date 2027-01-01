@@ -16,13 +16,13 @@ THE RULES
 - These files are the supervisor's records, imported word for word (G11, G41). Never edit their text, numbering or formatting. A defect you notice in them goes in your reply under FINDINGS, unchanged in the files.
 - Your reply: step 2's last lines, step 5's lines, step 6's list, FINDINGS (or "none").
 
-The supervisor then reads the commit in a fresh fetch, opens the pull request into dev with the body line `Records list: docs/governance/briefs/records-turn-r23.records.sha256 sha256 39a696a9e67fbfe2f8989ecb46afa4e3638fccd5e25c694666cf79292671479b` (the Lovable branch guard's records exception, DEC-432), and merges it after CI is green (DEC-622).
+The supervisor then reads the commit in a fresh fetch, opens the pull request into dev with the body line `Records list: docs/governance/briefs/records-turn-r23.records.sha256 sha256 ad3bd1b7f7c361e039dd767311a4b5af300a2d3fbd68723a27317e25baba6234` (the Lovable branch guard's records exception, DEC-432), and merges it after CI is green (DEC-622).
 
 THE OPERATOR'S TIME: hands none for this task; wait none; again never
 
 EXPECTED (step 2; this brief's own line and its list's are in `expected.txt`)
 99ef67bbaf299f9eceb3dcaa587b874c371e078891d6e0aaa129477201aa57aa  docs/_changelog.md
-45b8e251860210138ec72a674d8990e97ccd0ca4c08ed0b70152dbb38d7fc371  docs/governance/handoffs/2027-01-01-records-turn-r23-handover.md
+abb94d044538d5dd197a9fc2d30aa6c708d7e1e6f32960bdfa7de0d5e4f63afd  docs/governance/handoffs/2027-01-01-records-turn-r23-handover.md
 b872e62bfea34c1fa91edf25eade201638f882b0d7448ae698f51930d4ee0472  docs/governance/instructions-amendments.md
 36873a65f5aebe7a2887cf106d385feaf9696028e668aa43d808faf57758bbd7  docs/governance/launch-gate.md
 31cd25eab08ed6cf08a9dbdca7f94c9fe867880915472a8a48cd495cd1bc1a82  docs/governance/mechanisms.md
@@ -32,6 +32,6 @@ c57d2e196262293e3869346b977136907853c0aed715819bd102fac52846b2be  docs/spec/lega
 b47a8c7e2a1469bcdd11b35021731f98e156b5389a647b48a8b93b2ee54aa205  docs/spec/legal/privacy-policy-v1.en.md
 a667213de6207366e529312ad227a08213968283e1ea525ab450bef25a20086f  docs/spec/spec-ledger.md
 ae4a25a8748ac5da305adf56bd05e3a92a48e1bf70fbae9a29a711cbbc0aa97c  docs/tracking/incidental-findings.md
-9560e4e5b1003d0a15b4671386adf0d1f495efeaa10caca78daeaac17276c6bf  roadmap.md
+35aa4bf0ce540daf2fa4436384abc9bea1580410c37573c91c77f05a803da2ff  roadmap.md
 
 CHECKED (records turn R23, base 296c4ba9c; the turn simulated on a fresh worktree of the base by r23_apply.py, 14 paths, and run again from the attached file alone on a second one, the same tree byte for byte): the census scripts/conformance/open-items.test.ts passes (1748 findings headed, 766 with a status, OPN-4 996 against 996); the whole `bunx vitest run scripts` on the simulated tree of the build before #313's merge line: Test Files 240 passed (240), Tests 1388 passed (1388); src/features/legal/legal-markdown.test.ts passes; prettier --check on the formatted files: All matched files use Prettier code style!; the added text swept for keys, tokens, telephone numbers and addresses: none but the site's own sending address
