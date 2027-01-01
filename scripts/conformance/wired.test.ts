@@ -980,7 +980,7 @@ describe("every guard script is wired to a caller (INC-563)", () => {
       // cursor-stage3-x3: a held record is never erased; the Telegram bot's words, link and secrets; a
       // post says what a visitor reads; no model is given a tool or an address
       ["holds", "CF-HOLD-2"],
-      ["telegram", "CF-TG-3"],
+      ["telegram", "CF-TG-4"],
       ["site-channels", "CF-SCH-1"],
       ["ai-tools", "CF-AIT-2"],
       // cursor-stage3-sec1: a dial whose decision names its number is seeded with it (INC-1703)
