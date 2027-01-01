@@ -1,9 +1,11 @@
 # Stage 3, Cursor's task sec1: ten rules held in the database — report
 
-Base: 593e33805 (the brief's; branched at dev 855cf75b8) · Final commit: 517b71e · Brief: docs/governance/briefs/cursor-stage3-sec1.md (sha256 5cb73ee895d1cd8d93d9b0f88d9366f885ea7892b8ce5d2b4a731d248e28a06b)
-Review: READY · 0 BLOCKER · 0 MAJOR · 0 MINOR · on 517b71e · tree 468992b36a9cfb891607d931a6bb37c5a506657b
+Base: 593e33805 (the brief's; branched at dev 855cf75b8) · Final commit: 2bfa3b3 · Brief: docs/governance/briefs/cursor-stage3-sec1.md (sha256 5cb73ee895d1cd8d93d9b0f88d9366f885ea7892b8ce5d2b4a731d248e28a06b)
+Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 2bfa3b3 · tree 3d668a6137ebab043f5825928dc36d62b2546dec
 
-Rulings, saved bare: `-ruling-1.md` (e4f61ab484282a5cb1332f9f32eb56d983d50024235d34b0ed8878361c0a1800), `-ruling-2.md` (65d68c7a53feb9f52a250b2e4ea10f9e01adfa3b86928db22ac21a97e9672d07), `-ruling-3.md` (9298b1c700768ef42176ad3d4be7012c77ec4617daefc2f6c472336e2013937c).
+The MINOR was this report's lines that stated the stop without the switch; they are changed.
+
+Rulings, saved bare: `-ruling-1.md` (e4f61ab484282a5cb1332f9f32eb56d983d50024235d34b0ed8878361c0a1800), `-ruling-2.md` (65d68c7a53feb9f52a250b2e4ea10f9e01adfa3b86928db22ac21a97e9672d07), `-ruling-3.md` (9298b1c700768ef42176ad3d4be7012c77ec4617daefc2f6c472336e2013937c), `-ruling-4.md` (ce198ed04113a2dba126fe1c6b6ddf3e59dc7a81a0761b37a47903993770fa57).
 
 ## 1. Done / not done, by part and step
 
@@ -14,13 +16,14 @@ Rulings, saved bare: `-ruling-1.md` (e4f61ab484282a5cb1332f9f32eb56d983d50024235
 | Ruling 3 (types patch first), ruling 1 point 5 (`judge.ts`) | done |
 | 4 (contract 3's test, contract 2's fixture, contract 10's check) | done |
 | 5 (browser tests SEC3-B1 to B3) | done |
-| 6 (checks, self-review, ready, one push, report) | done; CI in section 11 |
+| 6 (checks, self-review, ready, one push, report) | done; that push was red on SCD-10 (stop 3) |
+| Ruling 4 (file 9, stop 4, the apply) | done; CI in section 11 |
 
 Contracts 1 to 10 are built. Contract 11: the owner's limit over an agent and the Away reply are built; a removed member already left the shop's conversations, so nothing was built for it; a hold that names no rule does not join a staff list (INC-1793). Contract 12 is written in `conversations.md` and `staff-desks.md`.
 
 ## 2. Files changed
 
-`git diff --name-only 855cf75b8` on 517b71e (this report is added after it):
+`git diff --name-only 855cf75b8`, reports included:
 
 ```
 docs/features/conversations.md
@@ -28,9 +31,13 @@ docs/features/staff-desks.md
 docs/governance/briefs/cursor-stage3-sec1-ruling-1.md
 docs/governance/briefs/cursor-stage3-sec1-ruling-2.md
 docs/governance/briefs/cursor-stage3-sec1-ruling-3.md
+docs/governance/briefs/cursor-stage3-sec1-ruling-4.md
 docs/governance/briefs/cursor-stage3-sec1.md
+docs/governance/reports/cursor-stage3-sec1.report.md
 docs/governance/reports/cursor-stage3-sec1.stop-1.md
 docs/governance/reports/cursor-stage3-sec1.stop-2.md
+docs/governance/reports/cursor-stage3-sec1.stop-3.md
+docs/governance/reports/cursor-stage3-sec1.stop-4.md
 e2e/messages-safety.spec.ts
 e2e/messages-seller-tools.spec.ts
 e2e/shops-deny.spec.ts
@@ -59,9 +66,10 @@ supabase/migrations/20261231101504_447e0dbf-1270-4d6b-b7d5-81bfee8cb665.sql
 supabase/migrations/20261231101505_0b207e7e-ad1b-4518-b156-040623e8ca4c.sql
 supabase/migrations/20261231101506_7f4b5bc6-2e0f-4610-b00f-30a139f9aa33.sql
 supabase/migrations/20261231153500_f983ace0-98f5-483b-8658-e2b7da4e2a0a.sql
+supabase/migrations/20270101025500_1d016b80-4fb8-4862-a237-e6c3425af3ae.sql
 ```
 
-New files (`git diff --name-only --diff-filter=A 855cf75b8`): the brief, the three rulings, the two stop reports, `dial-decisions.ts` and its test, `age-quote-fixture.json`, `judge.test.ts` and the eight migrations. `types.ts` came from the supervisor's two patches alone.
+New files (`git diff --name-only --diff-filter=A 855cf75b8`): the brief, the four rulings, this report and the four stop reports, `dial-decisions.ts` and its test, `age-quote-fixture.json`, `judge.test.ts` and the nine migrations. `types.ts` came from the supervisor's two patches alone.
 
 ## 3. Behaviour contract
 
@@ -113,6 +121,8 @@ The step 1 census is in `cursor-stage3-sec1.stop-1.md`, "The census (step 1)". R
 - `bun run typecheck` and `bun run lint`: exit 0, after the last commit's change.
 - `bunx vitest run scripts --maxWorkers=2`, last run: `Test Files  239 passed (239)`, `Tests  1378 passed | 1 skipped (1379)`.
 - `bun run checks`, whole, on tree of b8e9d62: `checks: 40 PASS · 0 FAIL · 30 NOT RUN · 1155s`; fast line `checks (fast): 28 PASS · 0 FAIL · 1069s`. The two commits after it are the self-review's fixes (parts F), followed by the checks they can affect (typecheck, lint, prettier, the script tests, `check-doors.ts`).
+- After ruling 4: `bun run typecheck` and `bun run lint` exit 0; the script tests `239 passed`, `1378 passed | 1 skipped`; `bun run checks` on 697940f `40 PASS · 0 FAIL · 30 NOT RUN · 1156s`. The commit after it is one sentence of `conversations.md`, followed by prettier and the script tests.
+- SCD-10 is the red-first of file 9: red on both projects before it (run 53071781906), green after it in CI's lanes (run 53083406079). SCD-10, SCD-15 and SIB-4 did not run on this computer: the harness refused while ethio-staging lacked the file.
 - NOT RUN, each by the script's own reason: the Actions API steps of `scope`, `lovable-guard-ran` and `red-law`; the dependency installs; dev's job times; the linux-only actionlint and gitleaks binaries; the staging preflight; the browser lanes' artifact steps; `promote`; the SARIF upload and its warning.
 
 ## 6. K2 — siblings
@@ -141,7 +151,7 @@ None: `git diff --name-only 855cf75b8 -- src/i18n` is empty.
 
 ## 9. Migrations
 
-All eight are applied on ethio-staging and read back (rulings 1 and 3). None is applied on ethio-prod by this lane.
+All nine are applied on ethio-staging and read back (rulings 1 and 3; file 9 by the supervisor's read-back pasted with `continue`: mark 20270101050000 present, `message_frozen` md5 662be4c4b863722f9beda99fa4492a11, no browser role executes it). None is applied on ethio-prod by this lane.
 
 | File (`supabase/migrations/`) | sha256 | Mark |
 | --- | --- | --- |
@@ -153,6 +163,7 @@ All eight are applied on ethio-staging and read back (rulings 1 and 3). None is 
 | `20261231101505_0b207e7e-ad1b-4518-b156-040623e8ca4c.sql` | `452daf4ddc6a8565dcd2c7993830eb4a0fd24dd9c0feb50fba095166df85649d` | 20261231130500 |
 | `20261231101506_7f4b5bc6-2e0f-4610-b00f-30a139f9aa33.sql` | `fc4cc6013e66cc60f8d2a120f39ad4812878a374912ab3bbbd073fb26165e3c0` | 20261231130600 |
 | `20261231153500_f983ace0-98f5-483b-8658-e2b7da4e2a0a.sql` | `0360444c3ef737c05a9eb7270f99c90dbfe08ac96381f83f4e06af949f2d1eaf` | 20261231230000 |
+| `20270101025500_1d016b80-4fb8-4862-a237-e6c3425af3ae.sql` | `5bdf1828ef33f0a4db9b8f7aee3e7b2e71cfb0c4ebe658f010cceb2006acf95a` | 20270101050000 |
 
 ```
 apply 30c88cc6 → expect mark 20261231130000
@@ -163,13 +174,14 @@ apply 447e0dbf → expect mark 20261231130400
 apply 0b207e7e → expect mark 20261231130500
 apply 7f4b5bc6 → expect mark 20261231130600
 apply f983ace0 → expect mark 20261231230000
+apply 1d016b80 → expect mark 20270101050000
 ```
 
-`bun run db:proof --fresh` on the final tree, both passes:
+`bun run db:proof --fresh` with all nine files, both passes (no migration file changed after it):
 
 ```
-db:proof PASS — applied 831/831, acceptance check OK (231 write doors), CLI 2.120.0, cold, 224 s
-db:proof PASS (production-shaped) — applied 831/831, the turn's 8 file(s) applied after the reference rows were planted, acceptance check OK (231 write doors), CLI 2.120.0, cold, 223 s
+db:proof PASS — applied 832/832, acceptance check OK (231 write doors), CLI 2.120.0, cold, 232 s
+db:proof PASS (production-shaped) — applied 832/832, the turn's 9 file(s) applied after the reference rows were planted, acceptance check OK (231 write doors), CLI 2.120.0, cold, 233 s
 ```
 
 ## 10. Departures
@@ -182,7 +194,9 @@ db:proof PASS (production-shaped) — applied 831/831, the turn's 8 file(s) appl
 - The stale `grant-without-caller` line removed (section 7).
 - SEC3-B2 lifts its scratch block by a service-client table write, there being no member door to unblock.
 - The self-review's fixes reworded five `also` notes and three `effect` notes of `permission-register.txt` to what file 8 does, corrected the documents, and tightened `dial-decisions.ts`.
-- Refusals by the shell hook in this turn's earlier parts (version probes, a heredoc into `python3`, a `git -C` of the review subagent): none retried in another form.
+- Refusals by the shell hook in this turn (version probes, a heredoc into `python3`, a `git -C` of the review subagent, later a `git -C` of mine): none retried in another form.
+- Ruling 4, both accepted by the supervisor: SCD-10, SCD-15 and SIB-4 could not run locally before the push; file 9's proof uses two scratch markets, not one.
+- Ruling 4: the pull request was set ready for file 9's push so the lanes ran, then returned to draft for the wait.
 - INC-1789's closed lines are named by contract, not by review date and finding letter: its text is not in the repository or the package.
 
 ## 11. CI
@@ -200,7 +214,27 @@ dev's newest completed run before the final push: `62d7b16`, SUCCESS (run 530255
 
 This pull request's earlier reds, each one failed job, `E2E preflight (migration parity, staging)`, class (a), a migration awaiting its staging apply: runs 52962954662 (056ddcc), 53002369597 (f924f5a), 53044574352 (a695504).
 
-The run of the final code push: to be completed.
+This pull request's later reds:
+
+- Run 53071781906 (8f742e2): class (e). SCD-10 on both projects, `publish: the call failed: postingHeld` with the market's switch off. Cause: contract 5 left out DEC-550, so the strike's branch of `message_frozen` read no switch. Fixed by 697940f (file 9), under ruling 4; no test edited. LGC-7 was flaky in that run and passed on retry; the supervisor files it.
+- Run 53083406079 (7edc3d5): class (a). `E2E preflight (migration parity, staging)` alone, file 9 awaiting its apply, as ruling 4 expects. No re-run.
+
+The run of the last code commit (2bfa3b3, with its report commit 7edc3d5 on top):
+
+```
+- Commit: `7edc3d55594e5664f4db139acde748b617504b5b` (short `7edc3d5`)
+- Conclusion: **FAILURE**
+- Completed (UTC): 2027-01-01T04:10:31Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53083406079
+```
+
+Its check list (`gh pr checks 303`): 45 pass, 1 fail, 2 skipping.
+
+- fail: E2E preflight (migration parity, staging).
+- skipping: Promote to main; Lovable branch guard (DEC-413).
+- pass: Build, typecheck, lint; Component tests; Changed test files, each alone; Migration linter; i18n used-on map; Hardcoded string scan; Import gate guard; Listing-write seam guard; Browse-path guard; Marketplace weight guard; First-paint bundle budget; Gitleaks; Semgrep (two); CodeQL and three Analyze jobs; Dependency audit; Red law; Scope; Lovable branch guard ran; Backend images; lanes 1 to 16, smoke, email, webkit and repeat; Summarize lanes; E2E (Playwright).
+
+This report's push changes records only and follows the apply; its run is on the pull request.
 
 ## 12. Limits
 
