@@ -23,7 +23,12 @@ import {
   reapMessaging,
   type MsgScene,
 } from "./helpers/messages-scene";
-import { plantMarketDial, scratchFreshSeller, seedAd } from "./helpers/screening-paths";
+import {
+  plantMarketDial,
+  plantPolicyCode,
+  scratchFreshSeller,
+  seedAd,
+} from "./helpers/screening-paths";
 import { runWorkerOn } from "./helpers/screening-judge";
 import { gotoReady } from "./helpers/ui";
 import { adminClient, type TestUser } from "./helpers/users";
@@ -531,6 +536,55 @@ test.describe("MESSAGES — the seller's tools and the public questions (stage 3
     expect(
       await msgNotices(scene.buyer.id, "questions.published", "MQS-1"),
       "MQS-1: the asker is told the answer is published",
+    ).toHaveLength(1);
+  });
+
+  test("SEC3-B3 a published pair judged again and refused leaves the visitor's read, and the answer's writer gets a hide's notice", async () => {
+    const scene = await msgScene(reap, 1);
+    const publicId = String(scene.ads[0]);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const question = await askQuestion(scene, `Is the box included? ${msgNonce()}`);
+    await passQuestion(question, "SEC3-B3 question");
+    doorAnswer(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("listing_question_answer", {
+        p_question: question,
+        p_text: `Yes, it is ${msgNonce()}`,
+        p_public: true,
+      }),
+      "SEC3-B3: the public answer",
+    );
+    await passQuestion(question, "SEC3-B3 answer");
+    expect(
+      (await publicRead(publicId, 10, null)).rows,
+      "SEC3-B3: anyone reads the pair",
+    ).toHaveLength(1);
+    expect(
+      await msgNotices(scene.seller.id, "standing.strike", "SEC3-B3 before"),
+      "SEC3-B3: no strike before",
+    ).toEqual([]);
+
+    const again = await adminClient().rpc("screening_enqueue", {
+      p_kind: "question",
+      p_item: question,
+    });
+    expect(again.error, "SEC3-B3: queued to be judged again").toBeNull();
+    await msgDecide("question", question, "refuse", code);
+    const run = await runWorkerOn(question, msgClean);
+    expect(run.result.outcome, `SEC3-B3: the run ${JSON.stringify(run.logs)}`).toBe("ok");
+
+    expect(
+      await publicRead(publicId, 10, null),
+      "SEC3-B3: the pair left the visitor's read",
+    ).toEqual({ rows: [], more: false });
+    expect(await questionOf(question, "SEC3-B3"), "SEC3-B3: the answer is hidden").toMatchObject({
+      state: "passed",
+      answer_state: "hidden",
+    });
+    expect(
+      await msgNotices(scene.seller.id, "standing.strike", "SEC3-B3 after"),
+      "SEC3-B3: the answer's writer gets a hide's notice",
     ).toHaveLength(1);
   });
 
