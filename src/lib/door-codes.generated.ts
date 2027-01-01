@@ -385,7 +385,13 @@ export type DoorCodeMap = {
   readonly admin_listing_certifications: never;
   readonly admin_listing_detail: "listingNotFound";
   readonly admin_listing_photos: "listingNotFound";
+  readonly admin_listing_report_close:
+    | "badValue"
+    | "nothingChanged"
+    | "permissionDenied"
+    | "reasonRequired";
   readonly admin_listing_reports: never;
+  readonly admin_listing_reports_waiting: "badValue";
   readonly admin_machine_entity_translation:
     | "badValue"
     | "baseLocked"
@@ -1092,6 +1098,7 @@ export type DoorCodeMap = {
     | "shopClosed"
     | "unknownDial";
   readonly listing_questions: "badValue";
+  readonly listing_still_available: "notYourListing";
   readonly listing_viewer_state: never;
   readonly mark_sold: "illegalTransition" | "notYourListing";
   readonly minor_appeal_open:
@@ -1156,10 +1163,14 @@ export type DoorCodeMap = {
   readonly report_listing:
     | "alreadyReported"
     | "badReason"
+    | "badValue"
     | "linkNotAllowed"
     | "listingNotAvailable"
     | "noteTooLong"
-    | "ownListing";
+    | "ownListing"
+    | "reasonUnavailable"
+    | "reportingPaused"
+    | "unknownDial";
   readonly resume_listing:
     | "badValue"
     | "enforcementOnly"

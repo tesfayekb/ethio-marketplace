@@ -337,6 +337,12 @@ effect | admin_standing_decide | screening_verdicts | a person's decision is a v
 effect | admin_standing_decide | shop_activity_rows | the shop's log says its suspension and its return (shop_log)
 effect | admin_standing_decide | shops | a suspended owner's shop is suspended with them, and closed when the account is given back (account_status_set)
 effect | admin_standing_decide | staff_cases | a decision about the words closes the case about them
+effect | admin_listing_report_close | listing_reports | a person's answer ends the member's report with its outcome
+effect | admin_listing_report_close | notices | the reporter hears once how their report ended
+effect | admin_listing_report_close | notice_outbox | the reporter hears once how their report ended
+effect | admin_open_screening_market | screening_jobs | opening a market queues the ads of it that wait in review with no job
+effect | admin_open_screening_market | notices | the queueing it calls also serves the minute run, which tells staff what it found; opening a market tells nobody
+effect | admin_open_screening_market | notice_outbox | the queueing it calls also serves the minute run, which tells staff what it found; opening a market tells nobody
 #
 # READERS that ask a permission other than view, each for the one act whose screen it feeds.
 #   reader | <door> | <reason>
@@ -351,6 +357,7 @@ reader | admin_language_delete_preview | the delete's preview
 reader | admin_attribute_option_coverage | the coverage report the attribute editor draws, for editors as today
 reader | admin_get_translator_scope | the translator-languages editor's read
 reader | admin_listing_reports | the review queue
+reader | admin_listing_reports_waiting | the review queue's reports that wait for a person
 reader | admin_open_report_counts | the review queue
 reader | admin_photo_changes | the review queue
 reader | admin_photo_reviews | the review queue

@@ -44,7 +44,10 @@ export const REPORT_REFUSALS = {
     linkNotAllowed: "handled elsewhere: the box says the link's own sentence before it sends, by the rule the door reads (CF-LINK-2)";
     badReason: "the dialog sends only a reason from REPORT_REASONS";
     ownListing: "handled elsewhere: the report dialog reads it by name, and the page then stops offering Report";
+    badValue: "the door passes its own fixed values to the queue, never a value the dialog sends";
+    unknownDial: "met only when a screening dial's site row is missing from the dials list, a configuration fault";
   };
+  owed: { reportingPaused: "INC-1307"; reasonUnavailable: "INC-1307" };
 }>;
 
 /** The contact door's two returned ceilings (`sellersCapReached`, the new-account `rateLimited`) read here too. */

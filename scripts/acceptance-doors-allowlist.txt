@@ -62,6 +62,7 @@ admin_link_attribute(uuid,uuid,boolean,boolean,integer,text[],jsonb,jsonb) | sta
 admin_machine_entity_translation(text,uuid,text,text,text) | staff | Writes entity_translations; rejects callers lacking translations:machine before its mutations
 admin_machine_translation(text,text,text) | staff | Writes ui_translation_revisions, ui_translations; rejects callers lacking translations:machine before its mutations
 admin_mail_stream_set(text,text,text,text,integer) | staff | Writes mail_streams, audit_log; rejects callers lacking services:manage before its mutations
+admin_listing_report_close(uuid,text,text) | staff | a person ends an open report of an ad with a reason, confirmed or cleared, and its reporter hears how it ended; rejects callers lacking listings:review before its mutations
 admin_mark_legal_reviewed(uuid,text) | staff | Writes legal_reviews, audit_log; rejects callers lacking legal:edit before its mutations
 admin_mark_reading(uuid,text,text) | staff | Writes screening_readings, audit_log; rejects callers lacking screening:mark, and the verdict of the caller's own ad, before its mutations
 admin_market_feature_ready(text,text,text) | staff | Marks a market's feature ready to be switched on, with a note; a feature already ready is refused; rejects callers lacking markets:update before its mutations
@@ -170,6 +171,7 @@ copy_my_listing(uuid) | draft | Inserts a new caller-owned draft with copied con
 end_impersonation(uuid) | account | Ends only an impersonation_sessions row whose actor_id is auth.uid() and audits the end; caller’s own security-session exit stays open
 get_attribute_options(uuid,text) | helper | Writes only the options_read rate meter and returns attribute options/version; no catalogue content is changed
 get_posting_schema(uuid,text) | helper | Writes only the schema_read rate meter and returns posting schema and plan caps; no listing or schema content is changed
+listing_still_available(uuid) | signal | the owner answers that their own ad is still for sale: it closes the already-sold reports of that ad and changes nothing another person sees but their report's end; D227 keeps safety reports open while an acceptance is owed
 mark_sold(uuid) | takedown | Sets the caller’s posted listing to sold, clears kept-clock fields and inserts a state revision; taking down passes acceptance_guard — DEC-216, LG-29
 minor_appeal_open(text) | account | the caller's own typed appeal of their own live pause; no document, photo or date of birth is asked for or kept; it publishes nothing
 move_listing_photo(uuid,uuid,integer) | guarded | Reorders listing_photos and replaces cover_photo_id; photo row writes pass acceptance_guard — DEC-216, LG-28

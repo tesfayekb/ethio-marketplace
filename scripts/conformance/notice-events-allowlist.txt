@@ -1,3 +1,6 @@
 # The notice census's allowances (G55): key | reason | until (a date). A line past its date, or a line whose
 # file exists, fails CF-NTC-4. A line whose key is an event names an event whose database row lands before its
 # list lines and words (INC-1675); it fails once the event is in scripts/notices/events.txt.
+ads.report_closed | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31
+listing.sold_question | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31
+staff.item_unread | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31

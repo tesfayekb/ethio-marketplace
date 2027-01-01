@@ -441,3 +441,6 @@ category_examples_view | anon,authenticated | class: bounded 1; cursor-wider-mar
 admin_ai_model_prices | authenticated | cursor-judges-net: door_context(staff-reader, services:view); the AI models' prices and the models used with no price; read only
 admin_set_ai_model_price | authenticated | cursor-judges-net: door_context(staff, services:manage, row step-up, staff_config, global); writes one model's price from a date, with one audit row
 admin_set_screening_names | authenticated | cursor-judges-net: door_context(staff, screening:policy, row step-up, staff_config, global); writes one code's names for every market or one, with a reason and one audit row
+listing_still_available | authenticated | cursor-s2f1: door_context(owner, revise) and the ad's own seller inside; ends the already-sold reports of that ad.
+admin_listing_reports_waiting | authenticated | cursor-s2f1: door_context(staff-reader, listings:review, filter); the reports that wait for a person, by ad, of the caller's countries.
+admin_listing_report_close | authenticated | cursor-s2f1: door_context(staff, listings:review, staff_moderation, the ad's country in match mode); a person ends an open report with a reason, never their own.
