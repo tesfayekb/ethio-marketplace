@@ -186,13 +186,17 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
         .filter((call) => roleIn(tag, call.material) !== null)
         .map((call) => [roleIn(tag, call.material), call.judge, call.images.length])
         .sort((a, b) => String(a).localeCompare(String(b))),
-      "SPT-1: the calls, by item and judge: a held item is judged once, every other at both passes",
+      "SPT-1: the calls, by item and judge: a held item is judged at the first pass alone, every other at both; the first judge reads each twice (INC-1959)",
     ).toEqual([
       ["held", "first", 0],
+      ["held", "first", 0],
+      ["other", "first", 0],
       ["other", "first", 0],
       ["other", "second", 0],
       ["plainone", "first", 0],
+      ["plainone", "first", 0],
       ["plainone", "second", 0],
+      ["plaintwo", "first", 0],
       ["plaintwo", "first", 0],
       ["plaintwo", "second", 0],
     ]);
@@ -712,8 +716,11 @@ test.describe("SCREENING PIPELINE — the test sets and the test queue (stage 2,
       "SPT-5: the calls, by item and judge, with the images each carried",
     ).toEqual([
       ["doubted", "first", 0],
+      ["doubted", "first", 0],
       ["doubted", "second", 1],
       ["held", "first", 0],
+      ["held", "first", 0],
+      ["plain", "first", 0],
       ["plain", "first", 0],
       ["plain", "second", 0],
     ]);

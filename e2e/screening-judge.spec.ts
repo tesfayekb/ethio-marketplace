@@ -123,8 +123,8 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     });
     expect(
       calls.map((call) => call.judge),
-      "SJB-1: both judges read",
-    ).toEqual(["first", "second"]);
+      "SJB-1: both judges read, the first under its two wordings (INC-1959)",
+    ).toEqual(["first", "first", "second"]);
     const rules = calls[0]?.material["rules"];
     expect(
       Array.isArray(rules) && rules.some((line) => line.startsWith(`${rule}:`)),
@@ -162,8 +162,8 @@ test.describe("SCREENING JUDGE — the worker on the real doors (stage 2, pull r
     );
     expect(
       second.calls.map((call) => call.judge),
-      "SJB-2: a severe code holds at once",
-    ).toEqual(["first"]);
+      "SJB-2: a severe code holds at once, after the first judge's two readings",
+    ).toEqual(["first", "first"]);
     expect((await listingRow(grave)).status).toBe("held");
     expect(codesOf((await verdictsOf(grave)).at(-1))).toEqual([severe]);
   });

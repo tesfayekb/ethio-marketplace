@@ -1,6 +1,7 @@
 import { ownValue } from "@/lib/own-key";
 import { untrustedLine, untrustedText, withUntrustedRule } from "@/lib/untrusted-text";
 import type { AiField, AiMaterial, AiTask } from "./tasks";
+import { WORDING_KEY } from "./wording";
 
 /**
  * One material field, rendered by its kind (turn 16, CHANGE 4): a person's
@@ -53,12 +54,25 @@ function renderField(field: AiField, material: AiMaterial): string[] {
   return [untrustedText(field.label, value, field.max, { lines: kind === "lines" })];
 }
 
+/** The instruction this material is read under: the wording it names, when the task has one of that name. */
+function instructionFor(
+  task: Pick<AiTask<unknown>, "instruction" | "wordings">,
+  material: AiMaterial,
+): string {
+  const name = ownValue(material, WORDING_KEY);
+  const other =
+    typeof name === "string" && task.wordings !== undefined
+      ? ownValue(task.wordings, name)
+      : undefined;
+  return other ?? task.instruction;
+}
+
 /** The task's instruction under the one rule, and its declared fields in order. */
 export function render(
-  task: Pick<AiTask<unknown>, "instruction" | "fields" | "promptMode">,
+  task: Pick<AiTask<unknown>, "instruction" | "wordings" | "fields" | "promptMode">,
   material: AiMaterial,
 ): { system: string; user: string } {
-  const system = withUntrustedRule(task.instruction);
+  const system = withUntrustedRule(instructionFor(task, material));
   const user = task.fields.flatMap((field) => renderField(field, material)).join("\n");
   return task.promptMode === "inline"
     ? { system: "", user: [system, user].filter((part) => part !== "").join("\n\n") }

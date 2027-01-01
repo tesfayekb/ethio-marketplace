@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { errorText } from "@/lib/error-text";
+import { WORDING_KEY } from "@/server/ai/wording";
+import { OTHER_READING } from "@/server/screening/judge-instructions";
 
 /**
  * Cursor stage 2, pull request B, part 2 (Part F) — SJK: THE SCREENING RUN's core. The service client
@@ -252,8 +254,11 @@ describe("the screening run's core (SJK-1 to SJK-4)", () => {
     state.claims.push([CLEAN_JOB]);
     state.judge = { kind: "blocked" };
     await run();
-    expect(state.ai).toHaveLength(1);
-    expect(state.ai[0]?.task).toBe("screening_first");
+    // INC-1959: the first judge reads an ad twice, the second time under the task's other wording
+    expect(state.ai.map((call) => [call.task, call.material[WORDING_KEY]])).toEqual([
+      ["screening_first", undefined],
+      ["screening_first", OTHER_READING],
+    ]);
     expect(state.ai[0]?.options).toEqual({
       actorId: null,
       path: "/api/public/jobs/screening-run",
@@ -338,11 +343,17 @@ describe("the screening run reads a doubted photo for the second judge (SJK-5)",
     const result = await run();
     expect(result).toMatchObject({ outcome: "ok", asked: 1, clean: 1, unavailable: 0 });
     // the first judge is called with no image; the second with the one card, and its label in the material
-    expect(state.ai.map((call) => call.task)).toEqual(["screening_first", "screening_second"]);
-    expect(state.ai[0]?.images).toBeUndefined();
-    expect(state.ai[0]?.material).not.toHaveProperty("photos");
-    expect(state.ai[1]?.images).toEqual([{ bytes: new Uint8Array([7, 7]), mime: "image/webp" }]);
-    expect(state.ai[1]?.material["photos"]).toEqual(["photo 2"]);
+    expect(state.ai.map((call) => call.task)).toEqual([
+      "screening_first",
+      "screening_first",
+      "screening_second",
+    ]);
+    for (const reading of state.ai.slice(0, 2)) {
+      expect(reading.images).toBeUndefined();
+      expect(reading.material).not.toHaveProperty("photos");
+    }
+    expect(state.ai[2]?.images).toEqual([{ bytes: new Uint8Array([7, 7]), mime: "image/webp" }]);
+    expect(state.ai[2]?.material["photos"]).toEqual(["photo 2"]);
     // only the doubted photo's card was asked of storage, once
     expect(state.downloads).toEqual([CARD_KEY]);
     const second = state.rpc.filter((call) => call.name === "screening_record")[2];
@@ -357,7 +368,7 @@ describe("the screening run reads a doubted photo for the second judge (SJK-5)",
     state.claims.push([PHOTO_JOB]);
     const missing = await run();
     expect(missing).toMatchObject({ asked: 1, clean: 0, unavailable: 1 });
-    expect(state.ai.map((call) => call.task)).toEqual(["screening_first"]);
+    expect(state.ai.map((call) => call.task)).toEqual(["screening_first", "screening_first"]);
     expect(state.downloads).toEqual([CARD_KEY]);
     expect(
       state.rpc.filter((call) => call.name === "screening_record").at(-1)?.args["p_answer"],
@@ -447,7 +458,9 @@ describe("the judge at once of a message (MJW-7 to MJW-10)", () => {
     NEXT["first"] = "apply";
     const result = await run();
     expect(result).toMatchObject({ outcome: "ok", asked: 2, clean: 2, unavailable: 0 });
+    // the ad is read twice, the message once
     expect(state.ai.map((call) => call.task).sort()).toEqual([
+      "screening_first",
       "screening_first",
       "screening_message_first",
     ]);
