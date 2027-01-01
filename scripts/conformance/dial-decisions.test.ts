@@ -32,7 +32,7 @@ describe("a dial whose decision names its number is seeded with it (INC-1703)", 
     expect(seededValue([seed, heal, proof], "e2e_dial")).toBe(10);
     const elsewhere = {
       file: "4.sql",
-      sql: "SELECT 1 FROM public.screening_dials WHERE dial = 'e2e_dial';\nUPDATE public.screening_dials SET value = 5 WHERE dial = 'other_dial';\nUPDATE public.screening_dials SET value = 6 WHERE dial = 'e2e_dial' AND country_code = 'XX';",
+      sql: "SELECT 1 FROM public.screening_dials WHERE dial = 'e2e_dial';\nUPDATE public.screening_dials SET value = 5 WHERE dial = 'other_dial';\nUPDATE public.screening_dials SET value = 6 WHERE dial = 'e2e_dial' AND country_code = 'XX';\nUPDATE public.screening_dials SET value = 8 WHERE dial = 'e2e_dial' AND country_code IN ('XX', 'YY');\nUPDATE public.screening_dials SET value = 9 WHERE dial = 'e2e_dial' AND country_code IS NOT NULL;",
     };
     expect(seededValue([seed, heal, elsewhere], "e2e_dial")).toBe(10);
     const listed = {

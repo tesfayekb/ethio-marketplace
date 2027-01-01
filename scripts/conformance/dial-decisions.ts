@@ -21,7 +21,7 @@ export type SeedFile = { file: string; sql: string };
 const UPDATE = /\bUPDATE\s+(?:public\.)?screening_dials\b[^;]*/gi;
 const SET_VALUE = /\bSET\s+(?:[^;]*?,\s*)?value\s*=\s*([0-9.]+)/i;
 const NAMES_A_DIAL = /\bdial\s*(?:=|IN\b)/i;
-const ONE_MARKET = /\bcountry_code\s*=/i;
+const ONE_MARKET = /\bcountry_code\s*(?:=|IN\b|IS\s+NOT\s+NULL\b)/i;
 
 /** The file's statements, its proofs blanked. */
 function seedCode(sql: string): string {
