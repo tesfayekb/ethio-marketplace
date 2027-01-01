@@ -10,7 +10,7 @@ import { PageShell } from "@/components/layout/page-shell";
 import { Section } from "@/components/layout/section";
 import { Button } from "@/components/ui/button";
 import { useShell } from "@/components/shell-context";
-import { useI18n } from "@/i18n";
+import { useI18n, type MessageKey } from "@/i18n";
 import { supabase } from "@/integrations/supabase/client";
 
 import { CHANNEL_LABELS, savedChannels } from "./saved-channels";
@@ -24,6 +24,7 @@ import {
   type GroupCounts,
 } from "@/features/my-listings/my-listings";
 import { dateFormatter } from "@/lib/format";
+import { formatCountryName } from "@/lib/reader-locale";
 import { currentSession } from "@/lib/supabase-door";
 import { readSellerReview } from "@/features/seller/seller-review";
 import { SellerReviewNotice } from "@/features/seller/seller-review-notice";
@@ -31,6 +32,12 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { NoticeList } from "@/features/notices/notice-list";
 import { NOTICE_EMPTY } from "@/features/notices/notice-words";
 import { CARD_NOTICES_KEY, readPanelNotices } from "@/features/notices/notices-service";
+
+/** INC-1646: the stored code of a seller's kind is drawn as the word the posting step uses. */
+const SELLER_TYPE_WORD: Readonly<Record<string, MessageKey>> = {
+  person: "post.who.typePerson",
+  business: "post.who.typeBusiness",
+};
 
 type Profile = {
   seller_alias: string | null;
@@ -211,7 +218,9 @@ export function AccountOverview() {
               <div>
                 <dt className="text-muted-foreground">{t("account.overview.sellerType")}</dt>
                 <dd className="text-foreground">
-                  {state.profile?.seller_type ?? t("account.overview.notSet")}
+                  {t(
+                    SELLER_TYPE_WORD[state.profile?.seller_type ?? ""] ?? "account.overview.notSet",
+                  )}
                 </dd>
               </div>
               {state.profile?.business_name ? (
@@ -230,8 +239,10 @@ export function AccountOverview() {
               </div>
               <div>
                 <dt className="text-muted-foreground">{t("account.overview.homeCountry")}</dt>
-                <dd className="text-foreground">
-                  {state.profile?.home_country_code ?? t("account.overview.notSet")}
+                <dd className="text-foreground" data-testid="account-home-country">
+                  {state.profile?.home_country_code
+                    ? formatCountryName(state.profile.home_country_code, language)
+                    : t("account.overview.notSet")}
                 </dd>
               </div>
               <div>

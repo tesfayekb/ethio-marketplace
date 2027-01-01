@@ -1,5 +1,6 @@
 import type { MessageKey } from "@/i18n";
 import type { DoorFamily } from "@/lib/door-family";
+import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 import { readRefusal, type RefusalRead } from "@/lib/refusal";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rpc } from "@/lib/supabase-door";
@@ -135,7 +136,8 @@ export const LISTING_RESULT_REFUSALS = {
   };
 }>;
 
-export const listingResultKey = (listingId: string) => ["my-listing-result", listingId] as const;
+export const listingResultKey = (listingId: string) =>
+  [AUTH_DERIVED_ROOT, "my-listing-result", listingId] as const;
 
 export async function readListingResult(listingId: string): Promise<ListingResult> {
   const { data, error } = await rpc("my_listing_result", { p_listing: listingId });

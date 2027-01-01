@@ -824,6 +824,11 @@ export const enAdmin = {
   "admin.operations.pauses.posting.help": "Sellers cannot post or renew ads.",
   "admin.operations.pauses.reveals.name": "Showing contacts",
   "admin.operations.pauses.reveals.help": "Buyers cannot see a seller's contact.",
+  "admin.operations.pauses.messages.name": "Messages and questions",
+  "admin.operations.pauses.messages.help":
+    "No one can send a message, ask a question on an ad or answer one.",
+  "admin.operations.pauses.channelPosts.name": "Posts to our channels",
+  "admin.operations.pauses.channelPosts.help": "Nothing new is posted to our channels.",
   "admin.operations.pauses.confirm.title": "Pause {name}?",
   "admin.operations.pauses.confirm.body": "It stops for everyone until you turn it back on.",
   "admin.operations.pauses.confirm.action": "Pause now",

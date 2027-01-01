@@ -10,14 +10,24 @@ import { rpc } from "@/lib/supabase-door";
 /**
  * L5 Part A — THE INCIDENT PAUSES, the browser's side of two doors (Cursor C2a):
  *
- *   pause_state()                      public reader: `{signups, posting, reveals}`, booleans only
+ *   pause_state()                      public reader: one boolean for each switch
  *   admin_set_pause(p_switch, p_paused) its permission → step-up → `{ok, switch, paused, changed}`
  *
- * A failed read, or one out of shape, is a typed ReaderError — never three switches drawn off.
+ * A failed read, or one out of shape, is a typed ReaderError — never the switches drawn off.
  */
 
-/** The switches, in the page's order. A fourth is one more name here and its words. */
-export const PAUSE_SWITCHES = ["signups", "posting", "reveals"] as const;
+/**
+ * The switches, in the page's order; a new one is one more name here and its words. CF-PAUSE-13
+ * (scripts/conformance/pause-switches.test.ts) holds the list equal to the switches the database
+ * allows, so a pause that is built is one that staff can press (INC-1668).
+ */
+export const PAUSE_SWITCHES = [
+  "signups",
+  "posting",
+  "reveals",
+  "messages",
+  "channel_posts",
+] as const;
 export type PauseSwitch = (typeof PAUSE_SWITCHES)[number];
 export type PauseState = Readonly<Record<PauseSwitch, boolean>>;
 
@@ -34,6 +44,14 @@ export const PAUSE_WORDS: Readonly<Record<PauseSwitch, { name: MessageKey; help:
   reveals: {
     name: "admin.operations.pauses.reveals.name",
     help: "admin.operations.pauses.reveals.help",
+  },
+  messages: {
+    name: "admin.operations.pauses.messages.name",
+    help: "admin.operations.pauses.messages.help",
+  },
+  channel_posts: {
+    name: "admin.operations.pauses.channelPosts.name",
+    help: "admin.operations.pauses.channelPosts.help",
   },
 };
 
@@ -59,10 +77,18 @@ export const PAUSES_KEY = [...OPERATIONS_KEY, "pauses"] as const;
 export function pauseStateOf(raw: unknown): PauseState {
   if (raw === null || typeof raw !== "object" || Array.isArray(raw)) throw malformed("pause_state");
   const answer = raw as Record<string, unknown>;
-  const [signups, posting, reveals] = PAUSE_SWITCHES.map((name) => answer[name]);
-  if (typeof signups !== "boolean" || typeof posting !== "boolean" || typeof reveals !== "boolean")
-    throw malformed("pause_state");
-  return { signups, posting, reveals };
+  const read = (name: PauseSwitch): boolean => {
+    const on = answer[name];
+    if (typeof on !== "boolean") throw malformed("pause_state");
+    return on;
+  };
+  return {
+    signups: read("signups"),
+    posting: read("posting"),
+    reveals: read("reveals"),
+    messages: read("messages"),
+    channel_posts: read("channel_posts"),
+  };
 }
 
 export async function fetchPauseState(): Promise<PauseState> {

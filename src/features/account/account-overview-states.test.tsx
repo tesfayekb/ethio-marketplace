@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { failureReasonOf } from "@/test/failure-reason";
@@ -197,6 +197,24 @@ describe("UF-1 the account overview", () => {
     expect(await screen.findByTestId("account-seller-review")).toHaveTextContent(
       en["post.seller.underReview"],
     );
+  });
+
+  it("AOV-6 the seller's kind and the home country are words in the reader's language, never their codes (INC-1646) uf:S11.2", async () => {
+    for (const [shown, kind, word, country] of [
+      ["en", "person", en["post.who.typePerson"], "Ethiopia"],
+      ["en", "business", en["post.who.typeBusiness"], "Ethiopia"],
+      ["am", "person", am["post.who.typePerson"], "ኢትዮጵያ"],
+      ["am", "business", am["post.who.typeBusiness"], "ኢትዮጵያ"],
+    ] as const) {
+      language.value = shown;
+      maybeSingle.mockResolvedValue({ data: { ...profile, seller_type: kind }, error: null });
+      const { unmount } = draw();
+      const card = await screen.findByTestId("account-profile-card");
+      expect(card, `${shown} ${kind}`).toHaveTextContent(word);
+      expect(within(card).queryByText(kind, { exact: true })).toBeNull();
+      expect(screen.getByTestId("account-home-country")).toHaveTextContent(country);
+      unmount();
+    }
   });
 
   it("UFM-15 the overview's own words are the Amharic catalogue's uf:S11.9", async () => {

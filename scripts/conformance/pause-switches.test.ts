@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import { TREE_SCAN_MS } from "./kit";
+import { PAUSE_SWITCHES } from "../../src/features/admin-operations/pauses-service";
+import { TREE_SCAN_MS, walkFiles } from "./kit";
 import {
   claimProblems,
   configProblems,
@@ -342,6 +343,18 @@ describe("the incident pauses (Cursor bundle C2a, Part C)", () => {
       ),
     ).toEqual(["signups", "planted"]);
   });
+
+  it(
+    "CF-PAUSE-13 every switch the database allows has its row on Admin, System, and the page names no other (INC-1668)",
+    () => {
+      const sql = walkFiles(["supabase/migrations"], { ext: ["sql"] })
+        .sort()
+        .map((file) => readFileSync(file, "utf8"))
+        .join("\n");
+      expect([...PAUSE_SWITCHES].sort()).toEqual(lastSwitchNames(sql, switchNames(sql)).sort());
+    },
+    TREE_SCAN_MS,
+  );
 
   describe("CF-PAUSE-11 the message store: every way in asks the gate and returns its refusal at once, before any write or dial", () => {
     const GATE_STEP = (id: string) =>

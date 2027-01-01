@@ -14,9 +14,10 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 
 import { SavedKeep } from "./saved-keep";
 import { savedRemoveKey } from "./saved-remove-refusals";
+import { AUTH_DERIVED_ROOT } from "@/lib/query-keys";
 
 type SavedPageData = Awaited<ReturnType<typeof mySaved>>;
-const KEY = ["my-saved-listings"] as const;
+const KEY = [AUTH_DERIVED_ROOT, "my-saved-listings"] as const;
 
 /**
  * P-1c turn (b) (D315) — the Saved page's Guide: one saved ad, Remove and the

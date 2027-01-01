@@ -49,7 +49,13 @@ vi.mock("./limits-table", () => ({ LimitsTable: () => null }));
 import { AdminOperationsPage } from "./operations-page";
 
 const word = (key: string) => ownValue(en, key) ?? key;
-const OFF = { signups: false, posting: false, reveals: false };
+const OFF = {
+  signups: false,
+  posting: false,
+  reveals: false,
+  messages: false,
+  channel_posts: false,
+};
 
 function answer(pauses: unknown, set?: () => unknown) {
   state.rpc.mockImplementation(async (name: string) => {
@@ -84,8 +90,8 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("OPS-P the incident pauses", () => {
-  it("OPS-P1 three rows in order, each its name, what it stops and the state read", async () => {
-    answer({ data: { signups: false, posting: true, reveals: false }, error: null });
+  it("OPS-P1 a row for each switch in order, each its name, what it stops and the state read", async () => {
+    answer({ data: { ...OFF, posting: true, channel_posts: true }, error: null });
     draw();
     await screen.findAllByRole("switch");
     const block = screen.getByTestId("admin-operations-pauses");
@@ -95,30 +101,34 @@ describe("OPS-P the incident pauses", () => {
       "admin-operations-pause-signups",
       "admin-operations-pause-posting",
       "admin-operations-pause-reveals",
+      "admin-operations-pause-messages",
+      "admin-operations-pause-channel_posts",
     ]);
-    for (const [name, on] of [
-      ["signups", false],
-      ["posting", true],
-      ["reveals", false],
+    for (const [name, words, on] of [
+      ["signups", "signups", false],
+      ["posting", "posting", true],
+      ["reveals", "reveals", false],
+      ["messages", "messages", false],
+      ["channel_posts", "channelPosts", true],
     ] as const) {
       const row = screen.getByTestId(`admin-operations-pause-${name}`);
-      expect(row).toHaveTextContent(word(`admin.operations.pauses.${name}.name`));
-      expect(row).toHaveTextContent(word(`admin.operations.pauses.${name}.help`));
-      const control = toggle(`admin.operations.pauses.${name}.name`);
+      expect(row).toHaveTextContent(word(`admin.operations.pauses.${words}.name`));
+      expect(row).toHaveTextContent(word(`admin.operations.pauses.${words}.help`));
+      const control = toggle(`admin.operations.pauses.${words}.name`);
       expect(control).toHaveAttribute("aria-checked", String(on));
       expect(control).toBeEnabled();
     }
     expect(screen.queryByTestId("admin-operations-pauses-read-only")).toBeNull();
   });
 
-  it("OPS-P2 while the read is out, a loading line, never three switches", async () => {
+  it("OPS-P2 while the read is out, a loading line, never a switch", async () => {
     answer(() => new Promise(() => {}));
     draw();
     expect(await screen.findByTestId("admin-operations-pauses-loading")).toBeInTheDocument();
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
   });
 
-  it("OPS-P3 a failed read is said with Retry, never three switches drawn off; Retry reads again", async () => {
+  it("OPS-P3 a failed read is said with Retry, never the switches drawn off; Retry reads again", async () => {
     answer({
       data: null,
       error: { message: "rateLimited", code: "P0001" },
@@ -129,7 +139,7 @@ describe("OPS-P the incident pauses", () => {
     expect(screen.queryAllByRole("switch")).toHaveLength(0);
     answer({ data: OFF, error: null });
     fireEvent.click(within(failure).getByRole("button", { name: word("common.retry") }));
-    expect(await screen.findAllByRole("switch")).toHaveLength(3);
+    expect(await screen.findAllByRole("switch")).toHaveLength(5);
   });
 
   it("OPS-P4 turning a pause on asks first; the red action sends it and says it is paused", async () => {
@@ -255,6 +265,13 @@ describe("OPS-P the incident pauses", () => {
     draw();
     expect(await screen.findByTestId("admin-operations-permissions-error")).toBeInTheDocument();
     expect(screen.queryByTestId("admin-operations-pauses-read-only")).toBeNull();
+  });
+
+  it("OPS-P12 an answer that leaves a switch out is a failed read, never that switch drawn off (INC-1668)", async () => {
+    answer({ data: { signups: false, posting: false, reveals: false }, error: null });
+    draw();
+    expect(await screen.findByTestId("admin-operations-pauses-error")).toBeInTheDocument();
+    expect(screen.queryAllByRole("switch")).toHaveLength(0);
   });
 
   it("OPS-P11 Amharic: the page's, the block's and the rows' words come from the catalogue", async () => {

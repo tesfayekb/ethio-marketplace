@@ -8,7 +8,7 @@ Resume. Two blocks, each reading alone and failing alone.
 
 - Read: `pause_state()` (`src/features/admin-operations/pauses-service.ts`), booleans only; a
   failed or out-of-shape read is a `ReaderError`, drawn as the failure notice with Retry, never
-  three switches drawn off.
+  the switches drawn off.
 - Rows, in order: sign-ups, posting, contact reveals; each its name (the switch's accessible name),
   what it stops, and the shared `Switch`, which always shows the state last read.
 - Set: `admin_set_pause(p_switch, p_paused)` through the guard. On asks first (`PauseConfirm`, a red
