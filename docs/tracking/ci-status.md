@@ -1,31 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `ac8874de67ef426410259d2e40cb5c01acc5c189` (short `ac8874d`)
+- Commit: `296c4ba9c3831f72cfa5a7714fd9dbc4b40a320a` (short `296c4ba`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2027-01-01T19:21:56Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53185495425
-- Lanes: skipped — the code tree was proven by run 53182539744 (pull_request, lovable/next, head 7f9311c)
+- Completed (UTC): 2027-01-01T20:30:46Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53193322340
+- Lanes: skipped — the code tree was proven by run 53190558560 (pull_request, lovable/next, head e91604f)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| Component tests | success |
-| Build, typecheck, lint | success |
 | Migration linter (with self-test) | success |
-| Scope (docs-only push, DEC-365) | success |
-| Lovable branch guard ran (INC-1460) | success |
-| Listing-write seam guard (with self-test) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Import gate guard (with self-test) | success |
-| Hardcoded string scan (enforcing) | success |
+| Component tests | success |
 | Gitleaks secrets scan | success |
-| Changed test files, each alone | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Semgrep (enforcing on ERROR) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
 | E2E preflight (migration parity, staging) | success |
+| Build, typecheck, lint | success |
+| Lovable branch guard ran (INC-1460) | success |
+| Changed test files, each alone | success |
+| Scope (docs-only push, DEC-365) | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| Semgrep (enforcing on ERROR) | success |
+| Hardcoded string scan (enforcing) | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Listing-write seam guard (with self-test) | success |
+| Import gate guard (with self-test) | success |
 | Red law: no third push after two reds (INC-1681) | skipped |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped (proven tree) |
