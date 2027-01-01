@@ -177,7 +177,8 @@ strike's ad (`listing`, its public id) and the state of the person's newest appe
 (`appeal`, or null)), `my_standing` its own-caller door.
 
 **The severe stop** (DEC-454). A severe strike stops its person, whatever became of its item, until a
-person decides the item: the stop ends when a person decides the item, and the strike keeps that
+person decides the item; for an ad, only while the switch of the ad's market is on (DEC-550). The stop
+ends when a person decides the item, and the strike keeps that
 record (`standing_strikes.lifted_at`) after the item is gone. A judge's answer never ends it. A stop
 whose item is gone undecided has no road in the app, by design: every eraser asks the hold first
 (CF-HOLD-1), so an item leaves only with its person or by a database step. No door yet lets a person
