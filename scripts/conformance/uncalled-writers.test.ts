@@ -15,6 +15,12 @@ vi.setConfig({ testTimeout: TREE_SCAN_MS });
  * (src/, no test and no generated file), in another function's body, or in a statement of the
  * migrations that runs it (a trigger, a schedule, a policy). The rest are lines of
  * uncalled-writers-allowlist.txt with a reason and an end. It MISSES a caller that never runs.
+ *
+ * INC-2045 — A BODY THE FILES DO NOT HOLD IS READ AS A WRITER. A function whose newest declaration is
+ * built at run time (a computed insertion into its live body) has no text here to read, and the census
+ * left it out: a writer redeclared that way dropped out of this check in silence. Such a function is
+ * now held to the same rule by its name alone, as if it wrote; a reader among them that nothing calls
+ * takes its line in the allowlist with that reason.
  */
 const HERE = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(HERE, "..", "..");
@@ -23,7 +29,7 @@ const WRITES =
   /\b(?:INSERT\s+INTO|UPDATE\s+(?:ONLY\s+)?[a-z_."]+(?:\s+(?:AS\s+)?[a-z_]+)?\s+SET|DELETE\s+FROM)\b/i;
 const GENERATED = /\.generated\.ts$|integrations\/supabase\/types\.ts$/;
 
-type Body = { name: string; body: string };
+type Body = { name: string; body: string; computed?: boolean };
 
 /** The writers that no given text names, but their own body and the statements that declare or grant them. */
 export function uncalledWriters(bodies: Body[], app: string, runs: string): string[] {
@@ -31,8 +37,8 @@ export function uncalledWriters(bodies: Body[], app: string, runs: string): stri
   const outside = [wordsOf(app), wordsOf(runs)];
   const inBodies = bodies.map(({ name, body }) => ({ of: name, words: wordsOf(body) }));
   return bodies
-    .filter(({ name, body }) => {
-      if (!WRITES.test(body)) return false;
+    .filter(({ name, body, computed }) => {
+      if (computed !== true && !WRITES.test(body)) return false;
       return (
         !outside.some((words) => words.has(name)) &&
         !inBodies.some(({ of, words }) => of !== name && words.has(name))
@@ -69,10 +75,14 @@ describe("a function that writes is called by something that is no test (INC-200
     const files = walkFiles([join(ROOT, "supabase/migrations")], { ext: ["sql"] }).map((file) => ({
       sql: readFileSync(file, "utf8"),
     }));
-    const bodies = [...lastDeclarations(ROOT)]
-      .filter(([, declared]) => declared.computed !== true)
-      .map(([name, declared]) => ({ name, body: declared.body }));
+    const bodies = [...lastDeclarations(ROOT)].map(([name, declared]) => ({
+      name,
+      body: declared.body,
+      computed: declared.computed === true,
+    }));
     expect(bodies.length).toBeGreaterThan(400);
+    // INC-2045: the run-time bodies are in the census, so this number may only be read, never be zero by a filter
+    expect(bodies.filter((entry) => entry.computed).length).toBeGreaterThan(0);
     const found = uncalledWriters(bodies, appText(), runningStatements(files));
     const allowed = readAllowlist(ALLOWLIST, found);
     expect(found.filter((name) => !allowed.has(name))).toEqual([]);
@@ -99,5 +109,14 @@ describe("a function that writes is called by something that is no test (INC-200
       { sql: "DO $$ BEGIN PERFORM public.kept_alone(); END $$;" },
     ]);
     expect(uncalledWriters(bodies, 'rpc("kept_app")', runs)).toEqual(["kept_alone"]);
+  });
+
+  it("CF-UNCALLED-3 planted (INC-2045): a body built at run time is held by its name alone: found when nothing names it, passed when the application does", () => {
+    const bodies = [
+      { name: "built_alone", body: "", computed: true },
+      { name: "built_called", body: "", computed: true },
+      { name: "empty_reader", body: "" },
+    ];
+    expect(uncalledWriters(bodies, 'rpc("built_called")', "")).toEqual(["built_alone"]);
   });
 });

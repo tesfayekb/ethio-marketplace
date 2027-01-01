@@ -7,10 +7,17 @@ import { i18nStandIn } from "@/test/i18n-stand-in";
 
 import { SavedKeep } from "./saved-keep";
 
-/** Stage 5 (L5C) — SKP-1 to SKP-5: the price of the day an ad was saved, and the private note. */
+/** Stage 5 (L5C) — SKP-1 to SKP-5 and SKP-7: the price of the day an ad was saved, and the private note. */
 
 const door = vi.hoisted(() => ({ saveNote: vi.fn() }));
 vi.mock("@/features/ad-page/save", () => door);
+const units = vi.hoisted(() => ({ asked: [] as boolean[] }));
+vi.mock("@/features/posting/use-price-unit-labels", () => ({
+  usePriceUnitLabels: (enabled: boolean) => {
+    units.asked.push(enabled);
+    return enabled ? { bag: { en: "Per Bag", am: "በከረጢት" } } : null;
+  },
+}));
 vi.mock("@/i18n", () => ({
   useI18n: () => i18nStandIn((key) => (key.endsWith("priceThen") ? `${key}:{price}` : key)),
 }));
@@ -24,6 +31,8 @@ const card = (over: Partial<Card> = {}) =>
     priceAmount: 900,
     priceCurrency: "ETB",
     pricePeriod: null,
+    priceUnit: null,
+    priceUnitText: null,
     savedPrice: null,
     note: null,
     ...over,
@@ -72,6 +81,32 @@ describe("what the saver keeps (lane L5C)", () => {
     document.body.replaceChildren();
     draw({ savedPrice: { amount: 900, currency: "USD" } });
     expect(screen.getByTestId("saved-price-then")).toBeInTheDocument();
+  });
+
+  it("SKP-7 the kept price names the ad's unit, and the unit words load only for a kept price with a unit", () => {
+    const kept = { amount: 1000, currency: "ETB" };
+    draw({ savedPrice: kept });
+    const bare = screen.getByTestId("saved-price-then").textContent;
+    expect(units.asked.every((asked) => !asked)).toBe(true);
+
+    document.body.replaceChildren();
+    units.asked.length = 0;
+    draw({ savedPrice: kept, priceUnit: "bag" });
+    expect(units.asked).toContain(true);
+    const named = screen.getByTestId("saved-price-then").textContent;
+    expect(bare).toContain("1,000");
+    // the unit's own template prints the line (`post.review.pricePer`: amount, currency, basis)
+    expect(named).toContain("post.review.pricePer");
+
+    // A written unit needs no unit words; a unit with no kept price asks for none.
+    document.body.replaceChildren();
+    draw({ savedPrice: kept, priceUnit: "other", priceUnitText: "crate" });
+    expect(screen.getByTestId("saved-price-then")).toHaveTextContent("post.review.pricePer");
+    document.body.replaceChildren();
+    units.asked.length = 0;
+    draw({ priceUnit: "bag" });
+    expect(screen.queryByTestId("saved-price-then")).toBeNull();
+    expect(units.asked.every((asked) => !asked)).toBe(true);
   });
 
   it("SKP-2 a note is written, trimmed, saved once and drawn in its place", async () => {
