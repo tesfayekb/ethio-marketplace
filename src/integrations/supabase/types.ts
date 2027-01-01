@@ -8947,6 +8947,7 @@ export type Database = {
       }
       standing_limits: {
         Row: {
+          case_id: string | null
           created_at: string
           ended_at: string | null
           ends_at: string
@@ -8959,6 +8960,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          case_id?: string | null
           created_at?: string
           ended_at?: string | null
           ends_at: string
@@ -8971,6 +8973,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          case_id?: string | null
           created_at?: string
           ended_at?: string | null
           ends_at?: string
@@ -8983,6 +8986,13 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "standing_limits_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "staff_cases"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "standing_limits_person_id_fkey"
             columns: ["person_id"]
@@ -9007,6 +9017,7 @@ export type Database = {
           id: string
           item_id: string
           item_kind: string
+          lifted_at: string | null
           overturned_at: string | null
           person_id: string
           severe: boolean
@@ -9022,6 +9033,7 @@ export type Database = {
           id?: string
           item_id: string
           item_kind: string
+          lifted_at?: string | null
           overturned_at?: string | null
           person_id: string
           severe: boolean
@@ -9037,6 +9049,7 @@ export type Database = {
           id?: string
           item_id?: string
           item_kind?: string
+          lifted_at?: string | null
           overturned_at?: string | null
           person_id?: string
           severe?: boolean
@@ -12345,6 +12358,15 @@ export type Database = {
         Returns: string
       }
       desk_writer_since: { Args: { p_country: string }; Returns: string }
+      desk_writer_slips: {
+        Args: {
+          p_count: number
+          p_marks: number
+          p_right: number
+          p_share: number
+        }
+        Returns: boolean
+      }
       dial_in_market: {
         Args: { p_country: string; p_dial: string }
         Returns: number
@@ -13129,6 +13151,7 @@ export type Database = {
         }
         Returns: string
       }
+      message_release_refusal: { Args: { p_message: string }; Returns: string }
       message_remind_core: {
         Args: { p_at: string; p_only: string[] }
         Returns: number
@@ -13286,6 +13309,32 @@ export type Database = {
           p_kind: string
           p_person: string
           p_quote: string
+        }
+        Returns: boolean
+      }
+      minor_quote_said: {
+        Args: {
+          p_country: string
+          p_forms?: string[]
+          p_item: string
+          p_kind: string
+          p_min?: number
+          p_person: string
+          p_quote: string
+          p_reason: string
+        }
+        Returns: boolean
+      }
+      minor_quote_states: {
+        Args: { p_country: string; p_quote: string; p_reason: string }
+        Returns: boolean
+      }
+      minor_quote_states_core: {
+        Args: {
+          p_forms: string[]
+          p_min: number
+          p_quote: string
+          p_reason: string
         }
         Returns: boolean
       }
@@ -13801,6 +13850,7 @@ export type Database = {
         Returns: string
       }
       screening_fingerprint_of: { Args: { p_material: Json }; Returns: string }
+      screening_first_unread: { Args: { p_job: string }; Returns: boolean }
       screening_fit_ok: { Args: { p_fit: Json }; Returns: boolean }
       screening_gate: {
         Args: { p_item: string; p_kind: string; p_new_status: string }
@@ -13980,6 +14030,10 @@ export type Database = {
         Returns: unknown
       }
       second_factor_ready: { Args: { p_person: string }; Returns: boolean }
+      second_factor_session: {
+        Args: never
+        Returns: string
+      }
       security_lints: { Args: never; Returns: Json }
       seller_away_return_core: {
         Args: { p_at: string; p_only: string[] }
@@ -14206,6 +14260,19 @@ export type Database = {
           p_outcome: string
         }
         Returns: undefined
+      }
+      standing_decider_session: {
+        Args: { p_country: string; p_person: string }
+        Returns: boolean
+      }
+      standing_limit_live: {
+        Args: {
+          p_at: string
+          p_case: string
+          p_ends: string
+          p_for_good: boolean
+        }
+        Returns: boolean
       }
       standing_restore: {
         Args: { p_item: string; p_kind: string }

@@ -31,10 +31,18 @@ export type Standing = { state: MessageState; code: string | null };
 /** The route's own deadline over the judge at once: the judge's 3 s, the three doors, and a margin. */
 export const AT_ONCE_ROUTE_MS = 8_000;
 
+/**
+ * The one stored word that is no policy code: a release `message_gate` refused, so the message
+ * stays hidden and reaches nobody (cursor-stage3-sec1, contract 9).
+ */
+const RELEASED_UNDELIVERED = "releasedUndelivered";
+
 const MessageRow = z
   .object({
     state: z.enum(["pending", "delivered", "hidden"]),
-    hidden_code: z.string().regex(CODE_PATTERN).nullable(),
+    hidden_code: z
+      .union([z.literal(RELEASED_UNDELIVERED), z.string().regex(CODE_PATTERN)])
+      .nullable(),
   })
   .strict();
 

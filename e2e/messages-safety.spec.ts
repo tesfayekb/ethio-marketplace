@@ -22,7 +22,8 @@ import {
   reapMessaging,
   type MsgScene,
 } from "./helpers/messages-scene";
-import { APPEAL_SENTENCE, plantPolicyCode } from "./helpers/screening-paths";
+import { reapRoles } from "./helpers/screening-moves";
+import { APPEAL_SENTENCE, plantPolicyCode, scratchStaffer } from "./helpers/screening-paths";
 import { adminClient, type TestUser } from "./helpers/users";
 
 /**
@@ -48,9 +49,19 @@ const SEVEN_DAYS = 7 * 86_400_000;
 
 test.describe("MESSAGES — the ladder, the block, the end and the report (stage 3, x1)", () => {
   const reap = messagingReap();
+  const roles: string[] = [];
+  const reviewed: string[] = [];
 
   test.afterEach(async () => {
+    if (reviewed.length > 0) {
+      const gone = await adminClient()
+        .from("ai_decision_reviews")
+        .delete()
+        .in("item_id", reviewed.splice(0));
+      expect(gone.error, "taking away the reviews").toBeNull();
+    }
     await reapMessaging(reap);
+    await reapRoles(roles);
   });
 
   /** A message `who` sends to `target`, then read by the judge, which hides it under `code`. */
@@ -507,6 +518,85 @@ test.describe("MESSAGES — the ladder, the block, the end and the report (stage
     expect(JSON.stringify(told[0]?.facts), "BER-4: the notice names the decision").toContain(
       "confirmed",
     );
+  });
+
+  /** How many notices a person holds, of any event. */
+  async function noticeCount(person: TestUser, what: string) {
+    const read = await adminClient().from("notices").select("id").eq("user_id", person.id);
+    expect(read.error, `${what}: counting the notices`).toBeNull();
+    return (read.data ?? []).length;
+  }
+
+  test("SEC3-B2 a hidden message a person releases while its sender is blocked stays hidden as releasedUndelivered: the strike ends, the sender is told, the receiver gets nothing", async ({
+    request,
+  }) => {
+    const scene = await msgScene(reap, 1);
+    const code = await plantPolicyCode(scene.market, "rule");
+    const message = {
+      listing: scene.ads[0],
+      client_id: randomUUID(),
+      text: `SEC3-B2 ${msgNonce()}`,
+    };
+    const sent = await msgSend(reap, request, scene.buyer, message);
+    expect(sent.status, `SEC3-B2: the message ${JSON.stringify(sent.body)}`).toBe(200);
+    const stored = await msgRead(sent.body, "SEC3-B2");
+    await msgJudgeHide(stored.id, code, "SEC3-B2");
+    doorAnswer(
+      await (
+        await asPerson(scene.seller)
+      ).rpc("conversation_block", { p_conversation: stored.conversation }),
+      "SEC3-B2: the block",
+    );
+    const sellerNotices = await noticeCount(scene.seller, "SEC3-B2 before");
+
+    const decider = await scratchStaffer(roles, [
+      ["screening", "decide"],
+      ["admin_panel", "access"],
+    ]);
+    reviewed.push(stored.id);
+    const released = doorAnswer(
+      await decider.staff.rpc("admin_message_decision_reverse", {
+        p_message: stored.id,
+        p_reason: "A scratch reason for the test",
+      }),
+      "SEC3-B2: the release",
+    );
+    expect(released["state"], "SEC3-B2: the door says the message stays hidden").toBe("hidden");
+
+    expect(await msgNow(stored.id, "SEC3-B2"), "SEC3-B2: hidden, never delivered").toMatchObject({
+      state: "hidden",
+      hidden_code: "releasedUndelivered",
+      delivered_at: null,
+    });
+    const strikes = await adminClient()
+      .from("standing_strikes")
+      .select("overturned_at")
+      .eq("item_id", stored.id);
+    expect(strikes.error, "SEC3-B2: reading the strike").toBeNull();
+    expect(strikes.data, "SEC3-B2: the one strike").toHaveLength(1);
+    expect(strikes.data?.[0]?.overturned_at, "SEC3-B2: the strike ended").not.toBeNull();
+    expect(
+      await msgNotices(scene.buyer.id, "appeal.result", "SEC3-B2"),
+      "SEC3-B2: the sender is told",
+    ).toHaveLength(1);
+    expect(
+      await noticeCount(scene.seller, "SEC3-B2 after"),
+      "SEC3-B2: the receiver gets no notice",
+    ).toBe(sellerNotices);
+
+    // The sender's retry of the same send reads the stored word (the block lifted, as staff lift it).
+    const lifted = await adminClient()
+      .from("conversation_blocks")
+      .update({ lifted_at: new Date().toISOString() })
+      .eq("conversation_id", stored.conversation);
+    expect(lifted.error, "SEC3-B2: lifting the block").toBeNull();
+    const replay = await msgSend(reap, request, scene.buyer, message);
+    expect(replay.status, `SEC3-B2: the retry ${JSON.stringify(replay.body)}`).toBe(200);
+    expect(replay.body, "SEC3-B2: the retry").toMatchObject({
+      state: "hidden",
+      code: "releasedUndelivered",
+      replay: true,
+    });
   });
 
   /** The conversation as the tables hold it: its row, the party rows, the messages and their jobs. */

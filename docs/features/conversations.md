@@ -19,11 +19,15 @@ reaches them only through the four doors. Accounts and ads cascade into them
 
 ## The gate and the store (service role only)
 
-`message_gate(sender, ad)` answers NULL or the first refusal, in this order: `accountDeactivated`,
+`message_gate(sender, ad, conversation, other)` answers NULL or the first refusal, in this order:
+`accountDeactivated`, `frozen` (a severe stop or the under-18 pause, `message_frozen`),
 `acceptanceRequired` (the Terms or Privacy the person owes, as `reveal_listing_contact` asks),
 `noPublicName`, `listingNotAvailable` (a live ad, or one sold, closed or expired within 30 days),
-`messagingClosed` (the ad's place's market), `paused` (`pause_state() ->> 'messages'`). Phase 2's
-blocks and limits join after it.
+`conversationEnded`, `blocked` (a block between the two, or the other person is paused), `shopClosed`,
+`messagingClosed` (the ad's place's market), `paused` (`pause_state() ->> 'messages'`), then the
+sender's ladder: `frozen` for a track a person closed for good, and `messagingLimited`. A member who
+writes for an owner is stopped by the owner's closed track or messaging limit too
+(cursor-stage3-sec1).
 
 `message_store(sender, listing public id, conversation, client id, body)` is the one writer. Exactly
 one of the ad and the conversation is given; the body is trimmed and counted against
@@ -57,7 +61,9 @@ refused with; `my_unseen` counts, beside `notices`, the unread `messages` of the
 buyer (`account`) and as seller (`selling`), archived ones aside, at most 100. `listing_messaging(ad)` is
 the ad page's reader, signed in or not: `open` (the ad is live and its market has messaging on), and for a
 signed-in caller `own` and `conversation` (the caller's as buyer, or null). An ad that is not there
-answers `open` false. The messages pause is not in `open`: a send answers `paused`.
+answers `open` false. The messages pause is not in `open`: a send answers `paused`. Nor is anything
+about the seller's person: a visitor and a signed-in stranger read the same answer for a paused and
+an unpaused seller, and the send is refused by `message_gate` (cursor-stage3-sec1).
 
 ## The rules and the route
 
@@ -138,6 +144,17 @@ reminder per conversation a delivered message has left unopened for `message_rem
 comes from `message_remind_run`, outside the pace (DEC-675, DEC-676). No e-mail carries a message's
 text (DEC-656).
 
+**A release passes the gate again** (cursor-stage3-sec1). On each road that would deliver a hidden
+message (the appeal judge, a person's decision on the appeal, a person's decision on the message),
+the message's strike ends first and `message_gate` is then read for the sender and the conversation
+as they stand. When it refuses, the strike and its limit end as the decision says and the sender is
+told, but the message stays hidden under the code `releasedUndelivered` and the receiver gets no
+message and no notice. `judge.ts` reads that one word beside a policy code.
+
+**A first reader who gave no usable answer** never leaves the second alone to pass: a message or a
+question so judged that would be delivered or passed stays as it waits, its job `failed`. A refusal
+or a hold is applied, and a timeout or a silent provider keeps the ordinary road.
+
 ## The ladder, and what it closes (cursor-stage3-x1)
 
 One gate and one ladder serve posting and messaging alike (DEC-650, DEC-651). `standing_apply`
@@ -145,14 +162,27 @@ One gate and one ladder serve posting and messaging alike (DEC-650, DEC-651). `s
 person's item by a code of the strike-giving class and counts the person's strikes on that track
 (`posting` or `messaging`) inside `standing_window_days` (90): step 1 warns, step 2 limits the track
 for `standing_limit_days_2` (7), step 3 for `standing_limit_days_3` (30), step 4 opens a case for staff
-(`staff_cases`). A severe code freezes both tracks through the held item and takes no limit; a strike
-ends after `standing_clean_days` (180) with no newer one on its track, and a hide lifted on appeal ends
-its strike and its limit (`standing_appeal_overturned`; a severe strike never ends, DEC-447). The
-person is told `standing.strike` and `standing.limit` (required: their e-mail cannot be muted,
-DEC-664). `standing_state` (service only) is the one reader (strikes in total and per track, each
-track's limit end, the freeze, the live strikes newest first, each with its `kind`, a posting strike's ad
-(`listing`, its public id) and the state of the person's newest appeal of that item (`appeal`, or null)),
-`my_standing` its own-caller door.
+(`staff_cases`). A severe code freezes both tracks, through the held item and through the strike
+itself (below), and takes no limit; a strike ends after `standing_clean_days` (180) with no newer one
+on its track, and a hide lifted on appeal ends its strike and its limit
+(`standing_appeal_overturned`; a severe strike never ends, DEC-447). From step 4, and at every later
+strike while the case is open, the track is limited until the case closes: the limit names its case
+(`standing_limits.case_id`) and is in force while that case is open, unless a person's decision keeps
+or replaces it. A code is severe only while its policy row is active for the person's market, and a
+track a person closed for good opens again only under a staff session that holds the standing
+permission. The person is told `standing.strike` and `standing.limit` (required: their e-mail cannot
+be muted, DEC-664). `standing_state` (service only) is the one reader (strikes in total and per track,
+each track's limit end, the freeze, the live strikes newest first, each with its `kind`, a posting
+strike's ad (`listing`, its public id) and the state of the person's newest appeal of that item
+(`appeal`, or null)), `my_standing` its own-caller door.
+
+**The severe stop** (DEC-454). A severe strike stops its person, whatever became of its item, until a
+person decides the item; for an ad, only while the switch of the ad's market is on (DEC-550; an ad
+that is gone reads the switch of the strike's own market). The stop ends when a person decides the
+item, and the strike keeps that record (`standing_strikes.lifted_at`) after the item is gone. A judge's answer never ends it. A stop
+whose item is gone undecided has no road in the app, by design: every eraser asks the hold first
+(CF-HOLD-1), so an item leaves only with its person or by a database step. No door yet lets a person
+decide a severe hidden message or question (INC-1794), so its stop stands until one exists.
 
 What a live strike closes, each at its own reader: `message_gate` answers `messagingLimited:<end>`
 (the send route's 422 `messagingLimited` with `resets_at`), `message_fallback` holds the pending
@@ -202,12 +232,12 @@ A text is not judged when it is saved: a saved reply is sent as an ordinary mess
 as the Away reply, each judged then. While the seller is Away, a buyer's message gets the Away text as
 one automatic reply per conversation (`message_store`, kind `auto`, pending with its own job), unless the
 seller carries a live strike on the messaging track or a freeze (a posting strike alone sends it,
-DEC-711). A starter's answer (`message_starter_answer`, built from the
+DEC-711), or `message_gate` would refuse the seller (cursor-stage3-sec1). A starter's answer (`message_starter_answer`, built from the
 ad's own fields, kind `auto`) is delivered at once and skips the judge. `conversation_messages` answers
 `seen_seq` (the other person's last-seen number) only to a reader who has written in it; the sender's
 own mark is set at the send. `seller_reply_speed` (public read) answers an ad's seller's typical reply
-minutes once `reply_speed_min` (3) conversations are answered, and `conversation_seen` records the
-reader's mark.
+minutes once `reply_speed_min` (10, DEC-678) conversations are answered, and `conversation_seen`
+records the reader's mark.
 
 **Away hides the ads** (cursor-stage3-x1b, INC-1694, DEC-713). `seller_tools.away_hides` is the one fact:
 the seller's ads are hidden now. `seller_away_set` writes it and queues the seller's shown ads for the feed
@@ -232,6 +262,9 @@ yet or with a public answer hidden and no appeal of it open (what `listing_quest
 to); it reads `listing_questions_waiting_idx`. A hidden question or answer strikes its author by the
 message's own rule (`question_verdict_outcome`). A private answer is a message into the ad's
 conversation with the asker (`message_store`'s second named case), and the row keeps no text of it.
+A passed part judged again and refused is hidden by the verdict on exactly its content, with a
+hide's strike and notices, and `listing_questions` shows a pair only while both parts are passed, not
+by its publish time alone (cursor-stage3-sec1).
 A question's verdict goes with its item (`screening_verdicts_gone`, INC-1674); the question is the
 ad's content and follows the ad. `questions.to_answer` and `questions.published` tell the seller and
 the asker.
@@ -390,8 +423,11 @@ fails keeps nothing, is counted, and the next is still done (CF-JOB-ROWS-1).
 
 **The hold.** `record_holds` holds a conversation, a case or a person; `admin_holds`,
 `admin_hold_set` and `admin_hold_release` under `legal_requests`. `record_held` answers whether a
-conversation is held: a standing hold on it or on either of its people, or a case of it that is open
-or closed less than `case_keep_years` ago. Every eraser asks it (CF-HOLD-1, CF-HOLD-2).
+conversation is held: a standing hold on it or on either of its people, a case of it that is open
+or closed less than `case_keep_years` ago, an open or recently answered appeal about one of its
+messages, or a message of it hidden by a hold no person has decided. Every eraser asks it (CF-HOLD-1,
+CF-HOLD-2): a function that removes an ad or a profile is an eraser too, because their conversations
+follow them, and `delete_draft` keeps a draft whose conversation is held (cursor-stage3-sec1).
 
 **The end of an under-18 pause** (INC-1723). The job `minor-close` closes the account
 `minor_close_days` after the last word on a `minor` pause; a `person` row of the erasure queue waits

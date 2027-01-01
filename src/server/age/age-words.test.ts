@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import FIXTURE from "@/server/age/age-quote-fixture.json";
 import { statesOwnAge, type AgePhrase } from "@/server/age/age-words";
 
 /**
@@ -107,5 +108,23 @@ describe("MPA — the word check", () => {
   it("MPA-6 the adult age is the number handed: at 19 a person of 18 is found, at 18 not", () => {
     expect(statesOwnAge("I am 18.", ALL, 19)).toBe(true);
     expect(statesOwnAge("I am 18.", ALL, ADULT)).toBe(false);
+  });
+
+  // The database asks the same question of a quote and of the words it was
+  // taken from (minor_quote_states, minor_quote_said); its migrations' proofs
+  // read this file's rows and expect these answers. A row with `words` is
+  // judged over them: a quote cut from a sentence states no more than it does.
+  it("SEC3-Q1 the word check answers the quote fixture the database is asked", () => {
+    const kinds = { ownAge: "age", ownGrade: "school" } as const;
+    expect(FIXTURE.cases.length).toBeGreaterThan(40);
+    expect(FIXTURE.cases.filter((row) => "words" in row).length).toBeGreaterThan(4);
+    for (const row of FIXTURE.cases) {
+      const phrases = FIXTURE.phrases.filter(
+        (phrase) => phrase.kind === kinds[row.reason as keyof typeof kinds],
+      ) as AgePhrase[];
+      const words = "words" in row ? String(row.words) : row.quote;
+      expect(words, row.quote).toContain(row.quote);
+      expect(statesOwnAge(words, phrases, FIXTURE.min_age), words).toBe(row.holds);
+    }
   });
 });

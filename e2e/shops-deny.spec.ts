@@ -203,6 +203,56 @@ test.describe("SHOPS — refusals: a removed member, an agent, another shop, the
     expect(await messagesIn(other.conversation, "SHN-3"), "SHN-3: nothing stored").toBe(count);
   });
 
+  test(
+    "SEC3-B1 a shop's two-step is the session's: a password session is refused, a verified one passes, and no factor is named apart",
+    {
+      tag: "@private-identity",
+    },
+    async () => {
+      const scene: MsgScene = await msgScene(reap, 1);
+      const shop = await openShop(shops, scene);
+      const stranger = await scratchFreshSeller(reap.screening);
+      reap.people.push(stranger.id);
+      shops.people.push(stranger.id);
+      const code = await joinCode(stranger);
+      const members = await membersOf(shop.id, "SEC3-B1");
+      const add = { p_shop: shop.id, p_code: code, p_role: "agent" };
+
+      // A verified factor, and a session that did not use it.
+      const password = await asPerson(scene.seller, { fresh: true });
+      const atSession = await password.rpc("shop_member_add", add);
+      expect(atSession.data, "SEC3-B1: a refusal carries no answer").toBeNull();
+      expect(atSession.error, "SEC3-B1: the session's level").toMatch(/^twoStepRequired:session/);
+
+      // The same owner at the second level reads the members' door.
+      const ready = await shop.owner.rpc("shop_activity", { p_shop: shop.id });
+      expect(ready.error, "SEC3-B1: a verified session reads the activity").toBeNull();
+
+      // No verified factor at all.
+      const factors = await adminClient().auth.admin.mfa.listFactors({ userId: scene.seller.id });
+      expect(factors.error, "SEC3-B1: reading the factors").toBeNull();
+      for (const factor of factors.data?.factors ?? []) {
+        const gone = await adminClient().auth.admin.mfa.deleteFactor({
+          userId: scene.seller.id,
+          id: factor.id,
+        });
+        expect(gone.error, "SEC3-B1: taking the factor away").toBeNull();
+      }
+      const bare = await asPerson(scene.seller, { fresh: true });
+      const atNone = await bare.rpc("shop_member_add", add);
+      expect(atNone.data, "SEC3-B1: a refusal carries no answer").toBeNull();
+      expect(atNone.error, "SEC3-B1: no factor").toMatch(/^twoStepRequired(?!:)/);
+
+      expect(await membersOf(shop.id, "SEC3-B1"), "SEC3-B1: nobody was added").toEqual(members);
+      const held = await adminClient()
+        .from("join_codes")
+        .select("user_id")
+        .eq("user_id", stranger.id);
+      expect(held.error, "SEC3-B1: reading the code").toBeNull();
+      expect(held.data, "SEC3-B1: the code was not spent").toHaveLength(1);
+    },
+  );
+
   test("SHN-4 no shop role opens a staff door", async ({ request }) => {
     const { shop, agent, conversation } = await staffed(reap, request);
     const reason = "A scratch reason for the test";

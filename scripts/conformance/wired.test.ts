@@ -983,6 +983,8 @@ describe("every guard script is wired to a caller (INC-563)", () => {
       ["telegram", "CF-TG-3"],
       ["site-channels", "CF-SCH-1"],
       ["ai-tools", "CF-AIT-2"],
+      // cursor-stage3-sec1: a dial whose decision names its number is seeded with it (INC-1703)
+      ["dial-decisions", "SEC3-D2"],
     ])
       expect(readFileSync(join(ROOT, `scripts/conformance/${census}.test.ts`), "utf8")).toContain(
         last,
