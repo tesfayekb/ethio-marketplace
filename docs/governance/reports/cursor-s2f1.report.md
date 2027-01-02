@@ -1,10 +1,9 @@
 # Stage 2, Cursor's task s2f1: people and reports — report
 
 Base: 7525d8814 · Final commit: not yet (work continues after this push) · Brief: docs/governance/briefs/cursor-s2f1.md (sha256 07a637c47869f5db5b856c6e3c209a73fbe690bb001eafcaa6b8ffef33d7dc4c)
-Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 69e06a5 · tree e101f13073ffe6958bc1c18e52110e57a9f89c03
+Review: READY · 0 BLOCKER · 0 MAJOR · 1 MINOR · on 15c1c10 · tree 17d1f7f263ca415cc8e4c612bf3f7207d60344ef
 
-This is the report of the early push ruling 2 asks for (file 18). Every section is completed at the
-end of the turn.
+The sections below still read as at the early push; they are completed while CI runs on this push.
 
 ## 1. Done / not done, by part and step
 
