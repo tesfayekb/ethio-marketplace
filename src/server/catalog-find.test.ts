@@ -1,3 +1,5 @@
+import { createHash } from "node:crypto";
+
 import { describe, expect, it, vi } from "vitest";
 
 const asked = vi.hoisted(() => vi.fn());
@@ -11,10 +13,11 @@ import {
   CATALOG_FIND_MAX_BYTES,
   CATALOG_FIND_MAX_ROWS,
   catalogSearch,
-  clientAddress,
-  hashAddress,
   withinBudget,
 } from "./catalog-find.server";
+
+/** The key of an address: its sha256 in hex, computed here and not by the code under test. */
+const hashAddress = (text: string) => createHash("sha256").update(text).digest("hex");
 
 const capturedRebuild = [
   {
@@ -59,31 +62,6 @@ describe("catalog finder route budgets", () => {
     expect(new TextEncoder().encode(JSON.stringify(kept)).byteLength).toBeLessThanOrEqual(
       CATALOG_FIND_MAX_BYTES,
     );
-  });
-
-  it("uses the edge address before a forwarded address and hashes it", () => {
-    const request = new Request("https://ethio.com/api/catalog/find", {
-      headers: { "cf-connecting-ip": "192.0.2.4", "x-forwarded-for": "198.51.100.8, 10.0.0.1" },
-    });
-    expect(clientAddress(request)).toBe("192.0.2.4");
-    expect(hashAddress(clientAddress(request))).toMatch(/^[a-f0-9]{64}$/);
-  });
-
-  it("falls back to the first forwarded address", () => {
-    const request = new Request("https://ethio.com/api/catalog/find", {
-      headers: { "x-forwarded-for": "198.51.100.8, 10.0.0.1" },
-    });
-    expect(clientAddress(request)).toBe("198.51.100.8");
-  });
-
-  it("uses the isolated key in a local test build", () => {
-    const request = new Request("https://ethio.com/api/catalog/find", {
-      headers: {
-        "x-e2e-catalog-find-key": "finder-unit",
-        "x-forwarded-for": "198.51.100.8",
-      },
-    });
-    expect(clientAddress(request)).toBe("e2e:finder-unit");
   });
 
   it("counts what is read while a buyer types under a key and a limit of their own (INC-2010)", async () => {

@@ -55,8 +55,10 @@ describe("the headers one answer carries (fix A)", () => {
     expect(html["X-Frame-Options"]).toBe("DENY");
     const policy = html["Content-Security-Policy"] ?? "";
     expect(directive(policy, "default-src")).toEqual(["'self'"]);
-    for (const name of ["frame-src", "object-src"])
-      expect(directive(policy, name)).toEqual(["'none'"]);
+    // R5T (DEC-880): the robot check's frame and script come from its one origin; no other frame.
+    expect(directive(policy, "frame-src")).toEqual(["https://challenges.cloudflare.com"]);
+    expect(directive(policy, "script-src")).toContain("https://challenges.cloudflare.com");
+    expect(directive(policy, "object-src")).toEqual(["'none'"]);
     expect(directive(policy, "frame-ancestors")).toEqual(["'none'"]);
     expect(directive(policy, "base-uri")).toEqual(["'self'"]);
     expect(directive(policy, "form-action")).toEqual(["'self'"]);

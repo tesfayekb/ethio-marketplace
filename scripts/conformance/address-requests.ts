@@ -73,7 +73,7 @@ export function addressRoutes(files: ReadonlyMap<string, string>): Set<string> {
           if (value === undefined || !ts.isCallExpression(value)) continue;
           const spec = resolved(value.arguments[0], declared);
           const rate = resolved(property(spec, "rate"), declared);
-          if (rate !== undefined && /key:\s*"address"/.test(rate.getText()))
+          if (rate !== undefined && /key:\s*"(?:address|visitor)"/.test(rate.getText()))
             found.add(`${method} ${path.text}`);
         }
       },

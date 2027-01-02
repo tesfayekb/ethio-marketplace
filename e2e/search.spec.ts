@@ -1,7 +1,7 @@
-import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
+import { addressKeyOf } from "./helpers/address-key";
 import { failRead } from "./helpers/failing-read";
 import { seedListingRow } from "./helpers/listing-seed";
 import { destroyLocation, seedScratchChain } from "./helpers/locations";
@@ -36,7 +36,6 @@ type SearchBody = {
   error?: string;
 };
 
-const addressKeyOf = (tag: string) => createHash("sha256").update(`e2e:${tag}`).digest("hex");
 /** Letters alone: a word a search reads whole, and no phone number to a content rule. */
 const word = (start: string) =>
   `${start}${rand().replace(/\d/g, (digit) => "ghijkmnopr".charAt(Number(digit)))}`.slice(0, 14);

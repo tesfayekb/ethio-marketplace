@@ -9,7 +9,7 @@ import { uuid } from "@/lib/schemas/primitives";
 import type { DoorArgs } from "@/lib/supabase-door";
 import type { Database } from "@/integrations/supabase/types";
 import { clientError, ok, refused, upstreamUnavailable } from "@/server/answer";
-import { hashAddress } from "@/server/catalog-find.server";
+import { subjectKey } from "@/server/visitor-key";
 import { sendConfirmation } from "@/server/desk/case-mail";
 import { spend } from "@/server/dials";
 import { defineRoute, type RouteContext } from "@/server/route";
@@ -49,7 +49,7 @@ export async function contactPost(ctx: RouteContext<Body>): Promise<Response> {
   if (signedOut && email !== undefined) {
     let spent;
     try {
-      spent = await spend(DIALS.contactAddress, hashAddress(email));
+      spent = await spend(DIALS.contactAddress, subjectKey(email));
     } catch {
       return upstreamUnavailable(PATH, `rate limit ${DIALS.contactAddress.action}`, 0);
     }

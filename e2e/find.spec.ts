@@ -1,8 +1,8 @@
-import { createHash } from "node:crypto";
 import type { APIRequestContext, Page } from "@playwright/test";
 
 import { en } from "../src/i18n/locales/en";
 import { expect, test } from "./fixtures";
+import { addressKeyOf } from "./helpers/address-key";
 import { destroyCurrency, seedCurrency } from "./helpers/currencies";
 import { chooseInList, openSelectList } from "./helpers/filters";
 import { seedListingRow } from "./helpers/listing-seed";
@@ -40,8 +40,6 @@ type FindBody = {
 type Property = { key: string; type: "single_select" | "boolean" | "number" };
 
 const PLAIN_CACHE = "public, max-age=60, stale-while-revalidate=300";
-
-const addressKeyOf = (tag: string) => createHash("sha256").update(`e2e:${tag}`).digest("hex");
 
 test.describe("FIND ROUTES", () => {
   const regions: string[] = [];

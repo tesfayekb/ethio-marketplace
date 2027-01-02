@@ -446,6 +446,20 @@ export const AREAS: Area[] = [
     ],
   },
   {
+    // Stage 5 (R5T) — a visitor's keys, the pass and the robot check: the check's own spec and the
+    // two whose reads are counted by visitor.
+    name: "robot-check",
+    src: [
+      "src/lib/robot-check.ts",
+      "src/routes/api/robot-check.ts",
+      "src/server/robot-check.server.ts",
+      "src/server/visitor-key.ts",
+      "src/server/visitor-pass.ts",
+      "src/server/visitor-spend.ts",
+    ],
+    specs: ["e2e/robot-check.spec.ts", "e2e/find.spec.ts", "e2e/search.spec.ts"],
+  },
+  {
     name: "house-style",
     src: [
       "src/styles.css",

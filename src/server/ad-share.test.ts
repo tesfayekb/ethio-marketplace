@@ -1,7 +1,11 @@
+import { createHash } from "node:crypto";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DIALS } from "@/lib/dials";
 import { countAdShare } from "./ad-share";
-import { hashAddress } from "./catalog-find.server";
+
+/** The key of an address: its sha256 in hex, computed here and not by the code under test. */
+const hashAddress = (text: string) => createHash("sha256").update(text).digest("hex");
 const mocks = vi.hoisted(() => ({ rate: vi.fn(), rpc: vi.fn(), caller: vi.fn(), log: vi.fn() }));
 vi.mock("@/server/supabase/user-client", async (original) => ({
   ...(await original<typeof import("@/server/supabase/user-client")>()),
@@ -74,7 +78,7 @@ describe("share count route", () => {
     expect(await answer.json()).toEqual({ counted: false });
     expect(mocks.rate).toHaveBeenCalledWith(
       "listing-share:address",
-      "192.0.2.7",
+      hashAddress("192.0.2.7"),
       120,
       "3600 seconds",
     );

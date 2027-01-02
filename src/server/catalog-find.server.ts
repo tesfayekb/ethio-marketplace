@@ -1,12 +1,10 @@
-import { createHash } from "node:crypto";
-
 import type { Database } from "@/integrations/supabase/types";
 import { DIALS } from "@/lib/dials";
-import { isE2E } from "@/lib/env-flags";
 import { errorText } from "@/lib/error-text";
 import { dialLimit } from "@/server/dials";
 import { log } from "@/server/log";
 import { standInMode } from "@/server/stand-in";
+import { visitorKey } from "@/server/visitor-key";
 
 export const CATALOG_FIND_TTL_MS = 60_000;
 export const CATALOG_FIND_MAX_ROWS = 8;
@@ -26,17 +24,6 @@ export interface CatalogFindTiming {
 export interface CatalogFindAnswer {
   rows: CatalogFindRow[];
   timing: CatalogFindTiming;
-}
-
-export function clientAddress(request: Request): string {
-  const testKey = request.headers.get("x-e2e-catalog-find-key")?.trim();
-  if (isE2E && testKey) return `e2e:${testKey}`;
-  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return request.headers.get("cf-connecting-ip")?.trim() || forwarded || "unknown";
-}
-
-export function hashAddress(address: string): string {
-  return createHash("sha256").update(address).digest("hex");
 }
 
 async function adminClient() {
@@ -70,8 +57,7 @@ export async function catalogSearch(
 ): Promise<CatalogFindAnswer | null> {
   const client = await adminClient();
   // INC-2010: what is read while a buyer types is counted under a key of its own; the counter takes a hash alone.
-  const address = clientAddress(request);
-  const key = hashAddress(typing ? `typing:${address}` : address);
+  const { key } = visitorKey(request, typing ? "typing" : undefined);
   const started = performance.now();
   const { data, error } = await client.rpc("catalog_search", {
     q: query,

@@ -644,6 +644,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/account-stops.test.ts"), "utf8")).toContain(
       "CF-STOP-6",
     );
+    // visitor-keys.test.ts VKC-1…4 (Stage 5 R5T, INC-2049) is discovered by test:unit's
+    // scripts/**/*.test.ts; its census is in the file itself.
+    expect(readFileSync(join(ROOT, "scripts/conformance/visitor-keys.test.ts"), "utf8")).toContain(
+      "VKC-4",
+    );
     // address-requests.test.ts CF-ADDR-1…3 (cursor-stage3-x4, INC-1768) is discovered by test:unit's
     // scripts/**/*.test.ts; its census is address-requests.ts.
     expect(

@@ -1,5 +1,5 @@
 import { clientError, ok, readFailure, upstreamFailed, upstreamUnavailable } from "@/server/answer";
-import { clientAddress, hashAddress } from "@/server/catalog-find.server";
+import { addressKey, subjectKey } from "@/server/visitor-key";
 import { DIALS } from "@/lib/dials";
 import { ReaderError } from "@/lib/reader-failure";
 import { spend } from "@/server/dials";
@@ -30,15 +30,15 @@ export type AdViewContext = {
     dials in the handler: the spent answer is {counted:false}, not an envelope — INC-859. */
 export async function countAdView({ body, userId, request }: AdViewContext): Promise<Response> {
   const publicId = body.publicId;
-  const address = clientAddress(request);
+  const address = addressKey(request);
   const rate = await spend(DIALS.listingViewAddress, address);
   if (!rate.allowed) return ok({ counted: false });
   const rawSession = body.session;
   const session =
     typeof rawSession === "string" && SESSION_PATTERN.test(rawSession) ? rawSession : null;
-  let rateKey = hashAddress(address);
+  let rateKey = address;
   if (session) {
-    const sessionKey = hashAddress(session);
+    const sessionKey = subjectKey(session);
     const sessionGate = await spend(DIALS.listingViewSession, `${sessionKey}:${publicId}`);
     if (!sessionGate.allowed) return ok({ counted: false });
     const ceiling = await spend(DIALS.listingViewAddressAd, `${address}:${publicId}`);

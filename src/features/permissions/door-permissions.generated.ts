@@ -356,6 +356,7 @@ export const ROUTE_PERMISSIONS = {
   "/api/public/telegram": { POST: null },
   "/api/public/unsubscribe": { GET: null, POST: null },
   "/api/rates": { GET: null },
+  "/api/robot-check": { GET: null, POST: null },
   "/api/search": { GET: null },
   "/api/seller": { GET: null },
   "/api/translate": { GET: "translations:manage", POST: "translations:machine" },

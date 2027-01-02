@@ -62,7 +62,7 @@ export const DIALS = {
   },
   /** src/routes/api/listings/assist.ts (peek + spend, per listing) and the screen's tries. */
   assistListing: { action: "assist:listing", limit: { fallback: 5 }, windowSeconds: 315576000 },
-  /** src/server/ad-view.ts — per raw address. */
+  /** src/server/ad-view.ts — per address, hashed (src/server/visitor-key.ts). */
   listingViewAddress: {
     action: "listing-view:address",
     limit: { fallback: 600, env: "RATE_LIMIT_LISTING_VIEW_PER_HOUR" },
@@ -80,19 +80,19 @@ export const DIALS = {
     limit: { fallback: 30, env: "RATE_LIMIT_LISTING_VIEW_PER_ADDRESS_AD" },
     windowSeconds: 3600,
   },
-  /** src/server/ad-share.ts — per raw address. */
+  /** src/server/ad-share.ts — per address, hashed. */
   listingShareAddress: {
     action: "listing-share:address",
     limit: { fallback: 120, env: "RATE_LIMIT_LISTING_SHARE_PER_HOUR" },
     windowSeconds: 3600,
   },
-  /** src/server/ad-photo.ts — per raw address. */
+  /** src/server/ad-photo.ts — per visitor: the pass, else the hashed address. */
   listingPhotoAddress: {
     action: "listing-photo:address",
     limit: { fallback: 600, env: "RATE_LIMIT_LISTING_PHOTO_PER_HOUR" },
     windowSeconds: 3600,
   },
-  /** src/server/ad-page.ts — per raw address. */
+  /** src/server/ad-page.ts — per visitor: the pass, else the hashed address. */
   listingReadAddress: {
     action: "listing-read:address",
     limit: { fallback: 600, env: "RATE_LIMIT_LISTING_READ_PER_HOUR" },
@@ -185,6 +185,16 @@ export const DIALS = {
   suggestAddress: {
     action: "suggest:address",
     limit: { fallback: 1200, env: "RATE_LIMIT_SUGGEST_PER_HOUR" },
+    windowSeconds: 3600,
+  },
+  /**
+   * Stage 5 (R5T, DEC-880) — src/routes/api/robot-check.ts: one pass asked for, per network address,
+   * before the parse. A person asks for one pass a day; the dial bounds the passes a script behind
+   * one address can collect in an hour.
+   */
+  robotCheckAddress: {
+    action: "robot-check:address",
+    limit: { fallback: 60, env: "RATE_LIMIT_ROBOT_CHECK_PER_HOUR" },
     windowSeconds: 3600,
   },
   /** The staff file doors (src/server/imports/route.ts): budgetModes per family, user id. */

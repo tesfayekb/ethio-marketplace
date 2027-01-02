@@ -1,7 +1,6 @@
 import type { PublicListingDoc } from "@/features/ad-page/public-listing";
-import { clientAddress } from "@/server/catalog-find.server";
 import { DIALS } from "@/lib/dials";
-import { spend } from "@/server/dials";
+import { spendVisitor } from "@/server/visitor-spend";
 import { anonymousClient, logRouteError } from "@/server/supabase/user-client";
 import { signPublicPhotos } from "@/server/media/links";
 import { ownValue } from "@/lib/own-key";
@@ -18,7 +17,7 @@ function photoRefusal(status: number, text: string): Response {
  */
 export async function adPhotoResponse(request: Request, id: string): Promise<Response> {
   const path = `/l/${id}/photo.jpg`;
-  const rate = await spend(DIALS.listingPhotoAddress, clientAddress(request));
+  const rate = await spendVisitor(request, DIALS.listingPhotoAddress);
   if (!rate.allowed) return photoRefusal(429, "rate limited");
   const client = anonymousClient();
   if (client === null) {

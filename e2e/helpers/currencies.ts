@@ -9,11 +9,22 @@ import { adminClient } from "./users";
  * test never writes a real currency's rate (G27). `seedCurrency` returns the code; the caller's
  * afterEach removes it with `destroyCurrency`, after the ads priced in it: its service, hand and
  * applied rates go with the row (ON DELETE CASCADE). The code stays handed out until
- * `destroyCurrency` gives it back, so one test's two currencies never draw the same code.
+ * `destroyCurrency` gives it back, so one test's two currencies never draw the same code. A run that
+ * died before its afterEach leaves its currency behind; the next test that draws the code removes
+ * it before it seeds (INC-2055).
  */
 export async function seedCurrency(perUsd?: number): Promise<string> {
   const db = adminClient();
   const code = `${await scratchCountryCode()}N`;
+  // INC-2055: the code is this test's now (the country draw handed it out), so a currency under it
+  // with the scratch name is a dead run's and is removed first; its rates go with it. Any other row
+  // under the code is left, and the insert below says so.
+  const stale = await db
+    .from("currencies")
+    .delete()
+    .eq("code", code)
+    .like("name_en", `${SCRATCH_PREFIXES.dash}currency-%`);
+  if (stale.error) throw new Error(`[e2e:currency] ${code} stale reap: ${stale.error.message}`);
   const made = await db
     .from("currencies")
     .insert({ code, name_en: `${SCRATCH_PREFIXES.dash}currency-${RUN}-${code}`, minor_units: 2 });

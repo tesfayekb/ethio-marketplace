@@ -53,7 +53,7 @@ export const cardsGet = defineRoute({
   path: PATH,
   auth: "anon",
   query: CardsQuery,
-  rate: [{ dial: DIALS.findCardsAddress, key: "address" }],
+  rate: [{ dial: DIALS.findCardsAddress, key: "visitor", challenge: true }],
   badShape: () => clientError("badIds", 400),
   handler,
 });

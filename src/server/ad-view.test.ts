@@ -1,7 +1,11 @@
+import { createHash } from "node:crypto";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DIALS } from "@/lib/dials";
 import { countAdView } from "./ad-view";
-import { hashAddress } from "./catalog-find.server";
+
+/** The key of an address: its sha256 in hex, computed here and not by the code under test. */
+const hashAddress = (text: string) => createHash("sha256").update(text).digest("hex");
 
 const mocks = vi.hoisted(() => ({ rate: vi.fn(), rpc: vi.fn(), caller: vi.fn(), log: vi.fn() }));
 vi.mock("@/server/supabase/user-client", async (original) => ({
@@ -61,7 +65,7 @@ describe("view count route", () => {
     await countAdView(ctx({ publicId: ID }));
     expect(mocks.rate).toHaveBeenLastCalledWith(
       "listing-view:address",
-      "192.0.2.7",
+      hashAddress("192.0.2.7"),
       600,
       "3600 seconds",
     );
@@ -114,7 +118,7 @@ describe("view count route", () => {
     expect(mocks.rate).toHaveBeenNthCalledWith(
       1,
       "listing-view:address",
-      "192.0.2.7",
+      hashAddress("192.0.2.7"),
       600,
       "3600 seconds",
     );
@@ -128,7 +132,7 @@ describe("view count route", () => {
     expect(mocks.rate).toHaveBeenNthCalledWith(
       3,
       "listing-view:address-ad",
-      `192.0.2.7:${ID}`,
+      `${hashAddress("192.0.2.7")}:${ID}`,
       30,
       "3600 seconds",
     );
@@ -164,7 +168,7 @@ describe("view count route", () => {
       expect(mocks.rate).toHaveBeenCalledTimes(1);
       expect(mocks.rate).toHaveBeenLastCalledWith(
         "listing-view:address",
-        "192.0.2.7",
+        hashAddress("192.0.2.7"),
         600,
         "3600 seconds",
       );

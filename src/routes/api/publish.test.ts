@@ -69,9 +69,10 @@ vi.mock("@/server/supabase/user-client", () => {
     doorAnswer: (data: unknown) => data,
   };
 });
-vi.mock("@/server/catalog-find.server", () => ({
-  clientAddress: () => "203.0.113.9",
-  hashAddress: (address: string) => `hashed:${address}`,
+vi.mock("@/server/visitor-key", () => ({
+  addressKey: () => "hashed:203.0.113.9",
+  visitorKey: () => ({ key: "hashed:203.0.113.9", pass: false }),
+  subjectKey: (text: string) => `hashed:${text}`,
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: {} }));
 

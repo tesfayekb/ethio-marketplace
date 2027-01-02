@@ -68,7 +68,7 @@ export const countGet = defineRoute({
   path: PATH,
   auth: "anon",
   query: CountQuery,
-  rate: [{ dial: DIALS.findCountAddress, key: "address" }],
+  rate: [{ dial: DIALS.findCountAddress, key: "visitor", challenge: true }],
   badShape: (issue) => clientError(badFindShape(issue.path), 400),
   handler,
 });
