@@ -1,6 +1,29 @@
 {
   "runs": [
     {
+      "run": 53297298167,
+      "seconds": {
+        "Component tests": 943,
+        "Gitleaks secrets scan": 13,
+        "Semgrep (enforcing on ERROR)": 210,
+        "Hardcoded string scan (enforcing)": 10,
+        "Build, typecheck, lint": 177,
+        "Migration linter (with self-test)": 114,
+        "Changed test files, each alone": 46,
+        "Import gate guard (with self-test)": 9,
+        "Listing-write seam guard (with self-test)": 7,
+        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 13,
+        "Dependency vulnerability audit (enforcing on high/critical)": 10,
+        "Lovable branch guard ran (INC-1460)": 7,
+        "E2E preflight (migration parity, staging)": 11,
+        "Scope (docs-only push, DEC-365)": 18,
+        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
+        "i18n used-on map is fresh (U4i ②)": 29,
+        "E2E (Playwright, ethio-staging)": 18,
+        "Promote to main (fast-forward on green)": 10
+      }
+    },
+    {
       "run": 53287093309,
       "seconds": {
         "Migration linter (with self-test)": 84,
@@ -113,29 +136,6 @@
         "Import gate guard (with self-test)": 11,
         "E2E (Playwright, ethio-staging)": 16,
         "Promote to main (fast-forward on green)": 11
-      }
-    },
-    {
-      "run": 53252341546,
-      "seconds": {
-        "Build, typecheck, lint": 141,
-        "Changed test files, each alone": 44,
-        "Listing-write seam guard (with self-test)": 9,
-        "Component tests": 672,
-        "Lovable branch guard ran (INC-1460)": 9,
-        "Import gate guard (with self-test)": 11,
-        "E2E preflight (migration parity, staging)": 18,
-        "Gitleaks secrets scan": 16,
-        "Marketplace weight guard (no heavy deps on the first-paint path)": 10,
-        "Dependency vulnerability audit (enforcing on high/critical)": 12,
-        "Hardcoded string scan (enforcing)": 10,
-        "Browse-path guard (no RBAC seam on the marketplace path, with self-test)": 13,
-        "Scope (docs-only push, DEC-365)": 11,
-        "i18n used-on map is fresh (U4i ②)": 28,
-        "Migration linter (with self-test)": 100,
-        "Semgrep (enforcing on ERROR)": 243,
-        "E2E (Playwright, ethio-staging)": 16,
-        "Promote to main (fast-forward on green)": 16
       }
     }
   ]
