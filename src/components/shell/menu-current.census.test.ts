@@ -1,12 +1,16 @@
-import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { describe, expect, it, vi } from "vitest";
 
 import { PANELS } from "@/config/panels";
 import type { NavItem } from "@/config/panels.types";
 import { ADMIN_NAV_ITEMS } from "@/features/admin/rail-items";
 
-import { walkFiles } from "../../../scripts/conformance/kit";
+import { TREE_SCAN_MS, walkFiles } from "../../../scripts/conformance/kit";
 
 import { isCurrentAmong, isCurrentAt, type MenuAt, type MenuTarget } from "./menu-current";
+
+// a test here reads the whole tree: it runs under the scan's own limit, not vitest's default (INC-1394)
+vi.setConfig({ testTimeout: TREE_SCAN_MS });
 
 /**
  * INC-1661 — MCR-1, ONE CURRENT ROW IN EVERY MENU. On /my-listings/notifications the menu marked
@@ -95,4 +99,25 @@ describe("one current row in every menu (INC-1661)", () => {
       "my-listings /my-listings/settings: 2",
     ]);
   });
+});
+
+/** A `<Link` that says for itself whether it is the current one and leaves the router its own rule. */
+const SAYS_CURRENT =
+  /<Link\b(?:(?!<\/?[A-Za-z])(?!activeOptions=)[\s\S])*?aria-current=(?:(?!<\/?[A-Za-z])(?!activeOptions=)[\s\S])*?\n\s*>/;
+
+/** The phone's bottom bar: each link is a whole panel, whose own rule already holds every page beneath its address. */
+const WHOLE_PANELS = "src/components/shell/bottom-bar.tsx";
+
+it("MCR-3 a link that says for itself whether it is current takes the router's options of this file, so the router never marks a second one (INC-1812)", () => {
+  const files = walkFiles(["src"], { ext: ["tsx"], skipTests: true });
+  expect(files.length).toBeGreaterThan(300);
+  expect(files.filter((file) => SAYS_CURRENT.test(readFileSync(file, "utf8")))).toEqual([
+    WHOLE_PANELS,
+  ]);
+  const link = (props: string) => `<Link\n  to={to}\n  ${props}\n  className="x"\n>`;
+  expect(SAYS_CURRENT.test(link('aria-current={on ? "page" : undefined}'))).toBe(true);
+  expect(
+    SAYS_CURRENT.test(link("activeOptions={MENU_LINK_ACTIVE}\n  aria-current={on ? 1 : 0}")),
+  ).toBe(false);
+  expect(SAYS_CURRENT.test(link('data-testid="x"'))).toBe(false);
 });

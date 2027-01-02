@@ -2,6 +2,7 @@ import { Link, type LinkProps } from "@tanstack/react-router";
 import { useEffect, useRef } from "react";
 
 import { BAND_SEGMENT_CURRENT } from "@/components/shell/band-row";
+import { MENU_LINK_ACTIVE } from "@/components/shell/menu-current";
 import { useI18n, type MessageKey } from "@/i18n";
 import { cn } from "@/lib/utils";
 
@@ -57,6 +58,7 @@ export function PageTabs({
           <li key={tab.id} className="shrink-0">
             <Link
               to={tab.to}
+              activeOptions={MENU_LINK_ACTIVE}
               data-testid={`${prefix}-tab-${tab.id}`}
               aria-current={active === tab.id ? "page" : undefined}
               title={tab.purpose === undefined ? undefined : t(tab.purpose)}

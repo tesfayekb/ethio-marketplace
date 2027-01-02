@@ -546,7 +546,7 @@ describe("failure notice census (DEC-464)", () => {
     ]);
     expect(problems).toEqual([]);
   });
-  it("FNC-7 the failed mark is a wordless marker, drawn only by the menu marks, the unseen-notices marks and a card's heart (INC-1407, S1199, INC-1968)", () => {
+  it("FNC-7 the failed mark is a wordless marker, drawn only by the menu marks, the unseen-notices marks, a card's heart and the phone's strip (INC-1407, S1199, INC-1968, INC-1813)", () => {
     const own = readFileSync("src/components/shell/failed-mark.tsx", "utf8");
     expect(own).toMatch(/aria-hidden="true"/);
     expect(own).not.toMatch(/\bt\(|\{children\}|useI18n/);
@@ -555,6 +555,7 @@ describe("failure notice census (DEC-464)", () => {
       .filter((path) => /<FailedMark\b/.test(readFileSync(path, "utf8")))
       .sort();
     expect(users).toEqual([
+      "src/components/shell/app-rail.tsx",
       "src/components/shell/panel-dot.tsx",
       "src/components/shell/row-mark.tsx",
       "src/features/admin/menu-button-marks.tsx",

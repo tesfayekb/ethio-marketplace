@@ -44,6 +44,8 @@ vi.mock("@/lib/on-demand-failure", async (original) => ({
 }));
 const who = vi.hoisted(() => ({
   alias: "e2e_owner" as string | null,
+  /** A profile without it opens in its form, never in its saved line (UFW-33 to UFW-40 read the line). */
+  firstName: "Selam",
   failure: null as unknown,
   saveReason: null as string | null,
   /** A whole answer for the identity save (a refusal no control shows, or none at all). */
@@ -62,7 +64,7 @@ vi.mock("./posting-service", () => ({
       alias: who.alias,
       sellerType: "person",
       businessName: null,
-      firstName: "",
+      firstName: who.firstName,
       lastName: "Owner",
       homeCountryCode: "ET",
       homeCountryConfirmed: true,
@@ -85,6 +87,7 @@ vi.mock("./posting-service", () => ({
 
 it("D231 the contact step closes Next until every required answer is given", async () => {
   HTMLElement.prototype.scrollIntoView = vi.fn();
+  who.firstName = "";
   const contactPref = { messages: true };
   function Form() {
     const [missing, setMissing] = useState<string[]>([]);
@@ -230,6 +233,7 @@ it("SWO-2 a failed ask for free names draws the failure notice with Retry, never
 beforeEach(() => {
   words.real = false;
   words.amharic = false;
+  who.firstName = "Selam";
   who.failure = null;
   who.saveReason = null;
   who.saveAnswer = null;

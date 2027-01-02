@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { VIEW_LINK_ACTIVE } from "@/components/shell/menu-current";
 import { useI18n } from "@/i18n";
 import { formatNumber } from "@/lib/format";
 import { relativeTime } from "@/lib/relative-time";
@@ -38,6 +39,7 @@ export function ConversationRowLink({
       <Link
         to={to}
         search={{ ...search, c: row.conversation }}
+        activeOptions={VIEW_LINK_ACTIVE}
         aria-current={current ? "true" : undefined}
         data-testid="conversation-row-link"
         className={cn(

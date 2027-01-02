@@ -126,6 +126,7 @@ export function AgePhraseEditor({
                   {...control}
                   data-testid="age-phrase-language"
                   value={chosenLanguage}
+                  heldLabel={languageName(chosenLanguage)}
                   disabled={busy}
                   onChange={(event) => setChosenLanguage(event.target.value)}
                 >
@@ -135,10 +136,6 @@ export function AgePhraseEditor({
                       {languageName(item.code)}
                     </option>
                   ))}
-                  {chosenLanguage !== "" &&
-                  !publicLanguages.some((item) => item.code === chosenLanguage) ? (
-                    <option value={chosenLanguage}>{languageName(chosenLanguage)}</option>
-                  ) : null}
                 </NativeSelect>
               )}
             </Field>
@@ -177,6 +174,7 @@ export function AgePhraseEditor({
                   {...control}
                   data-testid="age-phrase-market"
                   value={country}
+                  heldLabel={formatCountryName(country, language)}
                   disabled={busy}
                   onChange={(event) => setCountry(event.target.value)}
                 >
@@ -186,9 +184,6 @@ export function AgePhraseEditor({
                       {formatCountryName(item.country, language)}
                     </option>
                   ))}
-                  {country !== "" && !markets.some((item) => item.country === country) ? (
-                    <option value={country}>{formatCountryName(country, language)}</option>
-                  ) : null}
                 </NativeSelect>
               )}
             </Field>

@@ -48,7 +48,7 @@ export function TableActions({
       {title ? (
         <Heading
           className={cn(
-            "me-auto min-w-0 max-w-full truncate font-bold text-foreground",
+            "me-auto min-w-0 max-w-full break-words font-bold text-foreground",
             level === "h1" ? "text-xl leading-7 md:text-2xl md:leading-8" : "text-lg leading-7",
           )}
         >

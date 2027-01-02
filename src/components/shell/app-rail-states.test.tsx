@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { en } from "@/i18n/locales/en";
 import { readFailed } from "@/lib/reader-failure";
 import { KINDS, failureKind, loadFailureReader } from "./failure-reason";
+import { failureReasonOf } from "@/test/failure-reason";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
 /**
@@ -48,9 +49,9 @@ const { RailVariantContext } = await import("./rail-variant");
 const { buildTree } = await import("@/features/categories/category-tree");
 
 const EMPTY = buildTree([], []);
-function draw() {
+function draw(variant: "rail" | "strip" | "menu" = "rail") {
   return render(
-    <RailVariantContext.Provider value="rail">
+    <RailVariantContext.Provider value={variant}>
       <CategoryNav onNavigate={() => {}} />
     </RailVariantContext.Provider>,
   );
@@ -92,5 +93,20 @@ describe("UF-1 the rail's categories", () => {
     expect(screen.queryByText(en["shell.categoriesEmpty"])).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
     expect(retry).toHaveBeenCalledTimes(1);
+  });
+
+  it("SFD-24 on the phone's narrow strip a failed tree read is a mark without words; the menu it opens says it, with Retry (INC-1813)", async () => {
+    const failure = readFailed("route 503", 503);
+    tree.value = { ...tree.value, error: true, failure };
+    const words = en[KINDS.server.words];
+    const { unmount } = draw("strip");
+    expect(await failureReasonOf(screen.getByTestId("strip-categories-failed"))).toBe("server");
+    expect(screen.queryByText(words)).toBeNull();
+    expect(screen.queryByRole("button")).toBeNull();
+    unmount();
+    draw("menu");
+    expect(await screen.findByTestId("rail-categories-failed")).toHaveTextContent(words);
+    expect(screen.getByRole("button", { name: en["common.retry"] })).toBeInTheDocument();
+    expect(screen.queryByTestId("strip-categories-failed")).toBeNull();
   });
 });

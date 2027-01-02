@@ -47,7 +47,7 @@ export function RequestsPage({ request }: { request: string | null }) {
       <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-start md:gap-6">
         <Section
           testid="requests-list"
-          title={t("nav.requests")}
+          aria-label={t("nav.requests")}
           className={cn("min-w-0", open && "hidden md:block")}
         >
           <RequestList

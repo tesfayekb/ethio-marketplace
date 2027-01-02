@@ -80,7 +80,6 @@ export function AnswerPlaceEditor({
       ? written.some((code) => words(code) !== "")
       : written.some((code) => words(code) === "" || words(code).length > INBOX_LIMITS.button);
   // A topic the read does not hold stays the answer's own: it is offered by its key.
-  const known = topics.some((one) => one.key === topic);
 
   const save = () => {
     setTried(true);
@@ -128,7 +127,6 @@ export function AnswerPlaceEditor({
                   onChange={(event) => setTopic(event.target.value)}
                 >
                   <option value="">{t("admin.inbox.answers.placement.staffOnly")}</option>
-                  {topic === "" || known ? null : <option value={topic}>{topic}</option>}
                   {topics.map((one) => (
                     <option key={one.key} value={one.key}>
                       {topicName(one, language, BASE_LANGUAGE)}
