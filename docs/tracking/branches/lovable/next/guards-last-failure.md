@@ -1,9 +1,9 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53245032033
-- Commit: `577ff1ee8993378e78eddfad5f5ca5e2c3c1aed5`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53245207094
+- Commit: `c60f35e4ba8a99bd4fda6ba2f5534966a7c1e0f9`
 - Attempt: 1
-- Written (UTC): 2027-01-02T04:00:13.799Z
+- Written (UTC): 2027-01-02T04:06:13.756Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
@@ -65,7 +65,7 @@ publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure
 shell: /usr/bin/bash -e {0}
 env:
   DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d02ec80a43c3… (0 read)
+  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d02ec80a43c3… (1 read: 53245032033 not green)
   EVIDENCE_REF: lovable/next
 ##[endgroup]
 lanes=cancelled
@@ -74,7 +74,7 @@ lanes=cancelled
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/dd4bc71f-faa1-482c-8650-8a44c2ba8084' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/78c19563-83e7-4dbe-8e9f-a0341f549f03' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
