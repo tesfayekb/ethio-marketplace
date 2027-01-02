@@ -23,11 +23,25 @@ import { useActiveImpersonation, useCountdown, useEndImpersonation } from "./use
  */
 export function ImpersonationBanner() {
   const { t, tv } = useI18n();
-  const { data: session } = useActiveImpersonation(true);
+  const { data: session, error: readError, refetch } = useActiveImpersonation(true);
   const end = useEndImpersonation();
   const countdown = useCountdown(session?.expiresAt);
   const endKind = useFailureKind(end.error).kind;
 
+  // INC-1278 — whether a session is open is not known: said, never drawn as "none".
+  if (!session && readError !== null) {
+    return (
+      <div className={VIEW_AS_BAR_CLASS}>
+        <FailureNotice
+          error={readError}
+          testid="impersonation-banner-read-error"
+          subject={t("impersonation.readError")}
+          onRetry={() => void refetch()}
+          size="line"
+        />
+      </div>
+    );
+  }
   if (!session || countdown === null) return null;
   // D39 — a failed End now says why: a refusal in the door's words (END_REFUSALS); a network or
   // server failure through the one notice, whose Retry ends the session again.
@@ -68,16 +82,10 @@ export function ImpersonationBanner() {
             testid="impersonation-banner-end-error"
             onRetry={() => end.mutate(session.id)}
             size="line"
-            className="text-destructive-foreground"
           />
         ) : null}
         {endFailed ? (
-          <ActionMessage
-            tone="error"
-            testid="impersonation-banner-end-error"
-            className="text-destructive-foreground"
-            text={t(endFailed)}
-          />
+          <ActionMessage tone="error" testid="impersonation-banner-end-error" text={t(endFailed)} />
         ) : null}
       </span>
     </div>

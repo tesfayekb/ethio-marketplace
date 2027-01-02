@@ -280,26 +280,51 @@ export function StepWho({
         setIdentityFailure(readerFailure(error));
         setIdentityFailed(true);
       });
-    // Walk fix 3 — the change rule's dates, for the state line under the name.
-    void readSellerLine()
-      .then((facts) => {
-        if (!cancelled) setLineFacts(facts);
-      })
-      .catch((error: unknown) => {
-        console.error("[post-who] seller line read failed", error);
-      });
-    // Walk fix 6 — every country in the table, not only the open markets.
-    void readCountries()
-      .then((rows) => {
-        if (!cancelled) setAllCountries(rows);
-      })
-      .catch((error: unknown) => {
-        console.error("[post-who] countries read failed", error);
-      });
     return () => {
       cancelled = true;
     };
   }, [identityAttempt]);
+
+  /**
+   * INC-1278 — the two reads beside it, each said when it failed and read again by its own Retry, so
+   * nothing typed on the step is read over.
+   */
+  const [lineFailure, setLineFailure] = useState<unknown>(null);
+  const [lineAttempt, setLineAttempt] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setLineFailure(null);
+    // Walk fix 3 — the change rule's dates, for the state line under the name.
+    readSellerLine().then(
+      (facts) => {
+        if (!cancelled) setLineFacts(facts);
+      },
+      (error: unknown) => {
+        if (!cancelled) setLineFailure(error);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [lineAttempt]);
+  const [countriesFailure, setCountriesFailure] = useState<unknown>(null);
+  const [countriesAttempt, setCountriesAttempt] = useState(0);
+  useEffect(() => {
+    let cancelled = false;
+    setCountriesFailure(null);
+    // Walk fix 6 — every country in the table, not only the open markets.
+    readCountries().then(
+      (rows) => {
+        if (!cancelled) setAllCountries(rows);
+      },
+      (error: unknown) => {
+        if (!cancelled) setCountriesFailure(error);
+      },
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [countriesAttempt]);
 
   /**
    * Bundle 2 step 15 (Q3) — a new post opens with the channels of the seller's
@@ -734,6 +759,24 @@ export function StepWho({
           }}
         />
       )}
+      {lineFailure !== null ? (
+        <FailureNotice
+          error={lineFailure}
+          testid="post-who-line-failed"
+          subject={t("post.review.sellerLineError")}
+          size="line"
+          onRetry={() => setLineAttempt((n) => n + 1)}
+        />
+      ) : null}
+      {countriesFailure !== null ? (
+        <FailureNotice
+          error={countriesFailure}
+          testid="post-who-countries-failed"
+          subject={t("post.who.countriesError")}
+          size="line"
+          onRetry={() => setCountriesAttempt((n) => n + 1)}
+        />
+      ) : null}
 
       {/* ------------------------- the stored identity ------------------------ */}
       {identity !== null && identity.alias !== null && !editing && (

@@ -6,6 +6,12 @@ vi.mock("@/server/seller-page", () => ({
   sellerExists: (...args: unknown[]) => sellerExists(...args),
 }));
 
+// The server function is its handler: the loader's own reading of the answer is what is judged.
+vi.mock("@tanstack/react-start", async (original) => ({
+  ...(await original<typeof import("@tanstack/react-start")>()),
+  createServerFn: () => ({ validator: () => ({ handler: (run: unknown) => run }) }),
+}));
+
 type Loader = (ctx: { params: { name: string } }) => Promise<unknown>;
 async function load(name: string): Promise<unknown> {
   const { Route } = (await import("./$name")) as { Route: { options: unknown } };
@@ -33,4 +39,17 @@ it("SNAME-2 an upper-case name still moves (301) to its lower-cased address on t
   const redirect = answer as { options: { href?: string; statusCode?: number } };
   expect(redirect.options.href).toBe("/scratch_seller");
   expect(redirect.options.statusCode).toBe(301);
+});
+
+it("SFD-4 an answer that is neither yes nor no is a failed read, never 'not found'; a clear no is not found", async () => {
+  for (const answered of [[], { crawl: "malformed" }, null, "true"]) {
+    sellerExists.mockResolvedValueOnce(answered);
+    const thrown = await load("scratch_seller");
+    expect(isNotFound(thrown), JSON.stringify(answered)).toBe(false);
+    expect(thrown).toBeInstanceOf(Error);
+  }
+  sellerExists.mockResolvedValueOnce(false);
+  expect(isNotFound(await load("scratch_seller"))).toBe(true);
+  sellerExists.mockResolvedValueOnce(true);
+  expect(await load("scratch_seller")).toEqual({ name: "scratch_seller" });
 });

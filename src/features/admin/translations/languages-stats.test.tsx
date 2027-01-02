@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
@@ -57,4 +57,14 @@ it("LPG-U1 failed reads draw the three Translations tiles failed, never 0 keys o
     expect(screen.getByTestId(`translations-stat-${id}-retry`)).toBeInTheDocument();
     expect(screen.queryByTestId(`translations-stat-${id}`)).toBeNull();
   }
+});
+
+it("SFD-20 the coverage of names that could not be read is said, with Retry", () => {
+  failed.refetch.mockClear();
+  render(<AdminTranslationsLanguagesPage />);
+  expect(screen.getByTestId("translations-data-stats-error")).toHaveTextContent(
+    "admin.translations.dataStatsError",
+  );
+  fireEvent.click(screen.getByTestId("translations-data-stats-error-retry"));
+  expect(failed.refetch).toHaveBeenCalledOnce();
 });

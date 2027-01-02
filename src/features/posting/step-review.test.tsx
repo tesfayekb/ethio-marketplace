@@ -21,6 +21,8 @@ const state = vi.hoisted(() => ({
   identityReads: 0,
   publish: vi.fn(),
   reasonLoads: 0,
+  schema: vi.fn(),
+  line: vi.fn(),
 }));
 vi.mock("@/features/admin-listings/reason-note", () => ({
   get ReasonNote() {
@@ -54,7 +56,8 @@ vi.mock("./posting-service", async (original) => ({
     if (state.identityFailure !== null) throw state.identityFailure;
     return null;
   },
-  readSellerLine: vi.fn().mockResolvedValue(null),
+  readSellerLine: state.line,
+  readPostingSchema: state.schema,
   publishListing: (...args: unknown[]) => state.publish(...args),
 }));
 vi.mock("@tanstack/react-router", () => ({
@@ -71,6 +74,9 @@ vi.mock("@/features/legal/legal-reader", () => ({
 
 import { EDIT_REASONS } from "@/features/admin-listings/edit-listing";
 import { StepReview } from "./step-review";
+
+state.line.mockResolvedValue(null);
+state.schema.mockResolvedValue({ attributes: [] });
 
 state.publish.mockResolvedValue({ ok: true });
 
@@ -501,4 +507,36 @@ it("HPF-3 Publish held until an end says when with Open account, not a fix or re
   expect(screen.queryByTestId("post-review-fix")).toBeNull();
   expect(screen.queryByRole("button", { name: "Try again" })).toBeNull();
   state.publish.mockResolvedValue({ ok: true });
+});
+
+it("SFD-12 the questions or the seller's line that could not be read are said above the sections, and Retry reads each again uf:S7s8.1", async () => {
+  const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  state.schema.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  state.line.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <StepReview
+        listingId={null}
+        categoryPath="Scratch category"
+        tier={null}
+        values={{ ...values, categoryId: "category-1" }}
+        photos={[]}
+        illustrationUrl={null}
+        expiryDays={null}
+        refusals={[]}
+        onChangeExpiry={vi.fn()}
+        onGoTo={vi.fn()}
+        maxPhotos={null}
+      />
+    </QueryClientProvider>,
+  );
+  for (const [testid, key] of [
+    ["post-review-schema-error", "post.review.answersError"],
+    ["post-review-seller-line-error", "post.review.sellerLineError"],
+  ] as const) {
+    expect(await screen.findByTestId(testid)).toHaveTextContent(en[key]);
+    fireEvent.click(screen.getByTestId(`${testid}-retry`));
+    await waitFor(() => expect(screen.queryByTestId(testid)).toBeNull());
+  }
+  logged.mockRestore();
 });

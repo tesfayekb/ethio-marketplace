@@ -16,6 +16,9 @@ const hooks = vi.hoisted(() => ({
     targetName: "Abebe",
     expiresAt: "2099-01-01T00:00:00Z",
   } as unknown,
+  /** Why it is not known whether a session is open, and the read again. */
+  unread: null as unknown,
+  refetch: vi.fn(),
   report: vi.fn(),
 }));
 vi.mock("@tanstack/react-router", () => ({
@@ -24,7 +27,11 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@/i18n", () => ({ useI18n: () => ({ ...i18nStandIn(), language: "en" }) }));
 vi.mock("@/lib/error-report", () => ({ reportBrowserFailure: hooks.report }));
 vi.mock("./use-impersonation", () => ({
-  useActiveImpersonation: () => ({ data: hooks.session }),
+  useActiveImpersonation: () => ({
+    data: hooks.session,
+    error: hooks.unread,
+    refetch: hooks.refetch,
+  }),
   useCountdown: (at: string | undefined) => (at === undefined ? null : "10:00"),
   useEndImpersonation: () => ({ ...hooks.end, mutate: hooks.mutate }),
 }));
@@ -63,4 +70,21 @@ it("IMBN-3 the bar, mounted with no session and no failure, sends no error repor
   rerender(<ImpersonationBanner />);
   expect(container).toBeEmptyDOMElement();
   expect(hooks.report).not.toHaveBeenCalled();
+});
+
+it("SFD-15 a read that could not say whether a session is open is said on the bar, with Retry; a held session stays drawn", () => {
+  hooks.end = { isError: false, isPending: false, error: null };
+  hooks.session = undefined;
+  hooks.unread = new TypeError("Failed to fetch");
+  const { rerender } = render(<ImpersonationBanner />);
+  expect(screen.getByTestId("impersonation-banner-read-error")).toHaveTextContent(
+    "impersonation.readError",
+  );
+  fireEvent.click(screen.getByTestId("impersonation-banner-read-error-retry"));
+  expect(hooks.refetch).toHaveBeenCalledOnce();
+  hooks.session = { id: "s1", targetId: "u1", targetName: "Abebe", expiresAt: "2099-01-01" };
+  rerender(<ImpersonationBanner />);
+  expect(screen.queryByTestId("impersonation-banner-read-error")).toBeNull();
+  expect(screen.getByTestId("impersonation-banner")).toBeInTheDocument();
+  hooks.unread = null;
 });

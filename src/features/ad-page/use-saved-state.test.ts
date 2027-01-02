@@ -6,7 +6,7 @@ import { useSavedState } from "./use-saved-state";
 const read = vi.hoisted(() => vi.fn());
 vi.mock("./save", () => ({ listingViewerState: read }));
 
-type State = { saved: boolean; owner: boolean } | null;
+type State = { saved: boolean; owner: boolean };
 function deferred() {
   let resolve: (value: State) => void = () => {};
   const promise = new Promise<State>((answer) => {
@@ -94,11 +94,16 @@ it("SVS-6 a signed-out visitor is never the owner and asks nothing", () => {
   expect(read).not.toHaveBeenCalled();
 });
 
-it("SVS-7 a read that failed is unknown, not 'not the owner' by claim: saved stays null, owner stays false", async () => {
-  read.mockResolvedValue(null);
+it("SVS-7 a read that failed is unknown, not 'not the owner' by claim: its failure is kept, and it can be asked again", async () => {
+  const failure = new TypeError("Failed to fetch");
+  read.mockRejectedValueOnce(failure).mockResolvedValueOnce(buyer(true));
   const { result } = renderHook(() => useSavedState("viewer-a", "ad", 3));
+  expect(result.current.failure).toBeNull();
   await act(async () => {});
-  expect(result.current).toMatchObject({ saved: null, owner: false });
+  expect(result.current).toMatchObject({ saved: null, owner: false, failure });
+  await act(async () => result.current.askAgain());
+  expect(result.current).toMatchObject({ saved: true, owner: false, failure: null });
+  expect(read).toHaveBeenCalledTimes(2);
 });
 
 it("SVS-8 an owner state for another ad is dropped when the ad changes", async () => {

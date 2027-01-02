@@ -1,4 +1,4 @@
-import { render } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { doorPermission, permissionOf } from "@/features/permissions/use-may-call";
@@ -14,6 +14,11 @@ const seams = vi.hoisted(() => ({
     isError: boolean;
     isPending: boolean;
   },
+  /** What the languages' and the names' reads failed with, and their reads again. */
+  languagesError: null as unknown,
+  namesError: null as unknown,
+  languagesAgain: vi.fn(),
+  namesAgain: vi.fn(),
   bulk: vi.fn(),
   approve: vi.fn(),
   pager: vi.fn(),
@@ -68,14 +73,19 @@ vi.mock("./use-translations", async (original) => ({
     ],
     isLoading: false,
     isSuccess: true,
-    error: null,
+    error: seams.languagesError,
+    refetch: seams.languagesAgain,
   }),
   useMyTranslatorLanguages: seams.idle,
   useSaveTranslation: seams.mutation,
   useSetKeyContext: seams.mutation,
   useTranslationStatusAction: seams.mutation,
   useUsageMap: seams.idle,
-  useEntityTranslationStats: seams.idle,
+  useEntityTranslationStats: () => ({
+    ...seams.idle(),
+    error: seams.namesError,
+    refetch: seams.namesAgain,
+  }),
   useTranslations: () => ({
     data: { rows: [], totalCount: 7 },
     isLoading: false,
@@ -121,6 +131,8 @@ import { AdminTranslationsStringsPage } from "./strings-page";
 
 beforeEach(() => {
   seams.stats = { data: undefined, isSuccess: false, isError: true, isPending: false };
+  seams.languagesError = null;
+  seams.namesError = null;
   seams.bulk.mockClear();
   seams.approve.mockClear();
   seams.pager.mockClear();
@@ -176,4 +188,20 @@ it("INC-1471 an unread reviewable count draws no approve bar; an answered zero d
   });
   expect(seams.approve).toHaveBeenCalled();
   expect(seams.approve.mock.calls.at(-1)?.[0]).toMatchObject({ reviewable: 0 });
+});
+
+it("SFD-21 the list of languages and the coverage of names that could not be read are each said, with Retry", () => {
+  seams.languagesError = new TypeError("Failed to fetch");
+  seams.namesError = new TypeError("Failed to fetch");
+  render(<AdminTranslationsStringsPage lang="xx" search={{}} />, {
+    wrapper: tableViewTestShell("strings-counts"),
+  });
+  for (const [testid, key, again] of [
+    ["strings-languages-error", "admin.translations.error", seams.languagesAgain],
+    ["strings-data-stats-error", "admin.translations.dataStatsError", seams.namesAgain],
+  ] as const) {
+    expect(screen.getByTestId(testid)).toHaveTextContent(key);
+    fireEvent.click(screen.getByTestId(`${testid}-retry`));
+    expect(again).toHaveBeenCalledOnce();
+  }
 });

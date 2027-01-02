@@ -582,6 +582,16 @@ export function AdminAttributesPage() {
           {cellsError ? (
             <FailureNotice error={cellsError} testid="attribute-reads-error" onRetry={retryCells} />
           ) : null}
+          {/* INC-1278 — with no category chosen the table stands; its filter's own list could not be read. */}
+          {!filtering && roster.error ? (
+            <FailureNotice
+              error={roster.error}
+              testid="attribute-categories-error"
+              subject={t("admin.categories.error")}
+              size="line"
+              onRetry={() => void roster.refetch()}
+            />
+          ) : null}
 
           <DataTable<AttributeRow>
             guide={{ prefix: "admin.attributes", next: { section: "categories" } }}

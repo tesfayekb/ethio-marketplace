@@ -174,6 +174,21 @@ describe("one person's page (UF-2)", () => {
     );
   });
 
+  it("SFD-18 the roles and the countries that could not be read are said where they are chosen, and Retry reads each again uf:A4.7 uf:A4.12", async () => {
+    mocks.user.mockResolvedValue(person());
+    for (const [read, testid, key] of [
+      [mocks.roles, "assign-role-list-error", "admin.roles.error"],
+      [mocks.countries, "edit-country-list-error", "admin.countries.error"],
+    ] as const) {
+      read.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+      draw();
+      expect(await screen.findByTestId(testid)).toHaveTextContent(en[key]);
+      fireEvent.click(screen.getByTestId(`${testid}-retry`));
+      await waitFor(() => expect(screen.queryByTestId(testid)).toBeNull());
+      cleanup();
+    }
+  });
+
   it("UFA-8 each status refusal shows its own words uf:A4.5", async () => {
     mocks.user.mockResolvedValue(person());
     draw();

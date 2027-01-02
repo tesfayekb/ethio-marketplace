@@ -370,22 +370,31 @@ function WizardShell({
   const [itemCountry, setItemCountry] = useState<string | null>(null);
   /** The place id whose country lookup has answered (null = no place, settled at once). */
   const [itemCountryFor, setItemCountryFor] = useState<string | null | undefined>(undefined);
+  /** INC-1278 — why the place's country is not known: the form goes on, and says so. */
+  const [itemCountryFailure, setItemCountryFailure] = useState<unknown>(null);
+  const [itemCountryAttempt, setItemCountryAttempt] = useState(0);
   useEffect(() => {
+    setItemCountryFailure(null);
     if (itemPlaceId === null) {
       setItemCountry(null);
       setItemCountryFor(null);
       return;
     }
     let cancelled = false;
-    void readPlaceCountry(itemPlaceId).then((code) => {
+    const settle = (code: string | null, failure: unknown) => {
       if (cancelled) return;
       setItemCountry(code);
+      setItemCountryFailure(failure);
       setItemCountryFor(itemPlaceId);
-    });
+    };
+    readPlaceCountry(itemPlaceId).then(
+      (code) => settle(code, null),
+      (error: unknown) => settle(null, error),
+    );
     return () => {
       cancelled = true;
     };
-  }, [itemPlaceId]);
+  }, [itemPlaceId, itemCountryAttempt]);
 
   /**
    * Bundle 4 steps 28–29 — WHAT {country} AND {category:…} DRAW AS, resolved once
@@ -447,6 +456,7 @@ function WizardShell({
   }, [tokenCountry, openMarkets.markets, entities, language, fallbackCountry]);
   /** The {category:…} pointer the seller tapped, awaiting the move question. */
   const [pointerSlug, setPointerSlug] = useState<string | null>(null);
+  const [moveFailure, setMoveFailure] = useState<{ slug: string; error: unknown } | null>(null);
   const catalogScope = useMemo<CatalogScope>(
     () => ({
       country: countryWords,
@@ -1039,17 +1049,22 @@ function WizardShell({
   const confirmPointer = () => {
     const target = pointerNode;
     setPointerSlug(null);
+    setMoveFailure(null);
     if (target === null) return;
     const held = draft.values.attributes;
-    void readPostingSchema(target.id, { market: listsMarket }).then((schema) => {
-      const kept: Record<string, unknown> = {};
-      for (const def of schema?.attributes ?? []) {
-        const mine = definitions.find((entry) => entry.attrKey === def.attrKey);
-        if (mine === undefined || mine.attrType !== def.attrType) continue;
-        if (held[def.attrKey] !== undefined) kept[def.attrKey] = held[def.attrKey];
-      }
-      chooseLeaf(target.id, kept);
-    });
+    readPostingSchema(target.id, { market: listsMarket }).then(
+      (schema) => {
+        const kept: Record<string, unknown> = {};
+        for (const def of schema.attributes) {
+          const mine = definitions.find((entry) => entry.attrKey === def.attrKey);
+          if (mine === undefined || mine.attrType !== def.attrType) continue;
+          if (held[def.attrKey] !== undefined) kept[def.attrKey] = held[def.attrKey];
+        }
+        chooseLeaf(target.id, kept);
+      },
+      // INC-1278 — which answers travel is not known, so nothing moves and no answer is dropped.
+      (error: unknown) => setMoveFailure({ slug: target.slug, error }),
+    );
   };
 
   return (
@@ -1255,6 +1270,24 @@ function WizardShell({
                       {t(edit.problem)}
                     </p>
                   )}
+                  {moveFailure !== null ? (
+                    <FailureNotice
+                      error={moveFailure.error}
+                      testid="post-category-move-error"
+                      subject={t("post.catalog.moveError")}
+                      size="line"
+                      onRetry={() => setPointerSlug(moveFailure.slug)}
+                    />
+                  ) : null}
+                  {itemCountryFailure !== null ? (
+                    <FailureNotice
+                      error={itemCountryFailure}
+                      testid="post-place-country-error"
+                      subject={t("post.category.countryError")}
+                      size="line"
+                      onRetry={() => setItemCountryAttempt((n) => n + 1)}
+                    />
+                  ) : null}
                   {/* INC-227 — a rate refusal is a WAIT, never a wall: the caption counts
               it down and `Next` keeps working. */}
                   {draft.pauseSeconds > 0 && (

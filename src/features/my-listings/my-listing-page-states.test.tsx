@@ -194,6 +194,45 @@ describe("UF-1 one member listing", () => {
     expect(screen.queryByTestId("my-listing-result-error-retry")).toBeNull();
   });
 
+  it("SFD-5 the seller's line that could not be read is said with Retry, never drawn as no history uf:S9.11", async () => {
+    reads.listing.mockResolvedValue(ad);
+    reads.line.mockRejectedValue(readFailed("line 503", 503));
+    draw();
+    const said = await screen.findByTestId("my-listing-seller-line-error");
+    expect(said).toHaveTextContent(en["post.review.sellerLineError"]);
+    expect(screen.getByTestId("my-listing-seller-line-error-retry")).toBeInTheDocument();
+  });
+
+  it("SFD-6 a category's questions that could not be read are said, never an ad without its answers uf:S9.11", async () => {
+    reads.listing.mockResolvedValue({ ...ad, listing: { ...row, categoryId: "category-1" } });
+    reads.schema.mockRejectedValue(readFailed("schema 503", 503));
+    draw();
+    const said = await screen.findByTestId("my-listing-schema-error");
+    expect(said).toHaveAttribute("data-failure-class", "server 503");
+  });
+
+  it("SFD-7 how long a sold ad is still seen is asked for a sold ad alone, and its failure is said uf:S9.2", async () => {
+    reads.listing.mockResolvedValue(ad);
+    reads.days.mockClear();
+    const live = draw();
+    expect(await screen.findByTestId("my-listing-visibility")).toHaveAttribute(
+      "data-visible",
+      "seen",
+    );
+    expect(reads.days).not.toHaveBeenCalled();
+    live.unmount();
+    reads.listing.mockResolvedValue({
+      ...ad,
+      group: "closed",
+      listing: { ...row, status: "sold", soldAt: new Date().toISOString() },
+    });
+    reads.days.mockRejectedValue(readFailed("days 503", 503));
+    draw();
+    const said = await screen.findByTestId("my-listing-sold-days-error");
+    expect(said).toHaveTextContent(en["myListings.ad.soldDaysError"]);
+    expect(screen.queryByTestId("my-listing-visibility")).toBeNull();
+  });
+
   it("UFM-32 failed identity and screening reads keep a Retry inside each notice's own test id", async () => {
     reads.listing.mockResolvedValue(ad);
     reads.identity.mockRejectedValue(readFailed("identity 503", 503));

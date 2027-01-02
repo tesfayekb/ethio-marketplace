@@ -407,6 +407,10 @@ export async function readDraft(listingId: string): Promise<{
     .maybeSingle();
   if (error) throw readFailed(error);
   if (!data) return null;
+  // INC-1278 — an answer that is no listing row is a failed read, never an ad with empty fields.
+  if (typeof data.id !== "string" || typeof data.status !== "string") {
+    throw readFailed("the ad's row: an answer that does not parse");
+  }
 
   // INC-389 — contact_pref and the true pin are private columns: the owner reads
   // them through the owner-only door; a row that is not this account's is null.
@@ -587,8 +591,8 @@ export interface LastPin {
 
 /**
  * B3 — the country of one place (the item's own, `coverage[0]`), from the same
- * public `locations` read the last-places prefill uses. `null` when unknown;
- * a failed read is logged and the contact step falls back to home ▸ market.
+ * public `locations` read the last-places prefill uses. `null` when the place is not there; a read
+ * that failed, or an answer out of shape, throws the typed failure and the form says so (INC-1278).
  */
 export async function readPlaceCountry(placeId: string): Promise<string | null> {
   const { data, error } = await supabase
@@ -596,11 +600,12 @@ export async function readPlaceCountry(placeId: string): Promise<string | null> 
     .select("country_code")
     .eq("id", placeId)
     .maybeSingle();
-  if (error) {
-    console.error("[posting] reading the item place's country failed", error.message);
-    return null;
+  if (error) throw readFailed(error);
+  if (data === null) return null;
+  if (typeof data.country_code !== "string") {
+    throw readFailed("the item place's country: an answer that does not parse");
   }
-  return typeof data?.country_code === "string" ? data.country_code : null;
+  return data.country_code;
 }
 
 /**
@@ -951,13 +956,17 @@ const EVERY_MARKET: FormLists = { market: null };
  * D11 — the posting schema for a leaf: the anon-callable public read. Step 1 uses
  * the counts to say what the form will ask for before the seller commits to the
  * category; step 3 builds every control from the definitions.
- * A failure is `null`; the caller shows its own caption rather than a stack.
+ * INC-1278 — a read that failed throws the typed failure: a category with no questions is an
+ * answer, never what a failed read looks like.
  */
 export async function readPostingSchema(
   categoryId: string,
   lists: FormLists = EVERY_MARKET,
-): Promise<PostingSchema | null> {
-  return (await readPostingSchemaAnswer(categoryId, lists)).schema;
+): Promise<PostingSchema> {
+  const { schema, failure, until } = await readPostingSchemaAnswer(categoryId, lists);
+  if (schema !== null) return schema;
+  // No failure of its own is the read's hourly limit, with its reset instant when it named one.
+  throw failure ?? readFailed(until === undefined ? "rateLimited" : `rateLimited:${until}`);
 }
 
 interface PostingSchemaAnswer {
@@ -1135,10 +1144,11 @@ export async function readSellerLine(): Promise<SellerLineFacts | null> {
   if ((await signedInSellerId()) === null) return null;
   const { data, error } = await supabase.rpc("my_seller_line");
   if (error) throw readFailed(error);
-  const row =
-    data !== null && typeof data === "object" && !Array.isArray(data)
-      ? (data as Record<string, unknown>)
-      : {};
+  // INC-1278 — an answer that is no line is a failed read, never a seller with no name.
+  if (data === null || typeof data !== "object" || Array.isArray(data)) {
+    throw readFailed("my_seller_line: an answer that is no line");
+  }
+  const row = data as Record<string, unknown>;
   const text = (key: string) => (typeof row[key] === "string" ? (row[key] as string) : null);
   return {
     alias: text("alias"),

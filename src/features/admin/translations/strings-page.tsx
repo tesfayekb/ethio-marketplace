@@ -373,6 +373,25 @@ export function AdminTranslationsStringsPage({
                 })}
               </p>
             ) : null}
+            {/* INC-1278 — the two reads this heading draws from, each said when it failed. */}
+            {languages.error ? (
+              <FailureNotice
+                error={languages.error}
+                testid="strings-languages-error"
+                subject={t("admin.translations.error")}
+                size="line"
+                onRetry={() => void languages.refetch()}
+              />
+            ) : null}
+            {entityStats.error ? (
+              <FailureNotice
+                error={entityStats.error}
+                testid="strings-data-stats-error"
+                subject={t("admin.translations.dataStatsError")}
+                size="line"
+                onRetry={() => void entityStats.refetch()}
+              />
+            ) : null}
           </div>
 
           {/**

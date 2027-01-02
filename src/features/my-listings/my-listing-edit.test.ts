@@ -212,22 +212,12 @@ describe("the sold-visible-days public read", () => {
     expect(await readSoldVisibleDays()).toBe(40);
     expect(rpc).toHaveBeenCalledWith("sold_visible_days");
   });
-  it("answers null for an RPC error", async () => {
-    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      rpc.mockResolvedValueOnce({ data: null, error: { message: "TypeError: Failed to fetch" } });
-      expect(await readSoldVisibleDays()).toBeNull();
-    } finally {
-      logged.mockRestore();
-    }
+  it("throws the typed failure for an RPC error", async () => {
+    rpc.mockResolvedValueOnce({ data: null, error: { message: "TypeError: Failed to fetch" } });
+    await expect(readSoldVisibleDays()).rejects.toMatchObject({ failure: { class: "network" } });
   });
-  it.each([0, 1.5])("answers null for the invalid number %s", async (data) => {
-    const logged = vi.spyOn(console, "error").mockImplementation(() => {});
-    try {
-      rpc.mockResolvedValueOnce({ data, error: null });
-      expect(await readSoldVisibleDays()).toBeNull();
-    } finally {
-      logged.mockRestore();
-    }
+  it.each([0, 1.5, null])("throws the typed failure for the invalid number %s", async (data) => {
+    rpc.mockResolvedValueOnce({ data, error: null });
+    await expect(readSoldVisibleDays()).rejects.toMatchObject({ failure: { class: "malformed" } });
   });
 });

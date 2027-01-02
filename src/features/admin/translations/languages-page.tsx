@@ -8,6 +8,7 @@ import { useNavigate } from "@tanstack/react-router";
 import { ArrowDown, ArrowUp, Globe, Languages } from "lucide-react";
 import { useCallback, useState } from "react";
 
+import { FailureNotice } from "@/components/shell/failure-notice";
 import { ColumnsButton } from "@/components/shell/columns-button";
 import { useHiddenColumns, visibleColumns } from "@/components/shell/columns-state";
 import {
@@ -200,6 +201,15 @@ export function AdminTranslationsLanguagesPage() {
               value={`${approvedPct}%`}
             />
           </StatGrid>
+          {dataStats.error ? (
+            <FailureNotice
+              error={dataStats.error}
+              testid="translations-data-stats-error"
+              subject={t("admin.translations.dataStatsError")}
+              size="line"
+              onRetry={() => void dataStats.refetch()}
+            />
+          ) : null}
 
           <LanguagesTable
             rows={rows}

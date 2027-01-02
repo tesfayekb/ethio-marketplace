@@ -69,25 +69,19 @@ function viewerStateOf(data: unknown): ViewerState | null {
 /**
  * INC-1191 (F1-7a) — THE VIEWER'S STATE, ONE SIGNED-IN READ. `listing_viewer_state` (a reader on
  * the gate) answers `{ saved, owner }` for an ad by its public id; the anonymous public read
- * cannot know the viewer, so the ad page asks this once a person is signed in. `null` is
- * unknown (a refusal, a malformed answer, a transport failure — logged), never "not the owner".
+ * cannot know the viewer, so the ad page asks this once a person is signed in. A refusal, an
+ * answer out of shape or a transport failure throws the typed failure (INC-1278): unknown, never
+ * "not the owner".
  */
-export async function listingViewerState(publicId: string): Promise<ViewerState | null> {
+export async function listingViewerState(publicId: string): Promise<ViewerState> {
   try {
     const { data, error } = await rpc("listing_viewer_state", { p_public_id: publicId });
-    if (error) {
-      console.error("[save-error] listing_viewer_state", error.message);
-      return null;
-    }
+    if (error) throw readFailed(error);
     const state = viewerStateOf(data);
-    if (state === null) {
-      console.error("[save-error] listing_viewer_state: malformed answer");
-      return null;
-    }
+    if (state === null) throw readFailed("listing_viewer_state: an answer that does not parse");
     return state;
   } catch (error) {
-    console.error("[save-error] listing_viewer_state", error);
-    return null;
+    throw readFailed(error);
   }
 }
 

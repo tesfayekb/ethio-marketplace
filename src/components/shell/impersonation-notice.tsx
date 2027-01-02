@@ -21,8 +21,6 @@ const WORDS = loadOnce(() => import("@/features/admin/impersonation/impersonatio
 
 type Outcome = "idle" | "ending" | "ended" | "none" | "loadFailed" | "refused" | "unreached";
 
-const ON_BAR = "text-destructive-foreground";
-
 /**
  * DEC-372 — what staff see when the impersonation banner's module could not download (the
  * fallback of LazyImpersonationBanner, below; the shell mounts it for staff only, through the gate
@@ -93,14 +91,13 @@ export function ImpersonationNotice() {
         <LoadFailedHere
           testid="impersonation-notice-failed"
           refreshTestid="impersonation-notice-refresh"
-          className={`flex-row ${ON_BAR}`}
+          className="flex-row"
         />
       ) : outcome === "refused" ? (
         <span className="flex flex-wrap items-center gap-2">
           <ActionMessage
             tone="error"
             testid="impersonation-notice-failed"
-            className={ON_BAR}
             text={t(failure?.key ?? DOOR_REFUSED_KEY)}
           />
           <Button
@@ -120,7 +117,6 @@ export function ImpersonationNotice() {
           retryTestid="impersonation-notice-retry"
           onRetry={() => void endNow()}
           size="line"
-          className={ON_BAR}
         />
       ) : outcome === "none" ? null : (
         <Button

@@ -904,6 +904,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.translations.subtitle": "ቋንቋዎች፣ ሽፋን እና የሐረግ አርታዒ።",
   "admin.translations.loading": "ቋንቋዎችን በመጫን ላይ…",
   "admin.translations.error": "ቋንቋዎችን መጫን አልተቻለም።",
+  "admin.translations.dataStatsError": "የስሞች ሽፋን መጫን አልተቻለም።",
   "admin.translations.empty": "እስካሁን ቋንቋ የለም።",
   "admin.translations.caption": "ቋንቋዎች",
   "admin.translations.stat.totalKeys": "በመሠረታዊ ካታሎግ ውስጥ ያሉ ቁልፎች",

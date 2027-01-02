@@ -52,7 +52,14 @@ vi.mock("@/components/shell-context", () => ({
   useShell: () => ({ user: page.user, authLoading: false }),
 }));
 vi.mock("@/features/ad-page/use-saved-state", () => ({
-  useSavedState: () => ({ saved: false, owner: false, count: 0, beginWrite: () => vi.fn() }),
+  useSavedState: () => ({
+    saved: false,
+    owner: false,
+    count: 0,
+    failure: null,
+    askAgain: vi.fn(),
+    beginWrite: () => vi.fn(),
+  }),
 }));
 vi.mock("@/features/seller/seller-review", () => ({
   readSellerReview: () => Promise.resolve(false),

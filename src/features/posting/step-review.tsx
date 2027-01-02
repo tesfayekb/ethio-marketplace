@@ -221,6 +221,10 @@ export function StepReview({
   /** U6-C1-R3b-1 — the seller block the buyer's-eye preview and the summary show. */
   const [identity, setIdentity] = useState<SellerIdentity | null>(null);
   const [identityFailure, setIdentityFailure] = useState<ReaderFailure | null>(null);
+  /** INC-1278 — the seller's line and the category's questions: why each could not be read. */
+  const [lineFailure, setLineFailure] = useState<unknown>(null);
+  const [schemaFailure, setSchemaFailure] = useState<unknown>(null);
+  const [schemaAttempt, setSchemaAttempt] = useState(0);
   // DEC-464 — Retry reads the identity again.
   const [identityAttempt, setIdentityAttempt] = useState(0);
   /** Bundle 3 step 20 — "previously" and member since, from `my_seller_line()`. */
@@ -305,8 +309,9 @@ export function StepReview({
         if (!cancelled) setLine(found);
       },
       (error: unknown) => {
-        // F4 — logged; the line then shows the name alone.
+        // INC-1278 — said beside the name, with a way to read it again.
         console.error("[seller-line] read failed", error);
+        if (!cancelled) setLineFailure(error);
       },
     );
     return () => {
@@ -326,13 +331,21 @@ export function StepReview({
     let cancelled = false;
     // LWM — the answers stand as they are: their questions and choices are named whatever the market.
     const held = Object.keys(answersRef.current);
-    void readPostingSchema(categoryId, { market, held }).then((schema) => {
-      if (!cancelled) setDefinitions(schema?.attributes ?? []);
-    });
+    void readPostingSchema(categoryId, { market, held }).then(
+      (schema) => {
+        if (cancelled) return;
+        setSchemaFailure(null);
+        setDefinitions(schema.attributes);
+      },
+      (error: unknown) => {
+        // INC-1278 — a failed read is said; the answers are never drawn as if nothing was asked.
+        if (!cancelled) setSchemaFailure(error);
+      },
+    );
     return () => {
       cancelled = true;
     };
-  }, [categoryId, market]);
+  }, [categoryId, market, schemaAttempt]);
 
   useEffect(() => {
     let cancelled = false;
@@ -629,7 +642,18 @@ export function StepReview({
        * walking the wizard again.
        */}
       <div className="space-y-2" data-testid="post-review-summary">
-        {optionsFailure !== null ? (
+        {schemaFailure !== null ? (
+          <FailureNotice
+            error={schemaFailure}
+            testid="post-review-schema-error"
+            subject={t("post.review.answersError")}
+            size="line"
+            onRetry={() => {
+              setSchemaFailure(null);
+              setSchemaAttempt((n) => n + 1);
+            }}
+          />
+        ) : optionsFailure !== null ? (
           <FailureNotice
             error={optionsFailure}
             testid="post-review-options-error"
@@ -644,6 +668,18 @@ export function StepReview({
             subject={t("post.who.readFailed")}
             onRetry={() => {
               setIdentityFailure(null);
+              setLineFailure(null);
+              setIdentityAttempt((n) => n + 1);
+            }}
+          />
+        ) : lineFailure !== null ? (
+          <FailureNotice
+            error={lineFailure}
+            testid="post-review-seller-line-error"
+            subject={t("post.review.sellerLineError")}
+            size="line"
+            onRetry={() => {
+              setLineFailure(null);
               setIdentityAttempt((n) => n + 1);
             }}
           />

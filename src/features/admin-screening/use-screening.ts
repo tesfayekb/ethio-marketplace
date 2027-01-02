@@ -393,8 +393,7 @@ export function useScreeningSchema(categoryId: string | null) {
       definitions: AttrDef[];
       attributeOptions: Record<string, AttrOption[]>;
     }> => {
-      const schema = await readPostingSchema(categoryId as string);
-      const definitions = schema?.attributes ?? [];
+      const definitions = (await readPostingSchema(categoryId as string)).attributes;
       const entries = await Promise.all(
         definitions
           .filter((definition) => ["single_select", "multi_select"].includes(definition.attrType))
