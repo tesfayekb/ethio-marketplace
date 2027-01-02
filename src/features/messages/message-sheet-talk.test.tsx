@@ -76,12 +76,20 @@ const later: ConversationMessage = {
 };
 const onClose = vi.fn();
 const into = vi.fn();
-/** What the browser tells the watcher of the talk's end: in view or not. */
-let tell: (inView: boolean) => void = () => {};
+/** What the browser tells the watcher of the talk's end: in view or not. Told with no watcher, it is a red. */
+const unwatched = (): void => {
+  throw new Error("nothing watches the end of the talk yet");
+};
+let tell: (inView: boolean) => void = unwatched;
 
 const inside = (children: ReactNode) => {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(<QueryClientProvider client={client}>{children}</QueryClientProvider>);
+};
+/** Drawn, and its two effects run: the watcher of the end stands, and the one first move was made. */
+const settled = async () => {
+  await screen.findByTestId("conversation-messages");
+  await waitFor(() => expect(into).toHaveBeenCalledTimes(1));
 };
 const page = () =>
   inside(
@@ -97,6 +105,7 @@ const sheet = () => inside(<MessageSheetTalk conversation={CONVERSATION_A} onClo
 
 beforeEach(() => {
   phone.value = false;
+  tell = unwatched;
   onClose.mockReset();
   into.mockReset();
   service.readMessages.mockReset().mockResolvedValue(
@@ -178,8 +187,7 @@ describe("a talk in the sheet of its ad (INC-1824)", () => {
 describe("a talk opens at its end (INC-1825)", () => {
   it("TLK-4 opened, its newest message and box are brought into view once, by the least move uf:S24.8", async () => {
     page();
-    await screen.findByTestId("conversation-messages");
-    expect(into).toHaveBeenCalledTimes(1);
+    await settled();
     expect(into).toHaveBeenCalledWith("conversation-end", { block: "nearest" });
   });
 
@@ -190,19 +198,22 @@ describe("a talk opens at its end (INC-1825)", () => {
     "TLK-5 a message that arrives brings the end along only for a reader who stands there (in view: %s) uf:S24.8",
     async (inView, _who, moves) => {
       page();
-      await screen.findByTestId("conversation-messages");
+      await settled();
       act(() => tell(inView));
       service.readMessages.mockResolvedValue(read([later]));
       // Coming back to the window asks again at once.
       act(() => void document.dispatchEvent(new Event("visibilitychange")));
       expect(await screen.findByText("I am here until six.")).toBeInTheDocument();
+      // What the new message sets off has run before the moves are counted.
+      await act(async () => {});
       expect(into).toHaveBeenCalledTimes(moves);
     },
   );
 
   it("TLK-6 what the person sends brings them to the end, wherever they stood uf:S24.8", async () => {
     page();
-    fireEvent.change(await screen.findByRole("textbox"), { target: { value: "On Monday." } });
+    await settled();
+    fireEvent.change(screen.getByRole("textbox"), { target: { value: "On Monday." } });
     act(() => tell(false));
     fireEvent.click(screen.getByTestId("message-send"));
     await waitFor(() => expect(into).toHaveBeenCalledTimes(2));

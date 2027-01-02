@@ -296,7 +296,7 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     expect(told).toHaveAttribute("data-reported", "true");
     expect(told).toHaveTextContent(/^Reported message/);
     expect(screen.getAllByText("Reported message")).toHaveLength(1);
-    expect(seen.mock.contexts).toEqual([told]);
+    await waitFor(() => expect(seen.mock.contexts).toEqual([told]));
     // Message 4 is the seller's: the seller's side is the one reported.
     expect(screen.getByTestId("inbox-talk-seller")).toHaveTextContent("Seller · reported");
     expect(screen.getByTestId("inbox-talk-buyer")).not.toHaveTextContent("reported");
