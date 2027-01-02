@@ -26,13 +26,7 @@ Each turn: relevant `i18n/locales/en-{base,member,admin}.ts` and supervisor-supp
 
 ## Acceptance and boundaries
 
-The accompanying item-by-item decisions, door/key-reader census and refusal-order proofs are part of this plan. Item 2 is blocked. Cursor also owns the missing under-18 closure date, stopped-safe minor payload, precise states in binary-status readers, ban-hit sign-up/ad attribution, menu-wide reports alert, signupRefused mapping and auth landing. Waiting reports remain grouped by ad; approve nested per-report acts, never flatten server pages.
-
-Use the existing rpc/refusal reader, Field/Dialog, step-up, DataTable keyset and formatLocale mechanisms; register rows 5/18/27/29/50/52/119/160/161/178. New state/edit censuses plant bypasses. One user Edit window includes profile/roles; account action is an act confirmation. Existing ad-tier menu consolidation needs separately approved files.
-
-Every new read proves pending/failed/malformed/empty/answered states. Every act proves required fields, actual refusals, prevented success, exact-act step-up retry and refreshed data. Tests use captured contract outputs and ruled EN/AM, await effects and keep fallback assertions. Manifest rows name whole component proofs and owed browser tags. Check changed tests/censuses, conformance, IDs, i18n usage, format/lint, whole-tree checks and page weights; Cursor owns browser proofs. Verify 360/768/1024/1280 and neutral Kenya/United States wording.
-
-No auth, SQL, server, notification-event, e2e, package or ledger edits. Supervisor supplies every new page's ceiling/crawl lines. Base report catalog growth conflicts with literal zero public-download growth: measure, never promise zero or raise a ceiling. Ruling settles two-word actions versus the brief's one-word labels, grouped report rows, missing readers and Guide override scope. No build before ruling 1.
+The accompanying 11 item decisions, reader/key census, refusal order and conflicts are part of this plan. Item 2 and the identified Cursor reader/auth gaps remain blocked. Use register rows 5/18/27/29/50/52/119/160/161/178. Require ruled EN/AM component tests, planted censuses, whole-row manifest proofs, on-demand/error/fallback/step-up checks, format/lint/i18n and measured page weights. No SQL/auth/server/e2e/package/notification-event/ledger edits. Supervisor supplies ceiling/crawl lines. Ruling must settle grouped reports, Guide scope, missing fields, two-word labels and public catalog growth. Build only after ruling 1.
 
 ## Proposed English inventory
 
