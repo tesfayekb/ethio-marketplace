@@ -8,8 +8,8 @@ import { reviewReports } from "@/server/messages/report-review";
  * own lease after the pipeline has worked the queue (message jobs are claimed there, as ads' are: no
  * second job claims them, so no sweep exists). In this order:
  *
- *   1  `reviewReports` — the reports whose message's re-reading has ended are settled, or become
- *      cases for staff, and so does a report still waiting while a judge is switched off or spent
+ *   1  `reviewReports` — the reports whose message's or ad's re-reading has ended are settled, or
+ *      become staff's, and so does a report still waiting while a judge is switched off or spent
  *      (report-review.ts);
  *   2  `message_remind_run` — one reminder notice per conversation a delivered message has left
  *      unopened for seven days (DEC-676); the notice's own e-mail pace belongs to the outbox;

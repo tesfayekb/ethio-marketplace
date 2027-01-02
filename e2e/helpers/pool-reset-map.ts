@@ -47,6 +47,8 @@ export const POOL_RESET_TABLES = {
     "person_id and reporter_id rows deleted, before the strikes they name (INC-1677: a refused ad of a leased account makes a strike and a case through the pipeline, and a case left open names the account in a later lease)",
   standing_limits:
     "person_id rows deleted, before the strikes (INC-1677: a leased account's refused ad ends in a limit, which no later lease may inherit)",
+  account_actions:
+    "person_id rows deleted (cursor-s2f1 — a stop of a leased account never carries into a later lease; its ban marks go with it)",
   standing_strikes:
     "person_id rows deleted (INC-1677: the ladder's strikes are written by the pipeline for an ad's seller or a message's sender, and a leased account's strike never carries into a later lease)",
 } as const;

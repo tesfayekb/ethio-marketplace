@@ -14,6 +14,179 @@ export type Database = {
   }
   public: {
     Tables: {
+      account_actions: {
+        Row: {
+          appeal_case_id: string | null
+          appealed_at: string | null
+          case_id: string | null
+          created_at: string
+          created_by: string | null
+          ended_at: string | null
+          ended_by: string | null
+          ended_reason: string | null
+          ends_at: string | null
+          home_country_code: string | null
+          id: string
+          kind: string
+          person_id: string | null
+          public_number: string
+          reason: string
+          updated_at: string
+        }
+        Insert: {
+          appeal_case_id?: string | null
+          appealed_at?: string | null
+          case_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_reason?: string | null
+          ends_at?: string | null
+          home_country_code?: string | null
+          id?: string
+          kind: string
+          person_id?: string | null
+          public_number?: string
+          reason: string
+          updated_at?: string
+        }
+        Update: {
+          appeal_case_id?: string | null
+          appealed_at?: string | null
+          case_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          ended_at?: string | null
+          ended_by?: string | null
+          ended_reason?: string | null
+          ends_at?: string | null
+          home_country_code?: string | null
+          id?: string
+          kind?: string
+          person_id?: string | null
+          public_number?: string
+          reason?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_actions_appeal_case_id_fkey"
+            columns: ["appeal_case_id"]
+            isOneToOne: false
+            referencedRelation: "staff_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_actions_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "staff_cases"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "account_actions_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "account_actions_ended_by_fkey"
+            columns: ["ended_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+          {
+            foreignKeyName: "account_actions_person_id_fkey"
+            columns: ["person_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["user_id"]
+          },
+        ]
+      }
+      account_ban_hits: {
+        Row: {
+          count: number
+          created_at: string
+          day: string
+          kind: string
+          updated_at: string
+        }
+        Insert: {
+          count?: number
+          created_at?: string
+          day: string
+          kind: string
+          updated_at?: string
+        }
+        Update: {
+          count?: number
+          created_at?: string
+          day?: string
+          kind?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      account_ban_secret: {
+        Row: {
+          created_at: string
+          secret: string
+          singleton: boolean
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          secret: string
+          singleton?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          secret?: string
+          singleton?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      account_bans: {
+        Row: {
+          action_id: string
+          created_at: string
+          id: string
+          kind: string
+          mark: string
+          updated_at: string
+        }
+        Insert: {
+          action_id: string
+          created_at?: string
+          id?: string
+          kind: string
+          mark: string
+          updated_at?: string
+        }
+        Update: {
+          action_id?: string
+          created_at?: string
+          id?: string
+          kind?: string
+          mark?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "account_bans_action_id_fkey"
+            columns: ["action_id"]
+            isOneToOne: false
+            referencedRelation: "account_actions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       ad_translation_jobs: {
         Row: {
           claim_token: string | null
@@ -4266,6 +4439,7 @@ export type Database = {
       }
       listing_reports: {
         Row: {
+          case_id: string | null
           closed_at: string | null
           closed_by: string | null
           created_at: string
@@ -4279,6 +4453,7 @@ export type Database = {
           status: string
         }
         Insert: {
+          case_id?: string | null
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
@@ -4292,6 +4467,7 @@ export type Database = {
           status?: string
         }
         Update: {
+          case_id?: string | null
           closed_at?: string | null
           closed_by?: string | null
           created_at?: string
@@ -4305,6 +4481,13 @@ export type Database = {
           status?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "listing_reports_case_id_fkey"
+            columns: ["case_id"]
+            isOneToOne: false
+            referencedRelation: "staff_cases"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "listing_reports_closed_by_fkey"
             columns: ["closed_by"]
@@ -4528,6 +4711,7 @@ export type Database = {
           seller_id: string
           sold_at: string | null
           status: string
+          stopped_by: string | null
           street_address: string | null
           tier: string
           tier_reminded_for: string | null
@@ -4591,6 +4775,7 @@ export type Database = {
           seller_id: string
           sold_at?: string | null
           status?: string
+          stopped_by?: string | null
           street_address?: string | null
           tier?: string
           tier_reminded_for?: string | null
@@ -4652,6 +4837,7 @@ export type Database = {
           seller_id?: string
           sold_at?: string | null
           status?: string
+          stopped_by?: string | null
           street_address?: string | null
           tier?: string
           tier_reminded_for?: string | null
@@ -4696,6 +4882,13 @@ export type Database = {
             isOneToOne: false
             referencedRelation: "listing_packages"
             referencedColumns: ["key"]
+          },
+          {
+            foreignKeyName: "listings_stopped_by_fkey"
+            columns: ["stopped_by"]
+            isOneToOne: false
+            referencedRelation: "account_actions"
+            referencedColumns: ["id"]
           },
           {
             foreignKeyName: "listings_tier_fkey"
@@ -4908,6 +5101,33 @@ export type Database = {
           address_hash?: string
           created_at?: string
           reason?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      mailbox_providers: {
+        Row: {
+          created_at: string
+          domain: string
+          ignores_dots: boolean
+          ignores_plus: boolean
+          mail_domain: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          domain: string
+          ignores_dots?: boolean
+          ignores_plus?: boolean
+          mail_domain: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          domain?: string
+          ignores_dots?: boolean
+          ignores_plus?: boolean
+          mail_domain?: string
           updated_at?: string
         }
         Relationships: []
@@ -9792,6 +10012,29 @@ export type Database = {
         }
         Returns: Json
       }
+      account_action_apply: {
+        Args: {
+          p_action: string
+          p_by: string
+          p_case: string
+          p_days: number
+          p_person: string
+          p_reason: string
+        }
+        Returns: Json
+      }
+      account_action_expire_core: { Args: { p_only?: string[] }; Returns: Json }
+      account_action_permit: { Args: { p_uid: string }; Returns: undefined }
+      account_case_open: {
+        Args: {
+          p_facts: Json
+          p_kind: string
+          p_note: string
+          p_person: string
+          p_reason: string
+        }
+        Returns: string
+      }
       account_is_deactivated: { Args: { p_user_id: string }; Returns: boolean }
       account_status_set: {
         Args: { p_person: string; p_reason: string; p_status: string }
@@ -9822,6 +10065,20 @@ export type Database = {
       }
       ad_translation_source: { Args: { p_listing: string }; Returns: Json }
       admin_accept_category_image: { Args: { p_id: string }; Returns: Json }
+      admin_account_action: {
+        Args: {
+          p_action: string
+          p_case?: string
+          p_days?: number
+          p_person: string
+          p_reason?: string
+        }
+        Returns: Json
+      }
+      admin_account_action_preview: {
+        Args: { p_person: string }
+        Returns: Json
+      }
       admin_account_decisions: {
         Args: {
           p_against?: boolean
@@ -9928,6 +10185,7 @@ export type Database = {
           top_actions: Json
         }[]
       }
+      admin_ban_hits: { Args: { p_days?: number }; Returns: Json }
       admin_case: { Args: { p_case: string }; Returns: Json }
       admin_case_assign: {
         Args: { p_case: string; p_staff: string }
@@ -10812,7 +11070,15 @@ export type Database = {
           width: number
         }[]
       }
+      admin_listing_report_close: {
+        Args: { p_outcome: string; p_reason: string; p_report: string }
+        Returns: Json
+      }
       admin_listing_reports: { Args: { p_listing_id: string }; Returns: Json }
+      admin_listing_reports_waiting: {
+        Args: { p_after?: string; p_limit?: number }
+        Returns: Json
+      }
       admin_machine_entity_translation: {
         Args: {
           p_field: string
@@ -11905,6 +12171,11 @@ export type Database = {
         Args: { p_attribute_id: string; p_link_id?: string; p_value?: string }
         Returns: number
       }
+      ban_mark: { Args: { p_kind: string; p_value: string }; Returns: string }
+      ban_mark_hit: {
+        Args: { p_kind: string; p_value: string }
+        Returns: string
+      }
       base_languages: { Args: never; Returns: Json }
       baseline_level_key: { Args: never; Returns: string }
       begin_impersonation: {
@@ -12994,6 +13265,10 @@ export type Database = {
         Args: { p_ids: string[]; p_steps: number[] }
         Returns: Json
       }
+      listing_contact_banned: {
+        Args: { p_person: string; p_pref: Json }
+        Returns: boolean
+      }
       listing_contact_refusals: { Args: { p_pref: Json }; Returns: Json }
       listing_contact_refusals_read: { Args: { p_pref: Json }; Returns: Json }
       listing_counts: { Args: { p_listing_id: string }; Returns: Json }
@@ -13047,6 +13322,20 @@ export type Database = {
         }
         Returns: Json
       }
+      listing_report_close: {
+        Args: { p_by: string; p_outcome: string; p_report: string }
+        Returns: boolean
+      }
+      listing_report_codes: { Args: { p_listing: string }; Returns: Json }
+      listing_report_judged_reason: {
+        Args: { p_reason: string }
+        Returns: boolean
+      }
+      listing_report_reading: { Args: { p_listing: string }; Returns: string }
+      listing_report_settle: {
+        Args: { p_report: string; p_staff: boolean }
+        Returns: string
+      }
       listing_reveal_count: { Args: { p_listing_id: string }; Returns: number }
       listing_search_expected: {
         Args: { p_listing_id: string }
@@ -13059,6 +13348,7 @@ export type Database = {
         Args: { p_listing_id: string }
         Returns: number
       }
+      listing_still_available: { Args: { p_listing: string }; Returns: Json }
       listing_viewer_state: { Args: { p_public_id: string }; Returns: Json }
       loc_export_row: { Args: { p_id: string }; Returns: Json }
       loc_id_of_key: { Args: { p_key: string }; Returns: string }
@@ -13385,6 +13675,8 @@ export type Database = {
         Args: { p_listing_id: string; p_photo_id: string; p_position: number }
         Returns: Json
       }
+      my_account_appeal: { Args: { p_sentence: string }; Returns: Json }
+      my_account_state: { Args: never; Returns: Json }
       my_case: {
         Args: { p_after?: number; p_case: string; p_limit?: number }
         Returns: Json
@@ -13660,6 +13952,7 @@ export type Database = {
         Returns: Json
       }
       rate_gate: { Args: { p_action: string }; Returns: Json }
+      rate_gate_core: { Args: { p_action: string }; Returns: Json }
       rate_gate_for: {
         Args: { p_action: string; p_user: string }
         Returns: Json
@@ -14028,6 +14321,14 @@ export type Database = {
         }
         Returns: Json
       }
+      screening_unread_core: {
+        Args: { p_country: string; p_limit: number; p_tell: boolean }
+        Returns: number
+      }
+      screening_unread_enqueue: {
+        Args: { p_country?: string; p_limit?: number }
+        Returns: number
+      }
       screening_waiting_decide: {
         Args: {
           p_decision: string
@@ -14125,6 +14426,7 @@ export type Database = {
         Args: { p_after?: Json; p_seller_key: string; p_size?: number }
         Returns: Json
       }
+      seller_level: { Args: { p_person: string }; Returns: string }
       seller_name_sweep: { Args: never; Returns: number }
       seller_public_alias: {
         Args: { p_profile: string; p_subject?: string }

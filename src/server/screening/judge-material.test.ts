@@ -180,6 +180,7 @@ describe("what a judge is given", () => {
       "screening_test_first",
       "screening_test_second",
       "screening_appeal",
+      "screening_report",
     ]);
     // the two judges and their test twins (Stage 2 B7) carry the same fields
     const [first, second, messageFirst, messageSecond, testFirst, testSecond, appeal] = judges;

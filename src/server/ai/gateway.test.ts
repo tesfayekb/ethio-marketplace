@@ -725,6 +725,7 @@ describe("the one AI call", () => {
       | "screening_test_first"
       | "screening_test_second"
       | "screening_appeal"
+      | "screening_report"
       | "screening_message_first"
       | "screening_message_second"
       | "desk_sort"
@@ -1218,6 +1219,7 @@ describe("the translation tokens, the person-marks and a translation's audit has
       "screening_first",
       "screening_message_first",
       "screening_message_second",
+      "screening_report",
       "screening_second",
       "screening_test_first",
       "screening_test_second",

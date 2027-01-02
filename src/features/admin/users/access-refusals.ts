@@ -2,6 +2,27 @@ import type { MessageKey } from "@/i18n/types";
 import type { DoorFamily } from "@/lib/door-family";
 import { failureSqlstate, readRefusal } from "@/lib/refusal";
 
+/** cursor-s2f1: what the one account core and the state machine behind it refuse, which this block cannot meet. */
+type StopChain = Record<
+  | "autoOff"
+  | "enforcementOnly"
+  | "illegalTransition"
+  | "listingNotFound"
+  | "noVerdict"
+  | "notYourListing"
+  | "nothingChanged"
+  | "ownListing"
+  | "ownerDeleted"
+  | "ownerOnly"
+  | "personOnly"
+  | "reviewerOnly"
+  | "serviceOnly"
+  | "severeRemove"
+  | "severeRestore"
+  | "staleAppeal",
+  "the block asks a change only where one is due, and the ads' moves behind it are the account's own"
+>;
+
 /**
  * INC-1280 (10a-2, D30) — the account status and role doors' words (`admin_set_account_status`,
  * `assign_role`, `revoke_role`). A code with no line draws the block's own generic. Kept beside
@@ -17,7 +38,7 @@ export const ACCESS_REFUSALS = {
   },
 } as const satisfies DoorFamily<{
   doors: "admin_set_account_status" | "assign_role" | "revoke_role";
-  unreachable: {
+  unreachable: StopChain & {
     badValue: "the status block sends an AccountStatus, the door's own statuses";
   };
 }>;

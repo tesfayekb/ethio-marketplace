@@ -3,6 +3,10 @@
 # owner: a resource name (a staff door that writes the table asks a permission of that resource);
 #        shared  - any door writes it through the door mechanism (the audit trail, the dial counts, the refusal counts);
 #        none    - no staff door writes it: a member's own rows, a job's rows, a derived index, reference data set by migration.
+account_actions | profiles | every suspension and ban of an account, written by account_action_apply and marked appealed by my_account_appeal
+account_ban_hits | none | a day's count of refused marks by kind, written by ban_mark_hit
+account_ban_secret | none | the ban list's own secret, made by its migration and read by ban_mark alone
+account_bans | profiles | the ban list's marks, written by account_action_apply and removed by a lift or by admin_standing_decide's allow
 ad_translation_jobs | search | the ad translation worker's queue; admin_search_prepare adds the shown ads of one language with search:manage
 age_checks | standing | the under-18 rule's check of one report or phrase: opened by the report door and the word check, answered by the minute job or by admin_standing_decide with standing:decide
 age_phrases | standing | the word check's phrases, set by admin_age_phrase_set with standing:decide
@@ -103,6 +107,7 @@ location_import_revisions | locations | the location import's undo record
 locations | locations |
 mail_streams | services | a mail stream's sender and daily budget; a person with services:manage sets one through admin_mail_stream_set
 mail_suppressions | none | an address that bounced or complained, written by the service role
+mailbox_providers | none | reference data set by migration: which mailbox providers ignore dots and plus tags
 market_feature_kinds | none | reference data set by migration: the features a market can hold
 market_features | markets | each market's features: not ready, ready or on, written only by market_feature_write
 market_settings | packages | a market's paid-levels settings (the Monetisation console)
@@ -337,6 +342,37 @@ effect | admin_standing_decide | screening_verdicts | a person's decision is a v
 effect | admin_standing_decide | shop_activity_rows | the shop's log says its suspension and its return (shop_log)
 effect | admin_standing_decide | shops | a suspended owner's shop is suspended with them, and closed when the account is given back (account_status_set)
 effect | admin_standing_decide | staff_cases | a decision about the words closes the case about them
+effect | admin_listing_report_close | listing_reports | a person's answer ends the member's report with its outcome
+effect | admin_listing_report_close | notices | the reporter hears once how their report ended
+effect | admin_listing_report_close | notice_outbox | the reporter hears once how their report ended
+effect | admin_set_account_status | listings | a stop moves the person's ads through the one state machine (transition_listing_core)
+effect | admin_set_account_status | listing_revisions | the state machine keeps a revision of every move of the ad
+effect | admin_set_account_status | screening_appeals | the state machine closes the open appeal of an ad it moves
+effect | admin_set_account_status | screening_jobs | a move changes what the screening judges: the ad's open job ends or a return to review opens one
+effect | admin_set_account_status | screening_readings | the state machine writes the reading of a verdict it overturns
+effect | admin_set_account_status | screening_verdicts | the state machine's own record of a move
+effect | admin_set_account_status | staff_cases | the state machine reaches standing_apply, shared with every verdict
+effect | admin_set_account_status | standing_limits | the state machine reaches standing_apply, shared with every verdict: a stop writes no limit
+effect | admin_set_account_status | standing_strikes | the state machine reaches standing_apply, shared with every verdict: a stop writes no strike
+effect | admin_account_action | listings | a stop moves the person's ads through the one state machine (transition_listing_core)
+effect | admin_account_action | listing_revisions | the state machine keeps a revision of every move of the ad
+effect | admin_account_action | screening_appeals | the state machine closes the open appeal of an ad it moves
+effect | admin_account_action | screening_jobs | a move changes what the screening judges: the ad's open job ends or a return to review opens one
+effect | admin_account_action | screening_readings | the state machine writes the reading of a verdict it overturns
+effect | admin_account_action | screening_verdicts | the state machine's own record of a move
+effect | admin_account_action | staff_cases | the state machine reaches standing_apply, shared with every verdict
+effect | admin_account_action | standing_limits | the state machine reaches standing_apply, shared with every verdict: a stop writes no limit
+effect | admin_account_action | standing_strikes | the state machine reaches standing_apply, shared with every verdict: a stop writes no strike
+effect | admin_account_action | erasure_queue | a person whose account is given back waits to be erased no more (account_status_set)
+effect | admin_account_action | notice_outbox | the person is told of the decision: notify_emit queues each channel's copy
+effect | admin_account_action | notices | the person is told of the decision: notify_emit writes the notice
+effect | admin_account_action | shop_activity_rows | the shop's log says its suspension and its return (shop_log)
+effect | admin_account_action | shops | a suspended owner's shop is suspended with them, and closed when the account is given back (account_status_set)
+effect | admin_standing_decide | account_actions | a suspension, a ban or a lift from the desk goes through the one core (account_action_apply)
+effect | admin_standing_decide | account_bans | a ban writes its marks, a lift removes them, and allow removes a matched mark
+effect | admin_open_screening_market | screening_jobs | opening a market queues the ads of it that wait in review with no job
+effect | admin_open_screening_market | notices | the queueing it calls also serves the minute run, which tells staff what it found; opening a market tells nobody
+effect | admin_open_screening_market | notice_outbox | the queueing it calls also serves the minute run, which tells staff what it found; opening a market tells nobody
 #
 # READERS that ask a permission other than view, each for the one act whose screen it feeds.
 #   reader | <door> | <reason>
@@ -351,6 +387,7 @@ reader | admin_language_delete_preview | the delete's preview
 reader | admin_attribute_option_coverage | the coverage report the attribute editor draws, for editors as today
 reader | admin_get_translator_scope | the translator-languages editor's read
 reader | admin_listing_reports | the review queue
+reader | admin_listing_reports_waiting | the review queue's reports that wait for a person
 reader | admin_open_report_counts | the review queue
 reader | admin_photo_changes | the review queue
 reader | admin_photo_reviews | the review queue
@@ -364,6 +401,7 @@ reader | admin_desk_answers | the answers' console: the list is read by those wh
 reader | admin_desk_notes | the writer's console: the list is read by those who write it (support:answers)
 reader | admin_desk_proposals | proposed Help answers are read by those who approve answers (support:answers)
 reader | admin_desk_writer | the writer's level is read by those who set it (support:answers)
+reader | admin_account_action_preview | the preview of a stop is read by those who may make it (profiles:update)
 #
 # REFERENCE READS: a short list of another resource's names, asked under the permission of the console that draws it.
 #   reference | <door> | <asks> | <console and why>
@@ -393,6 +431,15 @@ also | admin_move_listing | standing:decide | gate | a track closed for good ope
 also | admin_decide_exception | standing:decide | gate | a track closed for good opens again, through an appeal the move overturns, only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_decide_waiting | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_decide_appeal | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
+also | admin_set_account_status | listings:enforce | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_set_account_status | listings:review | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_set_account_status | screening:decide | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_set_account_status | standing:decide | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_account_action | listings:enforce | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_account_action | listings:review | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_account_action | screening:decide | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_account_action | standing:decide | gate | a branch of the state machine that a stop's own moves do not take (account.move)
+also | admin_standing_decide | profiles:update | gate | a suspension, a ban or a lift from the desk asks what every road to a suspension asks
 also | admin_message_decision_reverse | standing:decide | gate | a track closed for good opens again only for a holder of the standing permission; the severe stop's lift asks none
 also | admin_commit_location_import | countries:update | gate | the file changes a country row
 also | admin_commit_location_import | countries:activate | gate | the file opens or closes a country

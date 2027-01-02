@@ -26,6 +26,7 @@ import {
   messageAnswerOk,
   messageStandIn,
 } from "@/server/screening/message-judge";
+import { INSTRUCTION_REPORT, REPORT_FIELDS } from "@/server/screening/report-judge";
 import { FALLBACK_LANGUAGE } from "@/lib/locale";
 import {
   CASE_LANGUAGE,
@@ -1193,6 +1194,21 @@ export const AI_TASKS = [
     fakeFlag: "E2E_FAKE_SCREENING",
     fake: judgeStandIn,
     validate: judgeAnswerOk,
+  }),
+  /**
+   * cursor-s2f1 (contract 4, DEC-1002) — THE SECOND JUDGE READS A REPORTED AD: its feature, model,
+   * deadline, answer and checks, its instruction with the one paragraph about the reports, and its
+   * fields with, last, the reasons of the reports as a code from a closed list; never a reporter's words
+   * (src/server/screening/report-judge.ts).
+   */
+  defineTask({
+    ...JUDGE_SECOND,
+    id: "screening_report",
+    version: 1,
+    feature: "screening_second",
+    judgesPerson: true,
+    instruction: INSTRUCTION_REPORT,
+    fields: REPORT_FIELDS,
   }),
   /**
    * Cursor stage 3 x2 (contract 7, DEC-497) — THE DESK ASSISTANT'S TWO TASKS, on their own feature

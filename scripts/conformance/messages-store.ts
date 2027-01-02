@@ -320,8 +320,8 @@ export function stateFindings(catalogue: Catalogue): Finding[] {
  * the MECHANISM line's functions that branch on the item's kind (`screening_fingerprint` and
  * `screening_record` are kind-free: they hash and record whatever material the claim gave); every
  * other `screening_*` function whose last declaration names the `listing` kind must name `message`
- * too, unless it is ad-only by design — the ad's appeal and ask checks and the ad's entry, which
- * a message has no path to (a message's or a question's appeal is checked by its own door,
+ * too, unless it is ad-only by design — the ad's appeal and ask checks, the ad's entry and the
+ * queueing of ads with no job, which a message has no path to (a message's or a question's appeal is checked by its own door,
  * `appeal_strike`, cursor-stage3-x1 ruling 1, and closed by `screening_appeal_close_core`).
  */
 export const KIND_FUNCTIONS: readonly string[] = [
@@ -338,6 +338,8 @@ export const AD_ONLY_FUNCTIONS: readonly string[] = [
   "screening_appeal_check",
   "screening_ask_check",
   "screening_listing_entry",
+  // cursor-s2f1: queues the ads that have no job; a message's job is made with the message
+  "screening_unread_core",
 ];
 
 /**

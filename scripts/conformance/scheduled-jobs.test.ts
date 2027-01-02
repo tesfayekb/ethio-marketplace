@@ -46,7 +46,7 @@ describe("the scheduled jobs (Cursor bundle C2a, Part B)", () => {
     () => {
       const tree = readTree(process.cwd());
       expect(jobFindings(tree)).toEqual([]);
-      // The census is not blind: thirty-three jobs, twenty-two of them run through job_run (eleven are route jobs).
+      // The census is not blind: thirty-four jobs, twenty-three of them run through job_run (eleven are route jobs).
       expect([...tree.registry.keys()].sort()).toEqual([
         "ad-translation-run",
         "ai-calls-prune",
@@ -80,11 +80,12 @@ describe("the scheduled jobs (Cursor bundle C2a, Part B)", () => {
         "seller-away-return",
         "seller-name-sweep",
         "storage-purge",
+        "suspension-end",
         "telegram-send",
       ]);
       expect(
         [...tree.cron.values()].filter((cron) => cron.command.includes("job_run(")).length,
-      ).toBe(22);
+      ).toBe(23);
     },
     TREE_SCAN_MS,
   );

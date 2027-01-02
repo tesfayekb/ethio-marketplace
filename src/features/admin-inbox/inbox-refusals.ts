@@ -96,6 +96,7 @@ export const REPORT_REFUSALS = {
     listingNotFound: "failure.gone",
     notYourListing: "failure.gone",
     ownerDeleted: "failure.gone",
+    unknownUser: "failure.gone",
   },
   sentences: SENTENCES,
   generic: "common.error",
@@ -104,6 +105,7 @@ export const REPORT_REFUSALS = {
   also: { P0009: "raise"; reasonLength: "parser" };
   generic: ChainCodes;
   unreachable: { unknownDial: typeof DIALS };
+  owed: { nothingChanged: "INC-1307" };
 }>;
 
 export const DECISION_REFUSALS = {

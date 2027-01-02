@@ -639,6 +639,11 @@ describe("every guard script is wired to a caller (INC-563)", () => {
     expect(readFileSync(join(ROOT, "scripts/conformance/desk-writer.test.ts"), "utf8")).toContain(
       "CF-DWR-4",
     );
+    // account-stops.test.ts CF-STOP-1…6 (cursor-s2f1, contracts 10 to 17) is discovered by test:unit's
+    // scripts/**/*.test.ts; its census is account-stops.ts.
+    expect(readFileSync(join(ROOT, "scripts/conformance/account-stops.test.ts"), "utf8")).toContain(
+      "CF-STOP-6",
+    );
     // address-requests.test.ts CF-ADDR-1…3 (cursor-stage3-x4, INC-1768) is discovered by test:unit's
     // scripts/**/*.test.ts; its census is address-requests.ts.
     expect(

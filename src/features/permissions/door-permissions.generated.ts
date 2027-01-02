@@ -7,6 +7,8 @@
  */
 export const DOOR_PERMISSIONS = {
   admin_accept_category_image: { permission: "categories:assets", stepUp: "row" },
+  admin_account_action: { permission: "profiles:update", stepUp: "row" },
+  admin_account_action_preview: { permission: "profiles:update", stepUp: null },
   admin_account_decisions: { permission: "standing:view", stepUp: null },
   admin_ad_translation_jobs: { permission: "screening:view", stepUp: null },
   admin_add_category_pointer: { permission: "categories:restructure", stepUp: "row" },
@@ -26,6 +28,7 @@ export const DOOR_PERMISSIONS = {
   admin_attribute_option_coverage: { permission: "attributes:update", stepUp: null },
   admin_audit_facets: { permission: "audit_logs:view", stepUp: null },
   admin_audit_stats: { permission: "audit_logs:view", stepUp: null },
+  admin_ban_hits: { permission: "profiles:view", stepUp: null },
   admin_case_counts: { permission: "admin_panel:access", stepUp: null },
   admin_category_word_clear: { permission: "search:manage", stepUp: "row" },
   admin_category_words: { permission: "search:view", stepUp: null },
@@ -122,7 +125,9 @@ export const DOOR_PERMISSIONS = {
   admin_listing_certifications: { permission: "listings:view", stepUp: null },
   admin_listing_detail: { permission: "listings:view", stepUp: null },
   admin_listing_photos: { permission: "listings:view", stepUp: null },
+  admin_listing_report_close: { permission: "listings:review", stepUp: "row" },
   admin_listing_reports: { permission: "listings:review", stepUp: null },
+  admin_listing_reports_waiting: { permission: "listings:review", stepUp: null },
   admin_machine_entity_translation: { permission: "translations:machine", stepUp: "row" },
   admin_machine_translation: { permission: "translations:machine", stepUp: "row" },
   admin_mail_stream_set: { permission: "services:manage", stepUp: "row" },

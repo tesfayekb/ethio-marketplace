@@ -131,6 +131,8 @@ export const LEGACY_GATE =
   /\b(?:assert_caller_active|rate_gate|has_permission|is_super_admin)\s*\(/;
 const SHELL = /EXCEPTION\s+WHEN\s+SQLSTATE\s+'P0D01'/i;
 /** A call of either list rule (cursor-bundle-2, DEC-423): its one refusal is `badValue`. */
+/** cursor-s2f1 (contract 14): the only doors that answer a stopped account; door_context's class `stopped`. */
+const STOPPED_DOORS: ReadonlySet<string> = new Set(["my_account_appeal", "my_account_state"]);
 const LIST_RULE = /\bdoor_filter_(?:countries|categories)\s*\(/;
 
 function isDoor(line: ManifestLine): boolean {
@@ -276,7 +278,8 @@ function pairFindings(row: DoorRow, line: ManifestLine, index: RowIndex): Findin
       );
     return found;
   }
-  const expected = CONTEXT_CLASS[line.class];
+  // cursor-s2f1: the two doors that answer a stopped account ask the class `stopped`, and no other door may
+  const expected = STOPPED_DOORS.has(line.name) ? "stopped" : CONTEXT_CLASS[line.class];
   const cls = literalOf(ctx[0]);
   if (cls !== expected)
     add("class-mismatch", `door_context class ${cls ?? "?"} for a ${line.class} line`);

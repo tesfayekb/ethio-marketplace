@@ -50,11 +50,15 @@ const doors = (admin: Admin) =>
     apply: (args) => admin.rpc("screening_apply", args),
   });
 
-/** The task each judge is: the appeal's is the second judge's feature and model, with the sentence (Part B). */
+/**
+ * The task each judge is: the appeal's is the second judge's feature and model, with the sentence (Part B),
+ * and the report's is the same two with the reasons of the reports (cursor-s2f1, contract 4).
+ */
 const TASK_OF = {
   first: "screening_first",
   second: "screening_second",
   appeal: "screening_appeal",
+  report: "screening_report",
 } as const;
 
 /** A gateway answer as the worker reads it: an answer, the provider's block, or a failed try with its reason. */
@@ -81,7 +85,9 @@ export const screeningJudges: Judges = {
         ? await aiCall("screening_first", material, via)
         : judge === "second"
           ? await aiCall("screening_second", material, via, images)
-          : await aiCall("screening_appeal", material, via, images),
+          : judge === "report"
+            ? await aiCall("screening_report", material, via, images)
+            : await aiCall("screening_appeal", material, via, images),
     );
   },
 };
@@ -100,11 +106,15 @@ const MESSAGE_TASK_OF = {
 function messageJudgesWith(limit: number | undefined): Judges {
   return {
     stamp: (judge) => {
-      const stamp = taskStamp(judge === "appeal" ? "screening_appeal" : MESSAGE_TASK_OF[judge]);
+      const stamp = taskStamp(
+        judge === "appeal" || judge === "report" ? TASK_OF[judge] : MESSAGE_TASK_OF[judge],
+      );
       return { model: stamp.model, modelVersion: `${stamp.task}:${stamp.version}` };
     },
     call: async (judge, material) => {
-      if (judge === "appeal") return { kind: "failed", reason: "unavailable", gate: false };
+      // a message has no appeal and no report of an ad: neither call reaches a model
+      if (judge === "appeal" || judge === "report")
+        return { kind: "failed", reason: "unavailable", gate: false };
       const via = {
         actorId: null,
         path: PATH,
@@ -202,6 +212,12 @@ export async function startScreening(admin: Admin, item: string): Promise<void> 
 export type QueueJob = {
   job: string;
   path: string;
+  /**
+   * Work the same lease runs before the orchestrator claims (cursor-s2f1): the live queue's only, the
+   * ads that wait in review with no job (`queueUnreadAds`). A failure is kept: the orchestrator and the
+   * work after it run as they would, and the run then ends failed.
+   */
+  before?: (run: JobRun) => Promise<void>;
   /** The orchestrator's dependencies over this run's service client; `log` writes one line under `path`. */
   wire: (admin: Admin, log: (line: string) => void, now: () => number) => ScreeningDeps;
   /**
@@ -222,6 +238,15 @@ export function screeningQueue(queue: QueueJob): LeasedJob {
     work: async (run) => {
       // The lease was taken just before the work: what is left of it is read against this.
       const leaseEndsAt = run.now() + LEASE_SECONDS * 1000;
+      // cursor-s2f1: one bad answer before the claim must not stop the judging of every ad and message, so
+      // it is written here, at once, and the run is answered as failed at its end.
+      const heldBack = await (queue.before?.(run) ?? Promise.resolve()).then(
+        () => false,
+        (error: unknown) => {
+          logRouteError(queue.path, error);
+          return true;
+        },
+      );
       const result = await runScreening(queue.wire(run.admin, run.log, run.now));
       run.counts.asked = result.asked;
       run.counts.clean = result.clean;
@@ -229,14 +254,29 @@ export function screeningQueue(queue: QueueJob): LeasedJob {
       run.counts.unavailable = result.unavailable;
       if (queue.after !== undefined && result.outcome !== "failed")
         await queue.after(run, { open: result.outcome === "ok", leaseEndsAt });
+      if (heldBack) return { outcome: "failed", reason: "server_error" };
       return { outcome: result.outcome, reason: result.reason };
     },
   };
 }
 
+/**
+ * cursor-s2f1 (contract 8, INC-1976) — NO AD IS LEFT BEHIND: every ad in review whose market decides by
+ * itself and that no job reads is queued before the claim, and staff are told once of each. The door
+ * answers a count; anything else fails the run. The line is the count only.
+ */
+async function queueUnreadAds(run: JobRun): Promise<void> {
+  const { data, error } = await run.admin.rpc("screening_unread_enqueue", {});
+  if (error) throw new Error(`screening_unread_enqueue: ${error.message}`);
+  if (typeof data !== "number" || !Number.isInteger(data) || data < 0)
+    throw new Error("screening_unread_enqueue: answer out of shape");
+  if (data > 0) log.info(`[screening-run] unread queued ${data}`);
+}
+
 const LIVE: QueueJob = {
   job: JOB,
   path: PATH,
+  before: queueUnreadAds,
   wire: (admin, line, now) => ({
     doors: doors(admin),
     judges: screeningJudges,

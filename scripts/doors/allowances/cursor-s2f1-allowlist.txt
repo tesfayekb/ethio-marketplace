@@ -1,0 +1,2 @@
+# cursor-s2f1: `<kind> <key> | reason | until` — kit grammar; stale or expired lines fail.
+# No line: each door of this task whose screen is lane LS2F1's is called by a browser test.

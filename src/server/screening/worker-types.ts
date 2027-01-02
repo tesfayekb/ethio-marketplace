@@ -47,7 +47,11 @@ export type Doors = {
   apply: (job: string, claim: string) => Promise<DoorResult<{ closed: boolean }>>;
 };
 
-export type JudgeName = "first" | "second" | "appeal";
+/**
+ * The judges a run calls. `report` is the second judge reading a reported ad (cursor-s2f1, contract 4):
+ * its pass is recorded as `second`.
+ */
+export type JudgeName = "first" | "second" | "appeal" | "report";
 
 /** The gateway's own failure words, as a record's `failed` accepts them. */
 export type FailureReason =

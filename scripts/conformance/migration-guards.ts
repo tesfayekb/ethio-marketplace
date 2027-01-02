@@ -132,6 +132,16 @@ const REAL_ROW_WITH_HYGIENE = realRowPatterns(
   /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features|screening_words|screening_secret|pause_switches|role_permissions|market_settings|listing_packages|level_overrides|package_prices|level_ranks))\b/,
 );
 
+/**
+ * cursor-s2f1: `public.account_ban_secret` holds the ban list's own secret, so a proof never reads it; the
+ * table joins the lint for the files stamped AFTER this stamp (the file before the one that makes it, so the
+ * making file is judged too).
+ */
+export const ACCOUNT_BAN_SECRET_AFTER = "20270101222403";
+const REAL_ROW_WITH_BAN_SECRET = realRowPatterns(
+  /(?:auth\.users|public\.(?:user_roles|profiles|user_directory|locations|categories|attributes|ai_features|screening_words|screening_secret|pause_switches|role_permissions|market_settings|listing_packages|level_overrides|package_prices|level_ranks|account_ban_secret))\b/,
+);
+
 /** The tables the real-row lint judges for a file stamped `stamp` (the names the park census reads). */
 export function realRowTables(stamp: string): string[] {
   const names = [
@@ -146,11 +156,13 @@ export function realRowTables(stamp: string): string[] {
   if (stamp > SCREENING_WORDS_AFTER) names.push("screening_words");
   if (stamp > SCREENING_SECRET_AFTER) names.push("screening_secret");
   if (stamp > PROOF_HYGIENE_AFTER) names.push(...PROOF_HYGIENE_TABLES);
+  if (stamp > ACCOUNT_BAN_SECRET_AFTER) names.push("account_ban_secret");
   return names;
 }
 
 /** The lint's patterns for a file stamped `stamp`: the original list, or the list grown for newer files. */
 function realRowPatternsFor(stamp: string): RegExp[] {
+  if (stamp > ACCOUNT_BAN_SECRET_AFTER) return REAL_ROW_WITH_BAN_SECRET;
   if (stamp > PROOF_HYGIENE_AFTER) return REAL_ROW_WITH_HYGIENE;
   if (stamp > SCREENING_SECRET_AFTER) return REAL_ROW_WITH_SECRET;
   if (stamp > SCREENING_WORDS_AFTER) return REAL_ROW_WITH_WORDS;

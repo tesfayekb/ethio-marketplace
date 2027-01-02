@@ -44,8 +44,9 @@ export const testJudges: Judges = {
     return { model: stamp.model, modelVersion: `${stamp.task}:${stamp.version}` };
   },
   call: async (judge, material, images) => {
-    // No test item is read at the appeal: a call of it is a failed try, never a model's.
-    if (judge === "appeal") return { kind: "failed", reason: "unavailable", gate: false };
+    // No test item is read at the appeal or has a report: either call is a failed try, never a model's.
+    if (judge === "appeal" || judge === "report")
+      return { kind: "failed", reason: "unavailable", gate: false };
     const via = { actorId: null, path: PATH };
     const answer =
       judge === "first"

@@ -14,6 +14,7 @@ door#appeal_strike(uuid,text) | own-path | the person's sentence of a first appe
 door#appeal_to_person(uuid) | later | the ask for a person copies the first appeal's sentence into the level 2 row; a person reads it, and the second AI's worker lands in the second pull request (DEC-563)
 door#case_open(text,text,text,uuid,jsonb,text,text) | no-content | stores a person's letter to a staff desk, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
 door#case_reply(uuid,text,uuid) | no-content | stores a person's letter in their own case, which the desk's staff alone read; no other person sees it (cursor-stage3-x2)
+door#my_account_appeal(text) | own-path | a stopped person's sentence to staff, read by them alone in the case it opens and given to no judge (cursor-s2f1, DEC-1004)
 door#my_messaging_pref_set(text,boolean) | no-content | stores one on or off setting of the caller's own (the Seen switch); no text of a person (cursor-stage3-set1)
 door#case_seen(uuid,bigint) | no-content | marks the caller's own read position in a case; it stores a number and no text of a person (cursor-stage3-x2)
 door#change_home_country(character) | no-content | stores a country code
@@ -33,6 +34,7 @@ door#get_posting_schema(uuid,text) | no-content | a reader
 door#join_code_make() | no-content | makes the caller's own join code; the server writes it and no text of a person is stored (cursor-stage3-x2)
 door#listing_question_answer(uuid,text,boolean) | own-path | the seller's public answer, judged by the pipeline as the kind question through the question's job and public only once it passed (DEC-672); a private answer is a message message_store writes with its own job (DEC-707)
 door#listing_question_ask(text,text) | own-path | a question under an ad, judged by the pipeline as the kind question through its own job, shown only once it passed and the seller answered publicly; it is the asker's text, not the ad's, so the posting hold does not reach it (DEC-672)
+door#listing_still_available(uuid) | no-content | ends the already-sold reports of the caller's own ad; it stores no text of a person
 door#mark_sold(uuid) | no-content | a state
 door#minor_appeal_open(text) | own-path | the person's statement of an under-18 pause, read by the appeal's own judge and by staff, never by another person (DEC-715, cursor-stage3-x2)
 door#move_listing_photo(uuid,uuid,integer) | no-content | an order
@@ -44,7 +46,7 @@ door#publish_listing(uuid,uuid[],text) | hook | Publish sends the ad to review
 door#remove_listing_photo(uuid,uuid) | no-content | removes a photo
 door#remove_own_password() | no-content | removes a sign-in method
 door#renew_listing(uuid,uuid[],text) | hook | with the market's switch on, a renewed ad without a passing verdict for its content goes to screening (D176, DEC-551)
-door#report_listing(text,text,text) | later | a report starts a new judgement of the ad in bundle 5 (stage2-spec.md, The bundles) (DEC-458)
+door#report_listing(text,text,text) | own-path | a report of a judged reason starts a new judgement of the ad through screening_enqueue; it stores a reason and the reporter's note, which staff alone read and no judge is given, and it is no publishing door, so the posting hold does not reach it (DEC-1002, DEC-715)
 door#resume_listing(uuid) | no-content | a state
 door#reveal_listing_contact(text) | no-content | records a reveal
 door#save_listing(text) | no-content | a saved-ad mark
