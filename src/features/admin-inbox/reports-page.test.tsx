@@ -283,7 +283,7 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     const why = within(talk).getByRole("textbox", { name: /Why do you need/ });
     expect(why).toHaveValue(en["admin.inbox.reports.readFor"]);
     expect(callsOf("admin_conversation_open")).toEqual([]);
-    fireEvent.click(within(talk).getByRole("button", { name: "Open the messages" }));
+    fireEvent.click(within(talk).getByRole("button", { name: "Open messages" }));
     const told = await screen.findByTestId("inbox-message-4");
     expect(callsOf("admin_conversation_open")).toEqual([
       {
@@ -310,15 +310,15 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     Reflect.deleteProperty(Element.prototype, "scrollIntoView");
   });
 
-  it("REP-12 a message far down a long conversation is read with the thirty before it; Show from the first message reads the conversation from its start by the same act uf:A44.7", async () => {
+  it("REP-12 a message far down a long conversation is read with the thirty before it; Show first messages reads the conversation from its start by the same act uf:A44.7", async () => {
     doors["admin_standing_case"] = () => reportDetail({ seq: 90 });
     doors["admin_conversation_open"] = () => opened([openedMessage(9, { seq: 90 })], true);
     draw({ case: IDS.case });
-    fireEvent.click(await screen.findByRole("button", { name: "Open the messages" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Open messages" }));
     await screen.findByTestId("inbox-message-90");
     expect(callsOf("admin_conversation_open").map((call) => call["p_after"])).toEqual([60]);
     doors["admin_conversation_open"] = () => opened([openedMessage(1)], true);
-    fireEvent.click(screen.getByRole("button", { name: "Show from the first message" }));
+    fireEvent.click(screen.getByRole("button", { name: "Show first messages" }));
     await screen.findByTestId("inbox-message-1");
     expect(callsOf("admin_conversation_open").map((call) => call["p_after"])).toEqual([60, 0]);
     expect(screen.queryByTestId("inbox-message-90")).toBeNull();

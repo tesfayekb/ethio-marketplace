@@ -3885,8 +3885,8 @@ export const enAdmin = {
   "admin.inbox.conversations.why": "Why do you need to read this?",
   "admin.inbox.conversations.whyLine":
     "This is sent to nobody. It is written down with your name, and then the messages open here.",
-  "admin.inbox.conversations.open": "Open the messages",
-  "admin.inbox.conversations.fromStart": "Show from the first message",
+  "admin.inbox.conversations.open": "Open messages",
+  "admin.inbox.conversations.fromStart": "Show first messages",
   "admin.inbox.conversations.reported": "Reported message",
   "admin.inbox.conversations.reportedPerson": "reported",
   "admin.inbox.conversations.noMessages": "This conversation holds no message.",

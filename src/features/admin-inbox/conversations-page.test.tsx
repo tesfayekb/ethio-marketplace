@@ -138,7 +138,7 @@ const openFromList = async () =>
 /** Answers the question and opens: the text is drawn. */
 async function read(why = REASON) {
   type(await screen.findByRole("textbox", { name: /Why do you need to read this\?/ }), why);
-  fireEvent.click(screen.getByRole("button", { name: "Open the messages" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open messages" }));
 }
 
 beforeEach(() => {
@@ -266,12 +266,12 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     draw({ c: IDS.conversation, case: IDS.case });
     await read();
     await waitFor(() =>
-      expect(screen.getByRole("button", { name: "Open the messages" })).toBeEnabled(),
+      expect(screen.getByRole("button", { name: "Open messages" })).toBeEnabled(),
     );
     expect(screen.queryByTestId("inbox-conversation-problem")).toBeNull();
     expect(screen.queryByTestId("inbox-conversation-text")).toBeNull();
     doors["admin_conversation_open"] = () => refused("conversationNotFound");
-    fireEvent.click(screen.getByRole("button", { name: "Open the messages" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open messages" }));
     await waitFor(() =>
       expect(screen.getByTestId("inbox-conversation-problem")).toHaveTextContent(
         "This is no longer available.",
