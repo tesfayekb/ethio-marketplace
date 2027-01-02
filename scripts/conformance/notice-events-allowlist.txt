@@ -4,3 +4,5 @@
 ads.report_closed | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31
 listing.sold_question | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31
 staff.item_unread | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31
+account.suspended | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31
+account.restored | cursor-s2f1: its list lines and words are lane LS2F1's | 2027-03-31
