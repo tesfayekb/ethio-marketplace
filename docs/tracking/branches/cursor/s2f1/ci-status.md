@@ -1,33 +1,35 @@
 # CI Status (auto-generated — do not edit by hand)
 
 - Commit: `8df03729b5e52adee000090f9f46f19dfd50cfc0` (short `8df0372`)
-- Conclusion: **SUCCESS**
-- Completed (UTC): 2027-01-02T06:34:03Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53259323871
-- Lanes: skipped: draft pull request
+- Conclusion: **CANCELLED**
+- Completed (UTC): 2027-01-02T07:54:28Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53268754825
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-f39f5f2a74a5… (1 read: 53255855283 not green)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
-| i18n used-on map is fresh (U4i ②) | success |
-| Import gate guard (with self-test) | success |
-| Gitleaks secrets scan | success |
-| Changed test files, each alone | success |
-| Semgrep (enforcing on ERROR) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Component tests | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
-| Lovable branch guard ran (INC-1460) | success |
-| Listing-write seam guard (with self-test) | success |
+| Component tests | cancelled |
 | Red law: no third push after two reds (INC-1681) | success |
-| Migration linter (with self-test) | success |
-| Hardcoded string scan (enforcing) | success |
-| Build, typecheck, lint | success |
-| E2E preflight (migration parity, staging) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Lovable branch guard ran (INC-1460) | success |
 | Scope (docs-only push, DEC-365) | success |
-| E2E (Playwright, ethio-staging) | success |
-| First-paint bundle budget (gzipped ceiling) | skipped |
-| E2E lanes | skipped |
-| Promote to main (fast-forward on green) | skipped |
+| Semgrep (enforcing on ERROR) | cancelled |
+| Build, typecheck, lint | cancelled |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Gitleaks secrets scan | success |
+| Listing-write seam guard (with self-test) | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Changed test files, each alone | cancelled |
+| i18n used-on map is fresh (U4i ②) | cancelled |
+| E2E preflight (migration parity, staging) | cancelled |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
+| Hardcoded string scan (enforcing) | success |
+| Import gate guard (with self-test) | success |
+| Migration linter (with self-test) | cancelled |
+| First-paint bundle budget (gzipped ceiling) | cancelled |
+| E2E lanes / Backend images (DEC-309) | cancelled |
+| E2E lanes / Summarize temporary backend lanes | success |
+| E2E lanes / Lane ${{ matrix.lane }} on temporary Supabase | cancelled |
+| E2E (Playwright, ethio-staging) | failure |
+| Promote to main (fast-forward on green) | cancelled |
