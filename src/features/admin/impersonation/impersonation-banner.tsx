@@ -38,7 +38,6 @@ export function ImpersonationBanner() {
           subject={t("impersonation.readError")}
           onRetry={() => void refetch()}
           size="line"
-          className="text-destructive-foreground"
         />
       </div>
     );
@@ -83,16 +82,10 @@ export function ImpersonationBanner() {
             testid="impersonation-banner-end-error"
             onRetry={() => end.mutate(session.id)}
             size="line"
-            className="text-destructive-foreground"
           />
         ) : null}
         {endFailed ? (
-          <ActionMessage
-            tone="error"
-            testid="impersonation-banner-end-error"
-            className="text-destructive-foreground"
-            text={t(endFailed)}
-          />
+          <ActionMessage tone="error" testid="impersonation-banner-end-error" text={t(endFailed)} />
         ) : null}
       </span>
     </div>

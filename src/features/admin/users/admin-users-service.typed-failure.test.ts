@@ -23,8 +23,8 @@ describe("a failed call is the typed failure (INC-1256)", () => {
   });
 });
 
-it("SFD-17 an answer that is no list is a failed read; an empty list is no such user", async () => {
-  for (const data of [null, {}, { crawl: "malformed" }]) {
+it("SFD-17 an answer that is no list, or whose row names no one, is a failed read; an empty list is no such user", async () => {
+  for (const data of [null, {}, { crawl: "malformed" }, [{}]]) {
     door.rpc.mockResolvedValueOnce({ data, error: null });
     await expect(getUser("u-1"), JSON.stringify(data)).rejects.toMatchObject({
       failure: { class: "malformed" },

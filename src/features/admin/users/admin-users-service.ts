@@ -110,6 +110,7 @@ export async function getUser(userId: string): Promise<AdminUserDetail | null> {
   if (!Array.isArray(data)) throw readFailed("admin_get_user: an answer that is no list");
   const row = data[0];
   if (!row) return null;
+  if (typeof row.user_id !== "string") throw readFailed("admin_get_user: a row that names no one");
   return {
     userId: row.user_id,
     displayName: row.display_name,

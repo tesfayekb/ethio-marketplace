@@ -112,7 +112,9 @@ export async function getAuditStats(days = 14): Promise<AuditStats> {
   if (error) throw readFailed(error);
   // INC-1278 — the door answers one row always: any other answer is a failed read, never "no events".
   const row = Array.isArray(data) ? data[0] : undefined;
-  if (!row) throw readFailed("admin_audit_stats: an answer that holds no counts");
+  const counts = [row?.count_24h, row?.count_7d, row?.active_impersonations];
+  if (!row || !counts.every((count) => Number.isFinite(Number(count ?? Number.NaN))))
+    throw readFailed("admin_audit_stats: an answer that holds no counts");
   const dayRows = Array.isArray(row.days) ? row.days : [];
   const topRows = Array.isArray(row.top_actions) ? row.top_actions : [];
   return {

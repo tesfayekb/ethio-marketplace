@@ -422,13 +422,17 @@ it("SFD-22 the seller's line and the list of countries that could not be read ar
   who.countries.mockRejectedValueOnce(new TypeError("Failed to fetch"));
   render(<StepWho contactPref={{ messages: true }} refusals={[]} onChange={vi.fn()} />);
   const reads = who.reads;
-  for (const [testid, key] of [
-    ["post-who-line-failed", "post.review.sellerLineError"],
-    ["post-who-countries-failed", "post.who.countriesError"],
+  for (const [testid, key, line, countries] of [
+    ["post-who-line-failed", "post.review.sellerLineError", 1, 0],
+    ["post-who-countries-failed", "post.who.countriesError", 0, 1],
   ] as const) {
     expect(await screen.findByTestId(testid)).toHaveTextContent(key);
+    who.line.mockClear();
+    who.countries.mockClear();
     fireEvent.click(screen.getByTestId(`${testid}-retry`));
     await waitFor(() => expect(screen.queryByTestId(testid)).toBeNull());
+    expect(who.line, testid).toHaveBeenCalledTimes(line);
+    expect(who.countries, testid).toHaveBeenCalledTimes(countries);
   }
   expect(who.reads).toBe(reads);
 });
