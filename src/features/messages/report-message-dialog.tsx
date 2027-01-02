@@ -6,6 +6,7 @@ import { Field } from "@/components/forms/field";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LIST_CHOICE_ON, LIST_ROW, LIST_ROW_WRAP } from "@/components/shell/menu-row";
 import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Textarea } from "@/components/ui/textarea";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { PanelBody, PanelFooter, PanelHeader } from "@/components/ui/dialog-parts-facade";
@@ -43,8 +44,9 @@ const STEP_LINK =
  * LX1 part 3 — "REPORT A MESSAGE": which of the other person's delivered messages (the newest
  * chosen), and why, one of five reasons. The door takes the message's number and the reason's
  * code; with "Something else" alone, the reporter's few words too (optional, DEC-715). "Seems
- * under 18" says that a person of the team reads it first. A report also blocks the person (DEC-682): after the report lands the block
- * is sent, unless the conversation already reads as blocked by the caller; a block that fails
+ * under 18" says that a person of the team reads it first. A report also blocks the person (DEC-682), unless the reporter takes the
+ * tick away (DEC-761, the operator, 1 January 2027): after the report lands the block is sent, unless
+ * the conversation already reads as blocked by the caller; a block that fails
  * after a sent report says so and offers the block alone again. Mounted afresh on each opening.
  */
 export function ReportMessageDialog({
@@ -73,6 +75,7 @@ export function ReportMessageDialog({
   const [seq, setSeq] = useState<number | null>(choices[0]?.seq ?? null);
   const [reason, setReason] = useState<ReportReason | null>(null);
   const [note, setNote] = useState("");
+  const [blocking, setBlocking] = useState(true);
   const [busy, setBusy] = useState(false);
   const [failure, setFailure] = useState<unknown>(undefined);
   const [state, setState] = useState<"form" | "sent" | "blockFailed">("form");
@@ -110,7 +113,7 @@ export function ReportMessageDialog({
       setBusy(false);
       return;
     }
-    if (blocked) {
+    if (blocked || !blocking) {
       setState("sent");
       setBusy(false);
       onDone();
@@ -273,12 +276,30 @@ export function ReportMessageDialog({
                 </p>
               )}
               {blocked ? null : (
-                <p
-                  data-testid="message-report-also-blocks"
-                  className="text-sm text-muted-foreground"
+                <Field
+                  id={`${id}-block`}
+                  field="block"
+                  testId="message-report-also-blocks"
+                  label={t("messages.report.alsoBlocks")}
+                  hint={
+                    <p className="text-sm text-muted-foreground">
+                      {t("messages.report.alsoBlocksHint")}
+                    </p>
+                  }
+                  required={false}
+                  layout="choice"
+                  refusal={null}
                 >
-                  {t("messages.report.alsoBlocks")}
-                </p>
+                  {(field) => (
+                    <Checkbox
+                      {...field}
+                      data-testid="message-report-block"
+                      checked={blocking}
+                      disabled={busy}
+                      onCheckedChange={(checked) => setBlocking(checked === true)}
+                    />
+                  )}
+                </Field>
               )}
               {failure === undefined || noteRefused ? null : (
                 <ActionFailure

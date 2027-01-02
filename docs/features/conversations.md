@@ -394,7 +394,8 @@ notice under the family's "could not" sentence.
 - **Report** (`report-message-dialog.tsx`, on demand): the other person's delivered messages newest
   first, the newest chosen, and one of four reasons (`scam`, `harassment`, `spam`, `other`; the
   door also admits `offensive`). It sends the message's number and the reason's code, then the
-  block (DEC-682), unless the conversation already reads as blocked by the caller; the block's
+  block (DEC-682), unless the reporter takes the tick "Block this person too" away (on at first;
+  DEC-761) or the conversation already reads as blocked by the caller; the block's
   `nothingChanged` is no error. A block that fails after a sent report says so and offers the block
   alone again.
 - **Block and End** (`conversation-confirm.tsx`, on demand): a confirm each; done, the conversation

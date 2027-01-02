@@ -8,6 +8,15 @@ import { SHOP_REFUSALS } from "./shop-refusals";
 import { LazyShopStepUp } from "./shop-step-up-lazy";
 const LINK =
   "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4";
+/** INC-1819 — the way to the two-factor part of Settings itself, in the words of what it does. */
+export function ShopTwoStepLink() {
+  const { t } = useI18n();
+  return (
+    <Link to="/settings" hash="settings-mfa" className={LINK} data-testid="shop-two-step">
+      {t("shop.people.twoStepSet")}
+    </Link>
+  );
+}
 export function ShopFailure({
   failure,
   onRetry,
@@ -78,11 +87,7 @@ export function ShopFailure({
             {t("messages.refused.setName")}
           </Link>
         ),
-        twoStepRequired: (
-          <Link to="/settings" className={LINK} data-testid="shop-two-step">
-            {t("head.settings.title")}
-          </Link>
-        ),
+        twoStepRequired: <ShopTwoStepLink />,
         shopNotFound: reread,
         memberNotFound: reread,
         shopExists: reread,

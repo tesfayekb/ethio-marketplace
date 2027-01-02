@@ -325,7 +325,9 @@ export function ConversationView({
         <FailureNotice {...failed} onRetry={poll.retry} exit={exit} testid="conversation-failed" />
       ) : (
         <>
-          <FirstMessageNotice />
+          <FirstMessageNotice
+            {...(actions.includes("report") ? { onReport: () => onAction("report") } : {})}
+          />
           {poll.messages.length === 0 ? (
             <p data-testid="conversation-none" className="text-sm text-muted-foreground">
               {t("messages.none")}

@@ -131,11 +131,24 @@ describe("Report a message (LX1 part 3)", () => {
     ] as const)
       expect(within(dialog).getByRole("radio", { name: words })).toHaveAttribute("value", reason);
     expect(within(dialog).getByTestId("message-report-also-blocks")).toHaveTextContent(
-      "We'll also block this person, so they can't message you.",
+      "Block this person too Then you two can't write to each other, on any ad.",
     );
+    // The block goes with the report unless the reporter takes the tick away (DEC-761).
+    expect(screen.getByRole("checkbox", { name: /Block this person too/ })).toBeChecked();
     expect(send()).toBeDisabled();
     await choose("spam");
     expect(send()).toBeEnabled();
+  });
+
+  it("MRPT-9 with the tick taken away the report is sent alone: no block follows, the thanks are drawn (DEC-761) uf:S24.16", async () => {
+    draw();
+    await choose("spam");
+    fireEvent.click(screen.getByRole("checkbox", { name: /Block this person too/ }));
+    fireEvent.click(send());
+    expect(await screen.findByTestId("message-report-thanks")).toBeInTheDocument();
+    expect(service.reportMessage).toHaveBeenCalledTimes(1);
+    expect(service.blockConversation).not.toHaveBeenCalled();
+    expect(onDone).toHaveBeenCalledTimes(1);
   });
 
   for (const reason of ["scam", "harassment", "spam", "minor", "other"] as const)
