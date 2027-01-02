@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Link } from "@tanstack/react-router";
 
-import { VIEW_AS_BAR_CLASS } from "@/components/shell/view-as-bar-look";
+import { ViewAsBar } from "@/components/shell/view-as-bar";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { isRetryable, useFailureKind } from "@/components/shell/failure-reason";
 import { ActionMessage } from "@/components/ui/action-message";
@@ -31,7 +31,7 @@ export function ImpersonationBanner() {
   // INC-1278 — whether a session is open is not known: said, never drawn as "none".
   if (!session && readError !== null) {
     return (
-      <div className={VIEW_AS_BAR_CLASS}>
+      <ViewAsBar>
         <FailureNotice
           error={readError}
           testid="impersonation-banner-read-error"
@@ -39,7 +39,7 @@ export function ImpersonationBanner() {
           onRetry={() => void refetch()}
           size="line"
         />
-      </div>
+      </ViewAsBar>
     );
   }
   if (!session || countdown === null) return null;
@@ -49,7 +49,7 @@ export function ImpersonationBanner() {
   const endFailed = end.error !== null && !unreached ? endRefusalKey(end.error) : null;
 
   return (
-    <div data-testid="impersonation-banner" className={VIEW_AS_BAR_CLASS}>
+    <ViewAsBar testid="impersonation-banner">
       {/* The bar's words are its live region; End now's failure carries its own (D39). */}
       <p role="status" aria-live="polite" className="min-w-0 break-words text-sm font-medium">
         {tv("impersonation.banner", {
@@ -88,7 +88,7 @@ export function ImpersonationBanner() {
           <ActionMessage tone="error" testid="impersonation-banner-end-error" text={t(endFailed)} />
         ) : null}
       </span>
-    </div>
+    </ViewAsBar>
   );
 }
 

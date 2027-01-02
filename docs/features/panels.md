@@ -157,7 +157,8 @@ during the first read so the rail does not jump when the categories arrive.
 
 - The location row (band 3) renders ONLY on the Marketplace panel — location
   scoping is a marketplace concept. Other panels show top bar → panel tabs →
-  breadcrumbs → body (INC-052).
+  breadcrumbs → body (INC-052). When its areas cannot be read, the reason and Retry stand in a row
+  as tall as their words need, never in the band's one line (INC-1826, UFP-33).
 - The Marketplace rail is the live category tree and nothing else; Settings
   items belong to the Account panel and the My Listings "Manage" submenu
   (INC-053, verified, no config change). LS3B (INC-1658, DEC-702): the Seller Centre's "Seller settings" is a

@@ -292,6 +292,7 @@ export const enMember = {
   "prim.table.page": "Page {n}",
   "prim.table.clearAll": "Clear all",
   "prim.table.removeFilter": "Remove filter",
+  "prim.table.filterFailed": "The choices of “{name}” could not be read.",
   "find.sort.title": "Sort",
   "find.sort.description": "Choose the order of the listings.",
   "find.sort.bestHint": "Premium and Featured ads first.",

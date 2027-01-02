@@ -280,6 +280,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "prim.table.page": "ገጽ {n}",
   "prim.table.clearAll": "ሁሉንም አጽዳ",
   "prim.table.removeFilter": "ማጣሪያውን አስወግድ",
+  "prim.table.filterFailed": "የ“{name}” ምርጫዎች ሊነበቡ አልቻሉም።",
   "find.sort.title": "አደራደር",
   "find.sort.description": "የማስታወቂያዎቹን ቅደም ተከተል ይምረጡ።",
   "find.sort.bestHint": "ፕሪሚየም እና የተለዩ ማስታወቂያዎች በመጀመሪያ።",

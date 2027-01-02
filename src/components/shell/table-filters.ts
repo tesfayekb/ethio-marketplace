@@ -344,8 +344,11 @@ export function tableFiltersValid(filters: readonly TableFilter[]): boolean {
 /** INC-1346 — one entry per failed choices read, however many filters it feeds. */
 export function choiceFailures(
   filters: readonly TableFilter[],
-): { testid: string; failure: unknown; retry: () => void }[] {
-  const seen = new Map<string, { testid: string; failure: unknown; retry: () => void }>();
+): { testid: string; name: string; failure: unknown; retry: () => void }[] {
+  const seen = new Map<
+    string,
+    { testid: string; name: string; failure: unknown; retry: () => void }
+  >();
   for (const filter of filters) {
     if (filter.kind !== "select") continue;
     const choices = filter.choices;
@@ -354,6 +357,7 @@ export function choiceFailures(
     if (!seen.has(choices.testid)) {
       seen.set(choices.testid, {
         testid: choices.testid,
+        name: filter.name,
         failure: choices.failure,
         retry: choices.retry,
       });

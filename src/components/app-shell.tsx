@@ -1036,7 +1036,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           role="status"
           aria-live="polite"
           className={cn(
-            "fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-md flex-col gap-2 rounded-card bg-card p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between",
+            "fixed inset-x-2 bottom-[calc(var(--view-as-bar)+0.5rem)] z-50 mx-auto flex max-w-md flex-col gap-2 rounded-card bg-card p-3 shadow-lg sm:flex-row sm:items-center sm:justify-between",
             NOTICE_DOCK,
             NOTICE_DOCK_SURFACE,
           )}
@@ -1062,7 +1062,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           role="status"
           aria-live="polite"
           className={cn(
-            "fixed inset-x-2 bottom-2 z-50 mx-auto flex max-w-md items-center justify-between gap-2 rounded-card bg-card p-3 shadow-lg",
+            "fixed inset-x-2 bottom-[calc(var(--view-as-bar)+0.5rem)] z-50 mx-auto flex max-w-md items-center justify-between gap-2 rounded-card bg-card p-3 shadow-lg",
             NOTICE_DOCK,
             NOTICE_DOCK_SURFACE,
           )}

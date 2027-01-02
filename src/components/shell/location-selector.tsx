@@ -245,6 +245,26 @@ export function LocationSelector() {
   const failed = markets.failed || tree.failed;
   const isLoading = markets.isLoading;
 
+  // D13 — the reason in words and Retry: the failed read asks again (DEC-464). INC-1826 — in a row of
+  // its own that takes the room its words need: in the band row's one line a phone cut them off.
+  if (failed && !isLoading)
+    return (
+      <div
+        data-testid="location-row"
+        role="group"
+        aria-label={t("location.rowLabel")}
+        className="px-2 py-1 md:px-4"
+      >
+        <FailureNotice
+          error={markets.failed ? markets.failure : tree.failure}
+          testid="location-error"
+          size="line"
+          subject={t("location.readFailed")}
+          onRetry={markets.failed ? markets.retry : tree.retry}
+        />
+      </div>
+    );
+
   return (
     <div
       ref={rowRef}
@@ -279,16 +299,6 @@ export function LocationSelector() {
         <LoadingState
           label={t("common.loading")}
           className="min-h-8 content-center text-sm text-muted-foreground"
-        />
-      ) : failed ? (
-        // D13 — the reason in words and Retry: the failed read asks again (DEC-464).
-        <FailureNotice
-          error={markets.failed ? markets.failure : tree.failure}
-          testid="location-error"
-          size="line"
-          className="min-h-8 flex-nowrap"
-          subject={t("location.readFailed")}
-          onRetry={markets.failed ? markets.retry : tree.retry}
         />
       ) : marketOptions.length === 0 ? (
         <span className="min-h-8 content-center text-sm text-muted-foreground">

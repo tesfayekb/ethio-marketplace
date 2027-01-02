@@ -69,7 +69,7 @@ export function OnDemandNotice() {
     <div
       aria-live="polite"
       className={cn(
-        "pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center md:bottom-6 md:px-4",
+        "pointer-events-none fixed inset-x-0 z-50 flex flex-col items-center md:bottom-[calc(var(--view-as-bar)+1.5rem)] md:px-4",
         NOTICE_DOCK,
       )}
     >

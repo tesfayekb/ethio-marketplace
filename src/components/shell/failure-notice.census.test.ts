@@ -101,6 +101,11 @@ export function trips(text: string): string[] {
     if (/\bonRetry=\{[^}]*(?:location\.reload|refreshPage)\b/.test(b))
       why.push("notice-retry-reloads");
   }
+  // INC-1826 — a failure's words take the lines they need: a caller that holds them to one cuts them.
+  for (const tag of ["FailureNotice", "LoadFailedHere", "ActionMessage"])
+    for (const b of block(text, tag))
+      if (/\bclassName=[^\n]*(?:nowrap|truncate|line-clamp-)/.test(b))
+        why.push("notice-held-to-one-line");
   return why;
 }
 
@@ -489,6 +494,10 @@ describe("failure notice census (DEC-464)", () => {
     expect(trips("<DataTable error={q.error ?? undefined} retry={r} />")).toEqual([]);
     expect(trips("<DataTable error={q.error} retry={r} />")).toEqual([]);
     expect(trips('<FailureNotice error={e} testid="x" />')).toEqual([]);
+    // INC-1826: the location row's own notice as it stood, cut off on a phone.
+    expect(trips('<FailureNotice error={e} testid="x" className="min-h-8 flex-nowrap" />')).toEqual(
+      ["notice-held-to-one-line"],
+    );
   });
 
   // Cursor 8c-3a ruling 1 — a StatCard handed `failed` with no `error` is INC-1347's class too: the

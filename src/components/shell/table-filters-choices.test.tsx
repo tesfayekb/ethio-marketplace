@@ -3,14 +3,22 @@ import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { i18nStandIn } from "@/test/i18n-stand-in";
 
+import { en } from "@/i18n/locales/en";
+import { ownValue } from "@/lib/own-key";
 import { readFailed } from "@/lib/reader-failure";
 import { failureReasonOf } from "@/test/failure-reason";
 
 import { FilterChips } from "./filter-chips";
 import type { TableChoices, TableFilter } from "./table-filters";
 
+/** Whether the words are the English catalogue's, or each key by its own name. */
+const words = vi.hoisted(() => ({ read: false }));
 vi.mock("@/i18n", () => ({
-  useI18n: () => ({ ...i18nStandIn(), language: "en", setLanguage: () => {} }),
+  useI18n: () => ({
+    ...(words.read ? i18nStandIn((key: string) => ownValue(en, key), "en") : i18nStandIn()),
+    language: "en",
+    setLanguage: () => {},
+  }),
 }));
 
 const select = (id: string, choices: TableChoices): TableFilter => ({
@@ -43,6 +51,30 @@ describe("INC-1346 a select whose choices fail says so once", () => {
     );
     expect(screen.getByTestId("levels-error")).toHaveTextContent("failure.network");
     expect(screen.queryByTestId("f")).toBeNull();
+  });
+  it("UFF-9 each notice opens with its own filter's name, so two that fail together are told apart (INC-1827)", () => {
+    words.read = true;
+    const failed = (testid: string) => ({
+      ...failedRead(new TypeError("Failed to fetch")),
+      testid,
+    });
+    render(
+      <FilterChips
+        testid="f"
+        filters={[
+          select("Country", failed("countries-error")),
+          select("Role", failed("roles-error")),
+        ]}
+      />,
+    );
+    for (const [testid, name] of [
+      ["countries-error", "Country"],
+      ["roles-error", "Role"],
+    ] as const)
+      expect(screen.getByTestId(testid)).toHaveTextContent(
+        `The choices of “${name}” could not be read.`,
+      );
+    words.read = false;
   });
   it("UFF-2 the notice's Retry reads the choices again", () => {
     const retry = vi.fn();

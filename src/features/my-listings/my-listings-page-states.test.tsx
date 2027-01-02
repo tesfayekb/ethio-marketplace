@@ -175,10 +175,15 @@ describe("UF-1 the member's listings", () => {
     );
     draw();
     expect(await screen.findByRole("status")).toHaveTextContent(en["common.loading"]);
+    // INC-1827: a group has its number once the door has given it, never (0) before.
+    const groups = screen.getByTestId("my-listings-group");
+    expect(groups).toHaveTextContent(en["myListings.group.live"]);
+    expect(groups).not.toHaveTextContent(/\d/);
     await act(async () => answer?.(page([])));
     expect(await screen.findByTestId("my-listings-empty")).toHaveTextContent(
       en["myListings.empty"],
     );
+    expect(groups).toHaveTextContent(`${en["myListings.group.live"]} (0)`);
   });
 
   it("UFM-2 a failed list carries its class and Retry reads it again uf:S8.5", async () => {
@@ -189,6 +194,7 @@ describe("UF-1 the member's listings", () => {
     const failure = await screen.findByTestId("my-listings-error");
     expect(failure).toHaveTextContent(en["myListings.loadError"]);
     expect(failure).toHaveAttribute("data-failure-class", "server 503");
+    expect(screen.getByTestId("my-listings-group")).not.toHaveTextContent(/\d/);
     fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
     expect(await screen.findByTestId("my-listings-empty")).toBeInTheDocument();
     expect(readMyListings).toHaveBeenCalledTimes(2);

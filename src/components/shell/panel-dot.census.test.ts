@@ -21,7 +21,8 @@ import { ADMIN_NAV_ITEMS } from "@/features/admin/rail-items";
  *    panel has exactly one such row, and no other row carries a count; LX1 part 2 (INC-1693): the
  *    same of the Messages row of each member panel and its unread messages (`unread`);
  *  3 the row's count and the group's dot (`rail-count`, `rail-group-dot`: a row whose Notifications
- *    row is out of sight) are drawn by the menu alone. What the menu draws for a group is its own
+ *    row is out of sight) are drawn by the menu alone, the count by its one drawer for the rail's
+ *    and a side panel's rows (row-mark.tsx `RowBeside`, INC-1655). What the menu draws for a group is its own
  *    test (RNC-7, app-rail-notices.test.tsx).
  *
  * It MISSES: a red dot drawn by hand with no `PanelDot` and no reader of the count, and a mark
@@ -33,6 +34,8 @@ const PANEL_LEVEL: readonly string[] = [
   "src/components/shell/panel-tabs.tsx",
 ];
 const MENU = "src/components/shell/app-rail.tsx";
+/** The menu's one drawer of what stands beside a row's name. */
+const BESIDE = "src/components/shell/row-mark.tsx";
 /** A panel's notices page: the address its Notifications row opens. */
 const NOTICE_PAGES: Readonly<Record<NoticePanel, string>> = {
   account: "/account/notifications",
@@ -73,12 +76,12 @@ function looseReaders(files: readonly Source[]): string[] {
     );
 }
 
-/** The files that draw a row's count or a group's dot, outside the menu. */
+/** The files that draw a row's count or a group's dot, outside the menu and its drawer. */
 function looseRowMarks(files: readonly Source[]): string[] {
   return files
     .filter((file) => MENU_MARKS.test(file.text))
     .map((file) => file.path)
-    .filter((path) => path !== MENU);
+    .filter((path) => path !== MENU && path !== BESIDE);
 }
 
 const flat = (items: readonly NavItem[]): NavItem[] =>
@@ -142,7 +145,9 @@ describe("one panel-level dot, and a dot that leads to the notices (INC-1659)", 
     expect(looseReaders(FILES)).toEqual([]);
     expect(looseRowMarks(FILES)).toEqual([]);
     const menu = FILES.find((file) => file.path === MENU)?.text ?? "";
-    expect(menu).toContain('data-testid="rail-count"');
+    const beside = FILES.find((file) => file.path === BESIDE)?.text ?? "";
+    expect(beside).toContain('data-testid="rail-count"');
+    expect(menu).toContain("Beside={RowBeside}");
     expect(menu).toContain('data-testid="rail-group-dot"');
     expect(rowResidue(ROWS)).toEqual([]);
     // Admin's row is a top row of its menu, the first: the panel's dot leads to a row in sight.

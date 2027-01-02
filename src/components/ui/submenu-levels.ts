@@ -15,7 +15,7 @@ export type NavLevelRules = {
   opensPanel: (item: NavItem) => boolean;
   pageOf: (item: NavItem) => NavItem | undefined;
   /** INC-1502 — a row's mark and the name it gives the row (MenuNav's markOf, so nothing is copied). */
-  markOf: (item: NavItem) => RowMarkState & { accessibleLabel?: string };
+  markOf: (item: NavItem) => RowMarkState & { accessibleLabel?: string; count?: string };
 };
 export function navLevelOf(
   items: NavItem[],
