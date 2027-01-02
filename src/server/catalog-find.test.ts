@@ -1,3 +1,5 @@
+import { createHash, randomBytes } from "node:crypto";
+
 import { describe, expect, it, vi } from "vitest";
 
 const asked = vi.hoisted(() => vi.fn());
@@ -11,10 +13,12 @@ import {
   CATALOG_FIND_MAX_BYTES,
   CATALOG_FIND_MAX_ROWS,
   catalogSearch,
-  clientAddress,
-  hashAddress,
   withinBudget,
 } from "./catalog-find.server";
+import { PASS_COOKIE, makePass } from "./visitor-pass";
+
+/** The key of an address: its sha256 in hex, computed here and not by the code under test. */
+const hashAddress = (text: string) => createHash("sha256").update(text).digest("hex");
 
 const capturedRebuild = [
   {
@@ -61,31 +65,6 @@ describe("catalog finder route budgets", () => {
     );
   });
 
-  it("uses the edge address before a forwarded address and hashes it", () => {
-    const request = new Request("https://ethio.com/api/catalog/find", {
-      headers: { "cf-connecting-ip": "192.0.2.4", "x-forwarded-for": "198.51.100.8, 10.0.0.1" },
-    });
-    expect(clientAddress(request)).toBe("192.0.2.4");
-    expect(hashAddress(clientAddress(request))).toMatch(/^[a-f0-9]{64}$/);
-  });
-
-  it("falls back to the first forwarded address", () => {
-    const request = new Request("https://ethio.com/api/catalog/find", {
-      headers: { "x-forwarded-for": "198.51.100.8, 10.0.0.1" },
-    });
-    expect(clientAddress(request)).toBe("198.51.100.8");
-  });
-
-  it("uses the isolated key in a local test build", () => {
-    const request = new Request("https://ethio.com/api/catalog/find", {
-      headers: {
-        "x-e2e-catalog-find-key": "finder-unit",
-        "x-forwarded-for": "198.51.100.8",
-      },
-    });
-    expect(clientAddress(request)).toBe("e2e:finder-unit");
-  });
-
   it("counts what is read while a buyer types under a key and a limit of their own (INC-2010)", async () => {
     asked.mockResolvedValue({ data: { allowed: true, rows: [] }, error: null });
     const request = new Request("https://ethio.com/api/catalog/find", {
@@ -109,5 +88,22 @@ describe("catalog finder route budgets", () => {
     for (const [, args] of asked.mock.calls)
       expect((args as { p_rate_key: string }).p_rate_key).toMatch(/^[a-f0-9]{64}$/);
     expect(asked.mock.calls[0]?.[1]).not.toHaveProperty("p_market");
+  });
+
+  it("hands the counter a hash for a visitor with a pass too, one for each read (INC-2061)", async () => {
+    const secret = randomBytes(32).toString("hex");
+    vi.stubEnv("VISITOR_PASS_SECRET", secret);
+    asked.mockClear();
+    asked.mockResolvedValue({ data: { allowed: true, rows: [] }, error: null });
+    const pass = makePass(Date.now() / 1000, secret);
+    const request = new Request("https://ethio.com/api/catalog/find", {
+      headers: { "cf-connecting-ip": "192.0.2.4", cookie: `${PASS_COOKIE}=${pass.value}` },
+    });
+    await catalogSearch(request, "car", "en");
+    await catalogSearch(request, "car", "en", { typing: true });
+    const given = asked.mock.calls.map(([, args]) => (args as { p_rate_key: string }).p_rate_key);
+    expect(given).toEqual([hashAddress(`pass:${pass.id}`), hashAddress(`typing:pass:${pass.id}`)]);
+    for (const key of given) expect(key).toMatch(/^[a-f0-9]{64}$/);
+    vi.unstubAllEnvs();
   });
 });

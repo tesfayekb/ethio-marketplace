@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 
-import { clientAddress, hashAddress } from "@/server/catalog-find.server";
+import { addressKey } from "@/server/visitor-key";
 import { DIALS } from "@/lib/dials";
 import { spend } from "@/server/dials";
 import { ok } from "@/server/answer";
@@ -120,7 +120,7 @@ export const Route = createFileRoute("/api/map/tiles")({
           const reason = REASON.test(raw) ? raw : "unknown";
           // INC-446 — an unsigned caller may write at most 60 lines an hour per
           // address; past that the answer is ok:false and no line is written.
-          const rate = await spend(DIALS.mapFallback, hashAddress(clientAddress(ctx.request)));
+          const rate = await spend(DIALS.mapFallback, addressKey(ctx.request));
           if (!rate.allowed) return ok({ ok: false }, { cache: "no-store" });
           // DEC-091 (next) counts these lines; the reason is a bounded token only.
           log.warn(`[map] fallback provider=osm reason=${reason}`);

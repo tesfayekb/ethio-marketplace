@@ -119,8 +119,14 @@ test.describe("SECURITY HEADERS — every response (cursor bundle C1, fix A)", (
     );
     const rail = `'sha256-${createHash("sha256").update(RAIL_INIT_SCRIPT).digest("base64")}'`;
     expect(directive(policy, "script-src"), "the rail script's hash").toContain(rail);
-    for (const name of ["frame-src", "object-src"])
-      expect(directive(policy, name), name).toEqual(["'none'"]);
+    // R5T (DEC-880): the robot check's frame and script come from its one origin; no other frame.
+    expect(directive(policy, "frame-src"), "frame-src").toEqual([
+      "https://challenges.cloudflare.com",
+    ]);
+    expect(directive(policy, "script-src"), "the robot check's origin").toContain(
+      "https://challenges.cloudflare.com",
+    );
+    expect(directive(policy, "object-src"), "object-src").toEqual(["'none'"]);
     expect(directive(policy, "frame-ancestors")).toEqual(["'none'"]);
     expect(policy).not.toMatch(/(^|[\s;])\*(?=[\s;]|$)/);
     expect(policy).not.toContain("'unsafe-eval'");

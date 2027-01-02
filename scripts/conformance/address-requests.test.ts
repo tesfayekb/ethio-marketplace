@@ -22,6 +22,7 @@ describe("CF-ADDR — browser tests bring their own address", () => {
         "POST /api/public/contact",
         "POST /api/public/contact/confirm",
         "POST /api/public/unsubscribe",
+        "POST /api/robot-check",
       ]);
     },
     TREE_SCAN_MS,

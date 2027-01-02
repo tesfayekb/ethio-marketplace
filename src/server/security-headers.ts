@@ -40,6 +40,13 @@ export const TILE_ORIGINS: readonly string[] = [
 ];
 
 /**
+ * The robot check's origin (Stage 5 R5T, DEC-880; DEC-010): the box a screen draws loads Cloudflare
+ * Turnstile's script from it (`script-src`) and shows the check in a frame of it (`frame-src`); the
+ * script's address is src/lib/robot-check.ts's. No other frame is allowed.
+ */
+export const ROBOT_CHECK_ORIGIN = "https://challenges.cloudflare.com";
+
+/**
  * The root error page's one inline handler (src/lib/error-page.ts: the Try again button). The
  * page is its own dependency-free document (DEC-517) and cannot take a nonce, so the policy
  * allows exactly this handler text by its hash (`'unsafe-hashes'`), nothing else inline.
@@ -79,7 +86,14 @@ function pagePolicy(nonce: string, databaseOrigin: string | null): string {
     ["default-src", ["'self'"]],
     [
       "script-src",
-      ["'self'", `'nonce-${nonce}'`, RAIL_SCRIPT_HASH, "'unsafe-hashes'", ERROR_HANDLER_HASH],
+      [
+        "'self'",
+        `'nonce-${nonce}'`,
+        RAIL_SCRIPT_HASH,
+        "'unsafe-hashes'",
+        ERROR_HANDLER_HASH,
+        ROBOT_CHECK_ORIGIN,
+      ],
     ],
     ["style-src", ["'self'", "'unsafe-inline'"]],
     ["img-src", ["'self'", "data:", "blob:", ...database, ...TILE_ORIGINS]],
@@ -88,7 +102,7 @@ function pagePolicy(nonce: string, databaseOrigin: string | null): string {
     ["media-src", ["'self'", "blob:"]],
     ["worker-src", ["'self'", "blob:"]],
     ["manifest-src", ["'self'"]],
-    ["frame-src", ["'none'"]],
+    ["frame-src", [ROBOT_CHECK_ORIGIN]],
     ["object-src", ["'none'"]],
     ["base-uri", ["'self'"]],
     ["form-action", ["'self'"]],

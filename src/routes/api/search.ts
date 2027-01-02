@@ -8,11 +8,12 @@ import { refusalCode } from "@/lib/refusal";
 import { cursor } from "@/lib/schemas/cursor";
 import { uuid } from "@/lib/schemas/primitives";
 import { clientError, readFailure, serverError } from "@/server/answer";
-import { clientAddress, hashAddress } from "@/server/catalog-find.server";
 import { log } from "@/server/log";
 import { defineRoute, type RouteContext } from "@/server/route";
 
 import { badFindShape, FIND_PARAMS, findOf, findRefusal, WORDS } from "./-find-query";
+import { addressKey } from "@/server/visitor-key";
+
 import { pageAnswer, pageOf } from "./-page-answer";
 
 /**
@@ -94,7 +95,7 @@ async function handler(
     if (missed.length > 0) {
       const noted = await service.rpc("search_miss_note", {
         p_words: missed,
-        p_who: hashAddress(clientAddress(ctx.request)),
+        p_who: addressKey(ctx.request),
       });
       if (noted.error) log.warn("[search-miss]", errorText(noted.error.message));
     }
@@ -107,8 +108,18 @@ export const searchGet = defineRoute({
   auth: "anon",
   query: SearchQuery,
   rate: [
-    { dial: DIALS.searchAddress, key: "address", only: (query) => query.for === undefined },
-    { dial: DIALS.suggestAddress, key: "address", only: (query) => query.for === "typing" },
+    {
+      dial: DIALS.searchAddress,
+      key: "visitor",
+      challenge: true,
+      only: (query) => query.for === undefined,
+    },
+    {
+      dial: DIALS.suggestAddress,
+      key: "visitor",
+      challenge: true,
+      only: (query) => query.for === "typing",
+    },
   ],
   badShape: (issue) =>
     clientError(

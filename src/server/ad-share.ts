@@ -1,5 +1,5 @@
 import { ok, readFailure, upstreamFailed, upstreamUnavailable } from "@/server/answer";
-import { clientAddress, hashAddress } from "@/server/catalog-find.server";
+import { addressKey } from "@/server/visitor-key";
 import { DIALS } from "@/lib/dials";
 import { ReaderError } from "@/lib/reader-failure";
 import { spend } from "@/server/dials";
@@ -18,14 +18,14 @@ export type AdShareContext = {
  * dials in the handler: the spent answer is {counted:false}, not an envelope — INC-859.
  */
 export async function countAdShare({ body, userId, request }: AdShareContext): Promise<Response> {
-  const address = clientAddress(request);
+  const address = addressKey(request);
   const rate = await spend(DIALS.listingShareAddress, address);
   if (!rate.allowed) return ok({ counted: false });
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const { data, error, status } = await supabaseAdmin.rpc("count_listing_share", {
     p_public_id: body.publicId,
     p_channel: body.channel,
-    p_rate_key: hashAddress(address),
+    p_rate_key: address,
     p_viewer: userId ?? undefined,
   });
   if (upstreamFailed(error, status)) {

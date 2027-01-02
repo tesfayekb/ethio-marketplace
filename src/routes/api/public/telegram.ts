@@ -3,7 +3,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { DIALS } from "@/lib/dials";
 import { ownValue } from "@/lib/own-key";
 import { clientError, ok } from "@/server/answer";
-import { hashAddress } from "@/server/catalog-find.server";
+import { subjectKey } from "@/server/visitor-key";
 import { spend } from "@/server/dials";
 import type { Admin } from "@/server/jobs/job-core";
 import { log } from "@/server/log";
@@ -113,7 +113,7 @@ export async function telegramHandler(
   }
   const ask = readUpdate(ctx.raw ?? "");
   if (ask.kind === "nothing") return taken();
-  const verdict = await spend(DIALS.telegramChat, hashAddress(`telegram:${ask.chat}`));
+  const verdict = await spend(DIALS.telegramChat, subjectKey(`telegram:${ask.chat}`));
   if (!verdict.allowed) return taken();
   await answerAsk(await ctx.service(), ask);
   return taken();

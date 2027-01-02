@@ -29,13 +29,13 @@ guard is `scripts/conformance/dials.test.ts` (DIAL-1…5; no allowlist).
 | assistHour           | assist                      | 30    | RATE_LIMIT_ASSIST_PER_HOUR             | 3600       | listings/assist.ts (declared, beforeParse, user)                                               | verdict `rate`                                    |
 | assistDay            | assist:day                  | 60    | RATE_LIMIT_ASSIST_PER_DAY              | 86400      | listings/assist.ts (declared, beforeParse, user)                                               | verdict `rate`                                    |
 | assistListing        | assist:listing              | 5     | —                                      | 315576000  | listings/assist.ts (peek on GET, spend on POST; key listing id); posting/types.ts ASSIST_TRIES | verdict `assist`/`assistBudgetSpent`              |
-| listingViewAddress   | listing-view:address        | 600   | RATE_LIMIT_LISTING_VIEW_PER_HOUR       | 3600       | server/ad-view.ts (raw address)                                                                | `{counted:false}`                                 |
+| listingViewAddress   | listing-view:address        | 600   | RATE_LIMIT_LISTING_VIEW_PER_HOUR       | 3600       | server/ad-view.ts (hashed address)                                                             | `{counted:false}`                                 |
 | listingViewSession   | listing-view:session        | 1     | —                                      | 86400      | server/ad-view.ts (`<hashed session>:<publicId>`)                                              | `{counted:false}`                                 |
-| listingViewAddressAd | listing-view:address-ad     | 30    | RATE_LIMIT_LISTING_VIEW_PER_ADDRESS_AD | 3600       | server/ad-view.ts (`<address>:<publicId>`)                                                     | `{counted:false}`                                 |
-| listingShareAddress  | listing-share:address       | 120   | RATE_LIMIT_LISTING_SHARE_PER_HOUR      | 3600       | server/ad-share.ts (raw address)                                                               | `{counted:false}`                                 |
-| listingPhotoAddress  | listing-photo:address       | 600   | RATE_LIMIT_LISTING_PHOTO_PER_HOUR      | 3600       | server/ad-photo.ts (raw address)                                                               | 429 text "rate limited"                           |
-| listingReadAddress   | listing-read:address        | 600   | RATE_LIMIT_LISTING_READ_PER_HOUR       | 3600       | server/ad-page.ts (raw address)                                                                | `{kind:"rate"}`                                   |
-| photoLinksAddress    | photo-links:address         | 600   | RATE_LIMIT_PHOTO_LINKS_PER_HOUR        | 3600       | media/photo-links.ts (anonymous only, hashed address)                                          | verdict `rate`/`rateLimited`                      |
+| listingViewAddressAd | listing-view:address-ad     | 30    | RATE_LIMIT_LISTING_VIEW_PER_ADDRESS_AD | 3600       | server/ad-view.ts (`<address hash>:<publicId>`)                                                | `{counted:false}`                                 |
+| listingShareAddress  | listing-share:address       | 120   | RATE_LIMIT_LISTING_SHARE_PER_HOUR      | 3600       | server/ad-share.ts (hashed address)                                                            | `{counted:false}`                                 |
+| listingPhotoAddress  | listing-photo:address       | 600   | RATE_LIMIT_LISTING_PHOTO_PER_HOUR      | 3600       | server/ad-photo.ts (visitor)                                                                   | 429 text "rate limited"                           |
+| listingReadAddress   | listing-read:address        | 600   | RATE_LIMIT_LISTING_READ_PER_HOUR       | 3600       | server/ad-page.ts (visitor)                                                                    | `{kind:"rate"}`                                   |
+| photoLinksAddress    | photo-links:address         | 600   | RATE_LIMIT_PHOTO_LINKS_PER_HOUR        | 3600       | media/photo-links.ts (anonymous only, visitor)                                                 | verdict `rate`/`rateLimited`                      |
 | geocode              | geocode                     | 60    | —                                      | 3600       | geo/reverse.ts, search.ts, outline.ts (user id)                                                | refusal `geocode`/`rateLimited`                   |
 | uploadDraftWeek      | upload:draft-week           | 50    | DRAFT_UPLOADS_PER_WEEK_WITHOUT_AD      | 604800     | upload/photo.ts (drafts only, user id)                                                         | the draft-week refusal unless an ad was submitted |
 | uploadScreen         | upload:screen               | 2000  | PHOTO_SCREENS_PER_DAY_SITE             | 86400      | upload/photo.ts (key "site")                                                                   | screening off by budget (held)                    |
@@ -49,6 +49,7 @@ guard is `scripts/conformance/dials.test.ts` (DIAL-1…5; no allowlist).
 | importLocations      | import:locations            | 30    | —                                      | 60         | locations/import.ts (`defineImportRoute`; preview only, user id)                               | 429 `rateLimited`                                 |
 | importTranslations   | import:translations         | 30    | —                                      | 60         | translations/import.ts (`defineImportRoute`; commit and undo, user id)                         | 429 `rateLimited`                                 |
 | mailUnsubscribe      | mail:unsubscribe            | 30    | —                                      | 3600       | api/public/unsubscribe.ts (declared, beforeParse, address)                                     | 429 `rateLimited`                                 |
+| robotCheckAddress    | robot-check:address         | 60    | RATE_LIMIT_ROBOT_CHECK_PER_HOUR        | 3600       | api/robot-check.ts (declared, beforeParse, address)                                            | 429 `rateLimited`                                 |
 
 ## The epoch note
 
@@ -60,6 +61,35 @@ passed as "3600 seconds" counts in the same bucket as the "1 hour" it replaced:
 `catalogFind` is the one door-counted entry: the app hands its limit to
 `catalog_search`, whose `consume_catalog_find_rate` counts under its own action
 (`catalog_find`) and its own one-hour window.
+
+## A visitor's keys and the robot check (Stage 5, lane R5T, DEC-880, INC-2049)
+
+Every key a dial or a counting door is given for a caller who is not signed in is made in
+`src/server/visitor-key.ts`, and it is never the internet address as it came: `addressKey(request)`
+is the address's hash (a limit that protects a write or a counter), `visitorKey(request)` is the
+caller's pass when the request carries a valid one, else the address key (a limit on what a visitor
+reads), and `subjectKey(text)` is the hash of a typed e-mail address, a chat or a session id. No
+other file reads a header that carries the address (`scripts/conformance/visitor-keys.test.ts`,
+VKC-1 to VKC-4). A route declares `key: "visitor"` on its `rate`; a handler spends through
+`spendVisitor` (`src/server/visitor-spend.ts`).
+
+Many people share one address, so a limit counted by address can refuse people who did nothing. At
+the five find and search limits (`findAddress`, `findCountAddress`, `findCardsAddress`,
+`searchAddress`, `suggestAddress`: `challenge: true`) a caller over the limit is therefore asked for
+the robot check, not refused, when three things hold: the caller has no pass, the request carries
+`x-robot-check: 1` (its screen draws the box) and the check is on. The answer is 429
+`{ error: "robotCheck", siteKey, resetsAt }`. The screen shows Cloudflare Turnstile's box, posts the
+token to `POST /api/robot-check`, receives the pass in the cookie `__Host-pass` (HttpOnly, a day)
+and asks again; from then on the limits count that pass by itself (under the hash of `pass:<id>`; every visitor key is 64 hex characters). A pass at its own
+limit is refused with `rateLimited`. The pass names nobody: a random id and an expiry, signed
+(`src/server/visitor-pass.ts`).
+
+The check is ON only with three server values: `TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY` and
+`VISITOR_PASS_SECRET`. With one missing it is off and every limit answers as it did before:
+`rateLimited`. The token is asked of Turnstile by `src/server/robot-check.server.ts` alone, under a
+deadline; no provider message is answered. `GET /api/robot-check` answers the site key (or null)
+for a screen that shows the box without a challenge. One pass asked for is counted per address by
+`robotCheckAddress`. The E2E build's stand-in passes the one token `e2e-pass` and calls nobody.
 
 ## Who reached a limit (Stage 5, lane R5D, DEC-880)
 

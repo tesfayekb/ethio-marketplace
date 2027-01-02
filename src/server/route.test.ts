@@ -36,6 +36,8 @@ const state = {
   rpcAnswer: "allowed" as string,
   logs: [] as string[],
   handlerCalls: 0,
+  visitor: { key: "hashed:203.0.113.9", pass: false },
+  check: null as { siteKey: string } | null,
 };
 
 vi.mock("@/server/supabase/user-client", () => {
@@ -92,9 +94,14 @@ vi.mock("@/server/supabase/user-client", () => {
     },
   };
 });
-vi.mock("@/server/catalog-find.server", () => ({
-  clientAddress: () => "203.0.113.9",
-  hashAddress: (address: string) => `hashed:${address}`,
+vi.mock("@/server/visitor-key", () => ({
+  addressKey: () => "hashed:203.0.113.9",
+  visitorKey: () => state.visitor,
+  subjectKey: (text: string) => `hashed:${text}`,
+}));
+vi.mock("@/server/robot-check.server", () => ({
+  robotCheck: () => state.check,
+  drawsRobotCheck: (request: Request) => request.headers.get("x-robot-check") === "1",
 }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { service: true } }));
 
@@ -140,6 +147,8 @@ beforeEach(() => {
   state.rpcAnswer = "allowed";
   state.logs = [];
   state.handlerCalls = 0;
+  state.visitor = { key: "hashed:203.0.113.9", pass: false };
+  state.check = null;
 });
 
 /** A body stream whose every pull is counted — proof of what was (not) read. */
@@ -763,6 +772,83 @@ describe("defineRoute — the one boundary (B4)", () => {
     expect(await spent("")).toEqual([main.action]);
     expect(await spent("?for=typing")).toEqual([typed.action]);
     expect(await spent("?for=other")).toEqual([]);
+  });
+
+  it("RT-42 a visitor dial is counted under the visitor's key: the pass when there is one, else the address", async () => {
+    const route = makeRoute({
+      auth: "none",
+      body: undefined,
+      rate: [{ dial: DIALS.findCountAddress, key: "visitor" }],
+      handler: async () => ok({ ok: true }),
+    });
+    const keyOf = async () => {
+      state.rates = [];
+      await route({ request: new Request("http://local/api/test"), params: {} });
+      return state.rates.map((rate) => `${rate.action} ${rate.key}`);
+    };
+    expect(await keyOf()).toEqual(["find-count:address hashed:203.0.113.9"]);
+    state.visitor = { key: "pass:abc", pass: true };
+    expect(await keyOf()).toEqual(["find-count:address pass:abc"]);
+  });
+
+  it("RT-43 over a visitor dial declared `challenge`, a caller whose screen draws the box is asked for the robot check; every other caller is refused as before", async () => {
+    state.rateAllowed = false;
+    state.rateResetsAt = "2026-12-31T12:00:00Z";
+    state.check = { siteKey: "site-key" };
+    const route = (challenge: boolean) =>
+      makeRoute({
+        auth: "none",
+        body: undefined,
+        rate: [
+          challenge
+            ? { dial: DIALS.searchAddress, key: "visitor", challenge: true }
+            : { dial: DIALS.searchAddress, key: "visitor" },
+        ],
+        handler: async () => {
+          state.handlerCalls += 1;
+          return ok({ ok: true });
+        },
+      });
+    const answerOf = async (challenge: boolean, headers: Record<string, string>) => {
+      const answer = await route(challenge)({
+        request: new Request("http://local/api/test", { headers }),
+        params: {},
+      });
+      return { status: answer.status, body: await answer.json() };
+    };
+    const refused = {
+      status: 429,
+      body: { error: "rateLimited", resetsAt: "2026-12-31T12:00:00Z" },
+    };
+    expect(await answerOf(true, { "x-robot-check": "1" })).toEqual({
+      status: 429,
+      body: { error: "robotCheck", resetsAt: "2026-12-31T12:00:00Z", siteKey: "site-key" },
+    });
+    expect(await answerOf(true, {})).toEqual(refused);
+    expect(await answerOf(false, { "x-robot-check": "1" })).toEqual(refused);
+    state.visitor = { key: "pass:abc", pass: true };
+    expect(await answerOf(true, { "x-robot-check": "1" })).toEqual(refused);
+    state.visitor = { key: "hashed:203.0.113.9", pass: false };
+    state.check = null;
+    expect(await answerOf(true, { "x-robot-check": "1" })).toEqual(refused);
+    expect(state.handlerCalls).toBe(0);
+  });
+
+  it("RT-44 an address dial never asks for the robot check, whatever the caller says", async () => {
+    state.rateAllowed = false;
+    state.check = { siteKey: "site-key" };
+    const route = makeRoute({
+      auth: "none",
+      body: undefined,
+      rate: [{ dial: DIALS.contactConfirm, key: "address" }],
+      handler: async () => ok({ ok: true }),
+    });
+    const answer = await route({
+      request: new Request("http://local/api/test", { headers: { "x-robot-check": "1" } }),
+      params: {},
+    });
+    expect(answer.status).toBe(429);
+    expect(await answer.json()).toEqual({ error: "rateLimited" });
   });
 
   it("a body issue and malformed JSON call the custom badShape without exposing messages", async () => {

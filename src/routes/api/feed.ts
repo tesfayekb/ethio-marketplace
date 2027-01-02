@@ -7,8 +7,7 @@ import { cursor } from "@/lib/schemas/cursor";
 import { readFailed } from "@/lib/reader-failure";
 import { refusalCode } from "@/lib/refusal";
 import { clientError, readFailure, serverError, upstreamUnavailable } from "@/server/answer";
-import { clientAddress, hashAddress } from "@/server/catalog-find.server";
-import { spend } from "@/server/dials";
+import { spendVisitor, visitorRefusal } from "@/server/visitor-spend";
 import { defineRoute, type RouteContext } from "@/server/route";
 import { log } from "@/server/log";
 
@@ -62,17 +61,11 @@ async function readPage(ctx: FeedContext, supabase: NonNullable<FeedContext["sup
   if (find !== null) {
     let spent;
     try {
-      spent = await spend(DIALS.findAddress, hashAddress(clientAddress(ctx.request)));
+      spent = await spendVisitor(ctx.request, DIALS.findAddress, { challenge: true });
     } catch {
       return upstreamUnavailable(PATH, `rate limit ${DIALS.findAddress.action}`, 0);
     }
-    if (!spent.allowed) {
-      return clientError(
-        "rateLimited",
-        429,
-        spent.resetsAt !== null ? { resetsAt: spent.resetsAt } : undefined,
-      );
-    }
+    if (!spent.allowed) return visitorRefusal(spent);
   }
   const client = find === null ? supabase : await ctx.service();
   const args = {

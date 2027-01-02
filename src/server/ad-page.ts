@@ -1,8 +1,7 @@
 import { listingPath, parseAddressSegment } from "@/features/ad-page/address";
 import type { PublicListingDoc } from "@/features/ad-page/public-listing";
-import { clientAddress } from "@/server/catalog-find.server";
 import { DIALS } from "@/lib/dials";
-import { spend } from "@/server/dials";
+import { spendVisitor } from "@/server/visitor-spend";
 import { anonymousClient } from "@/server/supabase/user-client";
 import { errorText } from "@/lib/error-text";
 import type { PhotoLinks } from "@/features/posting/photo-links";
@@ -29,7 +28,7 @@ export async function readAdPage(
   const parsed = parseAddressSegment(slug);
   if (parsed === null) return { kind: "gone" };
   try {
-    const rate = await spend(DIALS.listingReadAddress, clientAddress(request));
+    const rate = await spendVisitor(request, DIALS.listingReadAddress);
     if (!rate.allowed) return { kind: "rate" };
     const client = anonymousClient();
     if (client === null) {

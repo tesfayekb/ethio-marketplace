@@ -3,7 +3,6 @@ import { z } from "zod";
 import type { SupabaseClient } from "@supabase/supabase-js";
 
 import type { Database } from "@/integrations/supabase/types";
-import { clientAddress, hashAddress } from "@/server/catalog-find.server";
 import {
   clientAborted,
   clientError,
@@ -14,6 +13,8 @@ import {
 } from "@/server/answer";
 import type { Dial } from "@/lib/dials";
 import { spend as spendDial } from "@/server/dials";
+import { addressKey } from "@/server/visitor-key";
+import { spendVisitor, visitorRefusal } from "@/server/visitor-spend";
 import {
   anonymousClient,
   callerHasPermission,
@@ -63,7 +64,18 @@ export type RouteAuth =
 type RateBase = {
   /** Foundations turn 8 — a registry dial (src/lib/dials.ts): action, limit, window. */
   dial: Dial;
-  key: "user" | "address";
+  /**
+   * Whom the dial counts: the signed-in `user`; the network `address` (a limit that protects a
+   * write); or the `visitor` (Stage 5 R5T, DEC-880) — the caller's pass when the request carries
+   * one, else the address: a limit on what a visitor reads (src/server/visitor-key.ts).
+   */
+  key: "user" | "address" | "visitor";
+  /**
+   * Stage 5 (R5T) — with `key: "visitor"` only: a caller without a pass who is over the limit is
+   * asked for the robot check (429 `robotCheck` with the site key) instead of refused, when the
+   * caller's screen draws the box and the check is on (`spendVisitor`, src/server/visitor-spend.ts).
+   */
+  challenge?: true;
   /**
    * Foundations turn 3 — a spent dial answers the posting verdict at 200
    * (`{field, reason: reason ?? "rateLimited", detail: resetsAt}`) instead of
@@ -273,10 +285,17 @@ export function defineRoute<B = unknown, P = unknown, Q = unknown>(
 
       // (3b) the dials a route declares before the parse (the denial-of-service choice).
       const spend = async (entry: RateSpec): Promise<Response | null> => {
-        const key =
-          entry.key === "user" ? (userId ?? "anonymous") : hashAddress(clientAddress(request));
         try {
-          const spent = await spendDial(entry.dial, key);
+          const spent =
+            entry.key === "visitor"
+              ? await spendVisitor(request, entry.dial, { challenge: entry.challenge === true })
+              : {
+                  ...(await spendDial(
+                    entry.dial,
+                    entry.key === "user" ? (userId ?? "anonymous") : addressKey(request),
+                  )),
+                  challenge: null,
+                };
           if (!spent.allowed) {
             if (entry.refuseAs !== undefined) {
               return verdict([
@@ -287,11 +306,7 @@ export function defineRoute<B = unknown, P = unknown, Q = unknown>(
                 },
               ]);
             }
-            return clientError(
-              "rateLimited",
-              429,
-              spent.resetsAt !== null ? { resetsAt: spent.resetsAt } : undefined,
-            );
+            return visitorRefusal(spent);
           }
           return null;
         } catch {

@@ -10,7 +10,9 @@ const { rpc, signPublicPhotos } = vi.hoisted(() => ({
 }));
 vi.mock("@/server/supabase/user-client", () => ({ anonymousClient: () => ({ rpc }) }));
 vi.mock("@/server/dials", () => ({ spend: async () => ({ allowed: true }) }));
-vi.mock("@/server/catalog-find.server", () => ({ clientAddress: () => "203.0.113.9" }));
+vi.mock("@/server/visitor-key", () => ({
+  visitorKey: () => ({ key: "hashed:203.0.113.9", pass: false }),
+}));
 vi.mock("@/server/media/links", () => ({ signPublicPhotos }));
 
 const { readAdPage } = await import("./ad-page");
