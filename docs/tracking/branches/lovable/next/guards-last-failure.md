@@ -1,80 +1,152 @@
 # Guards & build — last failure (auto-generated — do not edit by hand)
 
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53245824155
-- Commit: `8cae9e6ef955b7135ae0baf4caf596d5a723d12f`
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53246140881
+- Commit: `17eabea043cf4a830284470e07d8cd9d26a9c064`
 - Attempt: 1
-- Written (UTC): 2027-01-02T04:09:11.177Z
+- Written (UTC): 2027-01-02T04:31:09.607Z
 
 ## Warnings (non-gating steps that ran, INC-492)
 
 No warning step ran in this run.
 
-## E2E (Playwright, ethio-staging) — failure
+## Component tests — failure
 
 ### Evidence lines
 
 ```text
-[36;1m  || echo "::warning::DEC-030 flake-ledger pass failed"[0m
-[36;1mPUBLISH_EVIDENCE_PREPARE='if [ -f "$EVIDENCE_DIR/docs/tracking/flake-ledger.md" ]; then cp "$EVIDENCE_DIR/docs/tracking/flake-ledger.md" docs/tracking/flake-ledger.md && { E2E_FLAKE_ONLY=1 bun scripts/e2e-failure-report.ts || echo "::warning::DEC-030 flake-ledger re-append failed"; }; fi' \[0m
-[36;1m  echo "::error::E2E failure reporter self-test failed (exit ${selftest})"[0m
-Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sums, 15 slowest, coverage gap, both forms), DEC-083 server-error census and DEC-084 a11y line (real local capture: 54 lines counted uncapped, one off-allowlist message named with the tests that finished next (INC-398), quiet line, both forms), DEC-059 post-test band (real shard-6 capture: the [e2e:teardown] fetch-failed line and the trailing Error: block extracted and rendered under 'Post-test errors: shard 6', no test line leaked, no count changed, green form names its warning count), DEC-030 flake ledger (flaky leaves the failure list, is rendered and ledgered; a clean red renders no ledger), INC-1175 STAGING-SINK label (the spliced capture's failure labelled, its sibling and the unspliced capture not), attempt line (INC-100), failures, quoted error-context, missing-context branch, source labels, crash quoting, redaction, all three artifact layouts, describe-nested titlePath matching, the [ssr-error] and [client-error] tag-greps, the containment fallback (switcher slug + its refusal of a foreign directory), the zero-test wipeout case (real empty capture), malformed-results survival, the REPORTER ERROR path, Playwright's exact output-directory name (INC-429: two real captures, two names computed by Playwright 1.58.1) and the flake ledger's one line per test, source and run (INC-495) and the errors outside any test, from the results file and from the log's summary, on both forms (INC-589: a real capture whose two tests passed and whose run exited 1) verified (real captured fixtures).
-[36;1m      echo "::error::E2E: ${lanes} lane(s) died in infrastructure before any test (${steps}) — re-run the failed jobs"[0m
-[36;1m      echo "::error::E2E failed — see ${evidence}"[0m
-##[error]E2E failed — see docs/tracking/branches/lovable/next/e2e-last-failure.md
-##[error]Process completed with exit code 1.
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mAPA-2 the empty list and a failed read with Retry uf:A47.1
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mAPA-2 the empty list and a failed read with Retry uf:A47.1
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-5 Next asks the door for the page before the last row and draws that page alone; Previous returns to the first; the empty desk and a failed read with Retry uf:A43.4
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-5 Next asks the door for the page before the last row and draws that page alone; Previous returns to the first; the empty desk and a failed read with Retry uf:A43.4
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-9 the box writes an answer (chosen at first) or a staff-only note; a double tap writes once, and a failed send keeps the words and the same client id for the retry uf:A43.7
+[22m[39m[inbox] case act failed ReaderError: Failed to fetch
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-15 words changed after a failed send are another letter with its own client id, and so is a note in place of the answer uf:A43.7
+[22m[39m[inbox] case act failed ReaderError: Failed to fetch
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-15 words changed after a failed send are another letter with its own client id, and so is a note in place of the answer uf:A43.7
+[22m[39m[inbox] case act failed ReaderError: Failed to fetch
+[22m[39m[inbox] case act failed ReaderError: caseTaken
+[22m[39m[inbox] case act failed ReaderError: permissionDenied:staff
+[22m[39m[inbox] case act failed ReaderError: caseClosed
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-13 Back returns to the list with its filters; a case that is gone says so beside the way back, and a read that failed has Retry uf:A43.5
+[22m[39mfailure-notice inbox-case-failed refused 404
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-13 Back returns to the list with its filters; a case that is gone says so beside the way back, and a read that failed has Retry uf:A43.5
+[22m[39mfailure-notice inbox-case-failed network
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-14 a person with no desk's reader gets no list and no read; a failed permission read is said as a failure uf:A43.10
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-24 a request says the Help answer the person wrote from, in the reader's language, for every reader of the desk; an answer Help no longer shows stands by its key; a failed read is said with Retry; none named draws no line (INC-1778) uf:A43.5
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-20 a failed read of the Help topics is said above the list and under a request's topic, with Retry; the key stands meanwhile uf:A43.4 uf:A43.5
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-20 a failed read of the Help topics is said above the list and under a request's topic, with Retry; the key stands meanwhile uf:A43.4 uf:A43.5
+[22m[39m[error-report] send failed unreachable
+[90mstderr[2m | src/features/admin-inbox/support-page.test.tsx[2m > [22m[2mHelp requests: the requests of the three desks (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mSUP-20 a failed read of the Help topics is said above the list and under a request's topic, with Retry; the key stands meanwhile uf:A43.4 uf:A43.5
+[22m[39m[inbox] answer save failed ReaderError: unknownKey
+[22m[39m[inbox] case act failed ReaderError: caseClosed
+[22m[39m[inbox] answer save failed ReaderError: nothingChanged
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXQ-2 the filter Topic is kept in the address and shows that topic's answers alone; a topic the read lacks is no filter, and a failed topics read is said with Retry, the keys standing meanwhile uf:A47.1
+[22m[39m[inbox] draft mark failed ReaderError: permissionDenied:own
+[22m[39m[inbox] draft mark failed ReaderError: nothingChanged
+[22m[39m[inbox] draft mark failed ReaderError: notReady
+[22m[39m[inbox] draft mark failed ReaderError: unknownKey
+[22m[39m[inbox] draft mark failed ReaderError: permissionDenied:own
+     [33m[2m✓[22m[39m SUP-5 Next asks the door for the page before the last row and draws that page alone; Previous returns to the first; the empty desk and a failed read with Retry uf:A43.4 [33m 337[2mms[22m[39m
+[22m[39m[inbox] answer save failed ReaderError: badValue:step
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-1 Help answers has four views in the address; Suggested lists each suggested answer with how many people asked, its market and its first and last day, the open ones at first; Open, Used and Dropped are kept in the address; the door's pages one at a time; each state's empty words; a failed read with Retry uf:A47.8
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-1 Help answers has four views in the address; Suggested lists each suggested answer with how many people asked, its market and its first and last day, the open ones at first; Open, Used and Dropped are kept in the address; the door's pages one at a time; each state's empty words; a failed read with Retry uf:A47.8
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-1 Help answers has four views in the address; Suggested lists each suggested answer with how many people asked, its market and its first and last day, the open ones at first; Open, Used and Dropped are kept in the address; the door's pages one at a time; each state's empty words; a failed read with Retry uf:A47.8
+[22m[39m[error-report] send failed unreachable
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[90mstderr[2m | src/features/contact/contact-step-page.test.tsx[2m > [22m[2mContact us, the step after Help's answers (lovable-lx8)[2m > [22m[2mHCS-7 a failed read of the Help answers is said under the form with Retry, and the form stands whole: every box, the choice of what it is about and Send, with no topic named and no suggestions box; the request is sent uf:S30.3
+[22m[39mfailure-notice contact-answers-failed server (reader pending)
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[22m[39m[inbox] suggestion save failed ReaderError: badValue:answer
+[90mstderr[2m | src/features/contact/contact-step-page.test.tsx[2m > [22m[2mContact us, the step after Help's answers (lovable-lx8)[2m > [22m[2mHCS-7 a failed read of the Help answers is said under the form with Retry, and the form stands whole: every box, the choice of what it is about and Send, with no topic named and no suggestions box; the request is sent uf:S30.3
+[22m[39mfailure-notice contact-answers-failed server 503
+[22m[39m[error-report] send failed unreachable
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[22m[39m[inbox] suggestion close failed ReaderError: Failed to fetch
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[90mstderr[2m | src/features/contact/contact-step-page.test.tsx[2m > [22m[2mContact us, the step after Help's answers (lovable-lx8)[2m > [22m[2mCTP-2 the form does not wait for the Help answers when the address names no topic: it is whole at once, and a failed read changes nothing of it uf:S30.2
+[22m[39mfailure-notice contact-answers-failed server 503
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[22m[39m[inbox] suggestion close failed ReaderError: unknownKey
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[22m[39m[inbox] suggestion drop failed ReaderError: nothingChanged
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[22m[39mfailure-notice inbox-suggested-answers-failed network
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[22m[39m[inbox] note save failed ReaderError: linkNotAllowed
+[90mstderr[2m | src/features/messages/conversation-view-states.test.tsx[2m > [22m[2mone conversation (LX1 part 1, INC-1689)[2m > [22m[2mMCNV-5 a failed send keeps the words and Try again sends them with the same client id; changed words are a new message uf:S24.11
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[22m[39m[inbox] note save failed ReaderError: nothingChanged
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[22m[39m[inbox] note save failed ReaderError: unknownKey
+[22m[39mfailure-notice conversation-failed server (reader pending)
+[22m[39mfailure-notice conversation-failed server 503
+[22m[39m[error-report] send failed unreachable
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[22m[39mfailure-notice conversation-failed answered none
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[90mstderr[2m | src/features/admin-inbox/answers-page.test.tsx[2m > [22m[2mHelp answers (lovable-lx2 part 2a; lovable-lx6)[2m > [22m[2mLXS-3 Notes says what a note is and lists each with its markets, On or Off and when it was set; Add note makes its key by code, never from the words; a blank note is refused before any call and a link off the site in the door's words; Change note keeps every stored field; Switch off, and Delete note, which asks once; empty, and a failed read with Retry uf:A47.10
+[22m[39m[error-report] send failed unreachable
+     [33m[2m✓[22m[39m LXS-1 Help answers has four views in the address; Suggested lists each suggested answer with how many people asked, its market and its first and last day, the open ones at first; Open, Used and Dropped are kept in the address; the door's pages one at a time; each state's empty words; a failed read with Retry uf:A47.8 [33m 533[2mms[22m[39m
+     [33m[2m✓[22m[39m LXS-2 Add Help answer opens the new-answer editor with both texts and the switch on and locked; saved, the suggestion is closed as used with that key and Change placement opens with its market chosen, which Cancel leaves; Add note does the same with the note's editor; a close that fails says the answer is saved and offers the close alone again; a refused save closes nothing; Drop suggestion asks once; the answers' and the topics' failed reads are said with Retry uf:A47.9 [33m 1378[2mms[22m[39m
 ```
 
 ### Tail (last 60 lines)
 
 ```text
-DEC-078: flaky body rendered after the ledger; ledger line byte-identical; cap flip of 11 rendered 10 bodies + 1 "body omitted: cap".
-DEC-078 part 2: green form carries passed → Flake ledger → Flaky bodies → the flipped first line; a clean green renders non-gating): 0 and no flake section.
-ok — R1a census names the missing log
-ok — R1a a11y never states zero with a gap
-ok — R1b census: all N logs read
-ok — R1b a11y: all N logs read
-Self-test OK: DEC-087 timing census (real local capture: wall time, per-file sums, 15 slowest, coverage gap, both forms), DEC-083 server-error census and DEC-084 a11y line (real local capture: 54 lines counted uncapped, one off-allowlist message named with the tests that finished next (INC-398), quiet line, both forms), DEC-059 post-test band (real shard-6 capture: the [e2e:teardown] fetch-failed line and the trailing Error: block extracted and rendered under 'Post-test errors: shard 6', no test line leaked, no count changed, green form names its warning count), DEC-030 flake ledger (flaky leaves the failure list, is rendered and ledgered; a clean red renders no ledger), INC-1175 STAGING-SINK label (the spliced capture's failure labelled, its sibling and the unspliced capture not), attempt line (INC-100), failures, quoted error-context, missing-context branch, source labels, crash quoting, redaction, all three artifact layouts, describe-nested titlePath matching, the [ssr-error] and [client-error] tag-greps, the containment fallback (switcher slug + its refusal of a foreign directory), the zero-test wipeout case (real empty capture), malformed-results survival, the REPORTER ERROR path, Playwright's exact output-directory name (INC-429: two real captures, two names computed by Playwright 1.58.1) and the flake ledger's one line per test, source and run (INC-495) and the errors outside any test, from the results file and from the log's summary, on both forms (INC-589: a real capture whose two tests passed and whose run exited 1) verified (real captured fixtures).
-context download: 0 context files found.
-  glob: shard-contexts/**/error-context.md
-  searched: shard-contexts (unreadable or absent)
-Wrote docs/tracking/e2e-last-failure.md (0/19 source(s) with usable results, 0 context file(s) found).
-Verdict class: TESTS (e2e-verdict-class.txt).
-publish-evidence: published docs/tracking/branches/lovable/next/e2e-last-failure.md docs/tracking/flake-ledger.md docs/tracking/branches/lovable/next/lane-weights.json to ci-evidence.
-##[group]Run echo "lanes=cancelled"
-[36;1mecho "lanes=cancelled"[0m
-[36;1mif [ "cancelled" = "skipped" ] && [ "$DOCS_ONLY" = "true" ]; then[0m
-[36;1m  echo "Lanes: ${LANES_LINE}"[0m
-[36;1m  exit 0[0m
-[36;1mfi[0m
-[36;1mif [ "cancelled" != "success" ]; then[0m
-[36;1m  class=$(head -n 1 e2e-verdict-class.txt 2>/dev/null || echo TESTS)[0m
-[36;1m  case "$class" in[0m
-[36;1m    "INFRA "*)[0m
-[36;1m      read -r _ lanes steps <<< "$class"[0m
-[36;1m      echo "::error::E2E: ${lanes} lane(s) died in infrastructure before any test (${steps}) — re-run the failed jobs"[0m
-[36;1m      ;;[0m
-[36;1m    *)[0m
-[36;1m      evidence=$(bash scripts/publish-evidence.sh --print-path "$EVIDENCE_REF" docs/tracking/e2e-last-failure.md) ||[0m
-[36;1m        evidence="no evidence file (publish-evidence.sh refused the ref)"[0m
-[36;1m      echo "::error::E2E failed — see ${evidence}"[0m
-[36;1m      ;;[0m
-[36;1m  esac[0m
-[36;1m  exit 1[0m
-[36;1mfi[0m
-[36;1mecho "Every temporary-backend lane passed (the email lane included)."[0m
-shell: /usr/bin/bash -e {0}
-env:
-  DOCS_ONLY: false
-  LANES_LINE: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-d02ec80a43c3… (2 read: 53245207094 not green, 53245032033 not green)
-  EVIDENCE_REF: lovable/next
-##[endgroup]
-lanes=cancelled
-##[error]E2E failed — see docs/tracking/branches/lovable/next/e2e-last-failure.md
+ [32m✓[39m [30m[42m unit [49m[39m src/features/admin/translations/counted-label.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/i18n/entity.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/lib/whole-number.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/lib/compare-codes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/components/shell/sign-in-return.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/features/posting/step-details-limits.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/features/admin-screening/use-screening-gone.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/routes/root-reads-once.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/features/admin-listings/listing-refusals-gone.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[42m unit [49m[39m src/features/admin/users/admin-users-service-gone.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[42m unit [49m[39m scripts/list-action-labels.test.ts[2m > [22maction label check — the real tree[2m > [22mflags no action label outside the allowlist
+[31m[1mAssertionError[22m: expected [ …(2) ] to deeply equal [][39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [][39m
+[31m+ [[39m
+[31m+   "admin.inbox.conversations.fromStart: over3 article",[39m
+[31m+   "admin.inbox.conversations.open: article",[39m
+[31m+ ][39m
+
+[36m [2m❯[22m scripts/list-action-labels.test.ts:[2m66:21[22m[39m
+    [90m 64|[39m       [33m.[39m[34mfilter[39m((r) [33m=>[39m r[33m.[39mflags[33m.[39mlength [33m>[39m [34m0[39m [33m&&[39m [33m![39mallow[33m.[39m[34mhas[39m(r[33m.[39mkey))
+    [90m 65|[39m       [33m.[39m[34mmap[39m((r) [33m=>[39m [32m`[39m[36m${[39mr[33m.[39mkey[36m}[39m[32m: [39m[36m${[39mr[33m.[39mflags[33m.[39m[34mjoin[39m([32m" "[39m)[36m}[39m[32m`[39m)[33m;[39m
+    [90m 66|[39m     [34mexpect[39m(flagged)[33m.[39m[34mtoEqual[39m([])[33m;[39m
+    [90m   |[39m                     [31m^[39m
+    [90m 67|[39m   })[33m;[39m
+    [90m 68|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m1254 passed[39m[22m[90m (1255)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m9295 passed[39m[22m[90m (9296)[39m
+[2m   Start at [22m 04:09:15
+[2m   Duration [22m 818.22s[2m (transform 38.00s, setup 208.85s, import 319.85s, tests 1371.07s, environment 368.39s)[22m
+
+JSON report written to /home/runner/work/_temp/vitest-report.json
+error: script "test:unit" exited with code 1
 ##[error]Process completed with exit code 1.
 Post job cleanup.
 [command]/usr/bin/git version
 git version 2.56.1
-Temporarily overriding HOME='/home/runner/work/_temp/22486c0a-f418-4fc0-8794-b501a8b3f421' before making global git config changes
+Temporarily overriding HOME='/home/runner/work/_temp/f04a87ef-d928-42c2-b1b6-5bcf14e64fda' before making global git config changes
 Adding repository directory to the temporary git global config as a safe directory
 [command]/usr/bin/git config --global --add safe.directory /home/runner/work/ethio-marketplace/ethio-marketplace
 [command]/usr/bin/git config --local --name-only --get-regexp core\.sshCommand
