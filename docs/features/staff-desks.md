@@ -201,6 +201,27 @@ their own markets; staff with `screening:decide` release or refuse one with
 "What waits for a person". The rows and their two buttons on Admin, Exceptions are the screens'
 lane's; until they are published nobody decides a waiting item from a screen.
 
+## A stopped account's cases (cursor-s2f1)
+
+Two more kinds stand on the `standing` desk, one open case of each for a person, written by
+`account_case_open` alone, and listed and filtered by `admin_standing_cases`:
+
+- `account`: a suspended person's appeal (`my_account_appeal`), their sentence the case's note.
+  Staff `lift` (ends that suspension alone) or `keep`. The case also closes when its action ends by
+  any other road.
+- `ban_return`: an ad held a detail of a banned person. Staff `ban`, or `allow`, which removes the
+  matched mark from the ban list.
+
+`lift`, `ban` and `allow` ask `profiles:update`, as the account's own door does
+(`account-actions.md`).
+
+## Reported ads that wait for staff (cursor-s2f1)
+
+A report no judge could settle is listed by `admin_listing_reports_waiting` and ended `confirmed` or
+`cleared` by `admin_listing_report_close`, both under `listings:review` in the caller's markets; the
+close moves no ad, and nobody closes a report they made or of their own ad
+(`screening-pipeline.md`).
+
 ## Shops
 
 A shop is its owner's selling identity, with `owner`, `manager` and `agent` members. A person joins

@@ -588,7 +588,10 @@ puts the report in `review` for the second judge when the ad's market decides by
 live, its newest decision is not a person's and the reporter's reports were not lately found
 unfounded too often; otherwise it is `open`, for staff (`admin_listing_reports_waiting`,
 `admin_listing_report_close`). A report ends through `listing_report_close` alone, which tells the
-reporter once.
+reporter once. A move of the ad to `rejected`, `held` or `removed` by a judge or by staff closes its
+unclosed reports `confirmed`; a removal by its owner or the end of its time closes them `gone`. The
+sold question is asked once for an ad in `report_sold_days`, and turns to `open` unanswered after as
+long.
 
 **The second judge reads a reported ad** in the pipeline's own run. `screening_claim` answers the
 reports' reasons with the job; a second-pass job that has them is judged by `screening_report`
@@ -602,6 +605,8 @@ report; a pass moves nothing. The minute's `reviewReports` then settles each rep
 **No ad is left without a job.** Before each claim the minute run calls `screening_unread_enqueue`
 (`queueUnreadAds`, `src/server/jobs/screening-run.ts`), which queues every ad in screening whose
 market decides by itself and which has no waiting or running job and no failed newest job, and tells
-staff once. Opening a market queues what waits in it.
+staff once. Opening a market queues what waits in it. A failed queueing is kept and the run ends
+failed with it, after the queue and the minute's work have run. An ad of a stopped account is left
+out, and no judge reads one (`account-actions.md`).
 
 **A restricted seller's ad goes to the second judge** (`seller_level`, read by `screening_record`).

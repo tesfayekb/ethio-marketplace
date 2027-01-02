@@ -292,6 +292,15 @@ hours in the past, and ONE sign-in through the real door must land signed in (DE
 - **The words:** the sign-up form reads the refusal as `auth.errorDisposableEmail` ("This email service gives out throwaway addresses. Please sign up with an email address you keep."), before the generic invalid-address check (`toErrorKey`).
 - The test addresses (`@ethio-e2e.invalid`) are not listed (the migration's proof checks it).
 
+## A banned detail is refused at sign-up (cursor-s2f1)
+
+The same hook answers HTTP 403 `signupRefused` for an e-mail, a phone or a Google identity on the ban
+list (`ban_mark_hit`), before the domain check, and creates nothing; the answer never says which
+detail matched. Triggers on the Auth tables refuse the same details when an identity is linked to an
+account, or an address or phone is changed on one. A banned account's own sign-in and refresh are
+refused by the Auth service (`account-actions.md`). The sign-up form has no words of its own for
+`signupRefused` yet (lane LS2F1's).
+
 ## The sign-up tick and the mail word (bundle 22 turn 32; INC-822)
 
 The sign-up form carries the agree-to-document tick (AgreeToDocument); Create account is drawn closed until ticked, and the tick is recorded as the acceptance by the signup trigger (see docs/features/legal.md, Turn 32). When the auth server fails to send the confirmation e-mail, the form shows `auth.errorMailSend` ("We couldn't send the confirmation email. Try again in a minute, or use another email address.") instead of the generic word: the auth server (GoTrue) answers "Error sending confirmation email" (internal/api/mail.go :346/:350/:354), "Error sending recovery email" (:424/:429/:433) and "Error sending magic link email" (:509/:513/:517); the not-authorised refusal reads `Email address %q cannot be used as it is not authorized` (:775). The mail branch in auth-error-key.ts sits before the general e-mail check so the not-authorised message, which contains "Email address", does not map to the invalid-email word.
