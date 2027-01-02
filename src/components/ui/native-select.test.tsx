@@ -1,5 +1,5 @@
-import { createRef } from "react";
-import { render, screen } from "@testing-library/react";
+import { createRef, useState } from "react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { DIALOG_FIELD } from "./dialog-look";
@@ -51,5 +51,49 @@ describe("NativeSelect (turn S6-2)", () => {
     expect(select).toHaveAttribute("id", "post-x");
     expect(select).toBeDisabled();
     expect(ref.current).toBe(select);
+  });
+
+  it("NSL-U3 a held value no option has is drawn as its own choice, never as the first one (INC-1810); the list's arrival takes the line away", () => {
+    const draw = (list: string[], value: string, heldLabel?: string) => (
+      <NativeSelect data-testid="s" value={value} heldLabel={heldLabel} onChange={() => undefined}>
+        <option value="">Every market</option>
+        {list.map((code) => (
+          <option key={code} value={code}>
+            {code}
+          </option>
+        ))}
+      </NativeSelect>
+    );
+    const shown = () => {
+      const select = screen.getByTestId<HTMLSelectElement>("s");
+      return [select.value, select.selectedOptions[0]?.textContent, select.options.length];
+    };
+    const { rerender } = render(draw([], "KE", "Kenya"));
+    expect(shown()).toEqual(["KE", "Kenya", 2]);
+    rerender(draw(["NG", "KE"], "KE", "Kenya"));
+    expect(shown()).toEqual(["KE", "KE", 3]);
+    rerender(draw(["NG"], "KE"));
+    expect(shown()).toEqual(["KE", "KE", 3]);
+    // An empty value is the caller's own first choice, and no line is added for it.
+    rerender(draw(["NG"], ""));
+    expect(shown()).toEqual(["", "Every market", 2]);
+  });
+
+  it("NSL-U4 the person leaves a held value for a listed one, and the line goes", () => {
+    function Box() {
+      const [value, setValue] = useState("KE");
+      return (
+        <NativeSelect data-testid="s" value={value} onChange={(e) => setValue(e.target.value)}>
+          <option value="">Every market</option>
+          <option value="NG">Nigeria</option>
+        </NativeSelect>
+      );
+    }
+    render(<Box />);
+    const select = screen.getByTestId<HTMLSelectElement>("s");
+    expect(select.value).toBe("KE");
+    fireEvent.change(select, { target: { value: "NG" } });
+    expect(Array.from(select.options, (option) => option.value)).toEqual(["", "NG"]);
+    expect(select.value).toBe("NG");
   });
 });

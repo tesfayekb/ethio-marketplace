@@ -20,10 +20,43 @@ const SELECT_LOOK = {
 } as const;
 export type SelectLook = keyof typeof SELECT_LOOK;
 
+/**
+ * INC-1810 — THE VALUE IT HOLDS IS WHAT IT SHOWS. A browser draws the first option of a select whose
+ * value no option has, so an entry of a market that left the list read "Every market", and a set
+ * country read "Not set" while the list of countries could not be read. When the drawn options (read
+ * from the element itself, whatever drew them) do not hold the value, it is drawn as one more choice:
+ * `heldLabel`, the caller's words for it, or the value itself. An empty value is the caller's own.
+ */
 export const NativeSelect = React.forwardRef<
   HTMLSelectElement,
-  React.SelectHTMLAttributes<HTMLSelectElement> & { look?: SelectLook }
->(({ className, look = "control", ...props }, ref) => (
-  <select ref={ref} className={cn(SELECT_LOOK[look], className)} {...props} />
-));
+  React.SelectHTMLAttributes<HTMLSelectElement> & { look?: SelectLook; heldLabel?: string }
+>(({ className, look = "control", heldLabel, children, ...props }, ref) => {
+  const own = React.useRef<HTMLSelectElement | null>(null);
+  const hold = React.useCallback(
+    (element: HTMLSelectElement | null) => {
+      own.current = element;
+      if (typeof ref === "function") ref(element);
+      else if (ref !== null) ref.current = element;
+    },
+    [ref],
+  );
+  const held = typeof props.value === "string" && props.value !== "" ? props.value : null;
+  const [unlisted, setUnlisted] = React.useState<string | null>(null);
+  React.useLayoutEffect(() => {
+    const listed = Array.from(own.current?.options ?? []).some(
+      (option) => option.value === held && !("held" in option.dataset),
+    );
+    setUnlisted(listed ? null : held);
+  }, [held, children]);
+  return (
+    <select ref={hold} className={cn(SELECT_LOOK[look], className)} {...props}>
+      {children}
+      {held !== null && unlisted === held ? (
+        <option value={held} data-held="">
+          {heldLabel ?? held}
+        </option>
+      ) : null}
+    </select>
+  );
+});
 NativeSelect.displayName = "NativeSelect";

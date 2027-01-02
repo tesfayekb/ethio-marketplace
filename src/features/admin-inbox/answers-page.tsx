@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { useState, type ReactNode } from "react";
 
+import { VIEW_LINK_ACTIVE } from "@/components/shell/menu-current";
 import { BAND_SEGMENT_CURRENT } from "@/components/shell/band-row";
 import { noteFailure } from "@/components/shell/failure-reason";
 import { FilterChips, FiltersButton } from "@/components/shell/filter-chips";
@@ -113,6 +114,7 @@ export function AnswersPage({
             <Link
               to="/admin/inbox/answers"
               search={one === "answers" ? {} : { view: one }}
+              activeOptions={VIEW_LINK_ACTIVE}
               data-testid={`inbox-answers-view-${one}`}
               aria-current={view === one ? "page" : undefined}
               className={cn(

@@ -87,6 +87,7 @@ export function NamesEditor({
             data-testid={`${prefix}-market`}
             className="w-full"
             value={country ?? ""}
+            heldLabel={formatCountryName(country ?? "", language)}
             disabled={busy}
             onChange={(event) => {
               const next = event.target.value === "" ? null : event.target.value;

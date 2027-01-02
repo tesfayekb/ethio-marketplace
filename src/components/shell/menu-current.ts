@@ -50,6 +50,13 @@ export const categoryPath = (slug: string) => `/c/${encodeURIComponent(slug)}`;
  */
 export const MENU_LINK_ACTIVE = { exact: true, includeHash: true, includeSearch: false } as const;
 
+/**
+ * INC-1812 — the same for a link whose page tells its views or its rows apart by the address's search
+ * (`?view=`, `?c=`): left to itself the router marks the plain address on every view, and a parent
+ * page's link on every page beneath it. Guard: menu-current.census.test.ts (MCR-3).
+ */
+export const VIEW_LINK_ACTIVE = { exact: true } as const;
+
 /** The part of the router's state the chosen mark reads (a structural subset). */
 export type MenuAtState = {
   status: string;

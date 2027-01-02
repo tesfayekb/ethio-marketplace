@@ -202,7 +202,7 @@ export function AdminAuditPage() {
       size: "date",
       card: "meta",
       cell: (row) => (
-        <span className="block truncate tabular-nums text-muted-foreground">
+        <span className="block min-w-0 break-words tabular-nums text-muted-foreground">
           {timeFmt.format(new Date(row.createdAt))}
         </span>
       ),

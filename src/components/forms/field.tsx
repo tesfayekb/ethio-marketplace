@@ -160,7 +160,7 @@ export function Field({
     </label>
   );
   return (
-    <div {...box} className="scroll-mt-20 space-y-1">
+    <div {...box} className="min-w-0 max-w-full scroll-mt-20 space-y-1">
       {layout === "inline" ? (
         <div
           className={`flex min-h-11 items-center gap-3 ${labelHidden ? "justify-start" : "justify-between"}`}

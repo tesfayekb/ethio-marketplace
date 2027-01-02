@@ -700,6 +700,7 @@ function AdminUserEditForm({
             data-testid="edit-country"
             className="w-full"
             value={country}
+            heldLabel={formatCountryName(country, language)}
             onChange={(event) => {
               setCountry(event.target.value);
               setSaved(false);

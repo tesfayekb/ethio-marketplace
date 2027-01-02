@@ -195,6 +195,7 @@ export function PriceDialog({
             data-testid={`${prefix}-market`}
             className="w-full"
             value={form.countryCode}
+            heldLabel={marketName(form.countryCode, "everyMarket")}
             onChange={(event) => change({ countryCode: event.target.value })}
           >
             <option value="">{t("admin.packages.prices.everyMarket")}</option>
@@ -220,6 +221,7 @@ export function PriceDialog({
             data-testid={`${prefix}-category`}
             className="w-full"
             value={form.categoryId}
+            heldLabel={categoryName(form.categoryId, "everyCategory")}
             onChange={(event) => change({ categoryId: event.target.value })}
           >
             <option value="">{t("admin.packages.prices.everyCategory")}</option>

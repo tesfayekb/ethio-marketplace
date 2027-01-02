@@ -59,7 +59,9 @@ import {
 } from "@/components/shell/menu-row";
 import { ownValue } from "@/lib/own-key";
 import { useRailCollapsed } from "@/providers/rail-state";
+import { FailedMark } from "./failed-mark";
 import { FailureNotice } from "./failure-notice";
+import { useFailureKind } from "./failure-reason";
 
 /**
  * COLLAPSE — an OPTION on md+, never the default and never on mobile.
@@ -787,15 +789,47 @@ export function CategoryNav({ onNavigate }: { onNavigate: () => void }) {
         />
       ) : null}
       {error ? (
-        // D12 — a failed read is never also "No categories yet"; Retry asks for the tree again.
-        <FailureNotice
-          error={failure}
-          testid="rail-categories-failed"
+        <TreeFailed
+          failure={failure}
+          strip={strip}
           className={cn("px-3", hide)}
-          onRetry={retryTree}
+          retry={retryTree}
         />
       ) : null}
     </nav>
+  );
+}
+
+/**
+ * D12 — a failed read of the tree is never also "No categories yet"; Retry asks for it again.
+ * INC-1813 — the phone's painted strip has room for a mark, never for words: the menu it opens says
+ * what failed and offers the Retry.
+ */
+function TreeFailed({
+  failure,
+  strip,
+  className,
+  retry,
+}: {
+  failure: unknown;
+  strip: boolean;
+  className: string;
+  retry: () => void;
+}) {
+  const { kind, diagnostic } = useFailureKind(failure);
+  if (strip)
+    return (
+      <span className="relative mx-auto my-2 block size-6">
+        <FailedMark testId="strip-categories-failed" reason={kind} diagnostic={diagnostic} />
+      </span>
+    );
+  return (
+    <FailureNotice
+      error={failure}
+      testid="rail-categories-failed"
+      className={className}
+      onRetry={retry}
+    />
   );
 }
 

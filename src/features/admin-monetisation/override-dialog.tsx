@@ -208,6 +208,7 @@ export function OverrideDialog({
                 data-testid={`${prefix}-category`}
                 className="w-full"
                 value={form.categoryId}
+                heldLabel={categoryName(form.categoryId, "everyCategory")}
                 onChange={(event) => change({ categoryId: event.target.value })}
               >
                 <option value="">{t("admin.packages.prices.everyCategory")}</option>
@@ -233,6 +234,7 @@ export function OverrideDialog({
                 data-testid={`${prefix}-country`}
                 className="w-full"
                 value={form.countryCode}
+                heldLabel={marketName(form.countryCode, "countryAny")}
                 onChange={(event) => change({ countryCode: event.target.value })}
               >
                 <option value="">{t("admin.monetisation.countryAny")}</option>

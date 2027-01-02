@@ -4,6 +4,7 @@ import { BAND_SEGMENT_CURRENT } from "@/components/shell/band-row";
 import { TableActions } from "@/components/shell/table-actions";
 import type { GuardFn } from "@/features/auth/mfa/use-step-up";
 import { useMayCall } from "@/features/permissions/use-may-call";
+import { VIEW_LINK_ACTIVE } from "@/components/shell/menu-current";
 import { useI18n, type MessageKey } from "@/i18n";
 import type { DecisionView, DecisionsSearch } from "@/lib/inbox-search";
 import { cn } from "@/lib/utils";
@@ -66,6 +67,7 @@ function DecisionsBody({ search, onSearch, guard }: Props & { guard: GuardFn }) 
               <Link
                 to="/admin/inbox/decisions"
                 search={one === "people" ? {} : { view: one }}
+                activeOptions={VIEW_LINK_ACTIVE}
                 data-testid={`inbox-decisions-view-${one}`}
                 aria-current={view === one ? "page" : undefined}
                 className={cn(

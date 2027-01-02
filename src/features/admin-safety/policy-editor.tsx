@@ -179,6 +179,7 @@ export function PolicyEditor({
             data-testid={`${prefix}-market`}
             className="w-full"
             value={country ?? ""}
+            heldLabel={formatCountryName(country ?? "", language)}
             disabled={busy}
             onChange={(event) => setCountry(event.target.value === "" ? null : event.target.value)}
           >

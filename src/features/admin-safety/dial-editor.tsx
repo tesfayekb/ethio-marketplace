@@ -107,6 +107,7 @@ export function DialEditor({
             className="w-full"
             disabled={busy}
             value={country ?? ""}
+            heldLabel={formatCountryName(country ?? "", language)}
             onChange={(event) => chooseCountry(event.target.value)}
           >
             <option value="">{t("admin.safety.dials.wholeSite")}</option>

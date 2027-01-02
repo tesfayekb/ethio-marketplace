@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { VIEW_LINK_ACTIVE } from "@/components/shell/menu-current";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n";
 
@@ -22,6 +23,7 @@ export function MessagesViews({ current }: { current: MessagesView }) {
       <Button asChild variant={current === "messages" ? "default" : "outline"} size="touch">
         <Link
           to="/my-listings/messages"
+          activeOptions={VIEW_LINK_ACTIVE}
           aria-current={current === "messages" ? "page" : undefined}
           data-testid="messages-view-messages"
         >
@@ -32,6 +34,7 @@ export function MessagesViews({ current }: { current: MessagesView }) {
         <Link
           to="/my-listings/messages"
           search={{ view: "questions" }}
+          activeOptions={VIEW_LINK_ACTIVE}
           aria-current={current === "questions" ? "page" : undefined}
           data-testid="messages-view-questions"
         >

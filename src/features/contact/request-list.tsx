@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 
+import { VIEW_LINK_ACTIVE } from "@/components/shell/menu-current";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
@@ -70,6 +71,7 @@ export function RequestList({
               <Link
                 to="/account/requests"
                 search={{ r: row.id }}
+                activeOptions={VIEW_LINK_ACTIVE}
                 aria-current={row.id === current ? "true" : undefined}
                 data-testid="request-row-link"
                 className={cn(

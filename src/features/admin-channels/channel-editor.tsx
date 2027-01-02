@@ -68,8 +68,6 @@ export function ChannelEditor({
   const marketCodes = markets.includes(country) || country === "" ? markets : [...markets, country];
   const languageCodes =
     languages.includes(language) || language === "" ? languages : [...languages, language];
-  const knownCategory = category === "" || categories.some(({ node }) => node.id === category);
-  const knownPlace = place === "" || places.some((node) => node.id === place);
 
   const save = () => {
     setTried(true);
@@ -170,7 +168,6 @@ export function ChannelEditor({
                   onChange={(event) => setCategory(event.target.value)}
                 >
                   <option value="">{t("admin.channels.allCategories")}</option>
-                  {knownCategory ? null : <option value={category}>{category}</option>}
                   {categories.map(({ node, depth }) => (
                     <option key={node.id} value={node.id}>
                       {`${"\u00a0\u00a0".repeat(depth)}${categoryName(node.id)}`}
@@ -196,7 +193,6 @@ export function ChannelEditor({
                   onChange={(event) => setPlace(event.target.value)}
                 >
                   <option value="">{t("admin.channels.wholeMarket")}</option>
-                  {knownPlace ? null : <option value={place}>{place}</option>}
                   {places
                     .filter((node) => node.parentId !== null)
                     .map((node) => (

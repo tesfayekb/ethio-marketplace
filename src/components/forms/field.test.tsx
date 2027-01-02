@@ -347,3 +347,22 @@ describe("Field control roles (L4)", () => {
     expect(control).toHaveAttribute("aria-expanded", "false");
   });
 });
+
+it("SFD-25 a Field is never wider than its place, whatever its select holds, and a hint that does not fit ends in an ellipsis (INC-1814, INC-1815)", () => {
+  for (const layout of ["stack", "inline"] as const)
+    render(
+      <Field
+        id={layout}
+        testId={`box-${layout}`}
+        label="Feature"
+        required
+        refusal={null}
+        layout={layout}
+      >
+        {(control) => <Input {...control} placeholder="A hint longer than the box" />}
+      </Field>,
+    );
+  for (const layout of ["stack", "inline"])
+    expect(screen.getByTestId(`box-${layout}`)).toHaveClass("min-w-0", "max-w-full");
+  for (const box of screen.getAllByRole("textbox")) expect(box).toHaveClass("text-ellipsis");
+});
