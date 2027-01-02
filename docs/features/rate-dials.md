@@ -31,7 +31,7 @@ guard is `scripts/conformance/dials.test.ts` (DIAL-1…5; no allowlist).
 | assistListing        | assist:listing              | 5     | —                                      | 315576000  | listings/assist.ts (peek on GET, spend on POST; key listing id); posting/types.ts ASSIST_TRIES | verdict `assist`/`assistBudgetSpent`              |
 | listingViewAddress   | listing-view:address        | 600   | RATE_LIMIT_LISTING_VIEW_PER_HOUR       | 3600       | server/ad-view.ts (hashed address)                                                             | `{counted:false}`                                 |
 | listingViewSession   | listing-view:session        | 1     | —                                      | 86400      | server/ad-view.ts (`<hashed session>:<publicId>`)                                              | `{counted:false}`                                 |
-| listingViewAddressAd | listing-view:address-ad     | 30    | RATE_LIMIT_LISTING_VIEW_PER_ADDRESS_AD | 3600       | server/ad-view.ts (`<address>:<publicId>`)                                                     | `{counted:false}`                                 |
+| listingViewAddressAd | listing-view:address-ad     | 30    | RATE_LIMIT_LISTING_VIEW_PER_ADDRESS_AD | 3600       | server/ad-view.ts (`<address hash>:<publicId>`)                                                | `{counted:false}`                                 |
 | listingShareAddress  | listing-share:address       | 120   | RATE_LIMIT_LISTING_SHARE_PER_HOUR      | 3600       | server/ad-share.ts (hashed address)                                                            | `{counted:false}`                                 |
 | listingPhotoAddress  | listing-photo:address       | 600   | RATE_LIMIT_LISTING_PHOTO_PER_HOUR      | 3600       | server/ad-photo.ts (visitor)                                                                   | 429 text "rate limited"                           |
 | listingReadAddress   | listing-read:address        | 600   | RATE_LIMIT_LISTING_READ_PER_HOUR       | 3600       | server/ad-page.ts (visitor)                                                                    | `{kind:"rate"}`                                   |
@@ -80,7 +80,7 @@ the robot check, not refused, when three things hold: the caller has no pass, th
 `x-robot-check: 1` (its screen draws the box) and the check is on. The answer is 429
 `{ error: "robotCheck", siteKey, resetsAt }`. The screen shows Cloudflare Turnstile's box, posts the
 token to `POST /api/robot-check`, receives the pass in the cookie `__Host-pass` (HttpOnly, a day)
-and asks again; from then on the limits count that pass by itself (`pass:<id>`). A pass at its own
+and asks again; from then on the limits count that pass by itself (under the hash of `pass:<id>`; every visitor key is 64 hex characters). A pass at its own
 limit is refused with `rateLimited`. The pass names nobody: a random id and an expiry, signed
 (`src/server/visitor-pass.ts`).
 

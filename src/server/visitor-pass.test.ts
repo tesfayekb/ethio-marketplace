@@ -1,4 +1,4 @@
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -19,7 +19,8 @@ import {
   readPassValue,
 } from "./visitor-pass";
 
-const SECRET = "unit-secret";
+/** Rule 50: a secret of a test is random, never a literal shaped like one. */
+const SECRET = randomBytes(32).toString("hex");
 const NOW = 1_800_000_000;
 
 function signed(payload: unknown, secret = SECRET): string {
@@ -53,13 +54,15 @@ describe("the visitor's pass (Stage 5 R5T, DEC-880)", () => {
   it("VPS-3 another secret, a changed payload and a changed mac are refused alike", () => {
     const pass = makePass(NOW, SECRET);
     const [body, mac] = pass.value.split(".") as [string, string];
-    expect(readPassValue(pass.value, NOW, "another-secret")).toBeNull();
+    expect(readPassValue(pass.value, NOW, randomBytes(32).toString("hex"))).toBeNull();
     const forged = Buffer.from(
       JSON.stringify({ v: 1, i: pass.id, x: NOW + 10 * PASS_TTL_SECONDS }),
       "utf8",
     ).toString("base64url");
     expect(readPassValue(`${forged}.${mac}`, NOW, SECRET)).toBeNull();
-    expect(readPassValue(`${body}.${mac.slice(0, -2)}AA`, NOW, SECRET)).toBeNull();
+    // the first character carries six whole bits of the mac, so another one is always another mac
+    const changed = `${mac.startsWith("A") ? "B" : "A"}${mac.slice(1)}`;
+    expect(readPassValue(`${body}.${changed}`, NOW, SECRET)).toBeNull();
   });
 
   it("VPS-4 a value out of form or out of shape is refused, even with a true mac", () => {

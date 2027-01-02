@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const state = vi.hoisted(() => ({
@@ -16,10 +18,14 @@ vi.mock("@/server/upstream", () => ({
 
 const { drawsRobotCheck, robotCheck, verifyRobotToken } = await import("./robot-check.server");
 
+/** Rule 50: a secret of a test is random, never a literal shaped like one. */
+const TURNSTILE_SECRET = randomBytes(32).toString("hex");
+const PASS_SECRET = randomBytes(32).toString("hex");
+
 function on(): void {
   vi.stubEnv("TURNSTILE_SITE_KEY", "site-key");
-  vi.stubEnv("TURNSTILE_SECRET_KEY", "secret-key");
-  vi.stubEnv("VISITOR_PASS_SECRET", "pass-secret");
+  vi.stubEnv("TURNSTILE_SECRET_KEY", TURNSTILE_SECRET);
+  vi.stubEnv("VISITOR_PASS_SECRET", PASS_SECRET);
 }
 
 beforeEach(() => {
@@ -51,7 +57,7 @@ describe("the one robot check (Stage 5 R5T, DEC-880)", () => {
     const [call] = state.calls;
     expect(call?.url).toBe("https://challenges.cloudflare.com/turnstile/v0/siteverify");
     expect(call?.init.method).toBe("POST");
-    expect(call?.init.body).toBe("secret=secret-key&response=the+token");
+    expect(call?.init.body).toBe(`secret=${TURNSTILE_SECRET}&response=the+token`);
     expect(call?.opts).toEqual({ timeoutMs: 5000, label: "turnstile siteverify" });
   });
 
@@ -77,7 +83,7 @@ describe("the one robot check (Stage 5 R5T, DEC-880)", () => {
   it("RBK-5 the stand-in passes its one token, calls nobody, and needs only the pass's secret", async () => {
     state.standIn = true;
     expect(robotCheck()).toBeNull();
-    vi.stubEnv("VISITOR_PASS_SECRET", "pass-secret");
+    vi.stubEnv("VISITOR_PASS_SECRET", PASS_SECRET);
     expect(robotCheck()).toEqual({ siteKey: "1x00000000000000000000AA" });
     expect(await verifyRobotToken("e2e-pass")).toBe("passed");
     expect(await verifyRobotToken("anything else")).toBe("failed");

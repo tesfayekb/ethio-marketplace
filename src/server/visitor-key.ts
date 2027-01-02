@@ -18,6 +18,10 @@ import { readPass } from "@/server/visitor-pass";
  *
  * `scope` keeps one caller's counts apart under one action (the finder's typing reads): it is part
  * of what is hashed, as it was before this file.
+ *
+ * EVERY KEY MADE HERE IS 64 HEX CHARACTERS (INC-2016, INC-2061): a counting door may refuse any other
+ * form (`consume_catalog_find_rate`), so a pass is kept as the hash of `pass:<id>` (of
+ * `<scope>:pass:<id>` with a scope) and never as that text. VK-7 holds the form for all three.
  */
 function clientAddress(request: Request): string {
   const testKey = request.headers.get("x-e2e-catalog-find-key")?.trim();
@@ -40,7 +44,10 @@ export type VisitorKey = { key: string; pass: boolean };
 export function visitorKey(request: Request, scope?: string): VisitorKey {
   const pass = readPass(request);
   if (pass === null) return { key: addressKey(request, scope), pass: false };
-  return { key: scope === undefined ? `pass:${pass}` : `${scope}:pass:${pass}`, pass: true };
+  return {
+    key: sha256(scope === undefined ? `pass:${pass}` : `${scope}:pass:${pass}`),
+    pass: true,
+  };
 }
 
 export function subjectKey(text: string): string {

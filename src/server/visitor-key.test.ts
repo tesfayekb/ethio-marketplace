@@ -1,4 +1,4 @@
-import { createHash } from "node:crypto";
+import { createHash, randomBytes } from "node:crypto";
 
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -11,6 +11,9 @@ vi.mock("@/lib/env-flags", () => ({
 
 import { addressKey, subjectKey, visitorKey } from "./visitor-key";
 import { PASS_COOKIE, makePass } from "./visitor-pass";
+
+/** Rule 50: a secret of a test is random, never a literal shaped like one. */
+const SECRET = randomBytes(32).toString("hex");
 
 /** The key of a text: its sha256 in hex, computed here and not by the code under test. */
 const sha256 = (text: string) => createHash("sha256").update(text).digest("hex");
@@ -52,18 +55,39 @@ describe("a visitor's keys (Stage 5 R5T, DEC-880, INC-2049)", () => {
   });
 
   it("VK-5 a visitor without a pass is counted by the address; with a valid pass by the pass alone", () => {
-    vi.stubEnv("VISITOR_PASS_SECRET", "unit-secret");
+    vi.stubEnv("VISITOR_PASS_SECRET", SECRET);
     const plain = at({ "cf-connecting-ip": "192.0.2.4" });
     expect(visitorKey(plain)).toEqual({ key: sha256("192.0.2.4"), pass: false });
-    const pass = makePass(Date.now() / 1000, "unit-secret");
+    const pass = makePass(Date.now() / 1000, SECRET);
     const carried = at({ "cf-connecting-ip": "192.0.2.4", cookie: `${PASS_COOKIE}=${pass.value}` });
-    expect(visitorKey(carried)).toEqual({ key: `pass:${pass.id}`, pass: true });
-    expect(visitorKey(carried, "typing")).toEqual({ key: `typing:pass:${pass.id}`, pass: true });
+    expect(visitorKey(carried)).toEqual({ key: sha256(`pass:${pass.id}`), pass: true });
+    expect(visitorKey(carried, "typing")).toEqual({
+      key: sha256(`typing:pass:${pass.id}`),
+      pass: true,
+    });
     const forged = at({ "cf-connecting-ip": "192.0.2.4", cookie: `${PASS_COOKIE}=a.b` });
     expect(visitorKey(forged)).toEqual({ key: sha256("192.0.2.4"), pass: false });
   });
 
   it("VK-6 a subject's key is the hash of its text", () => {
     expect(subjectKey("buyer@example.test")).toBe(sha256("buyer@example.test"));
+  });
+
+  it("VK-7 every key made here has the one form a counting door may ask for: 64 hex characters (INC-2016, INC-2061)", () => {
+    vi.stubEnv("VISITOR_PASS_SECRET", SECRET);
+    const pass = makePass(Date.now() / 1000, SECRET);
+    const plain = at({ "cf-connecting-ip": "192.0.2.4" });
+    const carried = at({ "cf-connecting-ip": "192.0.2.4", cookie: `${PASS_COOKIE}=${pass.value}` });
+    const keys = [
+      addressKey(plain),
+      addressKey(plain, "typing"),
+      visitorKey(plain).key,
+      visitorKey(plain, "typing").key,
+      visitorKey(carried).key,
+      visitorKey(carried, "typing").key,
+      subjectKey("buyer@example.test"),
+    ];
+    for (const key of keys) expect(key).toMatch(/^[a-f0-9]{64}$/);
+    expect(new Set(keys).size).toBe(5);
   });
 });

@@ -1,7 +1,7 @@
 import type { APIRequestContext } from "@playwright/test";
 
 import { expect, test } from "./fixtures";
-import { addressKeyOf } from "./helpers/address-key";
+import { addressKeyOf, passKeyOf } from "./helpers/address-key";
 import { rand } from "./helpers/posting";
 import { inOneWindow } from "./helpers/rate-window";
 import { adminClient } from "./helpers/users";
@@ -47,7 +47,7 @@ test.describe("ROBOT CHECK", () => {
       const claims = JSON.parse(
         Buffer.from(value.split(".")[0] ?? "", "base64url").toString("utf8"),
       ) as { i: string };
-      keys.push(`pass:${claims.i}`);
+      keys.push(passKeyOf(claims.i), passKeyOf(claims.i, "typing"));
     }
     return { answer, cookie, value };
   }
@@ -142,15 +142,29 @@ test.describe("ROBOT CHECK", () => {
     const counted = await adminClient()
       .from("rate_limits")
       .select("count")
-      .eq("key", `pass:${claims.i}`)
+      .eq("key", passKeyOf(claims.i))
       .eq("action", "search:address");
     expect(counted.error).toBeNull();
     expect(counted.data).toEqual([{ count: 1 }]);
 
+    // INC-2061: a door that takes a hash alone takes a pass's key too (the category finder, both reads)
+    for (const path of [
+      "/api/catalog/find?q=car&lang=en",
+      "/api/catalog/find?q=car&lang=en&for=typing",
+    ]) {
+      const found = await request.get(path, {
+        headers: { "x-e2e-catalog-find-key": tag, cookie: `${PASS}=${value}` },
+      });
+      expect(found.status(), `RBT-3: ${path} with a pass`).toBe(200);
+    }
+
+    // another first character is always another mac (six whole bits of it)
+    const [body = "", mac = ""] = String(value).split(".");
+    const changed = `${mac.startsWith("A") ? "B" : "A"}${mac.slice(1)}`;
     const forged = await request.get("/api/search?q=car", {
       headers: {
         "x-e2e-catalog-find-key": tag,
-        cookie: `${PASS}=${String(value).slice(0, -3)}AAA`,
+        cookie: `${PASS}=${body}.${changed}`,
       },
     });
     expect(forged.status()).toBe(429);

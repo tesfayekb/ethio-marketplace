@@ -1,3 +1,5 @@
+import { randomBytes } from "node:crypto";
+
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { readPassValue } from "@/server/visitor-pass";
@@ -13,7 +15,7 @@ const state = vi.hoisted(() => ({
   check: { siteKey: "site-key" } as { siteKey: string } | null,
   asked: [] as string[],
   verdict: "passed" as "passed" | "failed" | "off" | "throws",
-  secret: "pass-secret" as string | null,
+  secret: null as string | null,
   logs: [] as string[],
 }));
 
@@ -54,6 +56,8 @@ const { Route } = await import("@/routes/api/robot-check");
 type Handler = (ctx: { request: Request; params: unknown }) => Promise<Response>;
 const handlers = (Route.options as { server: { handlers: { GET: Handler; POST: Handler } } }).server
   .handlers;
+/** Rule 50: a secret of a test is random, never a literal shaped like one. */
+const PASS_SECRET = randomBytes(32).toString("hex");
 const URL_ = "http://local/api/robot-check";
 const get = () => handlers.GET({ request: new Request(URL_), params: {} });
 const post = (body: unknown) =>
@@ -72,7 +76,7 @@ beforeEach(() => {
   state.check = { siteKey: "site-key" };
   state.asked = [];
   state.verdict = "passed";
-  state.secret = "pass-secret";
+  state.secret = PASS_SECRET;
   state.logs = [];
 });
 
@@ -97,7 +101,7 @@ describe("/api/robot-check (Stage 5 R5T, DEC-880)", () => {
       /^__Host-pass=[^;]+; Max-Age=86400; Path=\/; HttpOnly; Secure; SameSite=Lax$/,
     );
     const value = cookie.slice("__Host-pass=".length, cookie.indexOf(";"));
-    expect(readPassValue(value, Date.now() / 1000, "pass-secret")).toMatch(/^[A-Za-z0-9_-]{22}$/);
+    expect(readPassValue(value, Date.now() / 1000, PASS_SECRET)).toMatch(/^[A-Za-z0-9_-]{22}$/);
     expect(state.asked).toEqual(["good"]);
     expect(state.dials).toEqual([{ action: "robot-check:address", key: "hashed:203.0.113.9" }]);
   });
