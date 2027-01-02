@@ -2,7 +2,7 @@ import { expect, test } from "./fixtures";
 import { accountNoticesOf, publicIdOf, reportsOf, switchMarket } from "./helpers/account-stops";
 import { doorAnswer } from "./helpers/door-answer";
 import { asPerson } from "./helpers/door-callers";
-import { SEEDED_CEILING } from "./helpers/lane-seed";
+import { laneSeeded, SEEDED_CEILING } from "./helpers/lane-seed";
 import { scopedStaffer } from "./helpers/notice-paths";
 import { cleanAnswer, flagAnswer, runWorkerOn } from "./helpers/screening-judge";
 import {
@@ -38,15 +38,10 @@ test.describe("A REPORT OF AN AD HAS AN ENDING", () => {
     await reapScreening(reap);
   });
 
-  /** A market that decides by itself, with a second pass mark a clean answer lies under. */
+  /** A scratch market that decides by itself. */
   async function decidingMarket(): Promise<PipelineMarket> {
     const market = await openPipelineMarket();
     markets.push(market);
-    await plantMarketDial(market, "second.pass_mark", {
-      value: 0.5,
-      floor: 0,
-      ceiling: SEEDED_CEILING,
-    });
     return market;
   }
 
@@ -115,7 +110,17 @@ test.describe("A REPORT OF AN AD HAS AN ENDING", () => {
   });
 
   test("S2F1-R2 a report of a sound ad is read and cleared: the ad stays live on its clock and the reporter is told", async () => {
+    test.skip(
+      !(await laneSeeded()),
+      "S2F1-R2 needs the lane seed (DEC-627): it runs on CI's temporary backends, never on ethio-staging",
+    );
     const market = await decidingMarket();
+    // The market's own second pass mark inside the seeded band: a clean answer (risk 0) lies under it.
+    await plantMarketDial(market, "second.pass_mark", {
+      value: 0.5,
+      floor: 0,
+      ceiling: SEEDED_CEILING,
+    });
     const { seller, ad, publicId } = await reportedAd(market);
     const reporter = await freshSeller();
     const before = await clockOf(ad);

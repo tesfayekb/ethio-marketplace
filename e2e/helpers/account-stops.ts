@@ -75,7 +75,7 @@ export async function accountNoticesOf(person: string) {
 export async function actionsOf(person: string) {
   const read = await adminClient()
     .from("account_actions")
-    .select("id, kind, reason, ends_at, ended_at, appeal_case_id")
+    .select("id, kind, reason, ends_at, ended_at, appeal_case_id, created_at")
     .eq("person_id", person)
     .order("created_at")
     .order("id");

@@ -119,14 +119,24 @@ test.describe("A BANNED PERSON", () => {
     const draft = await seedAd(reap, seller, "draft", { contact_pref: contact });
     const me = await asPerson(seller);
     const publish = () => me.rpc("publish_listing", { p_listing_id: draft });
+    /** The day's count of refused contacts, as staff read it. */
+    const contactHits = async () => {
+      const hits = doorAnswer(await staffer.staff.rpc("admin_ban_hits", { p_days: 1 }), "hits");
+      const rows = Array.isArray(hits["rows"]) ? hits["rows"] : [];
+      return rows.reduce<number>(
+        (total, row: { kind?: unknown; count?: unknown }) =>
+          row.kind === "contact" ? total + Number(row.count) : total,
+        0,
+      );
+    };
+    const hitsBefore = await contactHits();
 
     for (let sent = 1; sent <= 2; sent += 1) {
       doorRefusal(await publish(), "contactNotAccepted", "publish_listing");
       expect((await listingRow(draft)).status).toBe("draft");
       expect((await openCasesOf(seller.id, "ban_return")).length, "one case a person").toBe(1);
     }
-    const hits = doorAnswer(await staffer.staff.rpc("admin_ban_hits", { p_days: 1 }), "hits");
-    expect(JSON.stringify(hits["rows"])).toContain("contact");
+    expect((await contactHits()) - hitsBefore).toBeGreaterThanOrEqual(2);
 
     const [open] = await openCasesOf(seller.id, "ban_return");
     doorAnswer(

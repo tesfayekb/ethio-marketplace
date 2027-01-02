@@ -54,7 +54,7 @@ test.describe("A STOPPED ACCOUNT", () => {
     stopped.push(seller.id);
     const ad = await seedAd(reap, seller, "active");
     await homeIn(ad, market);
-    return { seller, ad };
+    return { seller, ad, market };
   }
 
   async function adOf(ad: string) {
@@ -93,7 +93,7 @@ test.describe("A STOPPED ACCOUNT", () => {
     return read.data;
   }
 
-  test("S2F1-A1 a suspension hides the ads and its end, by time, brings them back with their own clock", async () => {
+  test("S2F1-A1 a suspension hides the ads and its end, by time, brings them back with the time they had left", async () => {
     const { seller, ad } = await sellerWithAd();
     const staffer = await scratchStaffer(reap.roles, STAFF_STOPS);
     const before = await adOf(ad);
@@ -114,8 +114,14 @@ test.describe("A STOPPED ACCOUNT", () => {
     });
     expect(ended.error, "the scheduled end").toBeNull();
 
-    expect((await actionsOf(seller.id))[0]?.ended_at).not.toBeNull();
-    expect(await adOf(ad)).toEqual({ status: "active", until: before.until, marked: false });
+    const [done] = await actionsOf(seller.id);
+    expect(done?.ended_at).not.toBeNull();
+    const after = await adOf(ad);
+    expect([after.status, after.marked]).toEqual(["active", false]);
+    // the time the ad had left is what it has again: its end moved by as long as it was stopped
+    const stoppedFor = Date.parse(String(done?.ended_at)) - Date.parse(String(done?.created_at));
+    const moved = Date.parse(String(after.until)) - Date.parse(String(before.until));
+    expect(Math.abs(moved - stoppedFor)).toBeLessThanOrEqual(2);
     expect(await accountStatusOf(seller.id)).toBe("active");
     expect(await eventsOf(seller.id)).toContain("account.restored");
   });
@@ -164,10 +170,10 @@ test.describe("A STOPPED ACCOUNT", () => {
   });
 
   test("S2F1-A3 a lift of an account the under-18 rule closed ends the suspension alone; a second lift gives the account back", async () => {
-    const { seller, ad } = await sellerWithAd();
+    const { seller, ad, market } = await sellerWithAd();
     const staffer = await scratchStaffer(reap.roles, STAFF_STOPS);
     await act(staffer, seller.id, "suspend", 7);
-    await closeAsUnderAge(seller.id, ad);
+    await closeAsUnderAge(seller.id, ad, market.code);
     const me = await asPerson(seller);
 
     expect((await act(staffer, seller.id, "lift"))["ads"]).toBe(0);
@@ -194,7 +200,7 @@ test.describe("A STOPPED ACCOUNT", () => {
    * the erasure queue for it. The close itself also removes paused ads, so the rows are written here
    * and the account's ad stays for the lift to be read against.
    */
-  async function closeAsUnderAge(person: string, ad: string) {
+  async function closeAsUnderAge(person: string, ad: string, country: string) {
     const db = adminClient();
     const check = await db
       .from("age_checks")
@@ -204,7 +210,7 @@ test.describe("A STOPPED ACCOUNT", () => {
         item_kind: "listing",
         item_id: ad,
         text_hash: `${randomUUID()}${randomUUID()}`.replaceAll("-", ""),
-        home_country_code: "ET",
+        home_country_code: country,
       })
       .select("id")
       .single();
@@ -214,7 +220,7 @@ test.describe("A STOPPED ACCOUNT", () => {
       check_id: check.data?.id,
       quote: "e2e scratch words",
       by_ai: true,
-      home_country_code: "ET",
+      home_country_code: country,
     });
     expect(pause.error, "the pause").toBeNull();
     const closed = await db
