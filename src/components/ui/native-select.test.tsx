@@ -26,6 +26,15 @@ describe("NativeSelect (turn S6-2)", () => {
     for (const cls of DIALOG_FIELD.split(/\s+/)) expect(have.has(cls), cls).toBe(true);
   });
 
+  it("NSL-U5 the control look is never wider than its place, whatever its longest option (INC-1822)", () => {
+    render(
+      <NativeSelect data-testid="s">
+        <option value="">An option with more words than a phone is wide</option>
+      </NativeSelect>,
+    );
+    expect(screen.getByTestId("s")).toHaveClass("min-w-0", "max-w-full");
+  });
+
   it("NSL-U2 the form look draws the caller's class whole and none of the control look", () => {
     const form =
       "min-h-11 w-full rounded-md border bg-background px-3 text-base border-destructive";
@@ -74,6 +83,10 @@ describe("NativeSelect (turn S6-2)", () => {
     expect(shown()).toEqual(["KE", "KE", 3]);
     rerender(draw(["NG"], "KE"));
     expect(shown()).toEqual(["KE", "KE", 3]);
+    // An id with no words for it says nothing to a person: it waits as "…", never as its letters.
+    const id = "709d24dd-ae23-45a5-9ba3-7cd392c18890";
+    rerender(draw(["NG"], id));
+    expect(shown()).toEqual([id, "…", 3]);
     // An empty value is the caller's own first choice, and no line is added for it.
     rerender(draw(["NG"], ""));
     expect(shown()).toEqual(["", "Every market", 2]);

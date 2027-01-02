@@ -8,8 +8,7 @@ import { Button } from "@/components/ui/button";
 import { LoadingState } from "@/components/ui/loading-state";
 import { useI18n, type MessageKey } from "@/i18n";
 import { refreshAfterWrite } from "@/lib/refresh-after-write";
-import { ShopAddPerson } from "./shop-add-person";
-import { ShopActivityList } from "./shop-activity";
+import { ShopOwnerPart } from "./shop-owner-part";
 import { LazyShopConfirm } from "./shop-confirm-lazy";
 import { ShopFailure } from "./shop-failure";
 import {
@@ -84,9 +83,12 @@ export function ShopCard({ shop }: { shop: Shop }) {
   return (
     <Section title={shop.name ?? t("shop.title")} testid="shop-card">
       <div className="mt-3 space-y-4">
-        <p data-testid="shop-state">{shopWord(SHOP_STATES, shop.state, t)}</p>
+        <p className="flex flex-wrap gap-x-2 text-sm text-muted-foreground">
+          <span data-testid="shop-state">{shopWord(SHOP_STATES, shop.state, t)}</span>
+          <span aria-hidden="true">·</span>
+          <span data-testid="shop-my-role">{shopWord(SHOP_ROLES, shop.role, t)}</span>
+        </p>
         {shop.state === SHOP_SUSPENDED ? <p>{t("shop.state.suspendedBody")}</p> : null}
-        <p data-testid="shop-my-role">{shopWord(SHOP_ROLES, shop.role, t)}</p>
         {shop.rights.includes(SHOP_MESSAGES_RIGHT) ? (
           <Link
             to="/my-listings/messages"
@@ -172,8 +174,7 @@ export function ShopCard({ shop }: { shop: Shop }) {
           />
         )}
         {owner ? (
-          <>
-            <ShopAddPerson shop={shop.id} onChanged={reread} />
+          <ShopOwnerPart shop={shop.id} onChanged={reread}>
             {shop.state === SHOP_SUSPENDED ? null : (
               <Button
                 variant="outline"
@@ -193,8 +194,7 @@ export function ShopCard({ shop }: { shop: Shop }) {
                 {t(shop.state === SHOP_OPEN ? "shop.close" : "shop.reopen")}
               </Button>
             )}
-            <ShopActivityList shop={shop.id} />
-          </>
+          </ShopOwnerPart>
         ) : shop.role !== SHOP_OWNER ? (
           <Button
             variant="outline"

@@ -181,6 +181,8 @@ describe("one conversation (LX1 part 1, INC-1689)", () => {
     ] as const)
       expect(notice).toHaveTextContent(en[key]);
     expect(within(notice).queryByRole("link")).toBeNull();
+    // INC-1818 — nothing of the other person's to report yet, so the note offers no Report.
+    expect(within(notice).queryByRole("button")).toBeNull();
     expect(screen.getByTestId("conversation-none")).toHaveTextContent(en["messages.none"]);
     expect(box()).toBeInTheDocument();
   });
@@ -578,6 +580,17 @@ describe("the conversation's menu, the warning and the saved replies (LX1 part 3
     await waitFor(() => expect(service.blockConversation).toHaveBeenCalledWith(CONVERSATION_A));
     await waitFor(() => expect(onChanged).toHaveBeenCalled());
     await waitFor(() => expect(service.readMessages.mock.calls.length).toBeGreaterThan(reads));
+  });
+
+  it("MMNU-11 the note at the top of a conversation carries Report beside its words: it opens the same dialog as the menu's uf:S24.10 uf:S24.16", async () => {
+    draw();
+    const notice = await screen.findByTestId("first-message-notice");
+    expect(notice).toHaveTextContent(en["messages.notice.wrong"]);
+    fireEvent.click(within(notice).getByRole("button", { name: en["messages.menu.report"] }));
+    expect(
+      await screen.findByRole("dialog", { name: en["messages.report.title"] }),
+    ).toBeInTheDocument();
+    expect(service.reportMessage).not.toHaveBeenCalled();
   });
 
   it("MMNU-9 the other person's message the door marks as risky carries the warning joined to it; one not marked carries none, and my own never does uf:S24.18", async () => {

@@ -1,19 +1,16 @@
-import { useCallback } from "react";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { LoadingState } from "@/components/ui/loading-state";
 import { Button } from "@/components/ui/button";
-import { useNoticePages } from "@/features/notices/use-notice-pages";
+import type { NoticePages } from "@/features/notices/use-notice-pages";
 import { useI18n } from "@/i18n";
 import { offered } from "@/i18n/read-with-values";
 import { formatDate } from "@/lib/format";
 import { ownValue } from "@/lib/own-key";
 import { ShopFailure } from "./shop-failure";
-import { readShopActivity, SHOPS_KEY } from "./shops-service";
+import type { ShopActivity } from "./shops-service";
 import { SHOP_ACTIVITY_WORDS, SHOP_ROLES, shopWord } from "./shop-values";
-export function ShopActivityList({ shop }: { shop: string }) {
+export function ShopActivityList({ list }: { list: NoticePages<ShopActivity> }) {
   const { t, tv, language } = useI18n();
-  const read = useCallback((before: string | null) => readShopActivity(shop, before), [shop]);
-  const list = useNoticePages([...SHOPS_KEY, shop, "activity"], read);
   return (
     <section data-testid="shop-activity" className="space-y-3">
       <h3 className="font-semibold">{t("shop.activity.title")}</h3>

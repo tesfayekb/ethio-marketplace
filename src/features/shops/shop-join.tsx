@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useNavigate } from "@tanstack/react-router";
 import { Section } from "@/components/layout/section";
+import { SafetyNote } from "@/components/shell/safety-note";
 import { Button } from "@/components/ui/button";
 import { certifyRefusal } from "@/features/legal/certify-refusal";
 import { useI18n, type MessageKey } from "@/i18n";
@@ -44,6 +45,10 @@ export function ShopJoin() {
   return (
     <Section title={t("shop.join.title")} description={t("shop.join.body")} testid="shop-join">
       <div className="mt-3 space-y-3">
+        <SafetyNote
+          testid="shop-join-note"
+          lines={[t("shop.join.what"), t("shop.join.onlyOwner")]}
+        />
         <Button
           size="touch"
           disabled={busy}

@@ -10,6 +10,7 @@ import { useMayCall } from "@/features/permissions/use-may-call";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 
+import { ConversationReading } from "./conversation-reading";
 import { BackToList, CodeWord, DueTime, Fact, PersonLink } from "./inbox-bits";
 import {
   REPORT_KEY,
@@ -30,10 +31,11 @@ import { ReportDecide } from "./report-decide";
 
 /**
  * lovable-lx2 part 2a — ONE REPORT of the standing desk, opened in place: the person and their
- * standing, the breach or the report with the reporter's note, the message's PLACE (never its
- * words: "Open the conversation" leads to the reading door, with this case named), and for a
- * person who may be under 18 what the AI answered, the pause and each appeal. A closed case shows
- * its decision and offers no act. A quote, a note and a statement are drawn as plain text.
+ * standing, the breach or the report with the reporter's note, and for a person who may be under 18
+ * what the AI answered, the pause and each appeal. INC-1823 — the conversation is read here, in its
+ * own place above the decision, by the one reading door with this case named and the reason filled
+ * in; the reported message is marked. Its own page (its acts, who opened it) is a link away. A closed
+ * case shows its decision and offers no act. A quote, a note and a statement are drawn as plain text.
  */
 export function ReportView({
   id,
@@ -132,6 +134,22 @@ function ReportBody({ found, guard }: { found: ReportDetail; guard: GuardFn }) {
       <SplitLayout
         main={
           <Section className="space-y-4">
+            {found.reason === null && found.note === null ? null : (
+              <dl className="min-w-0 space-y-1" data-testid="inbox-report-what">
+                {found.reason === null ? null : (
+                  <Fact name={t("admin.inbox.reports.col.reason")}>
+                    <ReasonWord code={found.reason} />
+                  </Fact>
+                )}
+                {found.note === null ? null : (
+                  <Fact name={t("admin.inbox.reports.note")}>
+                    <span data-testid="inbox-report-note" className="whitespace-pre-wrap">
+                      {found.note}
+                    </span>
+                  </Fact>
+                )}
+              </dl>
+            )}
             {found.check?.ai == null ? null : (
               <AiBlock ai={found.check.ai} testid="inbox-report-ai" />
             )}
@@ -189,6 +207,21 @@ function ReportBody({ found, guard }: { found: ReportDetail; guard: GuardFn }) {
                 ))}
               </ol>
             )}
+            {found.conversation === null || !mayRead ? null : (
+              <section
+                data-testid="inbox-report-talk"
+                className="min-w-0 space-y-3 border-t border-border pt-4"
+              >
+                <h3 className="text-base font-semibold">{t("admin.inbox.reports.talk")}</h3>
+                <ConversationReading
+                  id={found.conversation}
+                  caseId={found.id}
+                  guard={guard}
+                  reported={found.seq}
+                  suggested={t("admin.inbox.reports.readFor")}
+                />
+              </section>
+            )}
             {closed ? (
               <div data-testid="inbox-report-closed" className="min-w-0 space-y-1 text-sm">
                 <p className="font-medium">
@@ -243,11 +276,6 @@ function ReportBody({ found, guard }: { found: ReportDetail; guard: GuardFn }) {
                 <Fact name={t("admin.inbox.support.col.due")}>
                   <DueTime at={found.dueAt} waiting={!closed} />
                 </Fact>
-                {found.reason === null ? null : (
-                  <Fact name={t("admin.inbox.reports.col.reason")}>
-                    <ReasonWord code={found.reason} />
-                  </Fact>
-                )}
                 {found.strike === null ? null : (
                   <Fact name={t("admin.inbox.reports.breach")}>
                     <span data-testid="inbox-report-strike">
@@ -256,13 +284,6 @@ function ReportBody({ found, guard }: { found: ReportDetail; guard: GuardFn }) {
                       <span className="tabular-nums">
                         {formatDate("dayTime", found.strike.at, language)}
                       </span>
-                    </span>
-                  </Fact>
-                )}
-                {found.note === null ? null : (
-                  <Fact name={t("admin.inbox.reports.note")}>
-                    <span data-testid="inbox-report-note" className="whitespace-pre-wrap">
-                      {found.note}
                     </span>
                   </Fact>
                 )}

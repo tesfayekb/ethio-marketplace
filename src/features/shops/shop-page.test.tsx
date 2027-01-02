@@ -46,15 +46,20 @@ vi.mock("@tanstack/react-router", async (original) => ({
   useNavigate: () => navigate,
   Link: ({
     to,
+    hash,
     search,
     children,
     ...rest
   }: {
     to: string;
+    hash?: string;
     search?: Record<string, string>;
     children: ReactNode;
   }) => (
-    <a href={to + (search ? `?${new URLSearchParams(search)}` : "")} {...rest}>
+    <a
+      href={to + (search ? `?${new URLSearchParams(search)}` : "") + (hash ? `#${hash}` : "")}
+      {...rest}
+    >
       {children}
     </a>
   ),
@@ -309,9 +314,10 @@ for (const code of [
       ownValue(en, `shop.refused.${code}`) ?? "missing",
     );
     if (code === "twoStepRequired")
-      expect(screen.getByRole("link", { name: "My settings" })).toHaveAttribute(
+      // INC-1819 — to the two-factor part of Settings itself, not to the top of the page.
+      expect(screen.getByRole("link", { name: "Turn it on in Settings" })).toHaveAttribute(
         "href",
-        "/settings",
+        "/settings#settings-mfa",
       );
   });
 it("SHP-U15 a refusal for this sign-in's second step says so and offers Enter code; after the code what was refused is done again uf:S29.11", async () => {
@@ -322,7 +328,7 @@ it("SHP-U15 a refusal for this sign-in's second step says so and offers Enter co
   const alert = screen.getByRole("alert");
   expect(alert).toHaveTextContent("Enter the code from your authenticator app to go on.");
   expect(alert).toHaveAttribute("data-code", "twoStepRequired");
-  expect(screen.queryByRole("link", { name: "My settings" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Turn it on in Settings" })).toBeNull();
   expect(gate.guard).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
   await waitFor(() => expect(again).toHaveBeenCalledTimes(1));
@@ -350,11 +356,15 @@ it("SHP-U17 the shop's history refused for the second step asks for the code and
     .mockRejectedValueOnce(readFailed({ message: "twoStepRequired:session" }))
     .mockResolvedValueOnce({ items: [], next: null });
   draw();
-  expect(await screen.findByTestId("shop-activity-failed")).toHaveTextContent(
+  expect(await screen.findByTestId("shop-second-step")).toHaveTextContent(
     "Enter the code from your authenticator app to go on.",
   );
+  // INC-1819 — asked for once, in place of the form and the history it holds back.
+  expect(screen.queryByTestId("shop-add-person")).toBeNull();
+  expect(screen.queryByTestId("shop-activity")).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Enter code" }));
   await screen.findByText("Nothing has happened here yet.");
+  expect(screen.getByTestId("shop-add-person")).toBeVisible();
   expect(service.readShopActivity).toHaveBeenCalledTimes(2);
 });
 it("SHP-U18 while the code is asked Enter code cannot be pressed twice uf:S29.11", async () => {
@@ -489,3 +499,59 @@ for (const state of ["open", "closed", "suspended"])
     expect(screen.getByTestId("shop-member")).toHaveTextContent("(you)");
     expect(screen.queryByTestId("shop-person-b-more")).toBeNull();
   });
+const note = (testid: string) =>
+  [...screen.getByTestId(testid).querySelectorAll("li")].map((line) => line.textContent);
+it("SHP-U21 an owner with no two-factor is told at the head of Add a person, once, with the way to turn it on; no form that could not work, and the shop's own act stays uf:S29.12", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  service.readShopActivity.mockRejectedValue(readFailed({ message: "twoStepRequired" }));
+  draw();
+  const owed = await screen.findByTestId("shop-second-step");
+  expect(owed).toHaveTextContent(en["shop.people.twoStep"]);
+  expect(screen.getAllByRole("link", { name: "Turn it on in Settings" })).toHaveLength(1);
+  expect(screen.getByRole("link", { name: "Turn it on in Settings" })).toHaveAttribute(
+    "href",
+    "/settings#settings-mfa",
+  );
+  expect(screen.queryByTestId("shop-add-person")).toBeNull();
+  expect(screen.queryByTestId("shop-activity")).toBeNull();
+  expect(screen.queryByText(en["shop.refused.twoStepRequired"])).toBeNull();
+  expect(screen.getByRole("button", { name: "Close the shop" })).toBeEnabled();
+  // what adding a person means is said before the second step is set up too
+  expect(note("shop-people-note")).toHaveLength(5);
+});
+it("SHP-U22 before the code is asked for, what an added person can do, what they cannot, and the warnings; beside Get a code, what the code opens and whom to give it to uf:S29.12 uf:S29.13", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  draw();
+  const code = await screen.findByLabelText(/Their code/);
+  expect(note("shop-people-note")).toEqual([
+    en["shop.people.canDo"],
+    en["shop.people.cannotDo"],
+    en["shop.people.onlyKnown"],
+    en["shop.people.askedFirst"],
+    en["shop.people.removeAnyTime"],
+  ]);
+  expect(
+    screen.getByTestId("shop-people-note").compareDocumentPosition(code) &
+      Node.DOCUMENT_POSITION_FOLLOWING,
+  ).toBeTruthy();
+  expect(note("shop-join-note")).toEqual([en["shop.join.what"], en["shop.join.onlyOwner"]]);
+});
+it("SHP-U23 a checked code names the person and says what the add will give them, before Add to my shop uf:S29.12", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  service.previewShopMember.mockResolvedValue("Hanna");
+  draw();
+  fireEvent.change(await screen.findByLabelText(/Their code/), { target: { value: "ABCDEFGH" } });
+  fireEvent.click(screen.getByRole("button", { name: "Check the code" }));
+  expect(await screen.findByTestId("shop-person-preview")).toHaveTextContent(
+    "This is Hanna.Hanna will answer buyers in your shop's name. Add them only if you know them.",
+  );
+  expect(service.addShopMember).not.toHaveBeenCalled();
+});
+it("SHP-U24 every card of the page stands in the one grid, so no box is wider than its neighbour uf:S29.13", async () => {
+  service.readMyShops.mockResolvedValue({ rows: [shop], can_open: false });
+  draw();
+  await screen.findByTestId("shop-card");
+  const grid = screen.getByTestId("content-grid");
+  for (const card of ["shop-card", "shop-join"])
+    expect(screen.getByTestId(card).parentElement).toBe(grid);
+});

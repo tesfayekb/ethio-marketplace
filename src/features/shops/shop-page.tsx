@@ -65,56 +65,53 @@ export function ShopPage() {
           onRetry={() => void shops.refetch()}
           testid="shops-failed"
         />
-      ) : (
-        <ContentGrid className="mt-6">
-          {shops.data.can_open ? (
-            <Section title={t("shop.open.title")} testid="shop-open">
-              <div className="mt-3 space-y-3">
-                {name.isPending ? (
-                  <LoadingState label={t("common.loading")} />
-                ) : name.error ? (
-                  <FailureNotice
-                    error={name.error}
-                    onRetry={() => void name.refetch()}
-                    testid="shop-name-failed"
-                  />
-                ) : name.data === null ? (
-                  <ShopFailure
-                    failure="noPublicName"
-                    onRetry={() => void name.refetch()}
-                    testid="shop-name-needed"
-                  />
-                ) : (
-                  <>
-                    <p>{tv("shop.open.body", { name: name.data })}</p>
-                    <Button
-                      size="touch"
-                      data-testid="shop-open-action"
-                      disabled={busy}
-                      onClick={() => void run()}
-                    >
-                      {t("shop.open.action")}
-                    </Button>
-                  </>
-                )}
-                {failure === undefined ? null : (
-                  <ShopFailure
-                    failure={failure}
-                    onRetry={() => void run()}
-                    testid="shop-open-failed"
-                  />
-                )}
-              </div>
-            </Section>
-          ) : null}
-          {shops.data.rows.map((shop) => (
-            <ShopCard key={shop.id} shop={shop} />
-          ))}
-        </ContentGrid>
-      )}
-      <div className="mt-6">
+      ) : null}
+      <ContentGrid className="mt-6 items-start">
+        {shops.data?.can_open === true ? (
+          <Section title={t("shop.open.title")} testid="shop-open">
+            <div className="mt-3 space-y-3">
+              {name.isPending ? (
+                <LoadingState label={t("common.loading")} />
+              ) : name.error ? (
+                <FailureNotice
+                  error={name.error}
+                  onRetry={() => void name.refetch()}
+                  testid="shop-name-failed"
+                />
+              ) : name.data === null ? (
+                <ShopFailure
+                  failure="noPublicName"
+                  onRetry={() => void name.refetch()}
+                  testid="shop-name-needed"
+                />
+              ) : (
+                <>
+                  <p>{tv("shop.open.body", { name: name.data })}</p>
+                  <Button
+                    size="touch"
+                    data-testid="shop-open-action"
+                    disabled={busy}
+                    onClick={() => void run()}
+                  >
+                    {t("shop.open.action")}
+                  </Button>
+                </>
+              )}
+              {failure === undefined ? null : (
+                <ShopFailure
+                  failure={failure}
+                  onRetry={() => void run()}
+                  testid="shop-open-failed"
+                />
+              )}
+            </div>
+          </Section>
+        ) : null}
+        {(shops.data?.rows ?? []).map((shop) => (
+          <ShopCard key={shop.id} shop={shop} />
+        ))}
         <ShopJoin />
-      </div>
+      </ContentGrid>
     </PageShell>
   );
 }

@@ -24,6 +24,9 @@ export const enMember = {
   "shop.open.action": "Open my shop",
   "shop.join.title": "Join a shop",
   "shop.join.body": "Get a code and give it to the shop's owner. The owner adds you with it.",
+  "shop.join.what":
+    "The code adds you to that shop, so you can answer its buyers. It opens nothing of yours: not your account, your ads or your messages.",
+  "shop.join.onlyOwner": "Give it only to the owner of a shop you want to work for.",
   "shop.join.make": "Get a code",
   "shop.join.again": "Get a new code",
   "shop.join.expires": "Works once, until {time}.",
@@ -39,9 +42,22 @@ export const enMember = {
   "shop.people.title": "People in this shop",
   "shop.people.you": "(you)",
   "shop.people.add": "Add a person",
+  "shop.people.canDo":
+    "A person you add reads and answers all your buyers' messages, old and new, in your shop's name.",
+  "shop.people.cannotDo": "They can't change your ads, your account or the people in the shop.",
+  "shop.people.onlyKnown":
+    "Add only someone you know and trust. Buyers take their answers as yours.",
+  "shop.people.askedFirst":
+    "Someone who writes to you and asks to be added may be a scammer. Our staff never ask for it.",
+  "shop.people.removeAnyTime": "You can remove a person at any time. They lose access at once.",
+  "shop.people.twoStep":
+    "To add people, first turn on two-factor authentication. Then someone who learns your password can't add themselves to your shop.",
+  "shop.people.twoStepSet": "Turn it on in Settings",
   "shop.people.code": "Their code",
   "shop.people.check": "Check the code",
   "shop.people.preview": "This is {name}.",
+  "shop.people.sure":
+    "{name} will answer buyers in your shop's name. Add them only if you know them.",
   "shop.people.role": "Role",
   "shop.people.agentHint": "Agent: reads and answers messages",
   "shop.people.managerHint": "Manager: the same, and later the shop's settings",
@@ -1215,6 +1231,7 @@ export const enMember = {
   "messages.notice.checked": "Messages are checked for safety.",
   "messages.notice.keep": "Keep the deal on ethio.com until you meet.",
   "messages.notice.pay": "Never pay in advance.",
+  "messages.notice.wrong": "Is something wrong?",
   "messages.refused.blocked": "You can't write in this conversation.",
   "messages.refused.conversationEnded": "This conversation has ended.",
   "messages.refused.frozen": "Your account is on hold, so you can't send messages.",
@@ -1327,7 +1344,8 @@ export const enMember = {
   "messages.report.reason.spam": "Spam",
   "messages.report.reason.minor": "Seems under 18",
   "messages.report.reason.other": "Something else",
-  "messages.report.alsoBlocks": "We'll also block this person, so they can't message you.",
+  "messages.report.alsoBlocks": "Block this person too",
+  "messages.report.alsoBlocksHint": "Then you two can't write to each other, on any ad.",
   "messages.report.send": "Send report",
   "messages.report.sending": "Sending…",
   "messages.report.thanks": "Thanks, we'll look at it.",

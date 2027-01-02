@@ -75,3 +75,6 @@ export function useNoticePages<T>(
     moreError: moreFailure?.stamp === stamp ? moreFailure.error : undefined,
   };
 }
+
+/** What the hook hands a list: its rows, its states and the next page's act. */
+export type NoticePages<T> = ReturnType<typeof useNoticePages<T>>;

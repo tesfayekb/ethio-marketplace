@@ -48,7 +48,6 @@ export function ShopAddPerson({ shop, onChanged }: { shop: string; onChanged: ()
         void run(preview !== null);
       }}
     >
-      <h3 className="font-semibold">{t("shop.people.add")}</h3>
       <Field
         id="shop-person-code"
         field="code"
@@ -76,9 +75,12 @@ export function ShopAddPerson({ shop, onChanged }: { shop: string; onChanged: ()
       </Field>
       {preview === null ? null : (
         <>
-          <p data-testid="shop-person-preview">
-            {tv("shop.people.preview", { name: preview.name ?? t("shop.person.left") })}
-          </p>
+          <div data-testid="shop-person-preview" className="space-y-1">
+            <p className="font-medium">
+              {tv("shop.people.preview", { name: preview.name ?? t("shop.person.left") })}
+            </p>
+            <p>{tv("shop.people.sure", { name: preview.name ?? t("shop.person.left") })}</p>
+          </div>
           <Field
             id="shop-person-role"
             label={t("shop.people.role")}
