@@ -1,77 +1,56 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# LS2F1 — Phase 1 screens
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+CI: `6993295e6566021daf6c67505fb945a5c857a71a` SUCCESS, completed 2027-01-02 12:43:27 UTC. Head equals the requested base; working tree was clean. Sandbox branch: `edit/ast-YU2SIAQV` (permitted alias). Older lovable/next evidence: `058cf89` SUCCESS. No app changes or tests this turn.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Order and scope
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+Three build turns, only after ruling 1 supplies exact files, English, Amharic and manifest rows:
+1. Member screens: items 1, 7, 8 and shared account-state mechanism (9).
+2. Staff account screens: items 3, 6 and their state consumers (9).
+3. Staff reports: items 4, 5; finish task-table edit census (10) and coverage (11).
+Item 2 waits for Cursor’s reader. Never add an unproved block. Each turn carries its own tests, strings and manifest changes; no isolated task-saving commit.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+Path abbreviations below expand under `src/`: AD=`features/ad-page/`; AC=`features/account/`; AU=`features/admin/users/`; AL=`features/admin-listings/`; AI=`features/admin-inbox/`; AS=`features/admin-safety/`; P=`features/posting/`; L=`lib/`; R=`routes/`. A new component/service gets its named `.test.tsx`/`.test.ts`; lazy wrappers are exercised by that component’s download-failure test. No unspecified files.
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+## Items, mechanisms, files and proofs
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+### 1. Report window
+Edit AD`report-ad-dialog.tsx`, `report.ts`, `ad-page-refusals.ts`; tests `report-ad.test.tsx`, `report.test.ts`, `ad-page-refusals.test.ts`, `ad-page-words.test.ts`. Keep AD`report-ad-dialog-lazy.ts:8` (resilientLazy), `report.ts:26` (rpc), `ad-page-refusals.ts:31` (typed family), Field and Dialog. Six primary choices; rule/category subchoices select the unchanged nine REPORT_REASONS. Changing a parent clears its old subchoice. Copyright remains the current target; keep its target in one choice record for Phase 2’s link. Proof: nine wire codes, keyboard selection, missing subchoice, optional note help, double-send, success, each refusal, time, EN/AM, download failure. No invented removal-request page.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+### 2. Seller’s sold answer — blocked
+`my_listing` → `features/my-listings/my-listing-read.ts:36` parseMyListing → MyListingPage. No sold-question field exists in that interface or the latest SQL answer (20261126023616:171). `my_listing_questions` means buyer questions, not sold reports. No current browser caller of listing_still_available. Cursor must supply an authoritative open-question reader first. No route, feature, test or string edit for this block now. Existing sold act: `features/my-listings/my-listing.ts:375`, mark_sold. Do not infer an open question from a notification.
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+### 3. One staff Account action
+Edit AU`user-detail.tsx`, `admin-users-service.ts`, `use-admin-users.ts`, `access-refusals.ts`; tests `user-detail-states.test.tsx`, `user-detail-failure.test.tsx`, `staff-form-gates.test.tsx`, `access-refusals.test.ts`, `admin-users-service.typed-failure.test.ts`. New AU`account-action-dialog.tsx`, `account-action-history.tsx` and their tests.
+Replace the status form with one on-demand Dialog. Preview first; failed/malformed preview never enables submission. Show open action/end, hidden/removed counts, closed-under-18 boolean; history is preview.before, last 20, not a client-paged table. Suspend 1–90 days, Ban, Lift according to the returned state; required reason; same StepUpGate guard (`user-detail.tsx:153`, MFA gate:34). Call admin_account_action, read its `{ok,action,ads}`, refresh detail/activity/preview through the existing invalidator (use-admin-users.ts:91). Remove setAccountStatus/useSetAccountStatus and all screen calls to admin_set_account_status. Preview lacks the under-18 closure date: Cursor must add it; never use statusChangedAt as that date. Under-18 closure can remain after Lift.
+Proof: preview states/errors/history, days 1/90 and invalid bounds, reason, self/super-admin refusals, banned-only-lift, step-up cancellation/retry of the exact act, result counts, stale state, EN/AM.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+### 4. Reports waiting for staff
+Propose new section `listingReports`, `/admin/listings/reports`, group reports, door admin_listing_reports_waiting. New R`admin.listings_.reports.tsx`; AL`waiting-reports-page.tsx`, `waiting-reports-service.ts`, `waiting-report-close.tsx` and tests. Edit `features/admin/sections.ts`, `rail-items.ts` and their tests. Entry head uses L`staff-head.ts:11`; no search filters proposed; component/service fetched on demand.
+Door returns `{ads,next}`, grouped by ad, not flat reports. Preserve its ad rows/cursor through AI`use-inbox-pages.ts:18` and DataTable (`components/shell/data-table.tsx:544`). Columns with cells: ad/title link; reports/each report’s reason, age and two acts; judge/returned decision and codes only. Confirm/Clear target that report’s id, with required reason and existing step-up. No slicing, totals or inferred verdict. Approve nested report acts rather than pretending one ad is one report. Refusals retain reason and words; own means another reviewer; stale close rereads.
+Existing admin_open_report_counts caller is AL`use-listing-reports.ts:12`; it supplies table-row counts. `features/admin/nav-alerts.ts:48` has no reports alert. Preserve existing counts; a menu-wide alert needs Cursor’s authoritative reader and a separate approved register change. New route ceiling/crawl lines must be supervisor-supplied, not invented.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+### 5. Two standing cases
+Edit AI`reports-page.tsx`, `report-view.tsx`, `report-decide.tsx`, `inbox-service.ts`, `inbox-words.ts`, `inbox-refusals.ts`; tests `reports-page.test.tsx`, `inbox-service.test.ts`, `inbox-refusals.test.ts`. Edit L`inbox-search.ts` and `inbox-search.test.ts` for account/ban_return. Reuse list paging (reports-page.tsx:133), detail (inbox-service.ts:554), decision (565), and confirmation (report-decide.tsx:184). Add lift/keep/allow, never reuse track-ban wording for account ban. The person’s sentence is returned as note and already rendered as text (report-view.tsx:147). Explain Allow without showing matched details. Decisions require standing rights; lift/ban/allow also ask profiles:update at the door. Proof: filters/addresses, both kinds, allowed decisions, permissions/refusals, closed/stale cases, text escaping, step-up, EN/AM.
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
+### 6. Ban-hit block
+New AS`ban-hits.tsx`, `ban-hits-service.ts` and tests; edit AS`overview-page.tsx`, `overview-page-states.test.tsx`. Independent on-demand read on existing safety overview; gate specifically by admin_ban_hits (profiles:view), not screening permission. Failed read leaves other sections standing.
+Contract is `{rows:[{day,kind,count}]}` (20270101222404:194); kind is matched detail kind, not sign-up versus ad. Can truthfully show last-30-day hits by kind, with localized counts and no values/people. The requested sign-up/ad split is blocked until Cursor adds attribution; do not relabel kind or claim unique attempts.
 
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
+### 7. /account/paused
+New R`account_.paused.tsx`, AC`paused-page.tsx`, `account-state-service.ts`, `account-refusals.ts`, `account-appeal-dialog.tsx`, `account-appeal-dialog-lazy.ts`; component/service/refusal tests. Edit AC`paused-section.tsx` and its `.test.tsx`/`.census.test.ts` only to share existing under-18 presentation, not copy it. Route: requireSignedIn as R`account.tsx:10`, member layer, noindex/pageHead, light entry and on-demand page. Existing SIGNED_IN_PAGES `/account` prefix covers it; test the census before proposing any list edit.
+Read my_account_state strictly. stopped+suspend: end/reason/reference, hidden ads, Appeal; stopped+ban: closed, no appeal; active: back to Account. Appeal uses one Field, 1–500 cleaned characters, no foreign link, one submit, then reread. Refusals are notAppealable/alreadyAppealed, sentence/link errors, rate time, failure with Retry; chunk failure with Refresh.
+closed is not proof of an under-18 record: SQL also uses it for other deactivated accounts without an open action. my_account_state gives no minor details; my_standing is not one of the two stopped-class doors. Share existing static rule/help only when the cause is authoritative; the full existing under-18 appeal road requires Cursor’s stopped-safe payload. Do not guess a quote, deadline or cause. Build page/tests, add no incoming link, change no auth code. Supervisor supplies new-page budget/crawl lines after measurement.
 
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
+### 8. Posting and sign-up refusals
+Edit P`refusal-text.ts`, `.test.ts`, `refusal-words.test.ts`, `step-review.tsx`, `step-review.test.tsx`, `wizard.tsx`, `wizard-frame.test.tsx`; new P`posting-contact-help.tsx` and test; regression `Rmy-listing-edit-refusals.test.tsx` (R prefix expands as above). Publish’s slots/dailyCap carries detail timestamp (20270101222409:108). Format it through formatDate/formatLocale, passing `{time}` into refusalText; never put a raw timestamp or unresolved token on screen. Contact refusal remains general with Help at /help/contact on both publish and edit renders; no matched-detail explanation. Current rendering: step-review:948, wizard:1955; shared mapper refusal-text:412. No new client limit calculation.
+Sign-up path is auth-service.ts:72→failure→auth-error-key.ts:126→Rauth.tsx:315/735. signupRefused is not mapped today. Cursor owns that mapping and Help affordance; leave features/auth untouched.
 
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
+### 9. One account-state module
+New L`account-states.ts`, `.test.ts`, `.census.test.ts`. Member-layer keys are available to admin too; module is not imported by public report code. Distinguish active, paused with until, closed with authoritative cause. Binary deactivated alone maps to neutral notActive, never a guessed suspension/ban. Use it in items 3/7, AU`users-list.tsx` + `users-list-states.test.tsx`, AL`listing-page.tsx` + new `listing-account-state.test.tsx`; `features/my-listings/my-listing.ts`, `promote-service.ts` and their existing `.test.ts`. Exact classification in lists/seller facts needs Cursor’s richer reader; no per-row preview calls. Settings, messaging and sign-in remain explicitly deferred consumers, not silently exempted from the future rule. Census fails task screens’ private state-word maps and plants a bypass.
 
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
+### 10. One Edit window
+New AU`user-edit-dialog.tsx` + test: move existing profile fields and role settings into one on-demand edit window, preserving all stored fields, existing permissions and field tests. Account action is an act confirmation, not a second settings editor. New L`phase-one-edit.census.test.ts`: task tables’ three dots contain acts only; settings open through one edit control; plant a settings-menu bypass. Report decisions remain one act window. Existing AL`listings-page.tsx:351` tier menu opens a settings form: report as out-of-scope unless ruling extends consolidation to that screen and its existing ad editor. Do not quietly migrate it.
 
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+### 11. Coverage, words and docs
+Edit `scripts/conformance/user-facing-manifest.txt` in each turn. Reword S2.14/15, A4.4, A44.1–6; add rows for every new choice, preview/history/result, reports subrow/close, ban-hit state, paused/appeal/refusal and edit control. Each row names its exact component test; every case asserted, EN/AM where words change, links by role/name/destination, effects awaited. Browser-owed rows keep uf tags; Cursor supplies browser tests. No allowlist additions. Update only `docs/features/account-actions.md`, `screening-pipeline.md`, `staff-desks.md` for changed screens in their turns.
