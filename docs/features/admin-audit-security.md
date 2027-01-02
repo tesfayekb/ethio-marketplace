@@ -68,6 +68,10 @@ next Publish).
   `common.loadFailed`, a failed call the one refusal key `door.refused`, each
   with Refresh page (`refreshPage`). Guards: the gate's census IMPG-1…4, the
   notice's unit test IMPN-1…4, IMP-6 (below), BC-16.
+- The bar stands at the foot of the screen, on the phone's own bar, and covers nothing (INC-1811):
+  `ViewAsBar` (view-as-bar.tsx, beside the notice), the one bar of the banner and the notice,
+  gives its height in `--view-as-bar`, which `--bottom-bar` (`src/styles.css`) holds, and everything
+  that keeps clear of the foot reads. The top edge is the shell's band's alone (VAB-U3, VAB-1, VAB-2).
 
 ## Scope law — what v1 deliberately is NOT
 

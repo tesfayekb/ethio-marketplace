@@ -747,7 +747,7 @@ A12.3 | - | Profile panel; loading / error / empty (IV:192-215; detail-panel.tsx
 A12.4 | - | Ad list, Columns, pager (IV:91-258); empty `impersonation.listings.empty`
 A12.5 | - | Ad list loading / error: no words supplied (IV:262-263)
 A12.6 | - | Session ended: `impersonation.expired` "This impersonation session has ended." (en-admin:2201) + back (IV:65-85)
-A12.7 | - | Bar across pages: banner, Open, End now (IB:25-55); polls every 30 s (use-impersonation.ts:25-46)
+A12.7 | - | Bar across pages, at the foot of the screen, the page making room for it (INC-1811): banner, Open, End now (IB:25-55); polls every 30 s (use-impersonation.ts:25-46)
 A12.8 | - | Fallback bar (on-demand failure): End, failed `door.refused` (en-base:765) + Refresh page (IN:33-95)
 A12.9 | IMP-1 | Amharic; 360
 screen A13 | /admin/translations | Screen A13 — Translations: `admin.translations.tsx` → admin/translations/languages-page.tsx (L)

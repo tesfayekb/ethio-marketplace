@@ -58,6 +58,10 @@ describe("UF-1 the location row", () => {
       const { unmount } = render(<LocationSelector />);
       expect(screen.getByTestId("location-error")).toHaveTextContent(en["location.readFailed"]);
       expect(screen.queryByText(en["location.empty"])).toBeNull();
+      // INC-1826: a row of its own, free to take as many lines as its words need.
+      const row = screen.getByRole("group", { name: en["location.rowLabel"] });
+      expect(row).not.toHaveAttribute("data-band-row");
+      expect(row.className).not.toMatch(/overflow-hidden|nowrap/);
       fireEvent.click(screen.getByRole("button", { name: en["common.retry"] }));
       expect(retry).toHaveBeenCalledTimes(1);
       unmount();

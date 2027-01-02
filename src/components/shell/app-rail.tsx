@@ -28,7 +28,7 @@ import { Button } from "@/components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PANELS, categoryIcon, visibleItems } from "@/config/panels";
-import { RowMark, RowMarkReason, type RowMarkState } from "@/components/shell/row-mark";
+import { RowBeside, RowMark, type RowMarkState } from "@/components/shell/row-mark";
 import type { NavAlertStates, NavItem } from "@/config/panels.types";
 import { usePanelDots } from "@/components/shell/use-panel-dots";
 import { panelOfNotices } from "@/features/notices/notice-panels";
@@ -260,25 +260,7 @@ function RailRow({ node, depth = 0 }: { node: RailNode; depth?: number }) {
       ) : null}
       <CutText className={cn(hide, strip && "sr-only")} text={node.label} />
       {/* INC-1598 — the mark's reason in words; the folded rail keeps the mark, its name the words. */}
-      {node.reason !== undefined && !strip ? (
-        <RowMarkReason
-          reason={node.reason}
-          failed={node.alertFailed !== undefined}
-          className={hide}
-        />
-      ) : null}
-      {node.count !== undefined && !strip ? (
-        <span
-          aria-hidden="true"
-          data-testid="rail-count"
-          className={cn(
-            hide,
-            "ms-auto shrink-0 rounded-full bg-destructive px-1.5 text-xs font-semibold leading-5 text-destructive-foreground",
-          )}
-        >
-          {node.count}
-        </span>
-      ) : null}
+      {strip ? null : <RowBeside row={node} className={hide} />}
     </>
   );
   const pad = { "--rail-pad": `${0.75 + depth * 1}rem` } as React.CSSProperties;
@@ -1058,15 +1040,8 @@ function PanelMenuNav({
           // DEC-302 (R1d-c b) — the rows are built in the on-demand layer (navLevelOf).
           itemsOf={(id: string) =>
             overlays.submenuLevels.navLevelOf(items, id, {
-              // INC-1598 — a side panel's row says its mark's reason, or its count, in its own
-              // words beside its name; the panel's header (the opened row) keeps its name alone.
-              label: (item) => {
-                const name = t(item.labelKey);
-                if (item.id === id) return name;
-                const mark = markOf(item);
-                const beside = mark.reason ?? mark.count;
-                return beside === undefined ? name : `${name} — ${beside}`;
-              },
+              // INC-1655 — the name alone; the mark's reason or the count stands beside it (RowBeside).
+              label: (item) => t(item.labelKey),
               isCurrent,
               holdsCurrent,
               opensPanel,
@@ -1076,6 +1051,7 @@ function PanelMenuNav({
           }
           edgeOf={railEdge}
           Mark={RowMark}
+          Beside={RowBeside}
           showHeader={collapsed}
           signals={SUBMENU_SIGNALS}
         />
@@ -1233,7 +1209,7 @@ export function AppRail() {
           // offset. D252 (Foundations turn R1d-b) — it always runs from the top
           // bar to the screen's bottom; the footer lives in the middle column
           // beside it, so the two never share space.
-          className={`hidden min-h-0 min-w-0 flex-col bg-sidebar shadow-rail pb-2 md:fixed md:start-0 md:top-14 md:bottom-0 md:z-20 md:flex md:h-auto md:overflow-hidden ${MENU_WIDTH}`}
+          className={`hidden min-h-0 min-w-0 flex-col bg-sidebar shadow-rail pb-2 md:fixed md:start-0 md:top-14 md:bottom-[var(--view-as-bar)] md:z-20 md:flex md:h-auto md:overflow-hidden ${MENU_WIDTH}`}
         >
           {/* U0d: the panel identity band sits directly BELOW the logo cell
               (grid row 2 starts here), identical to the drawer. Hidden on the

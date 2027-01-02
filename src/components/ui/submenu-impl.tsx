@@ -49,6 +49,8 @@ export type SubmenuItem = RowMarkState & {
   label: string;
   /** INC-1502 — the row's name with its mark's words, when it carries a mark. */
   accessibleLabel?: string;
+  /** INC-1655 — how many are new, drawn beside the name as the rail's own rows draw it. */
+  count?: string;
   testid: string;
   to: string;
   params?: Record<string, string>;
@@ -193,6 +195,7 @@ function Panel({
   onLeave,
   onClose,
   Mark,
+  Beside,
 }: {
   opener: Opened;
   level: SubmenuLevel;
@@ -214,6 +217,8 @@ function Panel({
   onClose: (focusOpener: boolean) => void;
   /** INC-1502 — the menu's mark drawer, handed in (SubmenuLayer's `Mark`). */
   Mark?: ComponentType<RowMarkState>;
+  /** INC-1655 — what stands beside a row's name (RowBeside), handed in the same way. */
+  Beside?: ComponentType<{ row: RowMarkState & { count?: string } }>;
 }) {
   const own = useRef<HTMLDivElement | null>(null);
   /** The top bar's bottom: the first panel reads it from the rail; deeper ones inherit it. */
@@ -459,6 +464,7 @@ function Panel({
                     </span>
                   ) : null}
                   <CutText text={item.label} />
+                  {Beside ? <Beside row={item} /> : null}
                   {item.hasChildren ? (
                     <ChevronRight
                       aria-hidden="true"
@@ -488,6 +494,7 @@ function Panel({
             showHeader={false}
             itemsOf={itemsOf}
             Mark={Mark}
+            Beside={Beside}
             edgeOf={() => own.current ?? document.body}
             panelRef={fading ? stray : child.panel}
             onEnter={() => {
@@ -522,10 +529,13 @@ export function SubmenuLayer({
   showHeader,
   signals,
   Mark,
+  Beside,
 }: {
   itemsOf: (key: string) => SubmenuLevel | null;
   /** INC-1502 — the menu's mark drawer (RowMark), handed in so this chunk imports none of the shell's marks. */
   Mark?: ComponentType<RowMarkState>;
+  /** INC-1655 — what stands beside a row's name (RowBeside), handed in the same way. */
+  Beside?: ComponentType<{ row: RowMarkState & { count?: string } }>;
   edgeOf: (opener: HTMLElement) => Element;
   showHeader: boolean;
   /** The first-paint half (submenu-signal.ts), handed in so this chunk imports none of it. */
@@ -617,6 +627,7 @@ export function SubmenuLayer({
             showHeader={showHeader}
             itemsOf={itemsOf}
             Mark={Mark}
+            Beside={Beside}
             edgeOf={edgeOf}
             panelRef={fading ? stray : intent.panel}
             onEnter={intent.stay}

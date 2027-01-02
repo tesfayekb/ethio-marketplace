@@ -91,7 +91,6 @@ import {
   readMyListings,
   SEARCH_MAX,
   shareable,
-  type GroupCounts,
   type ListingGroup,
   type ListingMark,
   type MyListingRow,
@@ -146,15 +145,6 @@ import { catalogText, entityName } from "@/i18n/entity";
 
 const TABLE_ID = "my-listings";
 const LOCKED = ["title"];
-
-const EMPTY_COUNTS: GroupCounts = {
-  live: 0,
-  review: 0,
-  attention: 0,
-  closed: 0,
-  sold: 0,
-  drafts: 0,
-};
 
 const MARK_LABEL: Record<ListingMark, MessageKey> = {
   reserved: "myListings.reserved",
@@ -256,7 +246,8 @@ export function MyListingsPage() {
   const rows = query.data?.rows ?? [];
   // An ad's own category is named whatever the market on screen offers.
   const { tree: names } = useCategoryTree({ named: rows.map((row) => row.categoryId) });
-  const counts = query.data?.counts ?? EMPTY_COUNTS;
+  // INC-1827 — no answer, no numbers: a group never reads (0) because its read waits or failed.
+  const counts = query.data?.counts;
   const renewAllowed = query.data?.renewAllowed ?? false;
   const renewDays = query.data?.renewDays ?? null;
 
@@ -737,7 +728,10 @@ export function MyListingsPage() {
           }}
           options={LISTING_GROUPS.map((value) => ({
             value,
-            label: `${t(GROUP_LABEL[value])} (${counts[value]})`,
+            label:
+              counts === undefined
+                ? t(GROUP_LABEL[value])
+                : `${t(GROUP_LABEL[value])} (${counts[value]})`,
           }))}
         />
 
@@ -800,7 +794,7 @@ export function MyListingsPage() {
               filters={
                 <FiltersButton
                   testid={"my-listings-filters"}
-                  resultCount={query.isSuccess ? counts[group] : undefined}
+                  resultCount={query.isSuccess ? counts?.[group] : undefined}
                   filters={tableFilters}
                 />
               }
@@ -860,7 +854,7 @@ export function MyListingsPage() {
               testid="my-listings-pagination"
               offset={paging.page * paging.pageSize}
               pageSize={paging.pageSize}
-              total={query.isSuccess ? counts[group] : undefined}
+              total={query.isSuccess ? counts?.[group] : undefined}
               onPrevious={() => {
                 paging.setPage((current) => Math.max(0, current - 1));
                 setSelected([]);

@@ -178,16 +178,21 @@ it("UFA-45 legal page loads and shows each failed source with Retry that reads a
     source.mockReturnValueOnce(new Promise(() => {}));
     draw(<LegalPage />);
     expect(screen.getByRole("status")).toHaveTextContent(en["common.loading"]);
+    // INC-1827: a kind reads "No version yet" once its documents are read, never before or instead.
+    const told = () => screen.queryAllByText(en["admin.legal.none"]);
+    if (source === state.docs) expect(told()).toEqual([]);
     cleanup();
     source.mockRejectedValueOnce(new TypeError("Failed to fetch"));
     draw(<LegalPage />);
     const alert = await screen.findByTestId("legal-page-failed");
     expect(alert).toHaveTextContent(en["admin.legal.error.load"]);
     expect(alert).toHaveTextContent(en["failure.network"]);
+    if (source === state.docs) expect(told()).toEqual([]);
     const calls = source.mock.calls.length;
     fireEvent.click(within(alert).getByRole("button", { name: en["common.retry"] }));
     await waitFor(() => expect(source).toHaveBeenCalledTimes(calls + 1));
     await waitFor(() => expect(screen.queryByTestId("legal-page-failed")).toBeNull());
+    expect(told().length).toBeGreaterThan(0);
     cleanup();
   }
 });

@@ -108,15 +108,17 @@ export function FilterChips({
   testid: string;
   filters: readonly TableFilter[];
 }) {
-  const { t } = useI18n();
+  const { t, tv } = useI18n();
   const chips = tableFilterChips(filters, useFilterChipWords());
-  // INC-1346 — a failed choices read is said here once, even when no chip is drawn.
+  // INC-1346 — a failed choices read is said here once, even when no chip is drawn. INC-1827 — with
+  // the filter's name: several that fail together were the same words, one under the other.
   const notices = choiceFailures(filters).map((read) => (
     <FailureNotice
       key={read.testid}
       error={read.failure}
       testid={read.testid}
       size="line"
+      subject={tv("prim.table.filterFailed", { name: read.name })}
       onRetry={read.retry}
     />
   ));

@@ -12,7 +12,7 @@ import { logOnDemandFailure, refreshPage } from "@/lib/on-demand-failure";
 import { resilientLazy } from "@/lib/resilient-lazy";
 import { FailureNotice } from "./failure-notice";
 import { failureKind, isRetryable, loadFailureReader } from "./failure-reason";
-import { VIEW_AS_BAR_CLASS } from "./view-as-bar-look";
+import { ViewAsBar } from "./view-as-bar";
 
 const SERVICE_LABEL = "the impersonation service";
 const SERVICE = loadOnce(() => import("@/features/admin/impersonation/impersonation-service"));
@@ -83,7 +83,7 @@ export function ImpersonationNotice() {
   if (outcome === "ended") return null;
 
   return (
-    <div data-testid="impersonation-notice" role="status" className={VIEW_AS_BAR_CLASS}>
+    <ViewAsBar testid="impersonation-notice" role="status">
       <p className="min-w-0 break-words text-sm font-medium">
         {outcome === "none" ? t("impersonation.noneActive") : t("impersonation.mayBeActive")}
       </p>
@@ -130,7 +130,7 @@ export function ImpersonationNotice() {
           {t("impersonation.endNow")}
         </Button>
       )}
-    </div>
+    </ViewAsBar>
   );
 }
 

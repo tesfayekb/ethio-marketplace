@@ -47,7 +47,7 @@ export function CompareBar({
       data-testid="compare-bar"
       data-choosing={choosing}
       className={cn(
-        "fixed inset-x-2 bottom-2 z-30 mx-auto flex max-w-xl flex-col gap-2 rounded-card border border-card-rule bg-card p-3 shadow-lg",
+        "fixed inset-x-2 bottom-[calc(var(--view-as-bar)+0.5rem)] z-30 mx-auto flex max-w-xl flex-col gap-2 rounded-card border border-card-rule bg-card p-3 shadow-lg",
         NOTICE_DOCK,
         NOTICE_DOCK_SURFACE,
       )}

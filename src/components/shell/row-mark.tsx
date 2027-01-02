@@ -23,7 +23,7 @@ export type RowMarkState = {
  * INC-1598 — the mark's reason, drawn beside the row's name. The row's accessible name already
  * carries the same words, so the line itself is hidden from assistive technology.
  */
-export function RowMarkReason({
+function RowMarkReason({
   reason,
   failed,
   className,
@@ -44,6 +44,39 @@ export function RowMarkReason({
     >
       {reason}
     </span>
+  );
+}
+
+/**
+ * INC-1655 — what stands beside a row's name: its mark's reason, or how many are new. ONE drawer for
+ * the rail's rows and a side panel's rows, so neither ever joins them into the name itself. The
+ * row's accessible name already carries the same words.
+ */
+export function RowBeside({
+  row: { reason, alertFailed, count },
+  className,
+}: {
+  row: RowMarkState & { readonly count?: string };
+  className?: string;
+}) {
+  return (
+    <>
+      {reason !== undefined ? (
+        <RowMarkReason reason={reason} failed={alertFailed !== undefined} className={className} />
+      ) : null}
+      {count !== undefined ? (
+        <span
+          aria-hidden="true"
+          data-testid="rail-count"
+          className={cn(
+            className,
+            "ms-auto shrink-0 rounded-full bg-destructive px-1.5 text-xs font-semibold leading-5 text-destructive-foreground",
+          )}
+        >
+          {count}
+        </span>
+      ) : null}
+    </>
   );
 }
 

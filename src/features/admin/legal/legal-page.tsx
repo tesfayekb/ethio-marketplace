@@ -343,7 +343,9 @@ export function LegalPage() {
               onRetry={retryFailed}
             />
           ) : null}
-          {LEGAL_KINDS.map((kind) => {
+          {/* INC-1827 — what each kind holds is said once it is known: while the read runs or after it
+              failed, "No version yet" would be untrue. */}
+          {(documents.data === undefined ? [] : LEGAL_KINDS).map((kind) => {
             const docs = (documents.data ?? [])
               .filter((doc) => doc.kind === kind)
               .sort((a, b) => compareCodes(a.country_code ?? "", b.country_code ?? ""));

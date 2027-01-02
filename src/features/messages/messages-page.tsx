@@ -151,7 +151,7 @@ export function MessagesPage({
           aria-label={t("nav.messages")}
           // INC-1825 — beside a long talk the list stays in view and scrolls by itself.
           className={cn(
-            "min-w-0 md:sticky md:top-[calc(var(--talk-top,8.5rem)+1rem)] md:max-h-[calc(100dvh-var(--talk-top,8.5rem)-2rem)] md:overflow-y-auto",
+            "min-w-0 md:sticky md:top-[calc(var(--talk-top,8.5rem)+1rem)] md:max-h-[calc(100dvh-var(--talk-top,8.5rem)-var(--view-as-bar)-2rem)] md:overflow-y-auto",
             open && "hidden md:block",
           )}
         >

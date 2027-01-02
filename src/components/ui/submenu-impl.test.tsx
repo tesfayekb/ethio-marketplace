@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import {
   RouterProvider,
   createMemoryHistory,
@@ -9,7 +9,7 @@ import { Car } from "lucide-react";
 import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { RowMark } from "@/components/shell/row-mark";
+import { RowBeside, RowMark } from "@/components/shell/row-mark";
 import { SUBMENU_SIGNALS, submenuTriggerProps } from "@/components/shell/submenu/submenu-signal";
 
 import {
@@ -61,6 +61,7 @@ const LEVELS: Record<string, SubmenuLevel> = {
       {
         key: "sedans",
         label: "Sedans",
+        count: "3",
         testid: "rail-category-sedans",
         to: "/c/$slug",
         hasChildren: false,
@@ -70,6 +71,7 @@ const LEVELS: Record<string, SubmenuLevel> = {
         label: "Coupes",
         accessibleLabel: "Coupes — Needs attention",
         alert: true,
+        reason: "Needs attention",
         icon: Car,
         testid: "rail-category-coupes",
         to: "/c/$slug",
@@ -80,6 +82,7 @@ const LEVELS: Record<string, SubmenuLevel> = {
         label: "Vans",
         accessibleLabel: "Vans — Could not check",
         alertFailed: { reason: "server", diagnostic: "server 503" },
+        reason: "Could not check",
         icon: Car,
         testid: "rail-category-vans",
         to: "/c/$slug",
@@ -98,6 +101,7 @@ function Harness() {
       <SubmenuLayer
         itemsOf={(key) => LEVELS[key] ?? null}
         Mark={RowMark}
+        Beside={RowBeside}
         edgeOf={(el) => el.closest("aside") ?? el}
         showHeader={false}
         signals={SUBMENU_SIGNALS}
@@ -250,6 +254,7 @@ describe("the sub-menu mechanism (DEC-288)", () => {
         <SubmenuLayer
           itemsOf={(key) => LEVELS[key] ?? null}
           Mark={RowMark}
+          Beside={RowBeside}
           edgeOf={(el) => el.closest("aside") ?? el}
           showHeader={false}
           signals={SUBMENU_SIGNALS}
@@ -377,6 +382,26 @@ describe("the sub-menu mechanism (DEC-288)", () => {
     const plain = screen.getByTestId("rail-category-sedans");
     expect(plain).toHaveAttribute("aria-label", "Sedans");
     expect(plain).not.toHaveAttribute("data-alert");
+  });
+
+  it("SMN-12 what stands beside a panel row's name is its own element, never joined into the name: the mark's reason, or how many are new (INC-1655) uf:A1.9", async () => {
+    const opener = await mount();
+    fireEvent.pointerEnter(opener, { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(SUBMENU_OPEN_MS));
+    fireEvent.pointerEnter(screen.getByTestId("rail-category-cars"), { pointerType: "mouse" });
+    act(() => vi.advanceTimersByTime(SUBMENU_OPEN_MS));
+    const beside = (row: string, part: string) =>
+      screen.getByTestId(row).querySelector(`[data-testid="${part}"]`);
+    for (const [row, name, reason] of [
+      ["rail-category-coupes", "Coupes", "Needs attention"],
+      ["rail-category-vans", "Vans", "Could not check"],
+    ] as const) {
+      expect(within(screen.getByTestId(row)).getByText(name)).toBeInTheDocument();
+      expect(beside(row, "rail-alert-reason")).toHaveTextContent(reason);
+      expect(beside(row, "rail-count")).toBeNull();
+    }
+    expect(beside("rail-category-sedans", "rail-count")).toHaveTextContent(/^3$/);
+    expect(beside("rail-category-sedans", "rail-alert-reason")).toBeNull();
   });
 
   it("NLV-1 navLevelOf hands each panel row its item's mark and the name with its words (INC-1502)", () => {

@@ -128,6 +128,27 @@ describe("DataTable C7 contract", () => {
       expect(onFirst).not.toHaveBeenCalled();
     },
   );
+  it("DTK-14 a server page that no read has answered says it loads, never that nothing matches, whatever its caller calls loading; a failed one says why (INC-1827)", () => {
+    const table = (error: unknown) => (
+      <DataTable<Row>
+        columns={columns()}
+        serverPage={{ rows: undefined, first: true, busy: false, onFirst: vi.fn() }}
+        loading={false}
+        error={error}
+        rowKey={(row) => row.id}
+        rowTestId={(row) => row.id}
+        caption="fixture"
+        emptyState={<p data-testid="slot-empty">empty</p>}
+        loadingState={<p data-testid="slot-loading">loading</p>}
+      />
+    );
+    const { rerender } = render(table(null));
+    expect(screen.getByTestId("slot-loading")).toBeInTheDocument();
+    expect(screen.queryByTestId("slot-empty")).toBeNull();
+    rerender(table(new Error("offline")));
+    expect(screen.getByTestId("data-table-error")).toBeInTheDocument();
+    expect(screen.queryByTestId("slot-empty")).toBeNull();
+  });
   it("DTK-13 the cursor table's empty completed page uses the same first-page recovery", () => {
     const onFirst = vi.fn();
     render(

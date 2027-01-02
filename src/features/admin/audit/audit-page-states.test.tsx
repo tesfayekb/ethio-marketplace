@@ -154,6 +154,8 @@ it("UFA-31 audit list loads, fails with its own words and Retry reads again to a
   expect(await screen.findByTestId("data-table-loading")).toHaveTextContent(
     en["admin.audit.loading"],
   );
+  // INC-1827: the table says it loads before its list is asked too; this drawing's ask is made.
+  await waitFor(() => expect(state.list).toHaveBeenCalledTimes(1));
   cleanup();
   state.list.mockRejectedValueOnce(new TypeError("Failed to fetch"));
   draw();

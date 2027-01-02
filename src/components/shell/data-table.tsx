@@ -693,7 +693,10 @@ export function DataTable<T>({
       </div>,
     );
 
-  if (loading) return stateBox("data-table-loading", loadingState);
+  // INC-1827 — a server page that no read has answered is not an empty one: a read that waits for the
+  // kept view or its filters is not "loading" to its caller, and the table said that nothing matches.
+  const unanswered = serverPage !== undefined && answeredRows === undefined && !error;
+  if (loading || unanswered) return stateBox("data-table-loading", loadingState);
   if (error)
     return frame(
       <div className={cn(CARD_SURFACE, "min-w-0 p-6", STATE_AT[cardUntil])}>

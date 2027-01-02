@@ -301,8 +301,12 @@
   --lift-bar: 0 1px 6px oklch(0.254 0.014 253.1 / 0.07);
   --lift-side: 1px 0 8px oklch(0.254 0.014 253.1 / 0.06);
   /* C2b — the phone bottom bar's height; every sticky/fixed bottom edge
-     below md sits above it through this one variable (0px from 48rem). */
-  --bottom-bar: calc(3.75rem + env(safe-area-inset-bottom));
+     below md sits above it through this one variable (0px from 48rem).
+     INC-1811 — while staff view as someone, the view-as bar stands on it at every width and
+     gives its height (view-as-bar.tsx): what reads --bottom-bar keeps clear of both. */
+  --nav-bar: calc(3.75rem + env(safe-area-inset-bottom));
+  --view-as-bar: 0px;
+  --bottom-bar: calc(var(--nav-bar) + var(--view-as-bar));
   /* Sage §11 (R6, S1-2 ruling 1) — the Post disc's rise above the bar's top edge;
      every pinned control and the page's bottom scroll padding clear it (0px from 48rem). */
   --bar-rise: 0.875rem;
@@ -868,7 +872,7 @@
  */
 @media (min-width: 48rem) {
   :root {
-    --bottom-bar: 0px;
+    --nav-bar: 0px;
     --bar-rise: 0px;
   }
 }
