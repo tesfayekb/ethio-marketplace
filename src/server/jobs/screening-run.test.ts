@@ -604,15 +604,22 @@ describe("no ad is left behind (cursor-s2f1, contract 8)", () => {
     }
   });
 
-  it("S2F1-U8 an answer that is no count fails the run before any claim", async () => {
+  it("S2F1-U8 an answer that is no count is kept: the claim and the minute's work run, and the run ends failed with it", async () => {
     for (const bad of [true, -1, 1.5, null]) {
       state.rpc.length = 0;
+      state.logs.length = 0;
       state.unread = bad;
+      state.claims.push([CLEAN_JOB]);
       expect(await run(), String(bad)).toMatchObject({
         outcome: "failed",
         reason: "server_error",
+        asked: 1,
+        clean: 1,
       });
-      expect(names()).not.toContain("screening_claim");
+      expect(names(), String(bad)).toContain("screening_claim");
+      expect(names(), String(bad)).toContain("reviewReports");
+      expect(finish()[0]?.args, String(bad)).toMatchObject({ p_outcome: "failed", p_asked: 1 });
+      expect(state.logs, String(bad)).toEqual(["screening_unread_enqueue: answer out of shape"]);
     }
   });
 });

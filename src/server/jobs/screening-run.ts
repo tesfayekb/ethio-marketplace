@@ -214,7 +214,8 @@ export type QueueJob = {
   path: string;
   /**
    * Work the same lease runs before the orchestrator claims (cursor-s2f1): the live queue's only, the
-   * ads that wait in review with no job (`queueUnreadAds`). A failure fails the run.
+   * ads that wait in review with no job (`queueUnreadAds`). A failure is kept: the orchestrator and the
+   * work after it run as they would, and the run then ends failed.
    */
   before?: (run: JobRun) => Promise<void>;
   /** The orchestrator's dependencies over this run's service client; `log` writes one line under `path`. */
@@ -237,7 +238,15 @@ export function screeningQueue(queue: QueueJob): LeasedJob {
     work: async (run) => {
       // The lease was taken just before the work: what is left of it is read against this.
       const leaseEndsAt = run.now() + LEASE_SECONDS * 1000;
-      if (queue.before !== undefined) await queue.before(run);
+      // cursor-s2f1: one bad answer before the claim must not stop the judging of every ad and message, so
+      // it is written here, at once, and the run is answered as failed at its end.
+      const heldBack = await (queue.before?.(run) ?? Promise.resolve()).then(
+        () => false,
+        (error: unknown) => {
+          logRouteError(queue.path, error);
+          return true;
+        },
+      );
       const result = await runScreening(queue.wire(run.admin, run.log, run.now));
       run.counts.asked = result.asked;
       run.counts.clean = result.clean;
@@ -245,6 +254,7 @@ export function screeningQueue(queue: QueueJob): LeasedJob {
       run.counts.unavailable = result.unavailable;
       if (queue.after !== undefined && result.outcome !== "failed")
         await queue.after(run, { open: result.outcome === "ok", leaseEndsAt });
+      if (heldBack) return { outcome: "failed", reason: "server_error" };
       return { outcome: result.outcome, reason: result.reason };
     },
   };
