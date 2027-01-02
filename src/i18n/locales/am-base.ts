@@ -407,6 +407,7 @@ export const amBase: { [K in keyof typeof enBase]: string } = {
   "mfa.stepUpUnavailableHint": "ይህን እርምጃ ለመፈጸም በቅንብሮች → ባለሁለት ደረጃ ማረጋገጫ ውስጥ የማረጋገጫ መተግበሪያ ያዘጋጁ።",
   "impersonation.banner": "እንደ {name} በመመልከት ላይ — በ{time} ያበቃል",
   "impersonation.unknownTarget": "ይህ መለያ",
+  "impersonation.readError": "እንደ ሌላ ሰው እየተመለከቱ እንደሆነ ማረጋገጥ አልተቻለም።",
   "impersonation.open": "እይታውን ክፈት",
   "impersonation.endNow": "አሁን አቁም",
   "impersonation.mayBeActive": "የመወከል ክፍለ ጊዜ ንቁ ሊሆን ይችላል።",

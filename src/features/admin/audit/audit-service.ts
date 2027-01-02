@@ -110,8 +110,9 @@ export interface AuditStats {
 export async function getAuditStats(days = 14): Promise<AuditStats> {
   const { data, error } = await supabase.rpc("admin_audit_stats", { p_days: days });
   if (error) throw readFailed(error);
-  const row = (data ?? [])[0];
-  if (!row) return { days: [], topActions: [], count24h: 0, count7d: 0, activeImpersonations: 0 };
+  // INC-1278 — the door answers one row always: any other answer is a failed read, never "no events".
+  const row = Array.isArray(data) ? data[0] : undefined;
+  if (!row) throw readFailed("admin_audit_stats: an answer that holds no counts");
   const dayRows = Array.isArray(row.days) ? row.days : [];
   const topRows = Array.isArray(row.top_actions) ? row.top_actions : [];
   return {

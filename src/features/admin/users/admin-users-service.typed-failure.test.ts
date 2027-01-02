@@ -4,7 +4,7 @@ const door = vi.hoisted(() => ({ rpc: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { rpc: door.rpc } }));
 
 import { ReaderError } from "@/lib/reader-failure";
-import { revokeRole } from "./admin-users-service";
+import { getUser, revokeRole } from "./admin-users-service";
 
 describe("a failed call is the typed failure (INC-1256)", () => {
   it("TFS-10 a failed revokeRole rejects as a ReaderError with the database's message and code", async () => {
@@ -21,4 +21,15 @@ describe("a failed call is the typed failure (INC-1256)", () => {
       failure: { code: raw.code },
     });
   });
+});
+
+it("SFD-17 an answer that is no list is a failed read; an empty list is no such user", async () => {
+  for (const data of [null, {}, { crawl: "malformed" }]) {
+    door.rpc.mockResolvedValueOnce({ data, error: null });
+    await expect(getUser("u-1"), JSON.stringify(data)).rejects.toMatchObject({
+      failure: { class: "malformed" },
+    });
+  }
+  door.rpc.mockResolvedValueOnce({ data: [], error: null });
+  await expect(getUser("u-1")).resolves.toBeNull();
 });

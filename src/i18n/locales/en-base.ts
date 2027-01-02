@@ -432,6 +432,7 @@ export const enBase = {
     "Set up an authenticator app in Settings → Two-factor authentication to complete this action.",
   "impersonation.banner": "Viewing as {name} — ends in {time}",
   "impersonation.unknownTarget": "this account",
+  "impersonation.readError": "We could not check whether you are viewing as someone else.",
   "impersonation.open": "Open view",
   "impersonation.endNow": "End now",
   "impersonation.mayBeActive": "A view-as session may be active.",

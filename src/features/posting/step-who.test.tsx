@@ -51,6 +51,8 @@ const who = vi.hoisted(() => ({
   lastContact: null as Record<string, unknown> | null,
   reads: 0,
   suggest: null as null | (() => Promise<string[]>),
+  line: vi.fn(async (): Promise<unknown> => null),
+  countries: vi.fn(async (): Promise<unknown> => []),
 }));
 vi.mock("./posting-service", () => ({
   readSellerIdentity: async () => {
@@ -67,8 +69,8 @@ vi.mock("./posting-service", () => ({
       contactPrefs: {},
     };
   },
-  readSellerLine: async () => null,
-  readCountries: async () => [],
+  readSellerLine: who.line,
+  readCountries: who.countries,
   readLastListingContact: async () => who.lastContact,
   saveIdentity: async () =>
     who.saveAnswer !== null
@@ -413,4 +415,20 @@ it("SWSF-4 a refusal a field shows is drawn by that field, not by the save line"
   await pickBusiness();
   expect(await screen.findByTestId("post-who-type-refusal")).toBeVisible();
   expect(screen.queryByTestId("post-who-save-failed")).toBeNull();
+});
+
+it("SFD-22 the seller's line and the list of countries that could not be read are each said; Retry reads that one again and nothing else", async () => {
+  who.line.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  who.countries.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  render(<StepWho contactPref={{ messages: true }} refusals={[]} onChange={vi.fn()} />);
+  const reads = who.reads;
+  for (const [testid, key] of [
+    ["post-who-line-failed", "post.review.sellerLineError"],
+    ["post-who-countries-failed", "post.who.countriesError"],
+  ] as const) {
+    expect(await screen.findByTestId(testid)).toHaveTextContent(key);
+    fireEvent.click(screen.getByTestId(`${testid}-retry`));
+    await waitFor(() => expect(screen.queryByTestId(testid)).toBeNull());
+  }
+  expect(who.reads).toBe(reads);
 });

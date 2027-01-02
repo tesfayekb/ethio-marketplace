@@ -121,6 +121,11 @@ viewer saved the ad (`listingViewerState`), the check of the owner's name on the
 the staff's read of an ad (`readAdminListing`). The public ad page names its places from its own
 document and asks for no country's tree. Each is held by SFD-1…14; the allowlist lost their lines.
 
+Lane LSET9 did the same for the staff's pages: the attributes' category list, the audit's counts,
+the coverage of names and the list of languages in Translations, a user's roles and countries, a
+user's own read, and whether a View as session is open (SFD-15…21); and for the posting form's
+contact step (SFD-22).
+
 ## It misses
 
 An accessibility violation that shows only after the load (a press, an open menu or dialog, a

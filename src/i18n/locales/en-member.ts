@@ -628,6 +628,7 @@ export const enMember = {
   "post.who.saveFailed": "Your details were not saved. Please tap Next to try again.",
   "post.who.identityLoading": "Reading your saved details…",
   "post.who.readFailed": "Your saved details could not be read. Enter them again below.",
+  "post.who.countriesError": "The list of countries could not be loaded.",
   "post.who.savedHint": "This is the name buyers will see.",
   "post.who.edit": "Change these",
   "post.who.aliasChecking": "Checking…",

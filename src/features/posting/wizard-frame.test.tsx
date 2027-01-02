@@ -345,6 +345,7 @@ it("SFD-14 a move to another category whose questions could not be read moves no
   if (state.draft === null) throw new Error("missing draft");
   const change = vi.fn();
   Object.assign(state.draft, { change });
+  state.draft.values.attributes = { colour: "red", plate: "AA-1" };
   const node = {
     id: "vans",
     nameEn: "Vans",
@@ -366,6 +367,7 @@ it("SFD-14 a move to another category whose questions could not be read moves no
     en["post.catalog.moveError"],
   );
   expect(change).not.toHaveBeenCalled();
+  expect(state.draft.values.attributes).toEqual({ colour: "red", plate: "AA-1" });
   state.questions.mockResolvedValue({ attributes: [] });
   await act(async () => fireEvent.click(screen.getByTestId("post-category-move-error-retry")));
   await act(async () => fireEvent.click(screen.getByTestId("post-category-move-yes")));

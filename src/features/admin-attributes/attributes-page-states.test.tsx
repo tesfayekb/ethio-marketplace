@@ -447,3 +447,15 @@ it("PL2-3 coverage door controls the column, chooser entry and failure notice", 
     }),
   ).toBeVisible();
 });
+
+it("SFD-19 with no category chosen the library stands and the category list that could not be read is said, with Retry uf:A19.15", async () => {
+  state.roster.mockRejectedValueOnce(new TypeError("Failed to fetch"));
+  draw();
+  expect(await screen.findByTestId("attribute-categories-error")).toHaveTextContent(
+    en["admin.categories.error"],
+  );
+  expect(await screen.findByRole("table")).toBeInTheDocument();
+  fireEvent.click(screen.getByTestId("attribute-categories-error-retry"));
+  await waitFor(() => expect(screen.queryByTestId("attribute-categories-error")).toBeNull());
+  expect(state.roster).toHaveBeenCalledTimes(2);
+});

@@ -951,6 +951,7 @@ export const enAdmin = {
   "admin.translations.subtitle": "Languages, coverage and the strings editor.",
   "admin.translations.loading": "Loading languages…",
   "admin.translations.error": "Languages could not be loaded.",
+  "admin.translations.dataStatsError": "The coverage of names could not be loaded.",
   "admin.translations.empty": "No languages yet.",
   "admin.translations.caption": "Languages",
   "admin.translations.stat.totalKeys": "Keys in the base catalog",

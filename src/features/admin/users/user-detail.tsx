@@ -417,6 +417,15 @@ export function AdminUserDetailPage({ userId }: { userId: string }) {
                 </Button>
               </div>
             ) : null}
+            {mayAssign && roles.error ? (
+              <FailureNotice
+                error={roles.error}
+                testid="assign-role-list-error"
+                subject={t("admin.roles.error")}
+                size="line"
+                onRetry={() => void roles.refetch()}
+              />
+            ) : null}
             {assign.error || revoke.error ? (
               rolesRefusal !== null ? (
                 <p role="alert" data-testid="roles-error" className="text-sm text-destructive">
@@ -705,6 +714,15 @@ function AdminUserEditForm({
           </NativeSelect>
         )}
       </Field>
+      {countries.error ? (
+        <FailureNotice
+          error={countries.error}
+          testid="edit-country-list-error"
+          subject={t("admin.countries.error")}
+          size="line"
+          onRetry={() => void countries.refetch()}
+        />
+      ) : null}
     </FormSection>
   );
 }

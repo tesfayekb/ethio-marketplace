@@ -22,3 +22,12 @@ describe("a failed call is the typed failure (INC-1256)", () => {
     });
   });
 });
+
+it("SFD-16 an answer that holds no counts is a failed read, never 'no events'", async () => {
+  for (const data of [null, [], {}, { crawl: "malformed" }]) {
+    door.rpc.mockResolvedValueOnce({ data, error: null });
+    await expect(getAuditStats(14), JSON.stringify(data)).rejects.toMatchObject({
+      failure: { class: "malformed" },
+    });
+  }
+});

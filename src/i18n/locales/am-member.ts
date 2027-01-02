@@ -602,6 +602,7 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "post.who.saveFailed": "ዝርዝሮችዎ አልተቀመጡም። እንደገና ለመሞከር ቀጣይ ይንኩ።",
   "post.who.identityLoading": "የተቀመጡ ዝርዝሮችዎ በመነበብ ላይ ናቸው…",
   "post.who.readFailed": "የተቀመጡ ዝርዝሮችዎ መነበብ አልቻሉም። ከታች እንደገና ያስገቡ።",
+  "post.who.countriesError": "የአገሮች ዝርዝር መጫን አልተቻለም።",
   "post.who.savedHint": "ገዢዎች የሚያዩት ስም ይህ ነው።",
   "post.who.edit": "እነዚህን ይቀይሩ",
   "post.who.aliasChecking": "በመፈተሽ ላይ…",

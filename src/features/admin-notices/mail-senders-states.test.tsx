@@ -271,3 +271,13 @@ it("MSN-7 the senders and the editor speak Amharic uf:A42.8 uf:A42.9", async () 
     expect(await screen.findByTestId(`mail-sender-${field}-refusal`)).toHaveTextContent(am[key]);
   }
 });
+
+it("SFD-23 a bot's wrong name is refused in Amharic too uf:A42.9", async () => {
+  state.language = "am";
+  await open("telegram");
+  type("mail-sender-name", "@scratch_bot");
+  save();
+  expect(await screen.findByTestId("mail-sender-name-refusal")).toHaveTextContent(
+    am["admin.notices.senders.error.botName"],
+  );
+});
