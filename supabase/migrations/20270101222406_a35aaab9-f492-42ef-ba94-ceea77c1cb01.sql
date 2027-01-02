@@ -8,8 +8,8 @@
 
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102030500') THEN
-    RAISE EXCEPTION 'cursor-s2f1 file 14: the mark 20270102030500 must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102040500') THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 14: the mark 20270102040500 must be applied first';
   END IF;
   IF EXISTS (SELECT 1 FROM public.staff_case_kinds k WHERE k.kind = 'account') THEN
     RAISE EXCEPTION 'cursor-s2f1 file 14: already applied';
@@ -438,4 +438,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20270102030600') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20270102040600') ON CONFLICT DO NOTHING;

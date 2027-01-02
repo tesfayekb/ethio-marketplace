@@ -6,8 +6,8 @@
 
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102030200') THEN
-    RAISE EXCEPTION 'cursor-s2f1 file 11: the mark 20270102030200 must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102040200') THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 11: the mark 20270102040200 must be applied first';
   END IF;
   IF to_regprocedure('public.account_action_expire_core(uuid[])') IS NOT NULL
      OR EXISTS (SELECT 1 FROM public.scheduled_jobs j WHERE j.job = 'suspension-end') THEN
@@ -143,4 +143,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20270102030300') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20270102040300') ON CONFLICT DO NOTHING;

@@ -7,8 +7,8 @@
 
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102030700') THEN
-    RAISE EXCEPTION 'cursor-s2f1 file 16: the mark 20270102030700 must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102040700') THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 16: the mark 20270102040700 must be applied first';
   END IF;
   IF to_regprocedure('public.my_account_state()') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-s2f1 file 16: already applied';
@@ -352,7 +352,19 @@ BEGIN
     PERFORM set_config('request.jwt.claims', json_build_object('sub', v_p::text, 'role', 'authenticated', 'aal', 'aal1')::text, true);
     v_got := v_got || ' ' || (public.my_account_state() ->> 'kind') || ' ' || coalesce(public.my_account_appeal('scratch words') ->> 'message', 'ok');
     PERFORM set_config('request.jwt.claims', '{}', true);
-    IF v_got IS DISTINCT FROM 'active notAppealable stopped:suspend:false ok alreadyAppealed true accountDeactivated 1:scratch words again ban notAppealable' THEN
+    -- the ban answered the appeal; the next suspension after a lift is appealed once more, and its lift answers that one
+    v_got := v_got || ' ' || (SELECT string_agg(c.state || ':' || c.decision, ',') FROM public.staff_cases c
+                               WHERE c.person_id = v_p AND c.kind = 'account');
+    PERFORM public.account_action_apply(v_p, 'lift', NULL, 'scratch reason of a lift', NULL, NULL);
+    PERFORM public.account_action_apply(v_p, 'suspend', 7, 'scratch reason of a second stop', NULL, NULL);
+    PERFORM set_config('door.outer', '', true);
+    PERFORM set_config('request.jwt.claims', json_build_object('sub', v_p::text, 'role', 'authenticated', 'aal', 'aal1')::text, true);
+    v_got := v_got || ' ' || coalesce(public.my_account_appeal('scratch words once more') ->> 'message', 'ok');
+    PERFORM set_config('request.jwt.claims', '{}', true);
+    PERFORM public.account_action_apply(v_p, 'lift', NULL, 'scratch reason of a second lift', NULL, NULL);
+    v_got := v_got || ' ' || (SELECT string_agg(c.decision, ',' ORDER BY c.decision) || ':' || count(*) FILTER (WHERE c.state <> 'closed')::text
+                                FROM public.staff_cases c WHERE c.person_id = v_p AND c.kind = 'account');
+    IF v_got IS DISTINCT FROM 'active notAppealable stopped:suspend:false ok alreadyAppealed true accountDeactivated 1:scratch words again ban notAppealable closed:keep ok keep,lift:0' THEN
       RAISE EXCEPTION 'cursor-s2f1 file 16 proof (b): %', v_got;
     END IF;
     RAISE EXCEPTION 'cursor-s2f1-proof-ok';
@@ -365,4 +377,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20270102030800') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20270102040800') ON CONFLICT DO NOTHING;

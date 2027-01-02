@@ -10,8 +10,8 @@
 
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102030100') THEN
-    RAISE EXCEPTION 'cursor-s2f1 file 10: the mark 20270102030100 must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102040100') THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 10: the mark 20270102040100 must be applied first';
   END IF;
   IF to_regprocedure('public.account_action_apply(uuid,text,integer,text,uuid,uuid)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-s2f1 file 10: already applied';
@@ -65,6 +65,10 @@ BEGIN
   IF NOT FOUND THEN PERFORM public.door_refuse('unknownUser'); END IF;
   IF p_by = p_person THEN PERFORM public.door_refuse('permissionDenied', 'own'); END IF;
   IF public.is_super_admin(p_person) THEN PERFORM public.door_refuse('badValue', 'person'); END IF;
+  -- an open appeal's case before the action (THE LOCK ORDER): only the appeal writes it, under the person's row
+  PERFORM 1 FROM public.staff_cases c
+    WHERE c.id = (SELECT a.appeal_case_id FROM public.account_actions a WHERE a.person_id = p_person AND a.ended_at IS NULL)
+    FOR UPDATE;
   SELECT * INTO v_open FROM public.account_actions a WHERE a.person_id = p_person AND a.ended_at IS NULL FOR UPDATE;
   -- closed by the under-18 rule: its own record, which no end by time gives back
   v_closed := EXISTS (SELECT 1 FROM public.minor_pauses m WHERE m.person_id = p_person AND m.ended_at IS NULL AND m.closed_at IS NOT NULL);
@@ -73,6 +77,10 @@ BEGIN
     IF v_open.id IS NULL AND v_status <> 'deactivated' THEN PERFORM public.door_refuse('nothingChanged'); END IF;
     IF v_open.id IS NOT NULL THEN
       UPDATE public.account_actions a SET ended_at = now(), ended_by = p_by, ended_reason = v_reason WHERE a.id = v_open.id;
+    END IF;
+    -- an appeal still open is answered by its suspension's end, whoever ends it; the desk closes its own case
+    IF v_open.appeal_case_id IS DISTINCT FROM p_case THEN
+      PERFORM public.standing_case_close(v_open.appeal_case_id, 'decided', 'lift', p_by, v_reason);
     END IF;
     IF p_by IS NULL AND v_closed THEN
       RETURN jsonb_build_object('action', 'lift', 'id', v_open.id, 'ads', 0);
@@ -112,6 +120,10 @@ BEGIN
       IF v_open.id IS NOT NULL THEN
         -- a suspension becomes a ban: the one open row is the ban
         UPDATE public.account_actions a SET ended_at = now(), ended_by = p_by, ended_reason = v_reason WHERE a.id = v_open.id;
+        -- its appeal is answered too: the person stays stopped
+        IF v_open.appeal_case_id IS DISTINCT FROM p_case THEN
+          PERFORM public.standing_case_close(v_open.appeal_case_id, 'decided', 'keep', p_by, v_reason);
+        END IF;
       END IF;
     END IF;
     INSERT INTO public.account_actions (person_id, kind, reason, ends_at, created_by, case_id, home_country_code)
@@ -261,7 +273,7 @@ DECLARE
 BEGIN
   v_ctx := public.door_context('staff', 'profiles', 'update', 'staff_moderation', NULL, 'global');
 
-  IF p_status NOT IN ('active','deactivated') THEN
+  IF p_status IS NULL OR p_status NOT IN ('active','deactivated') THEN
     PERFORM public.door_refuse('badValue', 'status');
   END IF;
   IF p_status = 'deactivated' AND COALESCE(btrim(p_reason), '') = '' THEN
@@ -286,7 +298,7 @@ GRANT EXECUTE ON FUNCTION public.admin_set_account_status(uuid, text, text) TO a
 DO $cut_admin_set_account_status$
 BEGIN
   IF (SELECT md5(replace(p.prosrc, chr(13), '')) FROM pg_proc p WHERE p.oid = 'public.admin_set_account_status(uuid,text,text)'::regprocedure)
-     IS DISTINCT FROM '57be187c46ba8b523d742e2b7f9dee41' THEN
+     IS DISTINCT FROM '10ab9d163bbd29ccdf10d6180f8aa12c' THEN
     RAISE EXCEPTION 'cursor-s2f1 file 10: the new admin_set_account_status is not the body this file names';
   END IF;
 END
@@ -586,6 +598,7 @@ BEGIN
                                WHERE a.person_id = v_sl[2] AND a.ended_at IS NULL)
              || ' ' || (SELECT l.status FROM public.listings l WHERE l.id = v_ads[4]);
     PERFORM set_config('request.jwt.claims', v_staff, true);
+    v_got := v_got || ' ' || split_part(public.admin_set_account_status(v_sl[2], NULL, 'scratch') ->> 'message', ':', 1);
     v_got := v_got || ' ' || (public.admin_set_account_status(v_sl[2], 'active') ->> 'ok');
     PERFORM set_config('request.jwt.claims', '{}', true);
     v_got := v_got || ' ' || (SELECT l.status || ':' || (l.stopped_by IS NULL)::text FROM public.listings l WHERE l.id = v_ads[4]);
@@ -599,7 +612,7 @@ BEGIN
     PERFORM set_config('request.jwt.claims', '{}', true);
     v_got := v_got || ' ' || (SELECT (a.case_id = v_case)::text || ':' || (a.created_by = v_s)::text FROM public.account_actions a
                                WHERE a.person_id = v_sl[2] AND a.ended_at IS NULL);
-    IF v_got IS DISTINCT FROM 'true true suspend:true paused true screening:true 1 permissionDenied suspend true:true' THEN
+    IF v_got IS DISTINCT FROM 'true true suspend:true paused badValue true screening:true 1 permissionDenied suspend true:true' THEN
       RAISE EXCEPTION 'cursor-s2f1 file 10 proof (d): %', v_got;
     END IF;
 
@@ -627,4 +640,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20270102030200') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20270102040200') ON CONFLICT DO NOTHING;

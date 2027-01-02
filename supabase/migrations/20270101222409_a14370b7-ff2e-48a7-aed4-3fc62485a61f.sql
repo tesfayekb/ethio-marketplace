@@ -6,8 +6,8 @@
 
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102030800') THEN
-    RAISE EXCEPTION 'cursor-s2f1 file 17: the mark 20270102030800 must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102040800') THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 17: the mark 20270102040800 must be applied first';
   END IF;
   IF EXISTS (SELECT 1 FROM public.screening_dials WHERE dial = 'posts_per_day.new') THEN
     RAISE EXCEPTION 'cursor-s2f1 file 17: already applied';
@@ -272,4 +272,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20270102030900') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20270102040900') ON CONFLICT DO NOTHING;

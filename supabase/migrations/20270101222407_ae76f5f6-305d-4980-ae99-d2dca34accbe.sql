@@ -7,8 +7,8 @@
 
 DO $precheck$
 BEGIN
-  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102030600') THEN
-    RAISE EXCEPTION 'cursor-s2f1 file 15: the mark 20270102030600 must be applied first';
+  IF NOT EXISTS (SELECT 1 FROM public.migration_marks WHERE version = '20270102040600') THEN
+    RAISE EXCEPTION 'cursor-s2f1 file 15: the mark 20270102040600 must be applied first';
   END IF;
   IF to_regprocedure('public.listing_contact_banned(uuid,jsonb)') IS NOT NULL THEN
     RAISE EXCEPTION 'cursor-s2f1 file 15: already applied';
@@ -267,4 +267,4 @@ BEGIN
 END
 $proof$;
 
-INSERT INTO public.migration_marks (version) VALUES ('20270102030700') ON CONFLICT DO NOTHING;
+INSERT INTO public.migration_marks (version) VALUES ('20270102040700') ON CONFLICT DO NOTHING;
