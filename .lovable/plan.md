@@ -1,10 +1,10 @@
 # LS2F1 — reported ads, stopped accounts, new sellers
 
-CI `6993295e6566021daf6c67505fb945a5c857a71a`: SUCCESS, completed 2027-01-02 12:43:27 UTC. Head equals base; app tree clean. Sandbox branch `edit/ast-YU2SIAQV` is permitted. No implementation or tests this turn. The accompanying chat contains the verified door/key-reader census and scope conflicts; those are part of this plan.
+CI `6993295e6566021daf6c67505fb945a5c857a71a`: SUCCESS (12:43:27 UTC). Head equals base; app tree clean. The accompanying item decisions and verified census are part of this plan. No implementation this turn.
 
 ## Build order and proposed file scope
 
-Three turns, only after ruling 1 supplies exact edits, final file list, Amharic and manifest rows. Paths below are relative to `src/`. New components/services get same-stem `.test.tsx`/`.test.ts`; their tests exercise lazy wrappers too. No extra files.
+Three turns after ruling 1. Paths relative to `src/`; every new component/service has a same-stem `.test.tsx`/`.test.ts`, covering its lazy wrapper too.
 
 1. Member screens (items 1,7,8,9):
 - `features/ad-page/{report-ad-dialog.tsx,report.ts,ad-page-refusals.ts}`; tests `{report-ad.test.tsx,report.test.ts,ad-page-refusals.test.ts,ad-page-words.test.ts}`.
@@ -26,11 +26,11 @@ Each turn: relevant `i18n/locales/en-{base,member,admin}.ts` and supervisor-supp
 
 ## Acceptance and boundaries
 
-The accompanying 11 item decisions, reader/key census, refusal order and conflicts are part of this plan. Item 2 and the identified Cursor reader/auth gaps remain blocked. Use register rows 5/18/27/29/50/52/119/160/161/178. Require ruled EN/AM component tests, planted censuses, whole-row manifest proofs, on-demand/error/fallback/step-up checks, format/lint/i18n and measured page weights. No SQL/auth/server/e2e/package/notification-event/ledger edits. Supervisor supplies ceiling/crawl lines. Ruling must settle grouped reports, Guide scope, missing fields, two-word labels and public catalog growth. Build only after ruling 1.
+Item 2 and identified Cursor reader/auth gaps remain blocked. Register rows: 5/18/27/29/50/52/119/160/161/178. Require ruled EN/AM tests, planted censuses, manifest proofs, existing conformance, format/lint/i18n and page-weight checks. No SQL/auth/server/e2e/package/event/ledger changes. Ruling supplies page lines and resolves grouped reports, Guide scope, missing fields, action labels and public catalog growth.
 
 ## Proposed English inventory
 
-Each line is `key suffix = exact English`; prefixes/layers below apply. Existing common.loading, common.retry, common.loadFailed, common.cancel, failure.noAccess/stepUp/gone, rate words and unchanged field/column labels are reused. New action labels use two words; ruling resolves the brief’s one-word alternatives.
+Each line: `suffix = English`, with prefix/layer below. Reuse existing loading/Retry/Refresh/Cancel, gate/rate/field/column words. Ruling settles two-word actions.
 
 Base, prefix `adPage.report.`:
 - choice.rule = It breaks a rule
@@ -47,7 +47,7 @@ Base, prefix `adPage.report.`:
 - chooseReason = Choose reason
 - closeReport = Close report
 - openNotifications = Open Notifications
-Already sold/Something else and five subchoices reuse existing reason keys. thanks/already retire only when their censused readers are updated; nine reason keys remain.
+Reuse Already sold/Something else/subchoice keys; retain all nine code-label keys. Retire thanks/already after the censused readers change.
 
 Member, prefix `account.state.`:
 - active = Active
@@ -60,6 +60,8 @@ Member, prefix `account.state.`:
 - notActiveHelp = Your account is not active. Contact us if you think this is a mistake.
 Member, prefix `account.paused.`:
 - title = Account state
+- head.title = Account state — ethio.com
+- head.description = Read your account state and appeal a suspension on ethio.com.
 - hidden = Your ads are hidden until then.
 - reference = Reference number: {number}
 - active = Your account is active.
@@ -74,12 +76,13 @@ Member, prefix `account.paused.`:
 - alreadyAppealed = You have already sent this appeal. Read your account state for its progress.
 - sentenceInvalid = Write 1 to 500 characters.
 - close = Close appeal
-Reuse existing under-18 rule/help/link-error words; existing appeal rate words where applicable.
+Reuse under-18 and link/rate words.
 Member:
 - post.refusal.dailyCap = You have posted today's limit for a new account. You can post again at {time}.
 - post.refusal.contactNotAccepted = This contact detail cannot be used. Contact us if you think this is a mistake.
 Help uses existing nav.contact. Cursor-only Base proposal:
 - auth.signupRefused = We cannot create this account. Contact us if you think this is a mistake.
+- auth.accountNotActive = Your account is not active and you have been signed out. Contact us if you think this is a mistake.
 
 Admin, prefix `admin.users.action.`:
 - open = Account action
@@ -105,10 +108,8 @@ Admin, prefix `admin.users.action.`:
 - superAdmin = You cannot take an account action on a super admin. Close this window.
 - changed = The account action has changed. Read it again before deciding.
 - banned = This account is banned and can only be lifted. Choose Lift action.
-Reuse reason field/required words and existing edit labels; detail-specific badValue days/reason/action uses these field hints, not raw text. Date-bearing minorClosedWhen waits for Cursor.
+Reuse reason/required/edit words; badValue details use field hints. minorClosedWhen waits for Cursor.
 Admin, prefix `admin.listings.waiting.`:
-- title = Reported ads
-- body = Reports that wait for staff.
 - ad = Ad
 - reports = Reports
 - judge = Automatic check
@@ -121,7 +122,9 @@ Admin, prefix `admin.listings.waiting.`:
 - clearHelp = Clear this report. This does not change the ad.
 - own = You cannot decide a report you made or a report of your own ad. Ask another reviewer.
 - closed = This report has already been decided. Read the list again.
-Reuse reason code labels and existing screening decision/policy words; absent judge draws no invented result. Section title/body keys reuse these values through approved registry keys.
+Reuse reason/screening keys; absent judge draws no result. Admin section keys:
+- admin.section.listingReports.title = Reported ads
+- admin.section.listingReports.body = Reports that wait for staff.
 Admin, prefix `admin.inbox.reports.`:
 - kind.account = Account appeal
 - kind.banReturn = Ban-list case
@@ -151,4 +154,4 @@ Admin, prefix `admin.safety.banHits.`:
 Conditional Guide replacements:
 - admin.users.guide.col.accountState = Active, paused or closed. Open the account for its reason and end date.
 - admin.users.guide.accountActions = Open the person's page. Account action previews the change before you give a reason and confirm with your second factor. Edit profile and roles in the one Edit window. You cannot act on yourself or a super admin.
-No Amharic is authored; ruling supplies it byte for byte. Unknown future codes remain data, never HTML or guessed cause.
+Amharic comes verbatim from ruling 1; no HTML or guessed cause.
