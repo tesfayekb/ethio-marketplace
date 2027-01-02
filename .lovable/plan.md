@@ -1,77 +1,157 @@
-# Turn S6 plan — every dialog, sheet and overlay from one primitive, one look
+# LS2F1 — reported ads, stopped accounts, new sellers
 
-(Turn C's plan, written just before this request, is drafted and can be shown again when C is asked for. Summary: one `--press` token + `PRESSED` constant in menu-row.ts with a small root pointerdown listener; `useMenuAt()` in menu-current.ts reads the router's pending location for the chosen-item mark only, while the frame stays on INC-581's committed path; CF-PRESS-1 rules 1–3, PS-1…4, about +0.4 KiB per page.)
+CI `6993295e6566021daf6c67505fb945a5c857a71a`: SUCCESS (12:43:27 UTC). Head equals base; app tree clean. The accompanying item decisions and verified census are part of this plan. No implementation this turn.
 
-## CI first
-- Newest completed run on the evidence page (12:27Z): 53aaccf3 FAILURE. Brief names its two reds (/dev/style 245.9/246; lane 1 start, INC-1028) as B2's to fix first; this plan does not fix them.
-- No completed run on 836d1030 yet. Read again before the build turn's push.
+## Build order and proposed file scope
 
-## What the operator will see
-Report this ad, Share this ad, the photo editor, every confirm box, the translation history drawer, the staff filter panel, the map pin dropper, the photo viewer and the ad preview all share one panel, one dark backdrop, one title size, one 40 px close button, one footer divider, the same choice rows as the dropdowns and the same pressed-in text fields — in light and dark, at every width.
+Three turns after ruling 1. Paths relative to `src/`; every new component/service has a same-stem `.test.tsx`/`.test.ts`, covering its lazy wrapper too.
 
-## Census (836d1030; build turn pastes full file:line)
-Primitive consumers — "uses the primitive":
-- dialog (11 incl. command.tsx): report-ad, share-ad, background-dialog, category-dialogs, listing-detail, step-up-gate, legal-publish-dialog, photo-editor, legal-page, dev.style, command.tsx.
-- alert-dialog (12): my-listings-page, my-listing-page, certify-confirm, pseudo-bar, delete-language-dialog, approve-bar, ai-bulk-bar, category-move-dialog, legal-editor-form, admin edit route, screening-page, name-checks.
-- sheet (2): history-drawer, sidebar.tsx (phone sidebar).
-- popover (1): toolbar-panel.tsx — imports `@radix-ui/react-popover` by value via popover.tsx, plus visible-area: rides nine staff pages' first paint (F4b's raised ceilings).
-- native-select (4 importers: locations-toolbar, categories-page, attributes-page, data-table).
+1. Member screens (items 1,7,8,9):
+- `features/ad-page/{report-ad-dialog.tsx,report.ts,ad-page-refusals.ts}`; tests `{report-ad.test.tsx,report.test.ts,ad-page-refusals.test.ts,ad-page-words.test.ts}`.
+- New `routes/account_.paused.tsx`; `features/account/{paused-page.tsx,account-state-service.ts,account-refusals.ts,account-appeal-dialog.tsx,account-appeal-dialog-lazy.ts}`. Edit `paused-section.tsx` and its `.test.tsx`/`.census.test.ts` only for shared under-18 presentation.
+- New `lib/account-states.ts`, `.test.ts`, `.census.test.ts`.
+- `features/posting/{refusal-text.ts,refusal-text.test.ts,refusal-words.test.ts,step-review.tsx,step-review.test.tsx,wizard.tsx,wizard-frame.test.tsx}`; new `posting-contact-help.tsx` and test; regression `routes/my-listing-edit-refusals.test.tsx`.
+2. Staff accounts (items 3,6,9,10):
+- `features/admin/users/{user-detail.tsx,admin-users-service.ts,use-admin-users.ts,access-refusals.ts,users-list.tsx}`; existing tests `{user-detail-states.test.tsx,user-detail-failure.test.tsx,staff-form-gates.test.tsx,access-refusals.test.ts,admin-users-service.typed-failure.test.ts,users-list-states.test.tsx}`.
+- New same-folder `{account-action-dialog.tsx,account-action-history.tsx,account-action-refusals.ts,user-edit-dialog.tsx}` and tests.
+- `features/admin-listings/listing-page.tsx`; new `listing-account-state.test.tsx`.
+- `features/my-listings/{my-listing.ts,promote-service.ts}` and their existing `.test.ts`.
+- New `features/admin-safety/{ban-hits.tsx,ban-hits-service.ts}` and tests; edit `overview-page.tsx`, `overview-page-states.test.tsx`.
+3. Staff reports (items 4,5,10,11):
+- New `routes/admin.listings_.reports.tsx`, `features/admin-listings/{waiting-reports-page.tsx,waiting-reports-service.ts,waiting-report-close.tsx}` and tests.
+- `features/admin/{sections.ts,sections.test.ts,rail-items.ts,rail-items.test.ts}`.
+- `features/admin-inbox/{reports-page.tsx,report-view.tsx,report-decide.tsx,inbox-service.ts,inbox-words.ts,inbox-refusals.ts}`; tests `{reports-page.test.tsx,inbox-service.test.ts,inbox-refusals.test.ts}`.
+- `lib/{inbox-search.ts,inbox-search.test.ts}`; new `lib/phase-one-edit.census.test.ts`.
+Each turn: relevant `i18n/locales/en-{base,member,admin}.ts` and supervisor-supplied Amharic counterparts; `scripts/conformance/user-facing-manifest.txt`; relevant screen documentation in `docs/features/{account-actions,screening-pipeline,staff-desks}.md`. Guide replacements are conditional: shared `components/shell/{block-guide.tsx,block-guide-sheet.tsx}` and tests need an approved per-part key override; then en/am-guide. No second Guide implementation.
 
-"Draws its own":
-- toolbar-panel.tsx :68 — phone branch draws its own `DialogPrimitive.Overlay` `bg-foreground/45`.
-- preview-sheet.tsx :73–75 — `fixed inset-0`, role=dialog, aria-modal.
-- photo-gallery.tsx :357–361 — full-screen viewer, own role/aria-modal.
-- map-pin-dropper.tsx :352–357 — own overlay `bg-background/80` and panel.
+## Acceptance and boundaries
 
-Own classes on dialog parts outside the primitive:
-- photo-editor.tsx :237 (`max-h-[95vh] overflow-y-auto`), :350 (`DialogFooter gap-2`); background-dialog.tsx :203 (`gap-2`); legal-publish-dialog.tsx :46 (`max-h-[85dvh] overflow…`). Build turn greps every `*Content|Title|Description|Footer|Header|Close` className across src.
+Item 2 and identified Cursor reader/auth gaps remain blocked. Register rows: 5/18/27/29/50/52/119/160/161/178. Require ruled EN/AM tests, planted censuses, manifest proofs, existing conformance, format/lint/i18n and page-weight checks. No SQL/auth/server/e2e/package/event/ledger changes. Ruling supplies page lines and resolves grouped reports, Guide scope, missing fields, action labels and public catalog growth.
 
-Unused primitives:
-- drawer.tsx (vaul): no consumer — **retire** (delete, intentional-deletions line; drops its CF-LOOK-1 line look-values-allowlist :3; vaul stays in package.json — a package change is its own turn, K2).
-- select.tsx (Radix select): no consumer — **retire** (same); the searchable picker and native select own those concerns (D264).
+## Proposed English inventory
 
-Allowlists:
-- choice-lists-allowlist.txt holds **21** native-select lines "until SAGE-S6", not five as the request says, plus toolbar-panel#PopoverContent. Proposal: the closed native select is a field, not an overlay (D264 premise 4) — each line gets reason "a native select is a dialog field: closed control takes DIALOG_FIELD; the device draws its list" and until `permanent`, collapsed to one rule in CF-LIST-1 (native-select.tsx is the only `<select>` drawer; the 20 consumer lines go once they import NativeSelect — itself a K2 count, ruled per file in the build census). toolbar-panel#PopoverContent goes (S6-2).
-- look-values-allowlist :3 (drawer) goes with drawer.tsx.
+Each line: `suffix = English`, with prefix/layer below. Reuse existing loading/Retry/Refresh/Cancel, gate/rate/field/column words. Ruling settles two-word actions.
 
-## Mechanism
-1. **Constants** in `src/components/shell/menu-row.ts` beside the list constants (one look file; rename to `overlay-look.ts` only if ruled):
-   `DIALOG_OVERLAY`, `DIALOG_PANEL` (`bg-popover rounded-dialog px-6 py-5.5 shadow-dialog`), `DIALOG_TITLE` (`font-display text-xl font-extrabold`), `DIALOG_TEXT`, `DIALOG_CLOSE` (40 px, control style), `DIALOG_FOOTER` (`shadow-divider-top pt-4`), `DIALOG_CHOICE` (40 px, 12 px radius, chosen `bg-nav-pill` + `inset ring --nav-ink`), `DIALOG_FIELD` (`bg-field shadow-field`), `SHEET_PANEL` (edge variant of DIALOG_PANEL), `VIEWER_PANEL` (full-screen, no radius). Separators and labels reuse LIST_SEPARATOR/LIST_LABEL.
-2. **Tokens** in styles.css + themes.ts (light/dark): `--radius-dialog` 20px, `--shadow-dialog` (ring + two layers, §14), `--overlay-scrim`, `--shadow-divider-top`. Field tokens reuse `--shadow-field` if present, else added.
-3. **Parts read them only:** dialog.tsx, alert-dialog.tsx, sheet.tsx take the constants; size props (`size="tall"` = bounded height + scroll) replace the consumers' `max-h-…` classes; `DialogFooter` owns its gap.
-4. **Full-screen surfaces join the facade:** a `variant="viewer"` / `variant="sheet-full"` on dialog.tsx (Radix Dialog, so focus trap, Escape, scroll lock, row 77 and NoticeOutlet come free). photo-gallery, preview-sheet and map-pin-dropper move onto it. Fallback if Radix focus trap breaks the map (Leaflet keyboard): map-pin-dropper keeps its layer with an allowlist line `key | reason | until S6-3`.
-5. **Popover joins row 48:** `popover-impl.tsx` (Radix popover + collisionPaddingNow) behind overlay-loader.ts / overlays-impl.ts; popover.tsx becomes a facade (OverlayRoot/Trigger/Content) like dropdown-menu. visible-area leaves first paint again (F4a ruling 2). toolbar-panel's phone branch uses the facade's sheet, not its own Overlay.
-6. **Select** retired, so nothing to join; CF-OV gets a rule that a Radix select import fails.
+Base, prefix `adPage.report.`:
+- choice.rule = It breaks a rule
+- choice.category = Wrong category or a duplicate
+- choice.under18 = The seller may be under 18
+- choice.rights = It uses my photo or my work, or it is about me
+- whichRule = Which rule does it break?
+- whichCategory = Which one is wrong?
+- noteHelp = Staff read this note. The automatic check does not.
+- sent = Thank you. We are checking this ad now. You will get a notification with the result.
+- alreadyReported = You have already reported this ad. Check Notifications for the result.
+- reportingPaused = Reporting is paused for now. Close this window.
+- reasonUnavailable = This reason is not available. Choose another reason.
+- chooseReason = Choose reason
+- closeReport = Close report
+- openNotifications = Open Notifications
+Reuse Already sold/Something else/subchoice keys; retain all nine code-label keys. Retire thanks/already after the censused readers change.
 
-## Guard
-- **CF-DIALOG-1** (scripts/conformance/dialogs.test.ts, kit census, wired.test.ts): rule 1 a dialog/sheet/alert part with a look class (radius, shadow, bg, padding, text size/weight, max-h) outside src/components/ui fails; rule 2 `role="dialog"|"alertdialog"`, `aria-modal` or `fixed inset-0` outside the primitives fails; rule 3 a primitive file not reading the DIALOG_* constants fails. Planted DG-1…3. Allowlist `key | reason | until`, empty unless the map fallback is ruled.
-- **CF-OV-4**: popover-impl / any `@radix-ui/react-popover|react-select` import by value outside the impl fails (planted OV-4); the weight guard's MUST_NOT_CARRY adds the popover impl and visible-area for staff pages.
+Member, prefix `account.state.`:
+- active = Active
+- paused = Paused
+- closed = Closed
+- notActive = Not active
+- until = Paused until {date}.
+- yourUntil = Your account is paused until {date}.
+- yourClosed = This account is closed.
+- notActiveHelp = Your account is not active. Contact us if you think this is a mistake.
+Member, prefix `account.paused.`:
+- title = Account state
+- head.title = Account state — ethio.com
+- head.description = Read your account state and appeal a suspension on ethio.com.
+- hidden = Your ads are hidden until then.
+- reference = Reference number: {number}
+- active = Your account is active.
+- back = Open Account
+- appeal = Appeal pause
+- sentence = Why should this pause be lifted?
+- send = Send appeal
+- reading = Your appeal is being read.
+- failed = Your account state could not be read.
+- appealFailed = Your appeal could not be sent. Try again.
+- notAppealable = This pause cannot be appealed. Read your account state again.
+- alreadyAppealed = You have already sent this appeal. Read your account state for its progress.
+- sentenceInvalid = Write 1 to 500 characters.
+- close = Close appeal
+Reuse under-18 and link/rate words.
+Member:
+- post.refusal.dailyCap = You have posted today's limit for a new account. You can post again at {time}.
+- post.refusal.contactNotAccepted = This contact detail cannot be used. Contact us if you think this is a mistake.
+Help uses existing nav.contact. Cursor-only Base proposal:
+- auth.signupRefused = We cannot create this account. Contact us if you think this is a mistake.
+- auth.accountNotActive = Your account is not active and you have been signed out. Contact us if you think this is a mistake.
 
-## Tests
-- Unit: DG-U1…3 (constants read by each part), facade popover test (OVE pattern: impl not imported until open).
-- Browser `e2e/dialogs.spec.ts` at 390, 834, 1440, light and dark, for a dialog (Report this ad), an alert dialog (delete listing confirm) and a sheet (history drawer): panel radius, padding, ring and shadow layers (box-shadow layers parsed as in DCC-1), overlay colour, title size/weight, close 40 px, footer divider, choice row height and chosen ring, field inset. DLG-E1…3.
-- DLG-E4 popover code absent from /admin/… first download, present on first press (OVE).
-- DLG-E5 focus: first field or title on open, back to trigger on close; Escape closes; page does not move (OVS).
-- DLG-E6 reduced motion: no transition.
-- DLG-E7 photo viewer and preview sheet: same overlay token, Escape closes, focus returns.
-- Touched specs whole, both projects, retries 0.
-
-## G38 list (build turn greps and names old → new)
-- Specs reading `bg-black/80` / overlay colour, dialog `rounded-lg`, `p-6`, title `text-lg`; toolbar-panel phone overlay `foreground/45`; photo-gallery / preview-sheet / map-pin-dropper `role=dialog` selectors (testids kept, so most hold); OVE/OVS specs gaining popover rows; the nine staff ceilings lowered in route-budgets.mjs.
-
-## Growth
-- Nine staff pages: shrink by popover Radix + visible-area (est. −8 to −12 KiB); ceilings lowered to measured + DEC-296 margin.
-- Public pages: dialog constants ride only the on-demand impl; header/feed change ≈ 0 (tokens ≈ +0.1 KiB CSS on every page). Ad page (photo viewer moves onto the facade): est. −0.5 to +0.3 KiB; DEC-296 form for any ceiling crossed.
-
-## Turns
-- S6-1: tokens, constants, parts, CF-DIALOG-1 rules 1/3, DLG-E1…3/E5/E6, own-class consumers moved, drawer/select retired.
-- S6-2: popover facade + impl, toolbar-panel, CF-OV-4, DLG-E4, staff ceilings lowered, allowlist lines settled.
-- S6-3: viewer/full sheet variant; photo-gallery, preview-sheet, map-pin-dropper; CF-DIALOG-1 rule 2 with empty allowlist; DLG-E7.
-
-## Open points for the ruling
-1. The 21 native-select lines (not 5): permanent as dialog fields, or each converted to NativeSelect.
-2. Retiring drawer.tsx and select.tsx (vaul / Radix select packages removed in a later package turn).
-3. Map pin dropper on the Radix dialog, or allowlisted.
-
-## Technical scope (build)
-src/components/ui/{dialog,alert-dialog,sheet,popover,dialog-primitive,overlay-facade,overlay-loader,overlays-impl}.tsx, new popover-impl.tsx; menu-row.ts; styles.css, themes.ts; the consumers above; scripts/conformance/; e2e/dialogs.spec.ts; route-budgets.mjs; docs; intentional-deletions.txt. AGENTS.md not in scope.
+Admin, prefix `admin.users.action.`:
+- open = Account action
+- choice = Action
+- suspend = Suspend account
+- ban = Ban account
+- lift = Lift action
+- days = Days paused
+- daysHelp = Choose 1 to 90 days.
+- hidden = {count} ads will be hidden.
+- removed = {count} ads will be removed.
+- none = No account action is open.
+- minorClosed = The under-18 rule closed this account.
+- minorClosedWhen = The under-18 rule closed this account on {date}.
+- minorStays = The under-18 closure still stands.
+- previewFailed = The account action could not be read.
+- failed = The account action was not completed. Try again.
+- done = {count} ads moved.
+- history = Account actions
+- historyEmpty = No earlier account action.
+- ended = Ended on {date}.
+- own = You cannot take an account action on yourself. Ask another admin.
+- superAdmin = You cannot take an account action on a super admin. Close this window.
+- changed = The account action has changed. Read it again before deciding.
+- banned = This account is banned and can only be lifted. Choose Lift action.
+Reuse reason/required/edit words; badValue details use field hints. minorClosedWhen waits for Cursor.
+Admin, prefix `admin.listings.waiting.`:
+- ad = Ad
+- reports = Reports
+- judge = Automatic check
+- age = Age
+- empty = No reported ad waits for staff.
+- failed = The reported ads could not be read.
+- confirm = Confirm report
+- clear = Clear report
+- confirmHelp = Confirm this report. This does not change the ad.
+- clearHelp = Clear this report. This does not change the ad.
+- own = You cannot decide a report you made or a report of your own ad. Ask another reviewer.
+- closed = This report has already been decided. Read the list again.
+Reuse reason/screening keys; absent judge draws no result. Admin section keys:
+- admin.section.listingReports.title = Reported ads
+- admin.section.listingReports.body = Reports that wait for staff.
+Admin, prefix `admin.inbox.reports.`:
+- kind.account = Account appeal
+- kind.banReturn = Ban-list case
+- account.lift = Lift pause
+- account.keep = Keep pause
+- account.ban = Ban account
+- account.allow = Allow detail
+- account.doesLift = End this suspension. The case closes.
+- account.doesKeep = Keep this suspension. The case closes.
+- account.doesBan = Close this account. The case closes.
+- account.doesAllow = Remove the matched detail from the ban list. The case closes.
+- account.lifted = The suspension was lifted.
+- account.kept = The suspension was kept.
+- account.banned = The account was closed.
+- account.allowed = The matched detail was removed from the ban list.
+Reuse existing reason, step-up, case-closed, own and changed-case words.
+Admin, prefix `admin.safety.banHits.`:
+- title = Ban-list hits
+- period = Hits in the last 30 days, by kind.
+- empty = No ban-list hit was recorded in the last 30 days.
+- failed = The ban-list hits could not be read.
+- email = Email
+- phone = Phone
+- google = Google identity
+- telegram = Telegram chat
+- contact = Ad contact
+Conditional Guide replacements:
+- admin.users.guide.col.accountState = Active, paused or closed. Open the account for its reason and end date.
+- admin.users.guide.accountActions = Open the person's page. Account action previews the change before you give a reason and confirm with your second factor. Edit profile and roles in the one Edit window. You cannot act on yourself or a super admin.
+Amharic comes verbatim from ruling 1; no HTML or guessed cause.
