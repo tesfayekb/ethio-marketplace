@@ -250,7 +250,24 @@ The Base, read at STEP 0 from `ci-evidence` (conclusion SUCCESS, commit equals t
 
 The draft run on `1a8bb5b18`: SUCCESS, lanes skipped (draft), run 53284183474.
 
-This lane's code run (the ready pull request): not yet run when this was written.
+This lane's run, on the ready pull request (`90a4df1e9`: the code of `27bc295a8` and this report; run 53290589337), from `branches/cursor/s5-h/ci-status.md`:
+
+```
+- Commit: `90a4df1e913f7b522fd97779aadcb1244c7a95bf` (short `90a4df1`)
+- Conclusion: **SUCCESS**
+- Completed (UTC): 2027-01-02T11:52:29Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53290589337
+- Lanes: ran — no proven code tree: no green ci.yml run of this repository holds code-tree-89f243d5a6b0… (0 read)
+```
+
+`gh pr checks 322`: 46 pass, 0 fail, 3 skipping (`Promote to main`, and the `E2E lanes` and `Lovable branch guard` entries of runs that judge nothing here). The repeat lane repeated 48 of 48 tests. Errors outside any test: none.
+
+While the run started, `gh pr checks` showed two fails (`E2E (Playwright, ethio-staging)`, `Promote to main`): both belonged to run 53290587579, the draft-push run that marking the request ready cancelled (rule 40 class (d)). No re-run was made. No red of an earlier turn needed a fix.
+
+Two tests failed once and passed on retry (non-gating):
+
+- `webkit-1280` `sage-tiers.spec.ts` STG-1: `page.goto` of a category page never reached `load` in 60 s; the page had drawn its cards.
+- `mobile-360` `admin-guides.spec.ts` AG-1, part 2: the staff gate's read of the session failed on `net::ERR_FAILED` requests to Supabase (INC-1382).
 
 ## 12. Limits
 
@@ -259,7 +276,8 @@ This lane's code run (the ready pull request): not yet run when this was written
 - A pass lives a day and cannot be taken back sooner than a change of its secret.
 - Rows kept under an address as it came stay up to 31 days.
 - `gitleaks` and `actionlint` are CI's. The `@webkit` test of `search.spec.ts` was not run in WebKit here.
-- `find.spec.ts` and `search.spec.ts` were not run again after the ruling (not owed; CI runs them).
+- `find.spec.ts` and `search.spec.ts` were not run locally after the ruling (not owed); CI's run passed.
+- The two tests that passed on retry (section 11) are in files this lane does not change. Nothing in their bodies names a path this turn changed; CI's ledger holds them.
 
 ## 13. Findings
 
