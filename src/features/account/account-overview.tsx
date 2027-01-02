@@ -15,6 +15,7 @@ import { supabase } from "@/integrations/supabase/client";
 
 import { CHANNEL_LABELS, savedChannels } from "./saved-channels";
 import { PausedSection } from "./paused-section";
+import { SavedNewest } from "./saved-newest";
 import { StandingCard } from "./standing-card";
 import {
   GROUP_LABEL,
@@ -311,10 +312,9 @@ export function AccountOverview() {
               </Link>
             </Button>
           </Section>
+          {/* The design review of 2 Jan 2027, item 6 — the newest saved ads, the card's own read. */}
           <Section title={t("account.overview.saved")} testid="account-saved-card">
-            <p className="mt-3 text-sm text-muted-foreground">
-              {t("account.overview.nothingSaved")}
-            </p>
+            <SavedNewest />
           </Section>
           <Section title={t("account.overview.notifications")} testid="account-notifications-card">
             <div className="mt-3">
