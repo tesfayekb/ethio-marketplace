@@ -5,6 +5,7 @@
 # `takedown` — the door takes content down (an ad closed, removed or sold, or a photo removed), which DEC-216 never holds; the reason names DEC-216 and the test that proves it.
 accept_legal(uuid[],text,boolean,boolean) | legal | Inserts the caller’s legal_acceptances for in-force versions, including adult and data consent; this is the acceptance door itself
 admin_accept_category_image(uuid) | staff | Writes categories; rejects callers lacking categories:assets before its mutations
+admin_account_action(uuid,text,integer,text,uuid) | staff | Writes account_actions, profiles, listings, audit_log through account_action_apply; rejects callers lacking profiles:update before its mutations
 admin_add_category_pointer(uuid,uuid) | staff | Writes category_tree_pointers; rejects callers lacking categories:restructure before its mutations
 admin_add_legal_translation(uuid,text,text) | staff | Writes legal_version_texts, audit_log; rejects callers lacking legal:publish before its mutations
 admin_add_screening_test_items(text,character,text,jsonb,boolean,text) | staff | Writes screening_test_sets, screening_test_items, screening_test_photos, audit_log; rejects callers lacking screening:policy before its mutations
@@ -176,6 +177,7 @@ mark_sold(uuid) | takedown | Sets the caller’s posted listing to sold, clears 
 minor_appeal_open(text) | account | the caller's own typed appeal of their own live pause; no document, photo or date of birth is asked for or kept; it publishes nothing
 move_listing_photo(uuid,uuid,integer) | guarded | Reorders listing_photos and replaces cover_photo_id; photo row writes pass acceptance_guard — DEC-216, LG-28
 my_notice_pref_set(text,text,boolean) | account | Writes only the caller’s own profiles.notification_prefs, one switch of a channel the person may mute; a person's own settings stay open while an acceptance is owed
+my_account_appeal(text) | account | Opens one staff case for the caller's own open suspension and marks it appealed; changes nothing a person sees; a stopped person keeps this door open while an acceptance is owed
 my_messaging_pref_set(text,boolean) | account | Writes only the caller's own messaging_prefs row, the Seen switch; a person's own settings stay open while an acceptance is owed
 my_notices_seen(text) | account | Writes only the caller’s own notice_seen row (when the caller last read their list); the row holds no person’s text and changes nothing a person sees; a refused seller reads and marks their own notices while an acceptance is owed
 my_panel_seen(text) | account | Writes only the caller’s own notice_seen row of one panel (when the caller last read it); the row holds no person’s text and changes nothing a person sees; a refused seller reads and marks their own notices while an acceptance is owed

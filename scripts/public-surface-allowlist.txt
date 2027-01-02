@@ -444,3 +444,8 @@ admin_set_screening_names | authenticated | cursor-judges-net: door_context(staf
 listing_still_available | authenticated | cursor-s2f1: door_context(owner, revise) and the ad's own seller inside; ends the already-sold reports of that ad.
 admin_listing_reports_waiting | authenticated | cursor-s2f1: door_context(staff-reader, listings:review, filter); the reports that wait for a person, by ad, of the caller's countries.
 admin_listing_report_close | authenticated | cursor-s2f1: door_context(staff, listings:review, staff_moderation, the ad's country in match mode); a person ends an open report with a reason, never their own.
+admin_account_action | authenticated | cursor-s2f1: door_context(staff, profiles:update, staff_moderation, global); suspends, bans or lifts one account with a reason, through the one account core.
+admin_account_action_preview | authenticated | cursor-s2f1: door_context(staff-reader, profiles:update, global); what a stop of one person would move; read only.
+admin_ban_hits | authenticated | cursor-s2f1: door_context(staff-reader, profiles:view, global); refused banned details counted by day and kind, never a value; read only.
+my_account_state | authenticated | cursor-s2f1: door_context(stopped); the caller's own account state; read only.
+my_account_appeal | authenticated | cursor-s2f1: door_context(stopped, appeal dial); the caller's own appeal against their stop, into one staff case.

@@ -43,3 +43,4 @@ family src/features/admin/import-dialog.tsx#family | the merge at the call of th
 # cursor-s2f1 — the under-18 road of a report answers these two; the dialog's words are lane LS2F1's.
 owed reportingPaused report_listing | words owed | INC-1307
 owed reasonUnavailable report_listing | words owed | INC-1307
+owed nothingChanged admin_standing_decide | words owed | INC-1307

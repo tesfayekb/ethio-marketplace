@@ -20,6 +20,7 @@ import {
   type LastDeclaration,
 } from "./migration-reader";
 import {
+  ACCOUNT_BAN_SECRET_AFTER,
   AI_FEATURES_AFTER,
   SCREENING_SECRET_AFTER,
   SCREENING_WORDS_AFTER,
@@ -677,6 +678,30 @@ describe("the migration guard's proof rules (INC-1207)", () => {
         ),
         table,
       ).toHaveLength(1);
+  });
+
+  it("MGR-39 a proof statement that reads or writes public.account_ban_secret is refused from the file that makes the table; the same text in an older file or with no file named passes, and a scratch key sets it aside (cursor-s2f1)", () => {
+    expect(ACCOUNT_BAN_SECRET_AFTER).toBe("20270101222403");
+    const read = proof("  SELECT secret INTO v FROM public.account_ban_secret WHERE true;");
+    const head = "BEGIN SELECT secret INTO v FROM public.account_ban_secret WHERE true";
+    // the file that makes the table, and a newer one
+    for (const file of ["20270101222404_a.sql", "supabase/migrations/20270201000000_a.sql"])
+      expect(realRowHeads(bytes(read), file), file).toEqual([head]);
+    for (const file of ["20270101222403_a.sql", "20261221020001_a.sql", ""])
+      expect(realRowHeads(bytes(read), file), file).toEqual([]);
+    for (const sql of [
+      proof("  UPDATE public.account_ban_secret SET secret = v WHERE true;"),
+      proof("  DELETE FROM public.account_ban_secret WHERE true;"),
+    ])
+      expect(realRowHeads(bytes(sql), "20270101222404_a.sql")).toHaveLength(1);
+    const scratch = proof(
+      "  SELECT secret INTO v FROM public.account_ban_secret WHERE note = 'e2e-mig-abc';",
+    );
+    expect(realRowHeads(bytes(scratch), "20270101222404_a.sql")).toEqual([]);
+    expect(realRowTables("20270101222404")).toEqual([
+      ...realRowTables("20270101222403"),
+      "account_ban_secret",
+    ]);
   });
 
   /** A function that moves an ad to a status by the one UPDATE, with the mark writing as the test gives it. */

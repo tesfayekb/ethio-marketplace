@@ -2,6 +2,7 @@
 # Grammar: table.column | class | reason — class is market (a setting of one market: references markets(country_code) and carries the market_row_check trigger),
 # residency (the country that decides where a person's or an ad's data lives: the residency move finds every row of a person by these) or reference (a catalogue row's country).
 # A country column with no line fails; a line for a column that does not exist fails.
+account_actions.home_country_code | residency | the country the row's person belongs to, which decides where its data lives (DEC-252)
 age_checks.home_country_code | residency | the country the row's person belongs to, which decides where its data lives (DEC-252)
 age_phrases.country_code | reference | the country a phrase is looked for in, NULL for every country (cursor-stage3-x2, DEC-726)
 ai_decision_reviews.home_country_code | residency | the country of the decision's person or message, which decides where its review lives (cursor-stage3-x2)

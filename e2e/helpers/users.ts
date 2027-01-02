@@ -286,6 +286,9 @@ async function reapPoolAccount(id: string, email: string, password: string): Pro
   if (accepts.error) fail("legal acceptances", accepts.error.message);
   const legalNotices = await supabase.from("legal_notices").delete().eq("user_id", id);
   if (legalNotices.error) fail("legal notices", legalNotices.error.message);
+  // cursor-s2f1 — a stop of the lease never carries into the next (its ban marks go with it).
+  const stops = await supabase.from("account_actions").delete().eq("person_id", id);
+  if (stops.error) fail("account actions", stops.error.message);
   // INC-1677 — the ladder's rows the pipeline wrote for this account (a refused ad of the lease: its strike, its
   // limit and the case for staff) never carry into the next lease. The cases and the limits go before the strikes.
   const cases = await supabase.from("staff_cases").delete().eq("person_id", id);

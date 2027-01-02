@@ -14,6 +14,30 @@ export type DoorCodeMap = {
     | "notApplicable"
     | "notInForce";
   readonly admin_accept_category_image: "acceptNoImage" | "unknownCategory";
+  readonly admin_account_action:
+    | "autoOff"
+    | "badValue"
+    | "caseNotFound"
+    | "enforcementOnly"
+    | "illegalTransition"
+    | "listingNotFound"
+    | "noVerdict"
+    | "notYourListing"
+    | "nothingChanged"
+    | "ownListing"
+    | "ownerDeleted"
+    | "ownerOnly"
+    | "permissionDenied"
+    | "personOnly"
+    | "reasonRequired"
+    | "reviewerOnly"
+    | "serviceOnly"
+    | "severeRemove"
+    | "severeRestore"
+    | "staleAppeal"
+    | "unknownDial"
+    | "unknownUser";
+  readonly admin_account_action_preview: "unknownUser";
   readonly admin_account_decisions: "badValue";
   readonly admin_ad_translation_jobs: never;
   readonly admin_add_category_pointer: "catchallParent" | "permissionDenied";
@@ -75,6 +99,7 @@ export type DoorCodeMap = {
   readonly admin_attribute_option_coverage: never;
   readonly admin_audit_facets: never;
   readonly admin_audit_stats: never;
+  readonly admin_ban_hits: "badValue";
   readonly admin_case: "caseNotFound";
   readonly admin_case_assign:
     | "badValue"
@@ -636,7 +661,27 @@ export type DoorCodeMap = {
   readonly admin_search_prepare: "languageNotReady" | "nothingChanged";
   readonly admin_search_rules: never;
   readonly admin_seller_profile: "badValue";
-  readonly admin_set_account_status: "badValue" | "required" | "unknownUser";
+  readonly admin_set_account_status:
+    | "autoOff"
+    | "badValue"
+    | "enforcementOnly"
+    | "illegalTransition"
+    | "listingNotFound"
+    | "noVerdict"
+    | "notYourListing"
+    | "nothingChanged"
+    | "ownListing"
+    | "ownerDeleted"
+    | "ownerOnly"
+    | "permissionDenied"
+    | "personOnly"
+    | "required"
+    | "reviewerOnly"
+    | "serviceOnly"
+    | "severeRemove"
+    | "severeRestore"
+    | "staleAppeal"
+    | "unknownUser";
   readonly admin_set_ai_day_budget: "badValue" | "unknownFeature";
   readonly admin_set_ai_feature: "badValue" | "overBudget" | "unknownFeature";
   readonly admin_set_ai_model_price: "badValue";
@@ -778,6 +823,7 @@ export type DoorCodeMap = {
     | "messageNotFound"
     | "noVerdict"
     | "notYourListing"
+    | "nothingChanged"
     | "ownListing"
     | "ownerDeleted"
     | "ownerOnly"
@@ -790,7 +836,8 @@ export type DoorCodeMap = {
     | "severeRestore"
     | "staleAppeal"
     | "staleJob"
-    | "unknownDial";
+    | "unknownDial"
+    | "unknownUser";
   readonly admin_start_screening_test:
     | "badValue"
     | "featureOff"
@@ -1110,6 +1157,13 @@ export type DoorCodeMap = {
     | "notSignedIn"
     | "unknownDial";
   readonly move_listing_photo: "badValue" | "notYourListing" | "photoGone";
+  readonly my_account_appeal:
+    | "alreadyAppealed"
+    | "badValue"
+    | "linkNotAllowed"
+    | "notAppealable"
+    | "unknownDial";
+  readonly my_account_state: never;
   readonly my_case: "badValue" | "caseNotFound" | "notSignedIn";
   readonly my_cases: "badValue" | "notSignedIn";
   readonly my_conversations: "badValue" | "notSignedIn";
