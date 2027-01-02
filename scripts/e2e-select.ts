@@ -99,7 +99,12 @@ export const AREAS: Area[] = [
   {
     name: "admin-users",
     src: ["src/features/admin/users/**"],
-    specs: ["e2e/admin-users.spec.ts"],
+    specs: [
+      "e2e/admin-users.spec.ts",
+      // Cursor s2f1: the account's suspend, appeal, ban and lift doors (its migrations carry this area).
+      "e2e/account-stops.spec.ts",
+      "e2e/account-bans.spec.ts",
+    ],
   },
   {
     name: "admin-roles",
@@ -167,6 +172,8 @@ export const AREAS: Area[] = [
       "e2e/notice-control.spec.ts",
       // Stage 3 a2: the mail sender's doors and routes (its migrations carry this area).
       "e2e/mail-sender.spec.ts",
+      // Cursor s2f1: how a report of an ad ends, by the second judge, the seller or staff.
+      "e2e/report-endings.spec.ts",
     ],
   },
   {

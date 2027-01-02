@@ -1,10 +1,2 @@
 # cursor-s2f1: `<kind> <key> | reason | until` — kit grammar; stale or expired lines fail.
-# Doors whose screens are lane LS2F1's; this task's browser tests call them.
-grant-without-caller admin_listing_report_close(uuid,text,text) | the staff report screen is lane LS2F1's; this task's browser test calls the door | 2027-03-31
-grant-without-caller admin_listing_reports_waiting(uuid,integer) | the staff report screen is lane LS2F1's; this task's browser test calls the door | 2027-03-31
-grant-without-caller listing_still_available(uuid) | the seller's answer button is lane LS2F1's; this task's browser test calls the door | 2027-03-31
-grant-without-caller admin_account_action_preview(uuid) | the user page's account dialog is lane LS2F1's; this task's browser test calls the door | 2027-03-31
-grant-without-caller admin_account_action(uuid,text,integer,text,uuid) | the user page's account dialog is lane LS2F1's; this task's browser test calls the door | 2027-03-31
-grant-without-caller admin_ban_hits(integer) | the ban list's count is lane LS2F1's; this task's browser test calls the door | 2027-03-31
-grant-without-caller my_account_appeal(text) | the paused page is lane LS2F1's; this task's browser test calls the door | 2027-03-31
-grant-without-caller my_account_state() | the paused page is lane LS2F1's; this task's browser test calls the door | 2027-03-31
+# No line: each door of this task whose screen is lane LS2F1's is called by a browser test.

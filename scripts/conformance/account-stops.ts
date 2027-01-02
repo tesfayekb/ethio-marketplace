@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { flaggedPattern } from "../lib/pattern";
 
 import { walkFiles } from "./kit";
 import { doBlocksOf, lastDeclarations, sqlCodeOf, type MigrationText } from "./migration-reader";
@@ -60,7 +61,9 @@ export function functionsNow(root: string, planted: readonly MigrationText[] = [
 
 /** The statements of `text` that write `table`, each to its `;`. */
 const writesOf = (table: string) =>
-  new RegExp(`\\b(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\s+(?:public\\.)?${table}\\b[^;]*`, "gi");
+  flaggedPattern(
+    "gi",
+  )`\\b(?:INSERT\\s+INTO|UPDATE|DELETE\\s+FROM)\\s+(?:public\\.)?${table}\\b[^;]*`;
 
 const holds = (pattern: RegExp) => (text: string) => pattern.test(text);
 
