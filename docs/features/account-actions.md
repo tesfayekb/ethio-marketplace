@@ -112,7 +112,8 @@ next is refused `{ field: "slots", reason: "dailyCap" }` with the time one frees
 
 ## Guards and tests
 
-`scripts/conformance/account-stops.ts` (CF-STOP-1 to 5): the account status's one writer, the two
-doors that answer a stopped account, the ban list's writers and reader, the report's one closer and
-`account.move`. Browser tests: `e2e/account-stops.spec.ts` (S2F1-A), `e2e/account-bans.spec.ts`
-(S2F1-B). Each migration carries its own proofs on scratch rows.
+`scripts/conformance/account-stops.ts` (CF-STOP-1 to 6): the account status's one writer, the two
+doors that answer a stopped account, the ban list's writers and reader, the report's one closer,
+`account.move`, and that app code names no stop store or function and writes no report. Browser
+tests: `e2e/account-stops.spec.ts` (S2F1-A), `e2e/account-bans.spec.ts` (S2F1-B). Each migration
+carries its own proofs on scratch rows.
