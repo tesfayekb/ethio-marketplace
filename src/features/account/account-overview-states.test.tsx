@@ -63,6 +63,11 @@ vi.mock("./standing-card", () => ({
 vi.mock("./paused-section", () => ({
   PausedSection: () => <section data-testid="account-paused" />,
 }));
+// The design review of 2 Jan 2027, item 6 — the Saved card has its own read and its own test
+// (saved-newest.test.tsx); here, only its place.
+vi.mock("./saved-newest", () => ({
+  SavedNewest: () => <p data-testid="account-saved-newest-place" />,
+}));
 vi.mock("@/features/notices/notices-service", async (original) => ({
   ...(await original<typeof import("@/features/notices/notices-service")>()),
   readPanelNotices,
@@ -144,11 +149,11 @@ describe("UF-1 the account overview", () => {
     expect(link).toHaveAttribute("href", "/settings");
   });
 
-  it("UFM-12 the Saved and notifications cards draw their empty words uf:S11.5", async () => {
+  it("UFM-12 the Saved card holds its own part, and the notifications card draws its empty words uf:S11.5", async () => {
     draw();
-    expect(await screen.findByTestId("account-saved-card")).toHaveTextContent(
-      en["account.overview.nothingSaved"],
-    );
+    const saved = await screen.findByTestId("account-saved-card");
+    expect(saved).toHaveTextContent(en["account.overview.saved"]);
+    expect(within(saved).getByTestId("account-saved-newest-place")).toBeInTheDocument();
     await waitFor(() =>
       expect(screen.getByTestId("account-notifications-card")).toHaveTextContent(
         en["notices.empty.account"],
@@ -247,7 +252,7 @@ describe("UF-1 the account overview", () => {
       "account.overview.title",
       "account.overview.profile",
       "account.overview.editProfile",
-      "account.overview.nothingSaved",
+      "account.overview.saved",
       "account.overview.quickActions",
       "nav.postListing",
       "nav.signInSecurity",

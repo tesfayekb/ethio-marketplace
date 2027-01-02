@@ -384,7 +384,7 @@ S11.1 | - | Loading `common.loading`; the failed read `account.overview.loadErro
 S11.2 | PW-151,AOV-6 | Profile: alias, seller type, business, member since, home country, full name, channels (:138-194); `account.overview.notSet`
 S11.3 | - | Edit profile `account.overview.editProfile` (:216)
 S11.4 | MLP-4 | Listings counts `account-listings-counts` (:219-237); none `account.overview.noListings`; Open `account-open-listings`
-S11.5 | - | Saved and notifications cards; empty `account.overview.nothingSaved` / `notices.empty.account`
+S11.5 | - | Saved and notifications cards, each with its own part (the Saved card: S11.18 to S11.22); the notifications card's empty `notices.empty.account`
 S11.6 | LGH-1 | Legal card, Open `account.legal.open` "Open" (en-member:144), :252-256
 S11.7 | - | Quick actions `nav.postListing`, `nav.signInSecurity` (:260-266)
 S11.8 | - | Seller review notice (`SellerReviewNotice`, :24-25)
@@ -397,6 +397,12 @@ S11.14 | - | The appeal, once: Appeal opens a dialog fetched on demand; the one 
 S11.15 | - | Each appeal state `account-paused-appeal-state`, with no box: `reading` "We are reading your appeal.", `person` "A person is reading your appeal. We tell you when it is decided.", `kept` "Your appeal was read and the pause stays."; a sent appeal says the door's answer at once, a double tap sends once, and the standing reads again
 S11.16 | - | Not appealed and past the last day `account-paused-over`: "The time to appeal has passed." with Contact us to /help/contact, and no box
 S11.17 | - | Each refusal of the appeal (MINOR_APPEAL_REFUSALS): `alreadyAppealed`, `notRefused` and `appealWindowClosed` read the standing again and the section draws what is true; a statement the door refuses is mended in the box; a call that did not arrive keeps the words with Try again
+S11.18 | AOS-1 | The Saved card `account-saved-card` reads the newest saved ads by its own read (`my_saved_listings`, the door the Saved page reads), again each time the overview opens: loading `common.loading`; its failed read `account-saved-failed` "Your saved ads could not be loaded — try again." with its reason and Retry, which reads again; with none, `account-saved-empty` `account.overview.nothingSaved` "Nothing saved yet"
+S11.19 | AOS-2,AOS-3,AOS-4 | With saved ads: the newest three `account-saved-item`, each a line with the ad's name `account-saved-link`, which opens the ad, and its price `account-saved-price` by the one price line (amount and currency, its unit, or the words of a price on request), and never the empty words; an ad that is no longer available says so `account-saved-unavailable` "No longer available", with no link
+S11.20 | AOS-5 | The way to Saved `account-open-saved` (`nav.saved`, to /account/saved), there while loading, failed, empty and with ads
+S11.21 | AOS-6 | The Saved card in Amharic: its failed read, Retry, the way to Saved, the unavailable line and the empty words
+S11.22 | AOS-7 | The read's code is fetched on demand; when its download fails the card says so in its place `account-saved-no-code` (`common.loadFailed`) with Refresh `account-saved-refresh`, asks nothing, and keeps the way to Saved
+
 screen S12 | /account/saved | Screen 12 — Saved: `src/routes/account_.saved.tsx` (29 lines, `requireSignedIn` :9) → saved-page.tsx (155 lines)
 S12.1 | - | Loading / failed `account.saved.failed` "Your saved ads could not be loaded — try again." (en-member:80, am-member:81), :88-93
 S12.2 | SAVED-2 | Empty `account.saved.empty` (en-member:76), :96-97
