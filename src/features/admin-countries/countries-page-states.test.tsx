@@ -240,3 +240,32 @@ it("PL2-4 country row Edit needs update, not the add permission", async () => {
     await within(await screen.findByRole("table")).findByRole("button", { name }),
   ).toBeVisible();
 });
+it("MFM-6 Features in many markets is drawn for staff who may call both of its doors, and opens the dialog; without one of them it is not uf:A23.21", async () => {
+  state.markets.mockResolvedValue([
+    {
+      countryCode: "ET",
+      status: "open",
+      legalEntity: null,
+      defaultLanguage: null,
+      timeZone: null,
+      checks: [],
+      features: [{ feature: "messages", state: "not_ready", charges: false }],
+    },
+  ]);
+  state.permissions = [
+    doorPermission("admin_list_countries"),
+    doorPermission("admin_markets"),
+    doorPermission("admin_market_feature_ready"),
+    doorPermission("admin_market_feature_set"),
+  ];
+  draw();
+  fireEvent.click(await screen.findByTestId("market-features-many-open"));
+  expect(
+    await screen.findByRole("dialog", { name: en["admin.countries.many.title"] }),
+  ).toBeVisible();
+  cleanup();
+  state.permissions = [doorPermission("admin_list_countries")];
+  draw();
+  await screen.findByTestId("country-header");
+  expect(screen.queryByTestId("market-features-many-open")).toBeNull();
+});

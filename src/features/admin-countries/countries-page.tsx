@@ -3,7 +3,7 @@ import { LoadingState } from "@/components/ui/loading-state";
 import { readRefusal } from "@/lib/refusal";
 import { COUNTRY_REFUSALS } from "./country-refusals";
 import { useTableFilters, filterValues } from "@/components/shell/table-filters";
-import { Download, Globe, Upload } from "lucide-react";
+import { Download, Globe, ToggleRight, Upload } from "lucide-react";
 import { useDeferredValue, useMemo, useState } from "react";
 
 import { ColumnsButton } from "@/components/shell/columns-button";
@@ -32,6 +32,7 @@ import { CountryVerbBar } from "./country-verb-bar";
 import { CountryActiveDialog, CountryRailOrderDialog } from "./country-verb-dialogs";
 import { ADMIN_COUNTRIES_KEY, useAdminCountries, useAdminMarkets } from "./use-countries";
 import { CountryMarketPart } from "./country-market-part";
+import { MarketFeaturesManyDialog } from "./market-features-many-dialog";
 import { marketSummary, type MarketRow } from "./market-readiness";
 import { FailureNotice } from "@/components/shell/failure-notice";
 import { ownValue } from "@/lib/own-key";
@@ -65,7 +66,8 @@ type Dialog =
   | { kind: "editor"; code: string; openedBy: string }
   | { kind: "active"; code: string }
   | { kind: "rail"; code: string }
-  | { kind: "import" };
+  | { kind: "import" }
+  | { kind: "many" };
 
 export function AdminCountriesPage() {
   const { t, tv } = useI18n();
@@ -88,6 +90,11 @@ export function AdminCountriesPage() {
   // verbs and Save only when the door is too. A disallowed read is never drawn as a failure.
   const mayMarkets = mayCall({ door: "admin_markets" });
   const mayMarketWrite = mayCall({ door: "admin_set_market" });
+  // INC-1820 — one feature in many markets asks both of its doors.
+  const mayFeatures =
+    mayMarkets &&
+    mayCall({ door: "admin_market_feature_ready" }) &&
+    mayCall({ door: "admin_market_feature_set" });
 
   const query = useAdminCountries();
   const markets = useAdminMarkets({ enabled: mayMarkets });
@@ -371,6 +378,14 @@ export function AdminCountriesPage() {
                   label={t("admin.countries.import.title")}
                 />
               ) : null}
+              {mayFeatures && markets.data !== undefined ? (
+                <TableActionButton
+                  data-testid="market-features-many-open"
+                  onClick={() => open({ kind: "many" })}
+                  icon={<ToggleRight />}
+                  label={t("admin.countries.many.title")}
+                />
+              ) : null}
               {exportError ? (
                 <p
                   role="alert"
@@ -517,6 +532,9 @@ export function AdminCountriesPage() {
           ) : null}
           {dialog.kind === "import" ? (
             <ImportCountriesDialog guard={guard} onClose={close} />
+          ) : null}
+          {dialog.kind === "many" && markets.data !== undefined ? (
+            <MarketFeaturesManyDialog markets={markets.data} guard={guard} onClose={close} />
           ) : null}
         </div>
       )}

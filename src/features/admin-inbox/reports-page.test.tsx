@@ -19,6 +19,8 @@ import {
   IDS,
   PAST,
   aiAnswer,
+  opened,
+  openedMessage,
   refused,
   reportDetail,
   reportRow,
@@ -271,6 +273,59 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     );
   });
 
+  it("REP-11 the conversation is read inside the report: the reason is filled in and can be changed, the case is named; then the buyer stands on one side and the seller on the other, and the reported message is marked and brought into view uf:A44.7", async () => {
+    const seen = vi.fn();
+    Object.defineProperty(Element.prototype, "scrollIntoView", { configurable: true, value: seen });
+    doors["admin_conversation_open"] = () =>
+      opened([1, 2, 3, 4, 5].map((seq) => openedMessage(seq)));
+    draw({ case: IDS.case });
+    const talk = await screen.findByTestId("inbox-report-talk");
+    const why = within(talk).getByRole("textbox", { name: /Why do you need/ });
+    expect(why).toHaveValue(en["admin.inbox.reports.readFor"]);
+    expect(callsOf("admin_conversation_open")).toEqual([]);
+    fireEvent.click(within(talk).getByRole("button", { name: "Open the messages" }));
+    const told = await screen.findByTestId("inbox-message-4");
+    expect(callsOf("admin_conversation_open")).toEqual([
+      {
+        p_conversation: IDS.conversation,
+        p_reason: en["admin.inbox.reports.readFor"],
+        p_case: IDS.case,
+        p_after: 0,
+      },
+    ]);
+    expect(told).toHaveAttribute("data-reported", "true");
+    expect(told).toHaveTextContent(/^Reported message/);
+    expect(screen.getAllByText("Reported message")).toHaveLength(1);
+    expect(seen.mock.contexts).toEqual([told]);
+    // Message 4 is the seller's: the seller's side is the one reported.
+    expect(screen.getByTestId("inbox-talk-seller")).toHaveTextContent("Seller · reported");
+    expect(screen.getByTestId("inbox-talk-buyer")).not.toHaveTextContent("reported");
+    expect(told).toHaveClass("items-end");
+    expect(screen.getByTestId("inbox-message-3")).toHaveClass("items-start");
+    // The decision stands under the talk, in the same card.
+    expect(
+      talk.compareDocumentPosition(screen.getByTestId("inbox-report-decide")) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+  });
+
+  it("REP-12 a message far down a long conversation is read with the thirty before it; Show from the first message reads the conversation from its start by the same act uf:A44.7", async () => {
+    doors["admin_standing_case"] = () => reportDetail({ seq: 90 });
+    doors["admin_conversation_open"] = () => opened([openedMessage(9, { seq: 90 })], true);
+    draw({ case: IDS.case });
+    fireEvent.click(await screen.findByRole("button", { name: "Open the messages" }));
+    await screen.findByTestId("inbox-message-90");
+    expect(callsOf("admin_conversation_open").map((call) => call["p_after"])).toEqual([60]);
+    doors["admin_conversation_open"] = () => opened([openedMessage(1)], true);
+    fireEvent.click(screen.getByRole("button", { name: "Show from the first message" }));
+    await screen.findByTestId("inbox-message-1");
+    expect(callsOf("admin_conversation_open").map((call) => call["p_after"])).toEqual([60, 0]);
+    expect(screen.queryByTestId("inbox-message-90")).toBeNull();
+    expect(screen.queryByTestId("inbox-conversation-start")).toBeNull();
+    expect(screen.getByTestId("inbox-conversation-more")).toBeInTheDocument();
+  });
+
   it("REP-4 repeated breaches draw the breach's rule; under 18 draws what the AI answered with the quoted words, a trial answer's line, the pause with who made it, and each appeal with the person's own words uf:A44.2", async () => {
     doors["admin_standing_case"] = () =>
       reportDetail({
@@ -292,6 +347,7 @@ describe("Reports: the standing desk's cases (lovable-lx2 part 2a)", () => {
     draw({ case: IDS.case });
     expect(await screen.findByTestId("inbox-report-strike")).toHaveTextContent("contact_details");
     expect(screen.queryByTestId("inbox-report-open-conversation")).toBeNull();
+    expect(screen.queryByTestId("inbox-report-talk")).toBeNull();
     cleanup();
 
     doors["admin_standing_case"] = () =>

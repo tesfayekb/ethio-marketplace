@@ -138,7 +138,7 @@ const openFromList = async () =>
 /** Answers the question and opens: the text is drawn. */
 async function read(why = REASON) {
   type(await screen.findByRole("textbox", { name: /Why do you need to read this\?/ }), why);
-  fireEvent.click(screen.getByRole("button", { name: "Open" }));
+  fireEvent.click(screen.getByRole("button", { name: "Open the messages" }));
 }
 
 beforeEach(() => {
@@ -244,7 +244,7 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     draw();
     await openFromList();
     const ask = await screen.findByTestId("inbox-conversation-ask");
-    expect(ask).toHaveTextContent("Every opening is written down with your name and this reason.");
+    expect(ask).toHaveTextContent(en["admin.inbox.conversations.whyLine"]);
     expect(ask).toHaveTextContent("10 to 280 characters.");
     expect(screen.queryByTestId("inbox-conversation-text")).toBeNull();
     await read("too short");
@@ -265,11 +265,13 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     state.guard.mockRejectedValueOnce(new StepUpCancelled());
     draw({ c: IDS.conversation, case: IDS.case });
     await read();
-    await waitFor(() => expect(screen.getByRole("button", { name: "Open" })).toBeEnabled());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Open the messages" })).toBeEnabled(),
+    );
     expect(screen.queryByTestId("inbox-conversation-problem")).toBeNull();
     expect(screen.queryByTestId("inbox-conversation-text")).toBeNull();
     doors["admin_conversation_open"] = () => refused("conversationNotFound");
-    fireEvent.click(screen.getByRole("button", { name: "Open" }));
+    fireEvent.click(screen.getByRole("button", { name: "Open the messages" }));
     await waitFor(() =>
       expect(screen.getByTestId("inbox-conversation-problem")).toHaveTextContent(
         "This is no longer available.",
@@ -297,7 +299,13 @@ describe("Conversations: who writes to whom, read only with a reason (lovable-lx
     draw({ c: IDS.conversation });
     await read();
     const text = await screen.findByTestId("inbox-conversation-text");
-    expect(text).toHaveTextContent("Scratch B. and Scratch S.");
+    // INC-1823 — one party on each side, each side headed by its name; no report, so none is marked.
+    expect(screen.getByTestId("inbox-talk-buyer")).toHaveTextContent("BuyerScratch B.");
+    expect(screen.getByTestId("inbox-talk-seller")).toHaveTextContent("SellerScratch S.");
+    expect(screen.getByTestId("inbox-message-1")).toHaveClass("items-start");
+    expect(screen.getByTestId("inbox-message-2")).toHaveClass("items-end");
+    expect(screen.getAllByTestId("inbox-talk-day")).toHaveLength(1);
+    expect(screen.queryByText(en["admin.inbox.conversations.reported"])).toBeNull();
     const first = screen.getByTestId("inbox-message-1");
     expect(first).toHaveTextContent("Buyer · Scratch B.");
     expect(first).toHaveTextContent(MARKED_WORDS);

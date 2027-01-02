@@ -15,6 +15,7 @@ import {
   upsertCountry,
   type UpsertCountryInput,
 } from "./countries-service";
+import { changeFeatureInMarkets } from "./market-features-many";
 import type { MarketFieldChanges, MarketStatus } from "./market-readiness";
 
 /**
@@ -143,4 +144,13 @@ export function useMarketFeature() {
           }),
     onSettled: invalidate,
   });
+}
+
+/**
+ * lovable-lset11 (INC-1820) — one feature in many markets, with one note; the markets are read again
+ * once, after the last one was asked.
+ */
+export function useMarketFeatureMany() {
+  const invalidate = useInvalidateCountries();
+  return useMutation({ mutationFn: changeFeatureInMarkets, onSettled: invalidate });
 }
