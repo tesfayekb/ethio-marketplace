@@ -1,31 +1,31 @@
 # CI Status (auto-generated — do not edit by hand)
 
-- Commit: `5acd616ef9e1f3c444f05032b22f22ed6f2821d4` (short `5acd616`)
+- Commit: `aaede93f55bb8d170664145db8e0d16fc30d370f` (short `aaede93`)
 - Conclusion: **SUCCESS**
-- Completed (UTC): 2027-01-02T01:35:37Z
-- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53228460753
-- Lanes: skipped — the code tree was proven by run 53225988439 (pull_request, lovable/next, head da6accd)
+- Completed (UTC): 2027-01-02T03:46:18Z
+- Run: https://github.com/tesfayekb/ethio-marketplace/actions/runs/53241990575
+- Lanes: skipped — the code tree was proven by run 53239179225 (pull_request, lovable/next, head 60ba54c)
 
 ## Jobs
 
 | Job | Conclusion |
 | --- | ---------- |
+| Lovable branch guard ran (INC-1460) | success |
+| Semgrep (enforcing on ERROR) | success |
+| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Hardcoded string scan (enforcing) | success |
+| Component tests | success |
+| Build, typecheck, lint | success |
+| i18n used-on map is fresh (U4i ②) | success |
+| Listing-write seam guard (with self-test) | success |
 | Changed test files, each alone | success |
+| Marketplace weight guard (no heavy deps on the first-paint path) | success |
 | Import gate guard (with self-test) | success |
 | Migration linter (with self-test) | success |
-| Build, typecheck, lint | success |
-| Gitleaks secrets scan | success |
-| Hardcoded string scan (enforcing) | success |
-| Listing-write seam guard (with self-test) | success |
-| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
-| Marketplace weight guard (no heavy deps on the first-paint path) | success |
-| Component tests | success |
-| i18n used-on map is fresh (U4i ②) | success |
-| Semgrep (enforcing on ERROR) | success |
-| Lovable branch guard ran (INC-1460) | success |
-| Scope (docs-only push, DEC-365) | success |
 | E2E preflight (migration parity, staging) | success |
-| Dependency vulnerability audit (enforcing on high/critical) | success |
+| Scope (docs-only push, DEC-365) | success |
+| Browse-path guard (no RBAC seam on the marketplace path, with self-test) | success |
+| Gitleaks secrets scan | success |
 | Red law: no third push after two reds (INC-1681) | skipped |
 | E2E (Playwright, ethio-staging) | success |
 | E2E lanes | skipped (proven tree) |
