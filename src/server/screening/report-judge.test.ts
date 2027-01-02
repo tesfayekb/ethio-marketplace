@@ -39,6 +39,11 @@ describe("the report's judge", () => {
     const ad = { title: "A red sofa", description: "Three seats." };
     const drawn = render(task, reportMaterial(ad, ["scam", "other"])).user;
     expect(drawn.split("\n").at(-1)).toBe("Reported for: scam, other");
+    // the pattern is written whole: every reason of the list, alone and all together, is drawn
+    for (const reasons of [...REPORT_REASONS.map((reason) => [reason]), REPORT_REASONS]) {
+      const last = render(task, reportMaterial(ad, reasons)).user.split("\n").at(-1);
+      expect(last).toBe(`Reported for: ${reasons.join(", ")}`);
+    }
     const planted = render(task, reportMaterial(ad, ["the seller is a thief"])).user;
     expect(planted).not.toContain("the seller is a thief");
     expect(render(taskOf("screening_second"), reportMaterial(ad, ["scam"])).user).not.toContain(

@@ -21,9 +21,12 @@ export const REPORT_REASONS = [
   "other",
 ] as const;
 
-const ONE = `(?:${REPORT_REASONS.join("|")})`;
-/** One reason or several, each from the closed list, as the material writes them. */
-const REASON_LINE = new RegExp(`^${ONE}(?:, ${ONE}){0,${REPORT_REASONS.length - 1}}$`);
+/**
+ * One reason or several, each from the closed list, as the material writes them. A pattern written
+ * whole (INC-1623); report-judge.test.ts holds it to `REPORT_REASONS`.
+ */
+const REASON_LINE =
+  /^(?:scam|spam|prohibited|wrongCategory|duplicate|other)(?:, (?:scam|spam|prohibited|wrongCategory|duplicate|other)){0,5}$/;
 
 export function isReportReason(value: unknown): value is (typeof REPORT_REASONS)[number] {
   return REPORT_REASONS.some((reason) => reason === value);

@@ -434,7 +434,7 @@ BEGIN
       RAISE EXCEPTION 'cursor-s2f1 file 12 proof (b): the marks are %', v_got;
     END IF;
     SELECT coalesce(sum(h.count), 0) INTO v_n FROM public.account_ban_hits h;
-    v_got := (public.ban_mark_hit('email', upper(replace(v_tag, '-', '') || '+new@Gmail.com')) IS NOT NULL)::text
+    v_got := (public.ban_mark_hit('email', upper(replace(v_tag, '-', '') || '+new' || '@Gmail.com')) IS NOT NULL)::text
              || (public.ban_mark_hit('phone', substr(v_phone, 2)) IS NOT NULL)::text
              || (public.ban_mark_hit('contact', v_phone || '1') IS NOT NULL)::text
              || (public.ban_mark_hit('contact', upper(replace(v_tag, '-', '_')) || '_AD') IS NOT NULL)::text

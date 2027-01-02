@@ -214,7 +214,7 @@ BEGIN
     PERFORM public.account_action_apply(v_p, 'ban', NULL, 'scratch reason of a ban', NULL, NULL);
 
     v_got := coalesce(public.hook_before_user_created(jsonb_build_object('user', jsonb_build_object(
-               'email', upper(replace(v_tag, '-', '') || '+x@gmail.com')))) #>> '{error,message}', '-')
+               'email', upper(replace(v_tag, '-', '') || '+x' || '@gmail.com')))) #>> '{error,message}', '-')
       || ' ' || coalesce(public.hook_before_user_created(jsonb_build_object('user', jsonb_build_object('phone', substr(v_phone, 2)))) #>> '{error,message}', '-')
       || ' ' || coalesce(public.hook_before_user_created(jsonb_build_object('user', jsonb_build_object(
                'email', v_tag || '-new@example.invalid', 'app_metadata', jsonb_build_object('provider', 'google'),
