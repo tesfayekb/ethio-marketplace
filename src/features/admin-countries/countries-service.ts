@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { readFailed } from "@/lib/reader-failure";
 import { supabase } from "@/integrations/supabase/client";
 import { rpc } from "@/lib/supabase-door";
@@ -53,7 +54,7 @@ export interface CountryRow {
 export async function listCountries(): Promise<CountryRow[]> {
   const { data, error } = await supabase.rpc("admin_list_countries");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_list_countries").map((row) => ({
     code: row.code,
     nameEn: row.name_en,
     isActive: row.is_active === true,

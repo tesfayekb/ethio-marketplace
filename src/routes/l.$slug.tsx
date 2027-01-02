@@ -335,7 +335,9 @@ function AdPage() {
     void readListingMessaging(doc.public_id)
       .then(
         (answer) => {
-          if (answer.open && !answer.own) {
+          // INC-1824: a talk already there is opened whatever the ad's state: it says itself
+          // whether anything more can be written in it.
+          if ((answer.open || answer.conversation !== null) && !answer.own) {
             setContactState({ kind: "idle" });
             setSheet({ conversation: answer.conversation, awayUntil: answer.awayUntil });
             openSheet("private");

@@ -8,7 +8,7 @@
  *
  * Sage S5 (ruling 1, answer 2) — the ad page's sticky section bar stands at the top chrome's
  * edge with no margin: `watchChromeTop` is the one observer of that edge, fetched on demand by
- * listing-detail.tsx (CF-AREA-1 names it), so no page measures the bands itself.
+ * the one hook use-band-edge.ts (CF-AREA-1 names it), so no page measures the bands itself.
  */
 
 export type VisibleArea = { top: number; bottom: number };

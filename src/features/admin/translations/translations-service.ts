@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { noteFailure } from "@/components/shell/failure-reason";
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
@@ -322,7 +323,7 @@ export interface SyncResult {
 export async function listLanguages(): Promise<LanguageRow[]> {
   const { data, error } = await supabase.rpc("admin_list_languages");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_list_languages").map((row) => ({
     code: row.code,
     nameEn: row.name_en,
     nameNative: row.name_native,
@@ -343,7 +344,7 @@ export async function listTranslationStats(lang?: string): Promise<TranslationSt
     ...(lang ? { p_lang: lang } : {}),
   });
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_translation_stats").map((row) => ({
     langCode: row.lang_code,
     total: Number(row.total),
     untranslated: Number(row.untranslated),
@@ -467,7 +468,7 @@ export async function listTranslations({
     ...(orphaned === null ? {} : { p_orphaned: orphaned }),
   });
   if (error) throw readFailed(error);
-  const rows = data ?? [];
+  const rows = answeredRows(data, "admin_list_translations");
   const first = rows[0];
   return {
     rows: rows.map((row) => ({
@@ -626,7 +627,7 @@ export async function setTranslatorLanguages(input: {
 export async function myTranslatorLanguages(): Promise<string[]> {
   const { data, error } = await supabase.rpc("get_my_translator_languages");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => row.lang_code);
+  return answeredRows(data, "get_my_translator_languages").map((row) => row.lang_code);
 }
 
 /**
@@ -1179,7 +1180,7 @@ export async function listEntityTranslations({
     ...(after === undefined ? {} : { p_after: { ...after } }),
   });
   if (error) throw readFailed(error);
-  const rows = data ?? [];
+  const rows = answeredRows(data, "admin_list_entity_translations");
   const first = rows[0];
   return {
     rows: rows.map((row) => {
@@ -1287,7 +1288,7 @@ export async function listTranslationRevisions(input: {
     p_limit: input.limit ?? 20,
   });
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_list_translation_revisions").map((row) => ({
     id: row.id,
     action: row.action,
     prevValue: row.prev_value ?? null,
@@ -1320,7 +1321,7 @@ export async function listEntityTranslationStats(lang?: string): Promise<EntityT
   });
   if (error) throw readFailed(error);
   // INC-119 — one typed mapper per RPC; a renamed or missing column throws.
-  return (data ?? []).map(mapEntityStatsRow);
+  return answeredRows(data, "admin_entity_translation_stats").map(mapEntityStatsRow);
 }
 
 /**

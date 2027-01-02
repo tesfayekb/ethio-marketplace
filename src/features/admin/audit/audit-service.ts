@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { supabase } from "@/integrations/supabase/client";
 import { readFailed } from "@/lib/reader-failure";
 import { nextDayStart, parseDay } from "@/components/shell/date-day";
@@ -68,7 +69,7 @@ export async function listAudit({
     p_offset: offset,
   });
   if (error) throw readFailed(error);
-  const rows = data ?? [];
+  const rows = answeredRows(data, "admin_list_audit");
   return {
     rows: rows.map((row) => ({
       id: row.id,
@@ -92,7 +93,7 @@ export interface AuditFacets {
 export async function listAuditFacets(): Promise<AuditFacets> {
   const { data, error } = await supabase.rpc("admin_audit_facets");
   if (error) throw readFailed(error);
-  const rows = data ?? [];
+  const rows = answeredRows(data, "admin_audit_facets");
   return {
     actions: rows.filter((row) => row.kind === "action").map((row) => row.value),
     entityTypes: rows.filter((row) => row.kind === "entity_type").map((row) => row.value),

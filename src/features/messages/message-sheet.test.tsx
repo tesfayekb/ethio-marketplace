@@ -31,6 +31,19 @@ vi.mock("./messages-service", async (original) => ({
   ...(await original<typeof import("./messages-service")>()),
   ...service,
 }));
+// The talk itself is MCNV's and TLK's; here it says whose it is and offers its one way out.
+vi.mock("./message-sheet-talk", () => ({
+  MessageSheetTalk: ({ conversation, onClose }: { conversation: string; onClose: () => void }) => (
+    <button
+      type="button"
+      data-testid="sheet-talk"
+      data-conversation={conversation}
+      onClick={onClose}
+    >
+      the talk
+    </button>
+  ),
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => page.phone }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
@@ -222,7 +235,7 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
       "It broke no rule, but it could not be delivered.",
     ],
   ] as const)(
-    "MSHT-5 a message that ends %s says %s in the box's place, with the policy's name when hidden, and Open conversation; it stays after the sheet is closed and opened again uf:S2.28",
+    "MSHT-5 a message that ends %s says %s in the box's place, with the policy's name when hidden, and the talk under it; it stays after the sheet is closed and opened again uf:S2.28",
     async (state, words, code, reason) => {
       service.sendFirstMessage.mockResolvedValue(stored(state, code));
       render(<Host />);
@@ -235,9 +248,9 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
       else expect(screen.getByTestId("message-sheet-sent-reason")).toHaveTextContent(reason);
       expect(code === undefined || !sent.textContent?.includes(code)).toBe(true);
       expect(screen.queryByTestId("message-composer")).toBeNull();
-      expect(screen.getByRole("link", { name: "Open conversation" })).toHaveAttribute(
-        "href",
-        `/account/messages?c=${CONVERSATION_A}`,
+      expect(await screen.findByTestId("sheet-talk")).toHaveAttribute(
+        "data-conversation",
+        CONVERSATION_A,
       );
       fireEvent.keyDown(await sheet(), { key: "Escape" });
       await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -362,20 +375,18 @@ describe("the ad page's message sheet (LX1 part 2)", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("MSHT-10 a conversation about this ad already exists: its line and Open conversation, no starters and no box; the other ways stay uf:S2.30", async () => {
+  it("MSHT-10 a conversation about this ad already exists: the talk itself stands in the sheet, with no link to another page, no starters and no first-message box; where nothing more can be written it closes the sheet; the other ways stay (INC-1824) uf:S2.30", async () => {
     render(<Host conversation={CONVERSATION_A} />);
     const dialog = await sheet();
-    expect(await within(dialog).findByTestId("message-sheet-already")).toHaveTextContent(
-      "You already wrote to this seller about this ad.",
-    );
-    expect(within(dialog).getByRole("link", { name: "Open conversation" })).toHaveAttribute(
-      "href",
-      `/account/messages?c=${CONVERSATION_A}`,
-    );
+    const talk = await within(dialog).findByTestId("sheet-talk");
+    expect(talk).toHaveAttribute("data-conversation", CONVERSATION_A);
+    expect(within(dialog).queryByRole("link", { name: "Open conversation" })).toBeNull();
     expect(within(dialog).queryByTestId("message-composer")).toBeNull();
     expect(within(dialog).queryByTestId("message-starters")).toBeNull();
     expect(within(dialog).queryByTestId("first-message-notice")).toBeNull();
     expect(within(dialog).getByRole("button", { name: "Show contacts" })).toBeEnabled();
+    fireEvent.click(talk);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("MSHT-11 Other ways to reach the seller: Show contacts asks for the reveal and waits while it loads; revealed, the seller's channels are listed with their links and the button is gone; none shown says so uf:S2.31", async () => {

@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { rpc } from "@/lib/supabase-door";
 
 /**
@@ -15,7 +16,9 @@ export async function fetchMyPermissions(): Promise<string[]> {
   const { data, error } = await rpc("get_my_permissions");
   // Law F4 — no phantom success: a failed read is an error, not "no permissions".
   if (error) throw error;
-  return (data ?? []).map((row: { permission: string }) => row.permission);
+  return answeredRows(data, "get_my_permissions").map(
+    (row: { permission: string }) => row.permission,
+  );
 }
 
 export const ADMIN_PANEL_PERMISSION = "admin_panel:access";

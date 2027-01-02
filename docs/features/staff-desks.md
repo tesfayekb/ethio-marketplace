@@ -278,15 +278,19 @@ An address not confirmed offers no answer, only Confirm it myself. The menu's ma
 holds a desk's reader.
 
 **Reports.** One choice by what the case is about, a reason of 10 to 280 characters and a confirm
-that says what happens (`SafetyConfirm` with `limits`). A new pause asks the person's own words.
+that says what happens (`SafetyConfirm` with `limits`). A new pause asks the person's own words. The
+conversation is read in the report itself, above the decision (INC-1823): `ConversationReading` with
+the case named, the reason filled in and the reported message's number, which is marked and brought
+into view.
 
 **AI decisions.** People (`admin_account_decisions`), Messages (`admin_message_decisions`, drawn
 only for a person that door admits; no text of a message is in the list) and Ads (two links). A row
 not checked yet offers Right decision and Wrong, undo it; a freeze offers no undo.
 
 **Conversations.** The list holds no text. Reading asks for a reason first, then the second
-sign-in; the text is held in the view's own state (`conversation-view.tsx`), never in the query
-cache, every further page is the same act with the same reason, and leaving the view forgets it.
+sign-in, in one place for its own page and for a report (`conversation-reading.tsx`); the text is held
+in that part's own state, never in the query cache. It is drawn as a talk (`conversation-talk.tsx`):
+the buyer on the start side, the seller on the end side, each message still saying who wrote it; every further page is the same act with the same reason, and leaving the view forgets it.
 Who opened it (`admin_conversation_openings`) is read on request, for a reader of the audit log.
 
 **A control's name in a Help answer** (DEC-751): a menu item, a button, a link or any other control an

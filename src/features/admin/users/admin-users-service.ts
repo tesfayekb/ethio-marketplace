@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
 import { readFailed } from "@/lib/reader-failure";
@@ -88,7 +89,7 @@ export async function listUsers({
     p_offset: offset,
   });
   if (error) throw readFailed(error);
-  const rows = data ?? [];
+  const rows = answeredRows(data, "admin_list_users");
   return {
     users: rows.map((row) => ({
       userId: row.user_id,
@@ -148,7 +149,7 @@ export async function listUserActivity(userId: string, limit = 50): Promise<Admi
     p_limit: limit,
   });
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_user_activity").map((row) => ({
     id: row.id,
     actorId: row.actor_id ?? null,
     action: row.action,
@@ -162,7 +163,7 @@ export async function listUserActivity(userId: string, limit = 50): Promise<Admi
 export async function listRoles(): Promise<AdminRoleRow[]> {
   const { data, error } = await supabase.rpc("admin_list_roles");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_list_roles").map((row) => ({
     name: row.name,
     displayName: row.display_name ?? null,
     isSystem: row.is_system,
@@ -208,7 +209,7 @@ export async function listCountries(): Promise<CountryOption[]> {
     .eq("is_active", true)
     .order("name_en");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({ code: row.code, nameEn: row.name_en }));
+  return answeredRows(data, "countries").map((row) => ({ code: row.code, nameEn: row.name_en }));
 }
 
 export interface UpdateProfileInput {

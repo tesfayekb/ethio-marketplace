@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { ChevronLeft, ChevronRight, Pin, Share2, X } from "lucide-react";
-import { useEffect, useId, useMemo, useRef, useState, type TouchEvent } from "react";
+import { useId, useMemo, useRef, useState, type TouchEvent } from "react";
 
 import { Field } from "@/components/forms/field";
 import { PageHeader } from "@/components/layout/page-header";
@@ -10,6 +10,7 @@ import { FailureNotice } from "@/components/shell/failure-notice";
 import { rateReading } from "@/components/shell/failure-reason";
 import { PageCard } from "@/components/shell/page-card";
 import { PageGuide, type BlockGuideSpec, type GuidePart } from "@/components/shell/page-guide";
+import { useBandEdge } from "@/components/shell/use-band-edge";
 import { ActionMessage } from "@/components/ui/action-message";
 import { Button } from "@/components/ui/button";
 import { CutText } from "@/components/ui/cut-text";
@@ -21,8 +22,6 @@ import { useCatalogScope } from "@/features/posting/catalog-scope";
 import { CARD_FIRST, photoUrl, type PhotoLinks } from "@/features/posting/photo-links";
 import { HeartButton } from "@/features/saved/heart-button";
 import { useI18n, type MessageKey } from "@/i18n";
-import { loadOnce } from "@/lib/load-once";
-import { reportOnDemandFailure } from "@/lib/on-demand-failure";
 import { safeReturnPath } from "@/lib/return-path";
 import { cn } from "@/lib/utils";
 
@@ -57,8 +56,6 @@ const GUIDE_PARTS: readonly GuidePart[] = [
 ];
 
 /** The top bands' edge, fetched where the heads are drawn, as the ad page does (CF-AREA-1). */
-const VISIBLE_AREA = loadOnce(() => import("@/lib/visible-area"));
-
 const GROUP_NAME: Record<CompareGroup, MessageKey> = {
   price: "compare.group.price",
   facts: "compare.group.facts",
@@ -133,23 +130,7 @@ export function ComparePage({ ads }: { ads: readonly ComparedAd[] }) {
   // The heads stand under the page's own bands, however many rows those have now.
   const table = useRef<HTMLDivElement | null>(null);
   const drawsTable = ads.length > 0 && ads.every((ad) => ad.kind !== "rate");
-  useEffect(() => {
-    const held = table.current;
-    if (!drawsTable || held === null) return;
-    let stop: (() => void) | null = null;
-    let active = true;
-    VISIBLE_AREA.load().then(
-      ({ watchChromeTop }) => {
-        if (!active) return;
-        stop = watchChromeTop((top) => held.style.setProperty("--compare-top", `${top}px`));
-      },
-      (error: unknown) => reportOnDemandFailure("the comparison's offset", error),
-    );
-    return () => {
-      active = false;
-      stop?.();
-    };
-  }, [drawsTable]);
+  useBandEdge(table, "--compare-top", drawsTable);
   const onTouchEnd = (event: TouchEvent) => {
     const was = touch.current;
     touch.current = null;

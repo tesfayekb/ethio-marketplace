@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { useNavigate } from "@tanstack/react-router";
 import { useRef, useState, type ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -42,9 +42,6 @@ const SENT_WORDS: Readonly<Record<MessageState, MessageKey>> = {
 /** A message a second look allowed and the gate would not deliver (cursor-stage3-sec1, contract 9): no rule's name. */
 const RELEASED_UNDELIVERED = "releasedUndelivered";
 
-const STEP_LINK =
-  "inline-flex min-h-11 items-center font-medium text-primary underline underline-offset-4";
-
 export type MessageSheetBodyProps = {
   /** The ad's public id. */
   listing: string;
@@ -75,23 +72,26 @@ export type MessageSheetBodyProps = {
   onAsked: () => void;
   /** The person's own public name for the question's card; null while it is not known. */
   publicName: string | null;
+  /** INC-1824 — a conversation about this ad, drawn in the sheet; the sheet fetches it on demand. */
+  talk: (conversation: string) => ReactNode;
 };
 
 /**
  * LX1 part 2 (DEC-658, DEC-680) — THE MESSAGE SHEET'S BODY, inside the member layer's gate. With
  * no conversation yet: the first-message note, three starters (a tap fills the box and sends
  * nothing; the send carries `starter` only while the box holds that sentence unchanged), the
- * composer and its refusals, each with one next step and the words kept. After a send: what
- * became of the message, with "Open conversation". With a conversation already: its line and the
- * same link, no box. Under a rule, always: "Other ways to reach the seller", whose one button
+ * composer and its refusals, each with one next step and the words kept. INC-1824: with a
+ * conversation already, the talk itself stands here (`message-sheet-talk.tsx`), its earlier messages
+ * and its box, so pressing Contact seller again goes on where it was left; after a first send the
+ * same talk follows the line that says what became of the message. Under a rule, always: "Other ways to reach the seller", whose one button
  * reveals the contacts through the door the contact block calls and lists them by the same list.
  *
  * lovable-lx2 part 1 (DEC-672) — under the box, one choice: Private message (chosen at first) or
  * Public question. In public the starters only fill the box (no `starter` goes and the
  * instant-answer line is not drawn), a card shows how the question will look, and the button asks
  * through `listing_question_ask`; a refused question keeps its words with its sentence and one
- * step, as a refused message does. With a conversation already there, its line keeps its link and
- * "Public question" opens the public form alone.
+ * step, as a refused message does. With a conversation already there, "Public question" under it opens
+ * the public form alone.
  */
 export function MessageSheetBody({
   listing,
@@ -112,6 +112,7 @@ export function MessageSheetBody({
   asked,
   onAsked,
   publicName,
+  talk,
 }: MessageSheetBodyProps) {
   const { t, tv, language } = useI18n();
   const navigate = useNavigate();
@@ -211,18 +212,6 @@ export function MessageSheetBody({
     return { words: refusal.words(t, language), retry: refusal.step === "retry", step };
   })();
 
-  const openConversation = (id: string) => (
-    <Link
-      to="/account/messages"
-      search={{ c: id }}
-      data-testid="message-sheet-open-conversation"
-      className={STEP_LINK}
-      onClick={onClose}
-    >
-      {t("messages.sheet.open")}
-    </Link>
-  );
-
   const audience: readonly AudienceOption<AskChoice>[] = [
     { value: "private", label: t("messages.ask.private"), help: t("messages.ask.privateHelp") },
     { value: "public", label: t("messages.ask.public"), help: t("messages.ask.publicHelp") },
@@ -235,29 +224,30 @@ export function MessageSheetBody({
           {close}
         </div>
       ) : sent !== null && !inPublic ? (
-        <div
-          role="status"
-          data-testid="message-sheet-sent"
-          data-state={sent.state}
-          className="space-y-1 text-sm"
-        >
-          <p className="font-medium text-foreground">{t(SENT_WORDS[sent.state])}</p>
-          {sent.state === "hidden" ? (
-            <p data-testid="message-sheet-sent-reason" className="text-muted-foreground">
-              {t(
-                sent.code === RELEASED_UNDELIVERED
-                  ? "messages.sent.releasedUndelivered"
-                  : ((sent.code === undefined ? null : policyName(sent.code)) ??
-                      "standing.reason.general"),
-              )}
-            </p>
-          ) : null}
-          {openConversation(sent.conversation)}
-        </div>
+        <>
+          <div
+            role="status"
+            data-testid="message-sheet-sent"
+            data-state={sent.state}
+            className="space-y-1 text-sm"
+          >
+            <p className="font-medium text-foreground">{t(SENT_WORDS[sent.state])}</p>
+            {sent.state === "hidden" ? (
+              <p data-testid="message-sheet-sent-reason" className="text-muted-foreground">
+                {t(
+                  sent.code === RELEASED_UNDELIVERED
+                    ? "messages.sent.releasedUndelivered"
+                    : ((sent.code === undefined ? null : policyName(sent.code)) ??
+                        "standing.reason.general"),
+                )}
+              </p>
+            ) : null}
+          </div>
+          {talk(sent.conversation)}
+        </>
       ) : conversation !== null && !inPublic ? (
-        <div data-testid="message-sheet-already" className="space-y-1 text-sm">
-          <p className="text-foreground">{t("messages.sheet.already")}</p>
-          {openConversation(conversation)}
+        <div data-testid="message-sheet-already" className="min-w-0 space-y-3">
+          {talk(conversation)}
           <div>
             <Button
               type="button"

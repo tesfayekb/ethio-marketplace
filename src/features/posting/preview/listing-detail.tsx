@@ -7,7 +7,7 @@ import {
 } from "@/features/ad-page/contact-channels";
 import { PREFERRED_MESSAGES, preferredOf } from "@/features/posting/same-channels";
 import { FailureNotice } from "@/components/shell/failure-notice";
-import { logOnDemandFailure } from "@/lib/on-demand-failure";
+import { useBandEdge } from "@/components/shell/use-band-edge";
 import { loadOnce } from "@/lib/load-once";
 import { resilientLazy } from "@/lib/resilient-lazy";
 import { cn } from "@/lib/utils";
@@ -108,7 +108,6 @@ const MapPreview = resilientLazy(
   MapPreviewUnavailable,
   { inPlace: true },
 );
-const VISIBLE_AREA = loadOnce(() => import("@/lib/visible-area"));
 const MapLarge = resilientLazy(
   () => import("../map/map-large").then((mod) => mod.MapLarge),
   "the large map",
@@ -553,23 +552,7 @@ export function ListingDetail(view: ListingDetailView) {
   // Sage S5 (ruling 1, answer 2) — the bar sticks at the top chrome's edge, told by the one
   // visible-area reader, fetched only where the bar is drawn; a failed download is logged and the
   // bar keeps the stylesheet's offset.
-  useEffect(() => {
-    const article = articleRef.current;
-    if (!article || !showSections) return;
-    let active = true;
-    let stop: (() => void) | null = null;
-    VISIBLE_AREA.load().then(
-      ({ watchChromeTop }) => {
-        if (!active) return;
-        stop = watchChromeTop((top) => article.style.setProperty("--listing-nav-top", `${top}px`));
-      },
-      (error: unknown) => logOnDemandFailure("the section bar's offset", error),
-    );
-    return () => {
-      active = false;
-      stop?.();
-    };
-  }, [showSections]);
+  useBandEdge(articleRef, "--listing-nav-top", showSections);
   // INC-727 — a tap is the visitor's choice; the observer's view during
   // the tab's own scroll is not. Hold that choice until scrolling ends, and
   // read the sections' tops fresh when the next observer change decides.

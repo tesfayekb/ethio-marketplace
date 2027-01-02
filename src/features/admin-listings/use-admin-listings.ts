@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 
 import { ADMIN_LISTINGS_KEY } from "@/features/admin/detail-keys";
@@ -82,7 +83,7 @@ export async function listAdminListings(
   });
   // F4 — a failed read is a typed failure, never an empty table (INC-847).
   if (error) throw readFailed(error);
-  const raw = (data ?? []) as Array<Record<string, unknown>>;
+  const raw = answeredRows(data, "admin_list_listings") as Array<Record<string, unknown>>;
   const rows = raw.map((row) => ({
     id: String(row["id"]),
     title: String(row["title"] ?? ""),

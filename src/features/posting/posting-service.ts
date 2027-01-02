@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { errorText } from "@/lib/error-text";
 import { ReaderError, readFailed } from "@/lib/reader-failure";
 import { rateUntilOf, refusalCode, refusalsOf, splitRefusal } from "@/lib/refusal";
@@ -437,7 +438,7 @@ export async function readDraft(listingId: string): Promise<{
   if (placeError) throw readFailed(placeError);
 
   return {
-    coverage: (places ?? []).map((row) => row.location_id),
+    coverage: answeredRows(places, "listing_locations").map((row) => row.location_id),
     caps: shapePlanCaps(own["caps"] ?? null),
     draft: {
       id: data.id,
@@ -472,7 +473,7 @@ export async function readDraft(listingId: string): Promise<{
       photosSoon: data.photos_soon === true,
       tier: tierOf(data.tier),
     },
-    photos: (photos ?? []).map(photoRowOf),
+    photos: answeredRows(photos, "listing_photos").map(photoRowOf),
   };
 }
 
@@ -653,14 +654,15 @@ export async function readLastListingPlaces(excludeId: string | null): Promise<L
     .order("created_at", { ascending: true })
     .order("id", { ascending: true });
   if (rowError) throw readFailed(rowError);
+  const spots = answeredRows(rows, "listing_locations");
   const countryOf = (row: { locations: unknown }) => {
     const place = row.locations as { country_code?: unknown } | null;
     return typeof place?.country_code === "string" ? place.country_code : null;
   };
-  const item = (rows ?? []).find((row) => row.location_id === last.location_id);
+  const item = spots.find((row) => row.location_id === last.location_id);
   const country = item === undefined ? null : countryOf(item);
   if (country === null) return null;
-  const others = (rows ?? [])
+  const others = spots
     .filter((row) => row.location_id !== last.location_id && countryOf(row) === country)
     .map((row) => row.location_id);
   const own = last.pin_precision === null ? null : await readOwnPrivate(last.id);
@@ -739,7 +741,7 @@ export async function readPlaceFacts(ids: string[]): Promise<PlaceFact[] | null>
       console.error("[place-facts] read refused", error.message);
       return null;
     }
-    return (data ?? []).map((row) => ({
+    return answeredRows(data, "locations").map((row) => ({
       id: row.id,
       country: row.country_code,
       level: row.level,
@@ -1289,7 +1291,7 @@ export async function readCountries(): Promise<CountryRow[]> {
     .select("code,name_en,is_active")
     .order("name_en");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "countries").map((row) => ({
     code: row.code,
     nameEn: row.name_en,
     isActive: row.is_active,

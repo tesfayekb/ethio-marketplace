@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { readFailed } from "@/lib/reader-failure";
 import { answeredId } from "@/lib/answered-id";
 import { readScope, scopeText, type MarketScope } from "@/lib/market-scope";
@@ -216,7 +217,7 @@ export async function listCategoryPointers(categoryId: string): Promise<Category
     p_category_id: categoryId,
   });
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_list_category_pointers").map((row) => ({
     pointerId: row.pointer_id,
     parentId: row.parent_id ?? null,
     parentSlug: row.parent_slug ?? null,

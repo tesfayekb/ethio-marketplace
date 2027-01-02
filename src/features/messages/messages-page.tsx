@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header";
 import { PageShell } from "@/components/layout/page-shell";
 import { Section } from "@/components/layout/section";
 import { FailureNotice } from "@/components/shell/failure-notice";
+import { useBandEdge } from "@/components/shell/use-band-edge";
 import { Button } from "@/components/ui/button";
 import { UNSEEN_NOTICES_KEY } from "@/features/notices/notice-keys";
 import { useNoticePages } from "@/features/notices/use-notice-pages";
@@ -135,15 +136,24 @@ export function MessagesPage({
       ? null
       : (list.items.find((row) => row.conversation === conversation) ?? null);
   const open = conversation !== null;
+  const columns = useRef<HTMLDivElement | null>(null);
+  useBandEdge(columns, "--talk-top");
   return (
     <PageShell as="main" width="wide" data-testid={panel.testid}>
       <PageHeader title={t("nav.messages")} guide={guide} />
       {views}
-      <div className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-start md:gap-6">
+      <div
+        ref={columns}
+        className="mt-4 md:grid md:grid-cols-[minmax(0,22rem)_minmax(0,1fr)] md:items-start md:gap-6"
+      >
         <Section
           testid="messages-inbox"
           aria-label={t("nav.messages")}
-          className={cn("min-w-0", open && "hidden md:block")}
+          // INC-1825 — beside a long talk the list stays in view and scrolls by itself.
+          className={cn(
+            "min-w-0 md:sticky md:top-[calc(var(--talk-top,8.5rem)+1rem)] md:max-h-[calc(100dvh-var(--talk-top,8.5rem)-2rem)] md:overflow-y-auto",
+            open && "hidden md:block",
+          )}
         >
           {shop === undefined ? (
             <Button

@@ -30,6 +30,24 @@ const MessageSheetBody = resilientLazy<MessageSheetBodyProps>(
   { inPlace: true },
 );
 
+function TalkUnreachable() {
+  return (
+    <LoadFailedHere
+      testid="message-sheet-talk-failed"
+      refreshTestid="message-sheet-talk-refresh"
+      className="min-h-24 justify-center"
+    />
+  );
+}
+
+// INC-1824: fetched only for a person who has written about this ad.
+const SheetTalk = resilientLazy(
+  () => import("./message-sheet-talk").then((module) => module.MessageSheetTalk),
+  "the talk in the message sheet",
+  TalkUnreachable,
+  { inPlace: true },
+);
+
 export type MessageSheetProps = Omit<
   MessageSheetBodyProps,
   | "draft"
@@ -41,6 +59,7 @@ export type MessageSheetProps = Omit<
   | "asked"
   | "onAsked"
   | "publicName"
+  | "talk"
 > & {
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -123,6 +142,19 @@ export function MessageSheet({ open, onOpenChange, opening, ...body }: MessageSh
                   onAsked={() => setAsked(true)}
                   publicName={publicName}
                   onClose={() => onOpenChange(false)}
+                  talk={(conversation) => (
+                    <Suspense
+                      fallback={
+                        <LoadingState
+                          label={t("common.loading")}
+                          shape="rows"
+                          testid="message-sheet-talk-loading"
+                        />
+                      }
+                    >
+                      <SheetTalk conversation={conversation} onClose={() => onOpenChange(false)} />
+                    </Suspense>
+                  )}
                 />
               </Suspense>
             </StringsLayerGate>

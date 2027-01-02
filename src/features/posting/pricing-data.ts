@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { useCallback, useEffect, useState } from "react";
 
 import { isCountryCode, isCurrencyCode } from "@/lib/locale";
@@ -67,7 +68,7 @@ async function fetchCurrencies(): Promise<CurrencyRow[]> {
     .select("code,name_en,symbol,display_order")
     .order("code", { ascending: true });
   if (error) throw readFailed(error);
-  const rows = (data ?? []).map((row) => ({
+  const rows = answeredRows(data, "currencies").map((row) => ({
     code: row.code,
     nameEn: row.name_en,
     symbol: typeof row.symbol === "string" && row.symbol !== "" ? row.symbol : null,
