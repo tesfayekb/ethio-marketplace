@@ -833,6 +833,7 @@ export const amAdmin: { [K in keyof typeof enAdmin]: string } = {
   "admin.operations.jobs.name.conversations_erase": "የቆዩ ውይይቶች ማጥፋት",
   "admin.operations.jobs.name.desk_learn": "የእገዛ መልስ ጥቆማዎች",
   "admin.operations.jobs.name.minor_close": "ከ18 ዓመት በታች የሆኑ ሰዎች አካውንት መዝጋት",
+  "admin.operations.jobs.name.suspension_end": "የአካውንት ጊዜያዊ እገዳ ማብቂያ",
   "admin.operations.jobs.name.telegram_send": "የቴሌግራም ማሳወቂያዎችን መላክ",
   "admin.screening.search": "ፍለጋ",
   "admin.screening.col.title": "አርዕስት",

@@ -39,5 +39,6 @@ export const JOB_NAME_KEY: Readonly<Partial<Record<string, MessageKey>>> = {
   "seller-name-sweep": "admin.operations.jobs.name.seller_name_sweep",
   // Cursor C2b's job; its row arrives with C2b's merge.
   "storage-purge": "admin.operations.jobs.name.storage_purge",
+  "suspension-end": "admin.operations.jobs.name.suspension_end",
   "telegram-send": "admin.operations.jobs.name.telegram_send",
 };
