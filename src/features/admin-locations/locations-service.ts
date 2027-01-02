@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { readFailed } from "@/lib/reader-failure";
 import { compareCodes } from "@/lib/reader-locale";
 import { supabase } from "@/integrations/supabase/client";
@@ -227,7 +228,7 @@ export async function listAllCountries(): Promise<CountryOption[]> {
     .order("display_order")
     .order("code");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "countries").map((row) => ({
     code: row.code,
     nameEn: row.name_en,
     isActive: row.is_active === true,

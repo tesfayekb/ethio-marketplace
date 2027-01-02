@@ -13,8 +13,8 @@ import { codeOf, readAllowlist, report, walkFiles, TREE_SCAN_MS } from "./kit";
  *    the area on open; F4a-2 adds the popover);
  *  - an import of visible-area.ts outside its readers — the facade's on-demand impls (the
  *    menu's, and from turn S6-3 the popover's, popover-impl.tsx) and the searchable picker;
- *    from turn S5 the ad page's section bar (listing-detail.tsx) reads it by a dynamic import
- *    only (loadOnce, ruling 1 answer 2), so the first download stays without it.
+ *    a part that stands under the bands asks the one hook, use-band-edge.ts (INC-1825), which
+ *    reads it by a dynamic import only (loadOnce), so the first download stays without it.
  * Exceptions are lines `key | reason | until` in visible-area-allowlist.txt (empty, ruled).
  */
 type Finding = { file: string; line: number; what: string };
@@ -28,9 +28,9 @@ export const AREA_READERS = new Set([
 ]);
 /** Readers that fetch the module on demand only (a dynamic import, never `from`). */
 export const AREA_ON_DEMAND = new Set([
-  "src/features/posting/preview/listing-detail.tsx",
-  // lane L5K: the comparison's heads stand under the same edge
-  "src/features/compare/compare-page.tsx",
+  // INC-1825: the one hook for a part that stands under the bands (the ad page's section bar, the
+  // comparison's heads, a conversation's head)
+  "src/components/shell/use-band-edge.ts",
 ]);
 const CHROME_READ =
   /querySelector(?:All)?\s*(?:<[^>()]*>)?\(\s*["'`][^"'`]*(?:data-chrome|data-testid=\\?["']?(?:bottom-bar|form-layout-actions|shell-band|shell-subband)\\?["']?\])/g;
@@ -149,9 +149,10 @@ describe("CF-AREA-1 — an open list's room comes from one reader (D267)", () =>
     expect(report(findings)).toContain("reads the chrome itself");
   });
 
-  it("VA-6: the ad page fetches the area on demand only; its static import and a stranger's fetch fail (turn S5)", () => {
+  it("VA-6: the one hook fetches the area on demand only; its static import, a page's own fetch and a stranger's fail (turn S5, INC-1825)", () => {
     const fetches = `const AREA = loadOnce(() => import("@/lib/visible-area"));`;
     const { keys } = areaFindings([
+      { name: "src/components/shell/use-band-edge.ts", text: fetches },
       { name: "src/features/posting/preview/listing-detail.tsx", text: fetches },
       {
         name: "src/routes/l.$slug.tsx",
@@ -164,16 +165,17 @@ describe("CF-AREA-1 — an open list's room comes from one reader (D267)", () =>
       { name: "src/components/shell/app-header.tsx", text: fetches },
     ]);
     expect(keys).toEqual([
+      "src/features/posting/preview/listing-detail.tsx#fetch",
       "src/routes/l.$slug.tsx#import",
       "src/features/posting/preview/photo-gallery.tsx#import",
       "src/components/shell/app-header.tsx#fetch",
     ]);
     const statically = areaFindings([
       {
-        name: "src/features/posting/preview/listing-detail.tsx",
+        name: "src/components/shell/use-band-edge.ts",
         text: `import { watchChromeTop } from "@/lib/visible-area";`,
       },
     ]);
-    expect(statically.keys).toEqual(["src/features/posting/preview/listing-detail.tsx#import"]);
+    expect(statically.keys).toEqual(["src/components/shell/use-band-edge.ts#import"]);
   });
 });

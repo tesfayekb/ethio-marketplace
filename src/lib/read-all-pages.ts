@@ -1,3 +1,5 @@
+import { answeredRows } from "./answered-rows";
+
 /**
  * INC-452 — a list read is never silently cut at the server's row cap, and a
  * page is asked for by KEY, never by position.
@@ -25,7 +27,7 @@ export async function readAllPages<T>(
   for (;;) {
     const { data, error } = await fetchPage(after, pageRows);
     if (error) throw error;
-    const page = data ?? [];
+    const page = answeredRows(data, "readAllPages");
     all.push(...page);
     if (page.length < pageRows) return all;
     const last = keyOf(page[page.length - 1] as T);

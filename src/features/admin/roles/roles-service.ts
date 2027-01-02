@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import type { MessageKey } from "@/i18n/types";
 import { supabase } from "@/integrations/supabase/client";
 import { readFailed } from "@/lib/reader-failure";
@@ -53,7 +54,7 @@ export interface RoleDetail {
 export async function listRolesDetailed(): Promise<RoleSummary[]> {
   const { data, error } = await supabase.rpc("admin_list_roles_detailed");
   if (error) throw readFailed(error);
-  return (data ?? []).map((row) => ({
+  return answeredRows(data, "admin_list_roles_detailed").map((row) => ({
     id: row.id,
     name: row.name,
     displayName: row.display_name ?? null,
@@ -67,7 +68,7 @@ export async function listRolesDetailed(): Promise<RoleSummary[]> {
 export async function getRole(roleId: string): Promise<RoleDetail | null> {
   const { data, error } = await supabase.rpc("admin_get_role", { p_role_id: roleId });
   if (error) throw readFailed(error);
-  const rows = data ?? [];
+  const rows = answeredRows(data, "admin_get_role");
   const first = rows[0];
   if (!first) return null;
   return {

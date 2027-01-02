@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { tierOf } from "@/components/marketplace/card-tier";
 
@@ -153,7 +154,7 @@ async function readPhotosFor(listingId: string, actor: EditActor) {
     .eq("listing_id", listingId)
     .order("display_order", { ascending: true });
   if (error) throw readFailed(error);
-  return (data ?? []).map(photoRowOf);
+  return answeredRows(data, "listing_photos").map(photoRowOf);
 }
 
 export function useEditDraft(

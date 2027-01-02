@@ -1175,7 +1175,6 @@ export const amMember: { [K in keyof typeof enMember]: string } = {
   "messages.sheet.others": "ሻጩን የሚያገኙባቸው ሌሎች መንገዶች",
   "messages.sheet.showContacts": "ግንኙነቶችን አሳይ",
   "messages.sheet.noContacts": "ይህ ሻጭ የግንኙነት መረጃ አላሳየም።",
-  "messages.sheet.already": "ስለዚህ ማስታወቂያ ለዚህ ሻጭ አስቀድመው ጽፈዋል።",
   "messages.sheet.away": "ይህ ሻጭ እስከ {date} ድረስ የለም። ሲመለስ መልስ ይሰጥዎታል።",
   "messages.sheet.open": "ውይይቱን ይክፈቱ",
   "messages.sent.delivered": "መልእክትዎ ተልኳል።",

@@ -24,6 +24,7 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { useI18n } from "@/i18n";
 import { formatDate } from "@/lib/format";
 import { refusalCode } from "@/lib/refusal";
+import { cn } from "@/lib/utils";
 
 import { ActionFailure } from "./action-failure";
 import { ConversationMenu, type MenuAction } from "./conversation-menu";
@@ -48,6 +49,7 @@ import { reportable } from "./reportable";
 import { ARCHIVE_REFUSALS } from "./safety-refusals";
 import { SendStep } from "./send-step";
 import { useConversationPoll } from "./use-conversation-poll";
+import { useTalkEnd } from "./use-talk-end";
 
 /** A dialog the menu opened; `n` keys a fresh mount for each opening. */
 type Opened = Readonly<{ kind: "report" | "block" | "end"; n: number }>;
@@ -72,6 +74,10 @@ const STEP_LINK =
  * conversation opened by its link, or not in the loaded list, has its title and "View ad"; the
  * inbox's row answers only until the first read does. A closed conversation says why in the words
  * a refused send draws (`closed`); a send refused for an owed acceptance goes to that screen.
+ *
+ * INC-1824, INC-1825 — it opens at its end, the newest message and the box, and its head stays in
+ * view while the messages scroll. In the sheet of the ad it is about (`onAd`) it is the same talk
+ * without the ad's own title and link; where nothing more can be written, its step closes the sheet.
  */
 export function ConversationView({
   conversation,
@@ -82,6 +88,7 @@ export function ConversationView({
   shop,
   search,
   onShopMissing,
+  onAd,
 }: {
   conversation: string;
   /** The inbox's loaded row of this conversation, or null when none holds it. */
@@ -94,11 +101,15 @@ export function ConversationView({
   shop?: Shop;
   search?: SellerMessagesSearch;
   onShopMissing?: () => void;
+  /** INC-1824 — drawn in the sheet of the ad it is about: closes that sheet. Absent on its page. */
+  onAd?: () => void;
 }) {
   const { t, language } = useI18n();
   const navigate = useNavigate();
   const phone = useIsMobile();
+  const end = useRef<HTMLDivElement | null>(null);
   const poll = useConversationPoll(conversation, onChanged);
+  const toEnd = useTalkEnd(end, poll.status === "ready", poll.messages.length);
   const members = useQuery({
     queryKey: [...SHOPS_KEY, shop?.id, "members"],
     queryFn: () => readShopMembers(shop?.id ?? ""),
@@ -196,10 +207,11 @@ export function ConversationView({
       attempt.current = null;
       setSending(false);
       await refresh();
+      toEnd();
       onChanged();
       return true;
     },
-    [conversation, navigate, onChanged, refresh],
+    [conversation, navigate, onChanged, refresh, toEnd],
   );
 
   const adLink = (testid: string, label: ReactNode, className: string) =>
@@ -233,7 +245,9 @@ export function ConversationView({
         step={refusal.step}
         prefix="message"
         list={listPath}
-        ad={head === null ? null : { slug: canonicalSegment(head.title, head.listing) }}
+        {...(onAd === undefined
+          ? { ad: head === null ? null : { slug: canonicalSegment(head.title, head.listing) } }
+          : { ad: "here", leave: { testid: "message-sheet-close", run: onAd } })}
       />
     );
     return { words: refusal.words(t, language), retry: refusal.step === "retry", step };
@@ -249,13 +263,35 @@ export function ConversationView({
 
   let day = "";
   return (
-    <div data-testid="conversation" className="flex min-w-0 flex-col gap-3">
+    <div
+      data-testid="conversation"
+      className={cn(
+        "flex min-w-0 flex-col gap-3",
+        onAd === undefined ? null : "rounded-lg bg-card p-3 shadow-sm",
+      )}
+    >
       <header
         data-testid="conversation-head"
-        className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] items-start gap-2 border-b border-border pb-3"
+        className={cn(
+          // It stays in view while the talk scrolls (INC-1825): who it is with and the actions are
+          // never a long way up. On the page it stands under the bands, whose edge the page tells.
+          "sticky z-10 grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-2 border-b border-border bg-card",
+          onAd === undefined
+            ? "top-[var(--talk-top,6rem)] -mx-4 items-start px-4 pb-3 md:-mx-6 md:px-6"
+            : "top-0 -mx-3 -mt-3 items-center rounded-t-lg px-3 py-2",
+        )}
       >
         <div className="min-w-0">
-          {head === null ? (
+          {onAd !== undefined ? (
+            head === null || head.otherName === null ? null : (
+              <p
+                data-testid="conversation-head-name"
+                className="truncate text-sm font-medium text-foreground"
+              >
+                {head.otherName}
+              </p>
+            )
+          ) : head === null ? (
             <h2 className="truncate text-base font-semibold text-foreground">
               {t("messages.head.fallback")}
             </h2>
@@ -363,65 +399,77 @@ export function ConversationView({
               testid="conversation-poll-failed"
             />
           )}
-          {poll.blockedByMe ? (
-            <p data-testid="conversation-blocked" className="text-sm text-muted-foreground">
-              {t("messages.blockedByMe")}
-            </p>
-          ) : !poll.open ? (
-            <p
-              data-testid="conversation-closed"
-              className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
-            >
-              <span>{closedWords(poll.closed, t, language) ?? t("messages.closed")}</span>
-              {poll.closed === "listingNotAvailable"
-                ? null
-                : adLink("conversation-closed-ad", t("messages.head.viewAd"), STEP_LINK)}
-            </p>
-          ) : (
-            <>
-              <MessageComposer
-                sending={sending}
-                enterSends={!phone}
-                failure={composerFailure}
-                onSend={send}
-                {...(role === "seller"
-                  ? {
-                      tools: (put: (words: string) => void) => (
-                        <>
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="touch"
-                            aria-haspopup="dialog"
-                            data-testid="saved-replies-open"
-                            onClick={() => {
-                              setPicker((n) => n + 1);
-                              setPickerOpen(true);
-                            }}
-                          >
-                            {t("messages.saved.open")}
-                          </Button>
-                          {picker > 0 ? (
-                            <Suspense fallback={null}>
-                              <LazySavedRepliesPicker
-                                open={pickerOpen}
-                                onOpenChange={setPickerOpen}
-                                onPick={put}
-                              />
-                            </Suspense>
-                          ) : null}
-                        </>
-                      ),
-                    }
-                  : {})}
-              />
-              {shop !== undefined && (members.data?.length ?? 0) > 1 ? (
-                <p data-testid="shop-message-privacy" className="text-xs text-muted-foreground">
-                  {t("shop.messages.privacy")}
-                </p>
-              ) : null}
-            </>
-          )}
+          <div
+            ref={end}
+            data-testid="conversation-end"
+            className={cn(
+              "flex min-w-0 flex-col gap-3",
+              // Clear of what stands over the end: the phone's bar, or the sheet's "More below".
+              onAd === undefined
+                ? "scroll-mb-[calc(var(--bottom-bar)+var(--bar-rise)+0.5rem)]"
+                : "scroll-mb-16",
+            )}
+          >
+            {poll.blockedByMe ? (
+              <p data-testid="conversation-blocked" className="text-sm text-muted-foreground">
+                {t("messages.blockedByMe")}
+              </p>
+            ) : !poll.open ? (
+              <p
+                data-testid="conversation-closed"
+                className="flex flex-wrap items-center gap-x-3 text-sm text-muted-foreground"
+              >
+                <span>{closedWords(poll.closed, t, language) ?? t("messages.closed")}</span>
+                {poll.closed === "listingNotAvailable" || onAd !== undefined
+                  ? null
+                  : adLink("conversation-closed-ad", t("messages.head.viewAd"), STEP_LINK)}
+              </p>
+            ) : (
+              <>
+                <MessageComposer
+                  sending={sending}
+                  enterSends={!phone}
+                  failure={composerFailure}
+                  onSend={send}
+                  {...(role === "seller"
+                    ? {
+                        tools: (put: (words: string) => void) => (
+                          <>
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="touch"
+                              aria-haspopup="dialog"
+                              data-testid="saved-replies-open"
+                              onClick={() => {
+                                setPicker((n) => n + 1);
+                                setPickerOpen(true);
+                              }}
+                            >
+                              {t("messages.saved.open")}
+                            </Button>
+                            {picker > 0 ? (
+                              <Suspense fallback={null}>
+                                <LazySavedRepliesPicker
+                                  open={pickerOpen}
+                                  onOpenChange={setPickerOpen}
+                                  onPick={put}
+                                />
+                              </Suspense>
+                            ) : null}
+                          </>
+                        ),
+                      }
+                    : {})}
+                />
+                {shop !== undefined && (members.data?.length ?? 0) > 1 ? (
+                  <p data-testid="shop-message-privacy" className="text-xs text-muted-foreground">
+                    {t("shop.messages.privacy")}
+                  </p>
+                ) : null}
+              </>
+            )}
+          </div>
         </>
       )}
       {opened?.kind === "report" ? (

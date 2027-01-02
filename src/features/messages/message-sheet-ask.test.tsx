@@ -33,6 +33,12 @@ vi.mock("./messages-service", async (original) => ({
   ...service,
 }));
 vi.mock("@/features/seller/seller-review", () => seller);
+// The talk itself is TLK's (message-sheet-talk.test.tsx); here it says whose it is.
+vi.mock("./message-sheet-talk", () => ({
+  MessageSheetTalk: ({ conversation }: { conversation: string }) => (
+    <div data-testid="sheet-talk" data-conversation={conversation} />
+  ),
+}));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: () => page.phone }));
 vi.mock("@tanstack/react-router", async (original) => ({
   ...(await original<typeof import("@tanstack/react-router")>()),
@@ -334,13 +340,12 @@ describe("the message sheet's private message or public question (lovable-lx2 pa
     expect(await box()).toHaveValue("My question");
   });
 
-  it("MASK-9 a conversation already there keeps its line and Open conversation, and Public question under it opens the public form alone: the box, the card and Ask in public, no choice uf:S2.44", async () => {
+  it("MASK-9 a conversation already there stands in the sheet itself, and Public question under it opens the public form alone: the box, the card and Ask in public, no choice uf:S2.44", async () => {
     render(<Host conversation={CONVERSATION_A} />);
     const already = await screen.findByTestId("message-sheet-already");
-    expect(already).toHaveTextContent("You already wrote to this seller about this ad.");
-    expect(within(already).getByRole("link", { name: "Open conversation" })).toHaveAttribute(
-      "href",
-      `/account/messages?c=${CONVERSATION_A}`,
+    expect(await within(already).findByTestId("sheet-talk")).toHaveAttribute(
+      "data-conversation",
+      CONVERSATION_A,
     );
     expect(screen.queryByTestId("message-composer")).toBeNull();
     fireEvent.click(within(already).getByRole("button", { name: "Public question" }));

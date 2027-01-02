@@ -1258,7 +1258,6 @@ export const enMember = {
   "messages.sheet.others": "Other ways to reach the seller",
   "messages.sheet.showContacts": "Show contacts",
   "messages.sheet.noContacts": "This seller shows no contact details.",
-  "messages.sheet.already": "You already wrote to this seller about this ad.",
   "messages.sheet.away": "This seller is away until {date}. They'll answer when they're back.",
   "messages.sheet.open": "Open conversation",
   "messages.sent.delivered": "Your message was sent.",

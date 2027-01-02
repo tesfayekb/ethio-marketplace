@@ -386,6 +386,11 @@ thing (already archived, reported, blocked, ended). A failed action draws throug
 other failure (the dial, a session that ended, a call that did not arrive) draws the one failure
 notice under the family's "could not" sentence.
 
+- **A talk opens at its end** (INC-1825, `use-talk-end.ts`): the newest message and the box are
+  brought into view once, by the least move; a message that arrives later brings the end along only
+  for a reader who stands there, and what the person sends always does. On its own page the head stays
+  under the page's bands while the talk scrolls (`components/shell/use-band-edge.ts`, the one hook
+  the ad page's section bar and the comparison's heads share).
 - **The menu** (`conversation-menu.tsx`, "Conversation options", at the end of the head; a sheet on
   a phone, a menu from 768 px): Archive or Move to inbox (when the inbox's loaded row says which),
   Report (when the other person has a delivered message), Block (unless `blocked_by_me`), End
@@ -434,9 +439,13 @@ switched on; each state is proven by a component test with fixtures.
   first-message notice, three starters (`starters.ts`, DEC-680: a tap fills the box and sends
   nothing; the send carries `starter` only while the box holds that sentence unchanged), the shared
   composer with the words held by the sheet (`draft`), so they survive closing it, until the page
-  is left. Sent: `delivered`, `pending` or `hidden` (with the policy's short name), each with Open
-  conversation. A conversation that exists already: its line and the link, no box. A refused send
-  keeps the words and offers one step (`sendRefusal`; an owed acceptance goes to its screen).
+  is left. Sent: `delivered`, `pending` or `hidden` (with the policy's short name), and under that
+  line the talk itself. A conversation that exists already (INC-1824): the talk stands in the sheet,
+  earlier messages and box, so pressing Contact seller again goes on where it was left
+  (`message-sheet-talk.tsx`, fetched only then: the page's own `conversation-view.tsx` with `onAd`,
+  which leaves out the ad's title and link). It opens whatever the ad's state: a closed talk says so
+  itself. A refused send keeps the words and offers one step (`sendRefusal`; an owed acceptance goes
+  to its screen).
 - **The contact list and a refused reveal** (`ad-page/contact-channels.tsx`): one list of channels
   for the block and the sheet's "Other ways to reach the seller", and one refusal line through the
   one reader in the contact family's words (INC-1695); `contactHeld` adds the way to Account.

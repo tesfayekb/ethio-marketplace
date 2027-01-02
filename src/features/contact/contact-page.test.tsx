@@ -367,7 +367,7 @@ describe("the Help page (lovable-lx2 part 2b; lovable-lx6, item 1; lovable-lx8)"
       const [how, free] = screen.getAllByTestId("contact-question") as [HTMLElement, HTMLElement];
       expect(free).toHaveAttribute("data-marked", "true");
       expect(free.querySelector("details")?.open).toBe(true);
-      expect(seen).toEqual([free]);
+      await waitFor(() => expect(seen).toEqual([free]));
       expect(how).not.toHaveAttribute("data-marked");
       expect(how.querySelector("details")?.open).toBe(false);
       first.unmount();

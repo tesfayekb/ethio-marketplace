@@ -1,3 +1,4 @@
+import { answeredRows } from "@/lib/answered-rows";
 import { noteFailure } from "@/components/shell/failure-reason";
 import { supabase } from "@/integrations/supabase/client";
 import { CATEGORY_ICON_NAMES } from "@/lib/category-icon-names";
@@ -110,7 +111,7 @@ export async function pruneStaleAssets(
   try {
     const { data: existing, error: listError } = await storage.list(base);
     if (listError) return logFailure(listError);
-    const stale = (existing ?? [])
+    const stale = answeredRows(existing, "category-images list")
       .map((entry) => entry.name)
       .filter((name) => !keep.has(name))
       .map((name) => `${base}/${name}`);
@@ -258,7 +259,7 @@ export interface StoredAssets {
 export async function loadCategoryImages(categoryId: string): Promise<StoredAssets | null> {
   const { data, error } = await supabase.rpc("admin_get_category_images", { p_id: categoryId });
   if (error) throw readFailed(error);
-  const row = (data ?? [])[0];
+  const row = answeredRows(data, "admin_get_category_images")[0];
   if (!row) return null;
   return {
     imageUrl: row.image_url,
